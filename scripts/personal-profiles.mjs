@@ -254,6 +254,12 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
       if (![mode.standard, mode.durable, mode.ap, mode.explosion, mode.explosionDurable, mode.explosionAp].every(finite)) mode.unsupported = '피해량이나 장갑을 뚫는 능력이 정확히 확인되지 않아 계산하지 않습니다.';
       else if (mode.standard + mode.durable + mode.explosion + mode.explosionDurable === 0) mode.unsupported = '직접 주는 피해가 없는 지원 장비입니다. 적을 기절시키는 등의 효과를 피해로 바꿔 계산하지 않습니다.';
     }
+    // Incendiary rounds (AR-2 Coyote 2, R-4 Hyena 3, SG-225IE Breaker Incendiary and SG-451 Cookout 0.6 a pellet: the
+    // datamine projectile's Fire status) light an enemy once their build-up reaches its ignition threshold; burning then
+    // runs between shots, the time one shot takes at the fire rate (data audit, user request 2026-11-27).
+    const status = weapon.rpm > 0 && data.damage ? fireStatus(weapon) : null;
+    if (status) for (const mode of modes) if (!mode.unsupported && mode.delivery === 'projectile') mode.fire = { status, interval: 60 / weapon.rpm, burn: BURN };
+    if (modes.some(mode => mode.fire)) for (const mode of modes) if (mode.fire) mode.note = [mode.note, `탄마다 점화 수치를 ${Math.round(status * 10) / 10}씩 쌓아 적의 점화 기준치에 닿으면 불이 붙고, 그다음 발부터는 발과 발 사이(${Math.round(6000 / weapon.rpm) / 100}초)마다 화상이 본체 체력에 초당 100씩 들어갑니다. 마지막 발 뒤에 타는 피해는 넣지 않습니다.`].filter(Boolean).join(' ');
     if (modes.every(mode => mode.unsupported)) personalUnsupported[weapon.id] = modes[0].unsupported;
     else personalProfiles[weapon.id] = withMainDot(weapon, {
       source: weapon.source, checkedAt, sourceRevision: pages[weapon.en].revision,

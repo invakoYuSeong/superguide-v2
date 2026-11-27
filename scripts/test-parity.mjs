@@ -86,7 +86,7 @@ for (const expected of golden.combat) {
   // Deliberate change (user request 2026-11-26): the De-Escalator's grenade hit (mode.carrier) now comes before its
   // arcs; the legacy engine left it out, so it is taken off here and checked on its own below the loop.
   // The thermite burn on main health (mainDot, data audit 2026-11-27) is new too: replayed without it.
-  const { carrier: _carrier, mainDot: _mainDot, ...withoutCarrier } = currentMode;
+  const { carrier: _carrier, mainDot: _mainDot, fire: _fire, ...withoutCarrier } = currentMode;
   // Deliberate change (user request 2026-11-27): the speargun's gas blast (3, AP 6; test-support.mjs checks it against
   // the datamine) was left out of the legacy profile, so it is taken off for the replay.
   const legacyMode = key === 'speargun:direct' ? { ...withoutCarrier, explosion: 0, explosionAp: 0, explosionDurable: undefined, innerRadius: undefined, radius: undefined } : withoutCarrier;
