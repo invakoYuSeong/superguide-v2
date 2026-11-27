@@ -145,8 +145,27 @@ export function gearStats(w) {
 
 const statRow = w => html`<dl class="stat-row">${gearStats(w).map(stat => html`<div><dt>${stat.label}</dt><dd class="${stat.dim ? 'dim' : ''}" title="${stat.dim ? stat.text : ''}">${lang === 'en' && stat.dim && stat.text === 'Unverified' ? '?' : stat.text}${stat.unit ? html`<small>${stat.unit}</small>` : ''}</dd></div>`)}</dl>`;
 
+// How loud it is (user request 2026-11-27): the attack datamine's weapon noise 'supressor_small' (the wiki's Suppressed
+// trait: heard within about 12-13 m) or 'none' (melee, Caltrops, Stim Pistol), and the wiki pages for the Throwing
+// Knife ('thrown silently'), the Urchin ('no noise when pulsing') and the Re-Educator (heard within 1-2 m, but a miss
+// alerts enemies). The Grenade Pistol (datamine 'weapon_small', loud blast) and the Constitution (only its bayonet is
+// silent) get none.
+const QUIET = L('저소음', 'Suppressed'), SILENT = L('무음', 'Silent');
+const SUPPRESSED_TIP = L('소음기 무기입니다. 약 12~13m 안에서만 들리고, 빗나간 탄에 적이 덜 반응합니다.', 'Suppressed: heard within about 12-13 m, and missed shots alert enemies less.');
+const SOUND = {
+  suppressor: [QUIET, SUPPRESSED_TIP], smg: [QUIET, SUPPRESSED_TIP], censor: [QUIET, SUPPRESSED_TIP], pistol: [QUIET, SUPPRESSED_TIP],
+  're-educator': [QUIET, L('약 1~2m 안에서만 들립니다. 다만 빗나가면 적이 알아챕니다.', 'Heard within about 1-2 m, but a miss alerts enemies.')],
+  'throwing-knife': [SILENT, L('소리 없이 던집니다. 빗나가도 주변 적이 알아채지 않습니다.', 'Thrown silently; a miss does not alert nearby enemies.')],
+  urchin: [SILENT, L('작동할 때 소리가 나지 않습니다.', 'Makes no noise when it pulses.')],
+  caltrops: [SILENT, L('소리를 내지 않습니다.', 'Makes no noise.')],
+  'stim-pistol': [SILENT, L('소리를 내지 않습니다.', 'Makes no noise.')],
+};
+const soundOf = w => SOUND[w.id] ?? (w.type === 'melee' ? [SILENT, L('근접 공격은 소리를 내지 않습니다.', 'Melee attacks make no noise.')] : null);
+
 export function traits(w) {
   const list = [];
+  const sound = soundOf(w);
+  if (sound) list.push(html`<span class="badge" title="${sound[1]}">${sound[0]}</span>`);
   const hole = holeTier(w);
   if (hole) list.push(html`<span class="badge outline hole-tag" title="${holeText(w, hole)}">${HOLE[hole][0]}</span>`);
   if (w.dot?.element) list.push(badge(w.dot.element === 'fire' ? TRAIT_BADGES.fire : ELEMENTS[w.dot.element] || w.dot.element, 'bleed'));
