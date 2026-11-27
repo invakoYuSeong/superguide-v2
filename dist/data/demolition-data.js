@@ -269,6 +269,11 @@ const HITS = {
   'orbital-airburst': { kind: 'shrapnel', min: 0, max: 12, defaultPct: 20 },
   'de-escalator': { ...deEscalator.hitCondition, each: deEscalator, base: deEscalator.carrier },
 };
+// Shells or bombs one call-in sends (user request 2026-11-27): the Orbital Airburst's 4 salvos of 1 shell (attack datamine
+// num_salvos 4, num_bombs 1; wiki patch note 'Salvoes increased from 3 to 4'), the Eagle Cluster Bomb's 8 bombs (wiki
+// page revision 142597: 8 submunitions each, 64 in all without upgrades).
+const PER_CALL = { 'orbital-airburst': 4, 'eagle-cluster': 8 };
+for (const [id, count] of Object.entries(PER_CALL)) demolitionProfiles[id].modes[0].perCall = count;
 for (const [id, hits] of Object.entries(HITS)) {
   const target = demolitionProfiles[id].modes[0];
   const each = hits.each ?? target.damage;

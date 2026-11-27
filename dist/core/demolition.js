@@ -92,7 +92,7 @@ export function solveDemolition(structure, profile, attack, { shieldCleared = fa
   // reach: how far from the explosion's center the route still falls (blastReach), where the blast's radii are known.
   if (outer) Object.assign(result, { outcome: 'demolish', method: 'force', route: outer.route, via: outer.via, reason: outer.via === 'explosion' ? 'force-blast' : 'force-direct',
     reach: outer.via === 'explosion' ? blastReach(attack, outer.route.threshold) : null });
-  else if (health?.hits) Object.assign(result, { outcome: 'health', method: 'health', hits: health.hits, reason: 'health' });
+  else if (health?.hits) Object.assign(result, { outcome: 'health', method: 'health', hits: health.hits, reason: 'health', ...(attack.perCall && { perCall: attack.perCall }) });
   else if (opening) Object.assign(result, { outcome: 'demolish', method: 'force', route: opening.route, via: opening.via, reason: 'force-opening' });
   else if (routes.some(row => row.verdict === 'unknown')) result.reason = structure.routes.every(route => route.threshold == null) ? 'threshold-unknown' : 'force-unknown';
   // Why the health path is left out, where the data says (attack.healthNote; user request 2026-11-27).

@@ -144,8 +144,11 @@ function reachText(reach) {
 function howText(result) {
   if (result.method === 'health') {
     const openings = result.routes.filter(row => row.verdict === 'pass' && row.route.opening).map(row => row.route.name);
-    return L(`${num(result.hits)}${result.unit}로 체력 파괴${openings.length ? ` · 또는 ${openings.join('·')}에 폭발 1${result.unit}` : ''}`,
-      `Destroyed through health in ${num(result.hits)}${unitText(result.unit, result.hits)}${openings.length ? ` · or one explosive ${unitText(result.unit, 1).trim()} into the ${openings.map(T).join(' / ')}` : ''}`);
+    // A call-in that sends several shells or bombs (result.perCall) says how many calls that is.
+    const calls = result.perCall ? Math.ceil(result.hits / result.perCall) : null;
+    const perCall = calls ? L(` (호출 ${calls}번 · 한 번에 ${result.perCall}발)`, ` (${calls} call-in${calls > 1 ? 's' : ''}, ${result.perCall} per call)`) : '';
+    return L(`${num(result.hits)}${result.unit}로 체력 파괴${perCall}${openings.length ? ` · 또는 ${openings.join('·')}에 폭발 1${result.unit}` : ''}`,
+      `Destroyed through health in ${num(result.hits)}${unitText(result.unit, result.hits)}${perCall}${openings.length ? ` · or one explosive ${unitText(result.unit, 1).trim()} into the ${openings.map(T).join(' / ')}` : ''}`);
   }
   // A beam or flame stream (counted in seconds) demolishes as soon as it touches.
   if (result.method === 'force' && result.unit === '초') return html`${L(`${result.route.name}에 닿으면 바로 철거`, `Demolishes the ${T(result.route.name)} as soon as it touches`)}${reachText(result.reach)}`;
@@ -263,6 +266,7 @@ function weaponResults(head, profile) {
         ${mode.hits ? html`<div class="stat-chip"><span>${L('시설 피해 (체력 계산용)', 'Structure damage (for health)')}</span><b>${num(mode.hits.each.standard)}</b><small>${L(`${HIT_KINDS[mode.hits.kind].noun} 1${HIT_KINDS[mode.hits.kind].unit}당`, `Per ${HIT_KINDS[mode.hits.kind].noun.replace(/s$/, '')}`)} · ${L('폭발', 'Blast')} ${num(mode.hits.each.explosion ?? 0)} · AP ${mode.hits.each.ap}/${mode.hits.each.explosionAp ?? 0}</small></div>`
         : mode.damage ? html`<div class="stat-chip"><span>${L('시설 피해 (체력 계산용)', 'Structure damage (for health)')}</span><b>${num(mode.damage.standard)}${mode.damage.perSecond ? L('/초', '/s') : ''}</b><small>${mode.damage.perSecond ? L(`초당 · 내구 ${num(mode.damage.durable)} · AP ${mode.damage.ap}`, `Per second · durable ${num(mode.damage.durable)} · AP ${mode.damage.ap}`) : html`${L('폭발', 'Blast')} ${num(mode.damage.explosion)} · AP ${mode.damage.ap}/${mode.damage.explosionAp}`}</small></div>` : ''}
       </div>
+      ${mode.perCall ? html`<p class="note">${L(`한 번 호출에 ${mode.perCall}발이 떨어집니다. 아래 'N발'은 그중 시설에 떨어지는 발 수입니다.`, `One call-in sends ${mode.perCall}. The counts below are how many of them land on the structure.`)}</p>` : ''}
       ${mode.hits ? hitRateControl(mode) : ''}
       ${notes.length || mode.shieldBypass || mode.damage?.falloff ? html`<ul class="notes">${notes.map(note => html`<li>${note}</li>`)}${mode.shieldBypass ? html`<li>${L('워프 함선: 본체에 닿으면 보호막을 벗기기 전에도 부술 수 있는 공격입니다.', 'Warp Ship: if it reaches the hull, this attack can destroy it even before the shield is down.')}</li>` : ''}${mode.damage?.falloff ? html`<li>${L('체력 계산은 거리 감쇠 전 최대 피해 기준입니다.', 'Health math uses full damage before falloff.')}</li>` : ''}</ul>` : ''}
     </section>
