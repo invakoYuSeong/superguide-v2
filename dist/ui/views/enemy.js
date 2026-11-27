@@ -168,8 +168,11 @@ const portrait = (enemy, cls = '', eager = false) => {
   const image = pickerEnemyImages[enemy.id];
   return image?.src ? html`<img class="${cls}" src="${image.src}" alt="" loading="${eager ? 'eager' : 'lazy'}" decoding="async">` : html`<span class="${cls}"></span>`;
 };
+// A very tall or very long picture (the Throwing Knife, the Stun Lance) lies diagonally in the small square, where it
+// would otherwise shrink to a thin line (user request 2026-11-27).
+const thumbShape = image => image.height > image.width * 4 ? ' tall' : image.width > image.height * 4 ? ' long' : '';
 const weaponIcon = (id, size = 34) => weaponImages[id]
-  ? html`<span class="w-thumb" style="width:${size}px;height:${size}px"><img src="${weaponImages[id].src}" alt="" loading="lazy" decoding="async"></span>`
+  ? html`<span class="w-thumb${thumbShape(weaponImages[id])}" style="width:${size}px;height:${size}px"><img src="${weaponImages[id].src}" alt="" loading="lazy" decoding="async"${thumbShape(weaponImages[id]) === ' tall' ? raw(` style="height:${Math.round(size * 1.25)}px"`) : ''}></span>`
   : html`<img class="strat-icon" style="width:${size}px;height:${size}px" src="${wikiIcons[id]?.src}" alt="" width="${size}" height="${size}" loading="lazy">`;
 
 function renderPicker() {

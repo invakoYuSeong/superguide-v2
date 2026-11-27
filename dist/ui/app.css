@@ -1043,6 +1043,8 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .gear-block { min-width: 0; }
 .w-thumb { display: grid; place-items: center; flex: none; border-radius: 7px; background: var(--surface-2); overflow: hidden; }
 .w-thumb img { max-width: 92%; max-height: 80%; object-fit: contain; }
+span.w-thumb.tall img { max-width: none; max-height: none; width: auto; transform: rotate(45deg); }
+span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: auto; transform: rotate(-45deg); }
 .group-tabs { margin: -4px 0 10px; }
 /* Armor tab: one clipped panel per passive, its effect lines, then the armor sets. */
 .armor-tools { display: grid; gap: 10px; }
