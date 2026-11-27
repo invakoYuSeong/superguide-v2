@@ -9,9 +9,13 @@
 // view is more than about 0.57 degrees to one side a kick back towards the middle is cut to 1/16.
 // The build PC's reference (db/source/game_sheets/recoil_reconstruction.md, 2026-11-25) found none of the site
 // estimates below, nor the stance multipliers, in the game data: they stay estimates.
-// The view climbs steadily and stays where it climbed (nobody pulls it down), and one recoil unit is 0.01 / 12 degrees
-// per round: real firing recorded in a mission (Stalwart, first person, 2026-11-25) climbed about 0.015 degrees a
-// round without levelling off. The spring fitted to the armory's recoil simulation view (recoil_reconstruction.md
+// The view climbs steadily and stays where it climbed (nobody pulls it down), and one recoil unit is 0.0013 degrees
+// per round: seven mission recordings on the build PC (Stalwart standing and prone at 700 and 1,150 RPM, Liberator
+// standing, crouched and prone; first person; recoil_reconstruction.md section 9, 2026-11-27) climbed 0.0011-0.0014
+// degrees per unit of vertical camera recoil a round, median 0.0013, straight for 250 rounds, with each round's climb
+// in within 20-40 ms and the stance ratios 0.9 / 0.6 / 0.4 (user decision 2026-11-27). Both weapons have a vertical
+// camera recoil of 20, so the unit's proportion to it is not proven; the horizontal climb stays as it was and the
+// recordings drift to the side more than it does. The spring fitted to the armory's recoil simulation view (recoil_reconstruction.md
 // section 8) climbed and held instead; that view does not draw the real view (user decision 2026-11-25: follow the
 // mission recording, still an estimate from one weapon, and show no angles on the page).
 // Site estimates (the game data does not give them): the unit above, drift settles with a 0.12 s time constant, a
@@ -27,7 +31,7 @@ import { L } from '../core/i18n.js';
 import { html, raw } from './dom.js';
 import { detailDisclosure } from './item-detail.js';
 
-const UNIT = 0.01 / 12, DRIFT_TAU = 0.12, CLIMB_TAU = 0.01, TURN = 0.57, STEP = 1 / 240;
+const UNIT = 0.0013, DRIFT_TAU = 0.12, CLIMB_TAU = 0.01, TURN = 0.57, STEP = 1 / 240;
 const MRAD = 180 / Math.PI / 1000; // degrees per milliradian
 const PULL = 0.15, PASSIVE = 0.7; // seconds between trigger pulls (estimate); the recoil passive's multiplier
 const STANCES = [['stand', 0.9, () => L('서서', 'Standing')], ['crouch', 0.6, () => L('앉아서', 'Crouched')], ['prone', 0.4, () => L('엎드려서', 'Prone')]];
