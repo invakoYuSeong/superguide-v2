@@ -136,7 +136,8 @@ export function attackStats(mode, { distance = 0 } = {}) {
     if (mode.stream.burnOnly) return [
       ...(mode.stream.blast ? [{ label: L('폭발 피해', 'Blast damage'), icon: 'blast', value: num(mode.stream.blast.explosion), note: `AP ${mode.stream.blast.explosionAp}` }] : []),
       { label: L('화상', 'Burning'), icon: 'fire', value: `${num(burn.perSecond)}${L('/초', '/s')}`, note: L(`AP ${burn.ap} · 본체 체력 · 폭발 점화 수치 ${num(mode.stream.ignite)}`, `AP ${burn.ap} · main health · blast fire build-up ${num(mode.stream.ignite)}`) },
-      { label: mode.stream.poolName === '불길' ? L('불길', 'Fire') : L('불 웅덩이', 'Fire pool'), value: `${num(mode.stream.pool)}${L('초', 's')}`, ...(mode.stream.blastAt ? { note: L(`불꽃 ${num(mode.stream.blastAt)}초 + 폭발 뒤 ${num(mode.stream.pool - mode.stream.blastAt)}초`, `${num(mode.stream.blastAt)} s of sparks + ${num(mode.stream.pool - mode.stream.blastAt)} s after the blast`) } : {}) },
+      ...(mode.stream.bomblets ? [{ label: L('자탄', 'Bomblets'), icon: 'blast', value: `${num(mode.stream.bomblets.count)}/${num(mode.stream.bomblets.of)}`, note: L(`20% 명중 가정 · 직격 ${num(mode.stream.bomblets.attack.standard)} + 폭발 ${num(mode.stream.bomblets.attack.explosion)}`, `20% assumed · ${num(mode.stream.bomblets.attack.standard)} hit + ${num(mode.stream.bomblets.attack.explosion)} blast`) }] : []),
+      { label: mode.stream.poolName === '불길' ? L('불길', 'Fire') : L('불 웅덩이', 'Fire pool'), value: mode.stream.pool == null ? L('미확인', 'Unverified') : `${num(mode.stream.pool)}${L('초', 's')}`, ...(mode.stream.blastAt ? { note: L(`불꽃 ${num(mode.stream.blastAt)}초 + 폭발 뒤 ${num(mode.stream.pool - mode.stream.blastAt)}초`, `${num(mode.stream.blastAt)} s of sparks + ${num(mode.stream.pool - mode.stream.blastAt)} s after the blast`) } : {}) },
     ];
     return [
       { label: L('초당 피해', 'Damage per second'), icon: mode.stream.fire ? 'fire' : 'laser', value: num(mode.standard), note: `${durable(num(mode.durable))} · AP ${mode.ap}` },

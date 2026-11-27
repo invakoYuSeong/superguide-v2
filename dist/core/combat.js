@@ -384,7 +384,7 @@ function solveStream(enemy, target, attack, options) {
   const bleedOrKill = main.constitution ? 'bleed' : 'kill';
   const warm = stream.warmUp || 0;
   if (warm) notes.push(warmNote(warm, stream.fire));
-  if (stream.burnOnly) return solveBurn(base, target, main, stream, ignition, burn, armorStops, notes, bleedOrKill, options, own, enemy);
+  if (stream.burnOnly) return solveBurn(base, target, main, stream, ignition, burn, armorStops, notes, bleedOrKill, options, own);
   const stages = [];
   let mainLeft = main.hp;
   let time = 0;
@@ -430,18 +430,34 @@ function solveStream(enemy, target, attack, options) {
 // the pool lasts is said in a note (one grenade is not enough).
 const poolShort = (pool, name = '불 웅덩이') => L(`${name}(${pool}초)보다 오래 걸려 수류탄 하나로는 모자랍니다.`, `It takes longer than the fire lasts (${pool} s), so one grenade is not enough.`);
 // What one grenade's blast takes from main health on this part: its transfer and any blast on main (stream.blast).
-function blastToMain(stream, target, main, options) {
-  if (!stream.blast || target.isolated) return 0;
-  const d = hitDamage(stream.blast, target, main, options);
-  if (![d.direct, d.explosion, d.mainExplosion].every(known)) return 0;
-  const transfer = Math.floor((d.direct + d.explosion) * (target.toMain ?? 100) / 100);
-  return Math.min(transfer, target.overflowCap ? transferCap(target) : Infinity) + d.mainExplosion;
+// The blast and the bomblets that land (stream.bomblets.count, a fixed share; the Expendable Napalm) hit the part one
+// after another, as solveImpacts counts shots: each passes its share to main, and once the part breaks the rest stop
+// (what reaches the layer under it is unknown). A broken fatal part, or main health gone, ends it there.
+function blastPhase(stream, target, main, options) {
+  if (!stream.blast || target.isolated) return { loss: 0 };
+  const hits = [stream.blast, ...Array(stream.bomblets?.count ?? 0).fill(stream.bomblets?.attack)];
+  let partLeft = target.mainOnly ? Infinity : partPool(target), capLeft = transferCap(target), loss = 0;
+  for (const attack of hits) {
+    const d = hitDamage(attack, target, main, options);
+    if (![d.direct, d.explosion, d.mainExplosion].every(known)) return { loss };
+    let transfer = Math.floor((d.direct + d.explosion) * (target.toMain ?? 100) / 100);
+    if (target.overflowCap) { transfer = Math.min(transfer, capLeft); capLeft -= transfer; }
+    loss += transfer + d.mainExplosion;
+    partLeft -= d.direct + d.explosion;
+    if (loss >= main.hp) return { loss: main.hp, outcome: main.constitution && loss < main.hp + main.constitution ? 'bleed' : 'kill', via: 'main' };
+    if (partLeft <= 0) {
+      loss += target.destroyMainDamage || 0;
+      return FATAL.includes(target.effect) && !target.next ? { loss, outcome: target.effect, via: 'part' } : { loss };
+    }
+  }
+  return { loss };
 }
-function solveBurn(base, target, main, stream, ignition, burn, armorStops, notes, bleedOrKill, options, own, enemy) {
+function solveBurn(base, target, main, stream, ignition, burn, armorStops, notes, bleedOrKill, options, own) {
   // A blast that kills on its own (one grenade, before any burning) says so instead of a time (user request 2026-11-27).
-  if (stream.blast && !stream.blastAt) {
-    const shot = solveImpacts(enemy, target, stream.blast, options);
-    if (shot.hits === 1 && FATAL.includes(shot.outcome)) return { ...shot, notes: [L('폭발 한 번으로 처치됩니다.', 'The blast alone kills it.')], hits: 0, seconds: 0, blastKill: true };
+  const phase = blastPhase(stream, target, main, options);
+  if (phase.outcome && !stream.blastAt) {
+    const stage = { part: target, hits: 0, damage: hitDamage(stream.blast, target, main, options), events: [], contactSeconds: 0, partTotal: 0, mainTotal: phase.loss, burnTotal: 0 };
+    return { ...base, stages: [stage], notes: [L('폭발 한 번으로 처치됩니다.', 'The blast alone kills it.')], hits: 0, seconds: 0, blastKill: true, outcome: phase.outcome, via: phase.via };
   }
   if (target.isolated) return { ...base, notes, outcome: 'blocked', reason: 'stream-blocked' };
   if (!known(options.fireMult)) return { ...base, notes, reason: 'fire-mult-missing' };
@@ -449,7 +465,7 @@ function solveBurn(base, target, main, stream, ignition, burn, armorStops, notes
   if (stream.ignite < ignition.value) return { ...base, notes: [L(`폭발이 쌓는 점화 수치(${stream.ignite})가 이 적의 점화 기준치(${ignition.value})에 못 미쳐 불이 붙지 않습니다.`, `The blast's fire build-up of ${stream.ignite} is below this enemy's ignition threshold of ${ignition.value}, so it does not catch fire.`)], outcome: 'blocked', reason: 'stream-blocked' };
   if (armorStops || burn <= 0) return { ...base, notes, outcome: 'blocked', reason: 'stream-blocked' };
   // The blast takes its share off main health first; the Pyrotech's comes after its sparks (stream.blastAt).
-  const blastLoss = Math.min(main.hp, blastToMain(stream, target, main, options)), at = stream.blastAt || 0;
+  const blastLoss = Math.min(main.hp, phase.loss), at = stream.blastAt || 0;
   const seconds = at && main.hp / burn <= at ? main.hp / burn : at && main.hp - burn * at - blastLoss <= 0 ? at : Math.max(0, main.hp - blastLoss) / burn;
   if (seconds > MAX_STREAM_SECONDS) return { ...base, notes, reason: 'too-many-hits' };
   const blastNote = blastLoss > 0 ? [L(`폭발이 본체 체력을 먼저 ${Math.round(blastLoss)}만큼 깎습니다.`, `The blast takes ${Math.round(blastLoss)} off main health first.`)] : [];
@@ -458,7 +474,10 @@ function solveBurn(base, target, main, stream, ignition, burn, armorStops, notes
     : L(`폭발이 점화 수치를 한 번에 ${stream.ignite}만큼 쌓아 점화 기준치(${ignition.value})를 넘기므로 바로 불이 붙습니다.`, `The blast builds up ${stream.ignite} at once, past the threshold of ${ignition.value}, so it catches fire at once.`);
   const damage = hitDamage(own, target, main, options);
   const stage = { part: target, hits: streamSeconds(seconds), damage, events: [], contactSeconds: seconds, partTotal: 0, mainTotal: blastLoss, burnTotal: main.hp - blastLoss };
-  return { ...base, stages: [stage], notes: [lit, ...blastNote, ...(seconds > stream.pool ? [poolShort(stream.pool, stream.poolName)] : [])], hits: streamSeconds(seconds), seconds, ignitedAt: 0, outcome: bleedOrKill, via: 'main' };
+  const bombletNote = stream.bomblets ? [L(`자탄 ${stream.bomblets.of}개 중 ${stream.bomblets.count}개(20%)가 맞는다고 보았습니다.`, `${stream.bomblets.count} of the ${stream.bomblets.of} bomblets (20%) are assumed to hit.`)] : [];
+  const poolNote = stream.pool == null ? [L('불길이 얼마나 남는지는 자료가 없어 계산 시간 동안 남는다고 보았습니다.', 'How long the fire lasts is unknown; it is assumed to last as long as needed.')]
+    : seconds > stream.pool ? [poolShort(stream.pool, stream.poolName)] : [];
+  return { ...base, stages: [stage], notes: [lit, ...blastNote, ...bombletNote, ...poolNote], hits: streamSeconds(seconds), seconds, ignitedAt: 0, outcome: bleedOrKill, via: 'main' };
 }
 
 // A gas cloud (G-4 Gas; user request 2026-11-27): its blast poisons at once and gas takes `burn.perSecond` from main

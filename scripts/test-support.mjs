@@ -101,6 +101,7 @@ const table = {
 };
 
 const notCompared = {
+  'engine:expendable-napalm/fire': 'A burning time, not a shot; its missile and bomblets are checked against the datamine below.',
   'engine:meltagun/max-range': 'The 40% falloff at 15 m comes from the wiki page; the datamine has no range falloff.',
   'engine:solo-silo/standard': 'MS-11 Solo Silo is not in the datamine snapshot.',
   'table:solo-silo': 'MS-11 Solo Silo is not in the datamine snapshot.',
@@ -257,6 +258,16 @@ for (const item of support.filter(item => item.magazine != null || item.spareMag
   } else if (item.spareRounds != null && item.spareRounds !== spare.rounds) ammoWarnings.push(`${item.id}: spare rounds ${item.spareRounds}, datamine ${spare.rounds ?? 'none'}`);
 }
 for (const message of ammoWarnings) console.warn(`warning: support ammo: ${message}`);
+
+// The Expendable Napalm's burning mode (user request 2026-11-27): its missile and bomblet numbers are the datamine's.
+{
+  const { blast, bomblets } = weaponProfiles['expendable-napalm'].modes.find(mode => mode.id === 'fire').stream;
+  const where = 'engine:expendable-napalm/fire';
+  const same4 = (site, hit, boom, what) => ok(site.standard === hit.dmg && site.durable === hit.dmg2 && site.ap === hit.ap1 && site.explosion === boom.dmg && site.explosionAp === boom.ap1, `${where}: ${what} matches the datamine`);
+  same4(blast, hitOf(['projectile', 'EAT-700_P'], where), blastOf('EAT-700_P_IE', where), 'missile');
+  same4(bomblets.attack, hitOf(['projectile', 'EAT-700_P1'], where), blastOf('EAT-700_P1_IE', where), 'bomblet');
+  ok(explosion['EAT-700_P_IE'].shrapnel_count === bomblets.of, `${where}: ${bomblets.of} bomblets`);
+}
 
 assert(!failures.length, `${failures.length} support weapon checks failed:\n  ${failures.join('\n  ')}`);
 console.log(`PASS support: ${checks} checks; ${Object.keys(weaponProfiles).length} combat profiles and ${support.length} table rows against the wiki datamine (revision ${snapshot.revision}); ${Object.keys(reviewed).length} reviewed differences.`);
