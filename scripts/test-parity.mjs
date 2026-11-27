@@ -163,7 +163,8 @@ const healthAdded = { ...Object.fromEntries(Object.entries(stratagemAttackDamage
 const shieldBypassAdded = { 'portable-hellbomb': ['standard'], hellbomb: ['standard'], leveller: ['standard'], 'solo-silo': ['standard'] };
 // Forces corrected after the recording, replayed with their recorded values (user request 2026-11-26: the Eagle 500kg's
 // direct hit is the datamine's 50; the summary table's 40, recorded as a 40-50 dispute, is its impact blast).
-const forceCorrected = { 'eagle-500kg': { standard: { direct: { min: 40, max: 50 } } } };
+// The Eagle Cluster Bomb's direct force 40 was its bomb, which splits in the air (data audit, user request 2026-11-27).
+const forceCorrected = { 'eagle-500kg': { standard: { direct: { min: 40, max: 50 } } }, 'eagle-cluster': { standard: { direct: 40 } } };
 assert.equal(demolitionProfiles['eagle-500kg'].modes[0].direct, 50, 'eagle-500kg: direct force 50');
 const legacyMode = (id, mode) => {
   let out = healthAdded[id]?.includes(mode.id) ? { ...mode, damage: undefined, hits: undefined } : mode;
@@ -181,6 +182,8 @@ const checkingProfile = id => ({ source: weaponProfiles[id].source, modes: weapo
 const legacyProfiles = Object.fromEntries(Object.entries(demolitionProfiles).filter(([id]) => !datamineProfileIds.includes(id) || forceAdded.includes(id)).map(([id, profile]) => [id, forceAdded.includes(id) ? checkingProfile(id) : profile]).map(([id, profile]) => [id, !healthAdded[id] && !shieldBypassAdded[id] && !forceCorrected[id] ? profile
   : { ...profile, modes: profile.modes.map(mode => legacyMode(id, mode)) }]).map(([id, profile]) => [id, callInRemoved.includes(id) ? { ...profile, requiresCallIn: true } : profile]));
 // The Orbital Laser's note said its sustained damage was not counted until seconds were (user request 2026-11-27).
+// The Eagle Cluster Bomb's note changed with its direct force (data audit, user request 2026-11-27).
+legacyProfiles['eagle-cluster'] = { ...legacyProfiles['eagle-cluster'], note: '탄체의 직접 충돌과 공중에서 퍼지는 폭발을 구분해야 합니다. 표기 직격 수치만으로 일반적인 건물 철거를 보장하지 않습니다.' };
 legacyProfiles['orbital-laser'] = { ...legacyProfiles['orbital-laser'], note: '레이저가 시설을 실제로 훑는 조건입니다. 원하는 시설을 직접 조준할 수 없고 지속 피해의 탄수는 계산하지 않습니다.' };
 for (const id of callInRemoved) for (const mode of demolitionProfiles[id].modes) {
   const result = solveDemolition(structures.find(item => item.id === 'jammer'), demolitionProfiles[id], mode);
@@ -199,7 +202,9 @@ for (const [id, modeIds] of Object.entries(healthAdded)) if (legacyProfiles[id])
   // With jammers off, so a call-in rule changed since (SEAF Artillery) does not count as a health change.
   const current = solveDemolition(structure, demolitionProfiles[id], demolitionProfiles[id].modes.find(mode => mode.id === modeId), { jammerDisabled: true });
   const legacy = solveDemolition(structure, legacyProfiles[id], legacyProfiles[id].modes.find(mode => mode.id === modeId), { jammerDisabled: true });
-  assert(current.routes.every((row, index) => row.verdict === legacy.routes[index].verdict), `${structure.id} × ${id}/${modeId}: force verdicts unchanged`);
+  // A force corrected since (forceCorrected) changes its verdicts on purpose.
+  if (!forceCorrected[id]) assert(current.routes.every((row, index) => row.verdict === legacy.routes[index].verdict), `${structure.id} × ${id}/${modeId}: force verdicts unchanged`);
+  if (forceCorrected[id]) continue;
   if (legacy.reason === 'health-unknown') { assert(current.outcome !== 'unknown', `${structure.id} × ${id}/${modeId}: health damage resolves it`); healthResolved++; }
   else if (!current.health) assert.equal(current.outcome, legacy.outcome, `${structure.id} × ${id}/${modeId}: unchanged without health`);
 }
