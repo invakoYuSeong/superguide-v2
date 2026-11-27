@@ -201,12 +201,13 @@ matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', showThe
 // The whole page (text and layout) scales by the chosen step; remembered in this browser only (index.html applies it
 // before the stylesheet paints). User request 2026-11-27.
 const SIZE_KEY = 'hd2-size';
-const SIZES = [['small', L('작게', 'Small')], ['normal', L('보통', 'Normal')], ['large', L('크게', 'Large')], ['xlarge', L('아주 크게', 'Extra large')]];
+const SIZES = [['small', L('작게', 'Small'), 90], ['normal', L('보통', 'Normal'), 100], ['large', L('크게', 'Large'), 112], ['xlarge', L('아주 크게', 'Extra large'), 125]];
 const sizeButton = $('[data-action="size"]');
 const sizeMenu = $('#size-menu');
 const currentSize = () => document.documentElement.dataset.size || 'normal';
 function showSizes() {
-  sizeMenu.innerHTML = SIZES.map(([id, label]) => `<button type="button" role="menuitemradio" data-size="${id}" aria-checked="${id === currentSize()}" tabindex="-1">${label}</button>`).join('');
+  // Each step shows its scale on hover or focus (user request 2026-11-27).
+  sizeMenu.innerHTML = SIZES.map(([id, label, percent]) => `<button type="button" role="menuitemradio" data-size="${id}" aria-checked="${id === currentSize()}" aria-label="${label} ${percent}%" title="${L(`화면 배율 ${percent}%`, `Page scale ${percent}%`)}" tabindex="-1">${label}<span class="size-scale" aria-hidden="true">${percent}%</span></button>`).join('');
 }
 function openSizes(open) {
   sizeMenu.hidden = !open;
