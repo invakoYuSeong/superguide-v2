@@ -233,6 +233,8 @@ function solveImpacts(enemy, target, attack, options) {
           : floor(partDamage * part.toMain / 100);
         if (part.overflowCap) { transfer = Math.min(transfer, capLeft); capLeft -= transfer; }
         mainLeft -= transfer + mainExplosion;
+        // A sticky thermite charge burns on into main health once per shot (attack.mainDot; data audit 2026-11-27).
+        if (attack.mainDot && applied === perShot && !target.isolated) mainLeft -= attack.mainDot.total;
         partLeft -= partDamage;
         if (partLeft <= 0) mainLeft -= part.destroyMainDamage || 0;
 

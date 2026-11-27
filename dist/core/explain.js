@@ -147,6 +147,7 @@ export function attackStats(mode, { distance = 0 } = {}) {
       ...(capacity ? [{ label: capacity.kind === 'heat' ? L('과열까지', 'Until overheating') : L('연료 1통', 'One fuel canister'), value: `${num(capacity.seconds)}${L('초', 's')}` }] : []),
     ];
   }
+  const burnOn = mode.mainDot ? [{ label: L('붙은 뒤 타는 피해', 'Burn after sticking'), icon: 'fire', value: num(mode.mainDot.total), note: L(`초당 ${num(mode.mainDot.perSecond)} × ${num(mode.mainDot.duration)}초 · 본체 체력`, `${num(mode.mainDot.perSecond)}/s × ${num(mode.mainDot.duration)} s · main health`) }] : [];
   const stats = [];
   if (mode.directKind !== 'none' && !(mode.standard === 0 && mode.durable === 0)) {
     const arc = mode.delivery === 'arc';
@@ -164,6 +165,7 @@ export function attackStats(mode, { distance = 0 } = {}) {
         note: `${durable(num(b.durable))} · AP ${num(b.ap)}${b.explosion > 0 ? L(` · 폭발 AP ${num(b.explosionAp)}`, ` · explosion AP ${num(b.explosionAp)}`) : ''}` });
     } else stats.push({ label: L('자탄 1개', '1 bomblet'), value: `${num(b.standard)}${plusBlast(num(b.explosion))}`, note: `AP ${b.ap}/${b.explosionAp} · ${radii(b.innerRadius, b.radius)}` });
   }
+  stats.push(...burnOn);
   return stats;
 }
 

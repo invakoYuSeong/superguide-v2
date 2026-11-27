@@ -82,6 +82,17 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
       }],
     };
   };
+  // A sticky thermite charge (G-123 Thermite, P-34 Breacher) burns on after its blast: the wiki infobox gives '150/s over
+  // 6.5s' and '150/s over 4s', and the Thermite page says the burn goes straight to main health. Each grenade or shot adds
+  // that total to main health (mainDot; data audit, user request 2026-11-27).
+  const MAIN_DOT_NOTES = { thermite: '붙은 수류탄이 타는 피해(초당 150 × 6.5초 = 975)를 폭발 뒤 본체 체력에 더합니다(위키: 본체 체력에 직접 들어감).' };
+  const withMainDot = (weapon, profile) => {
+    const dot = weapon.dot;
+    if (!['thermite', 'breacher'].includes(weapon.id)) return profile;
+    if (dot?.element !== 'fire' || !(dot.perSecond > 0) || !(dot.duration > 0)) throw new Error(`${weapon.id}: thermite burn missing from the wiki infobox`);
+    const mainDot = { perSecond: dot.perSecond, duration: dot.duration, total: Math.round(dot.perSecond * dot.duration) };
+    return { ...profile, modes: profile.modes.map(mode => ({ ...mode, mainDot, ...(MAIN_DOT_NOTES[weapon.id] ? { note: [mode.note, MAIN_DOT_NOTES[weapon.id]].filter(Boolean).join(' ') } : {}) })) };
+  };
   for (const weapon of weapons) {
     if (weapon.delivery === 'beam' && weapon.damageKind === 'dps' || weapon.delivery === 'spray' && Number.isFinite(weapon.dot?.perSecond)) {
       personalProfiles[weapon.id] = streamProfile(weapon);
@@ -223,7 +234,7 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
       if (modes[0].explosionDurable == null) Object.assign(modes[0], { explosion: 0, explosionDurable: 0, explosionAp: 0 });
       const [blast] = delayed;
       modes[0].explosions = [{ id: 'delayed', name: '지연 폭발', standard: blast.splash, durable: blast.splashDurable, ap: blast.splashAp, innerRadius: blast.innerRadius, radius: blast.radius }];
-      modes[0].note = '맞은 부위에 붙은 탄이 잠시 뒤 그 자리에서 터지는 지연 폭발까지 계산합니다. 붙은 뒤 적이 움직여도 같은 부위에서 터진다고 가정하며, 계속 타는 피해는 뺍니다.';
+      modes[0].note = '맞은 부위에 붙은 탄이 잠시 뒤 그 자리에서 터지는 지연 폭발까지 계산합니다. 붙은 뒤 적이 움직여도 같은 부위에서 터진다고 가정합니다. 붙은 탄이 타는 피해(초당 150 × 4초 = 600)는 한 발마다 본체 체력에 더합니다.';
     }
     if (['pyrotech', 'melta-mine'].includes(weapon.id)) modes[0].note = '처음 터지는 폭발만 계산합니다. 남은 불길에 계속 닿아서 받는 피해는 더하지 않습니다.';
     for (const mode of modes) {
@@ -244,11 +255,11 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
       else if (mode.standard + mode.durable + mode.explosion + mode.explosionDurable === 0) mode.unsupported = '직접 주는 피해가 없는 지원 장비입니다. 적을 기절시키는 등의 효과를 피해로 바꿔 계산하지 않습니다.';
     }
     if (modes.every(mode => mode.unsupported)) personalUnsupported[weapon.id] = modes[0].unsupported;
-    else personalProfiles[weapon.id] = {
+    else personalProfiles[weapon.id] = withMainDot(weapon, {
       source: weapon.source, checkedAt, sourceRevision: pages[weapon.en].revision,
       note: '맞는 각도와 도탄, 화상 같은 지속 피해, 기절 같은 효과는 빼고 계산하며, 여러 부위에 함께 들어가는 피해는 합치지 않습니다. 연사·점사도 한 발씩 셉니다.',
       modes,
-    };
+    });
   }
   return { personalProfiles, personalUnsupported };
 }
