@@ -1,6 +1,7 @@
 // English for the Korean text of data-support.js, data-offense.js, data-equipment.js and data-mission.js,
 // looked up by the exact Korean string (see core/i18n.js).
 export default {
+  "레이저": "Laser",
   "자동 표적 획득": "Auto target acquisition",
   "아크": "Arc",
   "입자당 · 내구 피해 2": "Per particle · Durable damage 2",
