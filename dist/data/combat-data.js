@@ -595,6 +595,11 @@ export const weaponProfiles = {
   'one-true-flag': reviewedImpact('CQC-1_One_True_Flag', [
     shot('melee', '일반 찌르기', 200, 100, 3, 0, 0, { unit: '회', delivery: 'flag' }),
   ], '깃발 끝으로 이 부위를 찌르는 일반 공격 기준입니다. 깃발을 꽂는 동작과 방어구의 근접 피해 증가 효과는 빼고 계산합니다.'),
+  // The Defoliation Tool's blade held on a part, in seconds (data audit, user request 2026-11-27): the datamine's
+  // CQC-9 DEFOLIATION TOOL_dm 450 / durable 225 a second; AP 5, which the wiki page says it reaches after 0.5 s of contact
+  // (the datamine holds the starting 3). No burning.
+  'defoliation-tool': profile('CQC-9_Defoliation_Tool', [shot('standard', '톱날 유지', 450, 225, 5, 0, 0, { unit: '초', delivery: 'saw', magazine: null, stream: { burn: null } })],
+    '톱날을 같은 부위에 계속 대고 있을 때 걸리는 시간입니다. 관통은 0.5초 동안 닿은 뒤의 AP 5 기준이고, 처음 0.5초의 낮은 관통은 반영하지 않습니다.'),
   'speargun': reviewedImpact('S-11_Speargun', [
     // The spear's blast that lets out the gas: datamine S-11_P_E, 3 (AP 6), radii 2 / 5 m (user request 2026-11-27).
     shot('direct', '직격 기준 · 가스 피해 제외', 650, 275, 5, 3, 6, { delivery: 'harpoon', falloff: true, explosionDurable: 3, innerRadius: 2, radius: 5 }),

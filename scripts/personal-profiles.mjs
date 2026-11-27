@@ -8,8 +8,8 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
   const sprayReason = '불꽃이 몇 번 닿는지 확인되지 않아 발 단위로 계산하지 않습니다.';
   const specialReasons = {
     'double-edge-sickle': '총이 뜨거워지면 피해가 달라집니다. 피해가 바뀌는 정확한 조건을 확인하지 못해 계산하지 않습니다.',
-    arc: '던진 뒤 아크가 몇 번 발생하고 같은 부위에 몇 번 맞는지 확인되지 않아 계산하지 않습니다.',
-    'throwing-knife': '칼 한 개를 던져 맞혔을 때의 정확한 피해를 확인하지 못해 계산하지 않습니다.',
+    // A field of small stun mines (wiki G-11 Caltrops); how many an enemy steps on is unknown (data audit 2026-11-27).
+    caltrops: '땅에 떨어지면 작은 기절 지뢰 여러 개로 흩어져, 적이 몇 개를 밟는지 알 수 없어 계산하지 않습니다.',
     'stim-pistol': '치료용 장비입니다. 적에게 주는 피해를 확인하지 못해 처치 횟수는 계산하지 않습니다.',
     smoke: '연막을 펼치는 장비입니다. 적에게 주는 피해를 확인하지 못해 처치 횟수는 계산하지 않습니다.',
     smokescreen: '연막을 펼치는 장비입니다. 적에게 주는 피해를 확인하지 못해 처치 횟수는 계산하지 않습니다.',
@@ -30,7 +30,7 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
       innerRadius: stats.innerRadius, radius: stats.radius,
       delivery: pureBlast ? 'explosive' : stats.delivery,
       unit: weapon.category === 'throwable' ? '개' : stats.delivery === 'melee' ? '회' : '발',
-      ...(weapon.category === 'throwable' ? { unitLabel: ['melta-mine', 'lure-mine'].includes(weapon.id) ? '지뢰' : weapon.id === 'dynamite' ? '다이너마이트' : '수류탄' } : {}),
+      ...(weapon.category === 'throwable' ? { unitLabel: ['melta-mine', 'lure-mine'].includes(weapon.id) ? '지뢰' : weapon.id === 'dynamite' ? '다이너마이트' : weapon.id === 'throwing-knife' ? '나이프' : '수류탄' } : {}),
       magazine: weapon.category === 'throwable' ? null : magazine,
       ammoPerShot: 1,
       // Range falloff applies to the projectile's own hit (dist/core/ballistics.js).
@@ -152,10 +152,18 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
     if (weapon.delivery === 'beam' && !burst) reason = '광선을 얼마나 오래 비추는지에 따라 피해가 달라져 발 단위로 계산하지 않습니다.';
     if (weapon.delivery === 'spray') reason = sprayReason;
     if (reason) { personalUnsupported[weapon.id] = reason; continue; }
-    let modes = [makeMode(weapon, weapon, 'standard', weapon.category === 'throwable' ? '폭발 1회' : '기본 사격')];
+    let modes = [makeMode(weapon, weapon, 'standard', weapon.id === 'throwing-knife' ? '투척 1회' : weapon.category === 'throwable' ? '폭발 1회' : '기본 사격')];
     if (burst) Object.assign(modes[0], { hitCondition: { kind: 'pellets', min: 1, max: weapon.beams, projectileName: '광선' },
       note: '광선이 옆으로 넓게 퍼져 작은 부위에 모두 맞히기 어렵습니다. 거리에 따라 피해가 줄지 않습니다.' });
     if (weapon.id === 'halt') modes = weapon.variants.map((v, i) => makeMode(weapon, v, i ? 'stun' : 'flechette', i ? '기절탄' : '플레셰트탄', 8));
+    // The G-31 Arc lets out arcs like the De-Escalator: the wiki infobox gives 100 per arc '(x10)', so up to 10 arcs, all
+    // of them by default as the enemy pages count arcs (data audit, user request 2026-11-27).
+    if (weapon.id === 'arc') {
+      const arcs = Number(weapon.infoboxRaw?.damage?.match(/\(x(\d+)\)/)?.[1]);
+      const arc = weapon.variants.find(v => v.delivery === 'arc');
+      if (!arc || !(arcs > 0)) throw new Error('arc: arc record or arc count missing');
+      modes = [{ ...makeMode(weapon, arc, 'standard', '아크'), delivery: 'arc', hitCondition: { kind: 'arcs', min: 1, max: arcs, default: arcs, defaultPct: 100 } }];
+    }
     if (weapon.linkedAttacks.length) {
       modes = [makeMode(weapon, weapon, 'standard', '주 총열')];
       for (const linked of weapon.linkedAttacks) {
