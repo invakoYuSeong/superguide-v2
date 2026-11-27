@@ -70,7 +70,8 @@ const engine = {
   'belt-fed-gl': { standard: shot('GL-28_P') },
   'airburst-launcher': { flak: shot('RL-77_P', { bomblet: 'RL-77_P1' }), cluster: shot('RL-77_P2', { bomblet: 'RL-77_P3' }) },
   wasp: { submunitions: shot('StA-X3_P1', { bomblet: 'StA-X3_P' }) },
-  speargun: { direct: shot('S-11_P') },
+  // The spear's gas blast hangs off explode_id, not explode_on_impact_id (user request 2026-11-27).
+  speargun: { direct: shot('S-11_P', { blast: 'S-11_P_E' }) },
   'arc-thrower': { 'first-target': { hit: ['arc', 'ARC-3 ARC THROWER_A'] } },
   'de-escalator': { arc: { hit: ['arc', 'GL-52_P_IE_A'], carrier: 'GL-52_P' } },
   meltagun: { near: { hit: ['beam', '40-K MELTAGUN_B'] } },
