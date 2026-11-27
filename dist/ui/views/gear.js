@@ -29,7 +29,8 @@ import { L, T, lang } from '../../core/i18n.js';
 
 const DOT_ICON = { gas: 'gas', fire: 'fire', arc: 'arc', electric: 'arc' };
 const ELEMENTS = { fire: L('화상', 'Fire'), gas: L('가스', 'Gas'), arc: L('아크', 'Arc'), electric: L('아크', 'Arc') };
-const TRAIT_BADGES = { fire: L('화상', 'Fire'), guided: L('유도', 'Guided'), arc: L('아크', 'Arc'), stun: L('기절', 'Stun'), 'one-handed': L('한손', 'One-handed') };
+// Chip words (user request 2026-11-27): fire is '인화성' on chips, while damage labels keep ELEMENTS.
+const TRAIT_BADGES = { fire: L('인화성', 'Incendiary'), guided: L('유도', 'Guided'), arc: L('아크', 'Arc'), stun: L('기절', 'Stun'), 'one-handed': L('한손', 'One-handed') };
 const SORTS = [
   { id: '', name: L('기본 순서', 'Default order') },
   { id: 'damage', name: L('피해 순', 'Damage'), value: w => w.direct != null ? w.direct * (w.pellets || 1) : w.splash },
@@ -148,12 +149,13 @@ export function traits(w) {
   const list = [];
   const hole = holeTier(w);
   if (hole) list.push(html`<span class="badge outline hole-tag" title="${holeText(w, hole)}">${HOLE[hole][0]}</span>`);
-  if (w.dot?.element) list.push(badge(ELEMENTS[w.dot.element] || w.dot.element, 'bleed'));
+  if (w.dot?.element) list.push(badge(w.dot.element === 'fire' ? TRAIT_BADGES.fire : ELEMENTS[w.dot.element] || w.dot.element, 'bleed'));
   // Wiki infobox traits (traitTags); not repeated when the over-time damage badge already shows that effect.
   const dotTag = { fire: 'fire', arc: 'arc', electric: 'arc' }[w.dot?.element];
-  for (const tag of w.traitTags || []) if (tag !== dotTag) list.push(badge(TRAIT_BADGES[tag], tag === 'fire' ? 'bleed' : ''));
+  // Every secondary is one-handed, so it does not say so (user request 2026-11-27).
+  for (const tag of w.traitTags || []) if (tag !== dotTag && !(tag === 'one-handed' && w.category === 'secondary')) list.push(badge(TRAIT_BADGES[tag], tag === 'fire' ? 'bleed' : ''));
   // Weapons of the explosive type already say so with their type badge, so only the others get this one.
-  if (w.category !== 'throwable' && w.type !== 'explosives' && w.splash > 0) list.push(badge(L('폭발', 'Explosive')));
+  if (w.category !== 'throwable' && w.type !== 'explosives' && w.splash > 0) list.push(badge(L('폭발성', 'Explosive')));
   if (w.heatCapacity?.raw) list.push(badge(L('과열식', 'Heat-based')));
   if (w.pellets > 1) list.push(badge(L('산탄', 'Pellets')));
   // Selectable firing modes only: variants are damage components (an impact
