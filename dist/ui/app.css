@@ -1026,7 +1026,9 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .gear-tabs button:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 4px; }
 .gear-head p { margin-top: 8px; }
 .gear-groups button .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dot); }
-.gear-groups button .count { font-size: 12px; opacity: .6; font-weight: 500; }
+/* Counts read like the chip rows' (user request 2026-11-27). */
+.gear-groups button .count { font: 700 15px/1 var(--cond); color: var(--text-3); }
+.gear-groups button[aria-pressed="true"] .count { color: var(--accent-ink); opacity: .7; }
 .gear-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
 .gear-card .card-open { gap: 9px; }
 .gear-art { display: grid; place-items: center; height: 96px; border-radius: 8px; overflow: hidden;
