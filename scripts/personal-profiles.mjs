@@ -105,6 +105,26 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
       };
       continue;
     }
+    // G-4 Gas is counted in seconds of gas damage, not in grenades (user request 2026-11-27): its blast's Gas status
+    // poisons at once, the cloud lasts the datamine's aoe_duration, and gas takes the wiki DPS from main health through
+    // its AP. The wiki status datamine (Module:Decodedata-Attacks data.json, DPS_Gas) gives AP 6 and a 6 s poisoning.
+    if (weapon.id === 'gas') {
+      const blast = data.explosion[weapon.attacks.find(a => a.type === 'explosion')?.name];
+      const record = data.damage[blast?.damage_id];
+      const slot = [1, 2, 3].find(n => record?.[`Status_Name_${n}`] === 'Gas');
+      const pool = blast?.aoe_duration, perSecond = weapon.dot?.perSecond, linger = 6;
+      if (!slot || !(pool > 0) || !(perSecond > 0)) throw new Error('gas: Gas status, cloud time or damage per second missing');
+      personalProfiles[weapon.id] = {
+        source: weapon.source, checkedAt, sourceRevision: pages[weapon.en].revision,
+        note: `적이 가스 구름 안에 머물며 중독되는 시간입니다. 폭발이 바로 중독시키고, 그때부터 가스가 본체 체력에 초당 ${perSecond}씩 들어갑니다. 가스 구름은 ${pool}초 동안 남고, 구름을 벗어나도 ${linger}초 동안 중독됩니다. 폭발 자체의 피해(3)는 넣지 않습니다.`,
+        modes: [{
+          id: 'standard', name: '가스 구름', standard: 0, durable: 0, ap: 0, explosion: 0, explosionDurable: 0, explosionAp: 0,
+          innerRadius: null, radius: null, delivery: 'pool', unit: '초', magazine: null, ammoPerShot: 1,
+          stream: { gas: true, burnOnly: true, burn: { perSecond, ap: 6 }, pool, linger },
+        }],
+      };
+      continue;
+    }
     let reason = specialReasons[weapon.id];
     if (weapon.charge) reason = '충전했을 때의 정확한 피해가 확인되지 않아 계산하지 않습니다.';
     // A burst of beams per shot (Trident) is counted like pellets; the wiki infobox damage per shot is beams x one

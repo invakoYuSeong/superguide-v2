@@ -370,6 +370,7 @@ function solveStream(enemy, target, attack, options) {
   const base = pending(target);
   const main = target.main || enemy.main;
   const { stream } = attack;
+  if (stream.gas) return solveGas(base, target, main, stream, attack, options);
   const fire = options.fireMult;
   if (stream.fire && !known(fire)) return { ...base, reason: 'fire-mult-missing' };
   const own = stream.fire ? { ...attack, standard: attack.standard * fire, durable: attack.durable * fire } : attack;
@@ -442,6 +443,23 @@ function solveBurn(base, target, main, stream, ignition, burn, armorStops, notes
   const damage = hitDamage(own, target, main, options);
   const stage = { part: target, hits: streamSeconds(seconds), damage, events: [], contactSeconds: seconds, partTotal: 0, mainTotal: 0, burnTotal: main.hp };
   return { ...base, stages: [stage], notes: [lit, ...(seconds > stream.pool ? [poolShort(stream.pool)] : [])], hits: streamSeconds(seconds), seconds, ignitedAt: 0, outcome: bleedOrKill, via: 'main' };
+}
+
+// A gas cloud (G-4 Gas; user request 2026-11-27): its blast poisons at once and gas takes `burn.perSecond` from main
+// health through the main armor at its AP, whatever the part. No fire multiplier or ignition threshold applies; any
+// enemy resistance to gas is not known and left out. Past the cloud's time one grenade is not enough (a note).
+const cloudShort = pool => L(`가스 구름(${pool}초)보다 오래 걸려 수류탄 하나로는 모자랍니다.`, `It takes longer than the gas cloud lasts (${pool} s), so one grenade is not enough.`);
+function solveGas(base, target, main, stream, attack, options) {
+  if (target.isolated) return { ...base, outcome: 'blocked', reason: 'stream-blocked' };
+  if (!known(main.hp) || !known(main.armor)) return { ...base, reason: 'beam-data-missing' };
+  const rate = stream.burn.perSecond * armorFactor(stream.burn.ap, main.armor);
+  if (rate <= 0) return { ...base, notes: [L(`본체 장갑이 ${main.armor}라 가스(관통 ${stream.burn.ap})가 본체에 들어가지 않습니다.`, `Main armor ${main.armor} stops the gas (AP ${stream.burn.ap}).`)], outcome: 'blocked', reason: 'stream-blocked' };
+  const seconds = main.hp / rate;
+  if (seconds > MAX_STREAM_SECONDS) return { ...base, reason: 'too-many-hits' };
+  const damage = hitDamage({ ...attack, standard: 0, durable: 0 }, target, main, options);
+  const stage = { part: target, hits: streamSeconds(seconds), damage, events: [], contactSeconds: seconds, partTotal: 0, mainTotal: 0, burnTotal: main.hp };
+  const bleedOrKill = main.constitution ? 'bleed' : 'kill';
+  return { ...base, stages: [stage], notes: seconds > stream.pool ? [cloudShort(stream.pool)] : [], hits: streamSeconds(seconds), seconds, outcome: bleedOrKill, via: 'main' };
 }
 
 // --- Matchups ------------------------------------------------------------------
