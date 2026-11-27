@@ -428,7 +428,7 @@ function rankRow(entry, selected, large = false, noFatal = false) {
       : entry.spear ? L('직접 락온 불가 · 참고값', 'No direct lock-on · reference only')
       : entry.best.accumulated ? L('누적 처치 · 덩어리를 차례로 터뜨림', 'Cumulative kill · pop the lumps in turn')
       : conditional && conditional.hits < entry.best.hits ? conditionalText(conditional, entry.mode)
-      : entry.mode?.stream?.capacity ? capacityText(entry.mode.stream.capacity, entry.best.seconds ?? entry.best.hits)
+      : entry.mode?.stream?.capacity ? capacityText(entry.mode.stream.capacity, entry.best.fireSeconds ?? entry.best.seconds ?? entry.best.hits)
       : entry.defaulted ? defaultLabel(entry.mode) : assumptionTag(entry.mode);
     part = html`<span>${entry.best.target.name}</span>${aside ? html`<small>${aside}</small>` : ''}`;
     hits = html`<span class="hits">${num(entry.best.hits)}<small>${unit}${entry.best.lowerBound ? '+' : ''}</small></span>`;

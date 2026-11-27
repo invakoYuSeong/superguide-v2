@@ -230,13 +230,13 @@ for (const [id, modes] of Object.entries(stratagemAttackDamage)) {
 
 // Beams and flame streams wear a structure's health down in seconds (user request 2026-11-27): the damage per second in
 // the stratagem table (data-support.js, data-equipment.js, data-offense.js), a flame's durable damage being its normal
-// damage, burning left out. The Flame Sentry, Hot Dog, Lumberer flamethrower and the gas sprays give no damage per
+// damage, burning left out, a beam's warm-up before firing added (user request 2026-11-27). The Flame Sentry, Hot Dog, Lumberer flamethrower and the gas sprays give no damage per
 // second and stay unverified.
 for (const id of ['laser-cannon', 'flamethrower', 'cremator', 'defoliation-tool', 'laser-sentry', 'rover', 'incinerator-frv', 'orbital-laser']) {
   const item = stratagems.find(entry => entry.id === id);
   const target = demolitionProfiles[id]?.modes.find(entry => entry.id === 'standard');
   if (item?.damageKind !== 'dps' || !target || target.damage) throw new Error(`${id}: no damage per second for demolition`);
-  Object.assign(target, { unit: '초', damage: { standard: item.direct, durable: item.durable ?? item.direct, ap: item.ap, explosion: 0, explosionAp: 0, perSecond: true } });
+  Object.assign(target, { unit: '초', damage: { standard: item.direct, durable: item.durable ?? item.direct, ap: item.ap, explosion: 0, explosionAp: 0, perSecond: true, ...(item.warmUp && { warmUp: item.warmUp }) } });
 }
 
 // Per-hit damage from the stratagem table where the attack datamine has no record (user request 2026-11-27): the HMG

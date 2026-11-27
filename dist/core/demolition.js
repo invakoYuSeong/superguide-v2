@@ -52,8 +52,8 @@ export function healthDamage(structure, attack) {
   if (!['standard', 'durable', 'ap', 'explosion', 'explosionAp'].every(key => known(d[key]))) return null;
   const { direct, explosion } = hitDamage(d, structure.health, structure.health);
   const total = direct + explosion;
-  // A beam or flame stream (damage per second) counts seconds, rounded up to a tenth.
-  if (d.perSecond) return { direct, explosion, total, perSecond: true, hits: total > 0 ? Math.ceil(structure.health.hp / total * 10 - 1e-9) / 10 : null };
+  // A beam or flame stream (damage per second) counts seconds, rounded up to a tenth, after its warm-up.
+  if (d.perSecond) return { direct, explosion, total, perSecond: true, warmUp: d.warmUp ?? 0, hits: total > 0 ? Math.ceil((structure.health.hp / total + (d.warmUp ?? 0)) * 10 - 1e-9) / 10 : null };
   return { direct, explosion, total, hits: total > 0 ? Math.ceil(structure.health.hp / total) : null };
 }
 
