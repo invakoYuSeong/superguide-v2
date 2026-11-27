@@ -56,6 +56,8 @@ const KINDS = categories.flatMap(cat => [
 ]);
 const kindOf = id => KINDS.find(kind => kind.id === id);
 const matchKinds = (item, ids = state.c) => !ids.length || ids.some(id => kindOf(id).test(item));
+// Categories with nothing in the picked type are let go (they are hidden under it).
+const keepKindsInPermit = () => { if (state.p) state.c = state.c.filter(id => stratagems.some(item => kindOf(id).test(item) && permitOf(item) === state.p)); };
 // AP bands offered as filters ("unverified AP" is not one).
 const AP_FILTERS = apBands.filter(band => band.id !== 'unknown');
 const state = { c: [], ap: '', p: '', q: '', sort: '', mod: true, compare: new Set(), detail: null, variant: '', expanded: false };
@@ -92,15 +94,40 @@ function stats(item) {
 
 // Card cells are narrow: an unverified value shows as "?" there in English.
 const cellText = stat => lang === 'en' && stat.dim && stat.text === 'Unverified' ? '?' : stat.text;
-// A weapon with no reach to show (the HMG Emplacement, a support weapon whose reach is unverified; user requests
-// 2026-11-26) drops that cell on its card and detail.
-const hiddenReach = (item, reach) => item.noReach || item.category === 'support' && reach.dim && reach.text === L('미확인', 'Unverified');
+// A card shows only numbers that say something (user request 2026-11-27): no 'none' blast cell, no direct 0 on a
+// pure blast, no reach that is unverified or only a word. Room left goes to the fire rate and the capacity. Gear with no
+// attack shows its own numbers (extra stats, call-in time, limited uses, health) and no row when it has none.
 const statRow = item => {
+  if (item.utility) return statRowOf(utilityCells(item));
   const charge = CHARGE_RANGE.has(item.id) && item.variants?.length > 1 ? [stats(withVariant(item, item.variants[0])), stats(withVariant(item, item.variants.at(-1)))] : null;
-  const cells = stats(item).map((stat, index) => charge ? { ...stat, text: rangeText(charge[0][index].text, charge[1][index].text) } : stat);
-  return statRowOf(item, cells);
+  const [hit, blast, ap, reach] = stats(item).map((stat, index) => charge ? { ...stat, text: rangeText(charge[0][index].text, charge[1][index].text) } : stat);
+  // A cell that is only words ('탄종별 상이', '가스 효과') is cut off on a card: left to the details.
+  const numeric = text => /\d/.test(text ?? '');
+  const hasBlast = numeric(item.splashText) || !item.splashText && item.splash > 0 || charge != null && !blast.dim;
+  const hasHit = item.directText ? numeric(item.directText) : item.direct > 0 || charge != null;
+  const cells = [
+    ...(hasHit ? [hit] : []),
+    ...(hasBlast ? [blast] : []),
+    ap,
+    ...(reach.unit && !reach.dim && !item.noReach ? [reach] : []),
+  ];
+  // Selectable fire rates show their highest (the card cell is too narrow for the range).
+  const modes = item.rpmModes?.length > 1;
+  const rate = modes ? item.rpmModes.at(-1) : item.rpm;
+  if (cells.length < 4 && rate != null) cells.push({ label: modes ? L('최대 연사', 'Max rate') : L('연사', 'Fire rate'), text: num(rate), unit: L('/분', '/min') });
+  if (cells.length < 4 && item.magazine > 1) cells.push({ label: item.fuel ? L('연료', 'Fuel') : item.gas ? L('가스', 'Gas') : L('용량', 'Capacity'), text: num(item.magazine), unit: item.fuel || item.gas || item.countUnit ? '' : L('발', '') });
+  return statRowOf(cells);
 };
-const statRowOf = (item, cells) => html`<dl class="stat-row">${cells.filter((stat, index) => !(index === 3 && hiddenReach(item, stat))).map(stat => html`<div><dt>${stat.label}</dt><dd class="${stat.dim ? 'dim' : ''}" title="${stat.dim ? stat.text : ''}">${cellText(stat)}${stat.unit ? html`<small>${stat.unit}</small>` : ''}</dd></div>`)}</dl>`;
+function utilityCells(item) {
+  const timing = timingOf(item), body = stratagemStats[item.id]?.body;
+  return [
+    ...(item.extraStats ?? []).filter(stat => typeof stat.value === 'number').slice(0, 2).map(stat => ({ label: T(stat.label), text: num(stat.value), unit: T(stat.unit ?? '') })),
+    ...(timing?.callIn > 0 ? [{ label: L('호출', 'Call-in'), text: num(timing.callIn), unit: L('초', 's') }] : []),
+    ...(typeof timing?.uses === 'number' ? [{ label: L('사용 횟수', 'Uses'), text: num(timing.uses), unit: L('회', '') }] : []),
+    ...(body?.health != null && !body.drone ? [{ label: L('체력', 'Health'), text: num(body.health) }] : []),
+  ].slice(0, 4);
+}
+const statRowOf = cells => cells.length ? html`<dl class="stat-row" style="--cols:${cells.length}">${cells.map(stat => html`<div><dt>${stat.label}</dt><dd class="${stat.dim ? 'dim' : ''}" title="${stat.dim ? stat.text : ''}">${cellText(stat)}${stat.unit ? html`<small>${stat.unit}</small>` : ''}</dd></div>`)}</dl>` : '';
 
 // One-line numbers for a mode, used on cards and in the comparison table.
 function variantBrief(item, variant) {
@@ -195,32 +222,20 @@ function showTab() {
 
 function renderList() {
   const items = visibleItems();
-  // Count categories and permit types in a single scan over stratagems.
-  const catCounts = new Map(), permitCounts = new Map();
-  let total = 0, permitAll = 0, catAll = 0;
+  // The type (permit) comes first: the categories under it count only its stratagems, and a category with none of
+  // them is hidden (user request 2026-11-27).
+  const catCounts = new Map();
+  let total = 0, catAll = 0;
   for (const item of stratagems) {
-    const matchCat = matchKinds(item);
-    const permit = permitOf(item);
-    const matchPermit = !state.p || permit === state.p;
-    if (matchCat && matchPermit) total++;
-    if (matchPermit) {
-      catAll++;
-      for (const kind of KINDS) if (kind.test(item)) catCounts.set(kind.id, (catCounts.get(kind.id) || 0) + 1);
-    }
-    if (matchCat) {
-      permitAll++;
-      permitCounts.set(permit, (permitCounts.get(permit) || 0) + 1);
-    }
+    if (state.p && permitOf(item) !== state.p) continue;
+    catAll++;
+    if (matchKinds(item)) total++;
+    for (const kind of KINDS) if (kind.test(item)) catCounts.set(kind.id, (catCounts.get(kind.id) || 0) + 1);
   }
   for (const chip of $$('[data-cat]', root)) {
     const n = chip.dataset.cat ? (catCounts.get(chip.dataset.cat) || 0) : catAll;
     chip.querySelector('.count').textContent = n;
-    chip.classList.toggle('is-empty', !n);
-  }
-  for (const chip of $$('[data-permit]', root)) {
-    const n = chip.dataset.permit ? (permitCounts.get(chip.dataset.permit) || 0) : permitAll;
-    if (chip.dataset.permit) chip.querySelector('.count').textContent = n;
-    chip.classList.toggle('is-empty', !n);
+    chip.hidden = !n;
   }
   $('#arsenal-count').innerHTML = html`<span>${L(html`<b>${items.length}</b>개 표시 · 전체 ${total}개`, html`Showing <b>${items.length}</b> of ${total}`)}</span>`.toString();
   render($('#arsenal-grid'), items.length ? items.map(card) : html`<div class="empty" style="grid-column:1/-1"><h3>${L('맞는 스트라타젬이 없습니다', 'No matching stratagems')}</h3><p>${L('검색어를 줄이거나 필터를 해제해 보세요.', 'Try a shorter search or clear the filters.')}</p><button class="button" type="button" data-reset>${L('필터 초기화', 'Reset filters')}</button></div>`);
@@ -849,13 +864,13 @@ export function mount(container, context) {
       <label class="field">${icon('search', 18)}<span class="sr-only">${L('스트라타젬 검색', 'Search stratagems')}</span><input class="input" id="arsenal-q" type="search" placeholder="${L('이름·코드·용도 검색 — 순서를 섞어도 됩니다 (예: 도밀타)', 'Search by name, code or role')}" autocomplete="off"></label>
       <label><span class="sr-only">${L('정렬', 'Sort')}</span><select class="select" id="arsenal-sort">${SORTS.map(sort => html`<option value="${sort.id}">${sort.name}</option>`)}</select></label>
     </div>
+    <div class="segmented gear-groups" role="group" aria-label="${L('스트라타젬 구분', 'Stratagem type')}"><button type="button" data-permit="">${L('전체', 'All')} <span class="count">${stratagems.length}</span></button>${PERMITS.map(permit => html`<button type="button" data-permit="${permit.id}" style="--dot:${permit.color}"><span class="dot"></span>${permit.name} <span class="count">${stratagems.filter(item => permitOf(item) === permit.id).length}</span></button>`)}</div>
     <div class="chip-row">
       <div class="chips" role="group" aria-label="${L('종류', 'Category')}"><button class="chip" type="button" data-cat="">${L('전체', 'All')} <span class="count">${stratagems.length}</span></button>${KINDS.map(kind => html`<button class="chip" type="button" data-cat="${kind.id}" style="--dot:${kind.color}"><span class="dot"></span>${kind.name} <span class="count">${stratagems.filter(kind.test).length}</span></button>`)}</div>
       <div class="chips" role="group" aria-label="${L('함선 모듈', 'Ship modules')}"><button class="chip" type="button" data-mod="on">${L('함선 모듈 적용', 'Ship modules on')}</button><button class="chip" type="button" data-mod="off">${L('미적용', 'Off')}</button></div>
     </div>
     <div class="chip-row">
       <div class="chips" role="group" aria-label="${L('관통력', 'Penetration')}"><button class="chip" type="button" data-ap="">${L('모든 관통력', 'Any penetration')}</button>${AP_FILTERS.map(band => html`<button class="chip" type="button" data-ap="${band.id}">${band.name} <span class="count">${band.label}</span></button>`)}</div>
-      <div class="chips" role="group" aria-label="${L('스트라타젬 구분', 'Stratagem type')}"><button class="chip" type="button" data-permit="">${L('전체', 'All')}</button>${PERMITS.map(permit => html`<button class="chip" type="button" data-permit="${permit.id}" style="--dot:${permit.color}"><span class="dot"></span>${permit.name} <span class="count">${stratagems.filter(item => permitOf(item) === permit.id).length}</span></button>`)}</div>
     </div>
   </div>
   <div class="arsenal-meta"><span id="arsenal-count" role="status"></span><button class="link" type="button" data-reset data-reset-inline>${L('필터 초기화', 'Reset filters')}</button></div>
@@ -874,14 +889,12 @@ export function mount(container, context) {
     if (target.dataset.cat != null) {
       const id = target.dataset.cat;
       state.c = !id ? [] : state.c.includes(id) ? state.c.filter(c => c !== id) : [...state.c, id];
-      // A type that has nothing in the new categories is let go.
-      if (state.p && state.c.length && !stratagems.some(item => matchKinds(item) && permitOf(item) === state.p)) state.p = '';
       renderList(); syncUrl();
     }
     else if (target.dataset.ap != null) { state.ap = state.ap === target.dataset.ap ? '' : target.dataset.ap; renderList(); syncUrl(); }
     else if (target.dataset.permit != null) {
-      state.p = state.p === target.dataset.permit ? '' : target.dataset.permit;
-      if (state.c.length && state.p && !stratagems.some(item => matchKinds(item) && permitOf(item) === state.p)) state.c = [];
+      state.p = target.dataset.permit;
+      keepKindsInPermit();
       renderList(); syncUrl();
     }
     else if (target.dataset.mod) { state.mod = target.dataset.mod === 'on'; setModulesOn(state.mod); renderList(); syncUrl(); }
@@ -911,9 +924,8 @@ export function update(route) {
     q: q.q || '', sort: SORTS.some(sort => sort.id === q.sort) ? q.sort : '',
     mod: q.mod !== 'off',
   });
-  // A category and type that cannot meet (from a link) drop the type, as a click would.
-  const conflict = state.c.length && state.p && !stratagems.some(item => matchKinds(item) && permitOf(item) === state.p);
-  if (conflict) state.p = '';
+  // Categories a linked type has nothing in are dropped, as picking the type would.
+  keepKindsInPermit();
   setModulesOn(state.mod);
   $('#arsenal-q', root).value = state.q;
   $('#arsenal-sort', root).value = state.sort;
