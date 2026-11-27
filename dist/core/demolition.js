@@ -49,6 +49,8 @@ function checkForce(route, attack) {
 export function healthDamage(structure, attack) {
   if (!structure.health || !attack?.damage) return null;
   const d = attack.damage;
+  // Gear that deals no damage at all (smoke, stun, shields; damage.none) wears nothing down.
+  if (d.none) return { direct: 0, explosion: 0, total: 0, hits: null };
   if (!['standard', 'durable', 'ap', 'explosion', 'explosionAp'].every(key => known(d[key]))) return null;
   const { direct, explosion } = hitDamage(d, structure.health, structure.health);
   const total = direct + explosion;
@@ -80,8 +82,9 @@ export function solveDemolition(structure, profile, attack, { shieldCleared = fa
   else if (health?.hits) Object.assign(result, { outcome: 'health', method: 'health', hits: health.hits, reason: 'health' });
   else if (opening) Object.assign(result, { outcome: 'demolish', method: 'force', route: opening.route, via: opening.via, reason: 'force-opening' });
   else if (routes.some(row => row.verdict === 'unknown')) result.reason = structure.routes.every(route => route.threshold == null) ? 'threshold-unknown' : 'force-unknown';
-  else if (structure.health && !health) result.reason = 'health-unknown';
-  else Object.assign(result, { outcome: 'blocked', reason: health ? 'blocked-armor' : 'blocked-force' });
+  // Why the health path is left out, where the data says (attack.healthNote; user request 2026-11-27).
+  else if (structure.health && !health) Object.assign(result, { reason: 'health-unknown', ...(attack.healthNote && { healthNote: attack.healthNote }) });
+  else Object.assign(result, { outcome: 'blocked', reason: attack.damage?.none && structure.health ? 'blocked-no-damage' : health ? 'blocked-armor' : 'blocked-force' });
 
   if (result.method) {
     if (result.route?.opening) result.conditions.push({ kind: 'opening', route: result.route });

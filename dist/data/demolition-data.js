@@ -242,6 +242,23 @@ for (const id of ['laser-cannon', 'flamethrower', 'cremator', 'defoliation-tool'
 // Per-hit damage from the stratagem table where the attack datamine has no record (user request 2026-11-27): the HMG
 // Emplacement's round, one Tesla Tower or K-9 arc, the Hellbomb blast. The Anti-Tank Emplacement's durable damage is
 // not given and stays unverified.
+// The Anti-Tank Emplacement's shell from the game data sheet (E/AT-12, game build 26568081: 1,300 / durable 1,300 / AP 6,
+// blast 150 / durable 150 / AP 3; user request 2026-11-27): the wiki gives no durable damage for it.
+demolitionProfiles['at-emplacement'].modes[0].damage = damage(1300, 1300, 6, 150, 3);
+// Why the rest have no health path (user request 2026-11-27): gas is not counted (as on the enemy pages), these flames
+// give no damage per second, and how many arcs, fragments, bomblets or pellets reach a structure is unknown.
+const HEALTH_NOTES = {
+  sterilizer: '가스 피해는 계산하지 않습니다.', 'dog-breath': '가스 피해는 계산하지 않습니다.',
+  'flame-sentry': '초당 화염 피해가 알려지지 않았습니다.', 'hot-dog': '초당 화염 피해가 알려지지 않았습니다.', 'lumberer/flame': '초당 화염 피해가 알려지지 않았습니다.',
+  'de-escalator': '아크가 시설에 몇 번 닿는지 알려지지 않았습니다.', 'orbital-airburst': '공중에서 터진 파편이 시설에 몇 개 맞는지 알려지지 않았습니다.',
+  'eagle-cluster': '자탄이 시설에 몇 개 맞는지 알려지지 않았습니다.', breakthrough: '산탄 펠릿이 시설에 몇 개 맞는지 알려지지 않았습니다.',
+};
+for (const [key, note] of Object.entries(HEALTH_NOTES)) {
+  const [id, modeId] = key.split('/');
+  const target = modeId ? demolitionProfiles[id].modes.find(entry => entry.id === modeId) : demolitionProfiles[id].modes[0];
+  if (!target || target.damage) throw new Error(`${key}: no mode, or it already has structure damage`);
+  target.healthNote = note;
+}
 for (const id of ['hmg-emplacement', 'tesla-tower', 'k9', 'hellbomb', 'portable-hellbomb']) {
   const item = stratagems.find(entry => entry.id === id), target = demolitionProfiles[id].modes[0];
   const direct = item.direct || 0;

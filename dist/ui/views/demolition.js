@@ -8,7 +8,7 @@ import { solveDemolition, structureOverview, forceRange } from '../../core/demol
 import { search, stratagemFields, collabKeywords } from '../../core/search.js';
 import { warbondSources } from '../../data/warbond-sources.js';
 import { personalWeapons } from '../../data/personal-weapons.js';
-import { personalProfiles } from '../../data/personal-profiles.js';
+import { personalProfiles, personalUnsupported } from '../../data/personal-profiles.js';
 import { weaponImages } from '../../data/weapon-images.js';
 import { GROUPS, groupOf, typeName, displayName } from '../gear-shared.js';
 import { personalNames } from '../../core/search.js';
@@ -53,8 +53,18 @@ const gearMode = (w, mode) => {
   };
 };
 const shotModes = w => (personalProfiles[w.id]?.modes ?? []).filter(mode => !mode.stream);
+// Beams and flame streams wear health down in seconds, after a beam's warm-up, as the stratagems do (user request
+// 2026-11-27); the Immolation's fire pool is not counted on structures.
+const streamModes = w => (personalProfiles[w.id]?.modes ?? []).filter(mode => mode.stream && !mode.stream.burnOnly);
+const streamMode = (w, mode) => ({ ...gearMode(w, null), id: mode.id, name: mode.name, unit: '초',
+  damage: { standard: mode.standard, durable: mode.durable, ap: mode.ap, explosion: 0, explosionAp: 0, perSecond: true, ...(mode.stream.warmUp && { warmUp: mode.stream.warmUp }) } });
+// Gear that deals no damage (personal-profiles.js personalUnsupported says so), and why the others have no health path.
+const NO_DAMAGE = new Set(['stun', 'urchin', 'smoke', 'smokescreen', 'shield', 'stim-pistol']);
+const POOL_NOTE = L('불 웅덩이가 시설에 주는 피해는 알려지지 않았습니다.', 'The fire pool damage to structures is unknown.');
+const unshot = w => ({ ...gearMode(w, null), ...(NO_DAMAGE.has(w.id) ? { damage: { none: true } }
+  : { healthNote: personalProfiles[w.id]?.modes.some(mode => mode.stream?.burnOnly) ? POOL_NOTE : personalUnsupported[w.id] }) });
 const gearProfiles = Object.fromEntries(personalWeapons.map(w => [w.id, {
-  source: w.source, modes: shotModes(w).length ? shotModes(w).map(mode => gearMode(w, mode)) : [gearMode(w, null)],
+  source: w.source, modes: [...shotModes(w).map(mode => gearMode(w, mode)), ...streamModes(w).map(mode => streamMode(w, mode))].concat(shotModes(w).length || streamModes(w).length ? [] : [unshot(w)]),
 }]));
 const gearById = new Map(personalWeapons.map(w => [w.id, w]));
 const gearFields = w => ({ names: personalNames(w), text: [typeName(w.type), groupOf(w.category).name], keywords: collabKeywords(warbondSources[`gear/${w.id}`]?.id) });
@@ -81,6 +91,7 @@ const REASON = {
   // falls short (user requests 2026-11-27).
   'blocked-armor': L('철거력과 장갑 관통이 모두 부족합니다.', 'Neither its demolition force nor its armor penetration is enough.'),
   'blocked-force': L('철거력이 부족합니다.', 'Not enough demolition force.'),
+  'blocked-no-damage': L('피해를 주지 않는 장비이고, 철거력도 부족합니다.', 'It deals no damage, and its demolition force falls short.'),
   'blocked-known': L('수치로는 가능해 보이지만, 실제로는 이 시설을 부수지 못하는 것으로 알려져 있습니다.', 'The numbers suggest it could, but in play it is known not to destroy this structure.'),
 };
 const forceText = (value, unknown) => {
@@ -122,6 +133,7 @@ function howText(result) {
   // A beam or flame stream (counted in seconds) demolishes as soon as it touches.
   if (result.method === 'force' && result.unit === '초') return html`${L(`${result.route.name}에 닿으면 바로 철거`, `Demolishes the ${T(result.route.name)} as soon as it touches`)}${reachText(result.reach)}`;
   if (result.method === 'force') return html`${L(`${result.route.name}에 ${result.via === 'explosion' ? '폭발' : '직접 명중'} 1${result.unit}로 철거`, `One ${result.via === 'explosion' ? 'explosion' : 'direct hit'} on the ${T(result.route.name)} demolishes it`)}${reachText(result.reach)}`;
+  if (result.reason === 'health-unknown' && result.healthNote) return L(`철거력은 부족합니다. ${result.healthNote}`, `Not enough demolition force. ${T(result.healthNote)}`);
   return REASON[result.reason] || '';
 }
 
@@ -246,7 +258,7 @@ function resultCard(row, profile, mode) {
     <details class="disclosure"><summary>${L('판정 근거', 'Why')}</summary><div>
       <ul class="notes">${row.routes.map(result => html`<li>${result.route.name}: ${L('철거력', 'demolition force')} ${thresholdText(result.route)}${result.route.explosiveOnly ? html` (${blastIcon()}${L('내부 폭발', 'explosion inside')})` : ''} — ${result.parts.filter(part => part.verdict !== 'n/a').map(part => `${part.kind === 'direct' ? L('직접', 'direct') : L('폭발', 'blast')} ${forceText(mode[part.kind], mode.forceUnknown)} ${verdictWord[part.verdict]}`).join(' / ')}</li>`)}</ul>
       ${row.health?.perSecond ? html`<p class="note">${L('체력 계산', 'Health math')}: ${L('초당', 'per second')} ${num(row.health.total)}${row.health.hits ? L(` → ${num(s.health.hp)} ÷ ${num(row.health.total)}${row.health.warmUp ? ` + 예열 ${num(row.health.warmUp)}` : ''} = ${num(row.health.hits)}초 (0.1초 단위 올림)`, ` → ${num(s.health.hp)} ÷ ${num(row.health.total)}${row.health.warmUp ? ` + ${num(row.health.warmUp)} warm-up` : ''} = ${num(row.health.hits)} s (rounded up to 0.1 s)`) : L(' → 피해 없음', ' → no damage')}</p>`
-      : row.health ? html`<p class="note">${L('체력 계산', 'Health math')}: ${L('직격', 'direct')} ${num(row.health.direct)} + ${L('폭발', 'blast')} ${num(row.health.explosion)} = ${num(row.health.total)}${row.health.hits ? L(` → ${num(s.health.hp)} ÷ ${num(row.health.total)} = ${num(row.health.hits)}${row.unit} (올림)`, ` → ${num(s.health.hp)} ÷ ${num(row.health.total)} = ${num(row.health.hits)}${unitText(row.unit, row.health.hits)} (rounded up)`) : L(' → 피해 없음', ' → no damage')}</p>` : s.health ? html`<p class="note">${L('체력 계산: 이 공격의 시설 피해가 확인되지 않았습니다.', 'Health math: this attack\'s structure damage is unverified.')}</p>` : ''}
+      : row.health ? html`<p class="note">${L('체력 계산', 'Health math')}: ${L('직격', 'direct')} ${num(row.health.direct)} + ${L('폭발', 'blast')} ${num(row.health.explosion)} = ${num(row.health.total)}${row.health.hits ? L(` → ${num(s.health.hp)} ÷ ${num(row.health.total)} = ${num(row.health.hits)}${row.unit} (올림)`, ` → ${num(s.health.hp)} ÷ ${num(row.health.total)} = ${num(row.health.hits)}${unitText(row.unit, row.health.hits)} (rounded up)`) : L(' → 피해 없음', ' → no damage')}</p>` : s.health ? html`<p class="note">${row.healthNote ? L(`체력 계산: ${row.healthNote}`, `Health math: ${T(row.healthNote)}`) : L('체력 계산: 이 공격의 시설 피해가 확인되지 않았습니다.', 'Health math: this attack\'s structure damage is unverified.')}</p>` : ''}
       <p class="note">${s.tip}</p>
     </div></details>
   </article>`;
