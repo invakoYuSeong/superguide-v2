@@ -29,7 +29,8 @@ import { L, T, lang } from '../../core/i18n.js';
 
 const DOT_ICON = { gas: 'gas', fire: 'fire', arc: 'arc', electric: 'arc' };
 const ELEMENTS = { fire: L('화상', 'Fire'), gas: L('가스', 'Gas'), arc: L('아크', 'Arc'), electric: L('아크', 'Arc') };
-// Chip words (user request 2026-11-27): fire is '인화성' on chips, while damage labels keep ELEMENTS.
+// Chip words, the game's trait names (user requests 2026-11-27): fire is '인화성' (INCENDIARY) on chips, while damage
+// labels keep ELEMENTS; arc stays '아크' (ARC).
 const TRAIT_BADGES = { fire: L('인화성', 'Incendiary'), guided: L('유도', 'Guided'), arc: L('아크', 'Arc'), stun: L('기절', 'Stun'), 'one-handed': L('한손', 'One-handed') };
 const SORTS = [
   { id: '', name: L('기본 순서', 'Default order') },
@@ -168,7 +169,8 @@ export function traits(w) {
   if (sound) list.push(html`<span class="badge" title="${sound[1]}">${sound[0]}</span>`);
   const hole = holeTier(w);
   if (hole) list.push(html`<span class="badge outline hole-tag" title="${holeText(w, hole)}">${HOLE[hole][0]}</span>`);
-  if (w.dot?.element) list.push(badge(w.dot.element === 'fire' ? TRAIT_BADGES.fire : ELEMENTS[w.dot.element] || w.dot.element, 'bleed'));
+  // Gas reads '부식성', the game's word for the CAUSTIC trait (user request 2026-11-27).
+  if (w.dot?.element) list.push(badge(w.dot.element === 'fire' ? TRAIT_BADGES.fire : w.dot.element === 'gas' ? L('부식성', 'Caustic') : ELEMENTS[w.dot.element] || w.dot.element, 'bleed'));
   // Wiki infobox traits (traitTags); not repeated when the over-time damage badge already shows that effect.
   const dotTag = { fire: 'fire', arc: 'arc', electric: 'arc' }[w.dot?.element];
   // Every secondary is one-handed, so it does not say so (user request 2026-11-27).
