@@ -115,13 +115,22 @@ const statRow = item => {
   const modes = item.rpmModes?.length > 1;
   const rate = modes ? item.rpmModes.at(-1) : item.rpm;
   if (cells.length < 4 && rate != null) cells.push({ label: modes ? L('최대 연사', 'Max rate') : L('연사', 'Fire rate'), text: num(rate), unit: L('/분', '/min') });
+  // The Breakthrough's shield bash (user request 2026-11-27).
+  const bash = item.extraStats?.find(stat => stat.label === '방패 타격');
+  if (cells.length < 4 && bash) cells.push({ label: L('방패 타격', 'Shield bash'), text: num(bash.value) });
   if (cells.length < 4 && item.magazine > 1) cells.push({ label: item.fuel ? L('연료', 'Fuel') : item.gas ? L('가스', 'Gas') : L('용량', 'Capacity'), text: num(item.magazine), unit: item.fuel || item.gas || item.countUnit ? '' : L('발', '') });
   return statRowOf(cells);
 };
+// Jump and hover packs show their recharge, shields what they hold (user request 2026-11-27): an energy shield's
+// capacity, a ballistic shield's own health.
 function utilityCells(item) {
-  const timing = timingOf(item), body = stratagemStats[item.id]?.body;
+  const timing = timingOf(item), body = stratagemStats[item.id]?.body, recharge = stratagemStats[item.id]?.times?.recharge;
+  const guard = item.defense?.type === 'energy' ? { label: L('보호막 용량', 'Shield capacity'), value: item.defense.shield?.capacity }
+    : item.defense?.type === 'ballistic' ? { label: L('방패 체력', 'Shield health'), value: item.defense.body?.hp } : null;
   return [
     ...(item.extraStats ?? []).filter(stat => typeof stat.value === 'number').slice(0, 2).map(stat => ({ label: T(stat.label), text: num(stat.value), unit: T(stat.unit ?? '') })),
+    ...(recharge != null ? [{ label: L('재충전', 'Recharge'), text: num(recharge), unit: L('초', 's') }] : []),
+    ...(guard?.value != null ? [{ label: guard.label, text: num(guard.value) }] : []),
     ...(timing?.callIn > 0 ? [{ label: L('호출', 'Call-in'), text: num(timing.callIn), unit: L('초', 's') }] : []),
     ...(typeof timing?.uses === 'number' ? [{ label: L('사용 횟수', 'Uses'), text: num(timing.uses), unit: L('회', '') }] : []),
     ...(body?.health != null && !body.drone ? [{ label: L('체력', 'Health'), text: num(body.health) }] : []),
@@ -502,9 +511,9 @@ const DIRECT_KINDS = ['direct', 'beam', 'arc', 'spray'];
 // Explosions (the blast, an overcharge, a backblast) carry the blast icon in front of their name.
 const BLAST_KINDS = ['blast', 'overcharge', 'backblast', 'wreck'];
 // What a continuous attack is made of: gas (items with a gas damage cell), fire (the 화염 tag) or a laser
-// (a beam in the datamine attacks, the 레이저 tag, or the Orbital Laser, whose datamine attack is a spray).
+// (a beam in the datamine attacks, or the Orbital Laser, whose datamine attack is a spray).
 const streamOf = item => item.extraStats?.some(cell => cell.icon === 'gas') ? 'gas' : item.tags?.includes('화염') ? 'fire'
-  : item.tags?.includes('레이저') || item.id === 'orbital-laser' || stratagemStats[item.id]?.forces?.some(group => group.parts.some(part => part.kind === 'beam')) ? 'laser' : '';
+  : item.id === 'orbital-laser' || stratagemStats[item.id]?.forces?.some(group => group.parts.some(part => part.kind === 'beam')) ? 'laser' : '';
 // What the main hit is, for its labels (user request 2026-11-26): a spray particle (a mode whose unit says so), a
 // direct hit, an arc (a datamine arc, or an arc weapon with no datamine record: Tesla Tower), a laser beam (the
 // Orbital Laser's datamine attack is a spray) or a spray.
@@ -864,10 +873,12 @@ export function mount(container, context) {
       <label class="field">${icon('search', 18)}<span class="sr-only">${L('스트라타젬 검색', 'Search stratagems')}</span><input class="input" id="arsenal-q" type="search" placeholder="${L('이름·코드·용도 검색 — 순서를 섞어도 됩니다 (예: 도밀타)', 'Search by name, code or role')}" autocomplete="off"></label>
       <label><span class="sr-only">${L('정렬', 'Sort')}</span><select class="select" id="arsenal-sort">${SORTS.map(sort => html`<option value="${sort.id}">${sort.name}</option>`)}</select></label>
     </div>
+    <div class="chip-row">
     <div class="segmented gear-groups" role="group" aria-label="${L('스트라타젬 구분', 'Stratagem type')}"><button type="button" data-permit="">${L('전체', 'All')} <span class="count">${stratagems.length}</span></button>${PERMITS.map(permit => html`<button type="button" data-permit="${permit.id}" style="--dot:${permit.color}"><span class="dot"></span>${permit.name} <span class="count">${stratagems.filter(item => permitOf(item) === permit.id).length}</span></button>`)}</div>
+      <div class="segmented" role="group" aria-label="${L('함선 모듈', 'Ship modules')}"><button type="button" data-mod="on">${L('함선 모듈 적용', 'Ship modules on')}</button><button type="button" data-mod="off">${L('미적용', 'Off')}</button></div>
+    </div>
     <div class="chip-row">
       <div class="chips" role="group" aria-label="${L('종류', 'Category')}"><button class="chip" type="button" data-cat="">${L('전체', 'All')} <span class="count">${stratagems.length}</span></button>${KINDS.map(kind => html`<button class="chip" type="button" data-cat="${kind.id}" style="--dot:${kind.color}"><span class="dot"></span>${kind.name} <span class="count">${stratagems.filter(kind.test).length}</span></button>`)}</div>
-      <div class="chips" role="group" aria-label="${L('함선 모듈', 'Ship modules')}"><button class="chip" type="button" data-mod="on">${L('함선 모듈 적용', 'Ship modules on')}</button><button class="chip" type="button" data-mod="off">${L('미적용', 'Off')}</button></div>
     </div>
     <div class="chip-row">
       <div class="chips" role="group" aria-label="${L('관통력', 'Penetration')}"><button class="chip" type="button" data-ap="">${L('모든 관통력', 'Any penetration')}</button>${AP_FILTERS.map(band => html`<button class="chip" type="button" data-ap="${band.id}">${band.name} <span class="count">${band.label}</span></button>`)}</div>
