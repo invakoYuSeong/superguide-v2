@@ -152,6 +152,18 @@ kbd { font: 600 11px/1 var(--mono); padding: 3px 5px; border: 1px solid var(--li
 .search-trigger kbd { margin-left: auto; }
 .icon-button { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-2); }
 .icon-button:hover { color: var(--text); border-color: var(--text-3); }
+/* Text size (header): the whole page scales, layout included (user request 2026-11-27). */
+:root[data-size="small"] { zoom: .9; }
+:root[data-size="large"] { zoom: 1.12; }
+:root[data-size="xlarge"] { zoom: 1.25; }
+.size-picker { position: relative; }
+.size-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; min-width: 120px; display: grid; padding: 4px; border: 1px solid var(--line-strong); background: var(--surface); box-shadow: 0 8px 24px rgb(0 0 0 / .25); }
+.size-menu[hidden] { display: none; }
+.size-menu button { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 0; background: none; color: var(--text-2); text-align: left; font-size: 14px; white-space: nowrap; }
+.size-menu button::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+.size-menu button[aria-checked="true"] { color: var(--text); font-weight: 700; }
+.size-menu button[aria-checked="true"]::before { background: currentColor; }
+.size-menu button:hover, .size-menu button:focus-visible { background: var(--field); color: var(--text); }
 /* The English edition stays hidden for the moment it takes to swap the header
    text and load the dictionary (index.html reveals it after 4 s regardless). */
 :root[lang="en"]:not([data-i18n-ready]) body { visibility: hidden; }
