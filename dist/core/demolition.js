@@ -46,8 +46,21 @@ function checkForce(route, attack) {
   return { route, parts, via: winner?.kind ?? null, verdict: winner ? 'pass' : parts.some(part => part.verdict === 'unknown') ? 'unknown' : 'short' };
 }
 
-export function healthDamage(structure, attack) {
-  if (!structure.health || !attack?.damage) return null;
+// Hits that land for a hit rate, as on the enemy pages: at least `min`, else the rounded share of `max`.
+export const hitCountOf = (hits, pct) => pct <= 0 && hits.min === 0 ? 0 : Math.max(hits.min, Math.round(hits.max * pct / 100));
+const DAMAGE_KEYS = ['standard', 'durable', 'ap', 'explosion', 'explosionAp'];
+export function healthDamage(structure, attack, { hitPct } = {}) {
+  if (!structure.health || !(attack?.damage || attack?.hits)) return null;
+  // Pellets, arcs, bomblets or fragments: what lands once per shot plus the hits the rate gives (user request 2026-11-27).
+  if (attack.hits) {
+    const h = attack.hits, pct = hitPct?.[attack.hitKey] ?? h.defaultPct, count = hitCountOf(h, pct);
+    const parts = [h.base, h.each].filter(Boolean);
+    if (!parts.every(d => DAMAGE_KEYS.every(key => known(d[key] ?? (key.startsWith('explosion') ? 0 : null))))) return null;
+    const of = d => d ? hitDamage({ explosion: 0, explosionAp: 0, ...d }, structure.health, structure.health) : { direct: 0, explosion: 0 };
+    const base = of(h.base), each = of(h.each);
+    const direct = base.direct + count * each.direct, explosion = base.explosion + count * each.explosion, total = direct + explosion;
+    return { direct, explosion, total, hitCount: count, hitPct: pct, hits: total > 0 ? Math.ceil(structure.health.hp / total) : null };
+  }
   const d = attack.damage;
   // Gear that deals no damage at all (smoke, stun, shields; damage.none) wears nothing down.
   if (d.none) return { direct: 0, explosion: 0, total: 0, hits: null };
@@ -63,14 +76,14 @@ export function healthDamage(structure, attack) {
  * outcome: demolish | health | conditional | blocked | unknown
  * conditions: [{ kind: 'opening'|'aim'|'shield'|'jammer', text? }]
  */
-export function solveDemolition(structure, profile, attack, { shieldCleared = false, jammerDisabled = false } = {}) {
+export function solveDemolition(structure, profile, attack, { shieldCleared = false, jammerDisabled = false, hitPct } = {}) {
   const base = { structure, outcome: 'unknown', method: null, route: null, via: null, hits: null, unit: attack?.unit || '발', conditions: [], routes: [], health: null };
   if (!profile || !attack) return { ...base, reason: 'no-data' };
   // A structure the stratagem is known not to destroy, whatever its numbers say (profile.notOn).
   if (profile.notOn?.includes(structure.id)) return { ...base, outcome: 'blocked', reason: 'blocked-known' };
 
   const routes = structure.routes.map(route => checkForce(route, attack));
-  const health = healthDamage(structure, attack);
+  const health = healthDamage(structure, attack, { hitPct });
   const outer = routes.find(row => row.verdict === 'pass' && !row.route.opening);
   const opening = routes.find(row => row.verdict === 'pass' && row.route.opening);
   const result = { ...base, routes, health };

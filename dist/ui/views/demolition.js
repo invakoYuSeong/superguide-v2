@@ -4,7 +4,8 @@ import { pickerStructureImages } from '../../data/selector-images.js';
 import { structureObjectives } from '../../data/structure-objectives.js';
 import { wikiIcons } from '../../data/wiki-icons.js';
 import { stratagems, stratagemById, categories, categoryOf } from '../../core/catalog.js';
-import { solveDemolition, structureOverview, forceRange } from '../../core/demolition.js';
+import { solveDemolition, structureOverview, forceRange, hitCountOf } from '../../core/demolition.js';
+import { stratagemStats } from '../../data/stratagem-stats.js';
 import { search, stratagemFields, collabKeywords } from '../../core/search.js';
 import { warbondSources } from '../../data/warbond-sources.js';
 import { personalWeapons } from '../../data/personal-weapons.js';
@@ -50,7 +51,23 @@ const gearMode = (w, mode) => {
     ...(radii && explosion > 0 && { blast: { inner: radii.innerRadius, outer: radii.radius, wide: false } }),
     damage: mode ? { standard: mode.standard ?? 0, durable: mode.durable ?? 0, ap: mode.ap ?? 0, explosion: blast.standard, explosionAp: blast.ap, explosionDurable: blast.durable } : null,
     unit: mode?.unit || '발', ...(SHIELD_BYPASS.has(w.id) && { shieldBypass: true }),
+    ...(mode?.hitCondition && gearHits(w, mode)),
   };
+};
+// Pellets and arcs (each is the mode's own hit, after a grenade that lets out the arcs), fragments and bomblets (the main
+// shot or blast once, then each fragment): counted by the hit rate (user request 2026-11-27).
+const gearHits = (w, mode) => {
+  const c = mode.hitCondition, own = { standard: mode.standard, durable: mode.durable, ap: mode.ap, explosion: mode.explosion ?? 0, explosionAp: mode.explosionAp ?? 0, explosionDurable: mode.explosionDurable };
+  const spread = ['pellets', 'arcs'].includes(c.kind);
+  return { hitKey: `gear:${w.id}/${mode.id}`, hits: { kind: c.kind, min: c.min, max: c.max, defaultPct: c.defaultPct ?? HIT_KINDS[c.kind].pct,
+    each: spread ? own : { explosion: 0, explosionAp: 0, ...mode.bomblet }, base: spread ? mode.carrier ?? null : own } };
+};
+// The hit rate's words and defaults, as on the enemy pages.
+const HIT_KINDS = {
+  pellets: { noun: L('펠릿', 'pellets'), unit: L('개', ''), pct: 50 },
+  arcs: { noun: L('아크', 'arcs'), unit: L('회', ''), pct: 100 },
+  bomblets: { noun: L('자탄', 'bomblets'), unit: L('개', ''), pct: 20 },
+  shrapnel: { noun: L('파편', 'fragments'), unit: L('개', ''), pct: 20 },
 };
 const shotModes = w => (personalProfiles[w.id]?.modes ?? []).filter(mode => !mode.stream);
 // Beams and flame streams wear health down in seconds, after a beam's warm-up, as the stratagems do (user request
@@ -60,7 +77,7 @@ const streamMode = (w, mode) => ({ ...gearMode(w, null), id: mode.id, name: mode
   damage: { standard: mode.standard, durable: mode.durable, ap: mode.ap, explosion: 0, explosionAp: 0, perSecond: true, ...(mode.stream.warmUp && { warmUp: mode.stream.warmUp }) } });
 // Gear that deals no damage (personal-profiles.js personalUnsupported says so), and why the others have no health path.
 const NO_DAMAGE = new Set(['stun', 'urchin', 'smoke', 'smokescreen', 'shield', 'stim-pistol']);
-const POOL_NOTE = L('불 웅덩이가 시설에 주는 피해는 알려지지 않았습니다.', 'The fire pool damage to structures is unknown.');
+const POOL_NOTE = L('불 웅덩이는 시설 체력 계산을 하지 않습니다.', 'The fire pool is left out of the structure health math.');
 const unshot = w => ({ ...gearMode(w, null), ...(NO_DAMAGE.has(w.id) ? { damage: { none: true } }
   : { healthNote: personalProfiles[w.id]?.modes.some(mode => mode.stream?.burnOnly) ? POOL_NOTE : personalUnsupported[w.id] }) });
 const gearProfiles = Object.fromEntries(personalWeapons.map(w => [w.id, {
@@ -72,7 +89,7 @@ const gearIcon = (w, size = 40) => weaponImages[w.id]?.src ? html`<img src="${we
 
 let root, ctx;
 // tacticsOpen: the Tactics fold starts open and keeps the player's choice across structures.
-const state = { by: 'structure', structure: null, weapon: null, gear: null, mode: null, shieldCleared: false, jammerDisabled: false, q: '', gearQ: '', tacticsOpen: true };
+const state = { hitPct: {}, by: 'structure', structure: null, weapon: null, gear: null, mode: null, shieldCleared: false, jammerDisabled: false, q: '', gearQ: '', tacticsOpen: true };
 
 // --- Text -----------------------------------------------------------------------------
 const OUTCOME = {
@@ -206,11 +223,19 @@ function structureResults(structure) {
       </a>`)}</div></section>`)}</div>`;
 }
 
+// Grouped by the stratagem type, offensive, defensive, supply, mission (user request 2026-11-27).
+const PERMIT_GROUPS = [['offensive', L('공격', 'Offensive')], ['defensive', L('방어', 'Defensive')], ['supply', L('보급', 'Supply')], ['mission', L('임무', 'Mission')]];
+function weaponTiles(list) {
+  return PERMIT_GROUPS.map(([id, name]) => {
+    const items = list.filter(item => stratagemStats[item.id]?.permit === id);
+    return items.length ? html`<div><div class="picker-group" style="padding:0 0 6px">${name}</div><div class="tile-grid">${items.map(item => html`<button class="tile" type="button" data-weapon="${item.id}" aria-current="${item.id === state.weapon}">${weaponIcon(item.id, 40)}<span><b>${item.name}</b><small class="faint">${categoryOf(item.category).name}</small></span></button>`)}</div></div>` : '';
+  });
+}
 function weaponPicker() {
   const list = search(armed, state.q, armedFields);
   return html`<div style="display:grid;gap:10px">
     <label class="field">${icon('search', 16)}<span class="sr-only">${L('스트라타젬 검색', 'Search stratagems')}</span><input class="input" id="demo-q" type="search" placeholder="${L('스트라타젬 검색 (예: 500, 지옥폭탄)', 'Search stratagems (e.g. 500, Hellbomb)')}" value="${state.q}" autocomplete="off"></label>
-    <div class="tile-grid" id="demo-weapons">${list.map(item => html`<button class="tile" type="button" data-weapon="${item.id}" aria-current="${item.id === state.weapon}">${weaponIcon(item.id, 40)}<span><b>${item.name}</b><small class="faint">${categoryOf(item.category).name}</small></span></button>`)}</div>
+    <div id="demo-weapons" style="display:grid;gap:12px">${weaponTiles(list)}</div>
   </div>`;
 }
 
@@ -235,8 +260,10 @@ function weaponResults(head, profile) {
       <div class="stat-chips">
         <div class="stat-chip"><span>${L(`${mode.directLabel || '직격'} 철거력`, `${T(mode.directLabel) || 'Direct'} demolition force`)}</span><b>${forceText(mode.direct, mode.forceUnknown)}</b></div>
         <div class="stat-chip"><span>${blastIcon()}${L('폭발 철거력', 'Blast demolition force')}</span><b>${forceText(mode.explosion, mode.forceUnknown)}</b></div>
-        ${mode.damage ? html`<div class="stat-chip"><span>${L('시설 피해 (체력 계산용)', 'Structure damage (for health)')}</span><b>${num(mode.damage.standard)}${mode.damage.perSecond ? L('/초', '/s') : ''}</b><small>${mode.damage.perSecond ? L(`초당 · 내구 ${num(mode.damage.durable)} · AP ${mode.damage.ap}`, `Per second · durable ${num(mode.damage.durable)} · AP ${mode.damage.ap}`) : html`${L('폭발', 'Blast')} ${num(mode.damage.explosion)} · AP ${mode.damage.ap}/${mode.damage.explosionAp}`}</small></div>` : ''}
+        ${mode.hits ? html`<div class="stat-chip"><span>${L('시설 피해 (체력 계산용)', 'Structure damage (for health)')}</span><b>${num(mode.hits.each.standard)}</b><small>${L(`${HIT_KINDS[mode.hits.kind].noun} 1${HIT_KINDS[mode.hits.kind].unit}당`, `Per ${HIT_KINDS[mode.hits.kind].noun.replace(/s$/, '')}`)} · ${L('폭발', 'Blast')} ${num(mode.hits.each.explosion ?? 0)} · AP ${mode.hits.each.ap}/${mode.hits.each.explosionAp ?? 0}</small></div>`
+        : mode.damage ? html`<div class="stat-chip"><span>${L('시설 피해 (체력 계산용)', 'Structure damage (for health)')}</span><b>${num(mode.damage.standard)}${mode.damage.perSecond ? L('/초', '/s') : ''}</b><small>${mode.damage.perSecond ? L(`초당 · 내구 ${num(mode.damage.durable)} · AP ${mode.damage.ap}`, `Per second · durable ${num(mode.damage.durable)} · AP ${mode.damage.ap}`) : html`${L('폭발', 'Blast')} ${num(mode.damage.explosion)} · AP ${mode.damage.ap}/${mode.damage.explosionAp}`}</small></div>` : ''}
       </div>
+      ${mode.hits ? hitRateControl(mode) : ''}
       ${notes.length || mode.shieldBypass || mode.damage?.falloff ? html`<ul class="notes">${notes.map(note => html`<li>${note}</li>`)}${mode.shieldBypass ? html`<li>${L('워프 함선: 본체에 닿으면 보호막을 벗기기 전에도 부술 수 있는 공격입니다.', 'Warp Ship: if it reaches the hull, this attack can destroy it even before the shield is down.')}</li>` : ''}${mode.damage?.falloff ? html`<li>${L('체력 계산은 거리 감쇠 전 최대 피해 기준입니다.', 'Health math uses full damage before falloff.')}</li>` : ''}</ul>` : ''}
     </section>
     ${conditionToggles(shown.some(row => row.structure.condition === 'shield'), profile.requiresCallIn && shown.some(row => row.structure.condition === 'jammer'))}
@@ -245,6 +272,19 @@ function weaponResults(head, profile) {
     <div class="result-list">${shown.map(row => resultCard(row, profile, mode))}</div>
     ${blocked.length ? html`<details class="disclosure"><summary>${L(`이 공격으로 부술 수 없는 시설 ${blocked.length}곳`, `${blocked.length} structures it cannot destroy`)}</summary><div class="result-list">${blocked.map(row => resultCard(row, profile, mode))}</div></details>` : ''}
     <p class="sources">${external(demolitionSource, L('철거력·시설 기준', 'Demolition force and structures'))}${external(profile.source || head.source, L('공격 수치', 'Attack stats'))}${external(structureDamageSource, L('시설 피해 규칙', 'Structure damage rules'))}${profile.damageSource ? external(profile.damageSource, L('탄종 피해', 'Shell damage')) : ''}${profile.conflictingSource ? external(profile.conflictingSource, L('엇갈리는 종합표', 'Conflicting summary table')) : ''}<span>${L('자료 확인', 'Checked')} ${demolitionCheckedAt}</span></p>`;
+}
+
+// How many pellets, arcs, bomblets or fragments land on the structure each shot (user request 2026-11-27).
+function hitRateControl(mode) {
+  const h = mode.hits, kind = HIT_KINDS[h.kind];
+  const pct = state.hitPct[mode.hitKey] ?? h.defaultPct, count = hitCountOf(h, pct), low = h.min === 0 ? 0 : 10;
+  const subject = h.kind === 'arcs' ? L('아크가 시설에 몇 번', '') : L(`${kind.noun}이 시설에 몇 개`, '');
+  return html`<div class="assumptions pellet-range">
+    <label for="demo-hit-pct">${L('명중률', 'Hit rate')} <b>${pct}%</b> <span class="faint">${L(`한 발에 ${kind.noun} ${count}${kind.unit} / ${h.max}${kind.unit}`, `${count} of ${h.max} ${kind.noun} per shot`)}</span></label>
+    <input id="demo-hit-pct" type="range" min="${low}" max="100" step="10" value="${pct}" data-demo-pct="${mode.hitKey}">
+    <div class="range-scale" aria-hidden="true">${[low, 50, 100].map(value => html`<span style="--at:${(value - low) / (100 - low)}">${value}%</span>`)}</div>
+    <p>${L(`${subject} 맞는지는 자료가 없어 적 대응과 같은 기본 ${h.defaultPct}%로 계산합니다. 바꾸면 이 공격의 모든 시설 결과에 적용됩니다.`, `How many ${kind.noun} reach a structure is unknown, so it starts at the enemy pages' ${h.defaultPct}%. A change applies to every structure for this attack.`)}</p>
+  </div>`;
 }
 
 function resultCard(row, profile, mode) {
@@ -258,7 +298,7 @@ function resultCard(row, profile, mode) {
     <details class="disclosure"><summary>${L('판정 근거', 'Why')}</summary><div>
       <ul class="notes">${row.routes.map(result => html`<li>${result.route.name}: ${L('철거력', 'demolition force')} ${thresholdText(result.route)}${result.route.explosiveOnly ? html` (${blastIcon()}${L('내부 폭발', 'explosion inside')})` : ''} — ${result.parts.filter(part => part.verdict !== 'n/a').map(part => `${part.kind === 'direct' ? L('직접', 'direct') : L('폭발', 'blast')} ${forceText(mode[part.kind], mode.forceUnknown)} ${verdictWord[part.verdict]}`).join(' / ')}</li>`)}</ul>
       ${row.health?.perSecond ? html`<p class="note">${L('체력 계산', 'Health math')}: ${L('초당', 'per second')} ${num(row.health.total)}${row.health.hits ? L(` → ${num(s.health.hp)} ÷ ${num(row.health.total)}${row.health.warmUp ? ` + 예열 ${num(row.health.warmUp)}` : ''} = ${num(row.health.hits)}초 (0.1초 단위 올림)`, ` → ${num(s.health.hp)} ÷ ${num(row.health.total)}${row.health.warmUp ? ` + ${num(row.health.warmUp)} warm-up` : ''} = ${num(row.health.hits)} s (rounded up to 0.1 s)`) : L(' → 피해 없음', ' → no damage')}</p>`
-      : row.health ? html`<p class="note">${L('체력 계산', 'Health math')}: ${L('직격', 'direct')} ${num(row.health.direct)} + ${L('폭발', 'blast')} ${num(row.health.explosion)} = ${num(row.health.total)}${row.health.hits ? L(` → ${num(s.health.hp)} ÷ ${num(row.health.total)} = ${num(row.health.hits)}${row.unit} (올림)`, ` → ${num(s.health.hp)} ÷ ${num(row.health.total)} = ${num(row.health.hits)}${unitText(row.unit, row.health.hits)} (rounded up)`) : L(' → 피해 없음', ' → no damage')}</p>` : s.health ? html`<p class="note">${row.healthNote ? L(`체력 계산: ${row.healthNote}`, `Health math: ${T(row.healthNote)}`) : L('체력 계산: 이 공격의 시설 피해가 확인되지 않았습니다.', 'Health math: this attack\'s structure damage is unverified.')}</p>` : ''}
+      : row.health ? html`<p class="note">${L('체력 계산', 'Health math')}${row.health.hitCount != null ? L(` (${HIT_KINDS[mode.hits.kind].noun} ${row.health.hitCount}${HIT_KINDS[mode.hits.kind].unit} 명중, 명중률 ${row.health.hitPct}%)`, ` (${row.health.hitCount} ${HIT_KINDS[mode.hits.kind].noun} hit, ${row.health.hitPct}%)`) : ''}: ${L('직격', 'direct')} ${num(row.health.direct)} + ${L('폭발', 'blast')} ${num(row.health.explosion)} = ${num(row.health.total)}${row.health.hits ? L(` → ${num(s.health.hp)} ÷ ${num(row.health.total)} = ${num(row.health.hits)}${row.unit} (올림)`, ` → ${num(s.health.hp)} ÷ ${num(row.health.total)} = ${num(row.health.hits)}${unitText(row.unit, row.health.hits)} (rounded up)`) : L(' → 피해 없음', ' → no damage')}</p>` : s.health ? html`<p class="note">${row.healthNote ? L(`체력 계산: ${row.healthNote}`, `Health math: ${T(row.healthNote)}`) : L('체력 계산: 이 공격의 시설 피해가 확인되지 않았습니다.', 'Health math: this attack\'s structure damage is unverified.')}</p>` : ''}
       <p class="note">${s.tip}</p>
     </div></details>
   </article>`;
@@ -286,7 +326,7 @@ function renderView() {
     const structure = structureById.get(state.structure);
     const factions = [...new Set(structures.map(item => item.faction))];
     render(body, html`<div style="display:grid;gap:14px">
-      ${factions.map(faction => html`<div><div class="picker-group" data-faction="${faction}" style="padding:0 0 6px">${faction}</div><div class="tile-grid">${structures.filter(item => item.faction === faction).map(item => html`<button class="tile" type="button" data-structure="${item.id}" aria-current="${item.id === state.structure}">${structureImage(item)}<span><b>${item.name}</b><small class="faint">${L('철거력', 'Force')} ${item.routes.map((route, i) => html`${i ? ' / ' : ''}${route.explosiveOnly ? blastIcon(L('폭발로만', 'Explosions only')) : ''}${thresholdText(route)}`)}${item.health ? L(' · 체력', ' · health') : ''}</small></span></button>`)}</div></div>`)}
+      ${factions.map(faction => html`<div><div class="picker-group" data-faction="${faction}" style="padding:0 0 6px">${faction}</div><div class="tile-grid structure-tiles">${structures.filter(item => item.faction === faction).map(item => html`<button class="tile" type="button" data-structure="${item.id}" aria-current="${item.id === state.structure}">${structureImage(item)}<span><b>${item.name}</b><small class="faint">${item.routes.every(route => route.healthOnly) ? L('체력으로만', 'Health only') : html`${L('철거력', 'Force')} ${item.routes.map((route, i) => html`${i ? ' / ' : ''}${route.explosiveOnly ? blastIcon(L('폭발로만', 'Explosions only')) : ''}${thresholdText(route)}`)}${item.health ? L(' · 체력', ' · health') : ''}`}</small></span></button>`)}</div></div>`)}
       <div id="demo-result" style="display:grid;gap:14px;margin-top:10px">${structure ? html`${structurePanel(structure)}${structureResults(structure)}` : html`<div class="empty"><h3>${L('시설을 골라 주세요', 'Pick a structure')}</h3><p>${L('무엇으로 부술 수 있는지, 어디를 맞혀야 하는지 알려 드립니다.', 'See what destroys it and where to hit it.')}</p></div>`}</div>
     </div>`);
   } else if (state.by === 'gear') {
@@ -300,7 +340,7 @@ function renderView() {
     const input = $('#demo-q', root);
     input.addEventListener('input', () => {
       state.q = input.value;
-      render($('#demo-weapons', root), search(armed, state.q, armedFields).map(item => html`<button class="tile" type="button" data-weapon="${item.id}" aria-current="${item.id === state.weapon}">${weaponIcon(item.id, 40)}<span><b>${item.name}</b><small class="faint">${categoryOf(item.category).name}</small></span></button>`));
+      render($('#demo-weapons', root), weaponTiles(search(armed, state.q, armedFields)));
     });
   }
 }
@@ -337,6 +377,7 @@ export function mount(container, context) {
     else if (target.dataset.modePick) { state.mode = target.dataset.modePick; renderView(); syncUrl(); }
   });
   root.addEventListener('change', event => {
+    if (event.target.dataset.demoPct) { state.hitPct[event.target.dataset.demoPct] = Number(event.target.value); renderView(); return; }
     const option = event.target.dataset.opt;
     if (option) { state[option] = event.target.checked; renderView(); syncUrl(); }
   });

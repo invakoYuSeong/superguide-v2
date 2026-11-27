@@ -245,19 +245,35 @@ for (const id of ['laser-cannon', 'flamethrower', 'cremator', 'defoliation-tool'
 // The Anti-Tank Emplacement's shell from the game data sheet (E/AT-12, game build 26568081: 1,300 / durable 1,300 / AP 6,
 // blast 150 / durable 150 / AP 3; user request 2026-11-27): the wiki gives no durable damage for it.
 demolitionProfiles['at-emplacement'].modes[0].damage = damage(1300, 1300, 6, 150, 3);
-// Why the rest have no health path (user request 2026-11-27): gas is not counted (as on the enemy pages), these flames
-// give no damage per second, and how many arcs, fragments, bomblets or pellets reach a structure is unknown.
+// Left out of the health math altogether (user requests 2026-11-27): gas, as on the enemy pages, and flames with no
+// damage per second.
 const HEALTH_NOTES = {
-  sterilizer: '가스 피해는 계산하지 않습니다.', 'dog-breath': '가스 피해는 계산하지 않습니다.',
-  'flame-sentry': '초당 화염 피해가 알려지지 않았습니다.', 'hot-dog': '초당 화염 피해가 알려지지 않았습니다.', 'lumberer/flame': '초당 화염 피해가 알려지지 않았습니다.',
-  'de-escalator': '아크가 시설에 몇 번 닿는지 알려지지 않았습니다.', 'orbital-airburst': '공중에서 터진 파편이 시설에 몇 개 맞는지 알려지지 않았습니다.',
-  'eagle-cluster': '자탄이 시설에 몇 개 맞는지 알려지지 않았습니다.', breakthrough: '산탄 펠릿이 시설에 몇 개 맞는지 알려지지 않았습니다.',
+  sterilizer: '가스 무기는 시설 체력 계산을 하지 않습니다.', 'dog-breath': '가스 무기는 시설 체력 계산을 하지 않습니다.',
+  'flame-sentry': '이 화염 무기는 시설 체력 계산을 하지 않습니다.', 'hot-dog': '이 화염 무기는 시설 체력 계산을 하지 않습니다.', 'lumberer/flame': '이 화염 무기는 시설 체력 계산을 하지 않습니다.',
 };
 for (const [key, note] of Object.entries(HEALTH_NOTES)) {
   const [id, modeId] = key.split('/');
   const target = modeId ? demolitionProfiles[id].modes.find(entry => entry.id === modeId) : demolitionProfiles[id].modes[0];
   if (!target || target.damage) throw new Error(`${key}: no mode, or it already has structure damage`);
   target.healthNote = note;
+}
+// Pellets, arcs, bomblets and fragments: how many reach a structure is unknown, so a hit rate is assumed, the enemy
+// pages' defaults (pellets 50%, arcs 100%, bomblets and fragments 20%), and the player can change it (user request
+// 2026-11-27; core/demolition.js healthDamage). Counts from the attack datamine: P9 has 40 pellets, the Eagle Cluster
+// Bomb's S_P4_E lets out 8 bomblets, each Orbital Airburst shell's S_P15_IE 12 fragments; the De-Escalator's arcs and
+// grenade are its enemy page mode. `each` is one of them, `base` what lands once per shot.
+const deEscalator = combatDamage('de-escalator', 'arc');
+const HITS = {
+  breakthrough: { kind: 'pellets', min: 1, max: 40, defaultPct: 50 },
+  'eagle-cluster': { kind: 'bomblets', min: 0, max: 8, defaultPct: 20 },
+  'orbital-airburst': { kind: 'shrapnel', min: 0, max: 12, defaultPct: 20 },
+  'de-escalator': { ...deEscalator.hitCondition, each: deEscalator, base: deEscalator.carrier },
+};
+for (const [id, hits] of Object.entries(HITS)) {
+  const target = demolitionProfiles[id].modes[0];
+  const each = hits.each ?? target.damage;
+  if (!each) throw new Error(`${id}: no per-hit damage for the hit rate`);
+  Object.assign(target, { hitKey: `${id}/${target.id}`, hits: { kind: hits.kind, min: hits.min, max: hits.max, defaultPct: hits.defaultPct, each, base: hits.base ?? null } });
 }
 for (const id of ['hmg-emplacement', 'tesla-tower', 'k9', 'hellbomb', 'portable-hellbomb']) {
   const item = stratagems.find(entry => entry.id === id), target = demolitionProfiles[id].modes[0];

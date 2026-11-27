@@ -1,12 +1,8 @@
 // English for the Korean text of demolition-data.js,
 // looked up by the exact Korean string (see core/i18n.js).
 export default {
-  "가스 피해는 계산하지 않습니다.": "Gas damage is not counted.",
-  "초당 화염 피해가 알려지지 않았습니다.": "Its fire damage per second is unknown.",
-  "아크가 시설에 몇 번 닿는지 알려지지 않았습니다.": "How many arcs reach a structure is unknown.",
-  "공중에서 터진 파편이 시설에 몇 개 맞는지 알려지지 않았습니다.": "How many fragments from the airburst hit a structure is unknown.",
-  "자탄이 시설에 몇 개 맞는지 알려지지 않았습니다.": "How many bomblets hit a structure is unknown.",
-  "산탄 펠릿이 시설에 몇 개 맞는지 알려지지 않았습니다.": "How many pellets hit a structure is unknown.",
+  "가스 무기는 시설 체력 계산을 하지 않습니다.": "Gas weapons are left out of the structure health math.",
+  "이 화염 무기는 시설 체력 계산을 하지 않습니다.": "This flame weapon is left out of the structure health math.",
   "과충전 자폭은 제외합니다.": "The overcharge self-destruct is left out.",
   "기본 공격": "Standard attack",
   "광선": "Beam",
