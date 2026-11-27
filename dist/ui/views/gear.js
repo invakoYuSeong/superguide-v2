@@ -151,7 +151,8 @@ const statRow = w => html`<dl class="stat-row">${gearStats(w).map(stat => html`<
 // Knife ('thrown silently'), the Urchin ('no noise when pulsing') and the Re-Educator (heard within 1-2 m, but a miss
 // alerts enemies). The Grenade Pistol (datamine 'weapon_small', loud blast) and the Constitution (only its bayonet is
 // silent) get none.
-const QUIET = L('저소음', 'Suppressed'), SILENT = L('무음', 'Silent');
+// '소음' is the game's word for the SUPPRESSED trait (user request 2026-11-27).
+const QUIET = L('소음', 'Suppressed'), SILENT = L('무음', 'Silent');
 const SUPPRESSED_TIP = L('소음기 무기입니다. 약 12~13m 안에서만 들리고, 빗나간 탄에 적이 덜 반응합니다.', 'Suppressed: heard within about 12-13 m, and missed shots alert enemies less.');
 const SOUND = {
   suppressor: [QUIET, SUPPRESSED_TIP], smg: [QUIET, SUPPRESSED_TIP], censor: [QUIET, SUPPRESSED_TIP], pistol: [QUIET, SUPPRESSED_TIP],

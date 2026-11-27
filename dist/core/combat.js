@@ -384,7 +384,7 @@ function solveStream(enemy, target, attack, options) {
   const bleedOrKill = main.constitution ? 'bleed' : 'kill';
   const warm = stream.warmUp || 0;
   if (warm) notes.push(warmNote(warm, stream.fire));
-  if (stream.burnOnly) return solveBurn(base, target, main, stream, ignition, burn, armorStops, notes, bleedOrKill, options, own);
+  if (stream.burnOnly) return solveBurn(base, target, main, stream, ignition, burn, armorStops, notes, bleedOrKill, options, own, enemy);
   const stages = [];
   let mainLeft = main.hp;
   let time = 0;
@@ -428,21 +428,37 @@ function solveStream(enemy, target, attack, options) {
 // A fire pool (G-8 Immolation; user request 2026-11-27): only burning, to main health. One blast's Fire status
 // (`ignite`, given all at once) lights the enemy if it reaches the ignition threshold; a kill that takes longer than
 // the pool lasts is said in a note (one grenade is not enough).
-const poolShort = pool => L(`불 웅덩이(${pool}초)보다 오래 걸려 수류탄 하나로는 모자랍니다.`, `It takes longer than the fire pool lasts (${pool} s), so one grenade is not enough.`);
-function solveBurn(base, target, main, stream, ignition, burn, armorStops, notes, bleedOrKill, options, own) {
+const poolShort = (pool, name = '불 웅덩이') => L(`${name}(${pool}초)보다 오래 걸려 수류탄 하나로는 모자랍니다.`, `It takes longer than the fire lasts (${pool} s), so one grenade is not enough.`);
+// What one grenade's blast takes from main health on this part: its transfer and any blast on main (stream.blast).
+function blastToMain(stream, target, main, options) {
+  if (!stream.blast || target.isolated) return 0;
+  const d = hitDamage(stream.blast, target, main, options);
+  if (![d.direct, d.explosion, d.mainExplosion].every(known)) return 0;
+  const transfer = Math.floor((d.direct + d.explosion) * (target.toMain ?? 100) / 100);
+  return Math.min(transfer, target.overflowCap ? transferCap(target) : Infinity) + d.mainExplosion;
+}
+function solveBurn(base, target, main, stream, ignition, burn, armorStops, notes, bleedOrKill, options, own, enemy) {
+  // A blast that kills on its own (one grenade, before any burning) says so instead of a time (user request 2026-11-27).
+  if (stream.blast && !stream.blastAt) {
+    const shot = solveImpacts(enemy, target, stream.blast, options);
+    if (shot.hits === 1 && FATAL.includes(shot.outcome)) return { ...shot, notes: [L('폭발 한 번으로 처치됩니다.', 'The blast alone kills it.')], hits: 0, seconds: 0, blastKill: true };
+  }
   if (target.isolated) return { ...base, notes, outcome: 'blocked', reason: 'stream-blocked' };
   if (!known(options.fireMult)) return { ...base, notes, reason: 'fire-mult-missing' };
   if (!known(ignition?.value) || !known(main.hp) || !known(main.armor)) return { ...base, notes, reason: 'beam-data-missing' };
   if (stream.ignite < ignition.value) return { ...base, notes: [L(`폭발이 쌓는 점화 수치(${stream.ignite})가 이 적의 점화 기준치(${ignition.value})에 못 미쳐 불이 붙지 않습니다.`, `The blast's fire build-up of ${stream.ignite} is below this enemy's ignition threshold of ${ignition.value}, so it does not catch fire.`)], outcome: 'blocked', reason: 'stream-blocked' };
   if (armorStops || burn <= 0) return { ...base, notes, outcome: 'blocked', reason: 'stream-blocked' };
-  const seconds = main.hp / burn;
+  // The blast takes its share off main health first; the Pyrotech's comes after its sparks (stream.blastAt).
+  const blastLoss = Math.min(main.hp, blastToMain(stream, target, main, options)), at = stream.blastAt || 0;
+  const seconds = at && main.hp / burn <= at ? main.hp / burn : at && main.hp - burn * at - blastLoss <= 0 ? at : Math.max(0, main.hp - blastLoss) / burn;
   if (seconds > MAX_STREAM_SECONDS) return { ...base, notes, reason: 'too-many-hits' };
+  const blastNote = blastLoss > 0 ? [L(`폭발이 본체 체력을 먼저 ${Math.round(blastLoss)}만큼 깎습니다.`, `The blast takes ${Math.round(blastLoss)} off main health first.`)] : [];
   const lit = ignition.estimated
     ? L(`폭발이 점화 수치를 한 번에 ${stream.ignite}만큼 쌓아 바로 불이 붙습니다. 이 적의 점화 기준치는 알려지지 않아 ${ignition.value}로 추정했습니다.`, `The blast builds up ${stream.ignite} at once, so it catches fire at once. This enemy's ignition threshold is unknown, estimated at ${ignition.value}.`)
     : L(`폭발이 점화 수치를 한 번에 ${stream.ignite}만큼 쌓아 점화 기준치(${ignition.value})를 넘기므로 바로 불이 붙습니다.`, `The blast builds up ${stream.ignite} at once, past the threshold of ${ignition.value}, so it catches fire at once.`);
   const damage = hitDamage(own, target, main, options);
-  const stage = { part: target, hits: streamSeconds(seconds), damage, events: [], contactSeconds: seconds, partTotal: 0, mainTotal: 0, burnTotal: main.hp };
-  return { ...base, stages: [stage], notes: [lit, ...(seconds > stream.pool ? [poolShort(stream.pool)] : [])], hits: streamSeconds(seconds), seconds, ignitedAt: 0, outcome: bleedOrKill, via: 'main' };
+  const stage = { part: target, hits: streamSeconds(seconds), damage, events: [], contactSeconds: seconds, partTotal: 0, mainTotal: blastLoss, burnTotal: main.hp - blastLoss };
+  return { ...base, stages: [stage], notes: [lit, ...blastNote, ...(seconds > stream.pool ? [poolShort(stream.pool, stream.poolName)] : [])], hits: streamSeconds(seconds), seconds, ignitedAt: 0, outcome: bleedOrKill, via: 'main' };
 }
 
 // A gas cloud (G-4 Gas; user request 2026-11-27): its blast poisons at once and gas takes `burn.perSecond` from main

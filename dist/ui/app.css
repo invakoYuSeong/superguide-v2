@@ -1549,7 +1549,9 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
   .enemy-attack-table td.hits b { font-size: 17px; }
 }
 /* Gear browse: the one-handed filter sits after the type chips. */
-.chip-hand { margin-left: 8px; }
+/* The extra filters stand apart from the type chips; the hole filter too where there is no one-handed one (user request 2026-11-27). */
+.chip-hand, .chip-hole { margin-left: 8px; }
+.chip-hand + .chip-hole { margin-left: 0; }
 /* Armor passive: a worked example under the effect lines (Scout detection range). */
 .passive-note { margin: -6px 0 14px; padding: 8px 10px; font-size: 13.5px; color: var(--text-2); background: var(--surface-2); border-left: 3px solid var(--accent); }
 .passive-note .ext { margin-left: 4px; }
