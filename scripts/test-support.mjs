@@ -63,7 +63,6 @@ const engine = {
   spear: { impact: shot('FAF-14_P') },
   commando: { standard: shot('MLS-4X_P') },
   leveller: { standard: shot('EAT-411_P') },
-  'expendable-napalm': { standard: shot('EAT-700_P') },
   railgun: { safe: shot('RS-422_P'), 'unsafe-max': shot('RS-422_P', { mult: chargeMultiplier('RS-422 RAILGUN') }) },
   epoch: { standard: shot('PLAS-45_P'), charged: shot('P3', { mult: chargeMultiplier('PLAS-45 EPOCH') }) },
   'grenade-launcher': { standard: shot('GL-21_P') },
@@ -98,10 +97,12 @@ const table = {
   // The table's direct hit is the grenade itself (game data sheet, user request 2026-11-26); the arcs are the engine mode.
   'de-escalator': shot('GL-52_P'),
   'defoliation-tool': { hit: ['damage', 'CQC-9 DEFOLIATION TOOL_dm'] },
+  // The table row is the missile; the engine mode is a burning time (user request 2026-11-27).
+  'expendable-napalm': shot('EAT-700_P'),
 };
 
 const notCompared = {
-  'engine:expendable-napalm/fire': 'A burning time, not a shot; its missile and bomblets are checked against the datamine below.',
+  'engine:expendable-napalm/standard': 'A burning time, not a shot; its missile and bomblets are checked against the datamine below.',
   'engine:meltagun/max-range': 'The 40% falloff at 15 m comes from the wiki page; the datamine has no range falloff.',
   'engine:solo-silo/standard': 'MS-11 Solo Silo is not in the datamine snapshot.',
   'table:solo-silo': 'MS-11 Solo Silo is not in the datamine snapshot.',
@@ -261,8 +262,8 @@ for (const message of ammoWarnings) console.warn(`warning: support ammo: ${messa
 
 // The Expendable Napalm's burning mode (user request 2026-11-27): its missile and bomblet numbers are the datamine's.
 {
-  const { blast, bomblets } = weaponProfiles['expendable-napalm'].modes.find(mode => mode.id === 'fire').stream;
-  const where = 'engine:expendable-napalm/fire';
+  const { blast, bomblets } = weaponProfiles['expendable-napalm'].modes.find(mode => mode.id === 'standard').stream;
+  const where = 'engine:expendable-napalm/standard';
   const same4 = (site, hit, boom, what) => ok(site.standard === hit.dmg && site.durable === hit.dmg2 && site.ap === hit.ap1 && site.explosion === boom.dmg && site.explosionAp === boom.ap1, `${where}: ${what} matches the datamine`);
   same4(blast, hitOf(['projectile', 'EAT-700_P'], where), blastOf('EAT-700_P_IE', where), 'missile');
   same4(bomblets.attack, hitOf(['projectile', 'EAT-700_P1'], where), blastOf('EAT-700_P1_IE', where), 'bomblet');

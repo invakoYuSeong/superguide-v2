@@ -116,7 +116,7 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
         modes: [{
           id: 'standard', name: spec.name, standard: 0, durable: 0, ap: 0, explosion: 0, explosionDurable: 0, explosionAp: 0,
           innerRadius: null, radius: null, delivery: 'pool', unit: '초', magazine: null, ammoPerShot: 1,
-          stream: { fire: true, burnOnly: true, burn: BURN, ignite: status, pool, poolName: spec.name,
+          stream: { fire: true, burnOnly: true, burn: BURN, ignite: status, pool, poolName: spec.name, countUnit: '개',
             blast: { id: 'blast', name: '폭발', standard: blast.standard, durable: blast.durable, ap: blast.ap, explosion: blast.explosion, explosionDurable: blast.explosionDurable, explosionAp: blast.explosionAp, delivery: 'explosive' },
             ...(sparks ? { blastAt: sparks } : {}) },
         }],

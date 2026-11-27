@@ -2229,6 +2229,7 @@ export const personalProfiles = {
           ignite: 50,
           pool: 20,
           poolName: '불길',
+          countUnit: '개',
           blast: {
             id: 'blast',
             name: '폭발',
@@ -2347,6 +2348,7 @@ export const personalProfiles = {
           ignite: 100,
           pool: 15,
           poolName: '불길',
+          countUnit: '개',
           blast: {
             id: 'blast',
             name: '폭발',
@@ -2390,6 +2392,7 @@ export const personalProfiles = {
           ignite: 100,
           pool: 10,
           poolName: '불길',
+          countUnit: '개',
           blast: {
             id: 'blast',
             name: '폭발',
@@ -2653,6 +2656,7 @@ export const personalProfiles = {
           ignite: 100,
           pool: 27,
           poolName: '불 웅덩이',
+          countUnit: '개',
           blast: {
             id: 'blast',
             name: '폭발',

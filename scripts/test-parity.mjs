@@ -76,7 +76,11 @@ const legacyReplayed = new Set();
 let checked = 0, beamCarried = 0, addedRows = 0;
 for (const expected of golden.combat) {
   const enemy = legacyEnemy(enemies.find(item => item.id === expected.enemy));
-  const currentMode = weaponProfiles[expected.weapon].modes.find(item => item.id === expected.mode);
+  // Deliberate change (user request 2026-11-27): the Expendable Napalm's only mode is a burning time now; the recorded
+  // missile-only shot is replayed as it was (its numbers are checked against the datamine in test-support.mjs).
+  const currentMode = expected.weapon === 'expendable-napalm' && expected.mode === 'standard'
+    ? { id: 'standard', name: '주탄 기준·자탄과 화염 제외', standard: 500, durable: 500, ap: 3, explosion: 250, explosionAp: 6, explosionDurable: 250, innerRadius: 1.6, radius: 8, explosionName: '주폭발', reviewedExplosive: true }
+    : weaponProfiles[expected.weapon].modes.find(item => item.id === expected.mode);
   const key = `${expected.weapon}:${expected.mode}`;
   if (legacyUnsupported[key]) assert(expected.rows.every(row => row.h === null && row.o === 'unknown' && row.r === legacyUnsupported[key]), 'historical unsupported adapter must not bypass any numeric golden result');
   // Deliberate change (user request 2026-11-26): the De-Escalator's grenade hit (mode.carrier) now comes before its
