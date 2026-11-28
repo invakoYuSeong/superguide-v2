@@ -6,13 +6,13 @@
 //   #/gear?tab=boosters&b=<booster>   (boosters, gear-boosters.js)
 //   #/gear?tab=modules&u=<module>   now opens the stratagem view's ship module tab (#/arsenal?tab=modules, user request 2026-11-26)
 import { personalWeapons, personalWeaponsCheckedAt } from '../../data/personal-weapons.js';
-import { structures } from '../../data/demolition-data.js';
+import { structures } from '../../data/structures.js';
 import { personalProfiles } from '../../data/personal-profiles.js';
 import { weaponImages } from '../../data/weapon-images.js';
 import { attachmentParts, weaponAttachments } from '../../data/weapon-attachments.js';
 import { quickMelee, bayonetWeapons } from '../../data/melee.js';
 import { weaponExperience } from '../../data/weapon-experience.js';
-import { apBandOf } from '../../core/catalog.js';
+import { apBandOf } from '../../core/ap-bands.js';
 import { search, personalNames, collabKeywords } from '../../core/search.js';
 import { warbondSources } from '../../data/warbond-sources.js';
 import { num, strongest } from '../../core/explain.js';
@@ -24,7 +24,8 @@ import { modeIcon } from '../mode-icons.js';
 import { detailColumns, detailDisclosure, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FORCE_NOTE, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { warbondChip } from '../warbond-chip.js';
 import { bindTips, tipLabel } from '../tips.js';
-import { GROUPS, groupOf, typeName, weaponById, displayName, orderTypes, recoilStats, gameErgonomics } from '../gear-shared.js';
+import { GROUPS, groupOf, typeName, weaponById, displayName, orderTypes } from '../gear-shared.js';
+import { recoilStats, gameErgonomics } from '../recoil-shared.js';
 import { L, T, lang } from '../../core/i18n.js';
 
 const DOT_ICON = { gas: 'gas', fire: 'fire', arc: 'arc', electric: 'arc' };
@@ -679,7 +680,10 @@ async function renderLoadout() {
   const panel = $('#gear-loadout', root);
   if (!loadoutUi) {
     render(panel, html`<p class="faint" style="padding:24px 0">${L('로드아웃 점검 도구를 불러오는 중…', 'Loading the loadout check…')}</p>`);
-    loadoutUi = import('./gear-loadout.js');
+    loadoutUi = Promise.all([
+      import('./gear-loadout.js'),
+      lang === 'en' ? import('../../i18n/en-loader.js').then(m => m.loadEnglishFor('gear-loadout')) : null,
+    ]).then(([m]) => m);
   }
   const module = await loadoutUi;
   if (state.tab !== 'loadout') return;
@@ -694,7 +698,10 @@ async function renderArmor() {
   const panel = $('#gear-armor', root);
   if (!armorUi) {
     render(panel, html`<p class="faint" style="padding:24px 0">${L('방어구 목록을 불러오는 중…', 'Loading the armor list…')}</p>`);
-    armorUi = import('./gear-armor.js');
+    armorUi = Promise.all([
+      import('./gear-armor.js'),
+      lang === 'en' ? import('../../i18n/en-loader.js').then(m => m.loadEnglishFor('gear-armor')) : null,
+    ]).then(([m]) => m);
   }
   const module = await armorUi;
   if (state.tab !== 'armor') return;
@@ -723,7 +730,10 @@ async function renderBoosters() {
   const panel = $('#gear-boosters', root);
   if (!boostersUi) {
     render(panel, html`<p class="faint" style="padding:24px 0">${L('부스터 목록을 불러오는 중…', 'Loading the booster list…')}</p>`);
-    boostersUi = import('./gear-boosters.js');
+    boostersUi = Promise.all([
+      import('./gear-boosters.js'),
+      lang === 'en' ? import('../../i18n/en-loader.js').then(m => m.loadEnglishFor('gear-boosters')) : null,
+    ]).then(([m]) => m);
   }
   const module = await boostersUi;
   if (state.tab !== 'boosters') return;

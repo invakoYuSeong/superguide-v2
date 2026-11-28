@@ -17,7 +17,7 @@ import { supportProjectileRecords, propelledModes } from '../../data/support-rec
 const DETAIL_RECORDS = { 'hmg-emplacement': { standard: 'E/MG-101_P' }, 'at-emplacement': { standard: 'E/AT-12_P' }, 'grenadier-battlement': { standard: 'GL-21_P' } };
 import { warbondChip } from '../warbond-chip.js';
 import { bindTips, tipLabel } from '../tips.js';
-import { recoilStats, gameErgonomics } from '../gear-shared.js';
+import { recoilStats, gameErgonomics } from '../recoil-shared.js';
 import { L, T, lang } from '../../core/i18n.js';
 import { timingOf, modulesOn, setModulesOn, sentryLoadOf } from '../../core/modules.js';
 import { stratagemEffects } from '../../data/planet-stratagem-effects.js';

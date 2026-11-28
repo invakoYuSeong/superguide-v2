@@ -1,6 +1,6 @@
 // App shell: hash router, navigation, shared sheet/palette/toast.
 import { parseRoute, formatRoute, TAB_OF } from '../core/route.js';
-import { lang, L, addEnglish } from '../core/i18n.js';
+import { lang, L } from '../core/i18n.js';
 import { $, $$, icon, render, html } from './dom.js';
 import { initAnalytics } from './analytics.js';
 
@@ -29,9 +29,13 @@ const track = initAnalytics();
 
 // --- Language ----------------------------------------------------------------------
 // index.html already chose the language. In English the static page text comes
-// from data-en* attributes and the data text from the dictionary, which must be
-// loaded before the first view renders.
+// from data-en* attributes, and each view's English dictionary slice is loaded
+// in parallel with that view (i18n/en-loader.js) so first paint never blocks on
+// every other tab's data files.
 const LANG_KEY = 'hd2-lang';
+let enLoader = null;
+const loadEnglish = view => lang !== 'en' ? null
+  : (enLoader ||= import('../i18n/en-loader.js')).then(mod => (view === 'all' ? mod.loadAllEnglish() : mod.loadEnglishFor(view))).catch(console.error);
 if (lang === 'en') {
   for (const node of $$('[data-en]')) node.innerHTML = node.dataset.en;
   const attributes = { enLabel: 'aria-label', enTitle: 'title', enPlaceholder: 'placeholder', enContent: 'content', enHref: 'href', enLang: 'lang' };
@@ -39,8 +43,6 @@ if (lang === 'en') {
   // Keep ?lang=en in the address so a copied link opens in English too.
   const url = new URL(location.href);
   if (url.searchParams.get('lang') !== 'en') { url.searchParams.set('lang', 'en'); history.replaceState(null, '', url); }
-  try { addEnglish(Object.entries((await import('../i18n/en.js')).english)); } catch (error) { console.error(error); }
-  document.documentElement.setAttribute('data-i18n-ready', '');
 }
 function switchLanguage() {
   const next = lang === 'en' ? 'ko' : 'en';
@@ -138,15 +140,21 @@ async function handle() {
   document.title = `${TITLES[route.view]} — ${SITE}`;
 
   let module = loaded.get(route.view);
+  const enTask = loadEnglish(route.view);
   if (!module) {
     root.setAttribute('aria-busy', 'true');
-    try { module = await VIEW_MODULES[route.view](); } catch (error) {
+    try { [module] = await Promise.all([VIEW_MODULES[route.view](), enTask]); } catch (error) {
       root.removeAttribute('aria-busy');
       render(root, html`<div class="empty"><h2>${L('화면을 불러오지 못했습니다', 'This screen could not be loaded')}</h2><p>${L('연결을 확인한 뒤 새로 고침해 주세요.', 'Check your connection and reload the page.')}</p></div>`);
       throw error;
     }
     loaded.set(route.view, module);
     root.removeAttribute('aria-busy');
+  } else if (enTask) {
+    await enTask;
+  }
+  if (lang === 'en' && !document.documentElement.hasAttribute('data-i18n-ready')) {
+    document.documentElement.setAttribute('data-i18n-ready', '');
   }
   if (parseRoute(location.hash).view !== route.view) return; // a newer navigation won
   const switched = current.view !== route.view;
@@ -238,7 +246,7 @@ document.addEventListener('click', event => {
   if (event.target.closest('.skip')) { event.preventDefault(); root.focus(); return; }
   const action = event.target.closest('[data-action]')?.dataset.action;
   if (action === 'palette') openPalette();
-  if (action === 'method') import('./views/method.js').then(module => module.openMethod(ctx));
+  if (action === 'method') Promise.all([import('./views/method.js'), loadEnglish('all')]).then(([module]) => module.openMethod(ctx));
   if (action === 'theme') toggleTheme();
   if (action === 'lang') switchLanguage();
   if (action === 'size') openSizes(sizeMenu.hidden);
@@ -255,7 +263,7 @@ if (document.modelContext?.registerTool) import('./agent-tool.js').then(module =
 
 let palette;
 async function openPalette() {
-  palette ||= import('./palette.js').then(module => module.createPalette(ctx));
+  palette ||= Promise.all([import('./palette.js'), loadEnglish('all')]).then(([module]) => module.createPalette(ctx));
   try { (await palette).open(); } catch (error) {
     palette = null;
     toast(L('검색을 불러오지 못했습니다. 연결을 확인해 주세요.', 'Search could not be loaded. Check your connection.'));

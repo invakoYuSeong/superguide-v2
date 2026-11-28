@@ -315,7 +315,7 @@ ok(!mappingText.includes('\r'), 'item image mapping uses LF');
 ok(mappingText.includes('CC BY-NC-SA 4.0') && mappingText.includes('Trimmed, resized, WebP') && mappingText.includes('SVGs: original bytes'), 'image license, raster modifications and original SVG reuse are recorded');
 
 // --- Board rendering: CSS grid spans, links, unconfirmed markers, English -------------------------
-const { pageBlock, tile } = await import('../dist/ui/views/warbonds.js');
+const { pageBlock, tile } = await import('../dist/ui/views/warbond-sheet.js');
 const { setLang, addEnglish } = await import('../dist/core/i18n.js');
 // Before loading dictionaries, L() must still choose the current language on every render.
 const unknownItem = { name: 'Unknown', kind: 'other', cost: null, costStatus: UNCONFIRMED };
@@ -455,7 +455,7 @@ for (const { warbond, page, item } of tiles.filter(t => t.item.ko)) {
 for (const kind of KOREAN_ITEM_KINDS) ok(tiles.some(t => t.item.kind === kind && t.item.ko), `${kind}: some tiles have a Korean name`);
 ok(tiles.filter(t => t.item.kind === 'booster').every(t => t.item.ko), 'every booster has a Korean name');
 // Each tile without a site entry: the Korean name with the English under it in Korean, only English in English.
-const { koreanTileName } = await import('../dist/ui/views/warbonds.js');
+const { koreanTileName } = await import('../dist/ui/views/warbond-sheet.js');
 // A tile that links to the wiki carries the external-link arrow after its name (titles do not link).
 const ARROW = '<span aria-hidden="true"> ↗</span>';
 const nameSpan = (shown, sub, wiki) => `<span class="wb-tile-name"><b>${escape(shown)}${wiki ? ARROW : ''}</b>${sub ? `<small>${escape(sub)}</small>` : ''}</span>`;

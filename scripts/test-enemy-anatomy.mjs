@@ -17,7 +17,7 @@ import { anatomyRowImages } from '../dist/data/anatomy-row-images.js';
 import { enemies } from '../dist/data/combat-data.js';
 import { rowPhoto } from '../dist/core/anatomy.js';
 import { buildEnemyAnatomy } from './build-enemy-anatomy.mjs';
-import { partInfo } from '../dist/ui/views/enemy.js';
+import { partInfo } from '../dist/ui/views/enemy-extra.js';
 
 let checks = 0;
 const ok = (value, message) => { assert(value, message); checks++; };

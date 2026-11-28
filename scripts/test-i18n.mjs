@@ -51,7 +51,15 @@ for (const [area, entries] of Object.entries(areas)) for (const text of Object.k
 
 // --- Helpers ---------------------------------------------------------------------------
 ok(L('가', 'a') === '가' && T('차저') === '차저', 'Korean is the default and T leaves text alone');
+// Verify per-view lazy English loader covers every dictionary entry cleanly before loading the barrel.
 setLang('en');
+const { loadEnglishFor } = await import('../dist/i18n/en-loader.js');
+for (const view of ['warbonds', 'warbond-sheet', 'superstore', 'arsenal', 'gear', 'gear-armor', 'gear-boosters', 'gear-loadout', 'enemy', 'enemy-extra', 'demolition', 'factions', 'planets']) {
+  await loadEnglishFor(view);
+}
+for (const [text, expected] of Object.entries(english)) {
+  ok(T(text) === expected, `en-loader missing or mismatched English for ${JSON.stringify(text)}: got ${JSON.stringify(T(text))}, expected ${JSON.stringify(expected)}`);
+}
 addEnglish(Object.entries(english));
 ok(L('가', 'a') === 'a' && T('차저') === 'Charger' && T('사전에 없는 글') === '사전에 없는 글', 'English picks English and keeps unknown text');
 ok(T(3) === 3 && T(null) === null, 'T ignores non-strings');
