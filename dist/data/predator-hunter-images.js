@@ -3,13 +3,14 @@ export const predatorHunterPortrait = {
   "retrievedAt": "2026-09-17",
   "license": "",
   "uploader": "TheAncientKnight",
-  "src": "./assets/pickers/enemy-predator-hunter.png",
+  "src": "./assets/pickers/enemy-predator-hunter.webp",
   "title": "Predator Hunter Enemy Icon.png",
   "originalUrl": "https://helldivers.wiki.gg/images/Predator_Hunter_Enemy_Icon.png?6215f5",
   "height": 179,
   "kind": "portrait",
   "source": "https://helldivers.wiki.gg/wiki/File:Predator_Hunter_Enemy_Icon.png",
-  "sha256": "ac524c9dda11bf57305b1596b34a8acf5591e4aedafba9fcb05aa7a59f657304",
+  "sha256": "2758a63cb177ad959ab8d60e42fa7a0c74dcb736155a447a542bebd3d4126768",
+  "sourceSha256": "ac524c9dda11bf57305b1596b34a8acf5591e4aedafba9fcb05aa7a59f657304",
   "width": 256,
   "assetUrl": "https://helldivers.wiki.gg/images/thumb/Predator_Hunter_Enemy_Icon.png/256px-Predator_Hunter_Enemy_Icon.png?6215f5"
 };
