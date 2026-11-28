@@ -5,7 +5,7 @@ import { stratagems, stratagemById } from './catalog.js';
 import { compareAttacks, resolveAttack } from './compare.js';
 // The enemy's wiki fire damage multiplier and ignition threshold, for held beams, flame streams and burning
 // (combat.js solveStream).
-import { enemyPages } from '../data/enemy-pages.js';
+import { enemyFireMult } from '../data/enemy-fire-mult.js';
 import { ignitionOf } from '../data/enemy-ignition.js';
 import { enemySize, isLargeEnemy } from './enemy-size.js';
 import { L } from './i18n.js';
@@ -21,6 +21,12 @@ const baseline = {
 };
 const enemyById = new Map(enemies.map(enemy => [enemy.id, enemy]));
 const personalById = new Map(personalWeapons.map(weapon => [weapon.id, weapon]));
+const supportWeapons = stratagems.filter(w => w.category === 'support');
+const personalByCategory = {
+  primary: personalWeapons.filter(w => w.category === 'primary'),
+  secondary: personalWeapons.filter(w => w.category === 'secondary'),
+  throwable: personalWeapons.filter(w => w.category === 'throwable'),
+};
 export const loadoutFactions = factionSides.map(({ id, name }) => ({
   id, name, enemyIds: [...new Set([...baseline[id], ...factionGuides.filter(guide => guide.side === id && guide.checklist !== false).map(guide => guide.units.at(-1).enemy)])],
 }));
@@ -73,13 +79,35 @@ const rank = (a, b) => Number(b.verified) - Number(a.verified)
   || Number(a.outcome !== 'kill') - Number(b.outcome !== 'kill')
   || compareText(a.weaponId, b.weaponId) || compareText(a.modeId || '', b.modeId || '');
 
+function formatAnswer(answer, slot) {
+  return {
+    ...answer, ...slot, modeName: answer.modeLabel, partName: answer.part?.name || null,
+    partId: answer.part?.id || null, unit: answer.mode?.unit || '발', resultLabel: answer.part?.resultLabel || null,
+  };
+}
 function answers(enemy, slot, options) {
   const resolved = resolveAttack(slot.weaponId);
   const entries = resolved.profile?.modes.map(mode => ({ weaponId: slot.weaponId, modeId: mode.id })) || [{ weaponId: slot.weaponId }];
-  return compareAttacks(enemy, entries, { ...options, fireMult: enemyPages[enemy?.id]?.fireMult, ignition: ignitionOf(enemy?.id) }).entries.map(answer => ({
-    ...answer, ...slot, modeName: answer.modeLabel, partName: answer.part?.name || null,
-    partId: answer.part?.id || null, unit: answer.mode?.unit || '발', resultLabel: answer.part?.resultLabel || null,
-  })).sort(rank);
+  return compareAttacks(enemy, entries, { ...options, fireMult: enemyFireMult[enemy?.id], ignition: ignitionOf(enemy?.id) })
+    .entries.map(answer => formatAnswer(answer, slot)).sort(rank);
+}
+function bestVerifiedFor(enemy, weapons, slot, options) {
+  const enemyOpts = { ...options, _readonly: true, fireMult: enemyFireMult[enemy?.id], ignition: ignitionOf(enemy?.id) };
+  const winners = [];
+  for (const weapon of weapons) {
+    const resolved = resolveAttack(weapon.id);
+    if (!resolved.profile) continue;
+    const entries = resolved.profile.modes.map(mode => ({ weaponId: weapon.id, modeId: mode.id }));
+    const fast = compareAttacks(enemy, entries, enemyOpts).entries;
+    let best = null;
+    for (const answer of fast) {
+      if (!answer.verified) continue;
+      if (!best || rank(answer, best) < 0) best = answer;
+    }
+    if (best) winners.push(best);
+  }
+  winners.sort(rank);
+  return winners;
 }
 
 /** A gap has no unconditional, non-regenerating fatal route under the accepted
@@ -122,33 +150,50 @@ export function loadoutCoverage(loadout, factionId, options = {}) {
  * for EACH slot position. Each candidate is one complete same-category swap.
  * Already carried stratagems are excluded; ties use stable IDs after simplicity.
  */
-export function suggestFixes(loadout, factionId, options = {}) {
-  options ||= {};
-  const value = normalize(loadout);
-  const coverage = loadoutCoverage(value, factionId, options);
+function suggestFixesFrom(value, coverage, options = {}) {
   const requested = options.limit ?? options.maxPerSlot ?? 3;
   const limit = Number.isInteger(requested) ? Math.max(0, Math.min(requested, 20)) : 3;
   const slots = [...personalSlots.map(slot => ({ slot, slotIndex: null, current: value[slot] })),
     ...value.stratagems.map((current, slotIndex) => ({ slot: 'stratagems', slotIndex, current }))];
-  return coverage.gaps.map(gap => ({
-    enemyId: gap.enemyId, enemyName: gap.enemyName,
-    replacements: slots.flatMap(slot => {
-      if (!limit) return [];
-      const candidates = slot.slot === 'stratagems' ? stratagems.filter(w => w.category === 'support' && !value.stratagems.includes(w.id))
-        : personalWeapons.filter(w => w.category === slot.slot && w.id !== slot.current);
-      return candidates.flatMap(weapon => {
-        const candidate = answers(gap.enemy, { slot: slot.slot, slotIndex: slot.slotIndex, weaponId: weapon.id }, options).find(answer => answer.verified);
-        return candidate ? [{ ...candidate, replaces: slot.current || null }] : [];
-      }).sort(rank).slice(0, limit);
-    }),
-  }));
+  const carried = new Set(value.stratagems.filter(Boolean));
+  const stratagemPool = supportWeapons.filter(w => !carried.has(w.id));
+  const cloneWinner = (enemy, answer, slot) => {
+    const fresh = compareAttacks(enemy, [{ weaponId: answer.weaponId, modeId: answer.modeId }], { ...options, fireMult: enemyFireMult[enemy?.id], ignition: ignitionOf(enemy?.id) }).entries[0];
+    return { ...formatAnswer(fresh, slot), replaces: slot.current || null };
+  };
+  return coverage.gaps.map(gap => {
+    if (!limit) return { enemyId: gap.enemyId, enemyName: gap.enemyName, replacements: [] };
+    // All four stratagem slots share the exact same candidate pool; evaluate it once per gap.
+    const stratagemTop = bestVerifiedFor(gap.enemy, stratagemPool, { slot: 'stratagems', slotIndex: 0 }, options).slice(0, limit);
+    return {
+      enemyId: gap.enemyId, enemyName: gap.enemyName,
+      replacements: slots.flatMap(slot => {
+        if (slot.slot === 'stratagems') {
+          return stratagemTop.map(answer => cloneWinner(gap.enemy, answer, { slot: 'stratagems', slotIndex: slot.slotIndex, weaponId: answer.weaponId }));
+        }
+        const candidates = personalByCategory[slot.slot].filter(w => w.id !== slot.current);
+        return bestVerifiedFor(gap.enemy, candidates, { slot: slot.slot, slotIndex: null }, options)
+          .slice(0, limit)
+          .map(answer => cloneWinner(gap.enemy, answer, { slot: slot.slot, slotIndex: null, weaponId: answer.weaponId }));
+      }),
+    };
+  });
+}
+
+export function suggestFixes(loadout, factionId, options = {}) {
+  options ||= {};
+  const value = normalize(loadout);
+  const coverage = loadoutCoverage(value, factionId, options);
+  return suggestFixesFrom(value, coverage, options);
 }
 
 // Additive adapter for the supervisor's short-key gear UI. Core APIs above keep
 // their canonical slot names; only view fixes use p/s/g/st0..st3 action keys.
 export function loadoutView(loadout, factionId, options = {}) {
-  const coverage = loadoutCoverage(loadout, factionId, options);
-  const fixes = suggestFixes(loadout, factionId, options);
+  options ||= {};
+  const value = normalize(loadout);
+  const coverage = loadoutCoverage(value, factionId, options);
+  const fixes = suggestFixesFrom(value, coverage, options);
   return { ...coverage, rows: coverage.rows.map(row => ({ ...row,
     fixes: (fixes.find(fix => fix.enemyId === row.enemyId)?.replacements || []).map(fix => ({
       ...fix, slot: fix.slot === 'stratagems' ? `st${fix.slotIndex}` : keys[fix.slot],

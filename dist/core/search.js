@@ -12,13 +12,40 @@ const JAMO = /^[ㄱ-ㅎ]+$/;
 // A Korean keyboard joins two consonants typed in a row into one double final (ㄹ + ㅌ -> ㄾ), so 'ㅇㄹㅌ' arrives
 // as 'ㅇㄾ'; split those back for initial search (user request 2026-11-26). ㄲ ㄸ ㅃ ㅆ ㅉ are initials and stay.
 const SPLIT_FINALS = { ㄳ: 'ㄱㅅ', ㄵ: 'ㄴㅈ', ㄶ: 'ㄴㅎ', ㄺ: 'ㄹㄱ', ㄻ: 'ㄹㅁ', ㄼ: 'ㄹㅂ', ㄽ: 'ㄹㅅ', ㄾ: 'ㄹㅌ', ㄿ: 'ㄹㅍ', ㅀ: 'ㄹㅎ', ㅄ: 'ㅂㅅ' };
-export const normalize = value => String(value ?? '').replace(/[ㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄ]/g, char => SPLIT_FINALS[char]).normalize('NFKC').toLowerCase()
-  .replace(/[ᄀ-ᄒ]/g, char => INITIALS[char.charCodeAt(0) - 0x1100])
-  .replace(/[\s\-·"'()/]/g, '');
-export const initials = value => [...normalize(value)].map(char => {
-  const code = char.charCodeAt(0) - 0xac00;
-  return code >= 0 && code < 11172 ? INITIALS[Math.floor(code / 588)] : char;
-}).join('');
+const MAX_CACHE = 8000;
+const normCache = new Map();
+const initCache = new Map();
+const cacheSet = (map, key, val) => {
+  if (map.size >= MAX_CACHE) map.clear();
+  map.set(key, val);
+  return val;
+};
+export const normalize = value => {
+  const raw = String(value ?? '');
+  if (!raw) return '';
+  if (raw.length <= 400) {
+    const hit = normCache.get(raw);
+    if (hit !== undefined) return hit;
+  }
+  const out = raw.replace(/[ㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄ]/g, char => SPLIT_FINALS[char]).normalize('NFKC').toLowerCase()
+    .replace(/[ᄀ-ᄒ]/g, char => INITIALS[char.charCodeAt(0) - 0x1100])
+    .replace(/[\s\-·"'()/]/g, '');
+  return raw.length <= 400 ? cacheSet(normCache, raw, out) : out;
+};
+export const initials = value => {
+  const n = normalize(value);
+  if (!n) return '';
+  if (n.length <= 400) {
+    const hit = initCache.get(n);
+    if (hit !== undefined) return hit;
+  }
+  let out = '';
+  for (let i = 0; i < n.length; i++) {
+    const code = n.charCodeAt(i) - 0xac00;
+    out += code >= 0 && code < 11172 ? INITIALS[Math.floor(code / 588)] : n[i];
+  }
+  return n.length <= 400 ? cacheSet(initCache, n, out) : out;
+};
 
 // A query that names a collab keyword outright beats every other match, so those items list first.
 const KEYWORD = 7;
@@ -29,28 +56,39 @@ export function scorer(query) {
   if (!q) return () => 1;
   const chars = [...new Set(q)];
   const jamo = JAMO.test(q);
+  const multiHangul = /^[가-힣]{2,}$/.test(q);
   // Any-order matching is for scrambled Korean syllables; on digits and
   // Latin letters it only adds noise ("500" would match "M-105").
   const anyOrder = chars.length > 1 && /[가-힣]/.test(q);
   // The whole keyword, its full initials ('ㅇㅎㅁ' for 워해머) or a start of two or more Korean syllables ('워해').
   const namesKeyword = word => {
     const n = normalize(word);
-    return n === q || (jamo ? initials(word) === q : /^[가-힣]{2,}$/.test(q) && n.startsWith(q));
+    return n === q || (jamo ? initials(word) === q : multiHangul && n.startsWith(q));
   };
   return ({ names, text = [], keywords = [] }) => {
-    if (keywords.some(namesKeyword)) return KEYWORD;
+    if (keywords.length && keywords.some(namesKeyword)) return KEYWORD;
     let best = 0;
-    for (const name of names.filter(Boolean)) {
+    for (let i = 0; i < names.length; i++) {
+      const name = names[i];
+      if (!name) continue;
       const n = normalize(name);
       if (n.startsWith(q)) return 6;
-      if (n.includes(q)) best = Math.max(best, 5);
+      if (n.includes(q)) { if (best < 5) best = 5; }
       // Initials from the start of a name ('ㄷㄱ' for 둔기 충격 완화) rank above initials found mid-name.
-      else if (jamo && initials(name).includes(q)) best = Math.max(best, initials(name).startsWith(q) ? 4.5 : 4);
-      else if (anyOrder && chars.every(char => n.includes(char))) best = Math.max(best, 3);
+      else if (jamo) {
+        const ini = initials(name);
+        if (ini.includes(q)) {
+          const rank = ini.startsWith(q) ? 4.5 : 4;
+          if (best < rank) best = rank;
+        }
+      } else if (anyOrder && best < 3 && chars.every(char => n.includes(char))) best = 3;
     }
     if (best) return best;
     // Part of a keyword ('해머', '40k') still finds the collab items, as a phrase would.
-    return normalize([...text, ...keywords].filter(Boolean).join(' ')).includes(q) ? 1 : 0;
+    let joined = '';
+    for (let i = 0; i < text.length; i++) if (text[i]) joined += (joined ? ' ' : '') + text[i];
+    for (let i = 0; i < keywords.length; i++) if (keywords[i]) joined += (joined ? ' ' : '') + keywords[i];
+    return joined && normalize(joined).includes(q) ? 1 : 0;
   };
 }
 

@@ -5,7 +5,7 @@ import { enemies, weaponProfiles } from '../data/combat-data.js';
 import { factionLoadouts } from '../data/faction-loadouts.js';
 import { factionAimTargets, factionTactics, factionApproaches, factionGuideEnemies } from '../data/faction-data.js';
 import { withHitAssumption, solveMatchup, isFatal, sortRoutes, spearCannotLock } from './combat.js';
-import { enemyPages } from '../data/enemy-pages.js';
+import { enemyFireMult } from '../data/enemy-fire-mult.js';
 import { ignitionOf } from '../data/enemy-ignition.js';
 import { L } from './i18n.js';
 import { solveAccumulation, noFatalPart } from './accumulate.js';
@@ -28,7 +28,7 @@ export function recommend(unit, choice, enemy = findEnemy(unit.enemy), engineOpt
     // the spore picks stay advice, since the enemy has to die burning.
     const streamMode = weaponProfiles[weaponId]?.modes.find(item => item.stream);
     // With no wiki fire multiplier, a pick may borrow one from a same-bodied enemy (pick.fireMultFrom; Noxious Scavenger).
-    const fireMult = enemyPages[enemy.id]?.fireMult ?? (pick.fireMultFrom ? enemyPages[pick.fireMultFrom]?.fireMult : undefined);
+    const fireMult = enemyFireMult[enemy.id] ?? (pick.fireMultFrom ? enemyFireMult[pick.fireMultFrom] : undefined);
     const streamRoute = streamMode ? solveMatchup(enemy, streamMode, { shieldCleared: true, fireMult, ignition: ignitionOf(enemy.id) }).best : null;
     return { enemy, weaponId, pick, adviceOnly: true, streamMode: streamRoute ? streamMode : null, streamRoute };
   }
@@ -41,7 +41,7 @@ export function recommend(unit, choice, enemy = findEnemy(unit.enemy), engineOpt
   // Fire multiplier and ignition threshold for a held beam or flame stream, as on the enemy view (no effect on shots).
   // A mode that needs a hit count (Autocannon flak fragments) takes the enemy page's default (user request 2026-11-27).
   const solved = mode.hitCondition && !mode.events ? withHitAssumption(mode, { hitCount: mode.hitCondition.default }) : mode;
-  const matchup = solveMatchup(enemy, solved, { shieldCleared: true, blastParts: noFatalPart(enemy) ? 2 : 1, fireMult: enemyPages[enemy.id]?.fireMult, ignition: ignitionOf(enemy.id), ...engineOptions, ...(approach ? { directHit: approach.directHit } : {}) });
+  const matchup = solveMatchup(enemy, solved, { shieldCleared: true, blastParts: noFatalPart(enemy) ? 2 : 1, fireMult: enemyFireMult[enemy.id], ignition: ignitionOf(enemy.id), ...engineOptions, ...(approach ? { directHit: approach.directHit } : {}) });
   const aims = (approach ? [approach.target] : pick?.targets || factionAimTargets[`${enemy.id}:${choice}`] || unit.targets).filter(Boolean);
   // Only the editor's aim points count: never silently swap in an easier-to-count part. A pick with no aim point
   // (a flak burst at a drone swarm) takes the quickest route; an enemy with no fatal part (the Fleshmob) the cumulative

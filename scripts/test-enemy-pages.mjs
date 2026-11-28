@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { enemies } from '../dist/data/combat-data.js';
 import { enemyPages } from '../dist/data/enemy-pages.js';
+import { enemyFireMult } from '../dist/data/enemy-fire-mult.js';
 import { factionGuides } from '../dist/data/faction-data.js';
 import { pageTitle, infoboxNumber, reinforcementOf } from './enemy-page-title.mjs';
 
@@ -49,5 +50,7 @@ for (const enemy of enemies) {
     });
   }
 }
+const expectedFireMult = Object.fromEntries(Object.entries(enemyPages).filter(([, v]) => v.fireMult != null).map(([id, v]) => [id, v.fireMult]));
+assert.deepEqual(enemyFireMult, expectedFireMult, 'enemy-fire-mult.js is out of date (run build-enemy-pages)'); checks++;
 const waiting = Object.entries(later).filter(([, list]) => list.length).map(([key, list]) => `${key} ${list.length}`).join(', ');
 console.log(`PASS enemy pages: ${checks} checks (${enemies.length} enemies, ${Object.keys(summaries).length} wiki pages summarized${waiting ? `; to update when convenient: ${waiting}` : ''}).`);
