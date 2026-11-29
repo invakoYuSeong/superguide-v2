@@ -12,7 +12,8 @@
 - 뷰·데이터 코드 분할: 채권 상세(`warbond-sheet.js`), 적 부위·공격 패널(`enemy-extra.js`), 경량 데이터(`support-profiles.js`, `structures.js`, `structure-images.js`, `scripts/build-enemy-pages.mjs`가 생성하는 `enemy-fire-mult.js`), 공용 모듈(`ap-bands.js`, `recoil-shared.js`)을 분리해 홈 탭을 비롯한 각 탭의 초기 JS 로드를 줄였다.
 - 렌더링·검색 최적화: `enemy.js`·`demolition.js` 부분 DOM 갱신과 초상화 `width`/`height`/`decoding="async"` 적용, `app.css` 오프스크린 카드 `content-visibility: auto`, `search.js` 정규화·초성 캐시, `palette.js` 병렬 로드 및 `Map` 조회 전환.
 - `npm run check`, `node scripts/check-weapons.mjs`, `node scripts/version-assets.mjs --dry-run` 모두 통과.
-- 리뷰(Astra·GitHub Codex) 지적 수정: ① 영어 사전에 우선순위(`addEnglish(pairs, rank)`)를 달아 탭을 여는 순서와 상관없이 `en.js`와 같은 결과가 나오게 했다(적 '스토커'가 무기 이름으로 남던 문제). ② 영어로 스트라타젬·장비 탭을 바로 열면 '이온 폭풍'·'기본 사격' 등이 한국어로 남던 문제를 슬라이스 목록 보완으로 고쳤다. ③ 비교 결과 캐시를 깊은 복사로 되돌렸다. ④ 추천의 `replaces`(교체 대상 무기 ID)를 복원했다. ⑤ 이미지 변환 스크립트 목록에 `structure-images.js`를 추가했다. 재발 방지 테스트를 `test-i18n.mjs`(여러 순서·탭 단독 진입)와 `test-personal.mjs`에 넣었다.
+- 리뷰(Astra·GitHub Codex) 지적 수정: ① 영어 사전에 우선순위(`addEnglish(pairs, rank)`)를 달아 탭을 여는 순서와 상관없이 `en.js`와 같은 결과가 나오게 했다(적 '스토커'가 무기 이름으로 남던 문제). ② 영어로 스트라타젬·장비 탭을 바로 열면 '이온 폭풍'·'기본 사격' 등이 한국어로 남던 문제를 슬라이스 목록 보완으로 고쳤다. ③ 비교 결과 캐시를 깊은 복사로 되돌렸다. ④ 추천의 `replaces`(교체 대상 무기 ID)를 복원했다. ⑤ 이미지 변환 스크립트 목록에 `structure-images.js`를 추가했다. ⑥ 영어 스트라타젬 탭의 '연막'(야포 탄종·연막 타격 용도)이 한국어로 남거나 수류탄 이름(G-89)으로 바뀌던 것을 'Smoke'로 고정했다(`dist/i18n/en/stratagems.js`; 무기 이름은 `displayName`이 영어 필드를 직접 써서 영향 없음). 재발 방지 테스트를 `test-i18n.mjs`(여러 순서·탭 단독 진입)와 `test-personal.mjs`에 넣었다.
+- 알려진 기존 버그(`master`에도 있음): `dist/ui/views/arsenal.js` 946줄 `if (conflict) syncUrl();`의 `conflict`가 정의되지 않아, 스트라타젬 탭 안에서 주소만 바꿔 이동하면 콘솔에 ReferenceError가 난다(화면은 이미 그려진 뒤라 눈에 띄는 증상은 확인 못함).
 
 ## 남은 일
 

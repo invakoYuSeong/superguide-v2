@@ -78,7 +78,7 @@ for (const order of orders) {
 }
 // A screen opened first already shows its text in English (no Korean left from slices another screen would have loaded).
 const firstScreens = {
-  arsenal: ['이온 폭풍', '철갑고폭예광탄(APHET)', '대전차 고폭탄(HEAT)', '물량 처리'],
+  arsenal: ['이온 폭풍', '철갑고폭예광탄(APHET)', '대전차 고폭탄(HEAT)', '물량 처리', '연막'],
   gear: ['기본 사격', '충전 사격'],
   enemy: ['기본 사격', '스토커'],
   demolition: ['기본 사격'],
@@ -89,6 +89,8 @@ for (const [view, texts] of Object.entries(firstScreens)) {
   await (await freshLoader()).loadEnglishFor(view);
   for (const text of texts) ok(T(text) === english[text] && T(text) !== text, `${view} opened first still shows ${JSON.stringify(text)} in Korean`);
 }
+// Smoke is a stratagem effect and shell type; the G-3/G-89 grenades show their own English name, not this dictionary entry.
+ok(english['연막'] === 'Smoke', 'the word 연막 reads Smoke wherever it labels a smoke effect');
 clearEnglish();
 await (await freshLoader()).loadAllEnglish();
 for (const [text, expected] of Object.entries(english)) ok(T(text) === expected, `loadAllEnglish mismatch for ${JSON.stringify(text)}`);
