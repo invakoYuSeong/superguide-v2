@@ -111,6 +111,9 @@ export default {
   "선형 폭격": "Line bombing",
   "자탄 폭발 기준": "Per bomblet blast",
   "자동 조준": "Auto-targeting",
+  // Weapons show their own English name, so this word only labels the smoke effect and shell type. It lives in an
+  // area file (not the G-89 Smokescreen official name) so it reads "Smoke" whichever screen was opened first.
+  "연막": "Smoke",
   "연막 1개 반경": "Radius per smoke cloud",
   "연막 피해 없음": "Smoke deals no damage",
   "폭탄 직격 기준": "Bomb impact",

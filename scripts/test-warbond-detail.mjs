@@ -7,7 +7,8 @@ import { armors } from '../dist/data/armor.js';
 import { parseRoute, formatRoute } from '../dist/core/route.js';
 import { setLang } from '../dist/core/i18n.js';
 import { escape } from '../dist/ui/dom.js';
-import { listContent, resolveWarbondItem, itemRoute, itemDetailContent, mount, update } from '../dist/ui/views/warbonds.js';
+import { listContent, itemRoute, mount, update, preloadWarbondSheet } from '../dist/ui/views/warbonds.js';
+import { resolveWarbondItem, itemDetailContent } from '../dist/ui/views/warbond-sheet.js';
 import { weaponDetail } from '../dist/ui/views/gear.js';
 import { stratagemDetail } from '../dist/ui/views/arsenal.js';
 import { personalProfiles } from '../dist/data/personal-profiles.js';
@@ -362,6 +363,7 @@ const click = (target, extra = {}) => {
   return event;
 };
 const closeItem = { closest: selector => ['.wb-workspace', '[data-wb-item-close]'].includes(selector) ? closeItem : null };
+await preloadWarbondSheet();
 try {
   visit('#/warbonds?t=premium');
   const card = { dataset: { open: 'scope-of-authority' }, closest() { return this; } };

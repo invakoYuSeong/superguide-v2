@@ -1,7 +1,7 @@
 import { stratagemById } from './catalog.js';
 import { personalWeapons } from '../data/personal-weapons.js';
 import { personalProfiles, personalUnsupported } from './personal-combat.js';
-import { weaponProfiles, unsupportedWeapons } from '../data/combat-data.js';
+import { weaponProfiles, unsupportedWeapons } from '../data/support-profiles.js';
 import { solveMatchup, withHitAssumption, isFatal, spearCannotLock } from './combat.js';
 import { solveAccumulation } from './accumulate.js';
 import { assumptionSummary } from './explain.js';
@@ -21,7 +21,24 @@ export function resolveAttack(weaponId) {
 // Immutable source objects identify the cache. Per-profile option caches are
 // bounded so arbitrary user hit-count inputs cannot grow memory indefinitely.
 const cache = new WeakMap();
-function matchup(enemy, rawMode, options) {
+// A deep copy of plain data (objects, arrays, primitives), faster than structuredClone. Nothing inside a
+// cached result may be shared with a caller, however deep (route.stages[].part, row.target, events, notes).
+function deepClone(value) {
+  if (Array.isArray(value)) return value.map(deepClone);
+  if (value && typeof value === 'object') {
+    const copy = {};
+    for (const key of Object.keys(value)) copy[key] = deepClone(value[key]);
+    return copy;
+  }
+  return value;
+}
+function cloneMatchup(cached) {
+  const rows = cached.rows.map(deepClone);
+  // best is one of the rows; keep that identity in the copy like structuredClone did.
+  const best = cached.bestIndex >= 0 ? rows[cached.bestIndex] : cached.best ? deepClone(cached.best) : null;
+  return { mode: deepClone(cached.mode), rows, best, accumulation: deepClone(cached.accumulation) };
+}
+function matchup(enemy, rawMode, options, readonly = false) {
   let modes = cache.get(enemy);
   if (!modes) cache.set(enemy, modes = new WeakMap());
   let values = modes.get(rawMode);
@@ -34,23 +51,26 @@ function matchup(enemy, rawMode, options) {
   // flame stream (combat.js solveStream).
   const fireMult = Number.isFinite(options.fireMult) ? options.fireMult : null;
   const ignition = Number.isFinite(options.ignition?.value) ? { value: options.ignition.value, estimated: Boolean(options.ignition.estimated) } : null;
-  const key = JSON.stringify([options.shieldCleared === true, distance, fireMult, ignition, assume.hitCount ?? '',
+  const blastParts = Number.isInteger(options.blastParts) && options.blastParts > 1 ? options.blastParts : 1;
+  const key = JSON.stringify([options.shieldCleared === true, distance, fireMult, ignition, blastParts, assume.hitCount ?? '',
     assume.primaryHit === undefined ? rawMode.hitCondition?.defaultPrimaryHit ?? 'blast' : assume.primaryHit,
     assume.bombletDirect === undefined ? rawMode.hitCondition?.defaultBombletDirect ?? false : assume.bombletDirect]);
-  if (!values.has(key)) {
+  let cached = values.get(key);
+  if (!cached) {
     if (values.size >= 64) values.delete(values.keys().next().value);
     const mode = withHitAssumption(rawMode, assume);
-    const combatOptions = { shieldCleared: options.shieldCleared === true, distance, fireMult, ignition };
+    const combatOptions = { shieldCleared: options.shieldCleared === true, distance, fireMult, ignition, ...(blastParts > 1 ? { blastParts } : {}) };
     const single = solveMatchup(enemy, mode, combatOptions);
     const accumulated = single.best ? null : solveAccumulation(enemy, mode, combatOptions);
     // A synthetic target distinguishes a sequence from any single hitbox.
     const accumulation = accumulated ? { ...accumulated,
       target: { id: 'accumulation', name: L('여러 부위 순차 타격', 'Several parts in turn') }, stages: [],
       via: 'main', conditional: false } : null;
-    values.set(key, { mode, ...single, accumulation });
+    cached = { mode, ...single, bestIndex: single.best ? single.rows.indexOf(single.best) : -1, accumulation };
+    values.set(key, cached);
   }
   // Cached route objects must not be mutable through a caller's previous result.
-  return structuredClone(values.get(key));
+  return readonly ? cached : cloneMatchup(cached);
 }
 
 /** Returns { entries, parts }. hits counts firing events, not pellets/fragments.
@@ -61,7 +81,8 @@ function matchup(enemy, rawMode, options) {
  */
 export function compareAttacks(enemy, entries = [], options = {}) {
   options ||= {};
-  const parts = (enemy?.parts || []).map(part => ({ id: part.id, name: part.name, conditional: Boolean(part.prerequisite) }));
+  const readonly = options._readonly === true;
+  const parts = readonly ? null : (enemy?.parts || []).map(part => ({ id: part.id, name: part.name, conditional: Boolean(part.prerequisite) }));
   const results = entries.map(entry => {
     const { weaponId, modeId } = entry;
     const resolved = resolveAttack(weaponId);
@@ -81,12 +102,12 @@ export function compareAttacks(enemy, entries = [], options = {}) {
     };
     if (!rawMode || rawMode.unsupported || !resolved.profile) return { ...base, reason: base.reason || L('선택한 발사 모드를 찾을 수 없습니다.', 'The selected firing mode was not found.') };
     if (!enemy?.parts?.length || !enemy.main) return { ...base, reason: L('적의 부위·본체 수치가 없어 계산하지 못합니다.', 'No part or main values for this enemy, so it cannot be calculated.') };
-    if (options.partId && !parts.some(part => part.id === options.partId)) return { ...base, status: 'none', reason: L('선택한 부위를 찾을 수 없습니다.', 'The selected part was not found.') };
+    if (options.partId && !(enemy.parts || []).some(part => part.id === options.partId)) return { ...base, status: 'none', reason: L('선택한 부위를 찾을 수 없습니다.', 'The selected part was not found.') };
     if (spearCannotLock(enemy, rawMode)) return { ...base, reason: L('이 적은 해당 유도 무기의 확인된 락온 대상이 아닙니다.', 'This enemy is not a verified lock-on target for this guided weapon.') };
     const requested = options.assume?.[`${weaponId}:${rawMode.id}`] || options.assume || {};
     const defaulted = (requested.hitCount == null || requested.hitCount === '') && Number.isFinite(rawMode.hitCondition?.default);
     const assume = defaulted ? { ...requested, hitCount: rawMode.hitCondition.default } : requested;
-    const result = matchup(enemy, rawMode, { ...options, assume });
+    const result = matchup(enemy, rawMode, { ...options, assume }, readonly);
     const best = result.best || result.accumulation;
     const route = options.partId ? result.rows.find(row => row.target.id === options.partId) : best;
     // Zero fragments removes an unverified damage component. It is not a

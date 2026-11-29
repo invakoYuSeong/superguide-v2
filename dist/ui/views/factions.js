@@ -116,7 +116,7 @@ function unitCard(unit) {
   const base = enemies.find(item => item.id === unit.base);
   const photo = pickerEnemyImages[enemy.id];
   return html`<article class="panel unit">
-    <header class="unit-head">${photo?.src ? html`<img src="${photo.src}" alt="" loading="lazy">` : html`<span></span>`}
+    <header class="unit-head">${photo?.src ? html`<img src="${photo.src}" alt="" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async">` : html`<span></span>`}
       <div><h3>${unit.name || enemy.name}</h3>${base ? html`<span class="base">${L(`일반 ${josa(base.name, ['과', '와'])} 비교`, `Compared with the regular ${T(base.name)}`)}</span>` : ''}<p>${unit.change}</p>
       <p class="sources" style="margin-top:6px">${external(enemy.source, L('유닛 자료', 'Unit data'), T(unit.name || enemy.name))}${enemies.some(item => item.id === enemy.id) ? html`<a class="ext" href="#/enemy/${enemy.id}" aria-label="${L(`적 대응 · ${unit.name || enemy.name}`, `Enemies · ${T(unit.name || enemy.name)}`)}">${L('적 대응', 'Enemies')}</a>` : ''}</p></div>
     </header>
