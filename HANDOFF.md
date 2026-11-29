@@ -1,10 +1,10 @@
 # 인수인계 (현재 상황판)
 
-- 마지막 갱신은 2026-11-29, Claude 담당(리뷰 지적 수정).
-- `master`는 PR #18(`70ffa80`, 2026-11-27 묶음)까지 반영됐고, 성능 최적화는 브랜치 `work/perf-optimization`의 PR #19로 올려 두었다(아직 병합 전, 병합하면 바로 배포).
+- 마지막 갱신은 2026-11-29, Claude 담당(병합 뒤 정리).
+- `master`는 PR #19(성능 최적화, `2a4100c`)와 PR #20(스트라타젬 `conflict` 수정)까지 반영·배포됐다(2026-11-29). 두 배포 모두 성공.
 - 게임 데이터 시트(`db/source/game_sheets/`, 게임 빌드 26568081, 안내 `db/GAME_DATA.md`)는 HD2 분석 프로젝트가 만들고 이 저장소가 가져온다: `node scripts/tools/import-game-sheets.mjs <게임시트 폴더>` → `node scripts/tools/compare-game-sheets.mjs`(차이는 `diff.md`). 위키와 다른 값은 사용자 확인 뒤 한 항목씩 게임 값으로 바꾼다.
 
-## 끝난 일 (work/perf-optimization, 2026-11-29)
+## 끝난 일 (PR #19 성능 최적화, 2026-11-29)
 
 - 선택기 이미지 경량화: `dist/assets/pickers/` PNG 85장·대용량 WebP 3장을 최대 280px WebP로 변환(`scripts/tools/pickers-to-webp.py`)해 약 5.95 MB(-81.2%) 절감하고 이미지 메타데이터를 갱신했다.
 - 계산 엔진 최적화: `dist/core/compare.js` 캐시 복사를 경량화·내부 읽기 전용 경로로 분리하고(`blastParts` 캐시 키·옵션 전달 보완 포함), `dist/core/loadout.js` 중복 계산과 지원 무기 후보 4슬롯 중복 평가를 제거해 계산 속도를 크게 단축했다.
@@ -13,11 +13,11 @@
 - 렌더링·검색 최적화: `enemy.js`·`demolition.js` 부분 DOM 갱신과 초상화 `width`/`height`/`decoding="async"` 적용, `app.css` 오프스크린 카드 `content-visibility: auto`, `search.js` 정규화·초성 캐시, `palette.js` 병렬 로드 및 `Map` 조회 전환.
 - `npm run check`, `node scripts/check-weapons.mjs`, `node scripts/version-assets.mjs --dry-run` 모두 통과.
 - 리뷰(Astra·GitHub Codex) 지적 수정: ① 영어 사전에 우선순위(`addEnglish(pairs, rank)`)를 달아 탭을 여는 순서와 상관없이 `en.js`와 같은 결과가 나오게 했다(적 '스토커'가 무기 이름으로 남던 문제). ② 영어로 스트라타젬·장비 탭을 바로 열면 '이온 폭풍'·'기본 사격' 등이 한국어로 남던 문제를 슬라이스 목록 보완으로 고쳤다. ③ 비교 결과 캐시를 깊은 복사로 되돌렸다. ④ 추천의 `replaces`(교체 대상 무기 ID)를 복원했다. ⑤ 이미지 변환 스크립트 목록에 `structure-images.js`를 추가했다. ⑥ 영어 스트라타젬 탭의 '연막'(야포 탄종·연막 타격 용도)이 한국어로 남거나 수류탄 이름(G-89)으로 바뀌던 것을 'Smoke'로 고정했다(`dist/i18n/en/stratagems.js`; 무기 이름은 `displayName`이 영어 필드를 직접 써서 영향 없음). 재발 방지 테스트를 `test-i18n.mjs`(여러 순서·탭 단독 진입)와 `test-personal.mjs`에 넣었다.
-- 알려진 기존 버그(`master`에도 있음): `dist/ui/views/arsenal.js` 946줄 `if (conflict) syncUrl();`의 `conflict`가 정의되지 않아, 스트라타젬 탭 안에서 주소만 바꿔 이동하면 콘솔에 ReferenceError가 난다(화면은 이미 그려진 뒤라 눈에 띄는 증상은 확인 못함).
+- PR #20: `dist/ui/views/arsenal.js` `update()`가 읽던 `conflict`가 정의되지 않아 주소가 바뀔 때마다 콘솔에 ReferenceError가 나고 맞지 않는 필터가 든 주소가 정리되지 않던 것을 고쳤다(자동 화면 테스트는 없어 브라우저로만 확인).
 
 ## 남은 일
 
-- **PR #19 병합**: 사용자 확인 뒤 병합한다. 병합 전에 못 고친 주의 항목(후속으로 처리): 방어구 상세창이 로딩 중 다른 탭 이동 뒤에 열릴 수 있음(`gear.js`, `master`에도 있던 문제), 모바일 적 선택기 `aria-expanded`가 선택 뒤에도 true로 남음, 지연 로딩 실패 시 복구(영어 사전 완료 표시·'불러오는 중…' 패널), `content-visibility` 스크롤 점프는 실제 브라우저에서 미확인. 영어 사전 슬라이스는 손으로 고른 목록이라 다른 화면에도 빠진 번역이 있을 수 있다(전수 점검 안 함). 우선순위 낮음 항목(적 대응 긴 순위표 렌더 최적화, `i18n.js` `observe()` 디바운스 등)도 필요 시 이어서 진행한다.
+- **성능 최적화 후속(배포된 사이트에서 홈·적 대응·장비·스트라타젬 탭을 한국어·영어로 눈으로 한 번 확인)**: 못 고친 주의 항목: 방어구 상세창이 로딩 중 다른 탭 이동 뒤에 열릴 수 있음(`gear.js`, `master`에도 있던 문제), 모바일 적 선택기 `aria-expanded`가 선택 뒤에도 true로 남음, 지연 로딩 실패 시 복구(영어 사전 완료 표시·'불러오는 중…' 패널), `content-visibility` 스크롤 점프는 실제 브라우저에서 미확인. 영어 사전 슬라이스는 손으로 고른 목록이라 다른 화면에도 빠진 번역이 있을 수 있다(전수 점검 안 함). 우선순위 낮음 항목(적 대응 긴 순위표 렌더 최적화, `i18n.js` `observe()` 디바운스 등)도 필요 시 이어서 진행한다.
 - **부위 위치 시트**: HD2 분석 프로젝트에 적 부위의 충돌 모양·위치 시트를 요청했다. 오면 '폭발 범위' 버튼을 부위 사이 거리로 계산한 값으로 바꾼다(기본 자세 기준 추정).
 - **반동 시뮬레이션 수평**: 사이트는 위 1 : 오른쪽 약 0.25로 가지만 스털워트 임무 녹화는 약 1 : 1.2였다. 3인칭 녹화가 오면 다시 맞춘다.
 - 계산하지 않고 안내만 하는 것: 작살총 가스, 재교육기 가스, 멜타 지뢰 남는 불.
