@@ -935,8 +935,11 @@ export function update(route) {
     q: q.q || '', sort: SORTS.some(sort => sort.id === q.sort) ? q.sort : '',
     mod: q.mod !== 'off',
   });
-  // Categories a linked type has nothing in are dropped, as picking the type would.
+  // Categories a linked type has nothing in are dropped, as picking the type would; the address then
+  // says what the screen shows (syncUrl below).
+  const kindsBefore = state.c.length;
   keepKindsInPermit();
+  const conflict = state.c.length !== kindsBefore;
   setModulesOn(state.mod);
   $('#arsenal-q', root).value = state.q;
   $('#arsenal-sort', root).value = state.sort;
