@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { readdir } from 'node:fs/promises';
 import { english, areas, officialNames } from '../dist/i18n/en.js';
-import { L, T, setLang, addEnglish, plural } from '../dist/core/i18n.js';
+import { L, T, setLang, addEnglish, clearEnglish, plural } from '../dist/core/i18n.js';
 
 const HANGUL = /[가-힣ㄱ-ㆎ]/;
 // Korean kept as data keys, never shown on their own: search nicknames and the
@@ -51,15 +51,47 @@ for (const [area, entries] of Object.entries(areas)) for (const text of Object.k
 
 // --- Helpers ---------------------------------------------------------------------------
 ok(L('가', 'a') === '가' && T('차저') === '차저', 'Korean is the default and T leaves text alone');
-// Verify per-view lazy English loader covers every dictionary entry cleanly before loading the barrel.
+// The per-view English loader must give exactly en.js's dictionary, whichever screens are opened in whatever order.
 setLang('en');
-const { loadEnglishFor } = await import('../dist/i18n/en-loader.js');
-for (const view of ['warbonds', 'warbond-sheet', 'superstore', 'arsenal', 'gear', 'gear-armor', 'gear-boosters', 'gear-loadout', 'enemy', 'enemy-extra', 'demolition', 'factions', 'planets']) {
-  await loadEnglishFor(view);
+const VIEWS = ['warbonds', 'warbond-sheet', 'superstore', 'arsenal', 'gear', 'gear-armor', 'gear-boosters', 'gear-loadout', 'enemy', 'enemy-extra', 'demolition', 'factions', 'planets'];
+let freshLoaders = 0;
+// A new copy of the loader has its own memory of loaded slices but fills the same dictionary.
+const freshLoader = () => import(`../dist/i18n/en-loader.js?fresh=${++freshLoaders}`);
+let seed = 20261129;
+const shuffled = () => {
+  const list = [...VIEWS];
+  for (let i = list.length - 1; i > 0; i--) { seed = (seed * 1103515245 + 12345) % 2147483648; const j = seed % (i + 1); [list[i], list[j]] = [list[j], list[i]]; }
+  return list;
+};
+const orders = [VIEWS, [...VIEWS].reverse(), ['gear', 'enemy'], ['enemy', 'gear'], ...Array.from({ length: 6 }, shuffled)];
+for (const order of orders) {
+  clearEnglish();
+  const loader = await freshLoader();
+  for (const view of order) await loader.loadEnglishFor(view);
+  if (order.length === VIEWS.length) {
+    for (const [text, expected] of Object.entries(english)) {
+      ok(T(text) === expected, `en-loader (order ${order.join(' > ')}) missing or mismatched English for ${JSON.stringify(text)}: got ${JSON.stringify(T(text))}, expected ${JSON.stringify(expected)}`);
+    }
+  }
+  // 스토커 names both an enemy and a weapon; the editorial enemy English wins however the screens were visited.
+  if (order.includes('gear') && order.includes('enemy')) ok(T('스토커') === 'Stalker', `스토커 stays Stalker (order ${order.join(' > ')})`);
 }
-for (const [text, expected] of Object.entries(english)) {
-  ok(T(text) === expected, `en-loader missing or mismatched English for ${JSON.stringify(text)}: got ${JSON.stringify(T(text))}, expected ${JSON.stringify(expected)}`);
+// A screen opened first already shows its text in English (no Korean left from slices another screen would have loaded).
+const firstScreens = {
+  arsenal: ['이온 폭풍', '철갑고폭예광탄(APHET)', '대전차 고폭탄(HEAT)', '물량 처리'],
+  gear: ['기본 사격', '충전 사격'],
+  enemy: ['기본 사격', '스토커'],
+  demolition: ['기본 사격'],
+  planets: ['이온 폭풍'],
+};
+for (const [view, texts] of Object.entries(firstScreens)) {
+  clearEnglish();
+  await (await freshLoader()).loadEnglishFor(view);
+  for (const text of texts) ok(T(text) === english[text] && T(text) !== text, `${view} opened first still shows ${JSON.stringify(text)} in Korean`);
 }
+clearEnglish();
+await (await freshLoader()).loadAllEnglish();
+for (const [text, expected] of Object.entries(english)) ok(T(text) === expected, `loadAllEnglish mismatch for ${JSON.stringify(text)}`);
 addEnglish(Object.entries(english));
 ok(L('가', 'a') === 'a' && T('차저') === 'Charger' && T('사전에 없는 글') === '사전에 없는 글', 'English picks English and keeps unknown text');
 ok(T(3) === 3 && T(null) === null, 'T ignores non-strings');

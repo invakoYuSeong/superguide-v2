@@ -24,6 +24,7 @@ data_modules = [
     root / 'dist' / 'data' / 'selector-images-expanded.js',
     root / 'dist' / 'data' / 'enemy-images-additional.js',
     root / 'dist' / 'data' / 'predator-hunter-images.js',
+    root / 'dist' / 'data' / 'structure-images.js',
 ]
 
 sha = lambda data: hashlib.sha256(data).hexdigest()

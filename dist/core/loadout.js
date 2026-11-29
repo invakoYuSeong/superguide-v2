@@ -157,9 +157,9 @@ function suggestFixesFrom(value, coverage, options = {}) {
     ...value.stratagems.map((current, slotIndex) => ({ slot: 'stratagems', slotIndex, current }))];
   const carried = new Set(value.stratagems.filter(Boolean));
   const stratagemPool = supportWeapons.filter(w => !carried.has(w.id));
-  const cloneWinner = (enemy, answer, slot) => {
+  const cloneWinner = (enemy, answer, slot, current) => {
     const fresh = compareAttacks(enemy, [{ weaponId: answer.weaponId, modeId: answer.modeId }], { ...options, fireMult: enemyFireMult[enemy?.id], ignition: ignitionOf(enemy?.id) }).entries[0];
-    return { ...formatAnswer(fresh, slot), replaces: slot.current || null };
+    return { ...formatAnswer(fresh, slot), replaces: current || null };
   };
   return coverage.gaps.map(gap => {
     if (!limit) return { enemyId: gap.enemyId, enemyName: gap.enemyName, replacements: [] };
@@ -169,12 +169,12 @@ function suggestFixesFrom(value, coverage, options = {}) {
       enemyId: gap.enemyId, enemyName: gap.enemyName,
       replacements: slots.flatMap(slot => {
         if (slot.slot === 'stratagems') {
-          return stratagemTop.map(answer => cloneWinner(gap.enemy, answer, { slot: 'stratagems', slotIndex: slot.slotIndex, weaponId: answer.weaponId }));
+          return stratagemTop.map(answer => cloneWinner(gap.enemy, answer, { slot: 'stratagems', slotIndex: slot.slotIndex, weaponId: answer.weaponId }, slot.current));
         }
         const candidates = personalByCategory[slot.slot].filter(w => w.id !== slot.current);
         return bestVerifiedFor(gap.enemy, candidates, { slot: slot.slot, slotIndex: null }, options)
           .slice(0, limit)
-          .map(answer => cloneWinner(gap.enemy, answer, { slot: slot.slot, slotIndex: null, weaponId: answer.weaponId }));
+          .map(answer => cloneWinner(gap.enemy, answer, { slot: slot.slot, slotIndex: null, weaponId: answer.weaponId }, slot.current));
       }),
     };
   });

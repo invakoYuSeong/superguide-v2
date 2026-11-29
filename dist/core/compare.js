@@ -21,18 +21,22 @@ export function resolveAttack(weaponId) {
 // Immutable source objects identify the cache. Per-profile option caches are
 // bounded so arbitrary user hit-count inputs cannot grow memory indefinitely.
 const cache = new WeakMap();
-const cloneStage = stage => ({ ...stage, damage: stage.damage ? { ...stage.damage } : stage.damage });
-const cloneRow = row => ({ ...row, notes: row.notes ? [...row.notes] : [], stages: row.stages ? row.stages.map(cloneStage) : [] });
+// A deep copy of plain data (objects, arrays, primitives), faster than structuredClone. Nothing inside a
+// cached result may be shared with a caller, however deep (route.stages[].part, row.target, events, notes).
+function deepClone(value) {
+  if (Array.isArray(value)) return value.map(deepClone);
+  if (value && typeof value === 'object') {
+    const copy = {};
+    for (const key of Object.keys(value)) copy[key] = deepClone(value[key]);
+    return copy;
+  }
+  return value;
+}
 function cloneMatchup(cached) {
-  const rows = cached.rows.map(cloneRow);
-  const best = cached.bestIndex >= 0 ? rows[cached.bestIndex] : cached.best ? cloneRow(cached.best) : null;
-  const accumulation = cached.accumulation ? {
-    ...cached.accumulation,
-    target: { ...cached.accumulation.target },
-    steps: cached.accumulation.steps.map(step => ({ ...step })),
-  } : null;
-  const mode = cached.mode.assumption ? { ...cached.mode, assumption: { ...cached.mode.assumption } } : cached.mode;
-  return { mode, rows, best, accumulation };
+  const rows = cached.rows.map(deepClone);
+  // best is one of the rows; keep that identity in the copy like structuredClone did.
+  const best = cached.bestIndex >= 0 ? rows[cached.bestIndex] : cached.best ? deepClone(cached.best) : null;
+  return { mode: deepClone(cached.mode), rows, best, accumulation: deepClone(cached.accumulation) };
 }
 function matchup(enemy, rawMode, options, readonly = false) {
   let modes = cache.get(enemy);
