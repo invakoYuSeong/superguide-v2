@@ -169,7 +169,9 @@ export function blastAt(enemy, attack, p) {
       }
       const toPart = hit.explosion ?? 0;
       // transfer: the share of its damage the zone passes on (capped below); share: the blocked share of a partial
-      // explosive resistance, which goes to the main body uncapped (combat.js).
+      // explosive resistance, which goes to the main body uncapped (combat.js). The share counts for every zone the
+      // blast reaches, not once per blast (user decision 2026-11-30; the wiki's 'once, regardless of parts hit' is
+      // read as the main body's own Affected By Explosion hit, the `direct` below).
       rows.push({ zone, d, factor, redirected, toPart, transfer: Math.floor(toPart * zone.toMain / 100 + 1e-9), share: hit.mainExplosion ?? 0, seen, pt: reach?.pt });
     }
     const body = reachOf(enemy.base, p, standing.flatMap(z => z.sh), outer);
