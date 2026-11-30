@@ -40,7 +40,7 @@ export const structures = [
   building('terrorist-memorial', '테러리스트 기념물', '오토마톤', [route('statue', '테러리스트 기념물 한 개', 30)], '메가팩토리 안의 오토마톤·사이보그 기념 조각상입니다. 하나씩 철거력 30 공격으로 부수세요. 폭발형 지원 무기와 대부분의 수류탄으로 충분합니다.', { source: wiki('Erase_Terrorist_Memorials'), page: 'Erase Terrorist Memorials', revision: 134868 }),
   // The wiki gives no threshold: the game's destruction grade is 3 for the tower (cyborg_network_tower/
   // cy_network_tower, force 30, the value the user had set on 2026-11-26) and 1 for a dish (cy_network_tower_dish, 10).
-  building('transmission-network', '전송 네트워크', '오토마톤', [route('tower', '전송탑', 30, false, { thresholdSource: 'game' }), route('dish', '송신기 판 한 개', 10, false, { thresholdSource: 'game' })], '송신기 판은 소총 사격으로도 하나씩 부술 수 있습니다. 탑 전체는 철거력 30 이상의 공격(예: 퀘이사 캐넌)으로 무너뜨릴 수 있고, 이때 송신기도 함께 부서집니다.', { source: wiki('Destroy_Transmission_Network'), page: 'Destroy Transmission Network', revision: 142145, note: '송신기 판의 체력은 위키에 없어 계산하지 않습니다.' }),
+  building('transmission-network', '전송 네트워크', '오토마톤', [route('tower', '전송탑', 30, false, { thresholdSource: 'game' }), route('dish', '송신기 판 한 개', 10, false, { thresholdSource: 'game' })], '송신기 판은 소총 사격으로도 하나씩 부술 수 있습니다. 탑 전체는 철거력 30 이상의 공격(예: 퀘이사 캐넌)으로 무너뜨릴 수 있고, 이때 송신기도 함께 부서집니다.', { source: wiki('Destroy_Transmission_Network'), page: 'Destroy Transmission Network', revision: 142145 }),
   // Destroy Command Bunkers page: the wiki gives no demolition force for the bunker (its objective is a Hellbomb), so
   // the route stays unverified and the main body's health (Anatomy 'Main': 2,500, armor 6) is the path (user request
   // 2026-11-26: a structure, so on the demolition page; its turrets are the enemy page's Bunker Turret).

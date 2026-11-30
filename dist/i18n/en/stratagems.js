@@ -732,7 +732,7 @@ export default {
   "마지막 포탄 뒤 · 잔불까지 28초 · 첫 포탄부터 50초": "After the last shell · 28 s with embers · 50 s from the first shell",
   "쉬지 않고 쏠 때 · 과열되면 터져 체력 200을 잃고 불타다 9초 뒤 부서짐": "Firing nonstop · on overheat it bursts, loses 200 health, burns and breaks 9 s later",
   "살포 반경": "Spread radius",
-  "비탈에서는 30 m까지 굴러감": "Rolls up to 30 m on slopes",
+  "경사진 지형에서는 30 m까지 굴러감": "Rolls up to 30 m on sloped ground",
   "팔마다 · 재장전 없음": "Each arm · no reload",
   "걷는 속도": "Walking speed",
   "탄창을 비웠을 때 · 전술 재장전 3.6초 · 둘 다 이보다 짧음": "From empty · tactical reload 3.6 s · both at most this",
@@ -747,5 +747,4 @@ export default {
   "장갑 2": "Armor 2",
   "지뢰 포드 체력": "Mine pod health",
   "지뢰 수": "Mines",
-  "추정": "Estimate",
 };
