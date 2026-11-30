@@ -318,9 +318,10 @@ function detailRows(w) {
   extra('reach');
   // The deployed shield of the Shield grenade (wiki datamine table).
   if (w.shield) {
-    add(L('실드 내구', 'Shield capacity'), num(w.shield.capacity), '', L(`재생 초당 ${num(w.shield.regen)}`, `Regen ${num(w.shield.regen)}/s`));
+    // A shield that never regenerates (regen 0, the G/SH-39) has no regen delay to show: its lifetime is an extra cell.
+    add(L('실드 내구', 'Shield capacity'), num(w.shield.capacity), '', w.shield.regen ? L(`재생 초당 ${num(w.shield.regen)}`, `Regen ${num(w.shield.regen)}/s`) : L('재생 없음', 'No regen'));
     add(L('실드 반경', 'Shield radius'), num(w.shield.radius), 'm', L('전방위', 'All around'));
-    add(L('재생 대기', 'Regen delay'), num(w.shield.regenDelay), s, L(`맞은 뒤 · 깨지면 ${num(w.shield.brokenDelay)}초`, `After a hit · ${num(w.shield.brokenDelay)} s once broken`));
+    if (w.shield.regen) add(L('재생 대기', 'Regen delay'), num(w.shield.regenDelay), s, L(`맞은 뒤 · 깨지면 ${num(w.shield.brokenDelay)}초`, `After a hit · ${num(w.shield.brokenDelay)} s once broken`));
   }
   // Spare ammo is the magazine cell's second line (user request 2026-11-24); a heat weapon has no magazine,
   // so its spare heatsinks go under 'until overheat' instead.

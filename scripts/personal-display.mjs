@@ -187,6 +187,34 @@ export const EXTRA_STATS = {
   torcher: [{ label: '연속 분사', value: 12.4, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
   crisper: [{ label: '연속 분사', value: 6.1, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
   stoker: [{ label: '연속 분사', value: 6.1, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '하부 화염방사기 · 첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
+  // Measured in game by the HD2 project's meter (Data Hub, 2026-11-28 and 11-29; user decision 2026-11-29: numbers
+  // the site has no field for go in the stats area). Sai: from 0 heat, firing nonstop, by heat sink.
+  sai: [{ label: '고용량 방열판', value: 6.7, unit: '초', caption: '과열까지 · 90발', after: 'ammo' }, { label: '고효율 방열판', value: 5.4, unit: '초', caption: '과열까지 · 73발', after: 'ammo' }],
+  'missile-pistol': [{ label: '최대 사거리', value: 200, unit: 'm', caption: '맞지 않으면 3초 뒤 폭발', after: 'reach' }],
+  breacher: [{ label: '지연 폭발', value: 6, unit: '초', caption: '쏜 뒤 붙은 탄이 터질 때까지', after: 'damage' }],
+  // The wiki fuse 2.9 s is kept: the meter timed release to the last blast, likely another thing (user decision 2026-11-29).
+  thermite: [{ label: '마지막 폭발', value: '9.2~9.8', unit: '초', caption: '손에서 놓은 뒤', after: 'reach' }],
+  gas: [{ label: '가스 지속 시간', value: '13~14', unit: '초', caption: '가스 구름이 보이는 시간', after: 'reach' }],
+  // The shield stays about 20 s (meter 19.1-20.6 s, 4 times); its datamine delays are 20 s with no regen.
+  shield: [{ label: '유지 시간', value: 20, unit: '초', caption: '던진 뒤 1.4~2.6초에 펼쳐짐', after: 'reach' }],
+};
+
+// Measured in game by the HD2 project's meter (Data Hub, 2026-11-28 and 11-29), replacing the wiki value where they
+// differ (user decision 2026-11-29). Reloads end with the reload animation, as the wiki's reload_time. The heat of the
+// Trident and Sai counts the cooling between shots (the wiki's shot count leaves it out).
+export const MEASURED = {
+  liberator: { reloadTactical: 1.9 },
+  knight: { reloadTactical: 1.7 },
+  defender: { reloadTactical: 1.9 },
+  'liberator-penetrator': { reloadTactical: 1.9 },
+  sickle: { reload: 1.9 },
+  slugger: { reload: 6.8 },
+  dagger: { reloadTactical: 2.3 },
+  'stim-pistol': { reload: 3.8 },
+  veto: { reload: 4.2 },
+  trident: { heatCapacity: { seconds: 2.8, shots: 14, raw: '2.8s (14)' } },
+  sai: { heatCapacity: { seconds: 4.6, shots: 62, raw: '4.6s (62)' } },
+  frag: { fuse: 2.5 },
 };
 
 // Wiki infobox traits shown as badges on the gear page, in this order.
