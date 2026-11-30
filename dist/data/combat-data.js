@@ -192,7 +192,7 @@ const originalEnemies = [
   {
     id: 'overseer', name: '오버시어 · 지상형', faction: '일루미닛', source: wiki('Overseer'),
     main: main(600, 0, 0, 0),
-    shield: { hp: 1500, armor: 2, label: '방패를 피해서 공격할 수 있음', note: '팔의 방패를 우회해 해당 부위를 직접 맞히는 조건입니다. 방패에 맞는 탄수는 포함하지 않습니다.' },
+    shield: { hp: 1500, armor: 2, label: '방패를 피해서 공격할 수 있음', note: '팔의 방패를 우회해 부위를 직접 맞힐 수 있습니다.' },
     note: '흉부는 장갑을 먼저 벗겨야 합니다. 방패가 사선을 가리고 있다면 아래의 직격 계산을 그대로 적용할 수 없습니다.',
     // Every part matches Wiki Anatomy revision 140056 (checked 2026-10-31).
     // Parts after the legacy ones were added on 2026-09-28.
@@ -391,7 +391,7 @@ const originalEnemies = [
   {
     id: 'heavy-devastator', name: '거대 데버스테이터', faction: '오토마톤', source: wiki('Heavy_Devastator'), sourceRevision: 135122,
     main: main(750, 2, 0, 0),
-    shield: { hp: 800, armor: 4, label: '방패에 가리지 않은 부위를 조준', note: '방패를 피해서 머리·복부·배낭에 직접 맞히는 조건입니다. 방패 파괴 탄수와 방패를 통한 폭발은 포함하지 않습니다.' },
+    shield: { hp: 800, armor: 4, label: '방패에 가리지 않은 부위를 조준', note: '방패를 피해서 머리·복부·배낭을 직접 맞힐 수 있습니다.' },
     note: '방패 자체에 맞은 탄은 아래 부위의 직격 피해가 아닙니다. 작은 얼굴이나 측면·후방에서 드러나는 배낭을 노리세요.',
     // Every part matches Wiki Anatomy revision 139373 (checked 2026-10-22).
     // Parts after the legacy ones were added then.

@@ -57,14 +57,25 @@ assert(!golden.combat.some(row => row.weapon === 'wasp'), 'W.A.S.P. had no legac
 // value in anatomyLegacy ('main.armor', 'head.armor', 'leg.next.hp'). Legacy
 // results are replayed on those values, so the engine is still checked
 // exactly; test-anatomy.mjs checks the new values against the wiki.
+const LEGACY_SHIELD_NOTES = {
+  "방패를 피해서 머리·복부·배낭을 직접 맞힐 수 있습니다.": "방패를 피해서 머리·복부·배낭에 직접 맞히는 조건입니다. 방패 파괴 탄수와 방패를 통한 폭발은 포함하지 않습니다.",
+  "방패를 피해 공격할 수 있습니다. 위키 표와 본문이 방패의 실탄 피해 여부에서 서로 달라, 에너지 보호막으로 다루지 않습니다.": "방패 우회 조건. 실탄 피해 가능 여부는 표와 본문이 충돌하며, 방패를 에너지 보호막으로 다루지 않습니다.",
+  "파괴할 수 없는 방패라, 방패를 피해 노출된 부위를 직접 맞혀야 합니다.": "파괴 불가 방패를 피해 노출된 부위를 직접 맞히는 조건입니다.",
+  "팔의 방패를 우회해 부위를 직접 맞힐 수 있습니다.": "팔의 방패를 우회해 해당 부위를 직접 맞히는 조건입니다. 방패에 맞는 탄수는 포함하지 않습니다.",
+  "조종석 앞만 보호막이 가려, 몸통·다리처럼 보호막 밖 부위는 보호막과 상관없이 계산합니다.": "조종석 보호막 체력 1,300·장갑 2. 조종사 공격은 보호막 제거 뒤 기준이며 제거 공격은 제외합니다. 몸통·다리처럼 보호막 밖 부위는 이 확인 없이 계산합니다.",
+  "방어막이 다시 생기기 전에 선체에 명중해야 합니다.": "보호막 용량 2,500. 보호막 제거에 쓴 공격은 제외합니다. 방어막이 다시 생기기 전에 선체에 명중해야 합니다.",
+  "보호막은 강한 한 발도 흡수하고 다시 생성될 수 있습니다.": "보호막은 강한 한 발도 흡수하고 다시 생성될 수 있습니다. 보호막 제거에 쓴 탄수는 아래 계산에서 제외합니다."
+};
 function legacyEnemy(enemy) {
   // Deliberate change (user decision 2026-11-30): a broken part that stays (staysWhenBroken: the Harvester's eye, the
   // Vox Engine's sarcophagus...) keeps passing the damage of shots into the same spot to main; the legacy engine
   // stopped at the break, so the mark is taken off for the replay (test-units.mjs checks the new count).
   if (enemy.parts.some(part => part.staysWhenBroken)) enemy = { ...enemy, parts: enemy.parts.map(({ staysWhenBroken: _stays, ...part }) => part) };
-  // Deliberate change (user request 2026-11-30): the Harvester's shield note lost the sentence that the shots spent on
-  // the shield are left out (they are counted now with the toggle off); the legacy note had it.
-  if (enemy.id === 'harvester') enemy = { ...enemy, shield: { ...enemy.shield, note: `${enemy.shield.note} 보호막 제거에 쓴 탄수는 아래 계산에서 제외합니다.` } };
+  // Deliberate change (user request 2026-11-30): the shield notes lost the sentences that the shots spent on a shield
+  // are left out (they are counted now with the toggle off) and the health already shown beside them; the legacy notes
+  // had them and are compared word for word.
+  const legacyNote = LEGACY_SHIELD_NOTES[enemy.shield?.note];
+  if (legacyNote) enemy = { ...enemy, shield: { ...enemy.shield, note: legacyNote } };
   if (!enemy.anatomyLegacy) return enemy;
   const copy = structuredClone(enemy);
   for (const [path, value] of Object.entries(enemy.anatomyLegacy)) {
