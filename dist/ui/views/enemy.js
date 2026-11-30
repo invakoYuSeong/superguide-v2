@@ -556,7 +556,7 @@ function blastSimBlock(enemy, mode) {
   // The round's own hit too (user request 2026-11-30: the simulation counts the direct hit, renamed for it); not for a
   // mode counted by hit assumptions (pellets, bomblets).
   const direct = !mode.hitCondition && (mode.standard > 0 || mode.durable > 0) ? { standard: mode.standard || 0, durable: mode.durable || 0, ap: mode.ap || 0 } : null;
-  return html`<details class="block disclosure blast-sim-block" data-blast-sim ${state.blastSimOpen ? raw('open') : ''}><summary><h3>${L('착탄 위치 시뮬레이션', 'Impact placement simulation')}</h3></summary>
+  return html`<details class="block disclosure blast-sim-block" data-blast-sim ${state.blastSimOpen ? raw('open') : ''}><summary><h3>${L('적 대응 시뮬레이션', 'Matchup simulation')}</h3></summary>
     <blast-sim data-enemy="${enemy.id}" data-blasts="${JSON.stringify(blasts)}" data-direct="${JSON.stringify(direct)}"></blast-sim></details>`;
 }
 

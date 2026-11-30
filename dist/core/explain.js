@@ -244,7 +244,7 @@ export function routeNotes(row, mode) {
   notes.push(...row.notes);
   // A blast route (combat.js withBlastRoute, user request 2026-11-30): the count comes from the blast placement
   // simulation, every part the blast reaches added; the damage math below is still this part's alone.
-  if (row.blastRoute) notes.push(L('이 부위를 노려 쏜 탄이 겉면에서 터질 때 주변 부위에도 닿는 피해까지, 게임의 부위 위치로 합산한 횟수입니다(부위의 조각마다 따로 노려 센 값의 중간, 탄이 직접 맞는 피해 포함). 아래 계산 과정은 이 부위 하나만의 값입니다. 자세한 위치는 착탄 위치 시뮬레이션에서 볼 수 있습니다.', 'Counted with every part the blast reaches when a round aimed here goes off on the surface, by the game\'s part positions (the middle over shots at each piece of the part, the round\'s direct hit included). The damage math below is for this part alone; see the impact placement simulation for the spot.'));
+  if (row.blastRoute) notes.push(L('이 부위를 노려 쏜 탄이 겉면에서 터질 때 주변 부위에도 닿는 피해까지, 게임의 부위 위치로 합산한 횟수입니다(부위의 조각마다 따로 노려 센 값의 중간, 탄이 직접 맞는 피해 포함). 아래 계산 과정은 이 부위 하나만의 값입니다. 자세한 위치는 적 대응 시뮬레이션에서 볼 수 있습니다.', 'Counted with every part the blast reaches when a round aimed here goes off on the surface, by the game\'s part positions (the middle over shots at each piece of the part, the round\'s direct hit included). The damage math below is for this part alone; see the matchup simulation for the spot.'));
   // A broken part that stays (combat.js staysWhenBroken): the count goes on into the same spot (user decision 2026-11-30).
   // A held beam is counted in seconds (user request 2026-11-30: beams too, not flames).
   if (row.keptOn) notes.push(mode?.unit === '초'

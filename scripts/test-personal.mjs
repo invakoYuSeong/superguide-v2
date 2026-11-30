@@ -53,23 +53,26 @@ for (const [weaponId, expectedHits, expectedSteps] of [
   // AC head = floor(325*.75+260*.25)=308 direct + floor(150*.75)=112 blast;
   // (308+112)*1.5=630 main; the 25% the part's ExDR blocks is lost (user decision 2026-11-30).
   // Stomach/leg: 299+112=411 main.
-  eq(solveMatchup(fleshmob, attack).best, null, 'legacy still has no fatal part route');
-  const route = solveAccumulation(fleshmob, attack);
+  // One part at a time (no blast routes, one piece per blast): the piled-up route. The Autocannon's blast radius
+  // (user request 2026-11-30) gives it a blast route by default, checked below.
+  const single = { blastRoutes: false, blastParts: 1 };
+  eq(solveMatchup(fleshmob, attack, single).best, null, 'legacy still has no fatal part route');
+  const route = solveAccumulation(fleshmob, attack, single);
   eq(route.hits, expectedHits);
   eq(route.outcome, 'kill');
   eq(route.steps.map(s => [s.partId, s.instances, s.hitsPerInstance, s.hits, s.mainDamage]), expectedSteps, 'hand-computed sequential damage');
   eq(route.steps.reduce((sum, s) => sum + s.hits, 0), route.hits);
-  const answer = compareAttacks(fleshmob, [{ weaponId }]).entries[0];
+  const answer = compareAttacks(fleshmob, [{ weaponId }], single).entries[0];
   eq([answer.status, answer.verified, answer.accumulated, answer.oneShot, answer.hits], ['route', true, true, false, expectedHits]);
   eq(answer.steps, route.steps);
   ok(answer.reason.includes('누적 경로'));
   eq(compareAttacks(fleshmob, [{ weaponId }], { partId: 'head-chunk' }).entries[0].accumulated, false, 'part selection cannot silently become a sequence');
   const row = loadoutCoverage({ stratagems: [weaponId] }, 'illuminate').rows.find(r => r.enemyId === 'fleshmob');
-  // The loadout takes the weapon's fewest-hit mode: with the ExDR share the autocannon's flak mode
-  // (8, default fragment assumption) now beats APHET (9).
-  eq([row.status, row.best.accumulated, row.oneShot], ['route', true, false]);
+  // The loadout counts with the game's part positions: a blast weapon (the Autocannon, with its blast radius since
+  // 2026-11-30) gets a blast route, fewer rounds than the piled-up one; the Machine Gun still piles up.
+  eq([row.status, row.oneShot], ['route', false]);
   ok(row.best.hits <= expectedHits, 'loadout takes the fewest-hit mode');
-  if (row.best.modeId === attack.id) eq([row.best.hits, row.best.steps], [expectedHits, route.steps]);
+  if (row.best.accumulated && row.best.modeId === attack.id) eq([row.best.hits, row.best.steps], [expectedHits, route.steps]);
   eq(loadoutView({ stratagems: [weaponId] }, 'illuminate', { limit: 0 }).rows.find(r => r.enemyId === 'fleshmob').best.steps, row.best.steps);
 }
 eq(JSON.stringify(fleshmob), beforeAccumulation, 'accumulation never mutates source anatomy');
@@ -114,9 +117,11 @@ const rankedSequence = { ...sequenceEnemy, main: { ...sequenceEnemy.main, hp: 50
   { ...sequenceEnemy.parts[0], id: 'fast', hp: 200, toMain: 150, count: 2 },
 ] };
 eq(solveAccumulation(rankedSequence, sequenceMode).steps[0].partId, 'fast', 'higher main transfer per shot first');
-const cachedSequence = compareAttacks(fleshmob, [{ weaponId: 'autocannon' }]).entries[0];
+// One part at a time, so the Autocannon still piles up a sequence (its blast route would end it sooner).
+const sequenceOnly = { blastRoutes: false, blastParts: 1 };
+const cachedSequence = compareAttacks(fleshmob, [{ weaponId: 'autocannon' }], sequenceOnly).entries[0];
 cachedSequence.steps[0].instances = 999;
-eq(compareAttacks(fleshmob, [{ weaponId: 'autocannon' }]).entries[0].steps[0].instances, 6, 'sequence cache isolates callers');
+eq(compareAttacks(fleshmob, [{ weaponId: 'autocannon' }], sequenceOnly).entries[0].steps[0].instances, 6, 'sequence cache isolates callers');
 // The cache is isolated at every depth, not only the first level (route stages, parts, targets, notes).
 {
   const hulk = enemy('hulk');

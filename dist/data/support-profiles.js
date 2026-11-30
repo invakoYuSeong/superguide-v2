@@ -175,6 +175,20 @@ for (const [id, modes] of Object.entries(supportProjectileRecords)) {
 for (const [id, modeIds] of Object.entries(propelledModes)) {
   for (const modeId of modeIds) weaponProfiles[id].modes.find(mode => mode.id === modeId).propelled = true;
 }
+// Blast radii a mode above leaves out, from the stratagem data (data-support.js, the wiki infobox; the game data sheet
+// gives the same: the Recoilless HEAT 1.5 / 3 m, HE 3 / 7.5 m, Autocannon APHET 2 / 4 m, Expendable Anti-Tank and
+// Quasar 1.5 / 3 m, Commando 1 / 2 m), so the blast placement simulation and the blast counts have them (user request
+// 2026-11-30). Only where the blast damage matches; an explosion deals full durable damage (wiki Damage page).
+for (const [id, profile] of Object.entries(weaponProfiles)) {
+  const item = support.find(entry => entry.id === id);
+  if (!item) continue;
+  for (const mode of profile.modes) {
+    if (!(mode.explosion > 0) || mode.radius != null) continue;
+    const source = item.variants?.find(variant => variant.id === mode.id) ?? (item.variants?.length ? null : item);
+    if (!source || source.splash !== mode.explosion || !(source.radius > 0)) continue;
+    Object.assign(mode, { explosionDurable: mode.explosionDurable ?? mode.explosion, innerRadius: source.innerRadius ?? 0, radius: source.radius });
+  }
+}
 
 export const unsupportedWeapons = {
   'sterilizer': '가스의 지속 시간과 대상별 피해 조건이 필요합니다.',
