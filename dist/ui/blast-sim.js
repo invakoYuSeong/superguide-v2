@@ -8,7 +8,7 @@
 // view moves the blast centre; a part can be picked to centre it. This module and its data load only when the block
 // is opened (enemy.js).
 import { blastZones } from '../data/blast-zones.js';
-import { blastAt, boundsOf, shapePoints } from '../core/blast-zones.js';
+import { blastAt, boundsOf, impactPoint, shapePoints, touching } from '../core/blast-zones.js';
 import { L, T, lang } from '../core/i18n.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -70,6 +70,7 @@ class BlastSim extends Base {
         <th scope="col">${L('부위', 'Part')}</th><th scope="col">${L('거리', 'Distance')}</th><th scope="col">${L('세기', 'Strength')}</th><th scope="col">${L('관통 / 장갑', 'AP / armor')}</th><th scope="col">${L('폭발 저항', 'Explosive resistance')}</th><th scope="col">${L('부위 피해', 'Part damage')}</th><th scope="col">${L('부위 체력', 'Part health')}</th><th scope="col">${L('본체로', 'To main')}</th>
       </tr></thead><tbody></tbody></table></div>
       <ul class="notes">
+        <li>${L("'폭발 위치'에서 부위를 고르면, 적의 바깥에서 그 부위 쪽으로 쏜 탄이 처음 닿는 겉면에서 터집니다.", "Picking a part under Blast position sets the blast where a round fired at that part from outside first touches the surface.")}</li>
         <li>${L('적이 서 있는 기본 자세에서 부위 모양까지의 거리로 계산한 추정입니다. 걷거나 공격하는 동안에는 거리가 달라집니다.', "An estimate from the distance to each part's shape in the enemy's default standing pose; it differs while the enemy walks or attacks.")}</li>
         <li>${L('폭발 중심에서 곧은 선을 그었을 때 다른 부위나 몸체에 먼저 막히는 부위는 닿지 않는 것으로 셉니다(가려짐, 그림에서 점선). 그림의 선은 폭발이 각 부위에 닿는 가장 가까운 곳입니다.', 'A part that a straight line from the blast centre can only reach through another part or the body is not reached (hidden, dashed in the views). The lines in the views go to the nearest point the blast reaches on each part.')}</li>
         <li>${L('폭발만 셉니다. 탄이 직접 맞는 피해는 위 부위별 계산을 보세요. 폭발 저항 100%인 부위와 어느 부위에도 들지 않은 몸체는 폭발 한 번에 본체가 한 번만(가장 가까운 곳) 받습니다.', 'Blast only; for the direct hit see the part cards above. Parts with 100% explosive resistance and the body outside every part pass one blast to the main body once, at the nearest of them.')}</li>
@@ -82,8 +83,10 @@ class BlastSim extends Base {
     this.querySelector('[data-zone]').addEventListener('change', e => {
       const z = this.enemy.zones[Number(e.target.value)];
       if (!z) return;
-      const pts = z.sh.flatMap(shapePoints), avg = i => pts.reduce((s, q) => s + q[i], 0) / pts.length;
-      this.move({ x: avg(0), y: avg(1), z: Math.max(0, avg(2)) }, true);
+      // Where a shot aimed at the part goes off: on the surface it touches first, not inside the part (user request
+      // 2026-11-30).
+      const p = impactPoint(this.enemy, z), r = v => Math.round(v * 10) / 10;
+      this.move({ x: r(p.x), y: r(p.y), z: r(p.z) }, true);
     });
     this.querySelectorAll('[data-k]').forEach(input => input.addEventListener('change', () => {
       const v = parseFloat(input.value);
@@ -166,7 +169,7 @@ class BlastSim extends Base {
   }
 
   draw() {
-    const res = blastAt(this.enemy, this.attack, this.p), main = this.enemy.main;
+    const res = blastAt(this.enemy, this.attack, this.p), main = this.enemy.main, air = !touching(this.enemy, this.p);
     this.geo = Object.fromEntries(VIEWS.map(v => [v.key, this.view(this.svgs[v.key], v, res)]));
     for (const input of this.querySelectorAll('[data-k]')) input.value = this.p[input.dataset.k].toFixed(1);
     const reached = res.rows.filter(r => r.factor > 0 && !r.redirected);
@@ -176,7 +179,7 @@ class BlastSim extends Base {
       [L('닿은 부위', 'Parts reached'), `${reached.length}${res.direct ? L(' + 몸체', ' + body') : ''}`],
       [L('본체 피해', 'Main damage'), fmt(res.mainTotal)],
       [L('본체 체력', 'Main health'), fmt(main.hp)],
-      [L('같은 자리 폭발로 처치', 'Blasts here to kill'), res.kill ? L(`${res.kill.hits}번`, `${res.kill.hits}`) : '-'],
+      [L('같은 자리 폭발로 처치', 'Blasts here to kill'), res.kill ? L(`${res.kill.hits}번`, `${res.kill.hits}`) + (air ? L(' (공중)', ' (mid-air)') : '') : '-'],
     ];
     this.querySelector('.blast-sim-stats').innerHTML = cells.map(([dt, dd]) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`).join('');
     const how = res.kill?.how;
@@ -187,7 +190,9 @@ class BlastSim extends Base {
     this.querySelector('.blast-sim-verdict').innerHTML = (res.kill
       ? L(`폭발 한 번이 부위 <b>${reached.length}개</b>${res.direct ? '와 몸체' : ''}에 닿아 본체 체력 <b>${fmt(res.mainTotal)}</b>을 깎습니다. 같은 자리에 <b>${res.kill.hits}번</b> 터지면 처치합니다(${esc(by)}).`,
         `One blast reaches <b>${reached.length}</b> ${reached.length === 1 ? 'part' : 'parts'}${res.direct ? ' and the body' : ''} and takes <b>${fmt(res.mainTotal)}</b> main health. It dies after <b>${res.kill.hits}</b> ${res.kill.hits === 1 ? 'blast' : 'blasts'} in the same spot (${esc(by)}).`)
-      : L('이 자리에서는 본체 피해가 없습니다.', 'No main damage from this spot.')) + hiddenText + est;
+      : L('이 자리에서는 본체 피해가 없습니다.', 'No main damage from this spot.')) + hiddenText + est
+      // Mid-air (user request 2026-11-30): a shell that goes off on contact cannot explode there.
+      + (air ? ` <b class="blast-sim-air">${L('이 위치는 땅이나 적의 몸에 닿지 않은 공중입니다. 닿아야 터지는 탄은 여기서 터지지 않으므로 위 수치는 실제로 나올 수 없는 값입니다.', 'This spot is in mid-air, touching neither the ground nor the enemy. A round that goes off on contact does not explode here, so the numbers above cannot happen.')}</b>` : '');
     const ap = r => Math.max(0, ...this.attack.explosions.map(b => (r.d <= (b.innerRadius || 0) ? b.ap : Math.max(2, b.ap - 1))));
     const rows = res.rows.map(r => {
       const z = r.zone, i = this.enemy.zones.indexOf(z), on = r.factor > 0, hidden = !r.seen && r.d < this.outer;

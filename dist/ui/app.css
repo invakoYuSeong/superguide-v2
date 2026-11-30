@@ -765,6 +765,7 @@ blast-sim { display: grid; gap: 12px; }
 .blast-sim-stats dd { font-variant-numeric: tabular-nums; }
 @container (min-width: 520px) { .detail-grid.blast-sim-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } .detail-grid.blast-sim-stats > div:last-child:nth-child(odd) { grid-column: auto; } }
 .blast-sim-verdict { font-size: 14px; color: var(--text-2); }
+.blast-sim-air { color: var(--blocked); font-weight: 700; }
 .blast-sim-verdict b { color: var(--text); }
 .blast-sim-table td, .blast-sim-table th { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .blast-sim-table tr.off td, .blast-sim-table tr.off th { color: var(--text-3); }

@@ -61,20 +61,30 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   ok(best.kill?.hits === 1, `Breacher kills a Fleshmob in one blast (best ${best.mainTotal} of ${enemy.main.hp})`);
 }
 // The matchup's Position count (pieceCounts, full-strength pieces only) is never better than the simulation's best
-// spot among the part's pieces: Fleshmob head chunks, grenade launcher and HE grenade.
+// spot among shots aimed at the part's pieces (impactPoint): Fleshmob head chunks, grenade launcher and HE grenade.
 {
   const { enemies, weaponProfiles } = await import('../dist/data/combat-data.js');
   const { solveMatchup } = await import('../dist/core/combat.js');
-  const { pieceCounts, shapePoints } = await import('../dist/core/blast-zones.js');
+  const { pieceCounts, impactPoint } = await import('../dist/core/blast-zones.js');
   const site = enemies.find(e => e.id === 'fleshmob'), shapes = blastZones.fleshmob;
   for (const mode of [weaponProfiles['grenade-launcher'].modes[0], personalProfiles['high-explosive'].modes[0]]) {
     const engine = solveMatchup(site, mode, { shieldCleared: true, blastParts: (part, a) => pieceCounts(shapes, a)[part.id] ?? 1 }).best?.hits;
     const attack = { standard: 0, durable: 0, explosions: explosionsOf(mode).filter(b => b.radius > 0) };
-    const sim = Math.min(...shapes.zones.filter(z => z.part === 'head-chunk').map(z => {
-      const pts = z.sh.flatMap(shapePoints), c = [0, 1, 2].map(i => pts.reduce((s, q) => s + q[i], 0) / pts.length);
-      return blastAt(shapes, attack, { x: c[0], y: c[1], z: c[2] }).kill?.hits ?? Infinity;
-    }));
+    const sim = Math.min(...shapes.zones.filter(z => z.part === 'head-chunk').map(z => blastAt(shapes, attack, impactPoint(shapes, z)).kill?.hits ?? Infinity));
     ok(Number.isFinite(engine) && engine >= sim, `${mode.name}: position count ${engine} is not better than the simulation's best ${sim}`);
   }
+}
+// A shot aimed at a part goes off on the surface, outside every shape and touching the enemy; a point high above it
+// is mid-air (user request 2026-11-30: a Charger 'killed' by an Ultimatum 9.3 m up).
+{
+  const { impactPoint, touching, nearest: near } = await import('../dist/core/blast-zones.js');
+  for (const id of ['fleshmob', 'charger']) for (const z of blastZones[id].zones) {
+    const p = impactPoint(blastZones[id], z), all = [...blastZones[id].zones.flatMap(q => q.sh), ...blastZones[id].base];
+    ok(near(all, p) > 0.01 && touching(blastZones[id], p), `${id} ${z.id}: impact point on the surface`);
+  }
+  ok(!touching(blastZones.charger, { x: 6.7, y: 3.8, z: 9.3 }), 'a point 9.3 m up is mid-air');
+  const { pieceCounts } = await import('../dist/core/blast-zones.js');
+  const { weaponProfiles } = await import('../dist/data/combat-data.js');
+  ok(pieceCounts(blastZones.fleshmob, weaponProfiles['grenade-launcher'].modes[0])['head-chunk'] < 6, 'a grenade on the surface does not reach all six head chunks at full strength');
 }
 console.log(`PASS blast sim: ${checks} checks (${Object.keys(blastZones).length} enemies with zone shapes).`);

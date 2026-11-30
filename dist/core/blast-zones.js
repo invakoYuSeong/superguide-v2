@@ -224,10 +224,40 @@ export function blastAt(enemy, attack, p) {
   return { rows: shown.rows, direct: shown.direct, mainTotal: first.toMain, kill, est };
 }
 
+// --- Where a shot aimed at a part goes off (user request 2026-11-30: a blast placed at a part's centre sits inside the
+// body and sees every piece around it, which no shell does) ------------------------------------------------------------
+// The shot comes in from outside along the line from the enemy's middle through the part's centre (from the side it
+// faces), and goes off where that line first touches any piece or the body, 5 cm out. Never below the ground.
+const IMPACT_GAP = 0.05;
+const centreOf = shapes => { const pts = shapes.flatMap(shapePoints); return [0, 1, 2].map(i => pts.reduce((s, q) => s + q[i], 0) / pts.length); };
+export function impactPoint(enemy, zone) {
+  const all = [...enemy.zones.flatMap(z => z.sh), ...enemy.base], { mn, mx } = boundsOf(enemy);
+  const mid = [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2], c = centreOf(zone.sh);
+  let dir = sub(c, mid), len = Math.sqrt(dot(dir, dir));
+  if (len < 1e-6) { dir = [0, 1, 0]; len = 1; }
+  dir = mul(dir, 1 / len);
+  const span = Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) + 2, from = add(c, mul(dir, span));
+  const at = s => ({ x: from[0] - dir[0] * s, y: from[1] - dir[1] * s, z: from[2] - dir[2] * s });
+  // Sphere tracing: step by the distance to the nearest shape until it touches one (or reaches the part's centre).
+  let s = 0;
+  for (let i = 0; i < 200 && s < span; i++) {
+    const d = nearest(all, at(s));
+    if (d < 0.005) break;
+    s += d;
+  }
+  const hit = at(Math.max(0, Math.min(s, span) - IMPACT_GAP));
+  return { x: hit.x, y: hit.y, z: Math.max(0, hit.z) };
+}
+// Whether a blast at p could go off there: on the ground or touching the enemy (within 30 cm). A shell that explodes on
+// contact cannot go off in mid-air (user request 2026-11-30); proximity fuses are not modelled.
+const TOUCH = 0.3;
+export const touching = (enemy, p) => p.z <= TOUCH || nearest([...enemy.zones.flatMap(z => z.sh), ...enemy.base], p) <= TOUCH;
+
 /**
  * How many pieces of the same site part one blast of `attack` reaches, by the game's part shapes (user request
- * 2026-11-30, to tie the matchup's blast buttons to positions): for each part with two or more pieces, a blast is
- * centred on each piece in turn and the pieces of that part it reaches in sight within the inner radius are counted
+ * 2026-11-30, to tie the matchup's blast buttons to positions): for each part with two or more pieces, a shot aimed at
+ * each piece in turn goes off where it touches the surface (impactPoint, not inside the piece) and the pieces of that
+ * part it reaches in sight within the inner radius are counted
  * (the matchup gives every extra piece the full blast, so only pieces at full strength count; user decision
  * 2026-11-30: never the best case everywhere); the count is the lower middle of those, not the best spot.
  * Returns {partId: count}.
@@ -240,10 +270,10 @@ export function pieceCounts(enemy, attack) {
   for (const [part, pieces] of byPart) {
     if (pieces.length < 2) continue;
     const counts = pieces.map(piece => {
-      const pts = piece.sh.flatMap(shapePoints), c = [0, 1, 2].map(i => pts.reduce((s, q) => s + q[i], 0) / pts.length);
-      const p = { x: c[0], y: c[1], z: c[2] };
-      return pieces.filter(other => other === piece || reachOf(other.sh, p, [...enemy.zones.filter(z => z !== other).flatMap(z => z.sh), ...enemy.base], inner)).length;
+      const p = impactPoint(enemy, piece);
+      return pieces.filter(other => reachOf(other.sh, p, [...enemy.zones.filter(z => z !== other).flatMap(z => z.sh), ...enemy.base], inner)).length;
     }).sort((a, b) => a - b);
+    if (!counts.at(-1)) continue;
     out[part] = counts[Math.floor((counts.length - 1) / 2)];
   }
   return out;
