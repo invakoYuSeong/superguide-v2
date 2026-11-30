@@ -125,7 +125,9 @@ const multiMode = Object.entries(personalProfiles).filter(([, profile]) => profi
 ok(multiMode.length > 0, 'some weapons have selectable firing modes');
 // One panel's text, so a check cannot pass on another mode's numbers.
 const panel = (content, id) => content.split(`data-variant-panel="${id}"`)[1]?.split('data-variant-panel=')[0] ?? '';
-const shows = (content, label, text) => content.includes(`<dt>${label}</dt><dd class="">${text}`) || content.includes(`<dt>${label}</dt><dd>${text}`);
+// A label may carry a tooltip (tips.js tipLabel); the check reads the label itself.
+const untip = content => content.replace(/<span class="col-tip"[^>]*>([\s\S]*?)<span class="sr-only">[^<]*<\/span><\/span>/g, '$1');
+const shows = (content, label, text) => untip(content).includes(`<dt>${label}</dt><dd class="">${text}`) || untip(content).includes(`<dt>${label}</dt><dd>${text}`);
 // The row may start with its damage icon (ico-fire, ico-gas, ico-arc).
 const DOT_ROW = /<dt>(?:<span class="ico-[a-z]+" aria-hidden="true"><\/span>)?(?:화상|가스|전기) 피해<\/dt>/;
 for (const [id, profile] of multiMode) {
@@ -261,7 +263,7 @@ if (caltrops) {
 {
   const { stratagems } = await import('../dist/core/catalog.js');
   const { num } = await import('../dist/core/explain.js');
-  const shows = (content, label, text) => content.includes(`<dt>${label}</dt><dd>${text}`);
+  const shows = (content, label, text) => untip(content).includes(`<dt>${label}</dt><dd>${text}`);
   for (const item of stratagems.filter(s => s.category === 'support')) {
     // The stat grid, not a firing-mode panel's grid or the cooldown block above it.
     const statsHtml = String(stratagemDetail(item)).replace(/<div class="variant-panel" data-fire-mode-panel[\s\S]*?<\/dl>/g, '')

@@ -6,6 +6,24 @@ export const FORCE_NOTE = L(
   'Demolition force is what it takes to destroy a structure, stagger force interrupts an enemy (each enemy has its own threshold), and push force knocks it back.',
 );
 
+// Tooltips on the key stats (user request 2026-11-30). Durable damage blends with normal damage by the part's
+// durability, as combat.js directDamage counts it; penetration against armor is combat.js armorFactor.
+export const DURABLE_NOTE = L(
+  '단단한 부위일수록 일반 피해 대신 내구 피해가 들어갑니다. 들어가는 피해 = 일반 피해 × (1 − 부위 내구도) + 내구 피해 × 부위 내구도. 예: 일반 300, 내구 100인 탄이 내구도 50% 부위에 맞으면 300 × 0.5 + 100 × 0.5 = 200입니다.',
+  'The tougher a part, the more durable damage replaces normal damage. Damage dealt = normal × (1 − the part\'s durability) + durable × durability. For example, a round with 300 normal and 100 durable damage hitting a 50% durable part deals 300 × 0.5 + 100 × 0.5 = 200.',
+);
+export const AP_NOTE = L(
+  '관통이 부위 장갑보다 높으면 피해가 100%, 같으면 65% 들어가고, 낮으면 튕겨서 0%입니다. 비스듬히 맞으면 관통이 낮게 적용되어 튕길 수 있고, 폭발은 안쪽 반경 밖에서 관통이 1 낮아집니다(2 아래로는 내려가지 않음).',
+  'Penetration above the part\'s armor deals 100% damage, equal 65%, and below it the shot bounces off for 0%. A glancing hit counts lower penetration and can ricochet, and an explosion loses 1 penetration outside its inner radius (never below 2).',
+);
+// Ergonomics below 30 (user request 2026-11-30): the attachment hint only where the attachment table can reach 30.
+export const ERGONOMICS_LOW = 30;
+export const ergonomicsNote = canReach => (canReach
+  ? L(`인체공학형이 ${ERGONOMICS_LOW}보다 낮으면 조준을 옮길 때 총이 무겁게 따라와 쓰기 불편할 수 있습니다. 이 무기는 부착물을 바꿔 ${ERGONOMICS_LOW} 이상으로 올릴 수 있으니 부착물을 조정하거나, 인체공학형을 높여 주는 방어구 패시브(이상적인 체형, 진정한 위용)와 함께 쓰는 것이 좋습니다.`,
+    `Below ${ERGONOMICS_LOW} ergonomics the gun lags behind your aim and can feel sluggish. Its attachments can bring it to ${ERGONOMICS_LOW} or more, so adjust them, or pair it with an armor passive that raises ergonomics (Peak Physique, True Grit).`)
+  : L(`인체공학형이 ${ERGONOMICS_LOW}보다 낮으면 조준을 옮길 때 총이 무겁게 따라와 쓰기 불편할 수 있습니다. 인체공학형을 높여 주는 방어구 패시브(이상적인 체형, 진정한 위용)와 함께 쓰는 것이 좋습니다.`,
+    `Below ${ERGONOMICS_LOW} ergonomics the gun lags behind your aim and can feel sluggish. Pair it with an armor passive that raises ergonomics (Peak Physique, True Grit).`));
+
 export const detailStatCell = (stat, keepClass = false) => html`<div><dt>${stat.icon ? html`<span class="ico-${stat.icon}" aria-hidden="true"></span>` : ''}${stat.label}</dt><dd${stat.dim || keepClass ? raw(` class="${stat.dim ? 'dim' : ''}"`) : ''}>${stat.text}${stat.unit ? html`<small>${stat.unit}</small>` : ''}</dd>${stat.caption ? html`<div class="caption">${stat.caption}</div>` : ''}${stat.warn ? html`<div class="caption force-note">${stat.warn}</div>` : ''}</div>`;
 
 export function bindItemSheetActions(viewName, state, ctx, { onCompare = null, onVariant = null } = {}) {

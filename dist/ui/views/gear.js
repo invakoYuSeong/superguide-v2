@@ -21,7 +21,7 @@ import { blastFigure, blastCaption } from '../blast.js';
 import { ballisticsBlock } from '../ballistics-view.js';
 import { recoilSimBlock } from '../recoil-sim.js';
 import { modeIcon } from '../mode-icons.js';
-import { detailColumns, detailDisclosure, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FORCE_NOTE, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
+import { detailColumns, detailDisclosure, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FORCE_NOTE, DURABLE_NOTE, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { warbondChip } from '../warbond-chip.js';
 import { bindTips, tipLabel } from '../tips.js';
 import { GROUPS, groupOf, typeName, weaponById, displayName, orderTypes } from '../gear-shared.js';
@@ -251,6 +251,19 @@ function renderBrowse() {
 // Recoil for the detailed stats: the wiki's own recoil cell (EXTRA_STATS) and the base kick and climb (weapon-recoil.js).
 const recoilCells = w => [...(w.extraStats ?? []).filter(cell => cell.label === '반동').map(cell => ({ label: L('반동 수치', 'Recoil rating'), text: num(cell.value), unit: cell.unit, caption: cell.caption })), ...recoilStats(`gear/${w.id}`)];
 
+// The best ergonomics the attachment table reaches from `base` (the default attachments): in each slot, the option
+// with the most ergonomics in place of the default one (the free level 1 part).
+function bestErgonomics(w, base) {
+  const slots = new Map();
+  for (const it of weaponAttachments[w.id] ?? []) {
+    const part = attachmentParts[it.part];
+    if (part) (slots.get(part.slot) ?? slots.set(part.slot, []).get(part.slot)).push({ ...it, e: part.effects?.ergonomics ?? 0 });
+  }
+  let best = base;
+  for (const list of slots.values()) best += Math.max(...list.map(it => it.e)) - (list.find(it => it.level === 1 && it.cost === 0)?.e ?? 0);
+  return best;
+}
+
 // The reload and tactical reload of a weapon, the missing ones taken from its default magazine (the free level 1
 // magazine of its attachment table) when that magazine's reload is the weapon's own. Modes of a weapon with several
 // (an underbarrel has no reload of its own) are left as they are.
@@ -288,7 +301,7 @@ function detailRows(w) {
   // Arc and beam hits carry their damage icon (user request 2026-11-26).
   if (w.direct != null && w.damageKind !== 'dps' && kind !== 'spray' && !(w.pellets > 1)) rows.at(-1).icon = kind === 'arc' ? 'arc' : kind === 'beam' ? 'laser' : 'ballistic';
   // Direct, durable, then blast damage (user request 2026-11-26); the volley counts follow them.
-  if (w.durable != null) add(L('내구 피해', 'Durable damage'), num(w.durable), '', L('단단한 부위에 들어가는 피해', 'Damage against durable parts'));
+  if (w.durable != null) add(tipLabel(L('내구 피해', 'Durable damage'), DURABLE_NOTE), num(w.durable), '', L('단단한 부위에 들어가는 피해', 'Damage against durable parts'));
   if (w.splash != null) add(L('폭발 피해', 'Blast damage'), num(w.splash), '', w.splashAp != null ? L(`폭발 AP ${w.splashAp}`, `Blast AP ${w.splashAp}`) : '');
   if (w.splash != null) rows.at(-1).icon = 'blast';
   // Only firing modes carry ammoPerShot (all barrels at once, a volley).
@@ -300,7 +313,7 @@ function detailRows(w) {
   // The wiki's recoil cell goes to the detailed stats with the other recoil numbers (recoilCells).
   const extra = after => (w.extraStats ?? []).filter(cell => cell.after === after && cell.label !== '반동')
     .forEach(cell => add(cell.label, typeof cell.value === 'number' ? num(cell.value) : cell.value, lang === 'en' ? UNIT_EN[cell.unit] ?? cell.unit : cell.unit, cell.caption));
-  if (apOf(w) != null) add(L('관통', 'Penetration'), apText(w), '', apBandOf({ ap: apOf(w) })?.name);
+  if (apOf(w) != null) add(tipLabel(L('관통', 'Penetration'), AP_NOTE), apText(w), '', apBandOf({ ap: apOf(w) })?.name);
   if (w.shrapnelCount) add(L('파편', 'Fragments'), num(w.shrapnelCount), L('개', ''), L('폭발 1회당 · 다 맞지는 않음', 'Per explosion · not all of them hit'));
   extra('damage');
   // A flame spray's wiki damage is its spray (above), so its burn is the Fire status instead.
@@ -363,7 +376,8 @@ function detailRows(w) {
   // The game armory screen's value replaces the wiki value where the game data sheet has one.
   const customizable = w.category === 'primary' && weaponAttachments[w.id]?.length;
   const ergonomics = gameErgonomics(`gear/${w.id}`) ?? w.ergonomics;
-  if (ergonomics != null) add(L('인체공학형', 'Ergonomics'), num(ergonomics), '', customizable ? L('기본 부착물 기준 · 높을수록 조준이 빠름', 'With the default attachments · higher = faster aim') : L('높을수록 조준이 빠름', 'Higher = faster aim'));
+  const ergoLabel = ergonomics != null && ergonomics < ERGONOMICS_LOW ? tipLabel(L('인체공학형', 'Ergonomics'), ergonomicsNote(customizable && bestErgonomics(w, ergonomics) >= ERGONOMICS_LOW)) : L('인체공학형', 'Ergonomics');
+  if (ergonomics != null) add(ergoLabel, num(ergonomics), '', customizable ? L('기본 부착물 기준 · 높을수록 조준이 빠름', 'With the default attachments · higher = faster aim') : L('높을수록 조준이 빠름', 'Higher = faster aim'));
   // Sway only where it differs from the standard 100% (user decision 2026-11-19).
   if (w.sway != null && w.sway !== 1) add(L('흔들림', 'Sway'), num(Math.round(w.sway * 100)), '%', L('표준 100% · 낮을수록 덜 흔들림', 'Standard 100% · lower sways less'));
   if (w.throwableCapacity != null) add(L('소지 수', 'Carried'), num(w.throwableCapacity), L('개', ''), w.throwableStart != null ? L(`출격 시 ${w.throwableStart}개`, `${w.throwableStart} at deployment`) : '');
@@ -524,7 +538,8 @@ export function attachmentTable(w, expanded = false) {
   const row = item => {
     const part = attachmentParts[item.part];
     const effects = part.effects ? attachmentEffects(part.effects) : null;
-    return html`<tr><th scope="row">${part.none ? L('장착 안 함', part.name) : part.ko ? L(part.ko, part.name) : part.name}</th>
+    // An empty choice shows the game's own name where it has one (총열 하부 없음), else 장착 안 함.
+    return html`<tr><th scope="row">${part.ko ? L(part.ko, part.name) : part.none ? L('장착 안 함', part.name) : part.name}</th>
       <td>${item.level != null ? html`${L(`레벨 ${item.level}`, `Level ${item.level}`)}${weaponExperience[item.level] ? html`<small class="attach-xp">${L(`누적 경험치 ${num(weaponExperience[item.level])}`, `${num(weaponExperience[item.level])} XP total`)}</small>` : ''}` : unconfirmed}</td>
       <td>${item.builtIn ? L('기본 장착', 'Built in') : item.cost != null ? num(item.cost) : unconfirmed}</td>
       <td>${effects == null ? unconfirmed : effects.length ? html`<ul class="attach-effects">${effects.map(e => html`<li>${e.label} <b>${e.text}</b></li>`)}</ul>` : html`<span class="faint">${L('변화 없음', 'No change')}</span>`}</td></tr>`;
