@@ -2,6 +2,9 @@ import { EXTRA_STATS, actionDetails } from './personal-display.mjs';
 
 // Offline projection only. Selection rules below are reviewed against wiki_pages;
 // attack.level is a dependency depth, never proof of a selectable firing mode.
+// The note every counted weapon carries (the pieces a blast catches come from the game's part shapes since 2026-11-30).
+const COMMON_NOTE = '맞는 각도와 도탄, 화상 같은 지속 피해, 기절 같은 효과는 빼고 계산하며, 여러 부위에 함께 들어가는 폭발은 게임의 부위 위치로 센 같은 부위만 더합니다. 연사·점사도 한 발씩 셉니다.';
+
 export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
   const personalProfiles = {}, personalUnsupported = {};
   const finite = value => Number.isFinite(value) && value >= 0;
@@ -155,7 +158,31 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
       continue;
     }
     let reason = specialReasons[weapon.id];
-    if (weapon.charge) reason = '충전했을 때의 정확한 피해가 확인되지 않아 계산하지 않습니다.';
+    // Charge weapons (user request 2026-11-30): the datamine's charge stages give the projectile at the least and the
+    // full charge (charge.charge[].proj) and the damage multiplier between them (proj_multipliers.damage_mod, which the
+    // wiki's uncharged 100 / charged 200 of the Purifier match: 200 x 0.5). The blast is the stage's own record and is
+    // not scaled. A stage without damage of its own (the Accelerator Rifle's DEFAULT) fires the weapon's projectile;
+    // when both ends then deal the same, one mode is kept.
+    if (weapon.charge && !reason) {
+      const stages = weapon.charge.charge ?? [], mods = weapon.charge.proj_multipliers?.damage_mod ?? [1, 1];
+      const base = weapon.variants.find(v => v.id.startsWith('projectile-') && Number.isFinite(v.direct)) ?? weapon;
+      const stat = (stage, mod) => {
+        const v = weapon.variants.find(item => item.id.startsWith('projectile-') && item.record === stage?.proj && Number.isFinite(item.direct)) ?? base;
+        const scale = value => (Number.isFinite(value) ? Math.round(value * mod * 100) / 100 : value);
+        return { ...v, direct: scale(v.direct), durable: scale(v.durable) };
+      };
+      const low = stat(stages[0], mods[0]), high = stat(stages.at(-1), mods.at(-1));
+      const full = stages.find(stage => stage.proj === stages.at(-1).proj)?.charge_time;
+      const same = ['direct', 'durable', 'ap', 'splash', 'splashDurable', 'splashAp', 'innerRadius', 'radius'].every(key => low[key] === high[key]);
+      if (!stages.length || ![low.direct, high.direct].every(Number.isFinite)) reason = '충전했을 때의 정확한 피해가 확인되지 않아 계산하지 않습니다.';
+      else {
+        const modes = same ? [{ ...makeMode(weapon, high, 'standard', '기본 사격'), note: '충전해도 피해는 같습니다. 충전 시간은 처치 횟수에 넣지 않습니다.' }]
+          : [{ ...makeMode(weapon, low, 'uncharged', '충전 없이'), note: `충전하지 않고 바로 쏜 피해입니다(완전 충전의 ${Math.round(mods[0] * 100)}%).` },
+            { ...makeMode(weapon, high, 'charged', '완전 충전'), note: `${full ? `${Math.round(full * 100) / 100}초 동안 ` : ''}완전히 충전한 피해입니다. 충전 시간은 처치 횟수에 넣지 않습니다.` }];
+        personalProfiles[weapon.id] = { source: weapon.source, checkedAt, sourceRevision: pages[weapon.en].revision, note: COMMON_NOTE, modes };
+        continue;
+      }
+    }
     // A burst of beams per shot (Trident) is counted like pellets; the wiki infobox damage per shot is beams x one
     // beam's damage, and the page says it fires 6 beams per shot with no falloff (user request 2026-11-26).
     const burst = weapon.delivery === 'beam' && weapon.damageKind !== 'dps' && weapon.beams > 1;
@@ -263,7 +290,7 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
     if (modes.every(mode => mode.unsupported)) personalUnsupported[weapon.id] = modes[0].unsupported;
     else personalProfiles[weapon.id] = withMainDot(weapon, {
       source: weapon.source, checkedAt, sourceRevision: pages[weapon.en].revision,
-      note: '맞는 각도와 도탄, 화상 같은 지속 피해, 기절 같은 효과는 빼고 계산하며, 여러 부위에 함께 들어가는 피해는 ‘폭발 범위’에서 고른 같은 부위만 더합니다. 연사·점사도 한 발씩 셉니다.',
+      note: COMMON_NOTE,
       modes,
     });
   }
