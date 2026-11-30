@@ -82,7 +82,7 @@ for (const id of ['stalker-lair', 'infested-tower', 'spore-lung', 'bio-processor
 // is not from the wiki) or the game's destruction settings give it (thresholdSource 'game', HD2 project 2026-11-29).
 const userRoutes = structures.flatMap(structure => structure.routes.filter(route => route.thresholdSource !== undefined).map(route => [structure, route]));
 ok(userRoutes.every(([, route]) => ['user', 'game'].includes(route.thresholdSource) && Number.isFinite(route.threshold)), 'thresholdSource is "user" or "game", on a number');
-assert.deepEqual(userRoutes.map(([structure, route]) => `${structure.id}/${route.id}=${route.threshold}`), ['transmission-network/tower=30', 'transmission-network/dish=10'], 'thresholds the wiki does not give');
+assert.deepEqual(userRoutes.map(([structure, route]) => `${structure.id}/${route.id}=${route.threshold}`), ['transmission-network/tower=30'], 'thresholds the wiki does not give');
 for (const [structure, route] of userRoutes) {
   if (route.thresholdSource === 'user') ok(structure.page && structure.note?.includes(`철거력 ${route.threshold}은 위키 수치가 아니라`), `${structure.id}: note says the threshold ${route.threshold} is not from the wiki`);
   const passes = Object.values(demolitionProfiles).flatMap(profile => profile.modes.map(mode => solveDemolition(structure, profile, mode, { jammerDisabled: true })));

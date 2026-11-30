@@ -39,8 +39,9 @@ export const structures = [
   building('megafactory-gate', '메가팩토리 게이트', '오토마톤', [route('gate', '게이트', 40)], '메가팩토리 외벽의 닫힌 출입문입니다. 철거력 40 공격으로 철거하세요. 내구도가 800%라 내구 피해 비율이 87.5% 이하인 공격은 체력에 피해를 주지 못합니다. 오토마톤이 다가오면 열리기도 합니다.', { health: health(6000, 4, 800), healthSource: wiki('Automaton_Megafactory#Gates'), page: 'Automaton Megafactory', revision: 136681 }),
   building('terrorist-memorial', '테러리스트 기념물', '오토마톤', [route('statue', '테러리스트 기념물 한 개', 30)], '메가팩토리 안의 오토마톤·사이보그 기념 조각상입니다. 하나씩 철거력 30 공격으로 부수세요. 폭발형 지원 무기와 대부분의 수류탄으로 충분합니다.', { source: wiki('Erase_Terrorist_Memorials'), page: 'Erase Terrorist Memorials', revision: 134868 }),
   // The wiki gives no threshold: the game's destruction grade is 3 for the tower (cyborg_network_tower/
-  // cy_network_tower, force 30, the value the user had set on 2026-11-26) and 1 for a dish (cy_network_tower_dish, 10).
-  building('transmission-network', '전송 네트워크', '오토마톤', [route('tower', '전송탑', 30, false, { thresholdSource: 'game' }), route('dish', '송신기 판 한 개', 10, false, { thresholdSource: 'game' })], '송신기 판은 소총 사격으로도 하나씩 부술 수 있습니다. 탑 전체는 철거력 30 이상의 공격(예: 퀘이사 캐넌)으로 무너뜨릴 수 있고, 이때 송신기도 함께 부서집니다.', { source: wiki('Destroy_Transmission_Network'), page: 'Destroy Transmission Network', revision: 142145 }),
+  // cy_network_tower, force 30, the value the user had set on 2026-11-26) and 1 for a dish (cy_network_tower_dish, 10),
+  // which the tip names rather than a route of its own (user request 2026-11-30).
+  building('transmission-network', '전송 네트워크', '오토마톤', [route('tower', '전송탑', 30, false, { thresholdSource: 'game' })], '송신기 판은 철거력 10이면 부서져 소총 사격으로도 하나씩 부술 수 있습니다. 탑 전체는 철거력 30 이상의 공격(예: 퀘이사 캐넌)으로 무너뜨릴 수 있고, 이때 송신기도 함께 부서집니다.', { source: wiki('Destroy_Transmission_Network'), page: 'Destroy Transmission Network', revision: 142145 }),
   // Destroy Command Bunkers page: the wiki gives no demolition force for the bunker (its objective is a Hellbomb), so
   // the route stays unverified and the main body's health (Anatomy 'Main': 2,500, armor 6) is the path (user request
   // 2026-11-26: a structure, so on the demolition page; its turrets are the enemy page's Bunker Turret).
