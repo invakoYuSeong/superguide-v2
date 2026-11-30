@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { blastZonesText } from './build-blast-zones.mjs';
 import { blastZones } from '../dist/data/blast-zones.js';
 import { blastZoneIds } from '../dist/data/blast-zone-ids.js';
-import { blastAt, boundsOf, distanceTo, hullDistance } from '../dist/core/blast-zones.js';
+import { blastAt, boundsOf, distanceTo, hullDistance, reachOf } from '../dist/core/blast-zones.js';
 import { explosionsOf } from '../dist/core/combat.js';
 import { personalProfiles } from '../dist/core/personal-combat.js';
 
@@ -30,6 +30,17 @@ for (let i = 0; i < 2000; i++) {
 ok(Math.abs(distanceTo({ t: 's', c: [0, 0, 1], r: 0.5 }, { x: 0, y: 2, z: 1 }) - 1.5) < 1e-12, 'sphere distance');
 ok(Math.abs(distanceTo({ t: 'c', a: [0, 0, 0], b: [0, 2, 0], r: 0.25 }, { x: 1, y: 1, z: 0 }) - 0.75) < 1e-12, 'capsule distance');
 ok(distanceTo({ t: 'h', v: [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]], r: 0 }, { x: 0.1, y: 0.1, z: 0.1 }) === 0, 'inside a hull is 0');
+
+// Line of sight: a ball between the centre and a box hides the box; moved aside, it does not; a centre inside the
+// ball sees out of it.
+{
+  const box = [{ t: 'h', v: [[4, -1, -1], [6, -1, -1], [4, 1, -1], [6, 1, -1], [4, -1, 1], [6, -1, 1], [4, 1, 1], [6, 1, 1]], r: 0 }];
+  ok(reachOf(box, { x: 0, y: 0, z: 0 }, [], 10)?.d === 4, 'an open line reaches the box at its nearest face');
+  ok(reachOf(box, { x: 0, y: 0, z: 0 }, [{ t: 's', c: [2, 0, 0], r: 1.5 }], 10) === null, 'a ball around the line hides the box');
+  ok(reachOf(box, { x: 0, y: 0, z: 0 }, [{ t: 's', c: [2, 5, 0], r: 1 }], 10)?.d === 4, 'a ball beside the line does not');
+  ok(reachOf(box, { x: 0, y: 0, z: 0 }, [{ t: 's', c: [0, 0, 0], r: 1 }], 10)?.d === 4, 'a blast inside a ball sees out of it');
+  ok(reachOf(box, { x: 0, y: 0, z: 0 }, [], 3) === null, 'nothing beyond the outer radius');
+}
 
 // Every zone has a shape and values to count with.
 for (const [id, enemy] of Object.entries(blastZones)) {

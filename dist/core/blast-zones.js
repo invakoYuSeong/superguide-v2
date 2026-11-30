@@ -56,23 +56,28 @@ function closestTetrahedron(a, b, c, d) {
 }
 const closest = s => (s.length === 1 ? { p: s[0], set: s } : s.length === 2 ? closestSegment(...s) : s.length === 3 ? closestTriangle(...s) : closestTetrahedron(...s));
 
-/** Distance from point q [x, y, z] to the convex hull of `points` (GJK). 0 inside or on it. */
-export function hullDistance(points, q) {
-  const pts = points.map(v => sub(v, q));
-  const support = d => pts.reduce((m, v) => (dot(v, d) > dot(m, d) ? v : m), pts[0]);
-  let simplex = [pts[0]], v = pts[0];
+/**
+ * Distance between the convex hulls of point sets A and B (GJK on their Minkowski difference A - B), and v, the
+ * vector from B's closest point to A's (so for B = [q], q + v is A's point nearest q). 0 where they touch or overlap.
+ */
+export function setDistance(A, B) {
+  const supportOf = (pts, d) => pts.reduce((m, p) => (dot(p, d) > dot(m, d) ? p : m), pts[0]);
+  const support = d => sub(supportOf(A, d), supportOf(B, mul(d, -1)));
+  let v = sub(A[0], B[0]), simplex = [v];
   for (let i = 0; i < 64; i++) {
     const vv = dot(v, v);
-    if (vv < 1e-14) return 0;
+    if (vv < 1e-14) return { d: 0, v: O };
     const w = support(mul(v, -1));
-    // No support point gets closer: v is the closest point of the hull to q.
+    // No support point gets closer: v is the closest point of the difference to the origin.
     if (vv - dot(v, w) <= 1e-10 || simplex.some(s => s[0] === w[0] && s[1] === w[1] && s[2] === w[2])) break;
     const res = closest([...simplex, w]);
-    if (res.inside) return 0;
+    if (res.inside) return { d: 0, v: O };
     simplex = res.set; v = res.p;
   }
-  return Math.sqrt(dot(v, v));
+  return { d: Math.sqrt(dot(v, v)), v };
 }
+/** Distance from point q [x, y, z] to the convex hull of `points` (GJK). 0 inside or on it. */
+export const hullDistance = (points, q) => setDistance(points, [q]).d;
 
 /** Distance in metres from point p {x, y, z} to one shape: sphere s, capsule c or convex hull h (0 inside). */
 export function distanceTo(s, p) {
@@ -83,7 +88,56 @@ export function distanceTo(s, p) {
 }
 export const nearest = (shapes, p) => (shapes.length ? Math.min(...shapes.map(s => distanceTo(s, p))) : Infinity);
 
-const reaches = (attack, d) => explosionsOf(attack).some(b => Number.isFinite(b.radius) && d < b.radius);
+// --- Line of sight (as hd2-armor-inspector traces its blasts on 3D models: a piece counts only where a straight line
+// from the blast centre reaches it before any other piece or the body; user request 2026-11-30) ---------------------
+// A shape as a convex core and a radius: a sphere is a point, a capsule a segment, a hull its vertices.
+const coreOf = s => (s.t === 's' ? [s.c] : s.t === 'c' ? [s.a, s.b] : s.v);
+// A bounding sphere per shape, to skip shapes far from a line quickly.
+const BOUNDS = new WeakMap();
+function boundsSphere(s) {
+  if (!BOUNDS.has(s)) {
+    const pts = coreOf(s), c = mul(pts.reduce((m, q) => add(m, q), O), 1 / pts.length);
+    BOUNDS.set(s, { c, r: Math.max(...pts.map(q => Math.sqrt(dot(sub(q, c), sub(q, c))))) + (s.r || 0) });
+  }
+  return BOUNDS.get(s);
+}
+// The points of a shape the blast is tried against, nearest first: its point nearest the centre, then its hull
+// vertices or points along its capsule (each pulled to the surface on the centre's side), within `outer`.
+function candidates(s, q, outer) {
+  const r = s.r || 0, out = [];
+  const onSurface = core => { const v = sub(core, q), len = Math.sqrt(dot(v, v)); return len <= r ? q : add(q, mul(v, (len - r) / len)); };
+  const near = setDistance(coreOf(s), [q]);
+  out.push(onSurface(add(q, near.v)));
+  if (s.t === 'h') for (const v of s.v) out.push(onSurface(v));
+  else if (s.t === 'c') for (const f of [0, 0.25, 0.5, 0.75, 1]) out.push(onSurface(add(s.a, mul(sub(s.b, s.a), f))));
+  return out.map(pt => ({ pt, d: Math.sqrt(dot(sub(pt, q), sub(pt, q))) })).filter(c => c.d <= outer + 1e-9).sort((x, y) => x.d - y.d);
+}
+// Whether the line from q to pt (stopping 2 cm short, so what touches the target does not count) passes through any
+// of `blockers`; a blocker the centre is inside does not block (the blast goes off within it).
+function blocked(q, pt, blockers) {
+  const dir = sub(pt, q), len = Math.sqrt(dot(dir, dir));
+  if (len <= 0.02) return false;
+  const end = add(q, mul(dir, (len - 0.02) / len));
+  for (const s of blockers) {
+    const b = boundsSphere(s), seg = closestSegment(sub(q, b.c), sub(end, b.c)).p;
+    if (dot(seg, seg) > b.r * b.r) continue;
+    if (setDistance(coreOf(s), [q]).d <= (s.r || 0)) continue;
+    if (setDistance(coreOf(s), [q, end]).d <= (s.r || 0) + 1e-4) return true;
+  }
+  return false;
+}
+/** The nearest point of `shapes` the blast at p reaches in sight of the centre within `outer`: {d, pt} or null. */
+export function reachOf(shapes, p, blockers, outer) {
+  const q = [p.x, p.y, p.z];
+  let best = null;
+  for (const s of shapes) for (const c of candidates(s, q, outer)) {
+    if (best && c.d >= best.d) break;
+    if (!blocked(q, c.pt, blockers)) { best = c; break; }
+  }
+  return best;
+}
+
+const outerOf = attack => Math.max(0, ...explosionsOf(attack).map(b => (Number.isFinite(b.radius) ? b.radius : 0)));
 
 /**
  * The blast of `attack` (its explosions; no direct hit) centred at p next to `enemy` (a blastZones entry).
@@ -96,23 +150,28 @@ export function blastAt(enemy, attack, p) {
   const main = enemy.main, rows = [];
   let direct = null;
   const take = (d, why) => { if (!direct || d < direct.d) direct = { d, why }; };
+  const outer = outerOf(attack);
+  // What blocks a line: every other zone's shapes and the body outside the zones.
+  const blockersOf = zone => [...enemy.zones.filter(z => z !== zone).flatMap(z => z.sh), ...enemy.base];
   for (const zone of enemy.zones) {
-    const d = nearest(zone.sh, p);
-    const hit = hitDamage(attack, zone, main, { directHit: false, blastDistance: d });
+    const reach = reachOf(zone.sh, p, blockersOf(zone), outer);
+    // Out of reach or out of sight: not reached; d keeps the plain distance for the table.
+    const d = reach ? reach.d : nearest(zone.sh, p), seen = Boolean(reach);
+    const hit = hitDamage(attack, zone, main, { directHit: false, blastDistance: seen ? d : 1e9 });
     const factor = Math.max(0, ...hit.blasts.map(b => b.factor ?? 0));
     const redirected = zone.exdr === 100;
     if (redirected) {
       if (factor > 0) take(d, zone);
-      rows.push({ zone, d, factor, redirected, toPart: 0, toMain: 0 });
+      rows.push({ zone, d, factor, redirected, toPart: 0, toMain: 0, seen, pt: reach?.pt });
       continue;
     }
     const toPart = hit.explosion ?? 0;
     // transfer: the share of its damage the zone passes on (capped below); share: the blocked share of a partial
     // explosive resistance, which goes to the main body uncapped (combat.js).
-    rows.push({ zone, d, factor, redirected, toPart, transfer: Math.floor(toPart * zone.toMain / 100 + 1e-9), share: hit.mainExplosion ?? 0 });
+    rows.push({ zone, d, factor, redirected, toPart, transfer: Math.floor(toPart * zone.toMain / 100 + 1e-9), share: hit.mainExplosion ?? 0, seen, pt: reach?.pt });
   }
-  const bodyD = nearest(enemy.base, p);
-  if (reaches(attack, bodyD)) take(bodyD, null);
+  const body = reachOf(enemy.base, p, enemy.zones.flatMap(z => z.sh), outer);
+  if (body && body.d < outer) take(body.d, null);
   if (direct) direct.damage = hitDamage(attack, main, main, { directHit: false, blastDistance: direct.d }).explosion ?? 0;
   rows.sort((a, b) => a.d - b.d);
   // Blasts in the same spot, one after another, as combat.js counts impacts: a zone passes at most its cap to the
