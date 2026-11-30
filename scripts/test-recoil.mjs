@@ -99,4 +99,19 @@ const laserCannon = String(stratagemDetail(stratagems.find(s => s.id === 'laser-
 ok(!laserCannon.includes('<dt>반동</dt>') && !laserCannon.includes('ballistic-block'), 'laser cannon: no 0 / 0 recoil cell and no detailed stats');
 const autocannon = String(stratagemDetail(stratagems.find(s => s.id === 'autocannon')));
 ok(groupOk(autocannon), 'autocannon (two rounds): the recoil cell is with the numbers and the simulation is its own card');
+// The build PC's second measurement (user decision 2026-11-30): shotguns about 300 RPM climb back before the next
+// round (Breaker measured -49 to -96% kept, Spray & Pray 5 to 33%), automatic weapons keep every round's climb.
+{
+  const { simulate } = await import('../dist/ui/recoil-sim.js');
+  const kept = key => {
+    const sim = weaponRecoil[key].sim, kick = sim.climb[1] * 0.0013 * 0.9 * (1 - sim.random[1][0] / 2), all = [];
+    for (let r = 0; r < 20; r++) {
+      const run = simulate(sim, 0.9), ys = run.hits.map(h => run.frames.find(f => f.t >= h.t - 1e-9).view[1]);
+      for (let i = 1; i < ys.length; i++) all.push((ys[i] - ys[i - 1]) / kick);
+    }
+    return all.sort((x, y) => x - y)[all.length >> 1];
+  };
+  ok(kept('gear/breaker') < 0.3 && kept('gear/breaker-spray-pray') < 0.35, 'shotguns climb back between rounds');
+  ok(kept('gear/liberator') > 0.9 && kept('arsenal/stalwart') > 0.9, 'automatic weapons keep their climb');
+}
 console.log(`PASS recoil: ${checks} checks (${Object.keys(weaponRecoil).length} weapons, wiki datamine revision ${recoilSource.revision}).`);
