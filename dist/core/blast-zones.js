@@ -101,16 +101,16 @@ function boundsSphere(s) {
   }
   return BOUNDS.get(s);
 }
-// The points of a shape the blast is tried against, nearest first: its point nearest the centre, then its hull
-// vertices or points along its capsule (each pulled to the surface on the centre's side), within `outer`.
+// Where the blast is tested against a shape (user decision 2026-11-30, stricter than the earlier 'any corner in
+// sight'): the strength goes by the distance to the shape's nearest point, but whether it reaches is one straight line
+// from the centre to the middle of the shape, as game engines commonly test a blast's line of sight. The wiki Damage
+// page says explosions use raycasts and that a per-part setting (ExVM) decides where they need line of sight; neither
+// that setting nor the ray's end point is in the data, so this is an assumption. A blast inside the shape reaches it.
 function candidates(s, q, outer) {
-  const r = s.r || 0, out = [];
-  const onSurface = core => { const v = sub(core, q), len = Math.sqrt(dot(v, v)); return len <= r ? q : add(q, mul(v, (len - r) / len)); };
-  const near = setDistance(coreOf(s), [q]);
-  out.push(onSurface(add(q, near.v)));
-  if (s.t === 'h') for (const v of s.v) out.push(onSurface(v));
-  else if (s.t === 'c') for (const f of [0, 0.25, 0.5, 0.75, 1]) out.push(onSurface(add(s.a, mul(sub(s.b, s.a), f))));
-  return out.map(pt => ({ pt, d: Math.sqrt(dot(sub(pt, q), sub(pt, q))) })).filter(c => c.d <= outer + 1e-9).sort((x, y) => x.d - y.d);
+  const r = s.r || 0, near = setDistance(coreOf(s), [q]), len = Math.sqrt(dot(near.v, near.v));
+  const d = Math.max(0, len - r);
+  if (d > outer + 1e-9) return [];
+  return [{ pt: d === 0 ? q : boundsSphere(s).c, d }];
 }
 // Whether the line from q to pt (stopping 2 cm short, so what touches the target does not count) passes through any
 // of `blockers`; a blocker the centre is inside does not block (the blast goes off within it).
@@ -126,7 +126,8 @@ function blocked(q, pt, blockers) {
   }
   return false;
 }
-/** The nearest point of `shapes` the blast at p reaches in sight of the centre within `outer`: {d, pt} or null. */
+/** The nearest shape of `shapes` the blast at p reaches within `outer`, in sight of its middle: {d, pt} or null (pt: the
+ * middle the line goes to). */
 export function reachOf(shapes, p, blockers, outer) {
   const q = [p.x, p.y, p.z];
   let best = null;
@@ -246,6 +247,17 @@ export function impactPoint(enemy, zone) {
   }
   const hit = at(Math.max(0, Math.min(s, span) - IMPACT_GAP));
   return { x: hit.x, y: hit.y, z: Math.max(0, hit.z) };
+}
+// Where the simulation starts (user request 2026-11-30, instead of the ground under the enemy's middle, where little
+// hides any part): a shot at the head (the frontmost part named so that kills when destroyed; +Y is the front), else
+// the frontmost part that kills, else the frontmost part, going off on its surface.
+export function startPoint(enemy) {
+  const front = z => centreOf(z.sh)[1];
+  const fatal = enemy.zones.filter(z => z.fatal && !z.immortal), head = fatal.filter(z => /head/i.test(`${z.id} ${z.part ?? ''}`));
+  const pool = head.length ? head : fatal.length ? fatal : enemy.zones;
+  const zone = pool.reduce((best, z) => (front(z) > front(best) ? z : best));
+  const p = impactPoint(enemy, zone), r = v => Math.round(v * 10) / 10;
+  return { x: r(p.x), y: r(p.y), z: r(p.z) };
 }
 // Whether a blast at p could go off there: on the ground or touching the enemy (within 30 cm). A shell that explodes on
 // contact cannot go off in mid-air (user request 2026-11-30); proximity fuses are not modelled.

@@ -8,7 +8,7 @@
 // view moves the blast centre; a part can be picked to centre it. This module and its data load only when the block
 // is opened (enemy.js).
 import { blastZones } from '../data/blast-zones.js';
-import { blastAt, boundsOf, impactPoint, shapePoints, touching } from '../core/blast-zones.js';
+import { blastAt, boundsOf, impactPoint, shapePoints, startPoint, touching } from '../core/blast-zones.js';
 import { L, T, lang } from '../core/i18n.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -56,8 +56,7 @@ class BlastSim extends Base {
     this.attack = { standard: 0, durable: 0, explosions: blasts };
     this.outer = Math.max(...blasts.map(b => b.radius || 0));
     this.inner = Math.max(...blasts.map(b => b.innerRadius || 0));
-    const b = boundsOf(this.enemy);
-    this.p = points.get(this.dataset.enemy) ?? { x: Math.round((b.mn[0] + b.mx[0]) * 5) / 10, y: Math.round((b.mn[1] + b.mx[1]) * 5) / 10, z: 0 };
+    this.p = points.get(this.dataset.enemy) ?? startPoint(this.enemy);
     const options = this.enemy.zones.map((z, i) => `<option value="${i}">${esc(zoneName(z))}</option>`).join('');
     this.innerHTML = `<div class="blast-sim-ctl">
         <label>${L('폭발 위치', 'Blast position')}<select data-zone><option value="">${L('직접 지정하기', 'Set it yourself')}</option>${options}</select></label>
@@ -72,7 +71,7 @@ class BlastSim extends Base {
       <ul class="notes">
         <li>${L("'폭발 위치'에서 부위를 고르면, 적의 바깥에서 그 부위 쪽으로 쏜 탄이 처음 닿는 겉면에서 터집니다.", "Picking a part under Blast position sets the blast where a round fired at that part from outside first touches the surface.")}</li>
         <li>${L('적이 서 있는 기본 자세에서 부위 모양까지의 거리로 계산한 추정입니다. 걷거나 공격하는 동안에는 거리가 달라집니다.', "An estimate from the distance to each part's shape in the enemy's default standing pose; it differs while the enemy walks or attacks.")}</li>
-        <li>${L('폭발 중심에서 곧은 선을 그었을 때 다른 부위나 몸체에 먼저 막히는 부위는 닿지 않는 것으로 셉니다(가려짐, 그림에서 점선). 그림의 선은 폭발이 각 부위에 닿는 가장 가까운 곳입니다.', 'A part that a straight line from the blast centre can only reach through another part or the body is not reached (hidden, dashed in the views). The lines in the views go to the nearest point the blast reaches on each part.')}</li>
+        <li>${L('세기는 폭발 중심에서 부위의 가장 가까운 곳까지 거리로 정합니다. 닿는지는 폭발 중심에서 부위 한가운데로 곧은 선 하나를 그어, 다른 부위나 몸체에 먼저 막히면 닿지 않는 것으로 셉니다(가려짐, 그림에서 점선). 게임은 폭발마다 곧은 선 검사를 하지만 선을 어디로 긋는지는 알려지지 않아 추정입니다.', "Strength goes by the distance from the blast centre to the part's nearest point. Whether it reaches is one straight line from the centre to the middle of the part: if another part or the body is in the way, it is not reached (hidden, dashed in the views). The game tests each blast with straight lines, but where they go is not known, so this is an estimate.")}</li>
         <li>${L('폭발만 셉니다. 탄이 직접 맞는 피해는 위 부위별 계산을 보세요. 폭발 저항 100%인 부위와 어느 부위에도 들지 않은 몸체는 폭발 한 번에 본체가 한 번만(가장 가까운 곳) 받습니다.', 'Blast only; for the direct hit see the part cards above. Parts with 100% explosive resistance and the body outside every part pass one blast to the main body once, at the nearest of them.')}</li>
         <li>${L('처치까지 폭발 수는 한 번씩 이어서 셉니다. 부위가 본체로 넘기는 피해는 그 부위 체력까지만 세고(부위 정보에 상한이 없는 부위는 제외, 이름 없는 부위는 상한이 있다고 봄), 부서진 부위는 더 받지 않습니다.', 'Blasts to kill are counted one after another. A part passes at most its own health to the main body (except parts without that cap in the part info; unnamed parts are assumed to have it), and a destroyed part takes nothing more.')}</li>
         <li>${L('세기는 안쪽 반경까지 100%이고 바깥 반경까지 줄어듭니다. 안쪽 반경 밖에서는 관통이 1 낮아집니다.', 'Strength is 100% out to the inner radius and falls off to the outer; outside the inner radius penetration is 1 lower.')}</li>
