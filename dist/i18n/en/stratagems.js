@@ -692,7 +692,7 @@ export default {
   "3초에 과충전 폭발": "Overcharge explosion at 3 s",
   "3.25초에 과충전 폭발": "Overcharge explosion at 3.25 s",
   "1분 동안 충전 3초와 냉각 15초를 반복할 때": "Charging 3 s and cooling 15 s back to back for one minute",
-  "1분 동안 충전 1.6초와 냉각 3초를 반복할 때": "Charging 1.6 s and cooling 3 s back to back for one minute",
+  "1분 동안 충전 1.6초와 냉각 3.6초를 반복할 때": "Charging 1.6 s and cooling 3.6 s back to back for one minute",
   "큰 입사각에서는 관통이 감소합니다.": "Penetration drops at steep angles.",
   "탑재 화염방사기는 크리메이터와 같은 수치이며, 225 DPS는 위키 표기값입니다. Serene Guardian 캠페인 보상으로 지급된 장비입니다.": "Its flamethrower has the Cremator's numbers, and the 225 DPS is the wiki figure. It was given out as a Serene Guardian campaign reward.",
   "파편 수": "Fragments",
