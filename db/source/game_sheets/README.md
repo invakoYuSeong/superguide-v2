@@ -25,7 +25,7 @@
 | `스트라타젬_시뮬레이터.json` | **게임 값이 아닌 시뮬레이터 값 한 곳**(2026-11-28): 정사각형 낙하 범위(380mm, 120mm, 네이팜, 연막: 반변, 검증 값), 실측에 맞춘 탄착 반경(개틀링, 이동 폭격: 사용자 지정 정수, 실측 추정과 게임 값 함께), 게임 시트에 연결 없는 폭발 반경(기총소사, 레일캐넌: superguide 사이트 값), 레일캐넌 실측 시간, 남는 효과 지속 시간(가스, 네이팜, EMS: helldivers.wiki.gg 글). `도구\폭격_시뮬레이터\proto_data.py` 가 읽음 |
 | `시스템.json` | `은하_효과` 99(은하 현황 표 `generated_galactic_presence_settings` 의 이름 있는 효과: 번호, 이름, 설명), `행성_지역` 361(지역 이름), `정책` 9(자유당 정책 이름, 설명), `헬다이버_조작`(위 `조작` 줄, 2026-11-30 `unit`, `관절_높이_m`, `이동_캡슐` 더함: 아래 '헬다이버 몸' 줄) |
 | `무기.json` 의 `부착물` | 234(이름, 설명, 부위 번호, `바꾸는_값`: 그 부착물의 변경분 중 탄창 +136~148, 탄 종류 +0, 분당 발사 +4, 탄 단위 탄창 +72 를 푼 것) |
-| `사이트용\` | 팬 사이트(`superguide-v2`)에 넣을 가져오기, 비교 스크립트와 안내 문서(`scripts/tools/import-game-sheets.mjs`, `scripts/tools/compare-game-sheets.mjs`, `db/GAME_DATA.md`) |
+| `사이트용\` | 팬 사이트(`superguide-v2`)에 넣을 가져오기, 비교 스크립트와 안내 문서(`scripts/tools/import-game-sheets.mjs`, `scripts/tools/compare-game-sheets.mjs`, `db/GAME_DATA.md`). `사이트용\적_모델\`(2026-11-30): 적 3D 모델(모양만, 면 줄임, Draco)과 부위 정보, `도구\enemy_models.py` 가 만듦, 설명은 그 폴더 README |
 
 행성은 `소스\자료\행성.json`(`도구\ref_data.py planets`), 게임 이름 전체는 `소스\용어\게임_명칭.json` 에 있습니다.
 

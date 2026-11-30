@@ -741,7 +741,10 @@ blast-sim { display: grid; gap: 12px; }
 /* 3D view (blast-3d.js, three.js) above the three drawings, with a legend of part colours (user request 2026-11-30). */
 .blast-sim-3d { display: grid; gap: 8px; }
 .blast-sim-3d figure { margin: 0; display: grid; gap: 4px; }
-.blast-sim-3d figcaption { font-size: 12.5px; font-weight: 650; color: var(--text-2); }
+.blast-sim-3d figcaption { font-size: 12.5px; font-weight: 650; color: var(--text-2); display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: space-between; align-items: center; }
+.blast-sim-shapes { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; cursor: pointer; }
+.blast-sim-shapes[hidden], .blast-sim-model[hidden] { display: none; }
+.blast-sim-issue { margin: 0; }
 .blast-sim-3d-host { background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; min-height: 260px; touch-action: none; cursor: grab; }
 .blast-sim-3d-host canvas { display: block; }
 .blast-sim-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--text-2); }

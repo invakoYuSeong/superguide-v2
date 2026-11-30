@@ -4,6 +4,10 @@
 // a line to each part it reaches, and a Helldiver 1.87 m tall for scale (game data). Drag to turn, wheel to zoom,
 // pointer over a part to name it, click a surface to set the blast there. Game axes: x right, y front, z up; three.js
 // is y up, so a game point (x, y, z) is drawn at (x, z, -y). Loaded only when the simulation opens.
+// Where the site has the enemy's 3D model (enemy.model: assets/enemy-models, the game's own mesh cut to 20,000
+// triangles with one primitive per damage zone whose material is named after the zone; HD2 project, user request
+// 2026-11-30), the model is drawn instead of the shapes, coloured by part; the shapes can be laid over it. glTF is y up
+// with the front at -z, the same axes as this view, so the model goes in as it is.
 import * as THREE from '../vendor/three/three.module.min.js';
 import { OrbitControls } from '../vendor/three/OrbitControls.js';
 import { ConvexGeometry } from '../vendor/three/ConvexGeometry.js';
@@ -103,7 +107,7 @@ function meshOf(s, material) {
  * host: the element to draw in. enemy: a blastZones entry. colorOf(zone): its colour. onHover(index | null): the zone
  * under the pointer. onPick({x, y, z}): a clicked surface point, 5 cm out along its normal. Returns {update, dispose}.
  */
-export function createView3d(host, enemy, { colorOf, onHover, onPick }) {
+export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
   renderer.shadowMap.enabled = true;
@@ -114,7 +118,8 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick }) {
   scene.add(sun, sun.target);
 
   // The enemy: one mesh per shape, the zone index kept for picking.
-  const zoneMeshes = [];
+  const zoneMeshes = [], modelMeshes = [];
+  let showShapes = true, last = null;
   enemy.zones.forEach((zone, i) => {
     for (const s of zone.sh) {
       const m = meshOf(s, new THREE.MeshStandardMaterial({ color: colorOf(zone), roughness: 0.6, metalness: 0.05, transparent: true }));
@@ -180,7 +185,7 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick }) {
     const r = renderer.domElement.getBoundingClientRect();
     ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    return ray.intersectObjects([...zoneMeshes, ground], false)[0] ?? null;
+    return ray.intersectObjects([...(modelMeshes.length ? modelMeshes : []), ...(showShapes ? zoneMeshes : []), ground], false)[0] ?? null;
   };
   let hovered = null, down = null;
   renderer.domElement.addEventListener('pointermove', ev => {
@@ -199,21 +204,51 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick }) {
     onPick({ x: r(p.x), y: r(p.y), z: Math.max(0, r(p.z)) });
   });
 
-  return {
+  // The model, when there is one: loaded after the shapes are up (three's glTF and Draco loaders, in dist/vendor/three).
+  if (enemy.model) {
+    Promise.all([import('../vendor/three/GLTFLoader.js'), import('../vendor/three/DRACOLoader.js')]).then(([{ GLTFLoader }, { DRACOLoader }]) => {
+      const draco = new DRACOLoader().setDecoderPath(new URL('../vendor/three/draco/', import.meta.url).href);
+      return new GLTFLoader().setDRACOLoader(draco).loadAsync(new URL(`../assets/enemy-models/${enemy.model}`, import.meta.url).href)
+        .finally(() => draco.dispose());
+    }).then(gltf => {
+      const byId = new Map(enemy.zones.map((zone, i) => [zone.id, i]));
+      gltf.scene.traverse(object => {
+        if (!object.isMesh) return;
+        const i = byId.get(object.material.name), zone = enemy.zones[i];
+        object.material = new THREE.MeshStandardMaterial({ color: zone ? colorOf(zone) : BODY, roughness: 0.55, metalness: 0.1, transparent: true });
+        object.castShadow = true; object.receiveShadow = true;
+        if (zone) { object.userData.zone = i; object.userData.color = new THREE.Color(colorOf(zone)); modelMeshes.push(object); }
+      });
+      scene.add(gltf.scene);
+      view.setShapes(false);
+      onModel(true);
+    }).catch(error => { console.warn('enemy model', error); onModel(false); });
+  }
+
+  const view = {
+    // Lay the collision shapes over the model (or hide them; with no model they always show).
+    setShapes(on) {
+      showShapes = on || !modelMeshes.length;
+      for (const m of zoneMeshes) m.visible = showShapes;
+      if (last) view.update(...last); else render();
+    },
     // res: blastAt's result; p: the blast centre; radii in metres; focus: the zone index (string) outlined elsewhere.
     update(res, p, innerRadius, outerRadius, focus) {
+      last = [res, p, innerRadius, outerRadius, focus];
       const at = toThree([p.x, p.y, p.z]);
       for (const m of [inner, outer, outerWire, centre]) m.position.copy(at);
       inner.scale.setScalar(Math.max(0.001, innerRadius)); inner.visible = innerRadius > 0;
       outer.scale.setScalar(Math.max(0.001, outerRadius)); outerWire.scale.setScalar(Math.max(0.001, outerRadius));
       const byZone = new Map(res.rows.map(r => [enemy.zones.indexOf(r.zone), r]));
-      for (const m of zoneMeshes) {
+      // Over the model the shapes are a faint overlay.
+      const overlay = modelMeshes.length ? 0.35 : 1;
+      for (const m of [...modelMeshes, ...zoneMeshes]) {
         const r = byZone.get(m.userData.zone), on = r && r.factor > 0, hidden = r && !r.seen && r.d < outerRadius;
         // Parts the blast reaches keep their colour and glow with its strength; the rest fade to grey, so the part
         // colours still tell the parts apart.
         const base = m.userData.color, focused = focus === String(m.userData.zone);
         m.material.color.copy(on ? base : base.clone().lerp(GREY, 0.65));
-        m.material.opacity = on ? 1 : hidden ? 0.25 : 0.5;
+        m.material.opacity = (on ? 1 : hidden ? 0.25 : 0.5) * (modelMeshes.includes(m) ? 1 : overlay);
         m.material.emissive.copy(focused ? WHITE : on ? base : BLACK);
         m.material.emissiveIntensity = focused ? 0.45 : on ? 0.1 + 0.35 * r.factor : 0;
         m.material.depthWrite = on || !hidden;
@@ -225,4 +260,5 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick }) {
     },
     dispose() { resizer.disconnect(); controls.dispose(); renderer.dispose(); renderer.domElement.remove(); },
   };
+  return view;
 }

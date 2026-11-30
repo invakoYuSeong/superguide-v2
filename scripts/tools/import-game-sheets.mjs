@@ -9,7 +9,7 @@
 // weapons.json also lists every attachment with its description and the values it changes.
 // Field meanings and what is still unverified: db/source/game_sheets/README.md (copied from the same folder).
 // Usage: node scripts/tools/import-game-sheets.mjs <path to 소스/자료/게임시트>
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir, copyFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const FILES = [
@@ -56,3 +56,14 @@ for (const [from, to] of FILES) {
 }
 if (builds.size !== 1) throw new Error(`Sheets come from different game builds: ${[...builds].join(', ')}`);
 console.log(`Copied ${FILES.length} files from game build ${[...builds][0]} into db/source/game_sheets/`);
+// Enemy 3D models (사이트용/적_모델, made once from the game files by the HD2 project's enemy_models.py; user decision
+// 2026-11-30: one-off assets, AGENTS.md): the glb files go to the site as they are, their part lists beside the sheets.
+const models = join(input, '사이트용', '적_모델');
+const modelFiles = await readdir(models).catch(() => []);
+const siteModels = new URL('../../dist/assets/enemy-models/', import.meta.url), modelInfo = new URL('enemy_models/', out);
+await mkdir(siteModels, { recursive: true }); await mkdir(modelInfo, { recursive: true });
+for (const file of modelFiles) {
+  if (file.endsWith('.glb')) await copyFile(join(models, file), new URL(file, siteModels));
+  else if (file.endsWith('.json') || file === 'README.md') await writeFile(new URL(file, modelInfo), (await readFile(join(models, file), 'utf8')).replace(/\r\n/g, '\n'));
+}
+if (modelFiles.length) console.log(`Copied ${modelFiles.filter(f => f.endsWith('.glb')).length} enemy models into dist/assets/enemy-models/`);

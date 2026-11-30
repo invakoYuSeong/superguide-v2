@@ -1,0 +1,152 @@
+{
+ "설명": "도구/enemy_models.py 가 만듦(직접 고치지 않음). 형식은 같은 폴더 README.md",
+ "unit": "content/fac_illuminate/cha_meatglue/cha_meatglue",
+ "game_build": "26568081",
+ "적": [
+  {
+   "경로": "content/fac_illuminate/cha_meatglue/cha_meatglue",
+   "en": "Fleshmob"
+  }
+ ],
+ "glb": "cha_meatglue.glb",
+ "glb_바이트": 107372,
+ "삼각형": 19999,
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 포즈. 적_부위위치.json 틀로는 시트(x, y, z) = glTF(x, -z, y)",
+ "부위_찾는_법": "glb 의 primitive(three.js 에서는 메시 하나)마다 재질 이름 = 적_부위위치.json 부위 '이름'. 기본_부위는 'default'",
+ "방법": "가장 가까운 부위 모양: 줄인 메시의 삼각형 무게중심에서 부위 모양(캡슐은 정확, 볼록/구/메시는 축 맞춤 상자)까지 거리가 가장 작은 부위",
+ "정확도_줄인_메시": {
+  "삼각형": 19999,
+  "모양_안_pct": 52.1,
+  "5cm_안_pct": 65.4,
+  "25cm_안_pct": 89.4,
+  "거리_중앙값_m": 0.0
+ },
+ "원본": {
+  "보이는_조각": 15,
+  "숨은_조각": 14,
+  "LOD0_보이는_삼각형": 46469,
+  "LOD0_숨은_삼각형": 34346,
+  "숨은_조각_이름": [
+   "back_face_gib_mask",
+   "stomach_gib_mask",
+   "left_front_face_gib_mask",
+   "right_arm_gib_mask",
+   "upper_left_arm_gib_mask",
+   "left_arm_gib_mask",
+   "right_leg_gib_mask",
+   "front_face_gib_mask",
+   "left_leg_gib_mask",
+   "right_front_face_gib_mask",
+   "upper_right_arm_gib_mask",
+   "0x65de70fe",
+   "head_gib_mask",
+   "lower_back_gib_mask"
+  ]
+ },
+ "부위": [
+  {
+   "이름": "stomach_zone",
+   "삼각형": 725,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false
+  },
+  {
+   "이름": "left_leg_zone",
+   "삼각형": 3374,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false
+  },
+  {
+   "이름": "right_leg_zone",
+   "삼각형": 2883,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false
+  },
+  {
+   "이름": "lower_back_zone",
+   "삼각형": 1342,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false
+  },
+  {
+   "이름": "front_face_zone",
+   "삼각형": 1776,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false
+  },
+  {
+   "이름": "front_left_face_zone",
+   "삼각형": 673,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false
+  },
+  {
+   "이름": "b84d2b97",
+   "삼각형": 621,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false
+  },
+  {
+   "이름": "front_right_face_zone",
+   "삼각형": 1034,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false
+  },
+  {
+   "이름": "head_zone",
+   "삼각형": 3464,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false
+  },
+  {
+   "이름": "back_face_zone",
+   "삼각형": 979,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false
+  },
+  {
+   "이름": "21318980",
+   "삼각형": 859,
+   "모양_표면_거리_m": -0.037,
+   "표면에서_떨어짐": false,
+   "추정_모양": true
+  },
+  {
+   "이름": "084db213",
+   "삼각형": 608,
+   "모양_표면_거리_m": -0.031,
+   "표면에서_떨어짐": false,
+   "추정_모양": true
+  },
+  {
+   "이름": "9cb9d600",
+   "삼각형": 909,
+   "모양_표면_거리_m": -0.051,
+   "표면에서_떨어짐": false,
+   "추정_모양": true
+  },
+  {
+   "이름": "f1c49b45",
+   "삼각형": 752,
+   "모양_표면_거리_m": -0.084,
+   "표면에서_떨어짐": false,
+   "추정_모양": true
+  }
+ ],
+ "부위_수": {
+  "모양_있는_부위": 14,
+  "삼각형이_붙은_부위": 14,
+  "표면에서_떨어진_부위": [],
+  "모양_없는_부위": []
+ }
+}

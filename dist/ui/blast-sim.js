@@ -12,6 +12,13 @@ import { blastAt, boundsOf, impactPoint, shapePoints, startPoint, touching } fro
 import { L, T, lang } from '../core/i18n.js';
 
 // One colour per site part in the 3D view and its legend (blast-3d.js); pieces of a part share it.
+// Enemies whose part shapes the HD2 project found off the body (user request 2026-11-30, letter 20261130_1634 적 3D 모델
+// 결과: seven Harvester leg and eye shapes 0.1-2.3 m from the model's surface, being checked); their results are shown
+// with this warning until the sheet is fixed.
+const SHAPE_ISSUES = {
+  harvester: L('하베스터는 부위 위치 자료에서 다리와 눈의 모양 7개가 실제 몸에서 최대 2.3m 벗어나 있습니다(HD2에서 확인 중). 그동안 이 계산과 순위의 하베스터 폭발 결과는 믿기 어렵습니다.',
+    "Seven of the Harvester's leg and eye shapes in the part position data sit up to 2.3 m off its body (being checked). Until that is fixed, its blast results here and in the rankings are unreliable."),
+};
 const PART_COLORS = ['#e8a33d', '#4fa3e0', '#d95f5f', '#62c08a', '#b07ce8', '#e07fb3', '#9fb84a', '#4cc2c2', '#e0c84f', '#8f9be6', '#c98b5a', '#6fb3a0'];
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -67,8 +74,11 @@ class BlastSim extends Base {
         <label>${L('착탄 위치', 'Impact position')}<select data-zone><option value="">${L('직접 지정하기', 'Set it yourself')}</option>${options}</select></label>
         <label>${L('착탄 지점(m) · 오른쪽 · 앞 · 높이', 'Impact point (m) · right · forward · height')}<span class="blast-sim-xyz"><input type="number" step="0.1" data-k="x" aria-label="${L('오른쪽', 'Right')}"><input type="number" step="0.1" data-k="y" aria-label="${L('앞', 'Forward')}"><input type="number" step="0.1" data-k="z" aria-label="${L('높이', 'Height')}"></span></label>
       </div>
-      <div class="blast-sim-3d"><figure><figcaption>${L('3D 보기 · 끌어서 돌리기, 휠로 확대, 겉면을 누르면 그 자리에서 폭발', 'In 3D · drag to turn, wheel to zoom, click a surface to set the blast there')}</figcaption><div class="blast-sim-3d-host" data-3d></div></figure>
+      <div class="blast-sim-3d"><figure><figcaption>${L('3D 보기 · 끌어서 돌리기, 휠로 확대, 겉면을 누르면 그 자리에서 폭발', 'In 3D · drag to turn, wheel to zoom, click a surface to set the blast there')}
+          <label class="blast-sim-shapes" hidden><input type="checkbox" data-shapes> ${L('부위 충돌 모양 겹쳐 보기', 'Show the part collision shapes')}</label></figcaption><div class="blast-sim-3d-host" data-3d></div>
+          <p class="caption blast-sim-model" hidden>${L('게임의 실제 적 모델(면을 2만 개로 줄임)에 부위별 색을 칠했습니다. 표면의 부위 경계는 가장 가까운 부위 충돌 모양으로 정한 것이라 대략입니다. 계산은 충돌 모양으로 합니다.', "The enemy's own model from the game (cut to 20,000 faces), coloured by part. The part borders on the surface follow the nearest part collision shape, so they are approximate; the counts use the collision shapes.")}</p></figure>
         <ul class="blast-sim-legend">${this.legend()}</ul></div>
+      ${SHAPE_ISSUES[this.dataset.enemy] ? `<p class="callout warn blast-sim-issue">${SHAPE_ISSUES[this.dataset.enemy]}</p>` : ''}
       <div class="blast-sim-views">${VIEWS.map(v => `<figure><figcaption>${v.caption()}</figcaption><svg data-view="${v.key}" role="img" aria-label="${v.label()}"></svg></figure>`).join('')}</div>
       <dl class="detail-grid blast-sim-stats"></dl>
       <p class="blast-sim-verdict"></p>
@@ -123,7 +133,14 @@ class BlastSim extends Base {
         colorOf: z => this.colorOf(z),
         onHover: z => this.focusZone(z),
         onPick: p => this.move(p),
+        // The enemy's model came in: offer the shapes as an overlay and say what the model is.
+        onModel: ok => {
+          if (!ok) return;
+          this.querySelector('.blast-sim-shapes').hidden = false;
+          this.querySelector('.blast-sim-model').hidden = false;
+        },
       });
+      this.querySelector('[data-shapes]').addEventListener('change', e => this.view3d?.setShapes(e.target.checked));
       this.draw();
     }).catch(() => { this.querySelector('.blast-sim-3d')?.remove(); });
   }
