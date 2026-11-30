@@ -318,6 +318,8 @@ function solveBeam(enemy, target, attack, options) {
   let spent = 0;
   let part = target;
   let copy = 1;
+  // keptOn: a broken part that stays (staysWhenBroken); the beam goes on into the same spot (user request 2026-11-30).
+  let keptOn = false;
   while (part) {
     const damage = hitDamage(attack, part, main, options);
     const stage = { part, hits: 0, damage, events: [{ name: null, attack, times: 1, damage }], ...(part.copies > 1 ? { copy } : {}) };
@@ -330,7 +332,7 @@ function solveBeam(enemy, target, attack, options) {
       return part === target ? { ...base, stages, outcome: 'blocked', reason: 'beam-blocked' }
         : { ...base, stages, hits: Math.ceil(spent - EPSILON), outcome: 'armor', reason: 'no-damage-after-armor' };
     }
-    const partBursts = part.mainOnly ? Infinity : partPool(part) / damage.direct;
+    const partBursts = part.mainOnly || keptOn ? Infinity : partPool(part) / damage.direct;
     const transferPerBurst = damage.direct * part.toMain / 100;
     const cap = part.overflowCap ? transferCap(part) : Infinity;
     const mainBursts = !target.isolated && transferPerBurst > 0 && mainLeft <= cap ? mainLeft / transferPerBurst : Infinity;
@@ -342,7 +344,7 @@ function solveBeam(enemy, target, attack, options) {
     // A layer's count is the shots that start on it; a shot that breaks the
     // armor carries on into the next layer.
     Object.assign(stage, { hits: hits - Math.ceil(before - EPSILON), contactSeconds: bursts * beam.duration, partTotal: damage.direct * bursts, mainTotal: Math.min(transferPerBurst * bursts, cap) });
-    const done = { ...base, stages, hits };
+    const done = { ...base, stages, hits, ...(keptOn && { keptOn: true }) };
     if (partBursts <= mainBursts && part.effect === 'kill' && copy >= (part.copies || 1)) return { ...done, outcome: 'kill', via: 'part' };
     if (partBursts <= mainBursts && mainLeft - stage.mainTotal - (part.destroyMainDamage || 0) <= 0) return { ...done, outcome: bleedOrKill, via: 'main' };
     if (mainBursts <= partBursts) return { ...done, outcome: bleedOrKill, via: 'main' };
@@ -351,6 +353,7 @@ function solveBeam(enemy, target, attack, options) {
       spent = hits; copy++; continue;
     }
     copy = 1;
+    if (!part.next && part.staysWhenBroken && part.effect === 'break' && part.overflowCap === false && part.toMain > 0 && !target.isolated) { mainLeft -= stage.mainTotal + (part.destroyMainDamage || 0); keptOn = true; continue; }
     if (!part.next) return { ...done, outcome: part.effect, via: 'part' };
     mainLeft -= stage.mainTotal + (part.destroyMainDamage || 0);
     part = part.next;
@@ -433,6 +436,8 @@ function solveStream(enemy, target, attack, options) {
   let time = 0;
   let part = target;
   let copy = 1;
+  // keptOn: a beam (not a flame) on a broken part that stays goes on into the same spot (user request 2026-11-30).
+  let keptOn = false;
   while (part) {
     const damage = hitDamage(own, part, main, options);
     const stage = { part, hits: 0, damage, events: [{ name: null, attack, times: 1, damage }], ...(part.copies > 1 ? { copy } : {}) };
@@ -444,7 +449,7 @@ function solveStream(enemy, target, attack, options) {
       return part === target ? { ...base, stages, notes, outcome: 'blocked', reason: 'stream-blocked' }
         : { ...base, stages, notes, hits: streamSeconds(warm + time), outcome: 'armor', reason: 'no-damage-after-armor' };
     }
-    const partTime = part.mainOnly ? Infinity : partPool(part) / damage.direct;
+    const partTime = part.mainOnly || keptOn ? Infinity : partPool(part) / damage.direct;
     const transfer = target.isolated ? 0 : damage.direct * part.toMain / 100;
     const cap = part.overflowCap ? transferCap(part) : Infinity;
     const mainTime = target.isolated ? Infinity : drainSeconds(mainLeft, transfer, cap, burn, burn > 0 ? Math.max(0, after - time) : Infinity);
@@ -455,13 +460,14 @@ function solveStream(enemy, target, attack, options) {
     time += span;
     Object.assign(stage, { hits: streamSeconds(span), contactSeconds: span, partTotal: damage.direct * span, mainTotal: transferred, burnTotal: burned });
     // Over before the fire catches: say no burning was added.
-    const done = { ...base, stages, notes: burn > 0 && time < after ? [...notes, OVER_BEFORE_BURN] : notes, hits: streamSeconds(warm + time), seconds: warm + time, fireSeconds: time, ignitedAt: burn > 0 ? warm + after : null };
+    const done = { ...base, stages, notes: burn > 0 && time < after ? [...notes, OVER_BEFORE_BURN] : notes, hits: streamSeconds(warm + time), seconds: warm + time, fireSeconds: time, ignitedAt: burn > 0 ? warm + after : null, ...(keptOn && { keptOn: true }) };
     if (partTime <= mainTime && part.effect === 'kill' && copy >= (part.copies || 1)) return { ...done, outcome: 'kill', via: 'part' };
     if (partTime <= mainTime && mainLeft - transferred - burned - (part.destroyMainDamage || 0) <= EPSILON) return { ...done, outcome: bleedOrKill, via: 'main' };
     if (mainTime < partTime) return { ...done, outcome: bleedOrKill, via: 'main' };
     mainLeft -= transferred + burned + (part.destroyMainDamage || 0);
     if (copy < (part.copies || 1)) { copy++; continue; }
     copy = 1;
+    if (!part.next && !stream.fire && part.staysWhenBroken && part.effect === 'break' && part.overflowCap === false && part.toMain > 0 && !target.isolated) { keptOn = true; continue; }
     if (!part.next) return { ...done, outcome: part.effect, via: 'part' };
     part = part.next;
   }

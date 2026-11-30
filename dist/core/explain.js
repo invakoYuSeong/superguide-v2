@@ -243,7 +243,10 @@ export function routeNotes(row, mode) {
   }
   notes.push(...row.notes);
   // A broken part that stays (combat.js staysWhenBroken): the count goes on into the same spot (user decision 2026-11-30).
-  if (row.keptOn) notes.push(L('부위가 부서진 뒤에도 같은 자리를 계속 맞힌다고 보고 센 횟수입니다. 부서진 부위에 들어간 피해와 초과 피해가 본체로 계속 넘어갑니다.', 'Counted with the shots going on into the same spot after the part breaks: the damage it takes and its excess keep passing to main.'));
+  // A held beam is counted in seconds (user request 2026-11-30: beams too, not flames).
+  if (row.keptOn) notes.push(mode?.unit === '초'
+    ? L('부위가 부서진 뒤에도 같은 자리에 광선이 계속 닿는다고 보고 센 시간입니다. 부서진 부위에 들어간 피해가 본체로 계속 넘어갑니다.', 'Timed with the beam staying on the same spot after the part breaks: the damage it takes keeps passing to main.')
+    : L('부위가 부서진 뒤에도 같은 자리를 계속 맞힌다고 보고 센 횟수입니다. 부서진 부위에 들어간 피해와 초과 피해가 본체로 계속 넘어갑니다.', 'Counted with the shots going on into the same spot after the part breaks: the damage it takes and its excess keep passing to main.'));
   if (target.followupNote) notes.push(target.followupNote);
   if (target.destroyMainDamage) notes.push(L(`부위가 파괴되면 본체에 ${num(target.destroyMainDamage)} 피해가 한 번 더 들어갑니다.`, `Destroying the part deals another ${num(target.destroyMainDamage)} damage to main health.`));
   for (const part of [target, target.next].filter(Boolean)) {

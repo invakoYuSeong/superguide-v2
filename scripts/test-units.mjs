@@ -220,5 +220,10 @@ assert.deepEqual(versionFiles(files).files, files, 'versioning is idempotent'); 
   ok(eye.outcome === 'kill' && eye.via === 'main' && eye.keptOn && eye.hits > 7, `Liberator kills a Harvester through its broken eye (${eye.hits} shots)`);
   const leg = solveMatchup(rupture, liberator, { shieldCleared: true }).rows.find(row => row.target.id === 'leg');
   ok(leg && leg.outcome === 'break' && !leg.keptOn, 'a Rupture Warrior leg still stops at the break');
+  // Beams too (user request 2026-11-30), not flame streams.
+  const scythe = solveMatchup(harvester, personalProfiles.scythe.modes[0], { shieldCleared: true, fireMult: 1 }).rows.find(row => row.target.id === 'eye');
+  ok(scythe.outcome === 'kill' && scythe.keptOn, `Scythe kills a Harvester through its broken eye (${scythe.hits} s)`);
+  const flame = solveMatchup(harvester, weaponProfiles.flamethrower.modes[0], { shieldCleared: true, fireMult: 1 }).rows.find(row => row.target.id === 'eye');
+  ok(flame.outcome === 'break' && !flame.keptOn, 'a flame stream still stops at the broken eye');
 }
 console.log(`PASS units: ${checks} checks (catalogue, assets, references, search, routes, rendering, analytics, versioning).`);
