@@ -96,12 +96,9 @@ for (const expected of golden.combat) {
   const legacyMode = key === 'speargun:direct' ? { ...withoutCarrier, explosion: 0, explosionAp: 0, explosionDurable: undefined, innerRadius: undefined, radius: undefined } : withoutCarrier;
   const mode = legacyUnsupported[key] ? { ...legacyMode, unsupported: legacyUnsupported[key] } : legacyMode;
   const options = addedHitConditions.has(key) ? { ...expected.options, hitCount: 0 } : expected.options;
-  // Deliberate change: a partly explosion-resistant part now passes the share it blocks to Main
-  // (combat.js hitDamage, exdrRedirect). The legacy engine had no such share, so it is switched off
-  // here; scripts/test-units.mjs checks the share itself.
   // Deliberate change (user request 2026-11-30): a blast now catches as many pieces of a part as the game's part
   // shapes say (combat.js positionPieces); the legacy engine counted one, so blastParts 1 replays it.
-  const { rows, best } = solveMatchup(enemy, withHitAssumption(mode, options), { ...options, exdrRedirect: false, blastParts: 1 });
+  const { rows, best } = solveMatchup(enemy, withHitAssumption(mode, options), { ...options, blastParts: 1 });
   const label = `${expected.enemy} × ${expected.weapon}/${expected.mode} ${JSON.stringify(expected.options)}`;
   const pairIds = { 'hive-guard': 'claw-both', 'brood-commander': 'claw-both', 'alpha-commander': 'claw-both', 'vox-engine': 'cannon-both' };
   const pairRows = rows.filter(row => row.target.id === pairIds[enemy.id]);
@@ -295,7 +292,7 @@ for (const guide of factionGuides) for (const unit of guide.units) for (const ch
   }
   const expected = recorded.get(`${guide.id}/${unit.enemy}/${choice}`);
   picks++;
-  const pick = recommend(unit, choice, legacyEnemy(findEnemy(unit.enemy)), { exdrRedirect: false });
+  const pick = recommend(unit, choice, legacyEnemy(findEnemy(unit.enemy)));
   // Flak picks recorded without a count are counted now with the default fragment hits (user request 2026-11-27).
   const nowCounted = newlyCounted.has(choice) && expected.row === null && pick.route;
   if (nowCounted) countedPicks++;

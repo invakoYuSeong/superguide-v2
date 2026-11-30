@@ -168,11 +168,10 @@ export function blastAt(enemy, attack, p) {
         continue;
       }
       const toPart = hit.explosion ?? 0;
-      // transfer: the share of its damage the zone passes on (capped below); share: the blocked share of a partial
-      // explosive resistance, which goes to the main body uncapped (combat.js). The share counts for every zone the
-      // blast reaches, not once per blast (user decision 2026-11-30; the wiki's 'once, regardless of parts hit' is
-      // read as the main body's own Affected By Explosion hit, the `direct` below).
-      rows.push({ zone, d, factor, redirected, toPart, transfer: Math.floor(toPart * zone.toMain / 100 + 1e-9), share: hit.mainExplosion ?? 0, seen, pt: reach?.pt });
+      // transfer: the share of its damage the zone passes on (capped below). A partial explosive resistance only
+      // lowers what the zone takes (combat.js hitDamage; user decision 2026-11-30); the main body is hit directly
+      // once per blast, through the zones immune to explosions or the body (`direct` below).
+      rows.push({ zone, d, factor, redirected, toPart, transfer: Math.floor(toPart * zone.toMain / 100 + 1e-9), seen, pt: reach?.pt });
     }
     const body = reachOf(enemy.base, p, standing.flatMap(z => z.sh), outer);
     if (body && body.d < outer) take(body.d, null);
@@ -196,7 +195,7 @@ export function blastAt(enemy, attack, p) {
       if (row.redirected || !(row.factor > 0)) continue;
       const transfer = Math.min(row.transfer, s.cap);
       s.cap -= transfer;
-      toMain += transfer + row.share;
+      toMain += transfer;
       if (row.toPart > 0) { s.hp -= row.toPart; damaged = true; }
       const end = ends(row.zone, s.hp);
       if (end && (!by || end === 'kill' && how !== 'kill')) { by = row.zone; how = end; }
@@ -211,7 +210,7 @@ export function blastAt(enemy, attack, p) {
   const shown = now;
   const first = blast();
   // The table shows the first blast, with the cap applied.
-  for (const row of shown.rows) row.toMain = row.redirected || !(row.factor > 0) ? 0 : Math.min(row.transfer, row.zone.cap ?? Infinity) + row.share;
+  for (const row of shown.rows) row.toMain = row.redirected || !(row.factor > 0) ? 0 : Math.min(row.transfer, row.zone.cap ?? Infinity);
   let step = first;
   for (let n = 1; n <= 200; n++) {
     if (step.by) { kill = { hits: n, by: step.by, how: step.how }; break; }
