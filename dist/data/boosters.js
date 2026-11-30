@@ -99,10 +99,10 @@ export const boosters = [
   "detail": "모래 폭풍·눈보라·물·눈·진흙·풀숲·철조망에서 느려지는 정도와 산성 공격의 감속을 줄입니다. 맨 모래·오르막·기어오르기·흔들림에는 효과가 없습니다.",
   "detailEn": "Less slowdown in sandstorms, blizzards, water, snow, mud, foliage and barbed wire, and from acid attacks. No effect on plain sand, slopes, climbing or tremors.",
   "tips": [
-   "느려지는 효과를 약 75% 줄여 줍니다. 산성의 감속은 줄지만 지속 시간은 그대로입니다."
+   "느려지는 효과를 약 65% 줄여 줍니다. 산성의 감속은 줄지만 지속 시간은 그대로입니다."
   ],
   "tipsEn": [
-   "It cuts slowdowns by about 75%. Acid slows you less, but for just as long."
+   "It cuts slowdowns by about 65%. Acid slows you less, but for just as long."
   ],
   "warbondId": "helldivers-mobilize",
   "page": 9,
