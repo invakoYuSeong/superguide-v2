@@ -125,8 +125,8 @@ const lifeReach = b => { const d = dragOf(b), x = d ? Math.log(1 + d * b.velocit
 // hold) and the incendiary shotguns; shots whose lifetime ends them first (the Eruptor) gain nothing from an angle.
 const LOBBED = new Set(['GP-20_P', 'SG-8P_P', 'GL-21_P', 'GL-28_P', 'GL-15_P', 'GP-31_P']);
 const ARC_ANGLES = [5, 10, 15, 30, 45];
-const ARC_TIP = L('평평한 땅에서 총구 높이로 돌아올 때까지를, 낙차 그래프와 같은 항력과 중력으로 계산한 값입니다. 쏘는 사람의 키와 이동 속도, 지형은 넣지 않았습니다.',
-  'Worked out with the same drag and gravity as the drop chart, over level ground until the shot comes back down to muzzle height. Shooter height, movement and terrain are left out.');
+const ARC_TIP = L('총구를 위로 든 각도마다, 탄이 다시 총구 높이까지 내려올 때까지 날아간 거리입니다. 낙차 그래프처럼 공기 저항과 중력을 넣어 평평한 땅을 기준으로 계산했습니다. 실제로는 총구가 땅보다 높아 조금 더 멀리 가며, 지형과 달리면서 쏠 때의 속도는 반영하지 않았습니다.',
+  'How far the shot flies, for each angle the muzzle is raised, until it comes back down to muzzle height. Worked out over level ground with air drag and gravity, as in the drop chart. In practice the muzzle is above the ground, so it lands a little farther; terrain and the speed of firing on the move are left out.');
 function arcTable(b) {
   const best = farthestArc(b);
   const rows = ARC_ANGLES.map(deg => ({ deg, ...arcAt(b, deg) })).filter(r => r.range != null);
@@ -135,7 +135,7 @@ function arcTable(b) {
   return html`<div class="compare-scroll arc-scroll" role="region" aria-label="${L('각도별 비거리', 'Range by angle')}" tabindex="0"><table class="compare-table ballistic-table">
     <caption>${tipLabel(L('각도별 비거리', 'Range by angle'), ARC_TIP)}</caption>
     <thead><tr><th scope="col">${L('각도', 'Angle')}</th><th scope="col">${L('비거리', 'Range')}</th><th scope="col">${L('비행 시간', 'Flight time')}</th><th scope="col">${L('최고 높이', 'Peak height')}</th></tr></thead>
-    <tbody>${rows.map(r => html`<tr${r.deg === best?.deg ? raw(' data-best') : ''}><th scope="row">${r.deg}°${r.deg === best?.deg ? html` <small>${L('가장 멀리', 'farthest')}</small>` : ''}</th>
+    <tbody>${rows.map(r => html`<tr${r.deg === best?.deg ? raw(' data-best') : ''}><th scope="row">${r.deg}°${r.deg === best?.deg ? html` <small>${L('최대 비거리', 'max range')}</small>` : ''}</th>
       <td>${num(Math.round(r.range))}m</td><td>${num(round(r.time, 0.1))}${L('초', 's')}</td><td>${num(round(r.peak, 0.1))}m</td></tr>`)}</tbody>
   </table></div>`;
 }
