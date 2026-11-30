@@ -31,9 +31,9 @@ function hull2d(pts) {
 // The three views: ax, ay = the coordinates across and up; sx = -1 where across runs against the axis (the front view
 // faces the enemy, so its right is the enemy's left); depth = the axis pointing at the viewer (nearest drawn last).
 const VIEWS = [
-  { key: 'top', ax: 0, ay: 1, sx: 1, depth: 2, caption: () => L('위에서 본 그림 · 위쪽이 적의 앞', "From above · up is the enemy's front"), label: () => L('위에서 본 부위와 폭발', 'Parts and blast from above') },
-  { key: 'side', ax: 1, ay: 2, sx: 1, depth: 0, caption: () => L('옆에서 본 그림 · 오른쪽이 적의 앞', "From the side · right is the enemy's front"), label: () => L('옆에서 본 부위와 폭발', 'Parts and blast from the side') },
-  { key: 'front', ax: 0, ay: 2, sx: -1, depth: 1, caption: () => L('앞에서 본 그림 · 적과 마주 본 모습', 'From the front · facing the enemy'), label: () => L('앞에서 본 부위와 폭발', 'Parts and blast from the front') },
+  { key: 'top', ax: 0, ay: 1, sx: 1, depth: 2, caption: () => L('위에서 내려다 본 그림(평면) · 위쪽이 적의 앞', "From above (plan) · up is the enemy's front"), label: () => L('위에서 본 부위와 폭발', 'Parts and blast from above') },
+  { key: 'side', ax: 1, ay: 2, sx: 1, depth: 0, caption: () => L('옆에서 본 그림(우측면) · 오른쪽이 적의 앞', "From the side (right) · right is the enemy's front"), label: () => L('옆에서 본 부위와 폭발', 'Parts and blast from the side') },
+  { key: 'front', ax: 0, ay: 2, sx: -1, depth: 1, caption: () => L('앞에서 본 그림(정면) · 적과 마주 본 모습', 'From the front (face on) · facing the enemy'), label: () => L('앞에서 본 부위와 폭발', 'Parts and blast from the front') },
 ];
 const depthOf = (s, axis) => { const pts = shapePoints(s); return pts.reduce((sum, q) => sum + q[axis], 0) / pts.length; };
 
