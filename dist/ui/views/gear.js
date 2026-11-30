@@ -299,7 +299,7 @@ function detailRows(w) {
   const UNIT_EN = { '초': 's', '개': '' };
   // The wiki's recoil cell goes to the detailed stats with the other recoil numbers (recoilCells).
   const extra = after => (w.extraStats ?? []).filter(cell => cell.after === after && cell.label !== '반동')
-    .forEach(cell => add(cell.label, num(cell.value), lang === 'en' ? UNIT_EN[cell.unit] ?? cell.unit : cell.unit, cell.caption));
+    .forEach(cell => add(cell.label, typeof cell.value === 'number' ? num(cell.value) : cell.value, lang === 'en' ? UNIT_EN[cell.unit] ?? cell.unit : cell.unit, cell.caption));
   if (apOf(w) != null) add(L('관통', 'Penetration'), apText(w), '', apBandOf({ ap: apOf(w) })?.name);
   if (w.shrapnelCount) add(L('파편', 'Fragments'), num(w.shrapnelCount), L('개', ''), L('폭발 1회당 · 다 맞지는 않음', 'Per explosion · not all of them hit'));
   extra('damage');

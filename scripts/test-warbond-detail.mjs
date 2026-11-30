@@ -195,6 +195,11 @@ ok(embeddedWeapon.includes('href="#/gear/arbitrator?m=underbarrel"'), 'full-page
     for (const tag of w.traitTags ?? []) ok(tag === 'one-handed' && w.category === 'secondary' ? !chips.includes('>한손</span>') : chips.includes(`>${LABELS[tag]}</span>`), `${w.id}: ${LABELS[tag]} badge ${tag === 'one-handed' && w.category === 'secondary' ? 'left out' : 'shown'}`);
     ok((chips.match(/>인화성<\/span>/g) || []).length <= 1, `${w.id}: one burn badge at most`);
   }
+  // A range written as text ('0~1') shows as it is, not as an unverified number (user report 2026-11-30).
+  for (const [id, text] of [['purifier', '0~1'], ['loyalist', '0~0.75'], ['thermite', '9.2~9.8']]) {
+    const sheet = String(weaponDetail(weaponById.get(id)));
+    ok(sheet.includes(`>${text}<`) , `${id}: extra cell shows ${text}`);
+  }
   const base = (await import('../db/weapons.js')).weapons.find(w => w.id === 'liberator');
   eq(playerDetails(base, { throwable_traits: 'Sticky {{*}} Stun' }).traitTags, ['stun'], 'trait list read from the infobox');
   eq(playerDetails(base, { weapon_traits: 'Heavy Armor Penetrating {{*}} Explosive {{*}} Guided' }).traitTags, ['guided'], 'only the badge traits are kept');
