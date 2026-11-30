@@ -978,7 +978,8 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .part-photo img { position: absolute; max-width: none; }
 .part-photo:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .part-photo .zoom { position: absolute; right: 4px; bottom: 4px; width: 22px; height: 22px; border-radius: 5px; background: rgba(0, 0, 0, .6); color: #fff; display: grid; place-items: center; }
-.part-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border-radius: 7px; overflow: hidden; border: 1px solid var(--line); }
+/* Six cells (health, armor, durability, explosive resistance, % to main, transfer cap) in 3 x 2 (user request 2026-11-30). */
+.part-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border-radius: 7px; overflow: hidden; border: 1px solid var(--line); }
 .part-stats div { background: var(--surface-2); padding: 6px 8px; }
 .part-stats dt { font-size: 10.5px; color: var(--text-3); font-weight: 650; }
 .part-stats dd { margin: 0; font-size: 13.5px; font-weight: 750; white-space: nowrap; }

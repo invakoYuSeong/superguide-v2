@@ -388,6 +388,10 @@ function stageLines(row, enemy, mode) {
   });
 }
 
+// What a part can pass to main over its life (combat.js transferCap: health, bleed and extra health) where it has a
+// cap; none where excess damage overflows (user request 2026-11-30).
+const capText = part => (part.mainOnly ? L('본체 공유', 'Shares main') : part.overflowCap == null ? L('미확인', 'Unverified')
+  : part.overflowCap ? num(partPool(part) + (part.constitution || 0) + (part.transferExtraHealth || 0)) : L('없음', 'None'));
 function partCard(row, enemy, mode, isBest) {
   const target = row.target;
   const outcome = outcomeOf(row);
@@ -406,6 +410,8 @@ function partCard(row, enemy, mode, isBest) {
       ${stat(L('장갑', 'Armor'), num(target.armor), next ? num(next.armor) : null)}
       ${stat(L('내구도', 'Durability'), pct(target.durability), next ? pct(next.durability) : null)}
       ${stat(L('폭발 저항', 'Explosive resistance'), pct(target.exdr))}
+      ${stat(L('본체 전달', 'To main'), target.toMain == null ? L('미확인', 'Unverified') : pct(target.toMain), next?.toMain != null ? pct(next.toMain) : null)}
+      ${stat(L('전달 상한', 'Transfer cap'), capText(target), next ? capText(next) : null)}
     </dl>
     <div class="aim">${aimText(row, mode).map((line, index) => html`<p>${index === 0 ? '' : '· '}${line}</p>`)}</div>
     ${notes.length ? html`<ul class="notes">${notes.map(note => html`<li>${note}</li>`)}</ul>` : ''}
