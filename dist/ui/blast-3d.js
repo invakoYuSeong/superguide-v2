@@ -8,13 +8,84 @@ import * as THREE from '../vendor/three/three.module.min.js';
 import { OrbitControls } from '../vendor/three/OrbitControls.js';
 import { ConvexGeometry } from '../vendor/three/ConvexGeometry.js';
 
-const BODY = '#b9c1c9', DIVER = '#f2f4f6';
+const BODY = '#b9c1c9';
 const GREY = new THREE.Color('#9aa3ac'), WHITE = new THREE.Color('#ffffff'), BLACK = new THREE.Color('#000000');
 const toThree = p => new THREE.Vector3(p[0], p[2], -p[1]);
 const toGame = v => ({ x: v.x, y: -v.z, z: v.y });
-// The Helldiver for scale: as tall as the head tip joint, 1.871 m (game data sheet system.json 헬다이버_조작.관절_높이_m,
-// bind pose, user request 2026-11-30); 0.6 m wide, a rough body width.
-const DIVER_HEIGHT = 1.871, DIVER_RADIUS = 0.3;
+// The Helldiver for scale, from simple shapes after the trailer and armoury look (user request 2026-11-30): a round
+// helmet with a yellow stripe and dark visor, shoulder pads, a chest plate, a coat skirt with yellow trim, knee pads,
+// boots, a cape, and a rifle held level at the weapon height. Heights from the game data sheet (system.json
+// 헬다이버_조작.관절_높이_m, bind pose): the head tip at 1.871 m, the weapon attach joint at 1.339 m (ballistics.js
+// MUZZLE_HEIGHT). Built facing +z in three.js space with its feet at the origin; the rest of the build is by eye.
+const DIVER_HEIGHT = 1.871, WEAPON_HEIGHT = 1.339;
+function helldiver() {
+  const group = new THREE.Group();
+  const mat = (color, roughness = 0.55, metalness = 0.25) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+  const armor = mat('#33373c', 0.45, 0.45), cloth = mat('#24272b', 0.85, 0.05), trim = mat('#e0bd1f', 0.4, 0.3);
+  const visor = mat('#0d0f11', 0.15, 0.8), leather = mat('#1b1d20', 0.7, 0.1), gun = mat('#2a2c2e', 0.5, 0.6);
+  const add = (geometry, material, x, y, z, rx = 0, ry = 0, rz = 0) => {
+    const m = new THREE.Mesh(geometry, material);
+    m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; m.receiveShadow = true; group.add(m); return m;
+  };
+  const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  // A rounded limb between two points.
+  const limb = (a, b, r, material) => {
+    const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), len = A.distanceTo(B);
+    const m = add(new THREE.CapsuleGeometry(r, len, 4, 10), material, 0, 0, 0);
+    m.position.copy(A.clone().add(B).multiplyScalar(0.5));
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize());
+    return m;
+  };
+  for (const s of [-1, 1]) {
+    const x = 0.11 * s;
+    add(box(0.13, 0.11, 0.27), leather, x, 0.055, 0.03);                         // boot
+    limb([x, 0.13, 0], [x, 0.47, 0.01], 0.062, cloth);                          // shin
+    add(box(0.13, 0.26, 0.05), armor, x, 0.3, 0.06);                            // shin guard
+    add(new THREE.SphereGeometry(0.072, 14, 10), armor, x, 0.5, 0.05);          // knee pad
+    add(box(0.11, 0.022, 0.03), trim, x, 0.555, 0.085);                         // knee trim
+    limb([x, 0.52, 0], [x, 0.9, 0], 0.08, cloth);                               // thigh
+    add(box(0.07, 0.2, 0.17), armor, x + 0.075 * s, 0.76, 0);                   // thigh plate
+  }
+  // Coat skirt with its yellow hem, belt and pouches.
+  add(new THREE.CylinderGeometry(0.19, 0.24, 0.34, 18, 1, true), cloth, 0, 0.86, 0);
+  add(new THREE.TorusGeometry(0.235, 0.012, 6, 24), trim, 0, 0.695, 0, Math.PI / 2);
+  add(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 18), leather, 0, 1.04, 0);
+  add(box(0.05, 0.04, 0.02), trim, 0, 1.04, 0.2);
+  for (const s of [-1, 1]) add(box(0.07, 0.1, 0.06), leather, 0.17 * s, 0.98, 0.12);
+  // Torso, chest plate with trim, collar.
+  add(box(0.4, 0.46, 0.25), cloth, 0, 1.29, 0);
+  add(box(0.36, 0.26, 0.06), armor, 0, 1.36, 0.14);
+  add(box(0.3, 0.02, 0.065), trim, 0, 1.235, 0.145);
+  add(box(0.34, 0.14, 0.05), armor, 0, 1.14, 0.13);
+  add(new THREE.CylinderGeometry(0.08, 0.1, 0.1, 12), cloth, 0, 1.56, 0);
+  // Helmet: a slightly tall dome, the face plate and visor, the yellow stripe over the top.
+  const headY = DIVER_HEIGHT - 0.145;
+  add(new THREE.SphereGeometry(0.145, 20, 14), armor, 0, headY, 0).scale.set(0.95, 1, 1.05);
+  add(box(0.2, 0.05, 0.05), visor, 0, headY - 0.005, 0.125);
+  add(box(0.15, 0.09, 0.06), armor, 0, headY - 0.09, 0.1);
+  add(new THREE.TorusGeometry(0.147, 0.013, 6, 24, Math.PI * 0.8), trim, 0, headY, 0, 0, Math.PI / 2, Math.PI * 0.1);
+  // Shoulder pads with a trim edge, arms to the rifle.
+  for (const s of [-1, 1]) {
+    add(new THREE.SphereGeometry(0.11, 14, 10), armor, 0.25 * s, 1.47, 0).scale.set(1, 0.85, 1.15);
+    add(box(0.025, 0.1, 0.14), trim, 0.33 * s, 1.43, 0);
+  }
+  limb([0.26, 1.44, 0], [0.27, 1.2, 0.1], 0.055, cloth);                       // right upper arm
+  limb([0.27, 1.2, 0.1], [0.08, WEAPON_HEIGHT - 0.04, 0.24], 0.05, armor);      // right forearm to the grip
+  limb([-0.26, 1.44, 0], [-0.24, 1.22, 0.16], 0.055, cloth);                   // left upper arm
+  limb([-0.24, 1.22, 0.16], [-0.02, WEAPON_HEIGHT - 0.03, 0.5], 0.05, armor);   // left forearm to the handguard
+  add(new THREE.SphereGeometry(0.045, 10, 8), leather, 0.08, WEAPON_HEIGHT - 0.05, 0.24);
+  add(new THREE.SphereGeometry(0.045, 10, 8), leather, -0.02, WEAPON_HEIGHT - 0.04, 0.5);
+  // Rifle held level at the weapon height, pointing ahead: stock, receiver, magazine, barrel.
+  add(box(0.06, 0.09, 0.2), gun, 0.06, WEAPON_HEIGHT, 0.12);
+  add(box(0.07, 0.1, 0.42), gun, 0.04, WEAPON_HEIGHT + 0.01, 0.42);
+  add(box(0.04, 0.12, 0.06), gun, 0.04, WEAPON_HEIGHT - 0.09, 0.4, 0.25);
+  add(new THREE.CylinderGeometry(0.014, 0.014, 0.22, 8), gun, 0.04, WEAPON_HEIGHT + 0.02, 0.73, Math.PI / 2);
+  // Cape from the shoulders down the back, flaring out.
+  const cape = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.36, 1.22, 16, 1, true, Math.PI * 0.62, Math.PI * 0.76),
+    new THREE.MeshStandardMaterial({ color: '#1c1e21', roughness: 0.9, side: THREE.DoubleSide }));
+  cape.position.set(0, 0.88, -0.03); cape.castShadow = true; group.add(cape);
+  return group;
+}
 
 function meshOf(s, material) {
   if (s.t === 's') { const m = new THREE.Mesh(new THREE.SphereGeometry(s.r, 20, 14), material); m.position.copy(toThree(s.c)); return m; }
@@ -56,10 +127,11 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick }) {
   }
   const box = new THREE.Box3().setFromObject(scene), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
   const reach = Math.max(size.x, size.y, size.z);
-  // A Helldiver a metre off the enemy's front right, for scale (out of the camera's way).
-  const diver = meshOf({ t: 'c', a: [box.max.x + 1, -box.min.z - 0.5, DIVER_RADIUS], b: [box.max.x + 1, -box.min.z - 0.5, DIVER_HEIGHT - DIVER_RADIUS], r: DIVER_RADIUS },
-    new THREE.MeshStandardMaterial({ color: DIVER, roughness: 0.5 }));
-  diver.castShadow = true; scene.add(diver);
+  // A Helldiver a metre off the enemy's front right, for scale (out of the camera's way), facing the enemy.
+  const diver = helldiver();
+  diver.position.set(box.max.x + 1, 0, box.min.z + 0.5);
+  diver.rotation.y = Math.atan2(mid.x - diver.position.x, mid.z - diver.position.z);
+  scene.add(diver);
   // Ground: a shadow catcher and a 1 m grid.
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: 0.28 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);

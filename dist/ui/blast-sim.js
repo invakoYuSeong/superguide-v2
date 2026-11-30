@@ -138,7 +138,7 @@ class BlastSim extends Base {
     const item = (color, text) => `<li><i style="background:${color}"></i>${esc(text)}</li>`;
     return [...names.map((n, i) => item(PART_COLORS[i % PART_COLORS.length], T(n))),
       ...(this.enemy.zones.some(z => !z.name) ? [item('#8a949e', L('이름 없는 부위', 'Unnamed part'))] : []),
-      item('#b9c1c9', L('몸체', 'Body')), item('#f2f4f6', L('헬다이버(키 1.87m)', 'Helldiver (1.87 m tall)'))].join('');
+      item('#b9c1c9', L('몸체', 'Body')), item('#33373c', L('헬다이버(키 1.87m, 무기 높이 1.34m)', 'Helldiver (1.87 m tall, weapon at 1.34 m)'))].join('');
   }
 
   move(p, fromList = false) {
