@@ -212,9 +212,15 @@ export const MEASURED = {
   defender: { reloadTactical: 1.9 },
   'liberator-penetrator': { reloadTactical: 1.9 },
   sickle: { reload: 1.9 },
+  // Longer than the wiki's 6.45 s because it is timed to the end of the reload animation (0.43 s after the last shell
+  // goes in); the wiki time ends as the last shell is loaded.
   slugger: { reload: 6.8 },
   dagger: { reloadTactical: 2.3 },
+  // Longer than the wiki's 2.66 s because it is timed to the end of the reload animation (about 1.2 s after the six
+  // rounds go in); the wiki time ends as the rounds are loaded.
   'stim-pistol': { reload: 3.8 },
+  // Longer than the wiki's 3.3 s (= 1.45 + 1.85 s, the two loads of six) because it is timed to the end of the reload
+  // animation, about 1 s after the last load.
   veto: { reload: 4.2 },
   trident: { heatCapacity: { seconds: 2.8, shots: 14, raw: '2.8s (14)' } },
   sai: { heatCapacity: { seconds: 4.6, shots: 62, raw: '4.6s (62)' } },
