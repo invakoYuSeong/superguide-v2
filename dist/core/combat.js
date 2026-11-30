@@ -533,6 +533,9 @@ function solveGas(base, target, main, stream, attack, options) {
 // --- Matchups ------------------------------------------------------------------
 
 export const FATAL = ['kill', 'bleed', 'down'];
+// Pieces of the same part one blast is assumed to catch when nobody picks (options.blastParts): two for the Fleshmob
+// (user decision 2026-11-27), one for every other enemy (user request 2026-11-30).
+export const defaultBlastParts = enemy => (enemy?.id === 'fleshmob' ? 2 : 1);
 export const isFatal = row => !row.conditional && FATAL.includes(row.outcome) && row.hits != null;
 const byFewestHits = (a, b) => a.hits - b.hits || Number(a.outcome !== 'kill') - Number(b.outcome !== 'kill');
 

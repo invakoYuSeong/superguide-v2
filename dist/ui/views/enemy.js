@@ -13,7 +13,7 @@ import { ignitionOf } from '../../data/enemy-ignition.js';
 import { difficultyIcons } from '../../data/difficulty-icons.js';
 import { factionGuides } from '../../data/faction-data.js';
 import { stratagems, stratagemById } from '../../core/catalog.js';
-import { solveMatchup, withHitAssumption, spearCannotLock, partPool, isFatal, FATAL, explosionsOf } from '../../core/combat.js';
+import { solveMatchup, withHitAssumption, spearCannotLock, partPool, isFatal, FATAL, explosionsOf, defaultBlastParts } from '../../core/combat.js';
 import { blastZoneIds } from '../../data/blast-zone-ids.js';
 import { compareAttacks } from '../../core/compare.js';
 import { enemySize, isLargeEnemy, SIZE_NAMES } from '../../core/enemy-size.js';
@@ -54,7 +54,9 @@ const fireOptions = enemy => ({ fireMult: enemyPages[enemy.id]?.fireMult, igniti
 // an enemy made of several same pieces with no fatal part (the Fleshmob) starts at 2, others at 1; the user can change it.
 const BLAST_PARTS = [1, 2, 3];
 const hasBlastPieces = enemy => enemy.parts.some(part => (part.count || 1) > 1 && !part.next && !FATAL.includes(part.effect));
-const blastPartsOf = enemy => (hasBlastPieces(enemy) ? state.blastParts ?? (noFatalPart(enemy) ? 2 : 1) : 1);
+// Two pieces by default only for the Fleshmob (user decision 2026-11-27); every other enemy starts at one, so its
+// counts stay as before until the buttons are used (user request 2026-11-30).
+const blastPartsOf = enemy => (hasBlastPieces(enemy) ? state.blastParts ?? defaultBlastParts(enemy) : 1);
 const blastControl = enemy => hasBlastPieces(enemy) ? html`<div class="segmented blast-tabs" role="group" aria-label="${L('폭발이 함께 맞는 같은 부위 수', 'Pieces of the same part one blast catches')}" title="${L('부위가 여러 개인 적(예: 플레시몹 덩어리)에서 폭발 한 번이 같은 부위 몇 개에 함께 맞는지 가정합니다. 위치 자료가 없어 직접 고르는 가정입니다.', 'For an enemy with several pieces of a part (Fleshmob chunks), how many of them one blast catches. An assumption you choose: there is no position data.')}"><span class="seg-label">${L('폭발 범위', 'Blast')}</span>${BLAST_PARTS.map(n => html`<button type="button" data-blast-parts="${n}" aria-pressed="${n === blastPartsOf(enemy)}">${L(`${n}부위`, `${n} ${n === 1 ? 'piece' : 'pieces'}`)}</button>`)}</div>` : '';
 // Enemies without a fatal part die from damage piled onto the main body across
 // several parts; such routes come from solveAccumulation (parts one after another).
