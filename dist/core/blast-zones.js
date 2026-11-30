@@ -147,60 +147,69 @@ const outerOf = attack => Math.max(0, ...explosionsOf(attack).map(b => (Number.i
  * it reaches is an estimate.
  */
 export function blastAt(enemy, attack, p) {
-  const main = enemy.main, rows = [];
-  let direct = null;
-  const take = (d, why) => { if (!direct || d < direct.d) direct = { d, why }; };
-  const outer = outerOf(attack);
-  // What blocks a line: every other zone's shapes and the body outside the zones.
-  const blockersOf = zone => [...enemy.zones.filter(z => z !== zone).flatMap(z => z.sh), ...enemy.base];
-  for (const zone of enemy.zones) {
-    const reach = reachOf(zone.sh, p, blockersOf(zone), outer);
-    // Out of reach or out of sight: not reached; d keeps the plain distance for the table.
-    const d = reach ? reach.d : nearest(zone.sh, p), seen = Boolean(reach);
-    const hit = hitDamage(attack, zone, main, { directHit: false, blastDistance: seen ? d : 1e9 });
-    const factor = Math.max(0, ...hit.blasts.map(b => b.factor ?? 0));
-    const redirected = zone.exdr === 100;
-    if (redirected) {
-      if (factor > 0) take(d, zone);
-      rows.push({ zone, d, factor, redirected, toPart: 0, toMain: 0, seen, pt: reach?.pt });
-      continue;
+  const main = enemy.main, outer = outerOf(attack);
+  // What one blast does with the zones `gone` already destroyed: they take nothing and no longer block a line
+  // (user request 2026-11-30, as hd2-armor-inspector drops a destroyed piece's hitbox; the flesh under a broken plate
+  // comes into sight). Rows for the standing zones; direct = the main body's own share once per blast.
+  const reachWith = gone => {
+    const rows = [], standing = enemy.zones.filter(z => !gone.has(z));
+    let direct = null;
+    const take = (d, why) => { if (!direct || d < direct.d) direct = { d, why }; };
+    for (const zone of standing) {
+      const reach = reachOf(zone.sh, p, [...standing.filter(z => z !== zone).flatMap(z => z.sh), ...enemy.base], outer);
+      // Out of reach or out of sight: not reached; d keeps the plain distance for the table.
+      const d = reach ? reach.d : nearest(zone.sh, p), seen = Boolean(reach);
+      const hit = hitDamage(attack, zone, main, { directHit: false, blastDistance: seen ? d : 1e9 });
+      const factor = Math.max(0, ...hit.blasts.map(b => b.factor ?? 0));
+      const redirected = zone.exdr === 100;
+      if (redirected) {
+        if (factor > 0) take(d, zone);
+        rows.push({ zone, d, factor, redirected, toPart: 0, toMain: 0, seen, pt: reach?.pt });
+        continue;
+      }
+      const toPart = hit.explosion ?? 0;
+      // transfer: the share of its damage the zone passes on (capped below); share: the blocked share of a partial
+      // explosive resistance, which goes to the main body uncapped (combat.js).
+      rows.push({ zone, d, factor, redirected, toPart, transfer: Math.floor(toPart * zone.toMain / 100 + 1e-9), share: hit.mainExplosion ?? 0, seen, pt: reach?.pt });
     }
-    const toPart = hit.explosion ?? 0;
-    // transfer: the share of its damage the zone passes on (capped below); share: the blocked share of a partial
-    // explosive resistance, which goes to the main body uncapped (combat.js).
-    rows.push({ zone, d, factor, redirected, toPart, transfer: Math.floor(toPart * zone.toMain / 100 + 1e-9), share: hit.mainExplosion ?? 0, seen, pt: reach?.pt });
-  }
-  const body = reachOf(enemy.base, p, enemy.zones.flatMap(z => z.sh), outer);
-  if (body && body.d < outer) take(body.d, null);
-  if (direct) direct.damage = hitDamage(attack, main, main, { directHit: false, blastDistance: direct.d }).explosion ?? 0;
-  rows.sort((a, b) => a.d - b.d);
+    const body = reachOf(enemy.base, p, standing.flatMap(z => z.sh), outer);
+    if (body && body.d < outer) take(body.d, null);
+    if (direct) direct.damage = hitDamage(attack, main, main, { directHit: false, blastDistance: direct.d }).explosion ?? 0;
+    rows.sort((a, b) => a.d - b.d);
+    return { rows, direct };
+  };
   // Blasts in the same spot, one after another, as combat.js counts impacts: a zone passes at most its cap to the
-  // main body over its life (overflowCap) and takes damage until its health and bleed health (con) are gone. What
-  // ends it, as the matchup counts (FATAL kill, bleed, down): a zone that kills at 0 health, one that knocks the enemy
-  // down at 0, one that bleeds out at minus its bleed health, or the main health reaching 0 (bleeding out on the
-  // main's bleed health where it has one). A zone that cannot be destroyed (immortal) never ends it.
-  const left = new Map(rows.map(row => [row, { hp: row.zone.mainOnly || row.zone.immortal ? Infinity : row.zone.hp, cap: row.zone.cap ?? Infinity }]));
-  let mainLeft = main.hp, kill = null;
+  // main body over its life (overflowCap) and takes damage until its health and bleed health (con) are gone, then is
+  // destroyed. What ends it, as the matchup counts (FATAL kill, bleed, down): a zone that kills at 0 health, one that
+  // knocks the enemy down at 0, one that bleeds out at minus its bleed health, or the main health reaching 0 (bleeding
+  // out on the main's bleed health where it has one). A zone that cannot be destroyed (immortal) never ends it.
+  const state = new Map(enemy.zones.map(z => [z, { hp: z.mainOnly || z.immortal ? Infinity : z.hp, cap: z.cap ?? Infinity }]));
+  const gone = new Set();
+  let mainLeft = main.hp, kill = null, now = reachWith(gone);
   const ends = (zone, hp) => (zone.fatal && hp <= 0 ? 'kill' : zone.down && hp <= 0 ? 'down' : zone.bleed && hp <= -(zone.con || 0) ? 'bleed' : null);
   const blast = () => {
-    let toMain = 0, by = null, how = null, damaged = false;
-    for (const row of rows) {
-      const s = left.get(row);
-      if (row.redirected || !(row.factor > 0) || s.hp <= -(row.zone.con || 0)) continue;
+    let toMain = 0, by = null, how = null, damaged = false, broke = false;
+    for (const row of now.rows) {
+      const s = state.get(row.zone);
+      if (row.redirected || !(row.factor > 0)) continue;
       const transfer = Math.min(row.transfer, s.cap);
       s.cap -= transfer;
       toMain += transfer + row.share;
       if (row.toPart > 0) { s.hp -= row.toPart; damaged = true; }
       const end = ends(row.zone, s.hp);
       if (end && (!by || end === 'kill' && how !== 'kill')) { by = row.zone; how = end; }
+      if (s.hp <= -(row.zone.con || 0)) { gone.add(row.zone); broke = true; }
     }
-    toMain += direct?.damage ?? 0;
+    toMain += now.direct?.damage ?? 0;
     mainLeft -= toMain;
+    // What broke stops blocking: the next blast is traced again among the zones still standing.
+    if (broke) now = reachWith(gone);
     return { toMain, by, how, damaged };
   };
+  const shown = now;
   const first = blast();
   // The table shows the first blast, with the cap applied.
-  for (const row of rows) row.toMain = row.redirected || !(row.factor > 0) ? 0 : Math.min(row.transfer, row.zone.cap ?? Infinity) + row.share;
+  for (const row of shown.rows) row.toMain = row.redirected || !(row.factor > 0) ? 0 : Math.min(row.transfer, row.zone.cap ?? Infinity) + row.share;
   let step = first;
   for (let n = 1; n <= 200; n++) {
     if (step.by) { kill = { hits: n, by: step.by, how: step.how }; break; }
@@ -209,8 +218,8 @@ export function blastAt(enemy, attack, p) {
     if (!step.damaged && step.toMain <= 0) break;
     step = blast();
   }
-  const est = rows.some(row => row.factor > 0 && row.zone.est);
-  return { rows, direct, mainTotal: first.toMain, kill, est };
+  const est = shown.rows.some(row => row.factor > 0 && row.zone.est);
+  return { rows: shown.rows, direct: shown.direct, mainTotal: first.toMain, kill, est };
 }
 
 /**
