@@ -528,10 +528,15 @@ const enemyRank = new Map(enemyOrder.map((id, index) => [id, index]));
 // Explicit instance counts in the reviewed wiki anatomy part names ('Claws (2)', 'Legs (4)'; the Fleshmob from
 // revision 135182, every enemy since 2026-11-30 so the blast buttons reach them: user request). Keep the imported
 // source data and all legacy single-part inputs unchanged.
+// Parts that stay where they are once broken and let excess damage overflow: shooting the same spot keeps passing
+// damage to main (hd2-armor-inspector's rule, user decision 2026-11-30, only for parts that stay; limbs, claws, wings,
+// chunks and plates that expose something underneath come off or change, so they are left out).
+const STAYS_WHEN_BROKEN = { harvester: ['eye', 'carapace-weakspot'], impaler: ['butt'], 'vox-engine': ['sarcophagus', 'undercarriage'], 'warp-ship': ['rear-fuselage'] };
 const countedEnemies = [...originalEnemies, ...expandedEnemies, ...additionalEnemies].map(enemy => ({
   ...enemy, parts: enemy.parts.map(part => {
     const count = part.sourcePart?.match(/\((\d+)\)$/)?.[1];
-    return count ? { ...part, count: Number(count) } : part;
+    const stays = STAYS_WHEN_BROKEN[enemy.id]?.includes(part.id);
+    return count || stays ? { ...part, ...(count && { count: Number(count) }), ...(stays && { staysWhenBroken: true }) } : part;
   }),
 }));
 export const enemies = countedEnemies.sort((a, b) =>

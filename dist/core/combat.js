@@ -242,6 +242,8 @@ function solveImpacts(enemy, target, attack, options) {
 
     let partLeft = part.mainOnly ? Infinity : partPool(part);
     let capLeft = transferCap(part);
+    // keptOn: the part broke but stays (staysWhenBroken), and the shots go on into the same spot.
+    let keptOn = false;
     let advanced = false;
     for (let shot = 0; shot < MAX_HITS && !advanced; shot++) {
       if (lit && burnGap > 0) {
@@ -278,11 +280,14 @@ function solveImpacts(enemy, target, attack, options) {
         if (partLeft <= -(part.constitution || Infinity) && part.effect === 'bleed' && copy >= (part.copies || 1)) return { ...done, outcome: 'kill', via: 'part' };
         // An isolated part never assumes a fresh main pool.
         if (!target.isolated && mainLeft <= 0) {
-          return { ...done, outcome: main.constitution && mainLeft > -main.constitution ? 'bleed' : 'kill', via: 'main' };
+          return { ...done, outcome: main.constitution && mainLeft > -main.constitution ? 'bleed' : 'kill', via: 'main', ...(keptOn && { keptOn: true }) };
         }
         if (partLeft <= 0) {
           if (copy < (part.copies || 1)) { copy++; advanced = true; break eventsInShot; }
           copy = 1;
+          // A part that stays where it is once broken and lets excess damage overflow (the Harvester's eye) keeps passing
+          // the damage of shots into the same spot to main (user decision 2026-11-30, as hd2-armor-inspector counts it).
+          if (!part.next && part.staysWhenBroken && part.effect === 'break' && part.overflowCap === false && part.toMain > 0 && !target.isolated) { keptOn = true; continue; }
           if (!part.next) return { ...done, outcome: part.effect, via: 'part' };
           // Leftover arcs/bomblets of the same shot hitting the exposed layer is unverified.
           if (applied < perShot) return { ...base, stages, reason: 'leftover-events' };

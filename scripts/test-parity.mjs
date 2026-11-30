@@ -58,6 +58,10 @@ assert(!golden.combat.some(row => row.weapon === 'wasp'), 'W.A.S.P. had no legac
 // results are replayed on those values, so the engine is still checked
 // exactly; test-anatomy.mjs checks the new values against the wiki.
 function legacyEnemy(enemy) {
+  // Deliberate change (user decision 2026-11-30): a broken part that stays (staysWhenBroken: the Harvester's eye, the
+  // Vox Engine's sarcophagus...) keeps passing the damage of shots into the same spot to main; the legacy engine
+  // stopped at the break, so the mark is taken off for the replay (test-units.mjs checks the new count).
+  if (enemy.parts.some(part => part.staysWhenBroken)) enemy = { ...enemy, parts: enemy.parts.map(({ staysWhenBroken: _stays, ...part }) => part) };
   if (!enemy.anatomyLegacy) return enemy;
   const copy = structuredClone(enemy);
   for (const [path, value] of Object.entries(enemy.anatomyLegacy)) {

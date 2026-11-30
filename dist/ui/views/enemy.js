@@ -333,6 +333,7 @@ function rankRow(entry, selected, large = false, noFatal = false) {
     const aside = entry.reference ? L(`위키 전술: ${entry.reference.target} ${entry.reference.hits}${unit}`, `Wiki tactic: ${T(entry.reference.target)} ${entry.reference.hits}${unitOf(entry.mode, entry.reference.hits).unit}`)
       : entry.spear ? L('직접 락온 불가 · 참고값', 'No direct lock-on · reference only')
       : entry.best.accumulated ? L('누적 처치 · 덩어리를 차례로 터뜨림', 'Cumulative kill · pop the lumps in turn')
+      : entry.best.keptOn ? L('부서진 뒤에도 같은 자리를 계속 맞힘', 'Keep shooting the same spot after it breaks')
       : conditional && conditional.hits < entry.best.hits ? conditionalText(conditional, entry.mode)
       : entry.mode?.stream?.capacity ? capacityText(entry.mode.stream.capacity, entry.best.fireSeconds ?? entry.best.seconds ?? entry.best.hits)
       : entry.defaulted ? defaultLabel(entry.mode) : assumptionTag(entry.mode);

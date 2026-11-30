@@ -242,6 +242,8 @@ export function routeNotes(row, mode) {
       : multi && row.reason === 'leftover-events' ? L('장갑이 깨진 뒤 같은 발의 남은 탄체·펠릿·파편이 안쪽에 닿는지 확인되지 않아 처치 횟수를 계산하지 않습니다.', 'It is unverified whether the rest of the same shot (projectiles, pellets, fragments) reaches the inside once the armor breaks, so the kill count is not calculated.') : reasonText(row));
   }
   notes.push(...row.notes);
+  // A broken part that stays (combat.js staysWhenBroken): the count goes on into the same spot (user decision 2026-11-30).
+  if (row.keptOn) notes.push(L('부위가 부서진 뒤에도 같은 자리를 계속 맞힌다고 보고 센 횟수입니다. 부서진 부위에 들어간 피해와 초과 피해가 본체로 계속 넘어갑니다.', 'Counted with the shots going on into the same spot after the part breaks: the damage it takes and its excess keep passing to main.'));
   if (target.followupNote) notes.push(target.followupNote);
   if (target.destroyMainDamage) notes.push(L(`부위가 파괴되면 본체에 ${num(target.destroyMainDamage)} 피해가 한 번 더 들어갑니다.`, `Destroying the part deals another ${num(target.destroyMainDamage)} damage to main health.`));
   for (const part of [target, target.next].filter(Boolean)) {

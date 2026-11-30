@@ -210,4 +210,15 @@ ok(next.get('ui/views/arsenal.js') !== versions.get('ui/views/arsenal.js'), 'imp
 ok(next.get('core/combat.js') === versions.get('core/combat.js'), 'unrelated modules keep their key');
 assert.deepEqual(versionFiles(files).files, files, 'versioning is idempotent'); checks++;
 
+// A broken part that stays (staysWhenBroken, user decision 2026-11-30): shots into the Harvester's broken eye go on
+// passing damage to main until it dies; a leg that comes off (the Rupture Warrior's) still stops at the break.
+{
+  const { personalProfiles } = await import('../dist/core/personal-combat.js');
+  const liberator = personalProfiles.liberator.modes[0];
+  const harvester = enemies.find(enemy => enemy.id === 'harvester'), rupture = enemies.find(enemy => enemy.id === 'rupture-warrior');
+  const eye = solveMatchup(harvester, liberator, { shieldCleared: true }).rows.find(row => row.target.id === 'eye');
+  ok(eye.outcome === 'kill' && eye.via === 'main' && eye.keptOn && eye.hits > 7, `Liberator kills a Harvester through its broken eye (${eye.hits} shots)`);
+  const leg = solveMatchup(rupture, liberator, { shieldCleared: true }).rows.find(row => row.target.id === 'leg');
+  ok(leg && leg.outcome === 'break' && !leg.keptOn, 'a Rupture Warrior leg still stops at the break');
+}
 console.log(`PASS units: ${checks} checks (catalogue, assets, references, search, routes, rendering, analytics, versioning).`);
