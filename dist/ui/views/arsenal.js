@@ -11,7 +11,7 @@ import { ballisticsBlock } from '../ballistics-view.js';
 import { recoilSimBlock } from '../recoil-sim.js';
 import { strikeSimBlock } from '../strike-sim.js';
 import { modeIcon } from '../mode-icons.js';
-import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FORCE_NOTE, DURABLE_NOTE, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
+import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { supportProjectileRecords, propelledModes } from '../../data/support-records.js';
 // Emplacements' rounds for the detailed stats only (user request 2026-11-26), not for the combat range falloff: the
 // Grenadier Battlement fires the Grenade Launcher's round, the other two their game data sheet round (ballistics.js).
@@ -327,7 +327,7 @@ function ammoCells(item) {
   const wikiNote = item.magazineWiki != null ? L(`게임 데이터 기준 · 위키 표기 ${num(item.magazineWiki)}`, `Game data · wiki says ${num(item.magazineWiki)}`) : '';
   return [
     // durableText: a range in place of one number (Railgun Unsafe Mode).
-    item.durable != null ? cell(tipLabel(L('내구 피해', 'Durable damage'), DURABLE_NOTE), item.durableText ?? num(item.durable), item.damageKind === 'dps' ? '/s' : '', L('단단한 부위에 들어가는 피해', 'Damage against durable parts')) : '',
+    item.durable != null ? cell(tipLabel(L('내구 피해', 'Durable damage'), item.durableText ? durableNote() : durableNote(item.direct, item.durable)), item.durableText ?? num(item.durable), item.damageKind === 'dps' ? '/s' : '', L('단단한 부위에 들어가는 피해', 'Damage against durable parts')) : '',
     item.magazine != null ? cell(item.fuel ? L('연료', 'Fuel') : item.gas ? L('가스', 'Gas') : L('용량', 'Capacity'), num(item.magazine), item.fuel || item.gas ? '' : item.countUnit ? L('개', '') : L('발', ''), [ownNote, spare, wikiNote].filter(Boolean).join(' · ')) : '',
     item.magazine == null && item.spareMags != null ? cell(item.fuel ? L('예비 연료통', 'Spare tanks') : L('예비 탄창', 'Spare magazines'), num(item.spareMags), L('개', ''), L('최대 보유', 'Maximum carried')) : '',
     item.magazine == null && item.spareRounds != null ? cell(L('예비탄', 'Spare rounds'), num(item.spareRounds), L('발', ''), L('최대 보유', 'Maximum carried')) : '',

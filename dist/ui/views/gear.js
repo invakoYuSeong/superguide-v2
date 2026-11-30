@@ -21,7 +21,7 @@ import { blastFigure, blastCaption } from '../blast.js';
 import { ballisticsBlock } from '../ballistics-view.js';
 import { recoilSimBlock } from '../recoil-sim.js';
 import { modeIcon } from '../mode-icons.js';
-import { detailColumns, detailDisclosure, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FORCE_NOTE, DURABLE_NOTE, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
+import { detailColumns, detailDisclosure, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { warbondChip } from '../warbond-chip.js';
 import { bindTips, tipLabel } from '../tips.js';
 import { GROUPS, groupOf, typeName, weaponById, displayName, orderTypes } from '../gear-shared.js';
@@ -301,7 +301,7 @@ function detailRows(w) {
   // Arc and beam hits carry their damage icon (user request 2026-11-26).
   if (w.direct != null && w.damageKind !== 'dps' && kind !== 'spray' && !(w.pellets > 1)) rows.at(-1).icon = kind === 'arc' ? 'arc' : kind === 'beam' ? 'laser' : 'ballistic';
   // Direct, durable, then blast damage (user request 2026-11-26); the volley counts follow them.
-  if (w.durable != null) add(tipLabel(L('내구 피해', 'Durable damage'), DURABLE_NOTE), num(w.durable), '', L('단단한 부위에 들어가는 피해', 'Damage against durable parts'));
+  if (w.durable != null) add(tipLabel(L('내구 피해', 'Durable damage'), durableNote(w.direct, w.durable)), num(w.durable), '', L('단단한 부위에 들어가는 피해', 'Damage against durable parts'));
   if (w.splash != null) add(L('폭발 피해', 'Blast damage'), num(w.splash), '', w.splashAp != null ? L(`폭발 AP ${w.splashAp}`, `Blast AP ${w.splashAp}`) : '');
   if (w.splash != null) rows.at(-1).icon = 'blast';
   // Only firing modes carry ammoPerShot (all barrels at once, a volley).

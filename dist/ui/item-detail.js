@@ -1,4 +1,4 @@
-import { L } from '../core/i18n.js';
+import { L, locale } from '../core/i18n.js';
 import { $, $$, html, icon, raw } from './dom.js';
 
 export const FORCE_NOTE = L(
@@ -8,10 +8,17 @@ export const FORCE_NOTE = L(
 
 // Tooltips on the key stats (user request 2026-11-30). Durable damage blends with normal damage by the part's
 // durability, as combat.js directDamage counts it; penetration against armor is combat.js armorFactor.
-export const DURABLE_NOTE = L(
-  '단단한 부위일수록 일반 피해 대신 내구 피해가 들어갑니다. 들어가는 피해 = 일반 피해 × (1 − 부위 내구도) + 내구 피해 × 부위 내구도. 예: 일반 300, 내구 100인 탄이 내구도 50% 부위에 맞으면 300 × 0.5 + 100 × 0.5 = 200입니다.',
-  'The tougher a part, the more durable damage replaces normal damage. Damage dealt = normal × (1 − the part\'s durability) + durable × durability. For example, a round with 300 normal and 100 durable damage hitting a 50% durable part deals 300 × 0.5 + 100 × 0.5 = 200.',
-);
+// The example uses the weapon's own direct and durable damage on a 50% durable part, rounded down as the engine does
+// (user request 2026-11-30); without both numbers only the rule is given.
+export function durableNote(direct, durable) {
+  const rule = L('단단한 부위일수록 일반 피해 대신 내구 피해가 들어갑니다. 들어가는 피해 = 직격 피해 × (1 − 부위 내구도) + 내구 피해 × 부위 내구도.',
+    "The tougher a part, the more durable damage replaces direct damage. Damage dealt = direct × (1 − the part's durability) + durable × durability.");
+  if (!Number.isFinite(direct) || !Number.isFinite(durable)) return rule;
+  const n = v => v.toLocaleString(locale(), { maximumFractionDigits: 2 });
+  if (direct === durable) return `${rule} ${L(`이 무기는 직격 피해와 내구 피해가 같아서(둘 다 ${n(direct)}) 부위 내구도와 상관없이 들어가는 피해가 같습니다.`, `This weapon's direct and durable damage are both ${n(direct)}, so it deals ${n(direct)} whatever the part's durability.`)}`;
+  const half = Math.floor(direct * 0.5 + durable * 0.5 + 1e-9);
+  return `${rule} ${L(`예: 이 무기(직격 ${n(direct)}, 내구 ${n(durable)})가 내구도 50% 부위에 맞으면 ${n(direct)} × 0.5 + ${n(durable)} × 0.5 = ${n(half)}입니다.`, `For example, this weapon (direct ${n(direct)}, durable ${n(durable)}) hitting a 50% durable part deals ${n(direct)} × 0.5 + ${n(durable)} × 0.5 = ${n(half)}.`)}`;
+}
 export const AP_NOTE = L(
   '관통이 부위 장갑보다 높으면 피해가 100%, 같으면 65% 들어가고, 낮으면 튕겨서 0%입니다. 비스듬히 맞으면 관통이 낮게 적용되어 튕길 수 있고, 폭발은 안쪽 반경 밖에서 관통이 1 낮아집니다(2 아래로는 내려가지 않음).',
   'Penetration above the part\'s armor deals 100% damage, equal 65%, and below it the shot bounces off for 0%. A glancing hit counts lower penetration and can ricochet, and an explosion loses 1 penetration outside its inner radius (never below 2).',
