@@ -78,6 +78,7 @@ const { support } = await site('data-support.js');
 const gameWeapon = new Map();
 for (const w of weaponSheet.무기) {
   if (!w.경로.startsWith('content/fac_helldivers/')) continue;
+  if (!w.en || !w.코드) continue; // vehicle weapons with no encyclopedia name, known only by path
   const full = low(w.en.toUpperCase().startsWith(w.코드.toUpperCase()) ? w.en : `${w.코드} ${w.en}`);
   if (!gameWeapon.has(full)) gameWeapon.set(full, w);
 }
