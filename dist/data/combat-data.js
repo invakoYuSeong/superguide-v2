@@ -213,7 +213,8 @@ const originalEnemies = [
   {
     id: 'harvester', name: '하베스터', faction: '일루미닛', source: wiki('Harvester'),
     main: main(3000, 4, 70, 0),
-    shield: { hp: 1500, armor: 0, label: '보호막이 이미 제거된 상태', note: '보호막은 강한 한 발도 흡수하고 다시 생성될 수 있습니다. 보호막 제거에 쓴 탄수는 아래 계산에서 제외합니다.' },
+    // An energy shield (user request 2026-11-30: called 보호막, its shots counted when the toggle is off).
+    shield: { kind: 'energy', hp: 1500, armor: 0, label: '보호막이 이미 제거된 상태', note: '보호막은 강한 한 발도 흡수하고 다시 생성될 수 있습니다.' },
     note: '다리와 몸통을 잇는 가로 관절이 치명 부위입니다. 눈은 파괴해도 생존하며 빔 공격이 강해질 수 있습니다.',
     // Every part matches Wiki Anatomy revision 140061 (checked 2026-10-31),
     // the Intact and Armor Broken tabs. Parts after the first four were added on 2026-09-28.

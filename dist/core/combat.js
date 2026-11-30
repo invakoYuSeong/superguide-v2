@@ -174,11 +174,30 @@ export function solveRoute(enemy, target, attack, options = {}) {
 
 const pending = target => ({ target, stages: [], hits: null, outcome: 'unknown', conditional: Boolean(target.prerequisite), notes: [] });
 
+// Shots to break the enemy's shield with this attack, as a part of its own (its health and armor, nothing passed on:
+// a shield takes even one strong round whole), or null when it cannot be broken (no health, indestructible) or the
+// attack does not get through it.
+function shieldShots(enemy, attack, options) {
+  const s = enemy.shield;
+  if (!s || s.infiniteHealth || !(s.hp > 0)) return null;
+  const part = { id: 'shield', name: L('보호막', 'Shield'), hp: s.hp, armor: s.armor ?? 0, durability: s.durability ?? 0, exdr: s.exdr ?? 0, toMain: 0, effect: 'break', overflowCap: true };
+  const main = { hp: Number.MAX_SAFE_INTEGER, armor: 0, durability: 0, exdr: 0 };
+  const route = solveReviewed({ ...enemy, id: `${enemy.id}:shield`, shield: null, main, parts: [part] }, { ...part, main }, attack,
+    { ...options, shieldCleared: true, blastParts: 1, blastRoutes: false });
+  return route.outcome === 'break' && route.hits > 0 ? route.hits : null;
+}
+
 function solveReviewed(enemy, target, attack, options) {
   const base = pending(target);
   if (!attack || attack.unsupported) return { ...base, reason: 'unsupported', detail: attack?.unsupported };
   if (enemy.shield && !options.shieldCleared && (!enemy.shield.partial || target.requiresShieldClear)) {
-    return { ...base, outcome: 'shield', reason: 'shield', detail: enemy.shield.note };
+    // With the shield still up (the toggle off; user request 2026-11-30), the shots that break it come first and are
+    // added to the route; a shield that cannot be broken still blocks.
+    // options.shieldShots === false keeps the old block (the legacy replay).
+    const shots = options.shieldShots === false ? null : shieldShots(enemy, attack, options);
+    const route = shots ? solveReviewed(enemy, target, attack, { ...options, shieldCleared: true }) : null;
+    if (!route || route.hits == null) return { ...base, outcome: 'shield', reason: 'shield', detail: enemy.shield.note };
+    return { ...route, hits: route.hits + shots, shieldShots: shots, shieldKind: enemy.shield.kind ?? null, ...(route.seconds != null && { seconds: route.seconds + shots }) };
   }
   if (target.unknownReason) return { ...base, reason: 'part-unknown', detail: target.unknownReason };
   if (attack.beam) return solveBeam(enemy, target, attack, options);

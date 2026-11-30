@@ -525,7 +525,16 @@ for (const id of ['eruptor', 'frag', 'pineapple', 'lure-mine']) {
 eq(compare('hunter-hardened', 'sickle').magazinesNeeded, null, 'heat is not a magazine');
 eq(compare('hunter-hardened', 'frag', { assume: { hitCount: 0 } }).magazinesNeeded, null, 'throwables are not magazines');
 eq(compare('hunter-hardened', 'spear').status, 'unsupported', 'lock-on restriction');
-eq(compare('harvester', 'recoilless').verified, false, 'shield uncleared by default');
+// With the shield up (user request 2026-11-30) the shots that break it are counted in; the old block stays with
+// shieldShots false.
+{
+  const up = compare('harvester', 'recoilless'), down = compare('harvester', 'recoilless', { shieldCleared: true });
+  ok(up.verified && up.hits > down.hits, `shield shots counted with the shield up (${up.hits} vs ${down.hits})`);
+  const row = solveMatchup(enemy('harvester'), weaponProfiles.recoilless.modes[0]).rows.find(r => r.shieldShots);
+  ok(row && row.hits === solveMatchup(enemy('harvester'), weaponProfiles.recoilless.modes[0], { shieldCleared: true }).rows.find(r => r.target.id === row.target.id).hits + row.shieldShots, 'shield shots come on top of the route');
+  eq(solveMatchup(enemy('harvester'), weaponProfiles.recoilless.modes[0], { shieldShots: false }).best, null, 'shieldShots false keeps the block');
+  eq(solveMatchup(enemy('incendiary-mg-devastator'), weaponProfiles.recoilless.modes[0]).rows.filter(r => r.outcome === 'shield').length > 0, true, 'an indestructible shield still blocks');
+}
 ok(compare('harvester', 'recoilless', { shieldCleared: true }).shieldAssumed, 'shield prerequisite visible');
 const synthetic = { id: 'test', main: { hp: 99999, armor: 0, exdr: 0 }, parts: [{ id: 'body', name: '몸통', hp: 46 * 90, armor: 0, durability: 0, exdr: 0, toMain: 0, overflowCap: false, effect: 'kill' }] };
 eq(compareAttacks(synthetic, [{ weaponId: 'liberator' }]).entries[0].magazinesNeeded, 2, 'magazine boundary');
