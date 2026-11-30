@@ -320,9 +320,17 @@ function rankRow(entry, selected, large = false, noFatal = false) {
     const blocked = entry.rows.every(row => ['blocked', 'shield'].includes(row.outcome) || row.hits != null);
     const pierces = entry.rows.some(row => row.hits != null);
     if (noFatal && pierces) { part = html`<span class="faint">${L('치명 부위 없음 · 여러 부위에 피해를 쌓아야 함', 'No fatal part · damage has to build up over several parts')}</span>`; tag = badge(L('누적 필요', 'Cumulative'), 'conditional'); }
-    else { part = html`<span class="faint">${blocked ? L('확인된 처치 경로 없음', 'No verified kill route') : entry.rows.some(row => row.reason === 'fire-mult-missing') ? L('이 적의 화염 피해 배율 미확인', 'Fire multiplier unverified for this enemy') : L('일부 부위 자료 미확인', 'Some part data unverified')}</span>`; tag = badge(blocked ? L('처치 경로 없음', 'No kill route') : L('계산 보류', 'Not calculated'), blocked ? 'blocked' : 'unknown'); }
+    else {
+      // Why there is no route (user request 2026-11-30): the quickest part it can break, or that it gets through no armor.
+      const breaks = entry.rows.filter(row => row.hits != null).sort((x, y) => x.hits - y.hits);
+      const why = !blocked ? (entry.rows.some(row => row.reason === 'fire-mult-missing') ? L('이 적의 화염 피해 배율 미확인', 'Fire multiplier unverified for this enemy') : L('일부 부위 자료 미확인', 'Some part data unverified'))
+        : breaks.length ? L(`부술 수 있는 부위만 있음 · ${breaks[0].target.name} ${num(breaks[0].hits)}${unitOf(entry.mode, breaks[0].hits).unit}에 파괴`, `It only breaks parts · ${T(breaks[0].target.name)} in ${num(breaks[0].hits)}${unitOf(entry.mode, breaks[0].hits).unit}`)
+        : L('모든 부위의 장갑을 뚫지 못함', 'It gets through no part armor');
+      part = html`<span class="faint">${why}</span>`; tag = badge(blocked ? L('처치 경로 없음', 'No kill route') : L('계산 보류', 'Not calculated'), blocked ? 'blocked' : 'unknown');
+    }
   } else {
-    part = html`<span class="faint">${L('정밀 계산 미지원', 'Not supported yet')}</span>`; tag = badge(L('미지원', 'Unsupported'), 'unknown');
+    // The weapon's own reason under the label (gear that deals no damage, guided fire not counted...).
+    part = html`<span class="faint">${L('정밀 계산 미지원', 'Not supported yet')}</span>${entry.reason ? html`<small>${T(entry.reason)}</small>` : ''}`; tag = badge(L('미지원', 'Unsupported'), 'unknown');
   }
   if (single) hits = html`<span class="hits one-shot-hits" title="${L('한 발 처치', 'One-shot kill')}">1<small>${unitOf(entry.mode, 1).unit}</small></span>`;
   return html`<button class="rank-row ${single ? 'one-shot' : ''}" type="button" data-weapon="${weapon.id}" data-mode="${entry.mode?.id || ''}" aria-current="${selected}" aria-expanded="${selected}">
