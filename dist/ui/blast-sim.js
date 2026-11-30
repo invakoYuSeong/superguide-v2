@@ -58,6 +58,7 @@ class BlastSim extends Base {
         <li>${L('폭발만 셉니다. 탄이 직접 맞는 피해는 위 부위별 계산을 보세요. 폭발 저항 100%인 부위와 어느 부위에도 들지 않은 몸체는 폭발 한 번에 본체가 한 번만(가장 가까운 곳) 받습니다.', 'Blast only; for the direct hit see the part cards above. Parts with 100% explosive resistance and the body outside every part pass one blast to the main body once, at the nearest of them.')}</li>
         <li>${L('처치까지 폭발 수는 한 번씩 이어서 셉니다. 부위가 본체로 넘기는 피해는 그 부위 체력까지만 세고(부위 정보에 상한이 없는 부위는 제외, 이름 없는 부위는 상한이 있다고 봄), 부서진 부위는 더 받지 않습니다.', 'Blasts to kill are counted one after another. A part passes at most its own health to the main body (except parts without that cap in the part info; unnamed parts are assumed to have it), and a destroyed part takes nothing more.')}</li>
         <li>${L('세기는 안쪽 반경까지 100%이고 바깥 반경까지 줄어듭니다. 안쪽 반경 밖에서는 관통이 1 낮아집니다.', 'Strength is 100% out to the inner radius and falls off to the outer; outside the inner radius penetration is 1 lower.')}</li>
+        <li>${L('부위 체력 옆 +는 출혈 체력입니다. 쓰러짐 표시는 부수면 적이 쓰러지는 부위, 출혈 표시는 부순 뒤 출혈 체력까지 깎이면 죽는 부위입니다.', 'A + beside part health is bleed health. A down mark is a part that knocks the enemy down when destroyed, a bleed mark one that kills once its bleed health is gone too.')}</li>
         <li>${L('*는 부수면 처치되는 부위입니다. \'추정\'은 적이 쓰러질 때 쓰는 몸체에서 가져왔거나, 부위를 감싼 상자로 그린 모양이라 실제와 다를 수 있는 부위입니다.', '* marks a part that kills when destroyed. \'Estimate\' marks a part whose shape comes from the body the enemy uses when it falls, or from a box around it, so it may differ from the real one.')}</li>
       </ul>`;
     this.svgs = { top: this.querySelector('[data-view=top]'), side: this.querySelector('[data-view=side]') };
@@ -139,7 +140,10 @@ class BlastSim extends Base {
       [L('같은 자리 폭발로 처치', 'Blasts here to kill'), res.kill ? L(`${res.kill.hits}번`, `${res.kill.hits}`) : '-'],
     ];
     this.querySelector('.blast-sim-stats').innerHTML = cells.map(([dt, dd]) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`).join('');
-    const by = res.kill?.by ? L(`${zoneName(res.kill.by)} 파괴`, `${zoneName(res.kill.by)} destroyed`) : L('본체 체력', 'main health');
+    const how = res.kill?.how;
+    const by = res.kill?.by
+      ? (how === 'down' ? L(`${zoneName(res.kill.by)} 파괴로 쓰러짐`, `${zoneName(res.kill.by)} destroyed, knocked down`) : how === 'bleed' ? L(`${zoneName(res.kill.by)} 파괴 뒤 출혈`, `${zoneName(res.kill.by)} destroyed, bleeds out`) : L(`${zoneName(res.kill.by)} 파괴`, `${zoneName(res.kill.by)} destroyed`))
+      : how === 'bleed' ? L('본체 체력, 출혈', 'main health, bleeds out') : L('본체 체력', 'main health');
     this.querySelector('.blast-sim-verdict').innerHTML = (res.kill
       ? L(`폭발 한 번이 부위 <b>${reached.length}개</b>${res.direct ? '와 몸체' : ''}에 닿아 본체 체력 <b>${fmt(res.mainTotal)}</b>을 깎습니다. 같은 자리에 <b>${res.kill.hits}번</b> 터지면 처치합니다(${esc(by)}).`,
         `One blast reaches <b>${reached.length}</b> ${reached.length === 1 ? 'part' : 'parts'}${res.direct ? ' and the body' : ''} and takes <b>${fmt(res.mainTotal)}</b> main health. It dies after <b>${res.kill.hits}</b> ${res.kill.hits === 1 ? 'blast' : 'blasts'} in the same spot (${esc(by)}).`)
@@ -148,7 +152,7 @@ class BlastSim extends Base {
     const rows = res.rows.map(r => {
       const z = r.zone, on = r.factor > 0;
       const part = r.redirected ? (on ? L('본체가 받음', 'To main body') : '-') : r.toPart ? fmt(r.toPart) : '-';
-      return `<tr class="${on ? '' : 'off'}"><th scope="row">${esc(zoneName(z))}${z.est ? ` <span class="faint">${L('추정', 'est.')}</span>` : ''}</th><td>${r.d.toFixed(2)}m</td><td>${on ? `${Math.round(r.factor * 100)}%` : '-'}</td><td>${on ? `${ap(r)} / ${z.armor}` : z.armor}</td><td>${z.exdr}%</td><td>${part}</td><td>${z.mainOnly ? L('본체 공유', 'Shares main') : fmt(z.hp)}${z.fatal ? ' *' : ''}</td><td>${r.toMain ? fmt(r.toMain) : '-'}</td></tr>`;
+      return `<tr class="${on ? '' : 'off'}"><th scope="row">${esc(zoneName(z))}${z.est ? ` <span class="faint">${L('추정', 'est.')}</span>` : ''}</th><td>${r.d.toFixed(2)}m</td><td>${on ? `${Math.round(r.factor * 100)}%` : '-'}</td><td>${on ? `${ap(r)} / ${z.armor}` : z.armor}</td><td>${z.exdr}%</td><td>${part}</td><td>${z.mainOnly ? L('본체 공유', 'Shares main') : fmt(z.hp)}${z.con ? ` <span class="faint">+${fmt(z.con)}</span>` : ''}${z.fatal ? ' *' : z.down ? ` ${L('쓰러짐', 'down')}` : z.bleed ? ` ${L('출혈', 'bleed')}` : ''}</td><td>${r.toMain ? fmt(r.toMain) : '-'}</td></tr>`;
     });
     if (res.direct) rows.push(`<tr><th scope="row">${L('본체(직접)', 'Main body (direct)')} <span class="faint">${res.direct.why ? esc(zoneName(res.direct.why)) : L('몸체', 'body')}</span></th><td>${res.direct.d.toFixed(2)}m</td><td>-</td><td>${main.armor}</td><td>${main.exdr}%</td><td>-</td><td>-</td><td>${res.direct.damage ? fmt(res.direct.damage) : '-'}</td></tr>`);
     this.querySelector('tbody').innerHTML = rows.join('');

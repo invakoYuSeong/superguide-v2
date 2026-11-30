@@ -88,8 +88,9 @@ const reaches = (attack, d) => explosionsOf(attack).some(b => Number.isFinite(b.
 /**
  * The blast of `attack` (its explosions; no direct hit) centred at p next to `enemy` (a blastZones entry).
  * rows: every zone, nearest first, with distance d, strength (largest falloff factor of its explosions), toPart and
- * toMain; direct: the main body's own share {d, damage, why} or null; mainTotal; kill: {hits, by} (blasts in the
- * same spot until the main health or a fatal zone runs out) or null; est: a zone it reaches is an estimate.
+ * toMain; direct: the main body's own share {d, damage, why} or null; mainTotal (the first blast); kill: {hits, by,
+ * how} (blasts in the same spot until a zone or the main health ends it; how: kill, down or bleed) or null; est: a zone
+ * it reaches is an estimate.
  */
 export function blastAt(enemy, attack, p) {
   const main = enemy.main, rows = [];
@@ -115,32 +116,36 @@ export function blastAt(enemy, attack, p) {
   if (direct) direct.damage = hitDamage(attack, main, main, { directHit: false, blastDistance: direct.d }).explosion ?? 0;
   rows.sort((a, b) => a.d - b.d);
   // Blasts in the same spot, one after another, as combat.js counts impacts: a zone passes at most its cap to the
-  // main body over its life (overflowCap), and once destroyed takes and passes nothing more. A fatal zone destroyed
-  // kills; otherwise the main health running out does.
-  const left = new Map(rows.map(row => [row, { hp: row.zone.mainOnly ? Infinity : row.zone.hp, cap: row.zone.cap ?? Infinity }]));
+  // main body over its life (overflowCap) and takes damage until its health and bleed health (con) are gone. What
+  // ends it, as the matchup counts (FATAL kill, bleed, down): a zone that kills at 0 health, one that knocks the enemy
+  // down at 0, one that bleeds out at minus its bleed health, or the main health reaching 0 (bleeding out on the
+  // main's bleed health where it has one). A zone that cannot be destroyed (immortal) never ends it.
+  const left = new Map(rows.map(row => [row, { hp: row.zone.mainOnly || row.zone.immortal ? Infinity : row.zone.hp, cap: row.zone.cap ?? Infinity }]));
   let mainLeft = main.hp, kill = null;
+  const ends = (zone, hp) => (zone.fatal && hp <= 0 ? 'kill' : zone.down && hp <= 0 ? 'down' : zone.bleed && hp <= -(zone.con || 0) ? 'bleed' : null);
   const blast = () => {
-    let toMain = 0, by = null, damaged = false;
+    let toMain = 0, by = null, how = null, damaged = false;
     for (const row of rows) {
       const s = left.get(row);
-      if (row.redirected || !(row.factor > 0) || s.hp <= 0) continue;
+      if (row.redirected || !(row.factor > 0) || s.hp <= -(row.zone.con || 0)) continue;
       const transfer = Math.min(row.transfer, s.cap);
       s.cap -= transfer;
       toMain += transfer + row.share;
       if (row.toPart > 0) { s.hp -= row.toPart; damaged = true; }
-      if (s.hp <= 0 && row.zone.fatal && !by) by = row.zone;
+      const end = ends(row.zone, s.hp);
+      if (end && (!by || end === 'kill' && how !== 'kill')) { by = row.zone; how = end; }
     }
     toMain += direct?.damage ?? 0;
     mainLeft -= toMain;
-    return { toMain, by, damaged };
+    return { toMain, by, how, damaged };
   };
   const first = blast();
   // The table shows the first blast, with the cap applied.
   for (const row of rows) row.toMain = row.redirected || !(row.factor > 0) ? 0 : Math.min(row.transfer, row.zone.cap ?? Infinity) + row.share;
   let step = first;
   for (let n = 1; n <= 200; n++) {
-    if (step.by) { kill = { hits: n, by: step.by }; break; }
-    if (mainLeft <= 0) { kill = { hits: n, by: null }; break; }
+    if (step.by) { kill = { hits: n, by: step.by, how: step.how }; break; }
+    if (mainLeft <= 0) { kill = { hits: n, by: null, how: main.con && mainLeft > -main.con ? 'bleed' : 'kill' }; break; }
     // Nothing left to wear down: more blasts in this spot change nothing.
     if (!step.damaged && step.toMain <= 0) break;
     step = blast();
