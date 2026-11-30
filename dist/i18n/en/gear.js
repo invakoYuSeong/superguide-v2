@@ -204,4 +204,6 @@ export default {
   "가스 구름이 보이는 시간": "How long the gas cloud stays visible",
   "유지 시간": "Lasts",
   "던진 뒤 1.4~2.6초에 펼쳐짐": "Opens 1.4~2.6 s after the throw",
+  "지뢰 체력": "Mine health",
+  "장갑 0": "Armor 0",
 };

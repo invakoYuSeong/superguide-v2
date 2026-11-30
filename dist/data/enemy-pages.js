@@ -3472,6 +3472,12 @@ export const enemyPages = {
    "Stunning it with the Blitzer or Arc Thrower interrupts the reinforcement call and leaves it floating still for a moment.",
    "Its lightning discharge deals little damage but briefly slows you and drains some stamina, which is especially dangerous near Voteless hordes or Fleshmobs.",
    "When killed it falls, and if it hits something fast enough the carcass explodes. The blast is small but lethal."
+  ],
+  "tips": [
+   "전기 방전에 맞으면 1.5초 동안 기절하고 피해는 30~35입니다."
+  ],
+  "tipsEn": [
+   "Its lightning discharge stuns you for 1.5 seconds and deals 30~35 damage."
   ]
  },
  "obtruder": {

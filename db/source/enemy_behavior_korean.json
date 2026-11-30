@@ -4410,6 +4410,12 @@
     "ko": "죽으면 떨어지고, 빠른 속도로 부딪히면 시체가 터집니다. 범위는 작지만 치명적입니다.",
     "en": "When killed it falls, and if it hits something fast enough the carcass explodes. The blast is small but lethal."
    }
+  ],
+  "tips": [
+   {
+    "ko": "전기 방전에 맞으면 1.5초 동안 기절하고 피해는 30~35입니다.",
+    "en": "Its lightning discharge stuns you for 1.5 seconds and deals 30~35 damage."
+   }
   ]
  },
  "Wretch": {

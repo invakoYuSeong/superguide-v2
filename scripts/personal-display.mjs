@@ -195,6 +195,9 @@ export const EXTRA_STATS = {
   // The wiki fuse 2.9 s is kept: the meter timed release to the last blast, likely another thing (user decision 2026-11-29).
   thermite: [{ label: '마지막 폭발', value: '9.2~9.8', unit: '초', caption: '손에서 놓은 뒤', after: 'reach' }],
   gas: [{ label: '가스 지속 시간', value: '13~14', unit: '초', caption: '가스 구름이 보이는 시간', after: 'reach' }],
+  // Health from the public raw game data Helldivers2_RawData HealthComponentData.json (game 1.007.200), the same as the in-game meter now (HD2 project 2026-11-29).
+  'lure-mine': [{ label: '지뢰 체력', value: 300, caption: '장갑 0', after: 'ammo' }],
+  'melta-mine': [{ label: '지뢰 체력', value: 150, caption: '장갑 0', after: 'ammo' }],
   // The shield stays about 20 s (meter 19.1-20.6 s, 4 times); its datamine delays are 20 s with no regen.
   shield: [{ label: '유지 시간', value: 20, unit: '초', caption: '던진 뒤 1.4~2.6초에 펼쳐짐', after: 'reach' }],
 };

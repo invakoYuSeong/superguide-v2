@@ -7827,6 +7827,9 @@ export const personalWeapons = [
     fuseOptions: [],
     playerNotes: ['일반 신관이 없어 던진 자리에 붙어 있다가 중형·대형 적이 밟으면 터집니다. 대부분의 표면에 붙고, 안전한 거리에서 쏘면 직접 터뜨릴 수 있습니다. 엑소슈트 같은 차량을 탄 아군이 밟아도 터지니 조심하세요.'],
     traitTags: [],
+    extraStats: [
+      { label: '지뢰 체력', value: 150, caption: '장갑 0', after: 'ammo' },
+    ],
     image: 'G-40-K Melta Mine Throwable Render.png',
     sourceRevision: 141875,
     variants: [
@@ -8137,6 +8140,9 @@ export const personalWeapons = [
     fuseOptions: [],
     playerNotes: ['기본은 파편의 20%를 반올림한 개수가 같은 부위에 맞는다고 가정합니다. 명중률을 바꿔 다시 계산할 수 있으며, 파편 0개를 고르면 파편 피해는 제외합니다.'],
     traitTags: [],
+    extraStats: [
+      { label: '지뢰 체력', value: 300, caption: '장갑 0', after: 'ammo' },
+    ],
     image: 'TM-1 Lure Mine Throwable Render.png',
     sourceRevision: 140514,
     variants: [
