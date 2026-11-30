@@ -218,6 +218,8 @@ export const MEASURED = {
 };
 
 // Wiki infobox traits shown as badges on the gear page, in this order.
+// Charged before it fires though the wiki lists no Chargeup trait (user request 2026-11-30).
+const CHARGE_UP = ['accelerator-rifle'];
 const TRAIT_TAGS = { incendiary: 'fire', guided: 'guided', arc: 'arc', stun: 'stun', chargeup: 'charge-up', 'one handed': 'one-handed' };
 
 export function playerDetails(weapon, box) {
@@ -254,6 +256,6 @@ export function playerDetails(weapon, box) {
   if (weapon.id === 'breacher') playerNotes.push('최대 약 400 m 떨어진 착륙한 워프 함선도 맞혀 한 발에 부술 수 있습니다.');
   // Effect badges straight from the wiki infobox trait list ("Incendiary {{*}} Guided ...").
   const traits = String(box.weapon_traits ?? box.throwable_traits ?? '').split('{{*}}').map(trait => trait.trim().toLowerCase());
-  const traitTags = Object.entries(TRAIT_TAGS).filter(([wiki]) => traits.includes(wiki)).map(([, tag]) => tag);
+  const traitTags = Object.entries(TRAIT_TAGS).filter(([wiki]) => traits.includes(wiki) || (wiki === 'chargeup' && CHARGE_UP.includes(weapon.id))).map(([, tag]) => tag);
   return { ...fuse, playerNotes, traitTags, ...(EXTRA_STATS[weapon.id] && { extraStats: EXTRA_STATS[weapon.id] }) };
 }

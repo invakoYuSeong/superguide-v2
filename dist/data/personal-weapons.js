@@ -2329,7 +2329,7 @@ export const personalWeapons = [
     fuseType: null,
     fuseOptions: [],
     playerNotes: ['충전별 최종 피해가 모두 확인되지 않았습니다. 아래 피해를 확정된 충전 사격 피해로 보거나 더하지 마세요.'],
-    traitTags: [],
+    traitTags: ['charge-up'],
     image: 'PLAS-39 Accelerator Rifle Primary Render.png',
     sourceRevision: 140445,
     variants: [

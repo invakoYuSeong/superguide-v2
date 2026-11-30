@@ -14,6 +14,8 @@ export const value = text => {
 
 // Cooldowns from the game data sheet (db/source/game_sheets/stratagems.json, game build 26568081) for the
 // stratagems whose wiki page differs or gives none (user decision 2026-11-25), matched by English name and call code.
+// Charged before every shot though the wiki lists no Chargeup trait: the Nova, 1.6 s (user request 2026-11-30).
+export const CHARGE_UP = ['nova'];
 export const GAME_COOLDOWNS = ['reinforce', 'sos', 'eagle-rearm', 'seaf-artillery', 'cargo-container', 'hive-breaker', 'super-earth-flag', 'upload-data', 'aquifer-drill'];
 const ARROWS = { up: '↑', down: '↓', left: '←', right: '→' };
 const gameStratagems = JSON.parse(readFileSync(new URL('../db/source/game_sheets/stratagems.json', import.meta.url), 'utf8')).스트라타젬;
