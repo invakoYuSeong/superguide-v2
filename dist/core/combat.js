@@ -548,6 +548,8 @@ export const FATAL = ['kill', 'bleed', 'down'];
 // An attack's blasts as a key (durable damage, AP, inner and outer radius of each), for the position piece counts.
 export const blastSignature = attack => explosionsOf(attack).filter(b => b.radius > 0 && b.durable > 0).map(b => [b.durable, b.ap, b.innerRadius ?? 0, b.radius].join('/')).join('|');
 // Pieces of a part one blast catches by the game's part shapes; 1 where the shapes or the attack are not in the table.
+// A blast route also counts the round's direct hit (user request 2026-11-30), so its key adds the direct damage.
+export const routeSignature = attack => `${attack.standard || 0}/${attack.durable || 0}/${attack.ap || 0}#${blastSignature(attack)}`;
 const positionPieces = (enemy, part, attack) => blastData.pieces[enemy.id]?.[blastSignature(attack)]?.[part.id] ?? 1;
 export const isFatal = row => !row.conditional && FATAL.includes(row.outcome) && row.hits != null;
 const byFewestHits = (a, b) => a.hits - b.hits || Number(a.outcome !== 'kill') - Number(b.outcome !== 'kill');
@@ -558,12 +560,12 @@ const byFewestHits = (a, b) => a.hits - b.hits || Number(a.outcome !== 'kill') -
 // placement simulation: shots aimed at each piece of the part, the lower middle over the pieces), a part's route is
 // the count of blasts in that spot when that is fewer, or when the part alone has no kill. Only for one blast per shot
 // with no hit assumption (pellets, bomblets), the shield down, and not in options.blastRoutes === false (the legacy
-// replay). The direct hit of the round is left out of that count.
+// replay). The round's direct hit on the part it touches is counted first, then the blast.
 const HOW = { k: 'kill', b: 'bleed', d: 'down' };
 function withBlastRoute(enemy, part, attack, options, row) {
   if (options.blastRoutes === false || attack.hitCondition || enemy.shield && !options.shieldCleared) return row;
   if (explosionsOf(attack).filter(b => b.radius > 0 && b.durable > 0).length !== 1) return row;
-  const code = blastData.kills[enemy.id]?.[blastSignature(attack)]?.[part.id];
+  const code = blastData.kills[enemy.id]?.[routeSignature(attack)]?.[part.id];
   if (!code) return row;
   const hits = parseInt(code, 10), outcome = HOW[code.at(-1)];
   if (FATAL.includes(row.outcome) && !row.conditional && row.hits <= hits) return row;

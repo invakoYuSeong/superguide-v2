@@ -90,12 +90,15 @@ export async function blastZonesText() {
 async function piecesText(zones) {
   const { weaponProfiles } = await import(new URL('dist/data/combat-data.js', root));
   const { personalProfiles } = await import(new URL('dist/core/personal-combat.js', root));
-  const { blastSignature, explosionsOf } = await import(new URL('dist/core/combat.js', root));
+  const { blastSignature, routeSignature, explosionsOf } = await import(new URL('dist/core/combat.js', root));
   const { pieceCounts, blastAt, impactPoint } = await import(new URL('dist/core/blast-zones.js', root));
-  const modes = new Map();
+  const modes = new Map(), routes = new Map();
   for (const profile of Object.values({ ...weaponProfiles, ...personalProfiles })) for (const mode of profile.modes ?? []) {
     const key = blastSignature(mode);
     if (key && !modes.has(key)) modes.set(key, mode);
+    // Blast routes, keyed with the direct damage too (combat.js routeSignature); only modes the engine gives a route.
+    const blasts = explosionsOf(mode).filter(b => b.radius > 0 && b.durable > 0);
+    if (key && blasts.length === 1 && !mode.hitCondition && !routes.has(routeSignature(mode))) routes.set(routeSignature(mode), mode);
   }
   const out = {}, kills = {};
   for (const [id, enemy] of Object.entries(zones)) {
@@ -107,7 +110,9 @@ async function piecesText(zones) {
     for (const [key, mode] of modes) {
       const counts = Object.fromEntries(Object.entries(pieceCounts(enemy, mode)).filter(([, n]) => n > 1));
       if (Object.keys(counts).length) (out[id] ??= {})[key] = counts;
-      const attack = { standard: 0, durable: 0, explosions: explosionsOf(mode).filter(b => b.radius > 0 && b.durable > 0) };
+    }
+    for (const [key, mode] of routes) {
+      const attack = { standard: mode.standard || 0, durable: mode.durable || 0, ap: mode.ap || 0, explosions: explosionsOf(mode).filter(b => b.radius > 0 && b.durable > 0) };
       const byPart = new Map();
       for (const [zone, p] of aims) (byPart.get(zone.part) ?? byPart.set(zone.part, []).get(zone.part)).push(blastAt(enemy, attack, p, { skipCond: true }).kill);
       const parts = {};

@@ -147,7 +147,10 @@ const innerOf = attack => Math.max(0, ...explosionsOf(attack).map(b => (Number.i
 const outerOf = attack => Math.max(0, ...explosionsOf(attack).map(b => (Number.isFinite(b.radius) ? b.radius : 0)));
 
 /**
- * The blast of `attack` (its explosions; no direct hit) centred at p next to `enemy` (a blastZones entry).
+ * One round of `attack` going off at p next to `enemy` (a blastZones entry): its direct hit on the part it touches
+ * (strike), then its explosions. strike: {zone, d, damage, transfer, toMain} or null, when p is within 30 cm of a
+ * standing part and the attack has direct damage (user request 2026-11-30: the simulation counts the direct hit too;
+ * on the ground or in mid-air there is none).
  * rows: every zone, nearest first, with distance d, strength (largest falloff factor of its explosions), toPart and
  * toMain; direct: the main body's own share {d, damage, why} or null; mainTotal (the first blast); kill: {hits, by,
  * how} (blasts in the same spot until a zone or the main health ends it; how: kill, down or bleed) or null; est: a zone
@@ -188,7 +191,17 @@ export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
     if (body && body.d < outer) take(body.d, null);
     if (direct) direct.damage = hitDamage(attack, main, main, { directHit: false, blastDistance: direct.d }).explosion ?? 0;
     rows.sort((a, b) => a.d - b.d);
-    return { rows, direct };
+    // The direct hit: the nearest standing part the round touches takes its direct damage through that part's armor
+    // and durability (combat.js), and passes its share on to main as a shot would.
+    let strike = null;
+    if (attack.standard > 0 || attack.durable > 0) {
+      const near = standing.map(zone => ({ zone, d: nearest(zone.sh, p) })).sort((a, b) => a.d - b.d)[0];
+      if (near && near.d <= TOUCH) {
+        const damage = hitDamage({ standard: attack.standard, durable: attack.durable, ap: attack.ap }, near.zone, main).direct ?? 0;
+        strike = { ...near, damage, transfer: Math.floor(damage * near.zone.toMain / 100 + 1e-9) };
+      }
+    }
+    return { rows, direct, strike };
   };
   // Blasts in the same spot, one after another, as combat.js counts impacts: a zone passes at most its cap to the
   // main body over its life (overflowCap) and takes damage until its health and bleed health (con) are gone, then is
@@ -201,6 +214,15 @@ export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
   const ends = (zone, hp) => (zone.fatal && hp <= 0 ? 'kill' : zone.down && hp <= 0 ? 'down' : zone.bleed && hp <= -(zone.con || 0) ? 'bleed' : null);
   const blast = () => {
     let toMain = 0, by = null, how = null, damaged = false, broke = false;
+    // The direct hit first, then the blast, as the matchup counts an impact and its explosion.
+    const st = now.strike;
+    if (st && st.damage > 0) {
+      const s = state.get(st.zone), transfer = Math.min(st.transfer, s.cap);
+      s.cap -= transfer; toMain += transfer; s.hp -= st.damage; damaged = true;
+      const end = ends(st.zone, s.hp);
+      if (end) { by = st.zone; how = end; }
+      if (s.hp <= -(st.zone.con || 0)) { gone.add(st.zone); broke = true; }
+    }
     for (const row of now.rows) {
       const s = state.get(row.zone);
       if (row.redirected || !(row.factor > 0)) continue;
@@ -222,6 +244,7 @@ export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
   const first = blast();
   // The table shows the first blast, with the cap applied.
   for (const row of shown.rows) row.toMain = row.redirected || !(row.factor > 0) ? 0 : Math.min(row.transfer, row.zone.cap ?? Infinity);
+  if (shown.strike) shown.strike.toMain = Math.min(shown.strike.transfer, shown.strike.zone.cap ?? Infinity);
   let step = first;
   for (let n = 1; n <= 200; n++) {
     if (step.by) { kill = { hits: n, by: step.by, how: step.how }; break; }
@@ -230,8 +253,8 @@ export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
     if (!step.damaged && step.toMain <= 0) break;
     step = blast();
   }
-  const est = shown.rows.some(row => row.factor > 0 && row.zone.est);
-  return { rows: shown.rows, direct: shown.direct, mainTotal: first.toMain, kill, est };
+  const est = shown.rows.some(row => row.factor > 0 && row.zone.est) || Boolean(shown.strike?.damage && shown.strike.zone.est);
+  return { rows: shown.rows, direct: shown.direct, strike: shown.strike, mainTotal: first.toMain, kill, est };
 }
 
 // --- Where a shot aimed at a part goes off (user request 2026-11-30: a blast placed at a part's centre sits inside the

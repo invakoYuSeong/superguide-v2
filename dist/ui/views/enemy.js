@@ -553,8 +553,11 @@ function blastSimBlock(enemy, mode) {
   const blasts = explosionsOf(mode).filter(b => b.radius > 0 && b.durable > 0).map(b => ({ standard: b.standard, durable: b.durable, ap: b.ap, innerRadius: b.innerRadius ?? 0, radius: b.radius }));
   if (!blasts.length) return '';
   if (state.blastSimOpen) loadBlastSim();
-  return html`<details class="block disclosure blast-sim-block" data-blast-sim ${state.blastSimOpen ? raw('open') : ''}><summary><h3>${L('폭발 위치 시뮬레이션', 'Blast placement simulation')}</h3></summary>
-    <blast-sim data-enemy="${enemy.id}" data-blasts="${JSON.stringify(blasts)}"></blast-sim></details>`;
+  // The round's own hit too (user request 2026-11-30: the simulation counts the direct hit, renamed for it); not for a
+  // mode counted by hit assumptions (pellets, bomblets).
+  const direct = !mode.hitCondition && (mode.standard > 0 || mode.durable > 0) ? { standard: mode.standard || 0, durable: mode.durable || 0, ap: mode.ap || 0 } : null;
+  return html`<details class="block disclosure blast-sim-block" data-blast-sim ${state.blastSimOpen ? raw('open') : ''}><summary><h3>${L('착탄 위치 시뮬레이션', 'Impact placement simulation')}</h3></summary>
+    <blast-sim data-enemy="${enemy.id}" data-blasts="${JSON.stringify(blasts)}" data-direct="${JSON.stringify(direct)}"></blast-sim></details>`;
 }
 
 // --- Comparison: the same enemy (and optionally the same part) for up to three weapons ---

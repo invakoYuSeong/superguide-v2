@@ -130,7 +130,13 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick }) {
   // A Helldiver a metre off the enemy's front right, for scale (out of the camera's way), facing the enemy.
   const diver = helldiver();
   diver.position.set(box.max.x + 1, 0, box.min.z + 0.5);
-  diver.rotation.y = Math.atan2(mid.x - diver.position.x, mid.z - diver.position.z);
+  // Facing the head (a zone named so that kills when destroyed, as the simulation's start; user request 2026-11-30),
+  // else the enemy's middle.
+  const headZone = enemy.zones.find(z => z.fatal && /head/i.test(`${z.id} ${z.part ?? ''}`));
+  const headBox = new THREE.Box3();
+  for (const m of zoneMeshes) if (enemy.zones[m.userData.zone] === headZone) headBox.expandByObject(m);
+  const look = headBox.isEmpty() ? mid : headBox.getCenter(new THREE.Vector3());
+  diver.rotation.y = Math.atan2(look.x - diver.position.x, look.z - diver.position.z);
   scene.add(diver);
   // Ground: a shadow catcher and a 1 m grid.
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: 0.28 }));

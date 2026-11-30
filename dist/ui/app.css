@@ -778,6 +778,8 @@ blast-sim { display: grid; gap: 12px; }
 .blast-sim-verdict b { color: var(--text); }
 .blast-sim-table td, .blast-sim-table th { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .blast-sim-table tr.off td, .blast-sim-table tr.off th { color: var(--text-3); }
+/* The round's direct hit, above the blast rows (user request 2026-11-30). */
+.blast-sim-table tr.strike > * { font-weight: 700; border-bottom: 2px solid var(--line-strong); }
 @container (max-width: 900px) { .blast-sim-views { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container (max-width: 560px) { .blast-sim-views { grid-template-columns: minmax(0, 1fr); } .blast-sim-views svg { height: 260px; } }
 /* Recoil simulation (recoil-sim.js). */
