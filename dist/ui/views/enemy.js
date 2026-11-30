@@ -524,9 +524,10 @@ function matchupSection(enemy, entries) {
   const rangeNote = !falls ? (state.distance && mode && !mode.unsupported ? L('이 모드는 사격 거리로 피해가 줄지 않습니다(항력이 없는 탄, 로켓 추진탄, 폭발, 광선 등).', 'This mode does not lose damage with shooting distance (no-drag or rocket-propelled rounds, explosions, beams and the like).') : '')
     : state.distance ? L(`${state.distance}m에서 탄 피해가 ${Math.round(falloffAt(ballisticsOf(mode), state.distance) * 100)}%로 줄어든 값으로 계산했습니다. 폭발 피해와, 평탄화기처럼 로켓 추진으로 속도를 유지하는 탄의 피해는 거리로 줄지 않습니다.`, `Counted with shot damage down to ${Math.round(falloffAt(ballisticsOf(mode), state.distance) * 100)}% at ${state.distance} m. Explosion damage, and rounds that keep their speed by rocket propulsion like the Leveller's, do not fall off with range.`)
     : L(`가까운 거리(0m) 기준입니다. 위에서 사격 거리를 고르면 거리에 따라 줄어든 피해로 다시 계산합니다(100m에서 탄 피해 ${Math.round(falloffAt(ballisticsOf(mode), 100) * 100)}%).`, `Counted at close range (0 m). Pick a shooting distance above to recount with the damage left at that range (${Math.round(falloffAt(ballisticsOf(mode), 100) * 100)}% shot damage at 100 m).`);
-  const notes = [rangeNote, mode?.note, profile?.note].filter(Boolean);
+  // The calculation's assumption joins the notes (user request 2026-11-30: not beside the section title).
+  const notes = [assumptionText(mode), rangeNote, mode?.note, profile?.note].filter(Boolean);
   return html`<section class="matchup" id="matchup">
-    <div class="section-title" style="margin-bottom:0"><h2>${L('부위별 계산', 'Part by part')}</h2><p>${assumptionText(mode)}</p></div>
+    <div class="section-title" style="margin-bottom:0"><h2>${L('부위별 계산', 'Part by part')}</h2></div>
     <div class="panel" style="padding:16px;display:grid;gap:12px">
       <div class="matchup-head">${weaponIcon(weapon.id, 44)}<div><h2>${weapon.name}</h2><a class="ext" href="${group.link(weapon.id)}">${group.linkLabel}</a></div>
         ${compareToggle(weapon, rawMode)}
