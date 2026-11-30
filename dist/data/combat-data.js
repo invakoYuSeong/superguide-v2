@@ -225,7 +225,7 @@ const originalEnemies = [
     parts: [
       part('joint', '오른쪽·중앙 고관절 한 곳', 1000, 3, 70, 100, 60, true, 'kill', '몸통 바로 아래, 다리가 시작되는 가로 연결부 한 곳에 집중하세요.', { sourcePart: 'Right & Middle Hip Joints (2)' }),
       part('left-joint', '왼쪽 고관절', 1000, 3, 70, 100, 45, true, 'kill', '왼쪽 연결부도 파괴하면 죽습니다. 본체로 전달되는 피해 비율은 다릅니다.', { sourcePart: 'Left Hip Joint' }),
-      part('eye', '눈', 350, 2, 0, 100, 120, false, 'break', '눈 파괴 자체는 즉사가 아닙니다. 강한 탄의 초과 피해로 본체 체력을 소진하면 처치할 수 있습니다.', { sourcePart: 'Eye' }),
+      part('eye', '눈', 350, 2, 0, 100, 120, false, 'break', '눈 파괴 자체는 즉사가 아닙니다. 부서진 뒤에도 같은 자리를 계속 맞히면 피해가 본체로 넘어가 처치할 수 있습니다.', { sourcePart: 'Eye' }),
       part('generator', '보호막 생성기 한 개', 350, 3, 0, 100, 10, true, 'break', '눈 위아래의 돌출 부위를 하나 파괴하면 보호막 재생을 막을 수 있습니다.', { sourcePart: 'Shield Generators (3)' }),
       part('chassis', '몸통', 2000, 4, 75, 0, 100, true, 'kill', '다리 위의 둥근 몸통 본체를 맞히세요. 파괴하면 죽습니다.', { sourcePart: 'Chassis' }),
       part('carapace', '등갑 → 내부', 800, 4, 75, 100, 100, false, 'armor', '몸통 위 등갑 한 장을 벗긴 뒤 드러난 내부를 계속 맞히세요.', {
@@ -349,7 +349,7 @@ const originalEnemies = [
       }),
       part('underside', '아래쪽 복부', 4000, 2, 100, 100, 150, true, 'kill', '몸 아래쪽을 맞히세요. 장갑 2로 얇고 본체 체력을 공유하며, 피해의 150%가 본체로 들어갑니다.', { mainOnly: true, sourcePart: 'Underside' }),
       part('rear-armor', '후방 장갑판', 1000, 4, 75, 0, 75, true, 'break', '몸 뒤쪽의 장갑판입니다. 부숴도 죽지 않으며, 본체로 전달되는 피해는 이 부위 체력까지입니다.', { sourcePart: 'Rear Armor Plates' }),
-      part('butt', '후방 복부', 1100, 1, 85, 0, 140, false, 'break', '뒤쪽 끝의 장갑이 얇은 부위입니다. 부숴도 죽지 않지만, 한 발의 초과 피해까지 140%로 본체에 들어갑니다.', { sourcePart: 'Butt' }),
+      part('butt', '후방 복부', 1100, 1, 85, 0, 140, false, 'break', '뒤쪽 끝의 장갑이 얇은 부위입니다. 부숴도 죽지 않고, 부서진 뒤에도 같은 자리를 계속 맞히면 피해가 140%로 본체에 들어갑니다.', { sourcePart: 'Butt' }),
     ],
   },
   {

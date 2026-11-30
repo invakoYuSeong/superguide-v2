@@ -60,7 +60,7 @@ class BlastSim extends Base {
     this.p = points.get(this.dataset.enemy) ?? { x: Math.round((b.mn[0] + b.mx[0]) * 5) / 10, y: Math.round((b.mn[1] + b.mx[1]) * 5) / 10, z: 0 };
     const options = this.enemy.zones.map((z, i) => `<option value="${i}">${esc(zoneName(z))}</option>`).join('');
     this.innerHTML = `<div class="blast-sim-ctl">
-        <label>${L('이 부위 가운데에', 'Centre on a part')}<select data-zone><option value="">${L('고르기', 'Pick one')}</option>${options}</select></label>
+        <label>${L('폭발 위치', 'Blast position')}<select data-zone><option value="">${L('직접 지정하기', 'Set it yourself')}</option>${options}</select></label>
         <label>${L('폭발 중심(m) · 오른쪽 · 앞 · 높이', 'Blast centre (m) · right · forward · height')}<span class="blast-sim-xyz"><input type="number" step="0.1" data-k="x" aria-label="${L('오른쪽', 'Right')}"><input type="number" step="0.1" data-k="y" aria-label="${L('앞', 'Forward')}"><input type="number" step="0.1" data-k="z" aria-label="${L('높이', 'Height')}"></span></label>
       </div>
       <div class="blast-sim-views">${VIEWS.map(v => `<figure><figcaption>${v.caption()}</figcaption><svg data-view="${v.key}" role="img" aria-label="${v.label()}"></svg></figure>`).join('')}</div>
@@ -83,7 +83,7 @@ class BlastSim extends Base {
       const z = this.enemy.zones[Number(e.target.value)];
       if (!z) return;
       const pts = z.sh.flatMap(shapePoints), avg = i => pts.reduce((s, q) => s + q[i], 0) / pts.length;
-      this.move({ x: avg(0), y: avg(1), z: Math.max(0, avg(2)) });
+      this.move({ x: avg(0), y: avg(1), z: Math.max(0, avg(2)) }, true);
     });
     this.querySelectorAll('[data-k]').forEach(input => input.addEventListener('change', () => {
       const v = parseFloat(input.value);
@@ -110,7 +110,12 @@ class BlastSim extends Base {
 
   disconnectedCallback() { this.resizer?.disconnect(); }
 
-  move(p) { this.p = p; points.set(this.dataset.enemy, p); this.draw(); }
+  move(p, fromList = false) {
+    this.p = p; points.set(this.dataset.enemy, p);
+    // Moved by hand (a view or the numbers): the list goes back to setting it yourself.
+    if (!fromList) this.querySelector('[data-zone]').value = '';
+    this.draw();
+  }
 
   focusZone(z) {
     if (z === this.focus) return;

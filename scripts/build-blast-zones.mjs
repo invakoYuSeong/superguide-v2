@@ -8,7 +8,7 @@
 //   (mainOnly); a site part with the same values gives the zone its name, otherwise it keeps the sheet's name.
 // - `est`: a zone with a shape that is only an estimate (a ragdoll body, the sheet's 추정, or a mesh's bounding box),
 //   so a result it takes part in is an estimate.
-// Also writes dist/data/blast-zone-ids.js (the enemy ids only).
+// Also writes dist/data/blast-zone-ids.js (the enemy ids only) and dist/data/blast-pieces.js (the engine's piece counts).
 // Usage: node scripts/build-blast-zones.mjs (writes the files); the check compares them with blastZonesText().
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -62,13 +62,38 @@ export async function blastZonesText() {
     zones: `${head}export const blastZonesBuild = ${JSON.stringify(String(sheet.game_build))};\nexport const blastZones = ${JSON.stringify(out)};\n`,
     // Which enemies have zone shapes, so the enemy page shows the block without loading the shapes.
     ids: `${head}export const blastZoneIds = ${JSON.stringify(Object.keys(out))};\n`,
+    pieces: `${head}${await piecesText(out)}`,
   };
+}
+
+// The engine's position piece counts (combat.js positionPieces; user request 2026-11-30, always by position): for every
+// enemy with shapes and every explosive mode of every weapon profile, core/blast-zones.js pieceCounts, keyed by the
+// mode's blasts (combat.js blastSignature). Only counts above 1 are kept (1 is the default).
+async function piecesText(zones) {
+  const { weaponProfiles } = await import(new URL('dist/data/combat-data.js', root));
+  const { personalProfiles } = await import(new URL('dist/core/personal-combat.js', root));
+  const { blastSignature } = await import(new URL('dist/core/combat.js', root));
+  const { pieceCounts } = await import(new URL('dist/core/blast-zones.js', root));
+  const modes = new Map();
+  for (const profile of Object.values({ ...weaponProfiles, ...personalProfiles })) for (const mode of profile.modes ?? []) {
+    const key = blastSignature(mode);
+    if (key && !modes.has(key)) modes.set(key, mode);
+  }
+  const out = {};
+  for (const [id, enemy] of Object.entries(zones)) {
+    for (const [key, mode] of modes) {
+      const counts = Object.fromEntries(Object.entries(pieceCounts(enemy, mode)).filter(([, n]) => n > 1));
+      if (Object.keys(counts).length) (out[id] ??= {})[key] = counts;
+    }
+  }
+  return `export const blastPieces = ${JSON.stringify(out)};\n`;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const text = await blastZonesText();
   await writeFile(new URL('dist/data/blast-zones.js', root), text.zones);
   await writeFile(new URL('dist/data/blast-zone-ids.js', root), text.ids);
+  await writeFile(new URL('dist/data/blast-pieces.js', root), text.pieces);
   const { blastZones } = await import(new URL('dist/data/blast-zones.js', root));
   const all = Object.values(blastZones), zones = all.flatMap(e => e.zones);
   console.log(`Wrote dist/data/blast-zones.js: ${all.length} enemies, ${zones.length} zones (${zones.filter(z => z.name).length} named after a site part, ${zones.filter(z => z.est).length} estimates), ${Math.round(text.zones.length / 1024)} KB`);

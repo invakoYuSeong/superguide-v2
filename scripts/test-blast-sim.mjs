@@ -15,6 +15,7 @@ const ok = (condition, message) => { assert(condition, message); checks++; };
 const text = await blastZonesText();
 ok(text.zones === await readFile(new URL('../dist/data/blast-zones.js', import.meta.url), 'utf8'), 'blast-zones.js is stale (run node scripts/build-blast-zones.mjs)');
 ok(text.ids === await readFile(new URL('../dist/data/blast-zone-ids.js', import.meta.url), 'utf8'), 'blast-zone-ids.js is stale (run node scripts/build-blast-zones.mjs)');
+ok(text.pieces === await readFile(new URL('../dist/data/blast-pieces.js', import.meta.url), 'utf8'), 'blast-pieces.js is stale (run node scripts/build-blast-zones.mjs)');
 ok(JSON.stringify(blastZoneIds) === JSON.stringify(Object.keys(blastZones)), 'the id list names the enemies with zones');
 
 // Distances: a box given by its 8 corners against the exact box distance, a sphere and a capsule by hand.

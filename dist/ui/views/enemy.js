@@ -13,7 +13,7 @@ import { ignitionOf } from '../../data/enemy-ignition.js';
 import { difficultyIcons } from '../../data/difficulty-icons.js';
 import { factionGuides } from '../../data/faction-data.js';
 import { stratagems, stratagemById } from '../../core/catalog.js';
-import { solveMatchup, withHitAssumption, spearCannotLock, partPool, isFatal, FATAL, explosionsOf, defaultBlastParts } from '../../core/combat.js';
+import { solveMatchup, withHitAssumption, spearCannotLock, partPool, isFatal, FATAL, explosionsOf } from '../../core/combat.js';
 import { blastZoneIds } from '../../data/blast-zone-ids.js';
 import { compareAttacks } from '../../core/compare.js';
 import { enemySize, isLargeEnemy, SIZE_NAMES } from '../../core/enemy-size.js';
@@ -48,41 +48,10 @@ const groupOf = id => GROUPS.find(group => group.id === id);
 const oneShot = entry => entry.status === 'route' && !entry.mode?.stream && entry.best?.hits === 1 && isFatal(entry.best) && !entry.best.lowerBound;
 // The enemy's wiki fire damage multiplier and ignition threshold, for held beams, flame streams and burning
 // (core/combat.js solveStream).
-// Engine options from the enemy (fire multiplier, ignition threshold) and the blast-pieces choice below.
-const fireOptions = enemy => ({ fireMult: enemyPages[enemy.id]?.fireMult, ignition: ignitionOf(enemy.id), blastParts: blastPartsOf(enemy), blastPartsKey: blastKeyOf(enemy) });
-// How many pieces of the same part one blast catches (user request 2026-11-27, after hd2armorinspector.com's 3D blasts):
-// an enemy made of several same pieces with no fatal part (the Fleshmob) starts at 2, others at 1; the user can change it.
-const BLAST_PARTS = [1, 2, 3];
-const hasBlastPieces = enemy => enemy.parts.some(part => (part.count || 1) > 1 && !part.next && !FATAL.includes(part.effect));
-// Two pieces by default only for the Fleshmob (user decision 2026-11-27); every other enemy starts at one, so its
-// counts stay as before until the buttons are used (user request 2026-11-30).
-// 'Position' (user request 2026-11-30): the count of each part comes from the game's part shapes for each weapon's blast
-// (core/blast-zones.js pieceCounts, the lower middle of a blast centred on each piece), for enemies with shapes. The
-// shapes (data/blast-zones.js) load when it is picked; until then the count is 1.
-let blastCore = null, blastCoreLoading = null;
-const autoCounts = new Map(); // enemy id -> (part, attack) => count
-const canAutoBlast = enemy => hasBlastPieces(enemy) && blastIds.has(enemy.id);
-function autoBlastParts(enemy) {
-  if (!blastCore) {
-    blastCoreLoading ||= Promise.all([import('../../data/blast-zones.js'), import('../../core/blast-zones.js')])
-      .then(([data, core]) => { blastCore = { zones: data.blastZones, pieceCounts: core.pieceCounts }; rankCache.clear(); renderMain(); })
-      .catch(err => { blastCoreLoading = null; console.error(err); });
-    return 1;
-  }
-  if (!autoCounts.has(enemy.id)) {
-    const zones = blastCore.zones[enemy.id], memo = new Map();
-    autoCounts.set(enemy.id, (part, attack) => {
-      const key = JSON.stringify(explosionsOf(attack).map(b => [b.durable, b.ap, b.innerRadius, b.radius]));
-      if (!memo.has(key)) memo.set(key, zones ? blastCore.pieceCounts(zones, attack) : {});
-      return memo.get(key)[part.id] ?? 1;
-    });
-  }
-  return autoCounts.get(enemy.id);
-}
-const blastPartsOf = enemy => (!hasBlastPieces(enemy) ? 1 : state.blastParts === 'auto' ? (canAutoBlast(enemy) ? autoBlastParts(enemy) : defaultBlastParts(enemy)) : state.blastParts ?? defaultBlastParts(enemy));
-// A label for caches and the address: the number, or 'auto' once the shapes are in.
-const blastKeyOf = enemy => (state.blastParts === 'auto' && canAutoBlast(enemy) ? (blastCore ? 'auto' : 'auto-pending') : blastPartsOf(enemy));
-const blastControl = enemy => hasBlastPieces(enemy) ? html`<div class="segmented blast-tabs" role="group" aria-label="${L('폭발이 함께 맞는 같은 부위 수', 'Pieces of the same part one blast catches')}" title="${L('부위가 여러 개인 적(예: 플레시몹 덩어리)에서 폭발 한 번이 같은 부위 몇 개에 함께 맞는지 가정합니다. 직접 고르거나, 위치를 누르면 게임의 부위 위치로 무기마다 계산합니다.', 'For an enemy with several pieces of a part (Fleshmob chunks), how many of them one blast catches. Pick it, or pick Position to count it from the game part positions for each weapon.')}"><span class="seg-label">${L('폭발 범위', 'Blast')}</span>${BLAST_PARTS.map(n => html`<button type="button" data-blast-parts="${n}" aria-pressed="${state.blastParts !== 'auto' && n === (state.blastParts ?? defaultBlastParts(enemy))}">${L(`${n}부위`, `${n} ${n === 1 ? 'piece' : 'pieces'}`)}</button>`)}${canAutoBlast(enemy) ? html`<button type="button" data-blast-parts="auto" aria-pressed="${state.blastParts === 'auto'}" title="${L('게임의 부위 위치로, 무기마다 폭발 하나가 같은 부위 몇 개에 닿는지 계산합니다.', "Counts from the game's part positions how many pieces of the same part one blast of each weapon reaches.")}">${L('위치', 'Position')}</button>` : ''}</div>` : '';
+// Engine options from the enemy (fire multiplier, ignition threshold). How many pieces of a part one blast catches
+// is always counted from the game's part shapes inside the engine (data/blast-pieces.js; user request 2026-11-30,
+// replacing the 1/2/3-piece buttons).
+const fireOptions = enemy => ({ fireMult: enemyPages[enemy.id]?.fireMult, ignition: ignitionOf(enemy.id) });
 // Enemies without a fatal part die from damage piled onto the main body across
 // several parts; such routes come from solveAccumulation (parts one after another).
 const stepName = step => L(step.partName.replace(/ 한 ?(개|쪽)$/, ''), T(step.partName).replace(/^One /, ''));
@@ -174,7 +143,7 @@ const PRIMARY_HITS = [['blast', L('주탄 폭발만', 'Main projectile explosion
 const rankCache = new Map();
 const PREFERRED_MODE = { variable: 'total' };
 function rankWeapons(enemy, shieldCleared, group = state.group) {
-  const key = `${enemy.id}|${shieldCleared}|${group}|${state.distance}|${blastKeyOf(enemy)}`;
+  const key = `${enemy.id}|${shieldCleared}|${group}|${state.distance}`;
   if (rankCache.has(key)) return rankCache.get(key);
   const entries = weaponsOf[group].map((weapon, order) => {
     const profile = profileOf(weapon.id);
@@ -377,7 +346,7 @@ function ranking(enemy, entries, selectedId) {
   ${large ? html`<div class="one-shot-note ${singles ? '' : 'none'}">${L(singles ? html`<b>${SIZE_NAMES[enemySize(enemy)]} 적</b> · ${groupOf(state.group).name} 중 <b>${singles}종</b>이 한 발에 처치합니다. 강조된 줄을 먼저 보세요.` : html`<b>${SIZE_NAMES[enemySize(enemy)]} 적</b> · ${groupOf(state.group).name} 중 한 발에 처치하는 무기가 없습니다. 여러 발이 필요하니 주의하세요.`,
     singles ? html`<b>${SIZE_NAMES[enemySize(enemy)]} enemy</b> · <b>${singles}</b> ${groupOf(state.group).name.toLowerCase()} ${singles === 1 ? 'weapon kills' : 'weapons kill'} it in one shot. Check the highlighted rows first.` : html`<b>${SIZE_NAMES[enemySize(enemy)]} enemy</b> · no ${groupOf(state.group).name.toLowerCase()} weapon kills it in one shot. Expect to need several.`)}</div>` : ''}
   <div class="rank-filters"><div class="segmented group-tabs" role="group" aria-label="${L('무기 분류', 'Weapon group')}">${GROUPS.map(group => html`<button type="button" data-group-pick="${group.id}" aria-pressed="${group.id === state.group}">${group.name} <span class="count">${weaponsOf[group.id].length}</span></button>`)}</div>
-    <div class="segmented range-tabs" role="group" aria-label="${L('사격 거리', 'Shooting distance')}">${DISTANCES.map(d => html`<button type="button" data-distance="${d}" aria-pressed="${d === state.distance}">${d}m</button>`)}</div>${blastControl(enemy)}</div>
+    <div class="segmented range-tabs" role="group" aria-label="${L('사격 거리', 'Shooting distance')}">${DISTANCES.map(d => html`<button type="button" data-distance="${d}" aria-pressed="${d === state.distance}">${d}m</button>`)}</div></div>
   <div class="panel ranking">
     <div class="rank-head" aria-hidden="true"><span></span><span>${L('무기', 'Weapon')}</span><span>${L('노릴 부위', 'Aim for')}</span><span>${L('횟수', 'Shots')}</span><span>${L('결과', 'Result')}</span></div>
     ${main.map(row)}
@@ -678,7 +647,7 @@ function renderMain() {
   if (sheetView === 'matchup') showMatchupSheet(true);
 }
 
-const urlQuery = () => ({ g: state.group === 'support' ? null : state.group, w: state.weapon, m: state.weapon ? state.mode : null, shield: state.shield ? null : '0', r: state.distance || null, b: state.blastParts ?? null });
+const urlQuery = () => ({ g: state.group === 'support' ? null : state.group, w: state.weapon, m: state.weapon ? state.mode : null, shield: state.shield ? null : '0', r: state.distance || null });
 function syncUrl() {
   ctx.replace({ view: 'enemy', id: state.enemy, query: urlQuery() });
 }
@@ -711,7 +680,7 @@ function showMatchupSheet(keepScroll = false) {
     const picks = compare.picks.length;
     showSheet(html`<div class="sheet-top"><span>${enemy.name} · ${L('부위별 계산', 'Part by part')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
       <div class="sheet-content matchup-sheet">
-        <div class="rank-filters"><div class="segmented range-tabs" role="group" aria-label="${L('사격 거리', 'Shooting distance')}">${DISTANCES.map(d => html`<button type="button" data-distance="${d}" aria-pressed="${d === state.distance}">${d}m</button>`)}</div>${blastControl(enemy)}
+        <div class="rank-filters"><div class="segmented range-tabs" role="group" aria-label="${L('사격 거리', 'Shooting distance')}">${DISTANCES.map(d => html`<button type="button" data-distance="${d}" aria-pressed="${d === state.distance}">${d}m</button>`)}</div>
           ${picks ? html`<span class="sheet-compare">${L(`비교에 담은 무기 ${picks}/${MAX_COMPARE}`, `${picks}/${MAX_COMPARE} in the comparison`)} <button class="button small" type="button" data-compare-open ${picks < 2 ? raw('disabled') : ''}>${L('비교 보기', 'Compare')}</button></span>` : ''}</div>
         ${matchupSection(enemy, entries)}
       </div>`, L(`${enemy.name} 부위별 계산`, `${T(enemy.name)} part by part`), keepScroll);
@@ -837,8 +806,6 @@ function onClick(event) {
     ctx.go({ view: 'enemy', id: state.enemy, query: { ...urlQuery(), w: target.dataset.weapon, m: target.dataset.mode || null } });
   } else if (target.dataset.distance) {
     state.distance = Number(target.dataset.distance); renderMain(); syncUrl();
-  } else if (target.dataset.blastParts) {
-    state.blastParts = target.dataset.blastParts === 'auto' ? 'auto' : Number(target.dataset.blastParts); renderMain(); syncUrl();
   } else if (target.dataset.modePick) {
     state.weapon ||= selectedWeaponId(); state.mode = target.dataset.modePick; resetAssumption(); renderMain(); syncUrl();
   } else if (target.dataset.photo) openPhotos(target.dataset.photo);
@@ -880,7 +847,6 @@ export function update(route) {
     mode: modes.some(mode => mode.id === route.query.m) ? route.query.m : weapon ? state.weapon === weapon ? state.mode : null : null,
     shield: route.query.shield !== '0',
     distance: DISTANCES.includes(Number(route.query.r)) ? Number(route.query.r) : 0,
-    blastParts: route.query.b === 'auto' ? 'auto' : BLAST_PARTS.includes(Number(route.query.b)) ? Number(route.query.b) : null,
   });
   renderMain();
   if (route.id !== enemy) syncUrl();

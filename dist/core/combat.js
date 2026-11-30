@@ -8,6 +8,7 @@
 // Rules follow https://helldivers.wiki.gg/wiki/Damage.
 import { L } from './i18n.js';
 import { ballisticsOf, falloffAt, fallsWithRange } from './ballistics.js';
+import { blastPieces } from '../data/blast-pieces.js';
 
 const EPSILON = 1e-9;
 const MAX_HITS = 20000;
@@ -215,9 +216,10 @@ function solveImpacts(enemy, target, attack, options) {
   // hd2armorinspector.com works out from its 3D models. Each extra piece takes the same blast on its own health and
   // passes its share to main; the share an ExDR part blocks reaches main once per blast. Fatal and layered parts are
   // left to the single-part count.
-  // blastParts may also be a function giving each part its own count for this attack (the enemy page's position
-  // count from the game's part shapes, ui/views/enemy.js; user request 2026-11-30).
-  const pieces = typeof options.blastParts === 'function' ? options.blastParts(part, attack) : options.blastParts;
+  // blastParts may also be a function giving each part its own count for this attack. Without it, the count comes
+  // from the game's part shapes (data/blast-pieces.js, built by scripts/build-blast-zones.mjs): always by position
+  // (user request 2026-11-30, replacing the 1/2/3-piece buttons).
+  const pieces = typeof options.blastParts === 'function' ? options.blastParts(part, attack) : options.blastParts ?? positionPieces(enemy, part, attack);
   const spread = Math.min(Math.max(1, Math.floor(pieces || 1)), part.count || 1);
   const others = spread > 1 && !target.isolated && !part.next && !part.mainOnly && !FATAL.includes(part.effect)
     ? Array.from({ length: spread - 1 }, () => ({ left: partPool(part), cap: transferCap(part) })) : [];
@@ -541,9 +543,10 @@ function solveGas(base, target, main, stream, attack, options) {
 // --- Matchups ------------------------------------------------------------------
 
 export const FATAL = ['kill', 'bleed', 'down'];
-// Pieces of the same part one blast is assumed to catch when nobody picks (options.blastParts): two for the Fleshmob
-// (user decision 2026-11-27), one for every other enemy (user request 2026-11-30).
-export const defaultBlastParts = enemy => (enemy?.id === 'fleshmob' ? 2 : 1);
+// An attack's blasts as a key (durable damage, AP, inner and outer radius of each), for the position piece counts.
+export const blastSignature = attack => explosionsOf(attack).filter(b => b.radius > 0 && b.durable > 0).map(b => [b.durable, b.ap, b.innerRadius ?? 0, b.radius].join('/')).join('|');
+// Pieces of a part one blast catches by the game's part shapes; 1 where the shapes or the attack are not in the table.
+const positionPieces = (enemy, part, attack) => blastPieces[enemy.id]?.[blastSignature(attack)]?.[part.id] ?? 1;
 export const isFatal = row => !row.conditional && FATAL.includes(row.outcome) && row.hits != null;
 const byFewestHits = (a, b) => a.hits - b.hits || Number(a.outcome !== 'kill') - Number(b.outcome !== 'kill');
 

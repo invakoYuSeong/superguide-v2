@@ -99,7 +99,9 @@ for (const expected of golden.combat) {
   // Deliberate change: a partly explosion-resistant part now passes the share it blocks to Main
   // (combat.js hitDamage, exdrRedirect). The legacy engine had no such share, so it is switched off
   // here; scripts/test-units.mjs checks the share itself.
-  const { rows, best } = solveMatchup(enemy, withHitAssumption(mode, options), { ...options, exdrRedirect: false });
+  // Deliberate change (user request 2026-11-30): a blast now catches as many pieces of a part as the game's part
+  // shapes say (combat.js positionPieces); the legacy engine counted one, so blastParts 1 replays it.
+  const { rows, best } = solveMatchup(enemy, withHitAssumption(mode, options), { ...options, exdrRedirect: false, blastParts: 1 });
   const label = `${expected.enemy} × ${expected.weapon}/${expected.mode} ${JSON.stringify(expected.options)}`;
   const pairIds = { 'hive-guard': 'claw-both', 'brood-commander': 'claw-both', 'alpha-commander': 'claw-both', 'vox-engine': 'cannon-both' };
   const pairRows = rows.filter(row => row.target.id === pairIds[enemy.id]);
