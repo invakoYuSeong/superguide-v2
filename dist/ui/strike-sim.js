@@ -225,10 +225,6 @@ function compareTable(current, mod) {
     <p class="caption">${L(`함선 모듈 ${mod ? '적용' : '미적용'}, 투척 거리 45m 기준. 이름을 누르면 그 스트라타젬이 열림.`, `Ship modules ${mod ? 'on' : 'off'}, 45 m throw. Pick a name to open that stratagem.`)}</p></details>`;
 }
 
-// Playback ends a second earlier for the single strikes and every Eagle (still at least 0.5 s after the last
-// impact; user request 2026-11-30).
-const SHORT_END = new Set(['orbital-precision', 'orbital-railcannon', 'orbital-gas', 'orbital-ems', 'orbital-smoke', 'eagle-500kg',
-  'eagle-airstrike', 'eagle-strafing', 'eagle-cluster', 'eagle-napalm', 'eagle-rockets', 'eagle-smoke', 'eagle-gas']);
 let uid = 0;
 // Set when a name in 'At a glance' opens another stratagem: its simulation opens and scrolls into view.
 let focusNext = false;
@@ -308,6 +304,9 @@ class StrikeSim extends Base {
       focusNext = true;
       location.hash = `#/arsenal/${id}${params.size ? `?${params}` : ''}`;
     });
+    // Opening the 'Strike simulation' toggle starts playback at once (user request 2026-11-30); closing it stops.
+    const box = this.closest('details');
+    box?.addEventListener('toggle', () => { if (box.open && !this.playing) this.toggle(); else if (!box.open) this.stop(); });
     if (focusNext) { focusNext = false; this.reveal(); }
   }
 
@@ -329,7 +328,7 @@ class StrikeSim extends Base {
     const s = this.s, mod = this.mod;
     this.ev = gen(s, { mod, dist: this.dist, seed: this.seed });
     const st = stats(s, this.ev, mod);
-    this.tEnd = Math.ceil(this.ev.at(-1).t + 1.5) - (SHORT_END.has(this.dataset.id) ? 1 : 0);
+    this.tEnd = Math.ceil(this.ev.at(-1).t + 1.5);
     this.tS = Math.max(0, Math.round((st.t1 - 1) * 10) / 10); // playback starts 1 s before the first impact
     this.range.min = this.tS; this.range.max = this.tEnd;
     this.q('n').textContent = st.n; this.q('nl').textContent = st.lab;
