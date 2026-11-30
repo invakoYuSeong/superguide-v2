@@ -49,15 +49,40 @@ const oneShot = entry => entry.status === 'route' && !entry.mode?.stream && entr
 // The enemy's wiki fire damage multiplier and ignition threshold, for held beams, flame streams and burning
 // (core/combat.js solveStream).
 // Engine options from the enemy (fire multiplier, ignition threshold) and the blast-pieces choice below.
-const fireOptions = enemy => ({ fireMult: enemyPages[enemy.id]?.fireMult, ignition: ignitionOf(enemy.id), blastParts: blastPartsOf(enemy) });
+const fireOptions = enemy => ({ fireMult: enemyPages[enemy.id]?.fireMult, ignition: ignitionOf(enemy.id), blastParts: blastPartsOf(enemy), blastPartsKey: blastKeyOf(enemy) });
 // How many pieces of the same part one blast catches (user request 2026-11-27, after hd2armorinspector.com's 3D blasts):
 // an enemy made of several same pieces with no fatal part (the Fleshmob) starts at 2, others at 1; the user can change it.
 const BLAST_PARTS = [1, 2, 3];
 const hasBlastPieces = enemy => enemy.parts.some(part => (part.count || 1) > 1 && !part.next && !FATAL.includes(part.effect));
 // Two pieces by default only for the Fleshmob (user decision 2026-11-27); every other enemy starts at one, so its
 // counts stay as before until the buttons are used (user request 2026-11-30).
-const blastPartsOf = enemy => (hasBlastPieces(enemy) ? state.blastParts ?? defaultBlastParts(enemy) : 1);
-const blastControl = enemy => hasBlastPieces(enemy) ? html`<div class="segmented blast-tabs" role="group" aria-label="${L('폭발이 함께 맞는 같은 부위 수', 'Pieces of the same part one blast catches')}" title="${L('부위가 여러 개인 적(예: 플레시몹 덩어리)에서 폭발 한 번이 같은 부위 몇 개에 함께 맞는지 가정합니다. 위치 자료가 없어 직접 고르는 가정입니다.', 'For an enemy with several pieces of a part (Fleshmob chunks), how many of them one blast catches. An assumption you choose: there is no position data.')}"><span class="seg-label">${L('폭발 범위', 'Blast')}</span>${BLAST_PARTS.map(n => html`<button type="button" data-blast-parts="${n}" aria-pressed="${n === blastPartsOf(enemy)}">${L(`${n}부위`, `${n} ${n === 1 ? 'piece' : 'pieces'}`)}</button>`)}</div>` : '';
+// 'Position' (user request 2026-11-30): the count of each part comes from the game's part shapes for each weapon's blast
+// (core/blast-zones.js pieceCounts, the lower middle of a blast centred on each piece), for enemies with shapes. The
+// shapes (data/blast-zones.js) load when it is picked; until then the count is 1.
+let blastCore = null, blastCoreLoading = null;
+const autoCounts = new Map(); // enemy id -> (part, attack) => count
+const canAutoBlast = enemy => hasBlastPieces(enemy) && blastIds.has(enemy.id);
+function autoBlastParts(enemy) {
+  if (!blastCore) {
+    blastCoreLoading ||= Promise.all([import('../../data/blast-zones.js'), import('../../core/blast-zones.js')])
+      .then(([data, core]) => { blastCore = { zones: data.blastZones, pieceCounts: core.pieceCounts }; rankCache.clear(); renderMain(); })
+      .catch(err => { blastCoreLoading = null; console.error(err); });
+    return 1;
+  }
+  if (!autoCounts.has(enemy.id)) {
+    const zones = blastCore.zones[enemy.id], memo = new Map();
+    autoCounts.set(enemy.id, (part, attack) => {
+      const key = JSON.stringify(explosionsOf(attack).map(b => [b.durable, b.ap, b.innerRadius, b.radius]));
+      if (!memo.has(key)) memo.set(key, zones ? blastCore.pieceCounts(zones, attack) : {});
+      return memo.get(key)[part.id] ?? 1;
+    });
+  }
+  return autoCounts.get(enemy.id);
+}
+const blastPartsOf = enemy => (!hasBlastPieces(enemy) ? 1 : state.blastParts === 'auto' ? (canAutoBlast(enemy) ? autoBlastParts(enemy) : defaultBlastParts(enemy)) : state.blastParts ?? defaultBlastParts(enemy));
+// A label for caches and the address: the number, or 'auto' once the shapes are in.
+const blastKeyOf = enemy => (state.blastParts === 'auto' && canAutoBlast(enemy) ? (blastCore ? 'auto' : 'auto-pending') : blastPartsOf(enemy));
+const blastControl = enemy => hasBlastPieces(enemy) ? html`<div class="segmented blast-tabs" role="group" aria-label="${L('폭발이 함께 맞는 같은 부위 수', 'Pieces of the same part one blast catches')}" title="${L('부위가 여러 개인 적(예: 플레시몹 덩어리)에서 폭발 한 번이 같은 부위 몇 개에 함께 맞는지 가정합니다. 직접 고르거나, 위치를 누르면 게임의 부위 위치로 무기마다 계산합니다.', 'For an enemy with several pieces of a part (Fleshmob chunks), how many of them one blast catches. Pick it, or pick Position to count it from the game part positions for each weapon.')}"><span class="seg-label">${L('폭발 범위', 'Blast')}</span>${BLAST_PARTS.map(n => html`<button type="button" data-blast-parts="${n}" aria-pressed="${state.blastParts !== 'auto' && n === (state.blastParts ?? defaultBlastParts(enemy))}">${L(`${n}부위`, `${n} ${n === 1 ? 'piece' : 'pieces'}`)}</button>`)}${canAutoBlast(enemy) ? html`<button type="button" data-blast-parts="auto" aria-pressed="${state.blastParts === 'auto'}" title="${L('게임의 부위 위치로, 무기마다 폭발 하나가 같은 부위 몇 개에 닿는지 계산합니다.', "Counts from the game's part positions how many pieces of the same part one blast of each weapon reaches.")}">${L('위치', 'Position')}</button>` : ''}</div>` : '';
 // Enemies without a fatal part die from damage piled onto the main body across
 // several parts; such routes come from solveAccumulation (parts one after another).
 const stepName = step => L(step.partName.replace(/ 한 ?(개|쪽)$/, ''), T(step.partName).replace(/^One /, ''));
@@ -148,7 +173,7 @@ const PRIMARY_HITS = [['blast', L('주탄 폭발만', 'Main projectile explosion
 // --- Ranking ----------------------------------------------------------------------
 const rankCache = new Map();
 function rankWeapons(enemy, shieldCleared, group = state.group) {
-  const key = `${enemy.id}|${shieldCleared}|${group}|${state.distance}|${blastPartsOf(enemy)}`;
+  const key = `${enemy.id}|${shieldCleared}|${group}|${state.distance}|${blastKeyOf(enemy)}`;
   if (rankCache.has(key)) return rankCache.get(key);
   const entries = weaponsOf[group].map((weapon, order) => {
     const profile = profileOf(weapon.id);
@@ -808,7 +833,7 @@ function onClick(event) {
   } else if (target.dataset.distance) {
     state.distance = Number(target.dataset.distance); renderMain(); syncUrl();
   } else if (target.dataset.blastParts) {
-    state.blastParts = Number(target.dataset.blastParts); renderMain(); syncUrl();
+    state.blastParts = target.dataset.blastParts === 'auto' ? 'auto' : Number(target.dataset.blastParts); renderMain(); syncUrl();
   } else if (target.dataset.modePick) {
     state.weapon ||= selectedWeaponId(); state.mode = target.dataset.modePick; resetAssumption(); renderMain(); syncUrl();
   } else if (target.dataset.photo) openPhotos(target.dataset.photo);
@@ -850,7 +875,7 @@ export function update(route) {
     mode: modes.some(mode => mode.id === route.query.m) ? route.query.m : weapon ? state.weapon === weapon ? state.mode : null : null,
     shield: route.query.shield !== '0',
     distance: DISTANCES.includes(Number(route.query.r)) ? Number(route.query.r) : 0,
-    blastParts: BLAST_PARTS.includes(Number(route.query.b)) ? Number(route.query.b) : null,
+    blastParts: route.query.b === 'auto' ? 'auto' : BLAST_PARTS.includes(Number(route.query.b)) ? Number(route.query.b) : null,
   });
   renderMain();
   if (route.id !== enemy) syncUrl();

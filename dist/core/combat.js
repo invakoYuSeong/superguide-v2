@@ -215,7 +215,10 @@ function solveImpacts(enemy, target, attack, options) {
   // hd2armorinspector.com works out from its 3D models. Each extra piece takes the same blast on its own health and
   // passes its share to main; the share an ExDR part blocks reaches main once per blast. Fatal and layered parts are
   // left to the single-part count.
-  const spread = Math.min(Math.max(1, Math.floor(options.blastParts || 1)), part.count || 1);
+  // blastParts may also be a function giving each part its own count for this attack (the enemy page's position
+  // count from the game's part shapes, ui/views/enemy.js; user request 2026-11-30).
+  const pieces = typeof options.blastParts === 'function' ? options.blastParts(part, attack) : options.blastParts;
+  const spread = Math.min(Math.max(1, Math.floor(pieces || 1)), part.count || 1);
   const others = spread > 1 && !target.isolated && !part.next && !part.mainOnly && !FATAL.includes(part.effect)
     ? Array.from({ length: spread - 1 }, () => ({ left: partPool(part), cap: transferCap(part) })) : [];
   let spreadMain = 0;

@@ -213,6 +213,31 @@ export function blastAt(enemy, attack, p) {
   return { rows, direct, mainTotal: first.toMain, kill, est };
 }
 
+/**
+ * How many pieces of the same site part one blast of `attack` reaches, by the game's part shapes (user request
+ * 2026-11-30, to tie the matchup's blast buttons to positions): for each part with two or more pieces, a blast is
+ * centred on each piece in turn and the pieces of that part it reaches in sight within the inner radius are counted
+ * (the matchup gives every extra piece the full blast, so only pieces at full strength count; user decision
+ * 2026-11-30: never the best case everywhere); the count is the lower middle of those, not the best spot.
+ * Returns {partId: count}.
+ */
+export function pieceCounts(enemy, attack) {
+  const inner = Math.max(0, ...explosionsOf(attack).map(b => (Number.isFinite(b.innerRadius) ? b.innerRadius : 0))), out = {};
+  if (!(inner > 0)) return out;
+  const byPart = new Map();
+  for (const z of enemy.zones) if (z.part) (byPart.get(z.part) ?? byPart.set(z.part, []).get(z.part)).push(z);
+  for (const [part, pieces] of byPart) {
+    if (pieces.length < 2) continue;
+    const counts = pieces.map(piece => {
+      const pts = piece.sh.flatMap(shapePoints), c = [0, 1, 2].map(i => pts.reduce((s, q) => s + q[i], 0) / pts.length);
+      const p = { x: c[0], y: c[1], z: c[2] };
+      return pieces.filter(other => other === piece || reachOf(other.sh, p, [...enemy.zones.filter(z => z !== other).flatMap(z => z.sh), ...enemy.base], inner)).length;
+    }).sort((a, b) => a - b);
+    out[part] = counts[Math.floor((counts.length - 1) / 2)];
+  }
+  return out;
+}
+
 /** Every point that bounds a shape (hull vertices, sphere and capsule extremes), for drawing and bounds. */
 export function shapePoints(s) {
   if (s.t === 'h') return s.r ? s.v.flatMap(v => [add(v, [s.r, s.r, s.r]), sub(v, [s.r, s.r, s.r])]) : s.v;

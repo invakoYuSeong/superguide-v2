@@ -59,4 +59,21 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   }
   ok(best.kill?.hits === 1, `Breacher kills a Fleshmob in one blast (best ${best.mainTotal} of ${enemy.main.hp})`);
 }
+// The matchup's Position count (pieceCounts, full-strength pieces only) is never better than the simulation's best
+// spot among the part's pieces: Fleshmob head chunks, grenade launcher and HE grenade.
+{
+  const { enemies, weaponProfiles } = await import('../dist/data/combat-data.js');
+  const { solveMatchup } = await import('../dist/core/combat.js');
+  const { pieceCounts, shapePoints } = await import('../dist/core/blast-zones.js');
+  const site = enemies.find(e => e.id === 'fleshmob'), shapes = blastZones.fleshmob;
+  for (const mode of [weaponProfiles['grenade-launcher'].modes[0], personalProfiles['high-explosive'].modes[0]]) {
+    const engine = solveMatchup(site, mode, { shieldCleared: true, blastParts: (part, a) => pieceCounts(shapes, a)[part.id] ?? 1 }).best?.hits;
+    const attack = { standard: 0, durable: 0, explosions: explosionsOf(mode).filter(b => b.radius > 0) };
+    const sim = Math.min(...shapes.zones.filter(z => z.part === 'head-chunk').map(z => {
+      const pts = z.sh.flatMap(shapePoints), c = [0, 1, 2].map(i => pts.reduce((s, q) => s + q[i], 0) / pts.length);
+      return blastAt(shapes, attack, { x: c[0], y: c[1], z: c[2] }).kill?.hits ?? Infinity;
+    }));
+    ok(Number.isFinite(engine) && engine >= sim, `${mode.name}: position count ${engine} is not better than the simulation's best ${sim}`);
+  }
+}
 console.log(`PASS blast sim: ${checks} checks (${Object.keys(blastZones).length} enemies with zone shapes).`);
