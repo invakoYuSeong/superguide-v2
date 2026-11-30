@@ -259,6 +259,9 @@ class StrikeSim extends Base {
       <div class="strike-sim-option"><span>${L('투척 거리', 'Throw distance')}</span>
         <div class="segmented" role="group" aria-label="${L('투척 거리', 'Throw distance')}">${DISTS.map(d => `<button type="button" data-dist="${d}" aria-pressed="${d === this.dist}">${d}m</button>`).join('')}</div>
       </div>
+      <div class="strike-sim-option"><span>${L('함선 모듈', 'Ship modules')}</span>
+        <div class="segmented" role="group" aria-label="${L('함선 모듈', 'Ship modules')}"><button type="button" data-sim-mod="on" aria-pressed="${this.mod}">${L('적용', 'On')}</button><button type="button" data-sim-mod="off" aria-pressed="${!this.mod}">${L('미적용', 'Off')}</button></div>
+      </div>
       <p class="strike-sim-cap"></p>
       ${compareTable(this.dataset.id, this.mod)}`;
     this.map = this.querySelector('.strike-sim-map');
@@ -272,6 +275,16 @@ class StrikeSim extends Base {
       this.dist = Number(b.dataset.dist);
       this.querySelectorAll('[data-dist]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
       this.select(this.T);
+    }));
+    // Ship modules: the same choice as the list's (the address's mod), so the counts above the simulation follow it
+    // too; the detail is drawn again with this simulation open and in view (user request 2026-11-30).
+    this.querySelectorAll('[data-sim-mod]').forEach(b => b.addEventListener('click', () => {
+      const on = b.dataset.simMod === 'on';
+      if (on === this.mod) return;
+      const [path, query = ''] = location.hash.split('?'), params = new URLSearchParams(query);
+      if (on) params.delete('mod'); else params.set('mod', 'off');
+      focusNext = true;
+      location.replace(`${path}${params.size ? `?${params}` : ''}`);
     }));
     this.resizer = new ResizeObserver(() => { this.layout(); this.draw(); });
     this.resizer.observe(this);
