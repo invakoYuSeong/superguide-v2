@@ -154,9 +154,16 @@ const reloadParts = text => {
   return { base: out.base ?? out.plain ?? null, upgraded: out.upgraded ?? null, assisted: out.assisted ?? null, assistedPerClip: out['assisted per clip'] ?? null };
 };
 // Reloads measured in game with every ship module (HD2 project's meter 2026-11-28, end of the reload animation), over
-// the wiki's upgraded value (user decision 2026-11-30): Railgun 1.13-1.14 s (8), Spear 4.54-4.55 s (3), De-Escalator
-// 4.79 and 4.86 s (2).
-const MEASURED_RELOAD = { 'RS-422 Railgun': { timeUpgraded: 1.1, measured: true }, 'FAF-14 Spear': { timeUpgraded: 4.6, measured: true }, 'GL-52 De-Escalator': { timeUpgraded: 4.8, measured: true } };
+// the wiki's upgraded value (user decision 2026-11-30).
+const MEASURED_RELOAD = {
+  // 1.13-1.14 s (8). Shorter than the wiki's 1.35 s, which has no upgraded value: likely the base time without the module.
+  'RS-422 Railgun': { timeUpgraded: 1.1, measured: true },
+  // 4.54-4.55 s (3), the round in at 3.54-3.6 s. Closer to the wiki's base 4.65 s than its upgraded 4.2 s; why is not known.
+  'FAF-14 Spear': { timeUpgraded: 4.6, measured: true },
+  // 4.79 and 4.86 s (2). Longer than the wiki's upgraded 4.25 s because it is timed to the end of the reload animation:
+  // the last shell went in at 4.21 and 4.26 s, the wiki's time.
+  'GL-52 De-Escalator': { timeUpgraded: 4.8, measured: true },
+};
 export function reloadOf(entry) {
   const box = entry?.infobox ?? '';
   if (!/Infobox Support Weapon/.test(box)) return null;
