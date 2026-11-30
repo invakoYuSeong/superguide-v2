@@ -172,6 +172,7 @@ const PRIMARY_HITS = [['blast', L('주탄 폭발만', 'Main projectile explosion
 
 // --- Ranking ----------------------------------------------------------------------
 const rankCache = new Map();
+const PREFERRED_MODE = { variable: 'total' };
 function rankWeapons(enemy, shieldCleared, group = state.group) {
   const key = `${enemy.id}|${shieldCleared}|${group}|${state.distance}|${blastKeyOf(enemy)}`;
   if (rankCache.has(key)) return rankCache.get(key);
@@ -193,7 +194,10 @@ function rankWeapons(enemy, shieldCleared, group = state.group) {
     });
     // A weapon with both (the Stoker's underbarrel flamethrower) ranks by its shots; seconds never beat shots by number.
     const routes = tries.filter(item => item.status === 'route').sort((a, b) => Number(Boolean(a.mode.stream)) - Number(Boolean(b.mode.stream)) || a.best.hits - b.best.hits || Number(a.best.outcome !== 'kill') - Number(b.best.outcome !== 'kill'));
-    const pick = routes[0] || tries.find(item => item.status === 'assume') || tries.find(item => item.status === 'none') || tries[0];
+    // A weapon listed by one of its modes whenever that mode has a route (the Variable by its full-magazine volley,
+    // user request 2026-11-30); otherwise its fastest mode.
+    const preferred = PREFERRED_MODE[weapon.id] && routes.find(item => item.mode.id === PREFERRED_MODE[weapon.id]);
+    const pick = preferred || routes[0] || tries.find(item => item.status === 'assume') || tries.find(item => item.status === 'none') || tries[0];
     return { weapon, order, profile, ...pick, spear: spearCannotLock(enemy, pick.mode), reference: wikiReference(enemy, weapon.id, pick.mode) };
   });
   const tier = entry => ({ route: 0, assume: 1, none: 2, unsupported: 3 })[entry.status];
