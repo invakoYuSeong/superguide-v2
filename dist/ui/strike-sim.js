@@ -239,12 +239,14 @@ class StrikeSim extends Base {
     this.dist = 45; this.seed = 7; this.T = 0; this.playing = false;
     this.mark = `ss${++uid}`;
     const s = this.s, eagle = s.type === 'eagle';
+    // One bomb (the 500kg) has no width or depth to show (user request 2026-11-30).
+    const spread = !eagle || s.hits.length > 1;
     // The numbers as a table like the key stats (.detail-grid, user request 2026-11-28).
     this.innerHTML = `<dl class="detail-grid strike-sim-stats">
         <div><dt data-f="nl"></dt><dd data-f="n"></dd></div>
         <div><dt>${arrivalLabel()}</dt><dd data-f="arrival"></dd></div>
-        <div><dt>${eagle ? L('옆 폭', 'Width') : s.sq ? L('탄착 범위', 'Spread area') : L('탄착 반경', 'Spread radius')}</dt><dd data-f="r"></dd></div>
-        ${eagle ? `<div><dt>${L('앞 폭', 'Depth')}</dt><dd data-f="depth"></dd></div>` : ''}
+        ${spread ? `<div><dt>${eagle ? L('옆 폭', 'Width') : s.sq ? L('탄착 범위', 'Spread area') : L('탄착 반경', 'Spread radius')}</dt><dd data-f="r"></dd></div>` : ''}
+        ${eagle && spread ? `<div><dt>${L('앞 폭', 'Depth')}</dt><dd data-f="depth"></dd></div>` : ''}
         <div><dt>${safeLabel()}</dt><dd data-f="safe"></dd></div>
       </dl>
       <div class="strike-sim-field"><svg class="strike-sim-map" role="img" aria-label="${L('착탄 지도', 'Impact map')}"></svg></div>
@@ -329,8 +331,10 @@ class StrikeSim extends Base {
     this.q('n').textContent = st.n; this.q('nl').textContent = st.lab;
     this.q('arrival').textContent = arrivalText(s, mod);
     if (s.type === 'eagle') {
-      const span = i => (s.hits.length > 1 ? `${Math.round(Math.max(...s.hits.map(h => h[i])) - Math.min(...s.hits.map(h => h[i])))}m` : '-');
-      this.q('r').textContent = span(2); this.q('depth').textContent = span(1);
+      if (s.hits.length > 1) {
+        const span = i => `${Math.round(Math.max(...s.hits.map(h => h[i])) - Math.min(...s.hits.map(h => h[i])))}m`;
+        this.q('r').textContent = span(2); this.q('depth').textContent = span(1);
+      }
     } else this.q('r').textContent = s.rail ? '-' : spreadText(s, mod);
     const sf = safety(s, this.ev, { mod, dist: this.dist });
     this.q('safe').textContent = sf.hud == null ? '-' : `${sf.hud}m`;
