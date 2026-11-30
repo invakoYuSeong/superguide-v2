@@ -60,3 +60,31 @@ export function trajectory(b, maxX = 200) {
   if (b && maxX === 200) TRAJECTORY_CACHE.set(b, result);
   return result;
 }
+
+// A shot fired `deg` degrees up over level ground, stepped like trajectory() (drag and gravity), until it comes back
+// down to the muzzle's height (user request 2026-11-30: range and flight time by angle for the shots that drop a lot).
+// Returns { range, time, peak } in metres and seconds; null when the lifetime ends it in the air.
+export function arcAt(b, deg) {
+  const d = dragOf(b), g = GAME_GRAVITY * (b.gravity || 0), life = b.lifetime > 0 ? b.lifetime : Infinity;
+  if (!(b?.velocity > 0) || !(g > 0)) return null;
+  const dt = Math.min(0.0005, 0.25 / b.velocity), a = deg * Math.PI / 180;
+  let vx = b.velocity * Math.cos(a), vy = b.velocity * Math.sin(a), x = 0, y = 0, t = 0, peak = 0;
+  while (t < 120) {
+    const speed = Math.hypot(vx, vy);
+    vx += -d * speed * vx * dt;
+    vy += (-d * speed * vy - g) * dt;
+    const px = x, py = y;
+    x += vx * dt; y += vy * dt; t += dt;
+    if (y > peak) peak = y;
+    if (y < 0 && t > dt) { const f = py / (py - y); return { range: px + (x - px) * f, time: t - dt + dt * f, peak }; }
+    if (t >= life) return null;
+  }
+  return null;
+}
+
+// The whole-degree angle (1-60) that throws it farthest, with its arc.
+export function farthestArc(b) {
+  let best = null;
+  for (let deg = 1; deg <= 60; deg++) { const r = arcAt(b, deg); if (r && (!best || r.range > best.range)) best = { deg, ...r }; }
+  return best;
+}

@@ -2,13 +2,13 @@
 // weapon's projectiles, how much damage is left with range and how far the shot drops
 // (dist/core/ballistics.js). Charts follow the site's single-series style: one axis each, a
 // crosshair readout on hover, and the same numbers in the table under them.
-import { html } from './dom.js';
+import { html, raw } from './dom.js';
 import { detailDisclosure } from './item-detail.js';
 import { L } from '../core/i18n.js';
 import { tipLabel } from './tips.js';
 import { num } from '../core/explain.js';
 import { projectileBallistics } from '../data/ballistics.js';
-import { dragOf, falloffAt, speedAt, timeAt, trajectory } from '../core/ballistics.js';
+import { arcAt, dragOf, falloffAt, farthestArc, speedAt, timeAt, trajectory } from '../core/ballistics.js';
 
 const MAX = 200;
 // A shot that drops a lot (the Ultimatum, grenade fragments) is drawn only out to the farthest of these ranges where
@@ -118,6 +118,28 @@ function selfPropelledBlock(label, recordId, extra) {
 const THERMITE_ON_EXPIRY = new Set(['P-34_P']);
 const lifeReach = b => { const d = dragOf(b), x = d ? Math.log(1 + d * b.velocity * b.lifetime) / d : b.velocity * b.lifetime; return Math.round(x / 10) * 10; };
 
+// Range and flight time by angle (user request 2026-11-30), only for the shots that drop a lot, more than 1 m at 50 m
+// fired level, and that fly farther when aimed up: the Ultimatum, the Punisher Plasma and the 40 mm grenades (Grenade
+// Launcher, its belt-fed version, the Grenadier Battlement, the GL-15, the Grenade Pistol and the One-Two's
+// underbarrel). Left out by user decision: the Exploding Crossbow (no lifetime, so hundreds of metres that may not
+// hold) and the incendiary shotguns; shots whose lifetime ends them first (the Eruptor) gain nothing from an angle.
+const LOBBED = new Set(['GP-20_P', 'SG-8P_P', 'GL-21_P', 'GL-28_P', 'GL-15_P', 'GP-31_P']);
+const ARC_ANGLES = [5, 10, 15, 30, 45];
+const ARC_TIP = L('평평한 땅에서 총구 높이로 돌아올 때까지를, 낙차 그래프와 같은 항력과 중력으로 계산한 값입니다. 쏘는 사람의 키와 이동 속도, 지형은 넣지 않았습니다.',
+  'Worked out with the same drag and gravity as the drop chart, over level ground until the shot comes back down to muzzle height. Shooter height, movement and terrain are left out.');
+function arcTable(b) {
+  const best = farthestArc(b);
+  const rows = ARC_ANGLES.map(deg => ({ deg, ...arcAt(b, deg) })).filter(r => r.range != null);
+  if (best && !ARC_ANGLES.includes(best.deg)) rows.push(best);
+  rows.sort((x, y) => x.deg - y.deg);
+  return html`<div class="compare-scroll arc-scroll" role="region" aria-label="${L('각도별 비거리', 'Range by angle')}" tabindex="0"><table class="compare-table ballistic-table">
+    <caption>${tipLabel(L('각도별 비거리', 'Range by angle'), ARC_TIP)}</caption>
+    <thead><tr><th scope="col">${L('각도', 'Angle')}</th><th scope="col">${L('비거리', 'Range')}</th><th scope="col">${L('비행 시간', 'Flight time')}</th><th scope="col">${L('최고 높이', 'Peak height')}</th></tr></thead>
+    <tbody>${rows.map(r => html`<tr${r.deg === best?.deg ? raw(' data-best') : ''}><th scope="row">${r.deg}°${r.deg === best?.deg ? html` <small>${L('가장 멀리', 'farthest')}</small>` : ''}</th>
+      <td>${num(Math.round(r.range))}m</td><td>${num(round(r.time, 0.1))}${L('초', 's')}</td><td>${num(round(r.peak, 0.1))}m</td></tr>`)}</tbody>
+  </table></div>`;
+}
+
 function recordBlock(label, recordId, propelled, extra = '') {
   if (SELF_PROPELLED[recordId]) return selfPropelledBlock(label, recordId, extra);
   const { record, b, drag, at, endX, damage, drop, dropTop, marks, markFalloff, max, step } = computeFlight(recordId, propelled);
@@ -150,6 +172,7 @@ function recordBlock(label, recordId, propelled, extra = '') {
         <td>${p ? `${num(round(timeAt(b, x), 0.01))}${L('초', 's')}` : '—'}</td>
         <td>${p ? `${num(Math.round(speedAt(b, x)))}m/s` : '—'}</td></tr>`; })}</tbody>
     </table></div>
+    ${LOBBED.has(recordId) && !propelled ? arcTable(b) : ''}
   </div>`;
 }
 

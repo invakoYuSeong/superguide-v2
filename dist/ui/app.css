@@ -825,6 +825,7 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
   section.ballistic-block .ballistic > .detail-grid > div:nth-child(4n) { border-right: 0; }
   section.ballistic-block .ballistic > .ballistic-charts { grid-column: 1; padding: 0 0 18px 18px; align-content: stretch; }
   section.ballistic-block .ballistic > .compare-scroll { grid-column: 2; margin: 0 18px 18px 0; align-self: start; }
+  section.ballistic-block .ballistic > .arc-scroll { grid-column: 1 / -1; margin: 0 18px 18px; }
 }
 .ballistic-chart { margin: 0; padding: 12px 12px 6px; border-radius: var(--radius); background: var(--bg-raise); border: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; }
 .ballistic-chart figcaption { font-size: 12.5px; font-weight: 700; color: var(--text-2); margin-bottom: 4px; }
@@ -839,6 +840,10 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .compare-table.ballistic-table td, .compare-table.ballistic-table th { white-space: nowrap; padding: 7px 10px; }
 .compare-table.ballistic-table thead th { font-size: 13px; }
 .compare-table.ballistic-table tbody th { width: auto; }
+/* Range by angle (user request 2026-11-30): the farthest angle stands out. */
+.ballistic-table caption { caption-side: top; text-align: left; padding: 0 0 6px; font-size: 12.5px; font-weight: 700; color: var(--text-2); }
+.ballistic-table tr[data-best] :is(th, td) { color: var(--accent-text); font-weight: 750; }
+.ballistic-table tr[data-best] small { font-weight: 650; }
 @container page (max-width: 480px) {
   section.ballistic-block .ballistic-table :is(th, td) { padding: 6px; white-space: normal; }
 }

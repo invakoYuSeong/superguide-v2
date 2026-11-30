@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { ballisticsOutput } from './build-ballistics.mjs';
 import { projectileBallistics } from '../dist/data/ballistics.js';
-import { dragOf, falloffAt, distanceAt, trajectory, ballisticsOf, speedAt, timeAt } from '../dist/core/ballistics.js';
+import { dragOf, falloffAt, distanceAt, trajectory, ballisticsOf, speedAt, timeAt, arcAt, farthestArc, GAME_GRAVITY } from '../dist/core/ballistics.js';
 import { num } from '../dist/core/explain.js';
 import { hitDamage, solveMatchup } from '../dist/core/combat.js';
 import { compareAttacks } from '../dist/core/compare.js';
@@ -132,5 +132,16 @@ check(compareAttacks(hulk, [{ weaponId: 'anti-materiel' }], { distance: 100 }).e
 check(compareAttacks(hulk, [{ weaponId: 'anti-materiel' }]).entries[0].hits === fewest(0), 'comparison defaults to 0 m');
 
 const linked = modes.filter(mode => mode.record).length;
+
+// Range by angle (user request 2026-11-30): without drag it is the textbook v^2 sin(2a) / g; with it, the 40 mm grenade
+// goes farthest near 30 degrees, not 45; a shot whose lifetime ends it in the air (the Eruptor's 1 s) has no landing.
+{
+  const plain = { velocity: 50, gravity: 1, lifetime: 0, caliber: 0, mass: 1, drag: 0 };
+  for (const deg of [10, 30, 45]) near(arcAt(plain, deg).range, 50 ** 2 * Math.sin(2 * deg * Math.PI / 180) / GAME_GRAVITY, 0.1, `no-drag range at ${deg} degrees`);
+  check(farthestArc(plain).deg === 45, 'no drag: 45 degrees is farthest');
+  const grenade = farthestArc(projectileBallistics['GL-21_P']);
+  check(grenade.deg === 30 && Math.round(grenade.range) === 111, `40 mm grenade farthest at 30 degrees, 111 m (${grenade.deg}, ${grenade.range})`);
+  check(arcAt(projectileBallistics['R-36_P'], 30) === null, 'the Eruptor round ends in the air');
+}
 
 console.log(`PASS ballistics: ${checks} checks (${Object.keys(projectileBallistics).length} projectile records, ${linked} combat modes with a projectile record).`);
