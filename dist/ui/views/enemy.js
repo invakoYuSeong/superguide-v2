@@ -13,7 +13,8 @@ import { ignitionOf } from '../../data/enemy-ignition.js';
 import { difficultyIcons } from '../../data/difficulty-icons.js';
 import { factionGuides } from '../../data/faction-data.js';
 import { stratagems, stratagemById } from '../../core/catalog.js';
-import { solveMatchup, withHitAssumption, spearCannotLock, partPool, isFatal, FATAL } from '../../core/combat.js';
+import { solveMatchup, withHitAssumption, spearCannotLock, partPool, isFatal, FATAL, explosionsOf } from '../../core/combat.js';
+import { blastZoneIds } from '../../data/blast-zone-ids.js';
 import { compareAttacks } from '../../core/compare.js';
 import { enemySize, isLargeEnemy, SIZE_NAMES } from '../../core/enemy-size.js';
 import { solveAccumulation, noFatalPart } from '../../core/accumulate.js';
@@ -521,9 +522,23 @@ function matchupSection(enemy, entries) {
     ${verdict(enemy, weapon, mode, matchup, reference)}
     ${wikiReferenceBlock(reference, unitOf(mode, reference?.hits).unit)}
     ${mode && !mode.unsupported ? html`<div class="parts">${matchup.rows.map(row => partCard(row, enemy, mode, row === matchup.best))}</div>` : ''}
+    ${blastSimBlock(enemy, mode)}
     <p class="sources">${external(enemy.source, L('적 부위 수치', 'Enemy part stats'))} ${external(profile?.source || weapon.source, L('무기 수치', 'Weapon stats'))} ${profile?.extraSource ? external(profile.extraSource, L('광선 세부 수치', 'Beam details')) : ''} ${external(damageSource, L('피해 계산 규칙', 'Damage rules'))}
       <span>${L(`적 자료 ${enemy.checkedAt || combatCheckedAt} · 무기 자료 ${profile?.checkedAt || combatCheckedAt} 확인`, `Enemy data checked ${enemy.checkedAt || combatCheckedAt} · weapon data ${profile?.checkedAt || combatCheckedAt}`)}</span></p>
   </section>`;
+}
+
+// --- Blast part simulation (ui/blast-sim.js, loaded when opened): one blast of this mode placed next to the enemy's
+// part shapes from the game data sheets (user request 2026-11-30). Only for enemies with shapes and modes that explode.
+const blastIds = new Set(blastZoneIds);
+const loadBlastSim = () => import('../blast-sim.js').catch(console.error);
+function blastSimBlock(enemy, mode) {
+  if (!mode || mode.unsupported || !blastIds.has(enemy.id)) return '';
+  const blasts = explosionsOf(mode).filter(b => b.radius > 0 && b.durable > 0).map(b => ({ standard: b.standard, durable: b.durable, ap: b.ap, innerRadius: b.innerRadius ?? 0, radius: b.radius }));
+  if (!blasts.length) return '';
+  if (state.blastSimOpen) loadBlastSim();
+  return html`<details class="block disclosure blast-sim-block" data-blast-sim ${state.blastSimOpen ? raw('open') : ''}><summary><h3>${L('폭발 위치 시뮬레이션', 'Blast placement simulation')}</h3></summary>
+    <blast-sim data-enemy="${enemy.id}" data-blasts="${JSON.stringify(blasts)}"></blast-sim></details>`;
 }
 
 // --- Comparison: the same enemy (and optionally the same part) for up to three weapons ---
@@ -734,8 +749,18 @@ export function mount(container, context) {
   root.addEventListener('change', onChange);
   root.addEventListener('input', onInput);
   root.addEventListener('click', onClick);
+  // The blast simulation can sit in the page or in the part-by-part sheet: listen on the document.
+  if (!blastToggleBound) {
+    blastToggleBound = true;
+    document.addEventListener('toggle', event => {
+      if (!event.target.matches?.('[data-blast-sim]')) return;
+      state.blastSimOpen = event.target.open;
+      if (state.blastSimOpen) loadBlastSim();
+    }, true);
+  }
   bindTips();
 }
+let blastToggleBound = false;
 
 // Shared by the page and the part-by-part sheet (listenToSheet); `scope` is where the event came from.
 function onChange(event) {

@@ -730,6 +730,37 @@ html:has(dialog:modal), html:has(dialog:modal) body { overflow: hidden; }
 .strike-sim-compare[open] { display: grid; gap: 8px; }
 .strike-sim-compare td { font-variant-numeric: tabular-nums; }
 .strike-sim-compare tr[aria-current="true"] { background: var(--accent-soft); }
+/* Blast placement simulation (blast-sim.js) in the enemy matchup: a top and a side view of the part shapes with the
+   blast's circles, the totals and a table by part. */
+.blast-sim-block { container-type: inline-size; }
+.blast-sim-block[open] > summary { margin-bottom: 8px; }
+blast-sim { display: grid; gap: 12px; }
+.blast-sim-ctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 12px; }
+.blast-sim-ctl label { display: grid; gap: 4px; font-size: 12.5px; font-weight: 650; color: var(--text-3); }
+.blast-sim-ctl select, .blast-sim-ctl input { font: 600 14px var(--font); color: var(--text); background: var(--bg-raise); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 7px 9px; width: 100%; min-width: 0; }
+.blast-sim-xyz { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.blast-sim-views { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.blast-sim-views figure { margin: 0; display: grid; gap: 4px; }
+.blast-sim-views figcaption { font-size: 12.5px; font-weight: 650; color: var(--text-2); }
+.blast-sim-views svg { display: block; width: 100%; height: 300px; background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm); touch-action: none; cursor: crosshair; }
+.blast-sim-views .grid { stroke: var(--line); }
+.blast-sim-views .ground { stroke: var(--line-strong); stroke-width: 1.5; }
+.blast-sim-views .body { fill: var(--text-3); stroke: none; }
+.blast-sim-views .zone { fill: var(--text-3); stroke: var(--text-3); }
+.blast-sim-views .hit { fill: var(--bleed); stroke: var(--bleed); }
+.blast-sim-views .cap { fill: none; stroke-linecap: round; }
+.blast-sim-views .outer { fill: var(--bleed); fill-opacity: .06; stroke: var(--bleed); stroke-dasharray: 4 4; }
+.blast-sim-views .inner { fill: var(--bleed); fill-opacity: .12; stroke: var(--bleed); }
+.blast-sim-views .centre { fill: var(--accent); stroke: var(--field); stroke-width: 2; }
+.blast-sim-views .scale { stroke: var(--text-2); stroke-width: 1.6; }
+.blast-sim-views text { font: 650 11px var(--font); fill: var(--text-2); stroke: var(--field); stroke-width: 3px; paint-order: stroke; }
+.blast-sim-stats dd { font-variant-numeric: tabular-nums; }
+@container (min-width: 520px) { .detail-grid.blast-sim-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } .detail-grid.blast-sim-stats > div:last-child:nth-child(odd) { grid-column: auto; } }
+.blast-sim-verdict { font-size: 14px; color: var(--text-2); }
+.blast-sim-verdict b { color: var(--text); }
+.blast-sim-table td, .blast-sim-table th { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.blast-sim-table tr.off td, .blast-sim-table tr.off th { color: var(--text-3); }
+@container (max-width: 560px) { .blast-sim-views { grid-template-columns: minmax(0, 1fr); } .blast-sim-views svg { height: 260px; } }
 /* Recoil simulation (recoil-sim.js). */
 .recoil-sim-block { container-type: inline-size; }
 .recoil-sim-block[open] > summary { margin-bottom: 8px; }

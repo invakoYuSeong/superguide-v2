@@ -14,3 +14,5 @@
 # Armor passive icons are Wiki originals checked by SHA-1; keep their bytes.
 /dist/assets/armor/*.svg -text
 /dist/data/strike-sim.js text eol=lf
+/dist/data/blast-zones.js text eol=lf
+/dist/data/blast-zone-ids.js text eol=lf

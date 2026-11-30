@@ -1,0 +1,51 @@
+// Blast placement simulation (ui/blast-sim.js, core/blast-zones.js, data/blast-zones.js): the generated data matches
+// its sources, distances are exact, and the known case holds (the Breacher kills a Fleshmob in one blast: the HD2
+// project's note, three head chunks or two and a body piece in one blast).
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { blastZonesText } from './build-blast-zones.mjs';
+import { blastZones } from '../dist/data/blast-zones.js';
+import { blastZoneIds } from '../dist/data/blast-zone-ids.js';
+import { blastAt, boundsOf, distanceTo, hullDistance } from '../dist/core/blast-zones.js';
+import { explosionsOf } from '../dist/core/combat.js';
+import { personalProfiles } from '../dist/core/personal-combat.js';
+
+let checks = 0;
+const ok = (condition, message) => { assert(condition, message); checks++; };
+const text = await blastZonesText();
+ok(text.zones === await readFile(new URL('../dist/data/blast-zones.js', import.meta.url), 'utf8'), 'blast-zones.js is stale (run node scripts/build-blast-zones.mjs)');
+ok(text.ids === await readFile(new URL('../dist/data/blast-zone-ids.js', import.meta.url), 'utf8'), 'blast-zone-ids.js is stale (run node scripts/build-blast-zones.mjs)');
+ok(JSON.stringify(blastZoneIds) === JSON.stringify(Object.keys(blastZones)), 'the id list names the enemies with zones');
+
+// Distances: a box given by its 8 corners against the exact box distance, a sphere and a capsule by hand.
+let seed = 11;
+const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+for (let i = 0; i < 2000; i++) {
+  const mn = [rnd() * 4 - 2, rnd() * 4 - 2, rnd() * 4 - 2], mx = mn.map(v => v + 0.1 + rnd() * 3);
+  const v = []; for (const x of [mn[0], mx[0]]) for (const y of [mn[1], mx[1]]) for (const z of [mn[2], mx[2]]) v.push([x, y, z]);
+  const q = [rnd() * 10 - 5, rnd() * 10 - 5, rnd() * 10 - 5];
+  const exact = Math.hypot(...[0, 1, 2].map(k => Math.max(mn[k] - q[k], 0, q[k] - mx[k])));
+  ok(Math.abs(hullDistance(v, q) - exact) < 1e-9, `hull distance matches the box (${exact})`);
+}
+ok(Math.abs(distanceTo({ t: 's', c: [0, 0, 1], r: 0.5 }, { x: 0, y: 2, z: 1 }) - 1.5) < 1e-12, 'sphere distance');
+ok(Math.abs(distanceTo({ t: 'c', a: [0, 0, 0], b: [0, 2, 0], r: 0.25 }, { x: 1, y: 1, z: 0 }) - 0.75) < 1e-12, 'capsule distance');
+ok(distanceTo({ t: 'h', v: [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]], r: 0 }, { x: 0.1, y: 0.1, z: 0.1 }) === 0, 'inside a hull is 0');
+
+// Every zone has a shape and values to count with.
+for (const [id, enemy] of Object.entries(blastZones)) {
+  ok(enemy.zones.length && enemy.zones.every(z => z.sh.length && Number.isFinite(z.hp) && Number.isFinite(z.armor)), `${id}: zones with shapes and values`);
+  ok(Number.isFinite(enemy.main.hp) && enemy.main.hp > 0, `${id}: main health`);
+}
+
+// The Breacher's blast placed among a Fleshmob's chunks kills it in one blast somewhere.
+{
+  const attack = { standard: 0, durable: 0, explosions: explosionsOf(personalProfiles.breacher.modes[0]).filter(b => b.radius > 0) };
+  const enemy = blastZones.fleshmob, { mn, mx } = boundsOf(enemy);
+  let best = null;
+  for (let x = mn[0]; x <= mx[0]; x += 0.25) for (let y = mn[1]; y <= mx[1]; y += 0.25) for (let z = 0; z <= mx[2]; z += 0.25) {
+    const r = blastAt(enemy, attack, { x, y, z });
+    if (!best || r.mainTotal > best.mainTotal) best = r;
+  }
+  ok(best.kill?.hits === 1, `Breacher kills a Fleshmob in one blast (best ${best.mainTotal} of ${enemy.main.hp})`);
+}
+console.log(`PASS blast sim: ${checks} checks (${Object.keys(blastZones).length} enemies with zone shapes).`);
