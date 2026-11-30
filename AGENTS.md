@@ -32,6 +32,7 @@
 ## 데이터 원칙
 
 - 수치는 [Helldivers Wiki](https://helldivers.wiki.gg/)와 위키 datamine을 따릅니다. 출처 없이 숫자를 손으로 고치지 않습니다. 검사가 실패합니다.
+- 단, 적 3D 모델처럼 패치로 바뀌지 않아 한 번만 가져오면 되는 자료(게임 파일에서 뽑은 모델·부위 모양 등)는 위 원칙의 예외입니다. 출처는 그 파일을 만드는 스크립트나 파일 머리 주석에 적습니다.
 - 확인되지 않은 값은 0으로 채우지 않고 '미확인'·'계산 보류'로 둡니다.
 - 생성 파일(`db/weapons.js`, `dist/data/personal-weapons.js`, `dist/data/personal-profiles.js`, `dist/data/enemy-sizes.js`)은 직접 고치지 말고 생성 스크립트로 다시 만드세요. 이 파일들은 줄바꿈이 LF여야 합니다.
 - 데이터의 한국어 문구를 바꾸면 `dist/i18n/en/` 사전의 영어도 함께 고쳐야 합니다. `npm run check`가 빠진 영어를 알려 줍니다.
