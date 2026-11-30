@@ -262,7 +262,13 @@ export const conditions = [
    "Impact spots glow blue on the ground. A hit kills you even with a Shield Generator Pack.",
    "It falls across the whole map, so it can destroy objectives far from the Helldivers."
   ],
-  "revision": 90432
+  "revision": 90432,
+  "tips": [
+   "가까이 떨어지면 맞지 않아도 체력 대부분을 잃습니다(예: 5.5m 거리에서 체력 125 중 107)."
+  ],
+  "tipsEn": [
+   "One landing close by takes most of your health without a direct hit (for example 107 of 125 health at 5.5 m)."
+  ]
  },
  {
   "id": "volcanic-activity",
