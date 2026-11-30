@@ -13,3 +13,4 @@
 /dist/data/armor-images.js text eol=lf
 # Armor passive icons are Wiki originals checked by SHA-1; keep their bytes.
 /dist/assets/armor/*.svg -text
+/dist/data/strike-sim.js text eol=lf

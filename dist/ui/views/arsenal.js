@@ -9,6 +9,7 @@ import { html, raw, render, $, $$, icon, keycaps, badge, external } from '../dom
 import { blastFigure, blastCaption } from '../blast.js';
 import { ballisticsBlock } from '../ballistics-view.js';
 import { recoilSimBlock } from '../recoil-sim.js';
+import { strikeSimBlock } from '../strike-sim.js';
 import { modeIcon } from '../mode-icons.js';
 import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FORCE_NOTE, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { supportProjectileRecords, propelledModes } from '../../data/support-records.js';
@@ -651,11 +652,15 @@ const statGrid = (item, effects = [], expanded = false) => {
     ...(unlock ? [{ label: L('해금', 'Unlock'), text: L(`레벨 ${unlock.level}`, `Level ${unlock.level}`), caption: unlock.requisition ? L(`요청 신청서 ${num(unlock.requisition)}`, `${num(unlock.requisition)} Requisition Slips`) : L('처음부터 사용 가능', 'Available from the start') }] : []),
   ];
   // Extra cells from the data (numbers the stats above have no slot for), placed with their group.
+  // A count that a ship module raises (modules: More Guns +1 salvo on the 380 and 120, XXL Weapons Bay +1 bomb)
+  // follows the list's ship module choice, on by default (user decision 2026-11-28).
   const UNIT_EN = { '발': '', '회': '', '개': '', '초': 's' };
+  const withModules = cell => cell.modules != null && modulesOn();
   const extra = after => (item.extraStats ?? []).filter(cell => (cell.after ?? 'damage') === after)
-    .map(cell => statCell({ label: cell.label, icon: cell.icon, text: typeof cell.value === 'number' ? num(cell.value) : cell.value, unit: lang === 'en' ? UNIT_EN[cell.unit] ?? cell.unit : cell.unit,
+    .map(cell => statCell({ label: cell.label, icon: cell.icon, text: withModules(cell) ? num(cell.modules) : typeof cell.value === 'number' ? num(cell.value) : cell.value, unit: lang === 'en' ? UNIT_EN[cell.unit] ?? cell.unit : cell.unit,
       // A warning part (the overcharge) shows in the overcharge blast note's colour (user request 2026-11-26).
-      caption: cell.warn ? html`${cell.caption ? html`${cell.caption} · ` : ''}<span class="force-note">${cell.warn}</span>` : cell.caption }));
+      caption: cell.warn ? html`${cell.caption ? html`${cell.caption} · ` : ''}<span class="force-note">${cell.warn}</span>`
+        : withModules(cell) ? (cell.caption === '기본' ? L('함선 모듈 적용', 'With ship modules') : html`${cell.caption} · ${L('함선 모듈 적용', 'with ship modules')}`) : cell.caption }));
   // A direct hit that practically never happens (a carrier shell bursting in the air) is flagged in orange.
   if (item.directWarn) direct.warn = item.directWarn;
   // Direct, durable, then blast damage (user request 2026-11-26).
@@ -716,10 +721,12 @@ export function stratagemDetail(item, { demolition = false, force = null, header
     ? raw(rangeGrid(...[chargeRecords[0], chargeRecords.at(-1)].map(record => String(ballisticsBlock([{ label: '', record }], expanded, recoilStats(`arsenal/${item.id}`))))))
     : ballisticsBlock(Object.entries(supportProjectileRecords[item.id] ?? DETAIL_RECORDS[item.id] ?? {}).map(([modeId, record]) => ({ label: T(item.variants?.find(v => v.id === modeId)?.name) ?? MODE_LABELS[modeId] ?? item.name, record, propelled: propelledModes[item.id]?.includes(modeId) })), expanded, recoilStats(`arsenal/${item.id}`));
   const recoilSim = recoilSimBlock(`arsenal/${item.id}`, expanded);
+  // Orbital and Eagle strikes: where and when the shells or bombs land, after the blast radius (strike-sim.js).
+  const strikeSim = strikeSimBlock(item.id, expanded);
   const statsLayout = expanded
     ? html`${timing}${variantStats || !blasts ? base : detailColumns(base, blasts)}
-      ${firing}${ballistics}${recoilSim}${changes}${detailColumns(spread, defense)}${durability}`
-    : html`${timing}${firing}${base}${blasts}${spread}${durability}${defense}${ballistics}${recoilSim}${changes}`;
+      ${strikeSim}${firing}${ballistics}${recoilSim}${changes}${detailColumns(spread, defense)}${durability}`
+    : html`${timing}${firing}${base}${blasts}${strikeSim}${spread}${durability}${defense}${ballistics}${recoilSim}${changes}`;
   const heroHead = html`<div class="detail-id${expandable && !item.input ? ' item-detail-actions' : ''}"><img class="strat-icon large" src="${wikiIcons[item.id]?.src}" alt="" width="64" height="64">
       <div><h2 id="${titleId}">${item.name}</h2><p>${subtitle(item)}</p>
       <div class="chips" style="margin-top:6px">${badge(cat.name, 'outline')}${warbondChip('arsenal', item.id)}${charge ? badge(`AP ${charge[0].ap}~${charge[1].ap} · ${apBandOf(charge[0]).name}~${apBandOf(charge[1]).name}`, 'accent') : item.ap != null ? badge(`AP ${item.ap} · ${apBandOf(item).name}`, 'accent') : ''}${item.tags.map(tag => badge(tag))}${stratagemStats[item.id]?.oneHanded ? badge(L('한손', 'One-handed')) : ''}${holeTag(item)}${reloadTags(item)}</div>${holeNote(item)}</div>

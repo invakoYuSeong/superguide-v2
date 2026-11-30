@@ -20,6 +20,10 @@ const FILES = [
   ['시스템.json', 'system.json'],
   ['README.md', 'README.md'],
   ['반동_재현.md', 'recoil_reconstruction.md'],
+  // Strike simulation (scripts/build-strike-sim.mjs): measured Eagle drop layouts, and the values the game data does
+  // not give (measured spread, farthest shell, flight and arrival times, Eagle headings), with their sources inside.
+  ['스트라타젬_실측.json', 'strike_measured.json'],
+  ['스트라타젬_시뮬레이터.json', 'strike_sim.json'],
 ];
 const input = process.argv[2];
 if (!input) throw new Error('Usage: node scripts/tools/import-game-sheets.mjs <path to 소스/자료/게임시트>');

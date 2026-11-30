@@ -703,6 +703,33 @@ html:has(dialog:modal), html:has(dialog:modal) body { overflow: hidden; }
 .ballistic-block[open] > summary { margin-bottom: 8px; }
 .ballistic { display: grid; gap: 14px; margin-bottom: 16px; }
 .ballistic h4 { font-size: 13.5px; font-weight: 750; color: var(--text); }
+/* Strike simulation (strike-sim.js): stats, a top-down impact map, a timeline and the playback controls. */
+.strike-sim-block { container-type: inline-size; }
+.strike-sim-block[open] > summary { margin-bottom: 8px; }
+.strike-sim { display: grid; gap: 12px; }
+/* The numbers are a .detail-grid table like the key stats; four or five across when there is room. */
+.strike-sim-stats dd { font-variant-numeric: tabular-nums; }
+@container (min-width: 520px) { .detail-grid.strike-sim-stats { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } .detail-grid.strike-sim-stats > div:last-child:nth-child(odd) { grid-column: auto; } }
+.strike-sim-field { position: relative; height: 300px; background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+.strike-sim-field > svg, .strike-sim-tl > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The timeline and the playback controls share one panel, so the ticks stand on a background (user request 2026-11-28). */
+.strike-sim-player { display: grid; gap: 4px; padding: 6px 12px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.strike-sim-tl { position: relative; height: 40px; }
+.strike-sim .lbl text { font-size: 11px; font-weight: 750; fill: var(--text-2); stroke: var(--field); stroke-width: 3px; stroke-linejoin: round; paint-order: stroke; }
+.strike-sim-ctl { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.strike-sim-ctl input[type=range] { flex: 1 1 140px; accent-color: var(--accent); }
+.strike-sim-ctl output { min-width: 5.5em; font: 700 15px/1 var(--cond); color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.strike-sim-option { display: flex; gap: 6px 8px; align-items: center; }
+.strike-sim-option > span { flex: none; font-size: 13px; font-weight: 650; color: var(--text-2); }
+.strike-sim-cap { font-size: 13.5px; color: var(--text-2); }
+.strike-sim-cap b { color: var(--text); }
+.strike-sim .caption { font-size: 12.5px; color: var(--text-3); }
+@container (max-width: 420px) { .strike-sim-field { height: 260px; } }
+/* 'At a glance' under a toggle (the arrow and heading come from .planet-effects): every simulated orbital and
+   Eagle, the open one marked. */
+.strike-sim-compare[open] { display: grid; gap: 8px; }
+.strike-sim-compare td { font-variant-numeric: tabular-nums; }
+.strike-sim-compare tr[aria-current="true"] { background: var(--accent-soft); }
 /* Recoil simulation (recoil-sim.js). */
 .recoil-sim-block { container-type: inline-size; }
 .recoil-sim-block[open] > summary { margin-bottom: 8px; }
