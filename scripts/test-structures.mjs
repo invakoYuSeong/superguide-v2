@@ -63,11 +63,12 @@ for (const structure of structures.filter(item => item.page)) {
   const forces = forcesOn(page.text);
   for (const route of structure.routes) {
     if (route.threshold == null) ok(!forces.size && !tableRows[structure.id], `${structure.id}/${route.id}: left unverified only while the wiki gives no threshold`);
-    // A threshold the user set stands only while the wiki still gives none.
+    // A threshold from the game's destruction settings stands on its own; one the user set only while the wiki gives none.
+    else if (route.thresholdSource === 'game') ok(Number.isFinite(route.threshold), `${structure.id}/${route.id}: game threshold is a number`);
     else if (route.thresholdSource === 'user') ok(!forces.size && !tableRows[structure.id], `${structure.id}/${route.id}: user threshold ${route.threshold} only while the wiki gives none`);
     else ok(forces.has(route.threshold) || tableRows[structure.id]?.[route.id], `${structure.id}/${route.id}: threshold ${route.threshold} is on the wiki page`);
   }
-  if (structure.health) {
+  if (structure.health && structure.healthFrom !== 'game') {
     const h = structure.health;
     ok(healthRows(page.text).some(row => row.hp === h.hp && row.armor === h.armor && row.durability === h.durability && row.exdr === h.exdr),
       `${structure.id}: health ${h.hp} / armor ${h.armor} / durability ${h.durability}% / ExDR ${h.exdr}% is an Anatomy row`);
@@ -76,15 +77,14 @@ for (const structure of structures.filter(item => item.page)) {
 for (const id of ['stalker-lair', 'infested-tower', 'spore-lung', 'bio-processor', 'megafactory-gate', 'terrorist-memorial',
   'transmission-network', 'cooling-tower', 'gazer', 'gazer-spire', 'warp-gate']) ok(byId.get(id)?.page, `${id}: added with its wiki page`);
 
-// --- User-specified thresholds ---------------------------------------------------------
-// Where the wiki gives no threshold, the user may set one (thresholdSource 'user').
-// The Transmission Network tower's 30 is the user's value (2026-11-26); its note
-// tells the reader that the number is not from the wiki.
+// --- Thresholds the wiki does not give ---------------------------------------------------
+// Where the wiki gives no threshold, the user may set one (thresholdSource 'user', its note tells the reader the number
+// is not from the wiki) or the game's destruction settings give it (thresholdSource 'game', HD2 project 2026-11-29).
 const userRoutes = structures.flatMap(structure => structure.routes.filter(route => route.thresholdSource !== undefined).map(route => [structure, route]));
-ok(userRoutes.every(([, route]) => route.thresholdSource === 'user' && Number.isFinite(route.threshold)), 'thresholdSource is only "user", on a number');
-assert.deepEqual(userRoutes.map(([structure, route]) => `${structure.id}/${route.id}=${route.threshold}`), ['transmission-network/tower=30'], 'user-specified thresholds');
+ok(userRoutes.every(([, route]) => ['user', 'game'].includes(route.thresholdSource) && Number.isFinite(route.threshold)), 'thresholdSource is "user" or "game", on a number');
+assert.deepEqual(userRoutes.map(([structure, route]) => `${structure.id}/${route.id}=${route.threshold}`), ['transmission-network/tower=30', 'transmission-network/dish=10'], 'thresholds the wiki does not give');
 for (const [structure, route] of userRoutes) {
-  ok(structure.page && structure.note?.includes(`철거력 ${route.threshold}은 위키 수치가 아니라`), `${structure.id}: note says the threshold ${route.threshold} is not from the wiki`);
+  if (route.thresholdSource === 'user') ok(structure.page && structure.note?.includes(`철거력 ${route.threshold}은 위키 수치가 아니라`), `${structure.id}: note says the threshold ${route.threshold} is not from the wiki`);
   const passes = Object.values(demolitionProfiles).flatMap(profile => profile.modes.map(mode => solveDemolition(structure, profile, mode, { jammerDisabled: true })));
   ok(passes.some(result => result.method === 'force') && passes.every(result => result.reason !== 'threshold-unknown'), `${structure.id}: the user threshold gives verdicts`);
 }

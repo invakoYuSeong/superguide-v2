@@ -11,7 +11,9 @@ const building = (id, name, faction, routes, tip, extra = {}) => ({ id, name, fa
 // Demolition thresholds and health are separate destruction paths. An absent
 // health record means no reviewed health path; it does not create an HP pool.
 // A null threshold means the wiki gives none: the route stays unverified.
-// thresholdSource 'user' marks a threshold the user set where the wiki gives none.
+// thresholdSource 'user' marks a threshold the user set where the wiki gives none; 'game' one from the game's
+// destruction settings (generated_destruction_settings.dl_bin, the grade at +28 times 10, which matches every wiki
+// threshold of the 11 structures checked; HD2 project 2026-11-29). healthFrom 'game' marks health from game data.
 // Structures with `page` and `revision` (added 2026-11-09) cite that wiki page in
 // db/source/wiki_structures.json; thresholds named in the Demolition summary
 // table (db/source/wiki_names.json, revision 141088) are taken from it.
@@ -36,13 +38,15 @@ export const structures = [
   building('bio-processor', '바이오 프로세서', '오토마톤', [route('processor', '프로세서 본체', 40)], '장갑이 거의 없어 대부분의 무기로 체력을 깎을 수 있습니다. 철거력 40 공격(이글 공중타격, C4 팩 등)이면 한 번에 무너집니다. 가까이 가면 지옥폭탄도 호출할 수 있습니다.', { health: health(5000, 1, 0), healthSource: wiki('Enemy_Bio-Processors'), page: 'Enemy Bio-Processors', revision: 142048 }),
   building('megafactory-gate', '메가팩토리 게이트', '오토마톤', [route('gate', '게이트', 40)], '메가팩토리 외벽의 닫힌 출입문입니다. 철거력 40 공격으로 철거하세요. 내구도가 800%라 내구 피해 비율이 87.5% 이하인 공격은 체력에 피해를 주지 못합니다. 오토마톤이 다가오면 열리기도 합니다.', { health: health(6000, 4, 800), healthSource: wiki('Automaton_Megafactory#Gates'), page: 'Automaton Megafactory', revision: 136681 }),
   building('terrorist-memorial', '테러리스트 기념물', '오토마톤', [route('statue', '테러리스트 기념물 한 개', 30)], '메가팩토리 안의 오토마톤·사이보그 기념 조각상입니다. 하나씩 철거력 30 공격으로 부수세요. 폭발형 지원 무기와 대부분의 수류탄으로 충분합니다.', { source: wiki('Erase_Terrorist_Memorials'), page: 'Erase Terrorist Memorials', revision: 134868 }),
-  // The wiki gives no threshold for the tower; 30 (any attack, not only explosions) is the user's own value
-  // (2026-11-26; 10 explosive-only before), marked thresholdSource 'user' and checked in test-structures.mjs.
-  building('transmission-network', '전송 네트워크', '오토마톤', [route('tower', '전송탑', 30, false, { thresholdSource: 'user' })], '송신기 판은 소총 사격으로도 하나씩 부술 수 있습니다. 탑 전체는 철거력 30 이상의 공격(예: 퀘이사 캐넌)으로 무너뜨릴 수 있고, 이때 송신기도 함께 부서집니다.', { source: wiki('Destroy_Transmission_Network'), page: 'Destroy Transmission Network', revision: 142145, note: '위키에 탑의 필요 철거력이 없어, 철거력 30은 위키 수치가 아니라 이 사이트가 정한 값입니다. 송신기 판의 체력은 위키에 없어 계산하지 않습니다.' }),
+  // The wiki gives no threshold: the game's destruction grade is 3 for the tower (cyborg_network_tower/
+  // cy_network_tower, force 30, the value the user had set on 2026-11-26) and 1 for a dish (cy_network_tower_dish, 10).
+  building('transmission-network', '전송 네트워크', '오토마톤', [route('tower', '전송탑', 30, false, { thresholdSource: 'game' }), route('dish', '송신기 판 한 개', 10, false, { thresholdSource: 'game' })], '송신기 판은 소총 사격으로도 하나씩 부술 수 있습니다. 탑 전체는 철거력 30 이상의 공격(예: 퀘이사 캐넌)으로 무너뜨릴 수 있고, 이때 송신기도 함께 부서집니다.', { source: wiki('Destroy_Transmission_Network'), page: 'Destroy Transmission Network', revision: 142145, note: '송신기 판의 체력은 위키에 없어 계산하지 않습니다.' }),
   // Destroy Command Bunkers page: the wiki gives no demolition force for the bunker (its objective is a Hellbomb), so
   // the route stays unverified and the main body's health (Anatomy 'Main': 2,500, armor 6) is the path (user request
   // 2026-11-26: a structure, so on the demolition page; its turrets are the enemy page's Bunker Turret).
   // Only its health brings it down: no demolition force destroys it (user decision 2026-11-27).
+  // The game's destruction grade of the bunker (body, sides and roof) is 9, force 90, above any weapon: only its
+  // health brings it down (HD2 project 2026-11-29, as the transmission network's grades).
   building('command-bunker', '지휘 벙커', '오토마톤', [route('bunker', '벙커 본체', null, false, { healthOnly: true })], '임무에서는 지옥폭탄으로 부숩니다. 벙커 옆에 지옥폭탄을 불러 작동시키면 10초 뒤에 넓은 범위를 휩쓸며 터지니, 그 전에 멀리 피하세요. 지옥폭탄 없이 부수려면 관통 6 대전차 무기로 둘레의 벽이 아니라 벙커 본체(장갑 6)를 맞혀 체력을 깎아야 합니다.', { health: health(2500, 6), source: wiki('Destroy_Command_Bunkers'), healthSource: wiki('Destroy_Command_Bunkers'), page: 'Destroy Command Bunkers', revision: 137723, tactics: ['스피어, 솔로 사일로, 바스티온 Mk XVI 주포는 1발, 일회성 대전차, 퀘이사 캐넌, 얼티메이텀, 무반동포는 2발에 부서지고, C4 팩과 테르밋은 2개를 붙이면 부서집니다. 평탄화기는 본체 한 곳만 맞히면 2발이지만, 폭발이 여러 부위에 함께 맞으면 1발로도 부서집니다.', '대전차 거치포와 벌목꾼 엑소슈트 대포는 거리에 따라 3~4발, 애국자 엑소슈트 로켓과 코만도는 4발에 부서집니다.', "벙커 위의 포탑과 포곽은 먼 거리에서도 먼저 공격해 옵니다. 오토캐넌, 에포크 같은 관통 4 지원 무기로 멀리서 부수거나, 선택 목표 '오토마톤 방어 시스템 침해하기'를 완료하면 모두 멈춥니다."], note: '철거력으로는 부서지지 않고, 본체 체력을 깎아야만 부술 수 있습니다.' }),
   building('cooling-tower', '냉각 탑', '오토마톤', [route('tower', '냉각 탑 본체', 50)], '사이보그 생산 시설 임무의 하위 목표입니다. 지옥폭탄 외에도 철거력 50 공격(휴대용 지옥폭탄, 이글 500kg 폭탄, 궤도 포격 등)으로 부술 수 있습니다. 위키는 궤도 가스·EMS·연막 타격은 탄체를 직접 맞혀야 한다고 적고 있습니다.', { source: wiki('Halt_Cyborg_Production'), page: 'Halt Cyborg Production', revision: 130623 }),
   building('warp-ship', '착륙한 워프 함선', '일루미닛', [route('hull', '함선 외벽', 50, false, { nonExplosiveUncertain: true }), route('door', '열린 출입구 안쪽', 20, true, { opening: true })], '보호막을 제거하고 열린 출입구 안에 폭발을 넣는 것이 기본 경로입니다. 본체 폭발 피해는 2.5배입니다.', { health: health(5000, 5, 100, -150), source: wiki('Grounded_Warp_Ship'), healthSource: wiki('Grounded_Warp_Ship'), condition: 'shield', note: '외벽의 비폭발 공격 허용 여부는 위키 표끼리 다릅니다. 직접 파괴 사례가 확인된 궤도 지원 외에는 해당 경로를 확정하지 않습니다.', tactics: ['방어막은 총으로 쏘아 깨뜨릴 수 있고, 깨진 뒤 15초가 지나면 다시 생깁니다. 폭발물이 안에 있는 동안 방어막이 돌아오면 철거가 막힙니다.', '방어막은 가득 차 있으면 파란색이고, 깎일수록 떨리면서 보라색으로 바뀝니다.', '방어막이 있어도 궤도 가스 타격, 궤도 레이저, 궤도 정밀 타격, 궤도 레일캐넌 타격, 이글 500kg 폭탄은 부술 수 있습니다. 출입구 앞 경사로에 던지면 확실합니다.', '테르밋 하나, C4 팩 한 개, 얼티메이텀 한 발은 방어막이 있어도 어디에 맞든 부숩니다.'], tacticsRef: { page: 'Grounded Warp Ship', revision: 142053 }, tips: ['방어막 위에 붙은 테르밋은 방어막이 깨지면 떨어질 수 있습니다. 브리처도 테르밋을 쏘는 무기라 마찬가지입니다.', '지지대(다리)는 멜타건 2발이면 됩니다. 멜타마인은 다리 옆에 놓고 쏴서 터뜨리세요.', '브리처는 최대 약 400 m 거리에서도 함선을 맞혀 한 발에 부술 수 있어, 가까이 가지 않고 처리할 수 있습니다.'] }),
@@ -54,6 +58,9 @@ export const structures = [
   // 2026-11-29; the meter saw 4 of them at 180 health broken while the Cognitive Disruptor effect went off).
   building('disruptor-psu', '인지 분열기 배터리', '일루미닛', [route('power', '배터리 한 개', 30)], '주변 배터리 한 개 기준입니다. 시설 전체의 임무 완료 조건과 구분하세요.', { health: health(180, 0), healthSource: structureDamageSource, tactics: ['인지 분열기 200m 안에서는 모든 스트라타젬의 이름이 가려지고 호출 코드가 다른 코드로 바뀝니다. 바뀐 코드는 화살표 하나하나가 무작위로 섞이는 것이 아니라 다른 스트라타젬의 코드 등 정해진 목록에서 나옵니다.', '인지 분열기 본체는 지원 무기나 스트라타젬으로 부술 수 없습니다. 궤도 네이팜 폭격, 궤도 120mm·380mm 고폭 폭격 같은 궤도 포격을 던지면 배터리를 쉽게 부술 수 있습니다.'], tacticsRef: { page: 'Cognitive Disruptor', revision: 129789 }, tips: ['인지 분열기 본체가 아니라 근처의 배터리 4개를 찾아 부수면 꺼집니다. 장갑이 없어 주무기로 쏘면 충분합니다.'] }),
   building('monolith', '모노리스', '일루미닛', [route('monolith', '모노리스 본체', 60)], '지옥폭탄이나 SEAF 소형 핵탄두의 중심부로 철거하세요.', { source: wiki('Monolith') }),
-  building('gazer-spire', '게이저 스파이어', '일루미닛', [route('spire', '스파이어 본체', 60)], '철거력 60이 필요해 휴대용 지옥폭탄, 지옥폭탄, SEAF 소형 핵탄두로만 파괴할 수 있습니다. 솔로 사일로는 철거력이 모자랍니다. 주변의 워프 게이트웨이는 따로 부숴야 적이 그만 나옵니다.', { page: 'Gazer Spire', revision: 138883 }),
+  // Health 900 / armor 9 from the public raw game data Helldivers2_RawData HealthComponentData.json (game 1.007.200,
+  // 2026-10-20, 'Gazer Spire' = objectives/obj_illuminate/il_orbital_cannon/il_obj_asset_orbital_cannon), an earlier
+  // build than the game sheets; its Fabricator 1500, Warp Ship 5000 and battery 180 match the in-game meter now.
+  building('gazer-spire', '게이저 스파이어', '일루미닛', [route('spire', '스파이어 본체', 60)], '철거력 60이 필요해 휴대용 지옥폭탄, 지옥폭탄, SEAF 소형 핵탄두로만 파괴할 수 있습니다. 솔로 사일로는 철거력이 모자랍니다. 주변의 워프 게이트웨이는 따로 부숴야 적이 그만 나옵니다.', { health: health(900, 9), healthFrom: 'game', page: 'Gazer Spire', revision: 138883 }),
 ];
 
