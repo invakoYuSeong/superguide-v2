@@ -746,4 +746,6 @@ export default {
   "장갑 1": "Armor 1",
   "장갑 2": "Armor 2",
   "지뢰 포드 체력": "Mine pod health",
+  "지뢰 수": "Mines",
+  "추정": "Estimate",
 };

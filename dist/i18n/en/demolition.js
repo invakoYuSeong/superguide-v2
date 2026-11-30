@@ -146,7 +146,7 @@ export default {
   "철거력 60이 필요해 휴대용 지옥폭탄, 지옥폭탄, SEAF 소형 핵탄두로만 파괴할 수 있습니다. 솔로 사일로는 철거력이 모자랍니다. 주변의 워프 게이트웨이는 따로 부숴야 적이 그만 나옵니다.": "It needs demolition force 60, so only the Portable Hellbomb, the Hellbomb or the SEAF Mini-Nuke can destroy it. The Solo Silo lacks the demolition force. The Warp Gateways around it keep spawning enemies until they are destroyed separately.",
   "송신기 판의 체력은 위키에 없어 계산하지 않습니다.": "The wiki gives no health for a dish, so it is not calculated.",
   "송신기 판 한 개": "One dish",
-  "체력 계산은 눈(체력 700, 장갑 1) 기준입니다. 눈을 정면에서 맞히는 조건입니다.": "Health math uses the eye (health 700, armor 1). Assumes you hit the eye from the front.",
+  "체력 계산은 눈(체력 700, 장갑 1) 기준입니다. 눈을 정면에서 맞히는 조건입니다. 본체는 체력 900, 장갑 5입니다.": "Health math uses the eye (health 700, armor 1). Assumes you hit the eye from the front. The body has 900 health and armor 5.",
   "워프 게이트웨이": "Warp Gateway",
   "게이트 외부": "Gateway Exterior",
   "열린 중앙 구멍 안쪽": "Inside the Open Aperture",
