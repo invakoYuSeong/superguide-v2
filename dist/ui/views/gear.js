@@ -698,6 +698,7 @@ async function renderLoadout() {
     render(panel, html`<p class="faint" style="padding:24px 0">${L('로드아웃 점검 도구를 불러오는 중…', 'Loading the loadout check…')}</p>`);
     loadoutUi = Promise.all([
       import('./gear-loadout.js'),
+      import('../../core/blast-data.js').then(m => m.loadBlastData()),
       lang === 'en' ? import('../../i18n/en-loader.js').then(m => m.loadEnglishFor('gear-loadout')) : null,
     ]).then(([m]) => m);
   }

@@ -8,7 +8,7 @@
 // Rules follow https://helldivers.wiki.gg/wiki/Damage.
 import { L } from './i18n.js';
 import { ballisticsOf, falloffAt, fallsWithRange } from './ballistics.js';
-import { blastPieces, blastKills } from '../data/blast-pieces.js';
+import { blastData } from './blast-data.js';
 
 const EPSILON = 1e-9;
 const MAX_HITS = 20000;
@@ -548,7 +548,7 @@ export const FATAL = ['kill', 'bleed', 'down'];
 // An attack's blasts as a key (durable damage, AP, inner and outer radius of each), for the position piece counts.
 export const blastSignature = attack => explosionsOf(attack).filter(b => b.radius > 0 && b.durable > 0).map(b => [b.durable, b.ap, b.innerRadius ?? 0, b.radius].join('/')).join('|');
 // Pieces of a part one blast catches by the game's part shapes; 1 where the shapes or the attack are not in the table.
-const positionPieces = (enemy, part, attack) => blastPieces[enemy.id]?.[blastSignature(attack)]?.[part.id] ?? 1;
+const positionPieces = (enemy, part, attack) => blastData.pieces[enemy.id]?.[blastSignature(attack)]?.[part.id] ?? 1;
 export const isFatal = row => !row.conditional && FATAL.includes(row.outcome) && row.hits != null;
 const byFewestHits = (a, b) => a.hits - b.hits || Number(a.outcome !== 'kill') - Number(b.outcome !== 'kill');
 
@@ -563,7 +563,7 @@ const HOW = { k: 'kill', b: 'bleed', d: 'down' };
 function withBlastRoute(enemy, part, attack, options, row) {
   if (options.blastRoutes === false || attack.hitCondition || enemy.shield && !options.shieldCleared) return row;
   if (explosionsOf(attack).filter(b => b.radius > 0 && b.durable > 0).length !== 1) return row;
-  const code = blastKills[enemy.id]?.[blastSignature(attack)]?.[part.id];
+  const code = blastData.kills[enemy.id]?.[blastSignature(attack)]?.[part.id];
   if (!code) return row;
   const hits = parseInt(code, 10), outcome = HOW[code.at(-1)];
   if (FATAL.includes(row.outcome) && !row.conditional && row.hits <= hits) return row;
