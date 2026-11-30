@@ -11,10 +11,20 @@ export let lang = globalThis.document?.documentElement?.lang === 'en' ? 'en' : '
 export const isEnglish = () => lang === 'en';
 
 const dictionary = new Map();
-/** Adds Korean → English pairs: the dictionary files and official names from the data. */
-export function addEnglish(pairs) {
-  for (const [ko, en] of pairs) if (ko && en && !dictionary.has(ko)) dictionary.set(ko, en);
+const ranks = new Map();
+/** Adds Korean → English pairs: the dictionary files and official names from the data.
+ * Each pair set has a rank (en-loader.js gives every slice its place in en.js's override order). A higher
+ * rank always wins and the later pair wins within one rank, so the English never depends on which
+ * screens were opened first. */
+export function addEnglish(pairs, rank = 0) {
+  for (const [ko, en] of pairs) {
+    if (!ko || !en) continue;
+    const had = ranks.get(ko);
+    if (had === undefined || rank >= had) { dictionary.set(ko, en); ranks.set(ko, rank); }
+  }
 }
+/** For tests only: empty the dictionary. */
+export function clearEnglish() { dictionary.clear(); ranks.clear(); }
 
 export const L = (ko, en) => (lang === 'en' ? en : ko);
 export const T = value => (lang === 'en' && typeof value === 'string' ? dictionary.get(value) ?? value : value);

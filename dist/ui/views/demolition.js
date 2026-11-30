@@ -1,6 +1,6 @@
 // Demolition: look up by structure (what destroys it?), by stratagem or by gear (what can it destroy?).
 import { structures, demolitionProfiles, demolitionCheckedAt, demolitionSource, structureDamageSource } from '../../data/demolition-data.js';
-import { pickerStructureImages } from '../../data/selector-images.js';
+import { pickerStructureImages } from '../../data/structure-images.js';
 import { structureObjectives } from '../../data/structure-objectives.js';
 import { wikiIcons } from '../../data/wiki-icons.js';
 import { stratagems, stratagemById, categories, categoryOf } from '../../core/catalog.js';
@@ -85,9 +85,9 @@ const gearProfiles = Object.fromEntries(personalWeapons.map(w => [w.id, {
 }]));
 const gearById = new Map(personalWeapons.map(w => [w.id, w]));
 const gearFields = w => ({ names: personalNames(w), text: [typeName(w.type), groupOf(w.category).name], keywords: collabKeywords(warbondSources[`gear/${w.id}`]?.id) });
-const gearIcon = (w, size = 40) => weaponImages[w.id]?.src ? html`<img src="${weaponImages[w.id].src}" alt="" width="${size}" height="${size}" loading="lazy" style="width:${size}px;height:${size}px;object-fit:contain">` : '';
+const gearIcon = (w, size = 40) => weaponImages[w.id]?.src ? html`<img src="${weaponImages[w.id].src}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" style="width:${size}px;height:${size}px;object-fit:contain">` : '';
 
-let root, ctx;
+let root, ctx, renderedBy = null;
 // tacticsOpen: the Tactics fold starts open and keeps the player's choice across structures.
 const state = { hitPct: {}, by: 'structure', structure: null, weapon: null, gear: null, mode: null, shieldCleared: false, jammerDisabled: false, q: '', gearQ: '', tacticsOpen: true };
 
@@ -157,10 +157,10 @@ function howText(result) {
   return REASON[result.reason] || '';
 }
 
-const weaponIcon = (id, size = 36) => html`<img class="strat-icon" style="width:${size}px;height:${size}px" src="${wikiIcons[id]?.src}" alt="" loading="lazy">`;
+const weaponIcon = (id, size = 36) => html`<img class="strat-icon" style="width:${size}px;height:${size}px" src="${wikiIcons[id]?.src}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async">`;
 const structureImage = (structure, size = 44) => {
   const image = pickerStructureImages[structure.id];
-  return image?.src ? html`<img src="${image.src}" alt="" width="${size}" height="${size}" loading="lazy" style="width:${size}px;height:${size}px;object-fit:contain">` : '';
+  return image?.src ? html`<img src="${image.src}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" style="width:${size}px;height:${size}px;object-fit:contain">` : '';
 };
 
 // --- Pieces ---------------------------------------------------------------------------------
@@ -323,24 +323,53 @@ function gearPicker() {
 }
 
 // --- Render -----------------------------------------------------------------------------------
-function renderView() {
-  for (const button of $$('[data-by]', root)) button.setAttribute('aria-pressed', String(button.dataset.by === state.by));
-  const body = $('#demo-body', root);
+function resultContent() {
   if (state.by === 'structure') {
     const structure = structureById.get(state.structure);
+    return structure ? html`${structurePanel(structure)}${structureResults(structure)}` : html`<div class="empty"><h3>${L('시설을 골라 주세요', 'Pick a structure')}</h3><p>${L('무엇으로 부술 수 있는지, 어디를 맞혀야 하는지 알려 드립니다.', 'See what destroys it and where to hit it.')}</p></div>`;
+  }
+  if (state.by === 'gear') {
+    const w = gearById.get(state.gear);
+    return w ? weaponResults(gearHead(w), gearProfiles[w.id]) : html`<div class="empty"><h3>${L('장비를 골라 주세요', 'Pick a weapon')}</h3><p>${L(`주무기·보조무기·투척 무기로 시설 ${structures.length}곳 각각을 부술 수 있는지와 방법을 보여 드립니다.`, `See whether and how a primary, secondary or throwable destroys each of the ${structures.length} structures.`)}</p></div>`;
+  }
+  const weapon = stratagemById.get(state.weapon);
+  return weapon ? weaponResults(stratagemHead(weapon), demolitionProfiles[weapon.id]) : html`<div class="empty"><h3>${L('스트라타젬을 골라 주세요', 'Pick a stratagem')}</h3><p>${L(`시설 ${structures.length}곳 각각에 대해 철거 가능 여부와 방법을 보여 드립니다.`, `See whether and how it destroys each of the ${structures.length} structures.`)}</p></div>`;
+}
+
+function syncSelection() {
+  const [attr, current] = state.by === 'structure' ? ['data-structure', state.structure]
+    : state.by === 'gear' ? ['data-gear', state.gear] : ['data-weapon', state.weapon];
+  for (const tile of $$(`[${attr}]`, root)) {
+    const active = tile.getAttribute(attr) === current;
+    if (active) tile.setAttribute('aria-current', 'true');
+    else tile.removeAttribute('aria-current');
+  }
+}
+
+function renderResult() {
+  if (renderedBy !== state.by) { renderView(); return; }
+  syncSelection();
+  const result = $('#demo-result', root);
+  if (result) render(result, resultContent());
+}
+
+function renderView() {
+  for (const button of $$('[data-by]', root)) button.setAttribute('aria-pressed', String(button.dataset.by === state.by));
+  if (renderedBy === state.by) { renderResult(); return; }
+  renderedBy = state.by;
+  const body = $('#demo-body', root);
+  if (state.by === 'structure') {
     const factions = [...new Set(structures.map(item => item.faction))];
     render(body, html`<div style="display:grid;gap:14px">
       ${factions.map(faction => html`<div><div class="picker-group" data-faction="${faction}" style="padding:0 0 6px">${faction}</div><div class="tile-grid structure-tiles">${structures.filter(item => item.faction === faction).map(item => html`<button class="tile" type="button" data-structure="${item.id}" aria-current="${item.id === state.structure}">${structureImage(item)}<span><b>${item.name}</b><small class="faint">${item.routes.every(route => route.healthOnly) ? L('체력으로만', 'Health only') : html`${L('철거력', 'Force')} ${item.routes.map((route, i) => html`${i ? ' / ' : ''}${route.explosiveOnly ? blastIcon(L('폭발로만', 'Explosions only')) : ''}${thresholdText(route)}`)}${item.health ? L(' · 체력', ' · health') : ''}`}</small></span></button>`)}</div></div>`)}
-      <div id="demo-result" style="display:grid;gap:14px;margin-top:10px">${structure ? html`${structurePanel(structure)}${structureResults(structure)}` : html`<div class="empty"><h3>${L('시설을 골라 주세요', 'Pick a structure')}</h3><p>${L('무엇으로 부술 수 있는지, 어디를 맞혀야 하는지 알려 드립니다.', 'See what destroys it and where to hit it.')}</p></div>`}</div>
+      <div id="demo-result" style="display:grid;gap:14px;margin-top:10px">${resultContent()}</div>
     </div>`);
   } else if (state.by === 'gear') {
-    const w = gearById.get(state.gear);
-    render(body, html`<div style="display:grid;gap:14px">${gearPicker()}<div id="demo-result" style="display:grid;gap:14px;margin-top:10px">${w ? weaponResults(gearHead(w), gearProfiles[w.id]) : html`<div class="empty"><h3>${L('장비를 골라 주세요', 'Pick a weapon')}</h3><p>${L(`주무기·보조무기·투척 무기로 시설 ${structures.length}곳 각각을 부술 수 있는지와 방법을 보여 드립니다.`, `See whether and how a primary, secondary or throwable destroys each of the ${structures.length} structures.`)}</p></div>`}</div></div>`);
+    render(body, html`<div style="display:grid;gap:14px">${gearPicker()}<div id="demo-result" style="display:grid;gap:14px;margin-top:10px">${resultContent()}</div></div>`);
     const input = $('#demo-gear-q', root);
     input.addEventListener('input', () => { state.gearQ = input.value; render($('#demo-gear', root), gearTiles(search(personalWeapons, state.gearQ, gearFields))); });
   } else {
-    const weapon = stratagemById.get(state.weapon);
-    render(body, html`<div style="display:grid;gap:14px">${weaponPicker()}<div id="demo-result" style="display:grid;gap:14px;margin-top:10px">${weapon ? weaponResults(stratagemHead(weapon), demolitionProfiles[weapon.id]) : html`<div class="empty"><h3>${L('스트라타젬을 골라 주세요', 'Pick a stratagem')}</h3><p>${L(`시설 ${structures.length}곳 각각에 대해 철거 가능 여부와 방법을 보여 드립니다.`, `See whether and how it destroys each of the ${structures.length} structures.`)}</p></div>`}</div></div>`);
+    render(body, html`<div style="display:grid;gap:14px">${weaponPicker()}<div id="demo-result" style="display:grid;gap:14px;margin-top:10px">${resultContent()}</div></div>`);
     const input = $('#demo-q', root);
     input.addEventListener('input', () => {
       state.q = input.value;
@@ -360,7 +389,7 @@ function syncUrl(push = false) {
 const scrollToResult = () => requestAnimationFrame(() => $('#demo-result', root)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
 
 export function mount(container, context) {
-  root = container; ctx = context;
+  root = container; ctx = context; renderedBy = null;
   bindTips();
   render(root, html`<div class="page-head"><div><div class="eyebrow">Demolition</div><h1>${L('철거', 'Demolition')}</h1><p>${L('시설마다 필요한 ‘철거력’이 있고, 한 번의 명중·폭발이 그 값을 넘어야 무너집니다. 일부 시설은 체력을 깎아서도 부술 수 있습니다.', 'Every structure needs a certain demolition force, and a single hit or explosion has to reach it. Some structures can also be destroyed by wearing down their health.')}
         ${tipLabel(L('자세히', 'Details'), L('주요·보조 임무 자리에 붙은 둥지와 기지는 다 부수지 않아도 임무가 완료됩니다. 다만 굴과 제조소에서 적이 계속 나오고 순찰대까지 오면 앞뒤로 끼이니, 여유가 있으면 부수는 것이 좋습니다. 따로 떨어진 둥지와 기지는 부수면 임무 평가에 들어갑니다.', 'Nests and bases attached to a main or side objective do not have to be destroyed to complete it. Their holes and Fabricators keep spawning enemies, though, and once patrols arrive you get caught from both sides, so destroy them if you have time. Separate nests and bases count toward the mission rating when destroyed.'))}</p></div>
@@ -375,15 +404,15 @@ export function mount(container, context) {
     const target = event.target.closest('button');
     if (!target) return;
     if (target.dataset.by) { state.by = target.dataset.by; renderView(); syncUrl(); }
-    else if (target.dataset.structure) { state.structure = target.dataset.structure; renderView(); syncUrl(); scrollToResult(); }
-    else if (target.dataset.weapon) { state.weapon = target.dataset.weapon; state.mode = null; renderView(); syncUrl(); scrollToResult(); }
-    else if (target.dataset.gear) { state.gear = target.dataset.gear; state.mode = null; renderView(); syncUrl(); scrollToResult(); }
-    else if (target.dataset.modePick) { state.mode = target.dataset.modePick; renderView(); syncUrl(); }
+    else if (target.dataset.structure) { state.structure = target.dataset.structure; renderResult(); syncUrl(); scrollToResult(); }
+    else if (target.dataset.weapon) { state.weapon = target.dataset.weapon; state.mode = null; renderResult(); syncUrl(); scrollToResult(); }
+    else if (target.dataset.gear) { state.gear = target.dataset.gear; state.mode = null; renderResult(); syncUrl(); scrollToResult(); }
+    else if (target.dataset.modePick) { state.mode = target.dataset.modePick; renderResult(); syncUrl(); }
   });
   root.addEventListener('change', event => {
-    if (event.target.dataset.demoPct) { state.hitPct[event.target.dataset.demoPct] = Number(event.target.value); renderView(); return; }
+    if (event.target.dataset.demoPct) { state.hitPct[event.target.dataset.demoPct] = Number(event.target.value); renderResult(); return; }
     const option = event.target.dataset.opt;
-    if (option) { state[option] = event.target.checked; renderView(); syncUrl(); }
+    if (option) { state[option] = event.target.checked; renderResult(); syncUrl(); }
   });
 }
 

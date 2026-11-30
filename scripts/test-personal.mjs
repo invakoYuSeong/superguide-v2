@@ -117,6 +117,21 @@ eq(solveAccumulation(rankedSequence, sequenceMode).steps[0].partId, 'fast', 'hig
 const cachedSequence = compareAttacks(fleshmob, [{ weaponId: 'autocannon' }]).entries[0];
 cachedSequence.steps[0].instances = 999;
 eq(compareAttacks(fleshmob, [{ weaponId: 'autocannon' }]).entries[0].steps[0].instances, 6, 'sequence cache isolates callers');
+// The cache is isolated at every depth, not only the first level (route stages, parts, targets, notes).
+{
+  const hulk = enemy('hulk');
+  // Only the computed parts are changed; `weapon` and `profile` point at the shared catalogue on purpose.
+  const computed = entry => JSON.stringify({ route: entry.route, part: entry.part, steps: entry.steps });
+  const original = computed(compareAttacks(hulk, [{ weaponId: 'recoilless' }]).entries[0]);
+  const polluted = compareAttacks(hulk, [{ weaponId: 'recoilless' }]).entries[0];
+  const walk = value => {
+    if (Array.isArray(value)) { value.push('POLLUTED'); value.forEach(walk); }
+    else if (value && typeof value === 'object') for (const key of Object.keys(value)) { if (typeof value[key] === 'string') value[key] = 'POLLUTED'; else walk(value[key]); }
+  };
+  walk(polluted.route); walk(polluted.part); walk(polluted.steps);
+  ok(computed(polluted) !== original && computed(polluted).includes('POLLUTED'), 'the pollution test really changed the result');
+  eq(computed(compareAttacks(hulk, [{ weaponId: 'recoilless' }]).entries[0]), original, 'changing a result at any depth never changes the next comparison');
+}
 
 // Size labels come only from exact source page titles, never anatomy or names.
 const sizeSnapshot = JSON.parse(await readFile(new URL('db/source/wiki_enemy_sizes.json', root), 'utf8'));
@@ -567,6 +582,17 @@ eq(loadoutCoverage({}, 'unknown').rows, []);
 const fixes = suggestFixes({ primary: 'liberator' }, 'automaton', { limit: 2 });
 ok(fixes.length > 0 && fixes.some(gap => gap.replacements.length), 'real gaps have replacements');
 eq(suggestFixes({ primary: 'liberator' }, 'automaton', { limit: 2 }), fixes, 'deterministic suggestions');
+// Every replacement names the equipment it would replace (the documented `replaces`), personal slots and stratagem slots alike.
+{
+  const carried = { primary: 'arbitrator', secondary: 'stun-lance', throwable: 'incendiary', stratagems: [nonSupport.id, '', '', ''] };
+  const named = loadoutFactions.flatMap(({ id }) => suggestFixes(carried, id, { limit: 3 }).flatMap(gap => gap.replacements));
+  ok(named.length > 0, 'replacements exist to check');
+  for (const replacement of named) {
+    const expected = replacement.slot === 'stratagems' ? carried.stratagems[replacement.slotIndex] || null : carried[replacement.slot];
+    eq(replacement.replaces, expected, `replaces names the current ${replacement.slot} item`);
+  }
+  ok(named.some(replacement => replacement.slot === 'primary' && replacement.replaces === 'arbitrator') && named.some(replacement => replacement.slot === 'stratagems' && replacement.replaces === nonSupport.id), 'both personal and stratagem replacements carry their old weapon');
+}
 for (const gap of fixes) {
   const counts = new Map();
   for (const replacement of gap.replacements) {

@@ -17,7 +17,7 @@ import { supportProjectileRecords, propelledModes } from '../../data/support-rec
 const DETAIL_RECORDS = { 'hmg-emplacement': { standard: 'E/MG-101_P' }, 'at-emplacement': { standard: 'E/AT-12_P' }, 'grenadier-battlement': { standard: 'GL-21_P' } };
 import { warbondChip } from '../warbond-chip.js';
 import { bindTips, tipLabel } from '../tips.js';
-import { recoilStats, gameErgonomics } from '../gear-shared.js';
+import { recoilStats, gameErgonomics } from '../recoil-shared.js';
 import { L, T, lang } from '../../core/i18n.js';
 import { timingOf, modulesOn, setModulesOn, sentryLoadOf } from '../../core/modules.js';
 import { stratagemEffects } from '../../data/planet-stratagem-effects.js';
@@ -935,8 +935,11 @@ export function update(route) {
     q: q.q || '', sort: SORTS.some(sort => sort.id === q.sort) ? q.sort : '',
     mod: q.mod !== 'off',
   });
-  // Categories a linked type has nothing in are dropped, as picking the type would.
+  // Categories a linked type has nothing in are dropped, as picking the type would; the address then
+  // says what the screen shows (syncUrl below).
+  const kindsBefore = state.c.length;
   keepKindsInPermit();
+  const conflict = state.c.length !== kindsBefore;
   setModulesOn(state.mod);
   $('#arsenal-q', root).value = state.q;
   $('#arsenal-sort', root).value = state.sort;

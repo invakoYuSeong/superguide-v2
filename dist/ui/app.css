@@ -1583,3 +1583,9 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 /* Environmental hazard cards: a square wiki photo fills the icon slot. */
 .info-icon.photo { padding: 0; overflow: hidden; }
 .info-icon.photo img { object-fit: cover; }
+/* Off-screen card skipping: avoids painting drop-shadow filters and layout outside the viewport. */
+.wb-grid > .card { content-visibility: auto; contain-intrinsic-size: auto 340px; }
+.gear-grid > .card { content-visibility: auto; contain-intrinsic-size: auto 250px; }
+#arsenal-grid > .card { content-visibility: auto; contain-intrinsic-size: auto 220px; }
+.armor-passives > * { content-visibility: auto; contain-intrinsic-size: auto 320px; }
+.picker-list > .picker-item { content-visibility: auto; contain-intrinsic-size: auto 44px; }
