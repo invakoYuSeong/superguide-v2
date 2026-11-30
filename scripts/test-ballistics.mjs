@@ -142,6 +142,8 @@ const linked = modes.filter(mode => mode.record).length;
   const grenade = farthestArc(projectileBallistics['GL-21_P']);
   check(grenade.deg === 30 && Math.round(grenade.range) === 111, `40 mm grenade farthest at 30 degrees, 111 m (${grenade.deg}, ${grenade.range})`);
   check(arcAt(projectileBallistics['R-36_P'], 30) === null, 'the Eruptor round ends in the air');
+  // From the estimated 1.5 m muzzle height it lands farther than back at muzzle height.
+  check(arcAt(projectileBallistics['GL-21_P'], 5, 1.5).range > arcAt(projectileBallistics['GL-21_P'], 5).range, 'a raised muzzle lands farther');
 }
 
 console.log(`PASS ballistics: ${checks} checks (${Object.keys(projectileBallistics).length} projectile records, ${linked} combat modes with a projectile record).`);

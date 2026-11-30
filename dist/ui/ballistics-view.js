@@ -8,7 +8,7 @@ import { L } from '../core/i18n.js';
 import { tipLabel } from './tips.js';
 import { num } from '../core/explain.js';
 import { projectileBallistics } from '../data/ballistics.js';
-import { arcAt, dragOf, falloffAt, farthestArc, speedAt, timeAt, trajectory } from '../core/ballistics.js';
+import { arcAt, dragOf, falloffAt, farthestArc, MUZZLE_HEIGHT, speedAt, timeAt, trajectory } from '../core/ballistics.js';
 
 const MAX = 200;
 // A shot that drops a lot (the Ultimatum, grenade fragments) is drawn only out to the farthest of these ranges where
@@ -125,11 +125,11 @@ const lifeReach = b => { const d = dragOf(b), x = d ? Math.log(1 + d * b.velocit
 // hold) and the incendiary shotguns; shots whose lifetime ends them first (the Eruptor) gain nothing from an angle.
 const LOBBED = new Set(['GP-20_P', 'SG-8P_P', 'GL-21_P', 'GL-28_P', 'GL-15_P', 'GP-31_P']);
 const ARC_ANGLES = [5, 10, 15, 30, 45];
-const ARC_TIP = L('총구를 위로 든 각도마다, 탄이 다시 총구 높이까지 내려올 때까지 날아간 거리입니다. 낙차 그래프처럼 공기 저항과 중력을 넣어 평평한 땅을 기준으로 계산했습니다. 실제로는 총구가 땅보다 높아 조금 더 멀리 가며, 지형과 달리면서 쏠 때의 속도는 반영하지 않았습니다.',
-  'How far the shot flies, for each angle the muzzle is raised, until it comes back down to muzzle height. Worked out over level ground with air drag and gravity, as in the drop chart. In practice the muzzle is above the ground, so it lands a little farther; terrain and the speed of firing on the move are left out.');
+const ARC_TIP = L(`서서 쏠 때 총구 높이(약 ${num(MUZZLE_HEIGHT)}m, 추정)에서 총구를 위로 든 각도마다, 탄이 평평한 땅에 떨어질 때까지 날아간 거리입니다. 낙차 그래프처럼 항력과 중력을 넣어 계산했습니다. 총구 높이는 게임 자료와 위키에 없어 사람의 어깨 높이로 추정했습니다. 지형과 달리면서 쏠 때의 속도는 반영하지 않았습니다.`,
+  `How far the shot flies, for each angle the muzzle is raised, from a standing muzzle height (about ${num(MUZZLE_HEIGHT)} m, estimated) until it lands on level ground. Worked out with drag and gravity, as in the drop chart. The muzzle height is not in the game data or on the wiki, so it is estimated from a person's shoulder height. Terrain and the speed of firing on the move are left out.`);
 function arcTable(b) {
-  const best = farthestArc(b);
-  const rows = ARC_ANGLES.map(deg => ({ deg, ...arcAt(b, deg) })).filter(r => r.range != null);
+  const best = farthestArc(b, MUZZLE_HEIGHT);
+  const rows = ARC_ANGLES.map(deg => ({ deg, ...arcAt(b, deg, MUZZLE_HEIGHT) })).filter(r => r.range != null);
   if (best && !ARC_ANGLES.includes(best.deg)) rows.push(best);
   rows.sort((x, y) => x.deg - y.deg);
   return html`<div class="compare-scroll arc-scroll" role="region" aria-label="${L('각도별 비거리', 'Range by angle')}" tabindex="0"><table class="compare-table ballistic-table">
