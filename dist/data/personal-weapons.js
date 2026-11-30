@@ -2041,9 +2041,9 @@ export const personalWeapons = [
     fuseType: null,
     fuseOptions: [],
     playerNotes: ['충전별 최종 피해가 모두 확인되지 않았습니다. 아래 피해를 확정된 충전 사격 피해로 보거나 더하지 마세요.', '아주 가까이에서 쏘면 폭발에 사용자도 크게 다치고, 충전 사격은 폭발 저항이 없으면 죽을 수 있습니다.'],
-    traitTags: [],
+    traitTags: ['charge-up'],
     extraStats: [
-      { label: '충전 시간', value: 1, unit: '초', caption: '최대 충전', after: 'ammo' },
+      { label: '충전 시간', value: '0~1', unit: '초', caption: '최대 충전', after: 'ammo' },
     ],
     image: 'PLAS-101 Purifier Primary Render.png',
     sourceRevision: 141921,
@@ -6082,9 +6082,9 @@ export const personalWeapons = [
     fuseType: null,
     fuseOptions: [],
     playerNotes: ['충전별 최종 피해가 모두 확인되지 않았습니다. 아래 피해를 확정된 충전 사격 피해로 보거나 더하지 마세요.'],
-    traitTags: ['one-handed'],
+    traitTags: ['charge-up', 'one-handed'],
     extraStats: [
-      { label: '충전 시간', value: 0.75, unit: '초', caption: '완전 충전', after: 'ammo' },
+      { label: '충전 시간', value: '0~0.75', unit: '초', caption: '완전 충전', after: 'ammo' },
     ],
     image: 'PLAS-15 Loyalist Secondary Render.png',
     sourceRevision: 140488,

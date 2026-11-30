@@ -168,8 +168,9 @@ const CAUTIONS = {
 export const EXTRA_STATS = {
   // Charge times from the wiki pages (user request 2026-11-26): Purifier 'Maximum charge of 1 sec', Loyalist
   // 'Shorter charge-up time on full charge up from 1 sec to 0.75 sec'; the Accelerator Rifle page gives none.
-  purifier: [{ label: '충전 시간', value: 1, unit: '초', caption: '최대 충전', after: 'ammo' }],
-  loyalist: [{ label: '충전 시간', value: 0.75, unit: '초', caption: '완전 충전', after: 'ammo' }],
+  // Both fire uncharged too, so the charge runs from 0 to the full charge (user request 2026-11-28).
+  purifier: [{ label: '충전 시간', value: '0~1', unit: '초', caption: '최대 충전', after: 'ammo' }],
+  loyalist: [{ label: '충전 시간', value: '0~0.75', unit: '초', caption: '완전 충전', after: 'ammo' }],
   'bolt-pistol': [{ label: '반동', value: 325, unit: '', caption: '모든 무기 중 가장 큼', after: 'ammo' }],
   ultimatum: [{ label: '사거리', value: 17, unit: 'm', caption: '서서 수평으로 발사 · 45도면 약 40 m', after: 'reach' }],
   incendiary: [{ label: '불 지속 시간', value: 20, unit: '초', caption: '남는 불길 · 소이 충격보다 5초 길다', after: 'reach' }],
@@ -189,7 +190,7 @@ export const EXTRA_STATS = {
 };
 
 // Wiki infobox traits shown as badges on the gear page, in this order.
-const TRAIT_TAGS = { incendiary: 'fire', guided: 'guided', arc: 'arc', stun: 'stun', 'one handed': 'one-handed' };
+const TRAIT_TAGS = { incendiary: 'fire', guided: 'guided', arc: 'arc', stun: 'stun', chargeup: 'charge-up', 'one handed': 'one-handed' };
 
 export function playerDetails(weapon, box) {
   const fuse = fuseDetails(box.fuse, weapon.category);

@@ -189,7 +189,7 @@ ok(embeddedWeapon.includes('href="#/gear/arbitrator?m=underbarrel"'), 'full-page
 // Effect badges from the wiki infobox trait list: each traitTags entry shows once, burn never twice. Fire reads
 // '인화성', and secondaries (all one-handed) leave out '한손' (user request 2026-11-27).
 {
-  const LABELS = { fire: '인화성', guided: '유도', arc: '아크', stun: '기절', 'one-handed': '한손' };
+  const LABELS = { fire: '인화성', guided: '유도', arc: '아크', stun: '기절', 'charge-up': '차지업', 'one-handed': '한손' };
   for (const w of weaponById.values()) {
     const chips = String(weaponDetail(w)).match(/<div class="chips"[\s\S]*?<\/div>/)?.[0] ?? '';
     for (const tag of w.traitTags ?? []) ok(tag === 'one-handed' && w.category === 'secondary' ? !chips.includes('>한손</span>') : chips.includes(`>${LABELS[tag]}</span>`), `${w.id}: ${LABELS[tag]} badge ${tag === 'one-handed' && w.category === 'secondary' ? 'left out' : 'shown'}`);

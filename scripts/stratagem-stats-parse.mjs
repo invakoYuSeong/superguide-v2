@@ -72,6 +72,8 @@ export function statsOf(entry) {
     // Wiki infobox trait "One Handed" (only kept when set, like the weapons' one-handed badge).
     ...(unlockOf(box) && { unlock: unlockOf(box) }),
     ...(/\bone handed\b/i.test(/\|\s*traits\s*=([^\n]*)/.exec(box || '')?.[1] ?? '') && { oneHanded: true }),
+    // Wiki infobox trait "Chargeup": charged before it fires (user request 2026-11-28).
+    ...(/\bchargeup\b/i.test(/\|\s*traits\s*=([^\n]*)/.exec(box || '')?.[1] ?? '') && { chargeUp: true }),
   };
 }
 
