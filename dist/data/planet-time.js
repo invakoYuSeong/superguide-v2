@@ -2,9 +2,10 @@
 // pass in one real minute. Not on the wiki: measured in game on the galaxy map on
 // 2026-11-24 for the 42 planets with an open front that day (user's own measurement; the fast planets were
 // re-read that afternoon about one planet day apart, so their average covers the speed changing through the day).
+// Three more on 2026-11-30 (Terrek, New Stockholm, Zea Rugosia), short readings only (HD2 project, game build 26568081).
 // rate < 0 = the clock runs backwards. averagedMinutes = rate is the average over a second
 // reading that many real minutes later; without it, two readings 45 seconds apart.
-export const planetTimeMeasuredAt = '2026-11-24';
+export const planetTimeMeasuredAt = '2026-11-30';
 export const planetTimeScales = [
   {"en": "ALAMAK VII", "rate": 59.33, "averagedMinutes": 57},
   {"en": "ALARAPH", "rate": 37.88, "averagedMinutes": 58},
@@ -28,17 +29,20 @@ export const planetTimeScales = [
   {"en": "TRANDOR", "rate": 13.08, "averagedMinutes": 53},
   {"en": "KHANDARK", "rate": 12.96, "averagedMinutes": 76},
   {"en": "SETIA", "rate": 12.75, "averagedMinutes": 88},
+  {"en": "TERREK", "rate": 10.53},
   {"en": "ROGUE 5", "rate": 5.12, "averagedMinutes": 51},
   {"en": "CHOEPESSA IV", "rate": 3.67, "averagedMinutes": 37},
   {"en": "KEID", "rate": 2.37, "averagedMinutes": 82},
   {"en": "HEZE BAY", "rate": 1.84, "averagedMinutes": 69},
   {"en": "MENKENT", "rate": 1.77, "averagedMinutes": 45},
   {"en": "MATAR BAY", "rate": 1.64, "averagedMinutes": 44},
+  {"en": "NEW STOCKHOLM", "rate": 1.62},
   {"en": "MEISSA", "rate": 1.53, "averagedMinutes": 30},
   {"en": "OVERGOE PRIME", "rate": 1.52, "averagedMinutes": 54},
   {"en": "CHOOHE", "rate": 1.5, "averagedMinutes": 46},
   {"en": "GENESIS PRIME", "rate": 1.39, "averagedMinutes": 70},
   {"en": "ALAIRT III", "rate": 1.35, "averagedMinutes": 68},
+  {"en": "ZEA RUGOSIA", "rate": 1.35},
   {"en": "SIEMNOT", "rate": 1.19, "averagedMinutes": 71},
   {"en": "HESOE PRIME", "rate": 1.14, "averagedMinutes": 68},
   {"en": "USTOTU", "rate": 1.12, "averagedMinutes": 30},
