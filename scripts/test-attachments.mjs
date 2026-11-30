@@ -85,7 +85,7 @@ for (const [id, list] of Object.entries(weaponAttachments)) {
 }
 const koByName = new Map();
 for (const part of Object.values(attachmentParts)) {
-  if (part.none) { ok(!part.ko, `${part.name}: the empty choice has no Korean name (shown as 장착 안 함)`); continue; }
+  if (part.none) { ok(!part.ko || part.ko === gameAttachmentNames[part.name], `${part.name}: the empty choice has only the game's own Korean name (else shown as 장착 안 함)`); continue; }
   const found = namuNames.get(part.name);
   const ranked = [...(namuVotes.get(part.name) ?? [])].sort((a, b) => b[1] - a[1]);
   if (gameAttachmentNames[part.name]) ok(part.ko === gameAttachmentNames[part.name], `${part.name}: official game Korean name ${gameAttachmentNames[part.name]}`);
@@ -138,7 +138,7 @@ for (const weapon of personalWeapons) {
   list.forEach((item, i) => {
     const part = attachmentParts[item.part];
     const row = rows[i];
-    ok(row.includes(`<th scope="row">${part.none ? '장착 안 함' : escape(part.ko ?? part.name)}</th>`), `${weapon.en} / ${part.name}: ${part.ko ? 'Korean name' : 'name (English)'}`);
+    ok(row.includes(`<th scope="row">${part.ko ? escape(part.ko) : part.none ? '장착 안 함' : escape(part.name)}</th>`), `${weapon.en} / ${part.name}: ${part.ko ? 'Korean name' : 'name (English)'}`);
     ok(row.includes(item.level != null ? `레벨 ${item.level}` : '미확인'), `${weapon.en} / ${part.name}: unlock level`);
     ok(row.includes(item.builtIn ? '기본 장착' : item.cost != null ? num(item.cost) : '미확인'), `${weapon.en} / ${part.name}: cost`);
     if (!part.effects) ok(row.includes('미확인'), `${weapon.en} / ${part.name}: unknown stat changes are unconfirmed`);

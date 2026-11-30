@@ -773,6 +773,9 @@ blast-sim { display: grid; gap: 12px; }
 .recoil-sim-option > span { flex: none; min-width: 56px; padding-top: 9px; font-size: 13px; font-weight: 650; color: var(--text-2); }
 .recoil-sim-option .segmented { min-width: 0; }
 .recoil-sim-option .segmented button { padding: 5px 6px; font-size: 12px; gap: 4px; }
+/* When the choices wrap to a second row, each row stretches across the box so no empty corner is left (Coyote
+   underbarrels, user request 2026-11-30). */
+.recoil-sim-option .segmented button { flex: 1 1 auto; justify-content: center; }
 .recoil-sim-option .button { flex: none; }
 .opt-default { font-size: 10.5px; opacity: .75; margin-left: 3px; }
 .recoil-sim-view { grid-area: view; width: 100%; max-width: 320px; aspect-ratio: 1; border-radius: 2px; }

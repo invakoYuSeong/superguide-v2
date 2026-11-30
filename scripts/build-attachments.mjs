@@ -112,8 +112,8 @@ function koreanNames(namu, parts, out, weapons, gameNames = null) {
     else gaps.push({ name: en, issue: `Namu rows disagree: ${[...kos].map(([ko, ids]) => `${ko} (${ids.join(', ')})`).join(' / ')}` });
   }
   if (namu) for (const [en, ko] of Object.entries(USER_NAMED)) if (!game[en]) names.set(en, ko);
-  // Official in-game Korean names take precedence over Namu Wiki (AGENTS.md).
-  for (const en of new Set(Object.values(parts).filter(part => !part.none).map(part => part.name))) {
+  // Official in-game Korean names take precedence over Namu Wiki (AGENTS.md); an empty choice takes only the game's.
+  for (const en of new Set(Object.values(parts).map(part => part.name))) {
     if (game[en]) names.set(en, game[en]);
   }
   for (const [en, ko] of names) {
