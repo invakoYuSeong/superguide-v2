@@ -581,7 +581,10 @@ const RELOAD_CUT = Number(/reload time for all support weapons by (\d+)%/i.exec(
 function reloadModuleNote(item) {
   const r = stratagemStats[item.id]?.reload;
   const main = r?.time != null ? 'time' : 'tactical';
-  if (!r?.[`${main}Upgraded`] || !RELOAD_CUT) return '';
+  if (!r?.[`${main}Upgraded`]) return '';
+  // A time measured in game with every module (stratagem-stats-parse.mjs MEASURED_RELOAD) is not the module's 10% cut.
+  if (r.measured) return L(`함선 모듈을 모두 올린 상태에서 잰 값입니다. 모듈이 없을 때는 ${num(r[main])}초입니다.`, `Measured with every ship module upgrade. Without them it is ${num(r[main])}s.`);
+  if (!RELOAD_CUT) return '';
   const cut = RELOAD_CUT;
   return L(`함선 모듈 업그레이드 시 재장전 시간이 ${num(r[main])}초에서 ${cut}% 감소합니다.`, `The ship module upgrade cuts the reload from ${num(r[main])}s by ${cut}%.`);
 }
@@ -622,7 +625,8 @@ const statGrid = (item, effects = [], expanded = false) => {
   const bodyCells = body && !item.defense?.body ? [
     { label: body.drone ? L('드론 체력', 'Drone health') : L('본체 체력', 'Main health'), text: num(bodyHealth),
       caption: [L(`장갑 ${body.armor}`, `Armor ${body.armor}`), load?.healthBase != null ? moduleNote(load.health, load.healthBase, load.healthModules) : ''].filter(Boolean).join(' · ') },
-    ...(body.magazine != null ? [{ label: L('드론 탄창', 'Drone magazine'), text: num(body.magazine), caption: ['hot-dog', 'dog-breath'].includes(item.id) ? L(`연료 · 최대 ${body.mags}개 보유`, `Fuel · up to ${body.mags} carried`) : L(`최대 ${body.mags}개 보유`, `Up to ${body.mags} carried`) }] : []),
+    // The item's own spare count where it has one (Hot Dog 12 measured in game, user decision 2026-11-30).
+    ...(body.magazine != null ? [{ label: L('드론 탄창', 'Drone magazine'), text: num(body.magazine), caption: ['hot-dog', 'dog-breath'].includes(item.id) ? L(`연료 · 최대 ${item.spareMags ?? body.mags}개 보유`, `Fuel · up to ${item.spareMags ?? body.mags} carried`) : L(`최대 ${item.spareMags ?? body.mags}개 보유`, `Up to ${item.spareMags ?? body.mags} carried`) }] : []),
   ] : [];
   // Sentry gun (stratagem-stats.js `sentry`): fire rate from the wiki stats table, else the datamine; ammo with
   // the ship module; and, when it fires fewer rounds than it carries before reloading, the reload point. The
@@ -686,7 +690,11 @@ export function stratagemDetail(item, { demolition = false, force = null, header
   const variants = item.variants?.length > 1 && !charge ? item.variants : null;
   const current = variantOf(item, variant);
   const combat = item.category === 'support';
-  const notes = [item.rangeNote, item.notes, ...(item.modes || [])].filter(Boolean);
+  // Every vehicle comes down with a Pelican that fires on enemies nearby (game sheet shuttle_gunship_turret_hmg: 500
+  // rounds, 300 a minute, 40mm shell 450 AP 5, blast 150 out to 6 m; the in-game meter saw 3-shot bursts about 2 s apart,
+  // 39 shells from 3 Pelicans in about 15 s, HD2 project 2026-11-29; user decision 2026-11-30).
+  const pelican = item.category === 'vehicle' ? L('탈것을 내려 주는 펠리컨이 주변 적을 쏩니다. 40mm 포탄(피해 450, 관통 5, 폭발 150, 반경 6 m)을 약 2초마다 3발씩 쏘며, 내려 주는 약 15초 동안 펠리컨 하나가 13발쯤 쏩니다(탄창 500발).', 'The Pelican that drops the vehicle fires on enemies nearby: 40mm shells (450 damage, AP 5, 150 blast out to 6 m) in bursts of 3 about every 2 seconds, about 13 shells per Pelican in the roughly 15 seconds of the drop (500-round magazine).') : '';
+  const notes = [item.rangeNote, item.notes, pelican, ...(item.modes || [])].filter(Boolean);
   const inCompare = state.compare.has(item.id);
   const variantStats = variants?.map(mode => ({ mode, stats: withVariant(item, mode) }));
   const effectsByMode = variants?.some(v => v.record);
