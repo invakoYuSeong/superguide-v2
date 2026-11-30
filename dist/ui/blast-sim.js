@@ -56,6 +56,7 @@ class BlastSim extends Base {
       <ul class="notes">
         <li>${L('적이 서 있는 기본 자세에서 부위 모양까지의 거리로 계산한 추정입니다. 걷거나 공격하는 동안에는 거리가 달라집니다.', 'An estimate from the distance to each part\'s shape in the enemy\'s default standing pose; it differs while the enemy walks or attacks.')}</li>
         <li>${L('폭발만 셉니다. 탄이 직접 맞는 피해는 위 부위별 계산을 보세요. 폭발 저항 100%인 부위와 어느 부위에도 들지 않은 몸체는 폭발 한 번에 본체가 한 번만(가장 가까운 곳) 받습니다.', 'Blast only; for the direct hit see the part cards above. Parts with 100% explosive resistance and the body outside every part pass one blast to the main body once, at the nearest of them.')}</li>
+        <li>${L('처치까지 폭발 수는 한 번씩 이어서 셉니다. 부위가 본체로 넘기는 피해는 그 부위 체력까지만 세고(부위 정보에 상한이 없는 부위는 제외, 이름 없는 부위는 상한이 있다고 봄), 부서진 부위는 더 받지 않습니다.', 'Blasts to kill are counted one after another. A part passes at most its own health to the main body (except parts without that cap in the part info; unnamed parts are assumed to have it), and a destroyed part takes nothing more.')}</li>
         <li>${L('세기는 안쪽 반경까지 100%이고 바깥 반경까지 줄어듭니다. 안쪽 반경 밖에서는 관통이 1 낮아집니다.', 'Strength is 100% out to the inner radius and falls off to the outer; outside the inner radius penetration is 1 lower.')}</li>
         <li>${L('*는 부수면 처치되는 부위입니다. \'추정\'은 적이 쓰러질 때 쓰는 몸체에서 가져왔거나, 부위를 감싼 상자로 그린 모양이라 실제와 다를 수 있는 부위입니다.', '* marks a part that kills when destroyed. \'Estimate\' marks a part whose shape comes from the body the enemy uses when it falls, or from a box around it, so it may differ from the real one.')}</li>
       </ul>`;
