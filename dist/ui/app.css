@@ -738,6 +738,15 @@ blast-sim { display: grid; gap: 12px; }
 .blast-sim-ctl label { display: grid; gap: 4px; font-size: 12.5px; font-weight: 650; color: var(--text-3); }
 .blast-sim-ctl select, .blast-sim-ctl input { font: 600 14px var(--font); color: var(--text); background: var(--bg-raise); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 7px 9px; width: 100%; min-width: 0; }
 .blast-sim-xyz { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+/* 3D view (blast-3d.js, three.js) above the three drawings, with a legend of part colours (user request 2026-11-30). */
+.blast-sim-3d { display: grid; gap: 8px; }
+.blast-sim-3d figure { margin: 0; display: grid; gap: 4px; }
+.blast-sim-3d figcaption { font-size: 12.5px; font-weight: 650; color: var(--text-2); }
+.blast-sim-3d-host { background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; min-height: 260px; touch-action: none; cursor: grab; }
+.blast-sim-3d-host canvas { display: block; }
+.blast-sim-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--text-2); }
+.blast-sim-legend li { display: flex; align-items: center; gap: 6px; }
+.blast-sim-legend i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line-strong); }
 .blast-sim-views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .blast-sim-views figure { margin: 0; display: grid; gap: 4px; }
 .blast-sim-views figcaption { font-size: 12.5px; font-weight: 650; color: var(--text-2); }

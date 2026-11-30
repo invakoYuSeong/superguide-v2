@@ -11,6 +11,9 @@ import { blastZones } from '../data/blast-zones.js';
 import { blastAt, boundsOf, impactPoint, shapePoints, startPoint, touching } from '../core/blast-zones.js';
 import { L, T, lang } from '../core/i18n.js';
 
+// One colour per site part in the 3D view and its legend (blast-3d.js); pieces of a part share it.
+const PART_COLORS = ['#e8a33d', '#4fa3e0', '#d95f5f', '#62c08a', '#b07ce8', '#e07fb3', '#9fb84a', '#4cc2c2', '#e0c84f', '#8f9be6', '#c98b5a', '#6fb3a0'];
+
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fmt = v => v.toLocaleString(lang === 'en' ? 'en-US' : 'ko-KR');
 const zoneName = z => (z.name ? T(z.name) : L(`이름 없는 부위(${z.id})`, `Unnamed part (${z.id})`)) + (z.nth ? ` ${z.nth}` : '');
@@ -62,6 +65,8 @@ class BlastSim extends Base {
         <label>${L('폭발 위치', 'Blast position')}<select data-zone><option value="">${L('직접 지정하기', 'Set it yourself')}</option>${options}</select></label>
         <label>${L('폭발 중심(m) · 오른쪽 · 앞 · 높이', 'Blast centre (m) · right · forward · height')}<span class="blast-sim-xyz"><input type="number" step="0.1" data-k="x" aria-label="${L('오른쪽', 'Right')}"><input type="number" step="0.1" data-k="y" aria-label="${L('앞', 'Forward')}"><input type="number" step="0.1" data-k="z" aria-label="${L('높이', 'Height')}"></span></label>
       </div>
+      <div class="blast-sim-3d"><figure><figcaption>${L('3D 보기 · 끌어서 돌리기, 휠로 확대, 겉면을 누르면 그 자리에서 폭발', 'In 3D · drag to turn, wheel to zoom, click a surface to set the blast there')}</figcaption><div class="blast-sim-3d-host" data-3d></div></figure>
+        <ul class="blast-sim-legend">${this.legend()}</ul></div>
       <div class="blast-sim-views">${VIEWS.map(v => `<figure><figcaption>${v.caption()}</figcaption><svg data-view="${v.key}" role="img" aria-label="${v.label()}"></svg></figure>`).join('')}</div>
       <dl class="detail-grid blast-sim-stats"></dl>
       <p class="blast-sim-verdict"></p>
@@ -108,9 +113,33 @@ class BlastSim extends Base {
     this.resizer = new ResizeObserver(() => this.draw());
     this.resizer.observe(this);
     this.draw();
+    // The 3D view loads three.js on its own, after the rest is drawn (user request 2026-11-30).
+    import('./blast-3d.js').then(({ createView3d }) => {
+      if (!this.isConnected || this.view3d) return;
+      this.view3d = createView3d(this.querySelector('[data-3d]'), this.enemy, {
+        colorOf: z => this.colorOf(z),
+        onHover: z => this.focusZone(z),
+        onPick: p => this.move(p),
+      });
+      this.draw();
+    }).catch(() => { this.querySelector('.blast-sim-3d')?.remove(); });
   }
 
-  disconnectedCallback() { this.resizer?.disconnect(); }
+  disconnectedCallback() { this.resizer?.disconnect(); this.view3d?.dispose(); this.view3d = null; }
+
+  // Each site part's colour in the 3D view (pieces of one part share it); unnamed zones grey.
+  colorOf(zone) {
+    if (!zone.name) return '#8a949e';
+    const names = [...new Set(this.enemy.zones.filter(z => z.name).map(z => z.name))];
+    return PART_COLORS[names.indexOf(zone.name) % PART_COLORS.length];
+  }
+  legend() {
+    const names = [...new Set(this.enemy.zones.filter(z => z.name).map(z => z.name))];
+    const item = (color, text) => `<li><i style="background:${color}"></i>${esc(text)}</li>`;
+    return [...names.map((n, i) => item(PART_COLORS[i % PART_COLORS.length], T(n))),
+      ...(this.enemy.zones.some(z => !z.name) ? [item('#8a949e', L('이름 없는 부위', 'Unnamed part'))] : []),
+      item('#b9c1c9', L('몸체', 'Body')), item('#f2f4f6', L('헬다이버(키 약 1.8m, 추정)', 'Helldiver (about 1.8 m, estimate)'))].join('');
+  }
 
   move(p, fromList = false) {
     this.p = p; points.set(this.dataset.enemy, p);
@@ -123,6 +152,7 @@ class BlastSim extends Base {
     if (z === this.focus) return;
     this.focus = z;
     for (const el of this.querySelectorAll('[data-z]')) el.classList.toggle('focus', z != null && el.dataset.z === z);
+    if (this.res) this.view3d?.update(this.res, this.p, this.inner, this.outer, z);
   }
 
   // One view (VIEWS): parts back to front, the blast's circles, and a line from the centre to where it reaches each part.
@@ -169,6 +199,8 @@ class BlastSim extends Base {
 
   draw() {
     const res = blastAt(this.enemy, this.attack, this.p), main = this.enemy.main, air = !touching(this.enemy, this.p);
+    this.res = res;
+    this.view3d?.update(res, this.p, this.inner, this.outer, this.focus);
     this.geo = Object.fromEntries(VIEWS.map(v => [v.key, this.view(this.svgs[v.key], v, res)]));
     for (const input of this.querySelectorAll('[data-k]')) input.value = this.p[input.dataset.k].toFixed(1);
     const reached = res.rows.filter(r => r.factor > 0 && !r.redirected);
