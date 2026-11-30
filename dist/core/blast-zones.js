@@ -106,21 +106,47 @@ export function blastAt(enemy, attack, p) {
       continue;
     }
     const toPart = hit.explosion ?? 0;
-    rows.push({ zone, d, factor, redirected, toPart, toMain: Math.floor(toPart * zone.toMain / 100 + 1e-9) + (hit.mainExplosion ?? 0) });
+    // transfer: the share of its damage the zone passes on (capped below); share: the blocked share of a partial
+    // explosive resistance, which goes to the main body uncapped (combat.js).
+    rows.push({ zone, d, factor, redirected, toPart, transfer: Math.floor(toPart * zone.toMain / 100 + 1e-9), share: hit.mainExplosion ?? 0 });
   }
   const bodyD = nearest(enemy.base, p);
   if (reaches(attack, bodyD)) take(bodyD, null);
   if (direct) direct.damage = hitDamage(attack, main, main, { directHit: false, blastDistance: direct.d }).explosion ?? 0;
   rows.sort((a, b) => a.d - b.d);
-  const mainTotal = rows.reduce((sum, row) => sum + row.toMain, 0) + (direct?.damage ?? 0);
-  let kill = mainTotal > 0 ? { hits: Math.ceil(main.hp / mainTotal), by: null } : null;
-  for (const row of rows) {
-    if (!row.zone.fatal || row.zone.mainOnly || !(row.toPart > 0)) continue;
-    const hits = Math.ceil(row.zone.hp / row.toPart);
-    if (!kill || hits < kill.hits) kill = { hits, by: row.zone };
+  // Blasts in the same spot, one after another, as combat.js counts impacts: a zone passes at most its cap to the
+  // main body over its life (overflowCap), and once destroyed takes and passes nothing more. A fatal zone destroyed
+  // kills; otherwise the main health running out does.
+  const left = new Map(rows.map(row => [row, { hp: row.zone.mainOnly ? Infinity : row.zone.hp, cap: row.zone.cap ?? Infinity }]));
+  let mainLeft = main.hp, kill = null;
+  const blast = () => {
+    let toMain = 0, by = null, damaged = false;
+    for (const row of rows) {
+      const s = left.get(row);
+      if (row.redirected || !(row.factor > 0) || s.hp <= 0) continue;
+      const transfer = Math.min(row.transfer, s.cap);
+      s.cap -= transfer;
+      toMain += transfer + row.share;
+      if (row.toPart > 0) { s.hp -= row.toPart; damaged = true; }
+      if (s.hp <= 0 && row.zone.fatal && !by) by = row.zone;
+    }
+    toMain += direct?.damage ?? 0;
+    mainLeft -= toMain;
+    return { toMain, by, damaged };
+  };
+  const first = blast();
+  // The table shows the first blast, with the cap applied.
+  for (const row of rows) row.toMain = row.redirected || !(row.factor > 0) ? 0 : Math.min(row.transfer, row.zone.cap ?? Infinity) + row.share;
+  let step = first;
+  for (let n = 1; n <= 200; n++) {
+    if (step.by) { kill = { hits: n, by: step.by }; break; }
+    if (mainLeft <= 0) { kill = { hits: n, by: null }; break; }
+    // Nothing left to wear down: more blasts in this spot change nothing.
+    if (!step.damaged && step.toMain <= 0) break;
+    step = blast();
   }
   const est = rows.some(row => row.factor > 0 && row.zone.est);
-  return { rows, direct, mainTotal, kill, est };
+  return { rows, direct, mainTotal: first.toMain, kill, est };
 }
 
 /** Every point that bounds a shape (hull vertices, sphere and capsule extremes), for drawing and bounds. */

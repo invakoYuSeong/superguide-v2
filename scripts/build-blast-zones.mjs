@@ -39,7 +39,11 @@ export async function blastZonesText() {
       const mainOnly = z.체력 === -1;
       const part = s.parts.find(p => (p.hp === z.체력 || (mainOnly && (p.mainOnly || p.hp === m.hp))) && p.armor === z.장갑
         && p.durability === pct(z.내구) && p.toMain === pct(z.본체_전달) && (p.exdr == null || p.exdr === z.폭발_저항));
-      zones.push({ id: z.이름, ...(part && { part: part.id, name: part.name }), hp: mainOnly ? m.hp : z.체력, ...(mainOnly && { mainOnly: true }),
+      // What the zone can pass to the main body over its life (combat.js transferCap): the site part's cap where the
+      // site part has one (overflowCap), none where it has none; a zone without a site part is assumed capped at its
+      // own health, the less favourable side (user decision 2026-11-30: never the best case everywhere).
+      const cap = mainOnly ? null : part ? (part.overflowCap ? z.체력 + (part.staticConstitution || 0) + (part.constitution || 0) + (part.transferExtraHealth || 0) : null) : z.체력;
+      zones.push({ id: z.이름, ...(part && { part: part.id, name: part.name }), hp: mainOnly ? m.hp : z.체력, ...(mainOnly && { mainOnly: true }), ...(cap != null && { cap }),
         armor: z.장갑, durability: pct(z.내구), toMain: pct(z.본체_전달), exdr: z.폭발_저항, ...(z.파괴시_처치 && { fatal: true }),
         ...(sh.some(x => x.est) && { est: true }), sh: sh.map(({ est, ...x }) => x) });
     }
