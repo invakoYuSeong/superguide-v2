@@ -61,10 +61,11 @@ export function trajectory(b, maxX = 200) {
   return result;
 }
 
-// How high the muzzle is above the ground when standing. Not in the game data sheets or on the wiki (Helldiver, Stance
-// and Damage pages, checked 2026-11-30): an estimate, an adult's shoulder height (about 0.82 of a 1.75-1.8 m stature),
-// until the game value asked of the HD2 project comes (user request 2026-11-30).
-export const MUZZLE_HEIGHT = 1.5;
+// How high the weapon is above the ground when standing: the Helldiver's weapon attach joint in the bind pose, 1.339 m
+// (game data sheet system.json 헬다이버_조작.관절_높이_m.attach_weapon, game 26568081; the aim joint is 1.329 m). It
+// replaced a 1.5 m shoulder-height estimate (user request 2026-11-30). The muzzle itself sits a little ahead of the
+// joint on each weapon; that is not counted.
+export const MUZZLE_HEIGHT = 1.339;
 
 // A shot fired `deg` degrees up from `height` metres above level ground, stepped like trajectory() (drag and gravity),
 // until it reaches the ground (user request 2026-11-30: range and flight time by angle for the shots that drop a lot).

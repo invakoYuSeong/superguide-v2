@@ -1,7 +1,7 @@
 // 3D view of the blast placement simulation (blast-sim.js; user request 2026-11-30, after hd2armorinspector.com's
 // viewer, with three.js kept in dist/vendor/three, MIT). It draws the game's part collision shapes (capsules, spheres,
 // convex hulls; the site has no enemy meshes), each site part in its own colour, the blast's inner and outer spheres,
-// a line to each part it reaches, and a Helldiver about 1.8 m tall for scale (estimate). Drag to turn, wheel to zoom,
+// a line to each part it reaches, and a Helldiver 1.87 m tall for scale (game data). Drag to turn, wheel to zoom,
 // pointer over a part to name it, click a surface to set the blast there. Game axes: x right, y front, z up; three.js
 // is y up, so a game point (x, y, z) is drawn at (x, z, -y). Loaded only when the simulation opens.
 import * as THREE from '../vendor/three/three.module.min.js';
@@ -12,8 +12,9 @@ const BODY = '#b9c1c9', DIVER = '#f2f4f6';
 const GREY = new THREE.Color('#9aa3ac'), WHITE = new THREE.Color('#ffffff'), BLACK = new THREE.Color('#000000');
 const toThree = p => new THREE.Vector3(p[0], p[2], -p[1]);
 const toGame = v => ({ x: v.x, y: -v.z, z: v.y });
-// The Helldiver for scale: 1.8 m tall, 0.6 m wide (an estimate; the game data sheets and the wiki give no height).
-const DIVER_HEIGHT = 1.8, DIVER_RADIUS = 0.3;
+// The Helldiver for scale: as tall as the head tip joint, 1.871 m (game data sheet system.json 헬다이버_조작.관절_높이_m,
+// bind pose, user request 2026-11-30); 0.6 m wide, a rough body width.
+const DIVER_HEIGHT = 1.871, DIVER_RADIUS = 0.3;
 
 function meshOf(s, material) {
   if (s.t === 's') { const m = new THREE.Mesh(new THREE.SphereGeometry(s.r, 20, 14), material); m.position.copy(toThree(s.c)); return m; }
