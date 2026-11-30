@@ -115,7 +115,9 @@ for (const s of siteEnemies) {
   for (const p of s.parts) {
     if (p.copies) continue; // '양쪽' 같은 합산 행은 같은 부위의 다른 표시
     partAll++;
-    const zs = ref.부위.filter(z => z.체력 === p.hp && z.장갑 === p.armor && pct(z.내구) === p.durability);
+    // 게임 시트 체력 -1 = 자기 체력 없이 본체 체력을 같이 씀. 사이트는 그런 부위를 본체 체력과 같은 값(mainOnly)으로 적는다.
+    const sharesMain = p.mainOnly || p.hp === m.hp;
+    const zs = ref.부위.filter(z => (z.체력 === p.hp || (z.체력 === -1 && sharesMain)) && z.장갑 === p.armor && pct(z.내구) === p.durability);
     if (!zs.length) { partRows.push(`| ${s.name} | ${p.name} | ${p.hp} / ${p.armor} / ${p.durability}% / 전달 ${p.toMain}% | (체력, 장갑, 내구가 같은 부위 없음) |`); continue; }
     // 폭발 저항: 게임 시트 '폭발_저항'(규칙은 game_sheets/README.md)과 사이트 exdr
     if (zs.some(z => pct(z.본체_전달) === p.toMain && (p.exdr == null || z.폭발_저항 === p.exdr))) { partSame++; continue; }
