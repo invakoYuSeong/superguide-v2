@@ -85,7 +85,11 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   ok(!touching(blastZones.charger, { x: 6.7, y: 3.8, z: 9.3 }), 'a point 9.3 m up is mid-air');
   const { pieceCounts } = await import('../dist/core/blast-zones.js');
   const { weaponProfiles } = await import('../dist/data/combat-data.js');
-  ok(pieceCounts(blastZones.fleshmob, weaponProfiles['grenade-launcher'].modes[0])['head-chunk'] < 6, 'a grenade on the surface does not reach all six head chunks at full strength');
+  // The game's explosion line-of-sight mode (적.json 폭발_시야, user decision 2026-11-30 to follow it): every Fleshmob
+  // part is 'outer only', so inside the grenade's 3.5 m inner radius no line is needed and all six head chunks are
+  // reached; a Charger head ('all') still needs one.
+  ok(blastZones.fleshmob.zones.every(z => z.los === 'o') && !blastZones.charger.zones.find(z => z.id === 'head').los, 'line-of-sight modes from the game data');
+  ok(pieceCounts(blastZones.fleshmob, weaponProfiles['grenade-launcher'].modes[0])['head-chunk'] === 6, 'inside the inner radius a grenade reaches all six head chunks (outer only)');
 }
 // Blast routes (user request 2026-11-30): the matchup counts the parts around the one aimed at. A Fleshmob takes
 // fewer grenades than one part at a time (13 by an arm) but more than one; an inner layer (the Charger's leg flesh) is
@@ -95,7 +99,7 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   const { solveMatchup } = await import('../dist/core/combat.js');
   const gl = weaponProfiles['grenade-launcher'].modes[0], on = id => solveMatchup(enemies.find(e => e.id === id), gl, { shieldCleared: true });
   const fleshmob = on('fleshmob').best;
-  ok(fleshmob.blastRoute && fleshmob.hits > 1 && fleshmob.hits < 13, `grenade launcher on a Fleshmob: ${fleshmob.hits} by blast route`);
+  ok(fleshmob.hits > 1 && fleshmob.hits < 13, `grenade launcher on a Fleshmob: ${fleshmob.hits}, fewer than one part at a time`);
   ok(on('charger').rows.every(row => !row.blastRoute || row.target.id !== 'head'), 'no grenade route through the Charger head armor');
   ok(!on('impaler').best?.blastRoute, 'the Impaler head (conditional) gives no blast route');
   ok(blastZones.charger.zones.filter(z => z.under).length === 5, 'Charger leg flesh and torso inside lie under their armor');

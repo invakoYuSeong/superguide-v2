@@ -128,15 +128,21 @@ function blocked(q, pt, blockers) {
 }
 /** The nearest shape of `shapes` the blast at p reaches within `outer`, in sight of its middle: {d, pt} or null (pt: the
  * middle the line goes to). */
-export function reachOf(shapes, p, blockers, outer) {
+// free: within this distance no line of sight is needed (the zone's los: its inner radius for 'outer only', any
+// distance for 'none'; losFree below).
+export function reachOf(shapes, p, blockers, outer, free = 0) {
   const q = [p.x, p.y, p.z];
   let best = null;
   for (const s of shapes) for (const c of candidates(s, q, outer)) {
     if (best && c.d >= best.d) break;
-    if (!blocked(q, c.pt, blockers)) { best = c; break; }
+    if (c.d <= free || !blocked(q, c.pt, blockers)) { best = c; break; }
   }
   return best;
 }
+// How far from the blast a zone (or the main body, for the body) is reached without a clear line: its los from the game
+// data (build-blast-zones.mjs): none -> any distance, outer only -> the inner radius, all (no field) -> 0.
+const losFree = (zone, inner) => (zone?.los === 'n' ? Infinity : zone?.los === 'o' ? inner : 0);
+const innerOf = attack => Math.max(0, ...explosionsOf(attack).map(b => (Number.isFinite(b.innerRadius) ? b.innerRadius : 0)));
 
 const outerOf = attack => Math.max(0, ...explosionsOf(attack).map(b => (Number.isFinite(b.radius) ? b.radius : 0)));
 
@@ -150,7 +156,7 @@ const outerOf = attack => Math.max(0, ...explosionsOf(attack).map(b => (Number.i
 // skipCond: leave out the zones of a site part that can only be hit under a condition (cond: the Impaler's head,
 // exposed only while it rears up), as the matchup's blast kills do (user request 2026-11-30).
 export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
-  const main = enemy.main, outer = outerOf(attack);
+  const main = enemy.main, outer = outerOf(attack), inner = innerOf(attack);
   // What one blast does with the zones `gone` already destroyed: they take nothing and no longer block a line
   // (user request 2026-11-30, as hd2-armor-inspector drops a destroyed piece's hitbox; the flesh under a broken plate
   // comes into sight). Rows for the standing zones; direct = the main body's own share once per blast.
@@ -161,7 +167,7 @@ export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
     let direct = null;
     const take = (d, why) => { if (!direct || d < direct.d) direct = { d, why }; };
     for (const zone of standing) {
-      const reach = reachOf(zone.sh, p, [...standing.filter(z => z !== zone).flatMap(z => z.sh), ...enemy.base], outer);
+      const reach = reachOf(zone.sh, p, [...standing.filter(z => z !== zone).flatMap(z => z.sh), ...enemy.base], outer, losFree(zone, inner));
       // Out of reach or out of sight: not reached; d keeps the plain distance for the table.
       const d = reach ? reach.d : nearest(zone.sh, p), seen = Boolean(reach);
       const hit = hitDamage(attack, zone, main, { directHit: false, blastDistance: seen ? d : 1e9 });
@@ -178,7 +184,7 @@ export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
       // once per blast, through the zones immune to explosions or the body (`direct` below).
       rows.push({ zone, d, factor, redirected, toPart, transfer: Math.floor(toPart * zone.toMain / 100 + 1e-9), seen, pt: reach?.pt });
     }
-    const body = reachOf(enemy.base, p, standing.flatMap(z => z.sh), outer);
+    const body = reachOf(enemy.base, p, standing.flatMap(z => z.sh), outer, losFree(main, inner));
     if (body && body.d < outer) take(body.d, null);
     if (direct) direct.damage = hitDamage(attack, main, main, { directHit: false, blastDistance: direct.d }).explosion ?? 0;
     rows.sort((a, b) => a.d - b.d);
@@ -286,7 +292,7 @@ export function pieceCounts(enemy, attack) {
     if (pieces.length < 2) continue;
     const counts = pieces.map(piece => {
       const p = impactPoint(enemy, piece);
-      return pieces.filter(other => reachOf(other.sh, p, [...enemy.zones.filter(z => z !== other).flatMap(z => z.sh), ...enemy.base], inner)).length;
+      return pieces.filter(other => reachOf(other.sh, p, [...enemy.zones.filter(z => z !== other).flatMap(z => z.sh), ...enemy.base], inner, losFree(other, inner))).length;
     }).sort((a, b) => a - b);
     if (!counts.at(-1)) continue;
     out[part] = counts[Math.floor((counts.length - 1) / 2)];
