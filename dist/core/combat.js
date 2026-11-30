@@ -8,7 +8,7 @@
 // Rules follow https://helldivers.wiki.gg/wiki/Damage.
 import { L } from './i18n.js';
 import { ballisticsOf, falloffAt, fallsWithRange } from './ballistics.js';
-import { blastPieces } from '../data/blast-pieces.js';
+import { blastPieces, blastKills } from '../data/blast-pieces.js';
 
 const EPSILON = 1e-9;
 const MAX_HITS = 20000;
@@ -553,8 +553,24 @@ export const isFatal = row => !row.conditional && FATAL.includes(row.outcome) &&
 const byFewestHits = (a, b) => a.hits - b.hits || Number(a.outcome !== 'kill') - Number(b.outcome !== 'kill');
 
 /** Every part route of an enemy, plus the quickest unconditional fatal route. */
+// A blast also hits the parts around the one aimed at (user request 2026-11-30: a Fleshmob counted one part per
+// grenade took 13). Where the game's part shapes give it (data/blast-pieces.js blastKills, built from the blast
+// placement simulation: shots aimed at each piece of the part, the lower middle over the pieces), a part's route is
+// the count of blasts in that spot when that is fewer, or when the part alone has no kill. Only for one blast per shot
+// with no hit assumption (pellets, bomblets), the shield down, and not in options.blastRoutes === false (the legacy
+// replay). The direct hit of the round is left out of that count.
+const HOW = { k: 'kill', b: 'bleed', d: 'down' };
+function withBlastRoute(enemy, part, attack, options, row) {
+  if (options.blastRoutes === false || attack.hitCondition || enemy.shield && !options.shieldCleared) return row;
+  if (explosionsOf(attack).filter(b => b.radius > 0 && b.durable > 0).length !== 1) return row;
+  const code = blastKills[enemy.id]?.[blastSignature(attack)]?.[part.id];
+  if (!code) return row;
+  const hits = parseInt(code, 10), outcome = HOW[code.at(-1)];
+  if (FATAL.includes(row.outcome) && !row.conditional && row.hits <= hits) return row;
+  return { ...row, outcome, hits, via: 'blast', blastRoute: true, conditional: Boolean(part.prerequisite), reason: undefined, lowerBound: false };
+}
 export function solveMatchup(enemy, attack, options = {}) {
-  const rows = enemy.parts.map(part => solveRoute(enemy, part, attack, options));
+  const rows = enemy.parts.map(part => withBlastRoute(enemy, part, attack, options, solveRoute(enemy, part, attack, options)));
   const best = rows.filter(row => !row.conditional && FATAL.includes(row.outcome)).sort(byFewestHits)[0] || null;
   return { rows, best };
 }

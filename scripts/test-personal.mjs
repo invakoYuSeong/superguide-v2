@@ -393,8 +393,8 @@ const numericView = result => result.rows.map(row => [row.target.id, row.hits, r
 // result against a plain blast built from the local explosion, with no direct hit.
 const plainFlakBlast = { standard: 0, durable: 0, ap: 0, explosion: 190, explosionDurable: 190, explosionAp: 3, innerRadius: 2, radius: 7 };
 for (const target of enemies) for (const shieldCleared of [false, true]) eq(
-  numericView(solveMatchup(target, flakZero, { shieldCleared })),
-  numericView(solveMatchup(target, plainFlakBlast, { shieldCleared })), `${target.id}: zero fragments preserves plain blast numeric results`);
+  numericView(solveMatchup(target, flakZero, { shieldCleared, blastRoutes: false })),
+  numericView(solveMatchup(target, plainFlakBlast, { shieldCleared, blastRoutes: false })), `${target.id}: zero fragments preserves plain blast numeric results`);
 eq(head('hunter-hardened', flakZero).stages[0].damage, { direct: 0, explosion: 0, mainExplosion: 190 });
 eq(head('hunter-hardened', withHitAssumption(flakMode, { hitCount: 6 })).stages[0].damage, { direct: 660, explosion: 0, mainExplosion: 190 });
 const waspDefault = withHitAssumption(waspMode, { hitCount: 1 });

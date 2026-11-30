@@ -87,4 +87,17 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   const { weaponProfiles } = await import('../dist/data/combat-data.js');
   ok(pieceCounts(blastZones.fleshmob, weaponProfiles['grenade-launcher'].modes[0])['head-chunk'] < 6, 'a grenade on the surface does not reach all six head chunks at full strength');
 }
+// Blast routes (user request 2026-11-30): the matchup counts the parts around the one aimed at. A Fleshmob takes
+// fewer grenades than one part at a time (13 by an arm) but more than one; an inner layer (the Charger's leg flesh) is
+// not reached before its armor; a part hit only under a condition (the Impaler's head) gives no blast route.
+{
+  const { enemies, weaponProfiles } = await import('../dist/data/combat-data.js');
+  const { solveMatchup } = await import('../dist/core/combat.js');
+  const gl = weaponProfiles['grenade-launcher'].modes[0], on = id => solveMatchup(enemies.find(e => e.id === id), gl, { shieldCleared: true });
+  const fleshmob = on('fleshmob').best;
+  ok(fleshmob.blastRoute && fleshmob.hits > 1 && fleshmob.hits < 13, `grenade launcher on a Fleshmob: ${fleshmob.hits} by blast route`);
+  ok(on('charger').rows.every(row => !row.blastRoute || row.target.id !== 'head'), 'no grenade route through the Charger head armor');
+  ok(!on('impaler').best?.blastRoute, 'the Impaler head (conditional) gives no blast route');
+  ok(blastZones.charger.zones.filter(z => z.under).length === 5, 'Charger leg flesh and torso inside lie under their armor');
+}
 console.log(`PASS blast sim: ${checks} checks (${Object.keys(blastZones).length} enemies with zone shapes).`);

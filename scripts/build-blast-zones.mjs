@@ -49,10 +49,24 @@ export async function blastZonesText() {
       // once the bleed health runs out too (출혈), or nothing for a zone that cannot be destroyed (불사).
       const ends = z.불사 ? {} : { ...(z.파괴시_처치 && { fatal: true }), ...(z.파괴시_쓰러짐 && { down: true }), ...(z.출혈 && { bleed: true }) };
       zones.push({ id: z.이름, ...(part && { part: part.id, name: part.name }), hp: mainOnly ? m.hp : z.체력, ...(con && { con }), ...(mainOnly && { mainOnly: true }), ...(cap != null && { cap }),
-        ...(z.불사 && { immortal: true }), armor: z.장갑, durability: pct(z.내구), toMain: pct(z.본체_전달), exdr: z.폭발_저항, ...ends,
+        ...(z.불사 && { immortal: true }), ...(part?.prerequisite && { cond: true }), armor: z.장갑, durability: pct(z.내구), toMain: pct(z.본체_전달), exdr: z.폭발_저항, ...ends,
         ...(sh.some(x => x.est) && { est: true }), sh: sh.map(({ est, ...x }) => x) });
     }
     if (!zones.length) continue;
+    // under: a zone that is a site part's inner layer (the flesh under a Charger's leg armor) is hidden until the
+    // zone covering it is destroyed, as the matchup counts the layers one after another (user request 2026-11-30: a
+    // grenade reached the fatal leg flesh past AP 4 armor in the game's shapes, where it pokes out a little). Its
+    // cover is the nearest zone of a site part with that inner layer.
+    const { nearest } = await import(new URL('dist/core/blast-zones.js', root));
+    const same = (z, layer) => z.hp === layer.hp && z.armor === layer.armor && z.durability === layer.durability && z.toMain === layer.toMain;
+    for (const zone of zones) {
+      const parents = s.parts.filter(part => { for (let layer = part.next; layer; layer = layer.next) if (same(zone, layer)) return true; return false; });
+      const covers = zones.filter(z => z !== zone && parents.some(part => z.part === part.id));
+      if (!covers.length) continue;
+      const pts = zone.sh.flatMap(sh => (sh.t === 's' ? [sh.c] : sh.t === 'c' ? [sh.a, sh.b] : sh.v)), c = [0, 1, 2].map(i => pts.reduce((a, q) => a + q[i], 0) / pts.length);
+      const at = { x: c[0], y: c[1], z: c[2] };
+      zone.under = covers.reduce((best, z) => (nearest(z.sh, at) < nearest(best.sh, at) ? z : best)).id;
+    }
     // con: the main body's bleed health (체질): at 0 health it bleeds out, as the matchup counts it.
     out[s.id] = { path: game.경로, main: { hp: m.hp, ...(game.체질 && { con: game.체질 }), armor: game.기본_부위.장갑, durability: pct(game.기본_부위.내구), exdr: game.기본_부위.폭발_저항 },
       base: geo.기본_부위.map(({ est, ...x }) => x), zones };
@@ -72,21 +86,37 @@ export async function blastZonesText() {
 async function piecesText(zones) {
   const { weaponProfiles } = await import(new URL('dist/data/combat-data.js', root));
   const { personalProfiles } = await import(new URL('dist/core/personal-combat.js', root));
-  const { blastSignature } = await import(new URL('dist/core/combat.js', root));
-  const { pieceCounts } = await import(new URL('dist/core/blast-zones.js', root));
+  const { blastSignature, explosionsOf } = await import(new URL('dist/core/combat.js', root));
+  const { pieceCounts, blastAt, impactPoint } = await import(new URL('dist/core/blast-zones.js', root));
   const modes = new Map();
   for (const profile of Object.values({ ...weaponProfiles, ...personalProfiles })) for (const mode of profile.modes ?? []) {
     const key = blastSignature(mode);
     if (key && !modes.has(key)) modes.set(key, mode);
   }
-  const out = {};
+  const out = {}, kills = {};
   for (const [id, enemy] of Object.entries(zones)) {
+    // Blast kills (user request 2026-11-30: the matchup counted one part per blast, so a Fleshmob took 13 grenades):
+    // for each site part, a shot aimed at each of its pieces goes off on the surface (impactPoint) and blasts there
+    // until the enemy dies, every part the blast reaches counted (blastAt). The part's count is the lower middle over
+    // its pieces, not the best spot; written as hits plus k (kill), b (bleeds out) or d (knocked down).
+    const aims = new Map(enemy.zones.filter(z => z.part).map(z => [z, impactPoint(enemy, z)]));
     for (const [key, mode] of modes) {
       const counts = Object.fromEntries(Object.entries(pieceCounts(enemy, mode)).filter(([, n]) => n > 1));
       if (Object.keys(counts).length) (out[id] ??= {})[key] = counts;
+      const attack = { standard: 0, durable: 0, explosions: explosionsOf(mode).filter(b => b.radius > 0 && b.durable > 0) };
+      const byPart = new Map();
+      for (const [zone, p] of aims) (byPart.get(zone.part) ?? byPart.set(zone.part, []).get(zone.part)).push(blastAt(enemy, attack, p, { skipCond: true }).kill);
+      const parts = {};
+      for (const [part, results] of byPart) {
+        const sorted = results.map(k => (k ? k.hits : Infinity)).sort((a, b) => a - b), n = sorted[Math.floor((sorted.length - 1) / 2)];
+        if (!Number.isFinite(n) || n > 99) continue;
+        const how = results.find(k => k?.hits === n)?.how;
+        parts[part] = `${n}${how === 'bleed' ? 'b' : how === 'down' ? 'd' : 'k'}`;
+      }
+      if (Object.keys(parts).length) (kills[id] ??= {})[key] = parts;
     }
   }
-  return `export const blastPieces = ${JSON.stringify(out)};\n`;
+  return `export const blastPieces = ${JSON.stringify(out)};\nexport const blastKills = ${JSON.stringify(kills)};\n`;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

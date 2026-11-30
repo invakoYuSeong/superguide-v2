@@ -147,13 +147,17 @@ const outerOf = attack => Math.max(0, ...explosionsOf(attack).map(b => (Number.i
  * how} (blasts in the same spot until a zone or the main health ends it; how: kill, down or bleed) or null; est: a zone
  * it reaches is an estimate.
  */
-export function blastAt(enemy, attack, p) {
+// skipCond: leave out the zones of a site part that can only be hit under a condition (cond: the Impaler's head,
+// exposed only while it rears up), as the matchup's blast kills do (user request 2026-11-30).
+export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
   const main = enemy.main, outer = outerOf(attack);
   // What one blast does with the zones `gone` already destroyed: they take nothing and no longer block a line
   // (user request 2026-11-30, as hd2-armor-inspector drops a destroyed piece's hitbox; the flesh under a broken plate
   // comes into sight). Rows for the standing zones; direct = the main body's own share once per blast.
   const reachWith = gone => {
-    const rows = [], standing = enemy.zones.filter(z => !gone.has(z));
+    // A zone under another (an inner layer, `under`) takes part only once the zone covering it is destroyed.
+    const byId = new Map(enemy.zones.map(z => [z.id, z]));
+    const rows = [], standing = enemy.zones.filter(z => !gone.has(z) && !(skipCond && z.cond) && (!z.under || gone.has(byId.get(z.under))));
     let direct = null;
     const take = (d, why) => { if (!direct || d < direct.d) direct = { d, why }; };
     for (const zone of standing) {
