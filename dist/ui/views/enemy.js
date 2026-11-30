@@ -13,7 +13,7 @@ import { ignitionOf } from '../../data/enemy-ignition.js';
 import { difficultyIcons } from '../../data/difficulty-icons.js';
 import { factionGuides } from '../../data/faction-data.js';
 import { stratagems, stratagemById } from '../../core/catalog.js';
-import { solveMatchup, withHitAssumption, spearCannotLock, partPool, isFatal, FATAL, explosionsOf } from '../../core/combat.js';
+import { solveMatchup, withHitAssumption, spearCannotLock, partPool, isFatal, FATAL, explosionsOf, ROUTE_DISTANCES } from '../../core/combat.js';
 import { blastZoneIds } from '../../data/blast-zone-ids.js';
 import { compareAttacks } from '../../core/compare.js';
 import { enemySize, isLargeEnemy, SIZE_NAMES } from '../../core/enemy-size.js';
@@ -76,7 +76,7 @@ const compare = { picks: [], part: '' }; // [{ weaponId, modeId }] kept across e
 const DEFAULT_ASSUME = { hitCount: '' };
 const state = { enemy: DEFAULT_ENEMY, group: 'support', weapon: null, mode: null, shield: true, faction: '', q: '', assume: { ...DEFAULT_ASSUME }, pickerOpen: false, attacksOpen: false, partsOpen: false, detailsOpen: true, distance: 0 };
 // Shooting distances for range falloff (wiki Damage formula); 0 = full close-range damage.
-const DISTANCES = [0, 25, 50, 100, 150, 200];
+const DISTANCES = ROUTE_DISTANCES;
 // Range only matters for a mode with a direct hit (a grenade launcher's 0 direct damage has nothing to lose).
 const hitsDirect = mode => mode && mode.directKind !== 'none' && (mode.standard > 0 || mode.durable > 0);
 const rangeFor = mode => (fallsWithRange(mode) && hitsDirect(mode) ? state.distance : 0);

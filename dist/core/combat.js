@@ -548,6 +548,15 @@ export const FATAL = ['kill', 'bleed', 'down'];
 // An attack's blasts as a key (durable damage, AP, inner and outer radius of each), for the position piece counts.
 export const blastSignature = attack => explosionsOf(attack).filter(b => b.radius > 0 && b.durable > 0).map(b => [b.durable, b.ap, b.innerRadius ?? 0, b.radius].join('/')).join('|');
 // Pieces of a part one blast catches by the game's part shapes; 1 where the shapes or the attack are not in the table.
+// The shooting distances the matchup offers (ui/views/enemy.js); blast routes are counted ahead for each.
+export const ROUTE_DISTANCES = [0, 25, 50, 100, 150, 200];
+// The round with its direct damage after `distance` metres of flight, as directDamage scales it (user request
+// 2026-11-30: a blast route's direct hit falls off with range like a part route's).
+export const atDistance = (attack, distance) => {
+  if (!(distance > 0) || !fallsWithRange(attack) || !(attack.standard > 0 || attack.durable > 0)) return attack;
+  const range = falloffAt(ballisticsOf(attack), distance);
+  return { ...attack, standard: floor(attack.standard * range), durable: floor(attack.durable * range) };
+};
 // A blast route also counts the round's direct hit (user request 2026-11-30), so its key adds the direct damage.
 export const routeSignature = attack => `${attack.standard || 0}/${attack.durable || 0}/${attack.ap || 0}#${blastSignature(attack)}`;
 const positionPieces = (enemy, part, attack) => blastData.pieces[enemy.id]?.[blastSignature(attack)]?.[part.id] ?? 1;
@@ -565,9 +574,13 @@ const HOW = { k: 'kill', b: 'bleed', d: 'down' };
 function withBlastRoute(enemy, part, attack, options, row) {
   if (options.blastRoutes === false || attack.hitCondition || enemy.shield && !options.shieldCleared) return row;
   if (explosionsOf(attack).filter(b => b.radius > 0 && b.durable > 0).length !== 1) return row;
-  const code = blastData.kills[enemy.id]?.[routeSignature(attack)]?.[part.id];
+  // At the chosen distance (a distance not counted ahead finds no route, and the part route stands). Never fewer than
+  // at point blank: with less direct damage a piece can last a round longer and pass more on, which would make a
+  // longer shot look quicker (user principle 2026-11-30: not the best case everywhere).
+  const kills = blastData.kills[enemy.id], code = kills?.[routeSignature(atDistance(attack, options.distance))]?.[part.id];
   if (!code) return row;
-  const hits = parseInt(code, 10), outcome = HOW[code.at(-1)];
+  const near = kills[routeSignature(attack)]?.[part.id];
+  const hits = Math.max(parseInt(code, 10), near ? parseInt(near, 10) : 0), outcome = HOW[code.at(-1)];
   if (FATAL.includes(row.outcome) && !row.conditional && row.hits <= hits) return row;
   return { ...row, outcome, hits, via: 'blast', blastRoute: true, conditional: Boolean(part.prerequisite), reason: undefined, lowerBound: false };
 }

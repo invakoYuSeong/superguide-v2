@@ -90,7 +90,7 @@ export async function blastZonesText() {
 async function piecesText(zones) {
   const { weaponProfiles } = await import(new URL('dist/data/combat-data.js', root));
   const { personalProfiles } = await import(new URL('dist/core/personal-combat.js', root));
-  const { blastSignature, routeSignature, explosionsOf } = await import(new URL('dist/core/combat.js', root));
+  const { blastSignature, routeSignature, explosionsOf, atDistance, ROUTE_DISTANCES } = await import(new URL('dist/core/combat.js', root));
   const { pieceCounts, blastAt, impactPoint } = await import(new URL('dist/core/blast-zones.js', root));
   const modes = new Map(), routes = new Map();
   for (const profile of Object.values({ ...weaponProfiles, ...personalProfiles })) for (const mode of profile.modes ?? []) {
@@ -98,7 +98,11 @@ async function piecesText(zones) {
     if (key && !modes.has(key)) modes.set(key, mode);
     // Blast routes, keyed with the direct damage too (combat.js routeSignature); only modes the engine gives a route.
     const blasts = explosionsOf(mode).filter(b => b.radius > 0 && b.durable > 0);
-    if (key && blasts.length === 1 && !mode.hitCondition && !routes.has(routeSignature(mode))) routes.set(routeSignature(mode), mode);
+    // At each shooting distance the matchup offers, the direct hit after its falloff (combat.js atDistance).
+    if (key && blasts.length === 1 && !mode.hitCondition) for (const distance of ROUTE_DISTANCES) {
+      const far = atDistance(mode, distance);
+      if (!routes.has(routeSignature(far))) routes.set(routeSignature(far), far);
+    }
   }
   const out = {}, kills = {};
   for (const [id, enemy] of Object.entries(zones)) {
@@ -125,7 +129,20 @@ async function piecesText(zones) {
       if (Object.keys(parts).length) (kills[id] ??= {})[key] = parts;
     }
   }
-  return `export const blastPieces = ${JSON.stringify(out)};\nexport const blastKills = ${JSON.stringify(kills)};\n`;
+  // Packed (core/blast-data.js unpacks it): every key once in blastKeys, and per enemy its distinct values with
+  // [key index, value index] pairs, since the routes at each shooting distance mostly repeat the close one.
+  const keys = [...new Set([...Object.values(out), ...Object.values(kills)].flatMap(Object.keys))].sort();
+  const index = new Map(keys.map((key, i) => [key, i]));
+  const pack = table => Object.fromEntries(Object.entries(table).map(([id, byKey]) => {
+    const values = [], seen = new Map(), pairs = [];
+    for (const [key, value] of Object.entries(byKey)) {
+      const text = JSON.stringify(value);
+      if (!seen.has(text)) { seen.set(text, values.length); values.push(value); }
+      pairs.push(index.get(key), seen.get(text));
+    }
+    return [id, [values, pairs]];
+  }));
+  return `export const blastKeys = ${JSON.stringify(keys)};\nexport const blastPieces = ${JSON.stringify(pack(out))};\nexport const blastKills = ${JSON.stringify(pack(kills))};\n`;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
