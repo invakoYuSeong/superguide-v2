@@ -38,6 +38,30 @@ export const HOLD = new Set(['cha_stalker.glb', 'cha_bodyhorror_bladed.glb', 'cy
 // A shield an assembled model carries (material '<shield unit>:<part>'): the site's Shield part, though the shield is not
 // one of the body's zones (user request 2026-12-01: the Devastators' shields were never painted in the part info).
 const shieldOf = name => /^[^:]*shield[^:]*:/.test(name);
+// The other equipment an assembled model carries, by the material's name, to the wiki part rows that include it (user
+// request 2026-12-01: the Jetpack, Fuel Tanks and Backpack rows were empty, the Arms rows stopped short of the weapon):
+// packs to their row, arm-mounted weapons and blades (a Hulk's, a Devastator's gun arm, a Raider's claw) to the arms,
+// turrets and guns to their row. Held rifles and pistols stay out (the wiki's Arms rows do not include them).
+// Highlight only: these never become zones of the matchup.
+const EQUIPMENT = [
+  [/jumppack|jetpack/, ['Jetpack']], [/backpack_flamer/, ['Fuel Tanks']], [/backpack/, ['Backpack']],
+  [/^(lieutenant_(cannon|launcher|saw)|0x08886d27a6f6db8c|soldier_(machinegun|standard_rifle|chainsaw)|conscript_melee_claw|helmetguy_cleaver)/, ['Arms', 'Arm']],
+  [/^cyborg_tank_turret_rocketlauncher/, ['Launch Tubes']], [/^cyborg_tank_turret/, ['Turret Front', 'Turret Front and Sides']],
+  [/^cyborg_big_walker_turret_cannon/, ['Cannon Turret', 'Cannons']], [/^cyborg_top_turret_mg/, ['Fusion Gatling Guns', 'Miniguns']],
+  [/^wep_scoutwalker_hmg/, ['HMG']], [/^wep_scoutwalker_rocket.*:rail/, ['Rocket Rails']], [/^wep_scoutwalker_rocket/, ['Rockets']],
+  [/^illuminate_turret_wm_cannon/, ['Turrets']],
+];
+// The part id a row name stands for on this enemy (its site part), else the row name itself (a row the matchup leaves
+// out, which ui/views/enemy-extra.js matches by name).
+function equipmentPart(name, site, rows) {
+  const names = EQUIPMENT.find(([test]) => test.test(name))?.[1];
+  if (!names) return null;
+  const key = text => String(text).replace(/\s*\(\d+\)$/, '').toLowerCase();
+  const part = site.parts.find(p => p.sourcePart && names.some(n => key(p.sourcePart) === n.toLowerCase()));
+  if (part) return part.id;
+  const row = rows.find(r => names.some(n => key(r.name) === n.toLowerCase()));
+  return row ? key(row.name) : null;
+}
 
 // A part or zone name as words, singular, with the game's and the wiki's synonyms folded (face = head, limb = leg...).
 const SYNONYM = { face: 'head', limbs: 'leg', limb: 'leg', legs: 'leg', claws: 'claw', arms: 'arm', chest: 'torso', shoulderplate: 'shoulder', shoulders: 'shoulder', collar: 'shoulder', chunks: 'chunk' };
@@ -106,6 +130,7 @@ export async function blastZonesText() {
   };
   const modules = await Promise.all(['combat-data.js', 'combat-enemies-expanded.js', 'combat-enemies-additional.js'].map(f => import(new URL(`dist/data/${f}`, root))));
   const site = modules.flatMap(m => Object.values(m).filter(v => Array.isArray(v) && v[0]?.main && v[0]?.parts).flat());
+  const siteById = new Map(site.map(e => [e.id, e])), { enemyAnatomy } = await import(new URL('dist/data/enemy-anatomy.js', root));
   const byName = new Map();
   for (const e of sheet.적) if (e.ko) (byName.get(e.ko) ?? byName.set(e.ko, []).get(e.ko)).push(e);
   const out = {};
@@ -173,7 +198,7 @@ export async function blastZonesText() {
     // Which enemies have zone shapes, so the enemy page shows the block without loading the shapes.
     ids: `${head}export const blastZoneIds = ${JSON.stringify(Object.keys(out))};\n`,
     modelParts: `${head}export const enemyModelParts = ${JSON.stringify(Object.fromEntries(await Promise.all(Object.entries(out).filter(([, e]) => e.model)
-      .map(async ([id, e]) => [id, [e.model, [...e.zones.map(z => [z.id, z.part ?? 0, z.under ?? 0]), ...(await materialsOf(e.model)).filter(shieldOf).map(name => [name, 'shield', 0])]]]))))};\n`,
+      .map(async ([id, e]) => [id, [e.model, [...e.zones.map(z => [z.id, z.part ?? 0, z.under ?? 0]), ...(await materialsOf(e.model)).filter(name => !e.zones.some(z => z.id === name)).flatMap(name => { const part = shieldOf(name) ? 'shield' : equipmentPart(name, siteById.get(id), enemyAnatomy[id]?.rows ?? []); return part ? [[name, part, 0]] : []; })]]]))))};\n`,
     pieces: `${head}${await piecesText(out)}`,
   };
 }
