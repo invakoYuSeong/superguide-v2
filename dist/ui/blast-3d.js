@@ -73,8 +73,7 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
 
   // The enemy: one mesh per shape, the zone index kept for picking.
   const zoneMeshes = [], modelMeshes = [], baseMeshes = [];
-  let showShapes = true, textured = false, last = null;
-  const painted = []; // every model mesh with its game colour texture kept in userData.map
+  let showShapes = true, last = null;
   enemy.zones.forEach((zone, i) => {
     for (const s of zone.sh) {
       const m = meshOf(s, new THREE.MeshStandardMaterial({ color: colorOf(zone), roughness: 0.6, metalness: 0.05, transparent: true }));
@@ -167,16 +166,13 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
       gltf.scene.traverse(object => {
         if (!object.isMesh) return;
         const i = byId.get(object.material.name), zone = enemy.zones[i];
-        // The game colour baked into the model's texture (HD2 interim set), shown on request (setTextured).
-        object.userData.map = object.material.map ?? null;
-        if (object.userData.map) painted.push(object);
         object.material = new THREE.MeshStandardMaterial({ color: zone ? colorOf(zone) : BODY, roughness: 0.55, metalness: 0.1, transparent: true });
         object.castShadow = true; object.receiveShadow = true;
         if (zone) { object.userData.zone = i; object.userData.color = new THREE.Color(colorOf(zone)); modelMeshes.push(object); }
       });
       scene.add(gltf.scene);
       view.setShapes(false);
-      onModel(true, painted.length > 0);
+      onModel(true);
     }).catch(error => { console.warn('enemy model', error); onModel(false); });
   }
 
@@ -186,17 +182,6 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
     setShapes(on) {
       showShapes = on || !modelMeshes.length;
       for (const m of [...zoneMeshes, ...baseMeshes]) m.visible = showShapes;
-      if (last) view.update(...last); else render();
-    },
-    // The model in the game's colours instead of part colours (user request 2026-12-01); parts the blast reaches still
-    // glow in their part colour.
-    setTextured(on) {
-      textured = on && painted.length > 0;
-      for (const m of painted) {
-        m.material.map = textured ? m.userData.map : null;
-        if (m.userData.zone == null) m.material.color.set(textured ? WHITE : BODY);
-        m.material.needsUpdate = true;
-      }
       if (last) view.update(...last); else render();
     },
     // res: blastAt's result; p: the blast centre; radii in metres; focus: the zone index (string) outlined elsewhere.
@@ -217,12 +202,11 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
         const r = byZone.get(m.userData.zone), on = r && r.factor > 0, hidden = r && !r.seen && r.d < outerRadius;
         // Parts the blast reaches keep their colour and glow with its strength; the rest fade to grey, so the part
         // colours still tell the parts apart.
-        // In game colours the texture shows as it is, solid, and a reached part only tints faintly with its colour.
-        const base = m.userData.color, focused = focus === String(m.userData.zone), game = textured && Boolean(m.material.map);
-        m.material.color.copy(game ? WHITE : on ? base : base.clone().lerp(GREY, 0.65));
-        m.material.opacity = game ? (hidden && !on ? 0.35 : 1) : (on ? 1 : hidden ? 0.25 : 0.5) * (modelMeshes.includes(m) ? 1 : overlay);
+        const base = m.userData.color, focused = focus === String(m.userData.zone);
+        m.material.color.copy(on ? base : base.clone().lerp(GREY, 0.65));
+        m.material.opacity = (on ? 1 : hidden ? 0.25 : 0.5) * (modelMeshes.includes(m) ? 1 : overlay);
         m.material.emissive.copy(focused ? WHITE : on ? base : BLACK);
-        m.material.emissiveIntensity = focused ? 0.45 : on ? (game ? 0.04 + 0.08 * r.factor : 0.1 + 0.35 * r.factor) : 0;
+        m.material.emissiveIntensity = focused ? 0.45 : on ? 0.1 + 0.35 * r.factor : 0;
         m.material.depthWrite = on || !hidden;
       }
       const pts = [];

@@ -743,7 +743,7 @@ blast-sim { display: grid; gap: 12px; }
 .blast-sim-3d figure { margin: 0; display: grid; gap: 4px; }
 .blast-sim-3d figcaption { font-size: 12.5px; font-weight: 650; color: var(--text-2); display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: space-between; align-items: center; }
 .blast-sim-shapes { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; cursor: pointer; }
-.blast-sim-shapes[hidden], .blast-sim-paint[hidden] { display: none; }
+.blast-sim-shapes[hidden] { display: none; }
 .blast-sim-issue { margin: 0; }
 .blast-sim-3d-host { background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; min-height: 260px; touch-action: none; cursor: grab; }
 .blast-sim-3d-host canvas { display: block; }
