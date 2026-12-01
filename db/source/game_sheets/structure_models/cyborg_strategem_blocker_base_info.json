@@ -1,0 +1,31 @@
+{
+ "설명": "도구/demolition_models.py models 가 만듦(직접 고치지 않음). 형식은 같은 폴더 README.md",
+ "사이트_id": "jammer",
+ "사이트_이름": "스트라타젬 교란기",
+ "사이트_철거력": 50,
+ "짝": "맞음",
+ "메모": "",
+ "unit": "content/objectives/obj_cyborgs/cyborg_strategem_blocker/cyborg_strategem_blocker_base",
+ "unit_해시": "0xcdb573e646581547",
+ "철거_등급": 5,
+ "철거력": 50,
+ "glb": "cyborg_strategem_blocker_base.glb",
+ "glb_바이트": 60580,
+ "삼각형": 8000,
+ "원본_보이는_삼각형": 54381,
+ "크기_m": {
+  "x": [
+   -8.63,
+   8.72
+  ],
+  "y": [
+   -0.96,
+   17.29
+  ],
+  "z": [
+   -4.95,
+   7.4
+  ]
+ },
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 자세"
+}

@@ -1,0 +1,31 @@
+{
+ "설명": "도구/demolition_models.py models 가 만듦(직접 고치지 않음). 형식은 같은 폴더 README.md",
+ "사이트_id": "container",
+ "사이트_이름": "화물 컨테이너",
+ "사이트_철거력": 20,
+ "짝": "추정",
+ "메모": "unit 은 있으나 파괴 설정에 이 이름이 없음(등급 모름)",
+ "unit": "content/objectives/obj_common/cargo_container/cargo_container",
+ "unit_해시": "0xdb59777f0abaf6af",
+ "철거_등급": null,
+ "철거력": null,
+ "glb": "cargo_container.glb",
+ "glb_바이트": 35752,
+ "삼각형": 7065,
+ "원본_보이는_삼각형": 7066,
+ "크기_m": {
+  "x": [
+   -1.08,
+   1.08
+  ],
+  "y": [
+   -0.0,
+   2.05
+  ],
+  "z": [
+   -2.63,
+   2.98
+  ]
+ },
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 자세"
+}

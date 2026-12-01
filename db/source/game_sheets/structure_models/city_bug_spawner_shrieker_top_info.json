@@ -1,0 +1,31 @@
+{
+ "설명": "도구/demolition_models.py models 가 만듦(직접 고치지 않음). 형식은 같은 폴더 README.md",
+ "사이트_id": "infested-tower",
+ "사이트_이름": "인스페티드 타워",
+ "사이트_철거력": 50,
+ "짝": "추정",
+ "메모": "메가시티 슈리커 둥지(받침, 가운데, 꼭대기 각 등급 5). 이름이 다름",
+ "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_top",
+ "unit_해시": "0xf1e79a0eb26d2f40",
+ "철거_등급": 5,
+ "철거력": 50,
+ "glb": "city_bug_spawner_shrieker_top.glb",
+ "glb_바이트": 32068,
+ "삼각형": 8000,
+ "원본_보이는_삼각형": 15972,
+ "크기_m": {
+  "x": [
+   -35.45,
+   35.45
+  ],
+  "y": [
+   -0.69,
+   24.18
+  ],
+  "z": [
+   -14.64,
+   14.64
+  ]
+ },
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 자세"
+}

@@ -1,0 +1,31 @@
+{
+ "설명": "도구/demolition_models.py models 가 만듦(직접 고치지 않음). 형식은 같은 폴더 README.md",
+ "사이트_id": "research",
+ "사이트_이름": "불법 연구소",
+ "사이트_철거력": 50,
+ "짝": "맞음",
+ "메모": "",
+ "unit": "content/objectives/obj_common/research_station/research_station",
+ "unit_해시": "0x60302481eef86dd1",
+ "철거_등급": 5,
+ "철거력": 50,
+ "glb": "research_station.glb",
+ "glb_바이트": 62256,
+ "삼각형": 8000,
+ "원본_보이는_삼각형": 25774,
+ "크기_m": {
+  "x": [
+   -5.54,
+   5.54
+  ],
+  "y": [
+   -0.02,
+   7.52
+  ],
+  "z": [
+   -4.3,
+   3.18
+  ]
+ },
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 자세"
+}

@@ -1,0 +1,31 @@
+{
+ "설명": "도구/demolition_models.py models 가 만듦(직접 고치지 않음). 형식은 같은 폴더 README.md",
+ "사이트_id": "command-bunker",
+ "사이트_이름": "지휘 벙커",
+ "사이트_철거력": null,
+ "짝": "맞음",
+ "메모": "등급 9 = 90(어떤 무기도 못 넘음, 사이트 '체력으로만')",
+ "unit": "content/objectives/obj_cyborgs/cyborg_command_bunker/cyborg_command_bunker",
+ "unit_해시": "0x6e499c5c95b019fc",
+ "철거_등급": 9,
+ "철거력": 90,
+ "glb": "cyborg_command_bunker.glb",
+ "glb_바이트": 43416,
+ "삼각형": 6994,
+ "원본_보이는_삼각형": 6994,
+ "크기_m": {
+  "x": [
+   -14.07,
+   14.07
+  ],
+  "y": [
+   -1.04,
+   8.01
+  ],
+  "z": [
+   -14.07,
+   14.07
+  ]
+ },
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 자세"
+}

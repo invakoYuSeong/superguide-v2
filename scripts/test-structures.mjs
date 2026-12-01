@@ -186,4 +186,17 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
   const view = await readFile(new URL('../dist/ui/views/demolition.js', import.meta.url), 'utf8');
   ok(view.includes('route.explosiveOnly ? blastIcon('), 'explosive-only thresholds carry the explosion marker');
 }
+// The demolition tab's 3D models (data/structure-models.js, from the HD2 project; user decision 2026-12-01): every
+// listed structure exists and every file is a glTF in dist/assets/structure-models; every structure but the stalker
+// lair (no object of its own in the game) has one. The panel offers them as a closed fold.
+{
+  const { structureModels } = await import('../dist/data/structure-models.js');
+  for (const [id, files] of Object.entries(structureModels)) {
+    ok(byId.has(id), `3D model for ${id}: a demolition structure`);
+    for (const file of files) ok((await readFile(new URL(`../dist/assets/structure-models/${file}`, import.meta.url)).catch(() => null))?.toString('latin1', 0, 4) === 'glTF', `${id}: ${file} is a glTF file`);
+  }
+  ok(structures.every(item => item.id === 'stalker-lair' || structureModels[item.id]), 'every structure but the stalker lair has a 3D model');
+  const view = await readFile(new URL('../dist/ui/views/demolition.js', import.meta.url), 'utf8');
+  ok(view.includes('data-demo-3d') && view.includes("import('../structure-3d.js')"), 'the structure panel offers the 3D model, loaded when opened');
+}
 console.log(`PASS structures: ${checks} checks (${structures.length} structures, ${table.size} Demolition table rows, ${structures.filter(item => item.page).length} wiki pages, ${structures.filter(item => item.routes.some(route => route.threshold == null)).length} thresholds left 미확인, ${userRoutes.length} set by the user, ${Object.keys(moved).length} defences on the enemy page).`);

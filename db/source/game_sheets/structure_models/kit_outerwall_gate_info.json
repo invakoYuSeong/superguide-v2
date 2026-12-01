@@ -1,0 +1,31 @@
+{
+ "설명": "도구/demolition_models.py models 가 만듦(직접 고치지 않음). 형식은 같은 폴더 README.md",
+ "사이트_id": "megafactory-gate",
+ "사이트_이름": "메가팩토리 게이트",
+ "사이트_철거력": 40,
+ "짝": "맞음",
+ "메모": "",
+ "unit": "content/env_cyborg/factory_cities/buildings/animated_components/kit_outerwall_gate/kit_outerwall_gate",
+ "unit_해시": "0xfb293a4018d14eea",
+ "철거_등급": 4,
+ "철거력": 40,
+ "glb": "kit_outerwall_gate.glb",
+ "glb_바이트": 15200,
+ "삼각형": 2568,
+ "원본_보이는_삼각형": 2568,
+ "크기_m": {
+  "x": [
+   0.0,
+   12.88
+  ],
+  "y": [
+   -0.01,
+   12.76
+  ],
+  "z": [
+   -2.06,
+   0.22
+  ]
+ },
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 자세"
+}

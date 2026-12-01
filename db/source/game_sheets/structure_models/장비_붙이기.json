@@ -1,0 +1,164 @@
+{
+ "설명": "장비, 탈것 무기를 몸 모델에 붙이는 행렬(과제 A6, B5, 2026-11-30) -> 부모 모델 폴더의 장비_붙이기.json\n과제 보고서/게임조작/과제_3D모델_색과_고화질원본.md. 장비와 몸은 사이트용 glb(적_모델, 중립_모델, 철거_모델, 스트라타젬_모델, 무기_모델 어디든)를 그대로 쓰고,\n장비 glb 에 행렬을 곱해 몸 glb 와 같은 장면에 둔다.",
+ "좌표": "glTF(Y 위, 앞 -Z, m), 행렬 4x4 row-major: 장비 glb 좌표 -> 몸 glb 좌표. glb 경로는 사이트용 폴더 기준",
+ "몸": [
+  {
+   "조립": "cyborg_command_bunker",
+   "부모_엔티티": "content/objectives/obj_cyborgs/cyborg_command_bunker/cyborg_command_bunker",
+   "몸": "cyborg_command_bunker",
+   "glb": "철거_모델/cyborg_command_bunker.glb",
+   "장비": [
+    {
+     "장비": "cyborg_command_bunker_side",
+     "unit": "content/objectives/obj_cyborgs/cyborg_command_bunker/cyborg_command_bunker_side",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "Bone_b2c2a343",
+       "자리_이름": "side_right",
+       "행렬": [
+        0.0,
+        -0.0,
+        -1.0,
+        5.0,
+        0.0,
+        1.0,
+        -0.0,
+        0.0,
+        1.0,
+        -0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "cyborg_command_bunker_side",
+     "unit": "content/objectives/obj_cyborgs/cyborg_command_bunker/cyborg_command_bunker_side",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "Bone_46f37037",
+       "자리_이름": "side_left",
+       "행렬": [
+        0.0,
+        0.0,
+        1.0,
+        -5.0,
+        -0.0,
+        1.0,
+        -0.0,
+        0.0,
+        -1.0,
+        -0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "cyborg_command_bunker_side",
+     "unit": "content/objectives/obj_cyborgs/cyborg_command_bunker/cyborg_command_bunker_side",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "Bone_7dfcade2",
+       "자리_이름": "da058bc4",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        -0.0,
+        0.0,
+        0.0,
+        1.0,
+        -5.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "cyborg_command_bunker_side",
+     "unit": "content/objectives/obj_cyborgs/cyborg_command_bunker/cyborg_command_bunker_side",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "Bone_4159499a",
+       "자리_이름": "d30c07aa",
+       "행렬": [
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        -0.0,
+        0.0,
+        0.0,
+        -0.0,
+        -1.0,
+        5.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "cyborg_command_bunker_spawner",
+     "unit": "content/objectives/obj_cyborgs/cyborg_command_bunker/cyborg_command_bunker_spawner",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "StingrayEntityRoot",
+       "자리_이름": "14ae8952",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

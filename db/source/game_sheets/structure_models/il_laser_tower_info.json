@@ -1,0 +1,31 @@
+{
+ "설명": "도구/demolition_models.py models 가 만듦(직접 고치지 않음). 형식은 같은 폴더 README.md",
+ "사이트_id": "gazer-spire",
+ "사이트_이름": "게이저 스파이어",
+ "사이트_철거력": 60,
+ "짝": "추정",
+ "메모": "일루미닛 레이저 탑, 등급 6 = 60. 원자료 'Gazer Spire' 엔티티(0x262351741C53FF0C)는 unit 이름과 짝이 안 지어짐. il_turret_tactical_obj 는 'Gazer MK2' 라 게이저 쪽",
+ "unit": "content/env_illuminate/gameplay/il_laser_tower",
+ "unit_해시": "0x724dacb8e9096422",
+ "철거_등급": 6,
+ "철거력": 60,
+ "glb": "il_laser_tower.glb",
+ "glb_바이트": 34320,
+ "삼각형": 7999,
+ "원본_보이는_삼각형": 18327,
+ "크기_m": {
+  "x": [
+   -3.77,
+   3.77
+  ],
+  "y": [
+   -3.3,
+   24.43
+  ],
+  "z": [
+   -3.82,
+   3.8
+  ]
+ },
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 자세"
+}

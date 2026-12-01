@@ -1,0 +1,31 @@
+{
+ "설명": "도구/demolition_models.py models 가 만듦(직접 고치지 않음). 형식은 같은 폴더 README.md",
+ "사이트_id": "monolith",
+ "사이트_이름": "모노리스",
+ "사이트_철거력": 60,
+ "짝": "맞음",
+ "메모": "",
+ "unit": "content/objectives/obj_illuminate/il_monolith/il_monolith",
+ "unit_해시": "0x691d6c666bfaccf5",
+ "철거_등급": 6,
+ "철거력": 60,
+ "glb": "il_monolith.glb",
+ "glb_바이트": 29132,
+ "삼각형": 8000,
+ "원본_보이는_삼각형": 33424,
+ "크기_m": {
+  "x": [
+   -4.47,
+   4.47
+  ],
+  "y": [
+   -2.25,
+   22.59
+  ],
+  "z": [
+   -2.01,
+   2.01
+  ]
+ },
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 자세"
+}

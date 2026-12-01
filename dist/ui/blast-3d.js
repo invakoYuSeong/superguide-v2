@@ -22,11 +22,24 @@ const toGame = v => ({ x: v.x, y: -v.z, z: v.y });
 // character_models). glTF axes like the enemy models, front at -z, feet at the origin. Colours by material. The SEAF
 // soldier the HD2 project also made is left out (user request 2026-12-01).
 const DIVER_COLORS = { armor: '#3d4248', cape: '#1c1e21', weapon: '#2a2c2e' };
-// Three's glTF loader with the Draco decoder (dist/vendor/three), loaded only when a model is drawn.
-function loadModel(url) {
+// Three's glTF loader with the Draco decoder (dist/vendor/three), loaded only when a model is drawn. The demolition
+// tab's 3D view (structure-3d.js) uses it and the Helldiver too.
+export function loadModel(url) {
   return Promise.all([import('../vendor/three/GLTFLoader.js'), import('../vendor/three/DRACOLoader.js')]).then(([{ GLTFLoader }, { DRACOLoader }]) => {
     const draco = new DRACOLoader().setDecoderPath(new URL('../vendor/three/draco/', import.meta.url).href);
     return new GLTFLoader().setDRACOLoader(draco).loadAsync(url).finally(() => draco.dispose());
+  });
+}
+// The Helldiver, coloured, its feet at the origin and facing -z.
+export function loadHelldiver() {
+  return loadModel(new URL('../assets/character-models/avatar_helldiver.glb', import.meta.url).href).then(gltf => {
+    const diver = gltf.scene;
+    diver.traverse(object => {
+      if (!object.isMesh) return;
+      object.material = new THREE.MeshStandardMaterial({ color: DIVER_COLORS[object.material.name] ?? BODY, roughness: 0.6, metalness: 0.2 });
+      object.castShadow = true; object.receiveShadow = true;
+    });
+    return diver;
   });
 }
 
@@ -78,13 +91,7 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
   const headBox = new THREE.Box3();
   for (const m of zoneMeshes) if (enemy.zones[m.userData.zone] === headZone) headBox.expandByObject(m);
   const look = headBox.isEmpty() ? mid : headBox.getCenter(new THREE.Vector3());
-  loadModel(new URL('../assets/character-models/avatar_helldiver.glb', import.meta.url).href).then(gltf => {
-    const diver = gltf.scene;
-    diver.traverse(object => {
-      if (!object.isMesh) return;
-      object.material = new THREE.MeshStandardMaterial({ color: DIVER_COLORS[object.material.name] ?? BODY, roughness: 0.6, metalness: 0.2 });
-      object.castShadow = true; object.receiveShadow = true;
-    });
+  loadHelldiver().then(diver => {
     diver.position.set(box.max.x + 1, 0, box.min.z + 0.5);
     diver.rotation.y = Math.atan2(look.x - diver.position.x, look.z - diver.position.z) + Math.PI;
     scene.add(diver); render();

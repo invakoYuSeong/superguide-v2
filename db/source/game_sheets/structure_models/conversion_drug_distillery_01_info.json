@@ -1,0 +1,31 @@
+{
+ "설명": "도구/demolition_models.py models 가 만듦(직접 고치지 않음). 형식은 같은 폴더 README.md",
+ "사이트_id": "bio-processor",
+ "사이트_이름": "바이오 프로세서",
+ "사이트_철거력": 40,
+ "짝": "추정",
+ "메모": "전환 약물 증류기(distillery), 등급 4 = 40",
+ "unit": "content/objectives/obj_cyborgs/cyborg_chemicals_backpack/conversion_drug_distillery_01",
+ "unit_해시": "0xd7abb6b791e48e16",
+ "철거_등급": 4,
+ "철거력": 40,
+ "glb": "conversion_drug_distillery_01.glb",
+ "glb_바이트": 52156,
+ "삼각형": 8000,
+ "원본_보이는_삼각형": 19216,
+ "크기_m": {
+  "x": [
+   -3.51,
+   3.04
+  ],
+  "y": [
+   -0.12,
+   5.92
+  ],
+  "z": [
+   -1.86,
+   1.86
+  ]
+ },
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 자세"
+}

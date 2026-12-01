@@ -1,0 +1,31 @@
+{
+ "설명": "도구/demolition_models.py models 가 만듦(직접 고치지 않음). 형식은 같은 폴더 README.md",
+ "사이트_id": "lightning-spire",
+ "사이트_이름": "번개 첨탑",
+ "사이트_철거력": 20,
+ "짝": "맞음",
+ "메모": "원자료 'Illuminate Tesla Tower' 체력 200 = 사이트 체력 200. 등급 3 = 30 으로 사이트 철거력 20 과 다름",
+ "unit": "content/env_illuminate/gameplay/il_teslatower",
+ "unit_해시": "0x14a5d7e66f994a69",
+ "철거_등급": 3,
+ "철거력": 30,
+ "glb": "il_teslatower.glb",
+ "glb_바이트": 46416,
+ "삼각형": 7999,
+ "원본_보이는_삼각형": 17798,
+ "크기_m": {
+  "x": [
+   -1.65,
+   1.65
+  ],
+  "y": [
+   0.0,
+   4.3
+  ],
+  "z": [
+   -1.65,
+   1.65
+  ]
+ },
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 자세"
+}
