@@ -25,6 +25,7 @@ from PIL import Image
 root = pathlib.Path(__file__).resolve().parents[2]
 FOLDERS = [
     root / "dist" / "assets" / "enemy-models",
+    root / "dist" / "assets" / "enemy-models" / "assembled",
     root / "dist" / "assets" / "structure-models",
     root / "dist" / "assets" / "character-models",
 ]

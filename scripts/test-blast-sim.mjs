@@ -123,7 +123,7 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   // Only the models in use ship, each with its shape-only copy for the simulation (user request 2026-12-01).
   const { readdir } = await import('node:fs/promises');
   const { shapeOnly } = await import('./build-blast-zones.mjs');
-  const files = (await readdir(new URL('../dist/assets/enemy-models/', import.meta.url))).filter(f => f.endsWith('.glb'));
+  const files = (await Promise.all(['', 'assembled/'].map(async sub => (await readdir(new URL(`../dist/assets/enemy-models/${sub}`, import.meta.url))).filter(f => f.endsWith('.glb')).map(f => sub + f)))).flat();
   const used = new Set(Object.values(enemyModels));
   ok(files.length === used.size && files.every(f => used.has(f)), `only the ${used.size} enemy models in use ship`);
   for (const file of used) {

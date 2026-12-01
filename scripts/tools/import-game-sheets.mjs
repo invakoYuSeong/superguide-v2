@@ -82,6 +82,16 @@ for (const [folder, site, notes, what] of [['적_모델', 'enemy-models', 'enemy
     }
   }
   console.log(`Copied ${modelFiles.filter(f => f.endsWith('.glb')).length} ${what} models into dist/assets/${site}/`);
+  // The enemies' assembled models (적_모델/조립: the body with its weapons, turrets, shields and packs at their bind
+  // places) and their list (assembly name -> glb), for scripts/build-blast-zones.mjs (user request 2026-12-01).
+  if (folder === '적_모델') {
+    const assembled = join(models, '조립'), siteAssembled = new URL('assembled/', siteModels);
+    const files = (await readdir(assembled).catch(() => [])).filter(file => file.endsWith('.glb'));
+    await mkdir(siteAssembled, { recursive: true });
+    for (const file of files) await copyFile(join(assembled, file), new URL(file, siteAssembled));
+    if (files.length) await writeFile(new URL('assembled.json', modelInfo), (await readFile(join(assembled, '조립_목록.json'), 'utf8')).replace(/\r\n/g, '\n'));
+    console.log(`Copied ${files.length} assembled enemy models into dist/assets/${site}/assembled/`);
+  }
   // The demolition tab's 3D view (ui/model-3d.js): each site structure's models, from their notes (사이트_id).
   // MOVED: a model goes to the given structure after its own models (user decision 2026-12-01: bug_spawner_large_01 is
   // a bug hole, the bug hole's third model; the HD2 notes now say bug hole too, and pair the titan hole with
