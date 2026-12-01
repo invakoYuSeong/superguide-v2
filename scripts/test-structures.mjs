@@ -195,7 +195,11 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
   const { structureModels } = await import('../dist/data/structure-models.js');
   for (const [id, files] of Object.entries(structureModels)) {
     ok(byId.has(id), `3D model for ${id}: a demolition structure`);
-    for (const file of files) ok((await readFile(new URL(`../dist/assets/structure-models/${file}`, import.meta.url)).catch(() => null))?.toString('latin1', 0, 4) === 'glTF', `${id}: ${file} is a glTF file`);
+    for (const file of files) {
+      const glb = await readFile(new URL(`../dist/assets/structure-models/${file}`, import.meta.url)).catch(() => null);
+      const json = glb?.toString('latin1', 0, 4) === 'glTF' && JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)));
+      ok(json && (json.images ?? []).every(image => image.mimeType === 'image/webp'), `${id}: ${file} is a glTF file with a WebP texture (python scripts/tools/models-to-webp.py)`);
+    }
   }
   const none = ['stalker-lair', 'fuel-reserve', 'broadcast', 'container'];
   ok(structures.every(item => none.includes(item.id) !== Boolean(structureModels[item.id])), `every structure but ${none.join(', ')} has a 3D model`);

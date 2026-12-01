@@ -10,8 +10,13 @@
 //   so a result it takes part in is an estimate.
 // Also writes dist/data/blast-zone-ids.js (the enemy ids, and enemyModels: each enemy's 3D model for the enemy page's 3D
 // model fold, ui/model-3d.js) and dist/data/blast-pieces.js (the engine's piece counts).
+// And keeps dist/assets/enemy-models light (user request 2026-12-01, the site's load): it removes the models no site
+// enemy uses (the HD2 set has more units than the site pairs) and writes a shape-only copy of each one used
+// (enemy-models/shape/, shapeOnly below: the game colour texture, about three quarters of the file, taken out) for the
+// matchup simulation, which paints by part and never shows that texture; the enemy page's 3D model fold loads the
+// coloured file.
 // Usage: node scripts/build-blast-zones.mjs (writes the files); the check compares them with blastZonesText().
-import { readFile, writeFile, readdir } from 'node:fs/promises';
+import { readFile, writeFile, readdir, rm, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
@@ -149,6 +154,44 @@ async function piecesText(zones) {
   return `export const blastKeys = ${JSON.stringify(keys)};\nexport const blastPieces = ${JSON.stringify(pack(out))};\nexport const blastKills = ${JSON.stringify(pack(kills))};\n`;
 }
 
+// A glb (glTF binary) without its images: the images, textures and samplers go, the materials lose their texture
+// slots, and the binary chunk keeps only the other buffer views, each 4-byte aligned, every bufferView index renumbered.
+export function shapeOnly(glb) {
+  const jsonLength = glb.readUInt32LE(12), json = JSON.parse(glb.toString('utf8', 20, 20 + jsonLength));
+  const bin = glb.subarray(20 + jsonLength + 8, 20 + jsonLength + 8 + glb.readUInt32LE(20 + jsonLength));
+  const dropped = new Set((json.images ?? []).map(image => image.bufferView));
+  delete json.images; delete json.textures; delete json.samplers;
+  for (const key of ['extensionsUsed', 'extensionsRequired']) {
+    if (json[key]) json[key] = json[key].filter(name => !['EXT_texture_webp', 'KHR_texture_transform'].includes(name));
+    if (json[key]?.length === 0) delete json[key];
+  }
+  for (const material of json.materials ?? []) {
+    for (const slot of ['normalTexture', 'occlusionTexture', 'emissiveTexture']) delete material[slot];
+    if (material.pbrMetallicRoughness) { delete material.pbrMetallicRoughness.baseColorTexture; delete material.pbrMetallicRoughness.metallicRoughnessTexture; }
+  }
+  const renumber = new Map(), parts = [];
+  let offset = 0;
+  json.bufferViews = json.bufferViews.filter((view, i) => {
+    if (dropped.has(i)) return false;
+    const bytes = bin.subarray(view.byteOffset ?? 0, (view.byteOffset ?? 0) + view.byteLength), pad = (4 - (bytes.length % 4)) % 4;
+    renumber.set(i, renumber.size); parts.push(bytes, Buffer.alloc(pad));
+    view.byteOffset = offset; offset += bytes.length + pad;
+    return true;
+  });
+  const walk = node => {
+    if (Array.isArray(node)) node.forEach(walk);
+    else if (node && typeof node === 'object') for (const [key, value] of Object.entries(node)) key === 'bufferView' && typeof value === 'number' ? node[key] = renumber.get(value) : walk(value);
+  };
+  for (const [key, value] of Object.entries(json)) if (key !== 'bufferViews') walk(value);
+  json.buffers = [{ byteLength: offset }];
+  let text = Buffer.from(JSON.stringify(json));
+  text = Buffer.concat([text, Buffer.alloc((4 - (text.length % 4)) % 4, 0x20)]);
+  const body = Buffer.concat(parts), head = Buffer.alloc(12);
+  head.write('glTF', 0); head.writeUInt32LE(2, 4); head.writeUInt32LE(12 + 8 + text.length + 8 + body.length, 8);
+  const chunk = (data, type) => { const c = Buffer.alloc(8); c.writeUInt32LE(data.length, 0); c.write(type, 4); return Buffer.concat([c, data]); };
+  return Buffer.concat([head, chunk(text, 'JSON'), chunk(body, 'BIN\0')]);
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const text = await blastZonesText();
   await writeFile(new URL('dist/data/blast-zones.js', root), text.zones);
@@ -157,4 +200,15 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const { blastZones } = await import(new URL('dist/data/blast-zones.js', root));
   const all = Object.values(blastZones), zones = all.flatMap(e => e.zones);
   console.log(`Wrote dist/data/blast-zones.js: ${all.length} enemies, ${zones.length} zones (${zones.filter(z => z.name).length} named after a site part, ${zones.filter(z => z.est).length} estimates), ${Math.round(text.zones.length / 1024)} KB`);
+  // The enemy models: only those used, and their shape-only copies (above).
+  const dir = new URL('dist/assets/enemy-models/', root), shapeDir = new URL('shape/', dir), used = new Set(all.map(e => e.model).filter(Boolean));
+  let removed = 0, saved = 0;
+  for (const file of await readdir(dir)) if (file.endsWith('.glb') && !used.has(file)) { await rm(new URL(file, dir)); removed++; }
+  await mkdir(shapeDir, { recursive: true });
+  for (const file of await readdir(shapeDir)) if (!used.has(file)) await rm(new URL(file, shapeDir));
+  for (const file of used) {
+    const glb = await readFile(new URL(file, dir)), shape = shapeOnly(glb);
+    await writeFile(new URL(file, shapeDir), shape); saved += glb.length - shape.length;
+  }
+  console.log(`Enemy models: ${used.size} used (${removed} unused removed), shape-only copies ${Math.round(saved / 1024)} KB lighter in all`);
 }

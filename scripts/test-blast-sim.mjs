@@ -117,6 +117,21 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   const { enemyModels } = await import('../dist/data/blast-zone-ids.js');
   ok(Object.keys(enemyModels).length === Object.values(blastZones).filter(e => e.model).length, `${Object.keys(enemyModels).length} enemies list a 3D model`);
   for (const [id, file] of Object.entries(enemyModels)) ok(blastZones[id]?.model === file && (await readFile(new URL(`../dist/assets/enemy-models/${file}`, import.meta.url)).catch(() => null))?.toString('latin1', 0, 4) === 'glTF', `${id}: ${file} is a glTF file`);
+  // Only the models in use ship, each with its shape-only copy for the simulation (user request 2026-12-01).
+  const { readdir } = await import('node:fs/promises');
+  const { shapeOnly } = await import('./build-blast-zones.mjs');
+  const files = (await readdir(new URL('../dist/assets/enemy-models/', import.meta.url))).filter(f => f.endsWith('.glb'));
+  const used = new Set(Object.values(enemyModels));
+  ok(files.length === used.size && files.every(f => used.has(f)), `only the ${used.size} enemy models in use ship`);
+  for (const file of used) {
+    const glb = await readFile(new URL(`../dist/assets/enemy-models/${file}`, import.meta.url)), shape = await readFile(new URL(`../dist/assets/enemy-models/shape/${file}`, import.meta.url)).catch(() => null);
+    const json = shape && JSON.parse(shape.toString('utf8', 20, 20 + shape.readUInt32LE(12)));
+    ok(shape?.equals(shapeOnly(glb)) && !json.images && shape.length < glb.length, `${file}: its shape-only copy is up to date and has no texture`);
+    const full = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)));
+    ok((full.images ?? []).every(image => image.mimeType === 'image/webp'), `${file}: its texture is WebP (python scripts/tools/models-to-webp.py)`);
+  }
+  const blast3d = await readFile(new URL('../dist/ui/blast-3d.js', import.meta.url), 'utf8');
+  ok(blast3d.includes('enemy-models/shape/${enemy.model}'), 'the simulation loads the shape-only copy');
   const view = await readFile(new URL('../dist/ui/views/enemy.js', import.meta.url), 'utf8');
   ok(view.includes('${hero(enemy)}${enemyModel(enemy)}${enemyDetails(enemy)}') && view.includes("import('../model-3d.js')"), 'the 3D model fold sits above the details and loads when opened');
   const sim = await readFile(new URL('../dist/ui/blast-sim.js', import.meta.url), 'utf8');

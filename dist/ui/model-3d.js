@@ -8,7 +8,7 @@
 // button for each. Drag to turn, right-drag to pan, wheel to zoom. Loaded only when its fold opens.
 import * as THREE from '../vendor/three/three.module.min.js';
 import { OrbitControls } from '../vendor/three/OrbitControls.js';
-import { loadModel, loadHelldiver } from './blast-3d.js';
+import { loadModel, loadHelldiver, PIXEL_RATIO, disposeScene } from './blast-3d.js';
 import { L } from '../core/i18n.js';
 
 const MODEL = '#a9b1b9'; // a model with no texture
@@ -42,7 +42,7 @@ class Model3d extends Base {
       <div class="model-3d-host"></div>`;
     const host = this.querySelector('.model-3d-host');
     const renderer = this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+    renderer.setPixelRatio(PIXEL_RATIO);
     renderer.localClippingEnabled = this.ground;
     host.append(renderer.domElement);
     const scene = this.scene = new THREE.Scene(), camera = this.camera = new THREE.PerspectiveCamera(40, 1, 0.05, 2000);
@@ -78,7 +78,7 @@ class Model3d extends Base {
       model.traverse(o => { if (o.isMesh) o.material = new THREE.MeshStandardMaterial({ map: o.material.map ?? null, color: o.material.map ? '#ffffff' : MODEL, roughness: 0.75, metalness: 0, side: THREE.DoubleSide, clippingPlanes: this.ground ? [ABOVE] : [] }); });
       if (fix.turn) model.rotation.y = Math.PI * fix.turn;
       if (fix.ground) model.position.y = -new THREE.Box3().setFromObject(model).min.y;
-      if (this.model) this.scene.remove(this.model);
+      if (this.model) { this.scene.remove(this.model); disposeScene(this.model); } // the previous model's GPU memory
       this.scene.add(this.model = model);
       const box = boxOf(model, this.ground), at = box.getCenter(new THREE.Vector3());
       const diver = await this.diver;
@@ -87,7 +87,7 @@ class Model3d extends Base {
       box.expandByPoint(new THREE.Vector3(box.min.x - 1.4, 1.9, at.z));
       const size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
       const reach = Math.max(size.x, size.y, size.z, 2);
-      if (this.grid) this.scene.remove(this.grid);
+      if (this.grid) { this.scene.remove(this.grid); disposeScene(this.grid); }
       const line = getComputedStyle(this).getPropertyValue('--line').trim() || '#3a4550', span = Math.ceil(reach * 3);
       this.grid = new THREE.GridHelper(span, span, line, line);
       this.grid.material.transparent = true; this.grid.material.opacity = 0.6; this.scene.add(this.grid);
@@ -99,7 +99,9 @@ class Model3d extends Base {
   }
 
   disconnectedCallback() {
-    cancelAnimationFrame(this.frame); this.resizer?.disconnect(); this.controls?.dispose(); this.renderer?.dispose();
+    cancelAnimationFrame(this.frame); this.resizer?.disconnect(); this.controls?.dispose();
+    if (this.scene) disposeScene(this.scene);
+    this.renderer?.dispose(); this.renderer?.domElement.remove();
     this.renderer = null; this.built = false;
   }
 }

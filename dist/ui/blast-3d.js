@@ -18,6 +18,15 @@ const BODY = '#b9c1c9';
 const GREY = new THREE.Color('#9aa3ac'), WHITE = new THREE.Color('#ffffff'), BLACK = new THREE.Color('#000000');
 const toThree = p => new THREE.Vector3(p[0], p[2], -p[1]);
 const toGame = v => ({ x: v.x, y: -v.z, z: v.y });
+// The site's load (user request 2026-12-01): a 3D view draws at most 1.5 device pixels per CSS pixel, and gives back
+// its geometry, materials and textures when it closes.
+export const PIXEL_RATIO = Math.min(1.5, globalThis.devicePixelRatio || 1);
+export function disposeScene(scene) {
+  scene.traverse(o => {
+    o.geometry?.dispose();
+    for (const m of [o.material].flat().filter(Boolean)) { m.map?.dispose(); m.dispose(); }
+  });
+}
 // The Helldiver for scale (assets/character-models, HD2 project's character_models.py, game build 26568081; user
 // request 2026-11-30): the game's mesh cut to 5,000 triangles, bent into one frame of a game animation, holding the
 // Liberator's receiver at the chest. Its head tip joint is at 1.871 m as in the game data sheet (db/source/game_sheets/
@@ -63,7 +72,7 @@ function meshOf(s, material) {
  */
 export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  renderer.setPixelRatio(PIXEL_RATIO);
   renderer.shadowMap.enabled = true;
   host.append(renderer.domElement);
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.05, 500);
@@ -105,7 +114,7 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
   const grid = new THREE.GridHelper(Math.ceil(reach * 3), Math.ceil(reach * 3), line, line);
   grid.material.transparent = true; grid.material.opacity = 0.6; scene.add(grid);
   sun.position.set(mid.x + reach, reach * 2, mid.z + reach * 1.2); sun.target.position.copy(mid);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -reach * 1.5, right: reach * 1.5, top: reach * 1.5, bottom: -reach * 1.5, near: 0.1, far: reach * 6 });
 
   // The blast: inner and outer spheres, its centre and the lines to the parts it reaches.
@@ -161,7 +170,8 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
 
   // The model, when there is one: loaded after the shapes are up (three's glTF and Draco loaders, in dist/vendor/three).
   if (enemy.model) {
-    loadModel(new URL(`../assets/enemy-models/${enemy.model}`, import.meta.url).href).then(gltf => {
+    // The shape-only copy (no colour texture, which this view never shows; scripts/build-blast-zones.mjs).
+    loadModel(new URL(`../assets/enemy-models/shape/${enemy.model}`, import.meta.url).href).then(gltf => {
       const byId = new Map(enemy.zones.map((zone, i) => [zone.id, i]));
       gltf.scene.traverse(object => {
         if (!object.isMesh) return;
@@ -214,7 +224,7 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
       rays.geometry.dispose(); rays.geometry = new THREE.BufferGeometry(); rays.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
       render();
     },
-    dispose() { resizer.disconnect(); controls.dispose(); renderer.dispose(); renderer.domElement.remove(); },
+    dispose() { cancelAnimationFrame(frame); resizer.disconnect(); controls.dispose(); disposeScene(scene); renderer.dispose(); renderer.domElement.remove(); },
   };
   return view;
 }

@@ -9,6 +9,9 @@
 // weapons.json also lists every attachment with its description and the values it changes.
 // Field meanings and what is still unverified: db/source/game_sheets/README.md (copied from the same folder).
 // Usage: node scripts/tools/import-game-sheets.mjs <path to 소스/자료/게임시트>
+// Then, for the 3D models: python scripts/tools/models-to-webp.py (their textures to 512 px WebP, the site's load) and
+// node scripts/build-blast-zones.mjs (only the enemy models in use, and their shape-only copies). The checks fail
+// until both have run.
 import { readFile, writeFile, mkdir, readdir, copyFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -96,3 +99,4 @@ export const structureModels = ${JSON.stringify(byStructure)};
 `);
   }
 }
+console.log('Next for the 3D models: python scripts/tools/models-to-webp.py, then node scripts/build-blast-zones.mjs');
