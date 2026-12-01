@@ -259,27 +259,46 @@ export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
 
 // --- Where a shot aimed at a part goes off (user request 2026-11-30: a blast placed at a part's centre sits inside the
 // body and sees every piece around it, which no shell does) ------------------------------------------------------------
-// The shot comes in from outside along the line from the enemy's middle through the part's centre (from the side it
-// faces), and goes off where that line first touches any piece or the body, 5 cm out. Never below the ground.
+// The shot comes in from outside along a line through the part's centre and goes off where that line first touches any
+// piece or the body, 5 cm out. Never below the ground. First along the line from the enemy's middle through the part
+// (from the side it faces); where another part is in the way there (the round would hit that part instead, as a shot at
+// the Charger's head hit its side armor; user request 2026-12-01), the nearest of 64 other directions from above the
+// ground whose first touch is on the part itself. A part no direction reaches keeps the first line.
 const IMPACT_GAP = 0.05;
 const centreOf = shapes => { const pts = shapes.flatMap(shapePoints); return [0, 1, 2].map(i => pts.reduce((s, q) => s + q[i], 0) / pts.length); };
+// Directions spread evenly over a sphere (Fibonacci lattice).
+const AROUND = Array.from({ length: 64 }, (_, k) => {
+  const z = 1 - (2 * k + 1) / 64, r = Math.sqrt(1 - z * z), a = k * Math.PI * (3 - Math.sqrt(5));
+  return [r * Math.cos(a), r * Math.sin(a), z];
+});
 export function impactPoint(enemy, zone) {
   const all = [...enemy.zones.flatMap(z => z.sh), ...enemy.base], { mn, mx } = boundsOf(enemy);
   const mid = [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2], c = centreOf(zone.sh);
+  const span = Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) + 2;
+  // Sphere tracing in from outside along dir: step by the distance to the nearest shape until it touches one (or
+  // reaches the part's centre).
+  const shoot = dir => {
+    const from = add(c, mul(dir, span)), at = s => ({ x: from[0] - dir[0] * s, y: from[1] - dir[1] * s, z: from[2] - dir[2] * s });
+    let s = 0;
+    for (let i = 0; i < 200 && s < span; i++) {
+      const d = nearest(all, at(s));
+      if (d < 0.005) break;
+      s += d;
+    }
+    const hit = at(Math.max(0, Math.min(s, span) - IMPACT_GAP));
+    return { x: hit.x, y: hit.y, z: Math.max(0, hit.z) };
+  };
+  // The part a round going off at p strikes: the nearest standing one (as blastAt's direct hit, before anything breaks).
+  const standing = enemy.zones.filter(z => !z.under);
+  const struck = p => standing.reduce((best, z) => { const d = nearest(z.sh, p); return d < best.d ? { z, d } : best; }, { z: null, d: Infinity }).z;
   let dir = sub(c, mid), len = Math.sqrt(dot(dir, dir));
   if (len < 1e-6) { dir = [0, 1, 0]; len = 1; }
   dir = mul(dir, 1 / len);
-  const span = Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) + 2, from = add(c, mul(dir, span));
-  const at = s => ({ x: from[0] - dir[0] * s, y: from[1] - dir[1] * s, z: from[2] - dir[2] * s });
-  // Sphere tracing: step by the distance to the nearest shape until it touches one (or reaches the part's centre).
-  let s = 0;
-  for (let i = 0; i < 200 && s < span; i++) {
-    const d = nearest(all, at(s));
-    if (d < 0.005) break;
-    s += d;
-  }
-  const hit = at(Math.max(0, Math.min(s, span) - IMPACT_GAP));
-  return { x: hit.x, y: hit.y, z: Math.max(0, hit.z) };
+  const first = shoot(dir);
+  if (zone.under || struck(first) === zone) return first;
+  const order = AROUND.filter(d => c[2] + d[2] * span >= 0).sort((a, b) => dot(b, dir) - dot(a, dir));
+  for (const d of order) { const p = shoot(d); if (struck(p) === zone) return p; }
+  return first;
 }
 // Where the simulation starts (user request 2026-11-30, instead of the ground under the enemy's middle, where little
 // hides any part): a shot at the head (the frontmost part named so that kills when destroyed; +Y is the front), else
