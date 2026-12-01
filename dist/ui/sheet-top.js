@@ -10,12 +10,13 @@ export function stickyInTop(body, sources) {
   unwireTop = null;
   const top = $('.sheet-top', body);
   if (!top) return;
-  const pairs = sources.filter(source => source?.el).map(({ el, className }) => {
+  const pairs = sources.filter(source => source?.el).map(({ el, className, start = false }) => {
     const copy = el.cloneNode(true);
     copy.classList.add(className);
     copy.removeAttribute('id');
     copy.hidden = true;
-    (top.querySelector('[data-close]') ?? top.lastElementChild).before(copy);
+    // A back button sits at the bar's left end (user request 2026-12-01), the rest left of the close button.
+    if (start) top.prepend(copy); else (top.querySelector('[data-close]') ?? top.lastElementChild).before(copy);
     return [el, copy];
   });
   if (!pairs.length) return;

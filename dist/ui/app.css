@@ -540,6 +540,8 @@ html:has(dialog:modal), html:has(dialog:modal) body { overflow: hidden; }
 .sheet-top .sheet-top-modes button { padding: 4px 9px; font-size: 12.5px; }
 .sheet-top .sheet-top-button { margin-left: auto; padding: 4px 10px; font-size: 12.5px; white-space: nowrap; }
 .sheet-top .sheet-top-modes + .sheet-top-button { margin-left: 0; }
+.sheet-top .sheet-top-back { padding: 4px 10px; font-size: 12.5px; white-space: nowrap; }
+.sheet-top .sheet-top-back:not([hidden]) + span { margin-right: auto; }
 @container page (max-width: 560px) { .sheet-top.has-modes > span { display: none; } }
 .sheet-content { padding: 20px 20px 40px; display: grid; gap: 20px; }
 .detail-id { display: flex; gap: 14px; align-items: center; }

@@ -740,10 +740,11 @@ async function openAnatomy(index) {
 }
 // The sheets' 3D models (<model-3d>, ui/views/enemy-extra.js) stay undefined, so nothing loads, until one scrolls into
 // view: then three.js and the model (a few hundred KB) load (user request 2026-12-01: most open a sheet for the photos).
-// Its 'back to the part-by-part math' button, once scrolled away, shows in the sheet's top bar (user request 2026-12-01).
+// Its 'back to the part-by-part math' button, once scrolled away, shows at the left of the sheet's top bar (user requests
+// 2026-12-01).
 function stickyBack() {
   const body = $('#sheet-body');
-  stickyInTop(body, [{ el: $('[data-matchup-back]', body), className: 'sheet-top-button' }]);
+  stickyInTop(body, [{ el: $('[data-matchup-back]', body), className: 'sheet-top-back', start: true }]);
 }
 function lazyModels() {
   const models = [...$('#sheet').querySelectorAll('model-3d')];
