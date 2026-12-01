@@ -171,7 +171,8 @@ export function photosSheet(enemy, targetId, backBtn) {
 }
 
 // The enemy's 3D model in a part's sheet (ui/model-3d.js, user request 2026-12-01): the game's colours for Main (and
-// rows with no part of their own), otherwise this row's part in green. The row's site parts (anatomyLayers: the part,
+// rows with no part of their own), otherwise this row's part in green (by the game's hit test, hit-paint.js, or by the
+// model's pieces). The row's site parts (anatomyLayers: the part,
 // or the flesh under it once its armor is off) pick the model's zones (enemy-model-parts.js); flesh under armor is
 // shown through its armor, which turns see-through. Loads three.js and the model only when the sheet opens.
 function anatomyModel(enemy, row) {
@@ -188,7 +189,7 @@ function anatomyModel(enemy, row) {
     }
   }
   import('../model-3d.js').catch(console.error);
-  return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${row.role === 'main' || row.role === 'pool' ? '' : raw(` data-highlight='${JSON.stringify([...highlight])}' data-cover='${JSON.stringify([...cover])}'`)}></model-3d>`;
+  return html`<model-3d class="model-3d" data-folder="enemy-models" data-enemy="${enemy.id}" data-files="${JSON.stringify([file])}"${row.role === 'main' || row.role === 'pool' ? '' : raw(` data-highlight='${JSON.stringify([...highlight])}' data-cover='${JSON.stringify([...cover])}'`)}></model-3d>`;
 }
 
 export function anatomySheet(enemy, index) {
