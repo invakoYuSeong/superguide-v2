@@ -31,7 +31,8 @@
 // against the earlier rule's 0.097), 0.25 for the Punisher, -0.35 for the Breaker and the Spray & Pray (they end below
 // where they started). Unmeasured shotguns take the value of the measured one with the same body, every other weapon
 // 0.5 (user decision 2026-12-01). In a long burst each round leaves KEPT x k, so k is UNIT / 0.5 and the long climb of
-// the recordings above stays as it was; the same curve also fits how little a long burst comes back after it stops
+// the recordings above stays as it was (user decision 2026-12-01: fit the long bursts, though the single-round peaks
+// measured 0.0017-0.0025 degrees per unit, so one semi-auto round may look 10-50% too big); the same curve also fits how little a long burst comes back after it stops
 // (Stalwart about 2%, heavy MG about 20%, measured 1-2% and 13-34%).
 // Site estimates (the game data does not give them): the unit above, drift settles with a 0.12 s time constant, a
 // climb kick plays out with a 0.01 s one, each pellet lands evenly inside an ellipse whose half-widths are the
