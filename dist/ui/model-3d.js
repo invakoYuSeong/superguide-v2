@@ -5,16 +5,13 @@
 // data/blast-zone-ids.js: enemy_models.py, 20,000 faces), data-files its glb files, with the Helldiver beside it for
 // scale. data-ground: bug holes and some bases reach down into tunnels under the ground (to 22 m below), so that part
 // is cut away at the ground and left out of the framing. A structure with several models (bug holes, memorials) gets a
-// button for each. data-highlight (enemy Part info sheets, with data-enemy): the zones to paint green, the rest in the
-// game's colours; data-cover: the zones over them (the armor over a flesh part). Two ways to paint (user decision
-// 2026-12-01): 'hit test' (hit-paint.js: each pixel green where a shot from the camera meets that part's collision
-// shape first, the covers letting it through), the default; 'model pieces': the zones the model's triangles were given
-// (material names), the covers drawn see-through. Drag to turn, right-drag to pan, wheel to zoom. Loaded only when its
-// fold or sheet opens.
+// button for each. data-highlight (enemy Part info sheets): the zones (the material names the model's triangles were
+// given) to paint green, the rest in the game's colours; data-cover: the zones over them (the armor over a flesh part),
+// drawn see-through. (A per-pixel hit test paint was tried and dropped, user decision 2026-12-01.) Drag to turn,
+// right-drag to pan, wheel to zoom. Loaded only when its fold or sheet opens.
 import * as THREE from '../vendor/three/three.module.min.js';
 import { OrbitControls } from '../vendor/three/OrbitControls.js';
 import { loadModel, loadHelldiver, PIXEL_RATIO, disposeScene } from './blast-3d.js';
-import { hitPainter } from './hit-paint.js';
 import { L } from '../core/i18n.js';
 
 const MODEL = '#a9b1b9'; // a model with no texture
@@ -22,9 +19,6 @@ const GREEN = '#3ddc68'; // a highlighted part, as the wiki's anatomy images mar
 // Models that come out of the game files turned or sunk (user request 2026-12-01): turn = half turns about the
 // vertical, ground = sit the lowest point on the ground.
 const FIX = { 'il_spawner.glb': { turn: 1 }, 'il_scrambler_battery.glb': { ground: true } };
-// A phone (a touch screen whose short side is under 600 px) gets no hit test: it paints every pixel against every
-// collision shape, too heavy there (user decision 2026-12-01); it paints by the model's pieces only.
-const PHONE = Boolean(globalThis.matchMedia?.('(pointer: coarse)').matches) && Math.min(globalThis.screen?.width ?? 1e4, globalThis.screen?.height ?? 1e4) < 600;
 const ABOVE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02); // keeps what is above the ground
 
 // The box of a model's points (above the ground only, with `above`: the tunnels below would push the camera far away).
@@ -49,10 +43,7 @@ class Model3d extends Base {
     this.ground = 'ground' in this.dataset;
     this.highlight = this.dataset.highlight ? new Set(JSON.parse(this.dataset.highlight)) : null;
     this.cover = new Set(JSON.parse(this.dataset.cover || '[]'));
-    this.painter = this.highlight && !PHONE && hitPainter(this.dataset.enemy, this.highlight, this.cover);
-    this.mode = this.painter ? 'hit' : 'pieces';
-    const modes = this.painter ? `<div class="segmented" role="group" aria-label="${L('부위 칠하는 법', 'How the part is painted')}"><button type="button" data-paint="hit" aria-pressed="true">${L('사격 판정', 'Hit test')}</button><button type="button" data-paint="pieces" aria-pressed="false">${L('모델 조각', 'Model pieces')}</button></div>` : '';
-    this.innerHTML = `<div class="model-3d-head">${files.length > 1 ? `<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${files.map((_, i) => `<button type="button" data-model="${i}" aria-pressed="${i === 0}">${L(`모델 ${i + 1}`, `Model ${i + 1}`)}</button>`).join('')}</div>` : ''}${modes}
+    this.innerHTML = `<div class="model-3d-head">${files.length > 1 ? `<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${files.map((_, i) => `<button type="button" data-model="${i}" aria-pressed="${i === 0}">${L(`모델 ${i + 1}`, `Model ${i + 1}`)}</button>`).join('')}</div>` : ''}
       <span class="caption">${L('좌클릭 드래그로 회전, 우클릭 드래그로 이동, 휠로 확대', 'Left-drag to rotate, right-drag to pan, wheel to zoom')}</span></div>
       <div class="model-3d-host"></div><p class="caption model-3d-note" hidden></p>`;
     const host = this.querySelector('.model-3d-host');
@@ -74,10 +65,6 @@ class Model3d extends Base {
       renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); this.render();
     };
     this.resizer = new ResizeObserver(resize); this.resizer.observe(host); resize();
-    this.querySelectorAll('[data-paint]').forEach(b => b.addEventListener('click', () => {
-      this.querySelectorAll('[data-paint]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
-      this.mode = b.dataset.paint; this.paint(); this.render();
-    }));
     this.querySelectorAll('[data-model]').forEach(b => b.addEventListener('click', () => {
       this.querySelectorAll('[data-model]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
       this.show(files[Number(b.dataset.model)]);
@@ -118,32 +105,25 @@ class Model3d extends Base {
     }).catch(error => console.warn('3D model', error));
   }
 
-  // The model's materials for the current way of painting: its baked colour texture, matte (the baked colour already
-  // holds the shading's tint), and the part in green by the hit test or by the model's pieces.
+  // The model's materials: its baked colour texture, matte (the baked colour already holds the shading's tint), and the
+  // part in green.
   paint() {
     if (!this.model) return;
-    const hit = this.mode === 'hit' && this.painter;
     let lit = 0;
     this.model.traverse(o => {
       if (!o.isMesh) return;
-      const name = o.userData.zone, on = !hit && this.highlight?.has(name), see = !hit && this.highlight && this.cover.has(name), map = o.userData.map;
+      const name = o.userData.zone, on = this.highlight?.has(name), see = this.highlight && this.cover.has(name), map = o.userData.map;
       if (on) lit++;
       o.material.dispose();
       o.material = new THREE.MeshStandardMaterial({ map: on ? null : map, color: on ? GREEN : map ? '#ffffff' : MODEL, emissive: on ? GREEN : '#000000', emissiveIntensity: on ? 0.25 : 0,
         roughness: 0.75, metalness: 0, side: THREE.DoubleSide, clippingPlanes: this.ground ? [ABOVE] : [], transparent: see, opacity: see ? 0.25 : 1, depthWrite: !see });
-      if (hit) this.painter.apply(o.material);
     });
     const note = this.querySelector('.model-3d-note');
-    note.hidden = !this.highlight;
-    note.textContent = hit
-      ? L('지금 보는 방향에서 쐈을 때 탄이 이 부위의 충돌 모양에 먼저 닿는 곳이 초록입니다(게임 판정과 같은 모양 자료). 장갑 아래 부위는 장갑이 없다고 보고 칠합니다. 돌려 보면 경계가 각도에 따라 달라집니다.',
-        "Green is where a shot from this angle meets this part's collision shape first (the shapes the game's hit test uses). A part under armor is painted as if the armor were off. The edges change as you turn it.")
-      : lit ? L('모델의 삼각형마다 정해 둔 부위로 칠했습니다. 경계는 대략입니다.', 'Painted by the part each triangle of the model was given; the edges are approximate.')
-        : L('이 부위는 모델의 겉면에서 찾지 못했습니다(몸 안쪽에 있거나 모양 자료가 없음).', 'This part has no surface on the model (it lies inside the body or has no shape data).');
+    note.hidden = !this.highlight || lit > 0;
+    note.textContent = L('이 부위는 모델의 겉면에서 찾지 못했습니다(몸 안쪽에 있거나 모양 자료가 없음).', 'This part has no surface on the model (it lies inside the body or has no shape data).');
   }
 
   disconnectedCallback() {
-    this.painter?.dispose();
     cancelAnimationFrame(this.frame); this.resizer?.disconnect(); this.controls?.dispose();
     if (this.scene) disposeScene(this.scene);
     this.renderer?.dispose(); this.renderer?.domElement.remove();

@@ -147,22 +147,6 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   ok(JSON.stringify(attr(sheet('Head'), 'highlight')) === '["head"]', 'Charger Head: the head in green');
   ok(JSON.stringify(attr(sheet('Inner Flesh'), 'highlight')) === '["torso_inside"]' && attr(sheet('Inner Flesh'), 'cover').length === 2, 'Charger Inner Flesh: the flesh in green through its torso armor');
   ok(attr(sheet('Leg Flesh'), 'highlight').length === 4, 'Charger Leg Flesh: the flesh under all four leg armors');
-  // The hit test paint (ui/hit-paint.js, user decision 2026-12-01): every model enemy's shapes go to the GPU texture,
-  // each hull with at least four planes whose normals are unit length (a flat sheet hull such as the Charger head's
-  // thickened, not left with the zero normals the hull builder gives it); phones paint by the model's pieces only.
-  const { hitPainter } = await import('../dist/ui/hit-paint.js');
-  for (const id of Object.keys(enemyModelParts)) {
-    const e = blastZones[id], painter = hitPainter(id, new Set(e.zones.map(z => z.id)), new Set()), data = painter?.texture.image.data;
-    const shapes = [...e.zones.flatMap(z => z.sh), ...e.base].length;
-    let good = Boolean(data);
-    for (let i = 0; good && i < shapes; i++) if (data[i * 12] === 2) {
-      const first = data[i * 12 + 2], count = data[i * 12 + 3];
-      good = count >= 4 && Array.from({ length: count }, (_, k) => Math.hypot(...data.subarray((first + k) * 4, (first + k) * 4 + 3))).every(len => Math.abs(len - 1) < 1e-3);
-    }
-    ok(good, `${id}: every collision shape reaches the hit test with sound hull planes`);
-  }
-  const model3d = await readFile(new URL('../dist/ui/model-3d.js', import.meta.url), 'utf8');
-  ok(/this\.painter = this\.highlight && !PHONE && hitPainter/.test(model3d), 'no hit test on phones');
   const sim = await readFile(new URL('../dist/ui/blast-sim.js', import.meta.url), 'utf8');
   ok(!sim.includes('data-paint'), 'the matchup simulation keeps part colours only');
 }
