@@ -721,6 +721,7 @@ async function openPhotos(targetId) {
   const { content, label } = mod.photosSheet(enemy, targetId, backToMatchup());
   sheetView = 'photo';
   showSheet(content, label);
+  lazyModels();
 }
 
 // A part info row in the side sheet: the wiki image large, then every value with the column's note.
@@ -732,6 +733,19 @@ async function openAnatomy(index) {
   if (!result) return;
   sheetView = 'photo';
   showSheet(result.content, result.label);
+  lazyModels();
+}
+// The sheets' 3D models (<model-3d>, ui/views/enemy-extra.js) stay undefined, so nothing loads, until one scrolls into
+// view: then three.js and the model (a few hundred KB) load (user request 2026-12-01: most open a sheet for the photos).
+function lazyModels() {
+  const models = [...$('#sheet').querySelectorAll('model-3d')];
+  if (!models.length || customElements.get('model-3d')) return; // once defined, each model waits for its own view
+  const seen = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    seen.disconnect();
+    import('../model-3d.js').catch(console.error);
+  });
+  models.forEach(model => seen.observe(model));
 }
 
 // --- Lifecycle ----------------------------------------------------------------------------------

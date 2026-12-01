@@ -749,6 +749,7 @@ blast-sim { display: grid; gap: 12px; }
 .blast-sim-3d-host canvas { display: block; }
 .model-3d { display: grid; gap: 8px; margin-top: 8px; }
 .image-viewer .model-3d { margin: 12px 0; }
+model-3d:not(:defined), model-3d:empty { display: block; min-height: 300px; } /* its place until it scrolls into view and loads */
 .model-3d-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; }
 .model-3d-host { background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; min-height: 260px; touch-action: none; cursor: grab; }
 .model-3d-host canvas { display: block; }

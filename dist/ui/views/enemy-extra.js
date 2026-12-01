@@ -174,7 +174,8 @@ export function photosSheet(enemy, targetId, backBtn) {
 // The enemy's 3D model in a part's sheet (ui/model-3d.js, user request 2026-12-01): the game's colours for Main (and
 // rows with no part of their own), otherwise this row's part in green. The row's site parts (anatomyLayers: the part,
 // or the flesh under it once its armor is off) pick the model's zones (enemy-model-parts.js); flesh under armor is
-// shown through its armor, which turns see-through. Loads three.js and the model only when the sheet opens.
+// shown through its armor, which turns see-through. Three.js and the model load only once the model scrolls into view
+// (ui/views/enemy.js lazyModels).
 function modelZones(enemy, layers, row) {
   const [file, zones] = enemyModelParts[enemy.id], highlight = new Set(), cover = new Set();
   // A row the matchup leaves out (the Heavy Devastator's Shield) paints the model's zones of that name.
@@ -192,17 +193,15 @@ function modelZones(enemy, layers, row) {
 function anatomyModel(enemy, row) {
   if (!enemyModelParts[enemy.id]) return '';
   const raw3d = row.role === 'main' || row.role === 'pool', { file, highlight, cover } = modelZones(enemy, raw3d ? [] : anatomyLayers(enemy, row), raw3d ? null : row);
-  import('../model-3d.js').catch(console.error);
   return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${raw3d ? '' : raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}'`)}></model-3d>`;
 }
 
-// The same 3D model in a part's photo sheet, the part in green, shown at once (user requests 2026-12-01; a click-to-load
-// button came first and was dropped). Three.js and the model load when the sheet opens; the file is the one the part
-// details use, so the browser's cache serves it again.
+// The same 3D model in a part's photo sheet, the part in green, with no button (user requests 2026-12-01; a click-to-load
+// button came first and was dropped). It loads once it scrolls into view, like the part details' one, whose file it is,
+// so the browser's cache serves it again.
 function photoModel(enemy, target) {
   if (!enemyModelParts[enemy.id]) return '';
   const { file, highlight, cover } = modelZones(enemy, [target]);
-  import('../model-3d.js').catch(console.error);
   return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}'`)}></model-3d>`;
 }
 

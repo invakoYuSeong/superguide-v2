@@ -38,7 +38,19 @@ function boxOf(object, above) {
 
 const Base = globalThis.HTMLElement ?? class {};
 class Model3d extends Base {
+  // Built, and the model loaded, only once it scrolls into view (user request 2026-12-01: a sheet opened for its photos
+  // should not load the model below them).
   connectedCallback() {
+    if (this.built || this.seen) return;
+    this.seen = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      this.seen.disconnect(); this.seen = null;
+      this.build();
+    });
+    this.seen.observe(this);
+  }
+
+  build() {
     if (this.built) return;
     this.built = true;
     const files = JSON.parse(this.dataset.files || '[]');
@@ -130,6 +142,7 @@ class Model3d extends Base {
   }
 
   disconnectedCallback() {
+    this.seen?.disconnect(); this.seen = null;
     cancelAnimationFrame(this.frame); this.resizer?.disconnect(); this.controls?.dispose();
     if (this.scene) disposeScene(this.scene);
     this.renderer?.dispose(); this.renderer?.domElement.remove();
