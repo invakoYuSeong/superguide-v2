@@ -57,6 +57,21 @@ export async function blastZonesText() {
     for (const unit of note.적 ?? []) if (!bodyOf.has(unit.경로)) bodyOf.set(unit.경로, note.glb);
   }
   const SAME = { cyborg_tank_base: 'cyborg_tank_heavycannon' };
+  // Site enemies named otherwise than in the game sheet (user request 2026-12-01: 21 enemies had no 3D model or shapes):
+  // their game unit, still checked against the sheet's health, armor and durability below. The Alpha Warrior is the
+  // Alpha Commander's guard warrior and the Incendiary Rocket Raider the Incendiary Corps body with the raider cannon
+  // (ASSEMBLY, an assembled model with no unit name of its own) [both by the sheet's values and the HD2 assembly list].
+  const UNIT = {
+    'alpha-warrior': 'cha_warrior_tier_2_guard', 'spore-burst-bile-titan': 'cha_strider_gloom', 'hive-lord': 'cha_hive_lord',
+    devastator: 'cha_soldier', 'jet-brigade-trooper': 'cha_conscript_jump', 'jet-brigade-commissar': 'cha_conscript_commander_jump',
+    'jet-brigade-mg-raider': 'cha_conscript_machinegunner_jump', 'jet-brigade-devastator': 'cha_soldier_jumppack',
+    'jet-brigade-hulk-scorcher': 'cha_lieutenant_assault_jumppack', 'jet-brigade-hulk-bruiser': 'cha_lieutenant_suppressor_jumppack',
+    'incendiary-rocket-raider': 'cha_conscript_ivory_legion_tier_2', 'shredder-tank': 'cyborg_tank_autocannons',
+    'mortar-emplacement': 'cyborg_turret_mortar', 'voteless-light': 'cha_corrupted', 'voteless-medium': 'cha_corrupted_v2',
+    'voteless-heavy': 'cha_corrupted_v3', overseer: 'cha_illuminate_guy_staff', 'elevated-overseer': 'cha_jet_champion',
+    'warp-ship': 'illuminate_dropship',
+  };
+  const ASSEMBLY = { 'incendiary-rocket-raider': 'cha_conscript_ivory_legion__0x09dfb04b2e578bc3' };
   const modelOf = path => {
     const unit = path.split('/').at(-1), whole = assembled[SAME[unit] ?? unit];
     return [whole && !HOLD.has(`${whole.몸}.glb`) && `assembled/${whole.glb}`, bodyOf.get(path), `${unit}.glb`].find(file => file && models.has(file));
@@ -68,7 +83,9 @@ export async function blastZonesText() {
   const out = {};
   for (const s of site) {
     const m = s.main;
-    const game = (byName.get(s.name) ?? []).find(e => e.체력 === m.hp && e.기본_부위.장갑 === m.armor && pct(e.기본_부위.내구) === m.durability);
+    const named = UNIT[s.id] ? sheet.적.filter(e => e.경로.split('/').at(-1) === UNIT[s.id]) : byName.get(s.name) ?? [];
+    const game = named.find(e => e.체력 === m.hp && e.기본_부위.장갑 === m.armor && pct(e.기본_부위.내구) === m.durability);
+    if (UNIT[s.id] && !game) throw new Error(`${s.id}: ${UNIT[s.id]} is not in the game sheet with the site's health, armor and durability`);
     const geo = game && shapeOf.get(game.경로);
     if (!geo) continue;
     const geoZone = new Map(geo.부위.map(z => [z.이름, z]));
@@ -108,7 +125,7 @@ export async function blastZonesText() {
       zone.under = covers.reduce((best, z) => (nearest(z.sh, at) < nearest(best.sh, at) ? z : best)).id;
     }
     // con: the main body's bleed health (체질): at 0 health it bleeds out, as the matchup counts it.
-    const model = modelOf(game.경로);
+    const whole = ASSEMBLY[s.id] && assembled[ASSEMBLY[s.id]], model = whole && models.has(`assembled/${whole.glb}`) ? `assembled/${whole.glb}` : modelOf(game.경로);
     out[s.id] = { path: game.경로, ...(model && { model }), main: { hp: m.hp, ...(game.체질 && { con: game.체질 }), armor: game.기본_부위.장갑, durability: pct(game.기본_부위.내구), exdr: game.기본_부위.폭발_저항, ...losOf(game.기본_부위) },
       base: geo.기본_부위.map(({ est, ...x }) => x), zones };
   }
