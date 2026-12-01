@@ -45,6 +45,8 @@ const byId = new Map(structures.map(item => [item.id, item]));
 ok(byId.size === structures.length, 'structure ids are unique');
 for (const [id, routes] of Object.entries(tableRows)) for (const [routeId, row] of Object.entries(routes)) {
   const route = byId.get(id)?.routes.find(item => item.id === routeId);
+  // A game threshold goes first; where the wiki table differs, say so without failing (user decision 2026-11-25).
+  if (route?.thresholdSource === 'game' && table.has(row) && route.threshold !== table.get(row)) { console.log(`CHECK ${id}/${routeId}: game threshold ${route.threshold}, wiki Demolition table "${row}" ${table.get(row)}`); continue; }
   ok(route && table.has(row) && route.threshold === table.get(row), `${id}/${routeId}: threshold ${route?.threshold} = Demolition table "${row}" ${table.get(row)}`);
 }
 
@@ -77,12 +79,12 @@ for (const structure of structures.filter(item => item.page)) {
 for (const id of ['stalker-lair', 'infested-tower', 'spore-lung', 'bio-processor', 'megafactory-gate', 'terrorist-memorial',
   'transmission-network', 'cooling-tower', 'gazer', 'gazer-spire', 'warp-gate']) ok(byId.get(id)?.page, `${id}: added with its wiki page`);
 
-// --- Thresholds the wiki does not give ---------------------------------------------------
+// --- Thresholds not from the wiki ---------------------------------------------------------
 // Where the wiki gives no threshold, the user may set one (thresholdSource 'user', its note tells the reader the number
 // is not from the wiki) or the game's destruction settings give it (thresholdSource 'game', HD2 project 2026-11-29).
 const userRoutes = structures.flatMap(structure => structure.routes.filter(route => route.thresholdSource !== undefined).map(route => [structure, route]));
 ok(userRoutes.every(([, route]) => ['user', 'game'].includes(route.thresholdSource) && Number.isFinite(route.threshold)), 'thresholdSource is "user" or "game", on a number');
-assert.deepEqual(userRoutes.map(([structure, route]) => `${structure.id}/${route.id}=${route.threshold}`), ['transmission-network/tower=30'], 'thresholds the wiki does not give');
+assert.deepEqual(userRoutes.map(([structure, route]) => `${structure.id}/${route.id}=${route.threshold}`), ['transmission-network/tower=30', 'lightning-spire/spire=30'], 'thresholds not from the wiki (game 30 for the Lightning Spire over 20 on the wiki, user decision 2026-12-01)');
 for (const [structure, route] of userRoutes) {
   if (route.thresholdSource === 'user') ok(structure.page && structure.note?.includes(`철거력 ${route.threshold}은 위키 수치가 아니라`), `${structure.id}: note says the threshold ${route.threshold} is not from the wiki`);
   const passes = Object.values(demolitionProfiles).flatMap(profile => profile.modes.map(mode => solveDemolition(structure, profile, mode, { jammerDisabled: true })));

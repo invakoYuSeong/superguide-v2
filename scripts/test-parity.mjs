@@ -229,8 +229,13 @@ for (const [id, modeIds] of Object.entries(healthAdded)) if (legacyProfiles[id])
   else if (!current.health) assert.equal(current.outcome, legacy.outcome, `${structure.id} × ${id}/${modeId}: unchanged without health`);
 }
 assert(healthResolved > 0, 'added structure damage resolves some health paths');
+// Thresholds changed to the game's since the fixture (user decision 2026-12-01: the Lightning Spire 20 -> 30, game
+// destruction settings): the replay runs on the legacy threshold so the rest of each verdict stays checked.
+const thresholdCorrected = { 'lightning-spire': { spire: 20 } };
+const legacyStructure = item => !thresholdCorrected[item?.id] ? item
+  : { ...item, routes: item.routes.map(route => (route.id in thresholdCorrected[item.id] ? { ...route, threshold: thresholdCorrected[item.id][route.id], thresholdSource: undefined } : route)) };
 for (const expected of golden.demolition) {
-  const structure = structures.find(item => item.id === expected.structure);
+  const structure = legacyStructure(structures.find(item => item.id === expected.structure));
   const profile = legacyProfiles[expected.weapon];
   const mode = profile.modes.find(item => item.id === expected.mode);
   const result = solveDemolition(structure, profile, mode, expected.options);
@@ -258,13 +263,13 @@ assert.equal(legacyCatalogue.length, 110, 'legacy catalogue size');
 // Structures added after the legacy fixture (2026-11-09) are left out of the
 // "every structure" overviews the same way; test-structures.mjs checks them.
 const legacyStructureIds = new Set(golden.demolition.map(row => row.structure));
-const legacyStructures = structures.filter(item => legacyStructureIds.has(item.id));
+const legacyStructures = structures.filter(item => legacyStructureIds.has(item.id)).map(legacyStructure);
 assert.equal(legacyStructures.length, 18, 'legacy structure list size');
 // The known exceptions (profile.notOn) turn the legacy result for that pair into 'cannot'.
 const knownNot = (weapon, structure) => legacyProfiles[weapon]?.notOn?.includes(structure);
 for (const expected of golden.selections) {
   const options = { shieldCleared: expected.shieldCleared, jammerDisabled: false };
-  const structure = structures.find(item => item.id === expected.structure);
+  const structure = legacyStructure(structures.find(item => item.id === expected.structure));
   const label = `${expected.structure} × ${expected.weapon}/${expected.mode}`;
   if (expected.view === 'empty') {
     assert(!structure && expected.weapon === 'all' || !stratagems.some(item => item.id === expected.weapon) && expected.weapon !== 'all', label);
