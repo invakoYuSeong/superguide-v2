@@ -3,6 +3,7 @@
 // any weapon for part-by-part detail.
 import { enemies, weaponProfiles, unsupportedWeapons, combatCheckedAt, damageSource } from '../../data/combat-data.js';
 import { bindTips, tipLabel } from '../tips.js';
+import { stickyInTop } from '../sheet-top.js';
 import { personalProfiles, personalUnsupported } from '../../core/personal-combat.js';
 import { personalWeapons } from '../../data/personal-weapons.js';
 import { weaponImages } from '../../data/weapon-images.js';
@@ -638,6 +639,7 @@ function openCompare(keepScroll = false) {
   const label = L('같은 적 기준 무기 비교', 'Weapon comparison against one enemy');
   if (sheetView) { sheetView = 'compare'; showSheet(compareContent(), label, keepScroll); }
   else ctx.openSheet(compareContent(), { wide: true, label, keepScroll });
+  stickyBack();
 }
 let sheetListener = null;
 
@@ -722,6 +724,7 @@ async function openPhotos(targetId) {
   sheetView = 'photo';
   showSheet(content, label);
   lazyModels();
+  stickyBack();
 }
 
 // A part info row in the side sheet: the wiki image large, then every value with the column's note.
@@ -737,6 +740,11 @@ async function openAnatomy(index) {
 }
 // The sheets' 3D models (<model-3d>, ui/views/enemy-extra.js) stay undefined, so nothing loads, until one scrolls into
 // view: then three.js and the model (a few hundred KB) load (user request 2026-12-01: most open a sheet for the photos).
+// Its 'back to the part-by-part math' button, once scrolled away, shows in the sheet's top bar (user request 2026-12-01).
+function stickyBack() {
+  const body = $('#sheet-body');
+  stickyInTop(body, [{ el: $('[data-matchup-back]', body), className: 'sheet-top-button' }]);
+}
 function lazyModels() {
   const models = [...$('#sheet').querySelectorAll('model-3d')];
   if (!models.length || customElements.get('model-3d')) return; // once defined, each model waits for its own view
