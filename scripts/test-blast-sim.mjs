@@ -104,11 +104,12 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   ok(on('charger').rows.every(row => !row.blastRoute || row.target.id !== 'head'), 'no grenade route through the Charger head armor');
   ok(!on('impaler').best?.blastRoute, 'the Impaler head (conditional) gives no blast route');
   ok(blastZones.charger.zones.filter(z => z.under).length === 5, 'Charger leg flesh and torso inside lie under their armor');
-  // At a distance the round's direct hit falls off (user request 2026-11-30): the Speargun's blast route on a Factory
-  // Strider takes more at 200 m, and no blast route is quicker far away than close.
-  const strider = enemies.find(e => e.id === 'factory-strider'), harpoon = weaponProfiles.speargun.modes.find(m => m.id === 'direct');
-  const near = solveMatchup(strider, harpoon, { shieldCleared: true }).best, far = solveMatchup(strider, harpoon, { shieldCleared: true, distance: 200 }).best;
-  ok(near.blastRoute && far.hits > near.hits, `Speargun on a Factory Strider: ${near.hits} close, ${far.hits} at 200 m`);
+  // Zones whose values several site parts share go to the part of their name (2026-12-01): the Factory Strider's back
+  // leg and neck armor are not its head armor. (The Speargun's blast route on it, the one example of a route that takes
+  // more at 200 m, came from that mispairing and is gone; no blast route is quicker far away than close, below.)
+  const striderZones = Object.fromEntries(blastZones['factory-strider'].zones.map(z => [z.id, z.part]));
+  ok(striderZones.neck_armor === 'neck-armor' && striderZones.left_back_upper_leg_armor === 'leg-armor', 'Factory Strider: neck and back leg armor are not head armor');
+  ok(blastZones['warrior-hardened'].zones.filter(z => /leg/.test(z.id)).every(z => z.part === 'leg'), 'Hardened Warrior: its legs are legs, not claws');
   const ac = weaponProfiles.autocannon.modes.find(m => m.id === 'aphet'), mob = enemies.find(e => e.id === 'fleshmob');
   ok(solveMatchup(mob, ac, { shieldCleared: true, distance: 200 }).best.hits >= solveMatchup(mob, ac, { shieldCleared: true }).best.hits, 'never quicker far away');
 }

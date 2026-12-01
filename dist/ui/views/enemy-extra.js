@@ -178,8 +178,13 @@ export function photosSheet(enemy, targetId, backBtn) {
 // (ui/views/enemy.js lazyModels).
 function modelZones(enemy, layers, row) {
   const [file, zones] = enemyModelParts[enemy.id], highlight = new Set(), cover = new Set();
-  // A row the matchup leaves out (the Heavy Devastator's Shield) paints the model's zones of that name.
-  if (row && !layers.length) zones.filter(([, part]) => part === row.name.toLowerCase()).forEach(([id]) => highlight.add(id));
+  // A row the matchup leaves out (the Heavy Devastator's Shield, the Gatekeeper's Arms) paints the model's zones of that
+  // name: by their site part, or a zone with no site part whose own name has the row's words.
+  if (row && !layers.length) {
+    const words = name => String(name).toLowerCase().split(/[^a-z]+/).filter(w => w.length > 2 && !['left', 'right', 'zone'].includes(w)).map(w => w.replace(/s$/, ''));
+    const want = words(row.name);
+    zones.filter(([id, part]) => part === row.name.toLowerCase() || (!part && want.length && want.every(w => words(id).includes(w)))).forEach(([id]) => highlight.add(id));
+  }
   for (const layer of layers) {
     const owner = enemy.parts.find(part => part === layer || part.next === layer);
     if (!owner) continue;
