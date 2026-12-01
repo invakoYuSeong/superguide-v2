@@ -30,8 +30,9 @@ export function disposeScene(scene) {
 // The Helldiver for scale (assets/character-models, HD2 project's character_models.py, game build 26568081; user
 // request 2026-11-30): the game's mesh cut to 5,000 triangles, bent into one frame of a game animation, holding the
 // Liberator's receiver at the chest. Its head tip joint is at 1.871 m as in the game data sheet (db/source/game_sheets/
-// character_models). glTF axes like the enemy models, front at -z, feet at the origin. Colours by material. The SEAF
-// soldier the HD2 project also made is left out (user request 2026-12-01).
+// character_models). glTF axes like the enemy models, front at -z, feet at the origin. Since 2026-12-01 the default
+// B-01 armor in the game's colours, baked into its texture (user request); the colours by material only where a model
+// has no texture. The SEAF soldiers and other armor sets the HD2 project also made are left out (user requests).
 const DIVER_COLORS = { armor: '#3d4248', cape: '#1c1e21', weapon: '#2a2c2e' };
 // Three's glTF loader with the Draco decoder (dist/vendor/three), loaded only when a model is drawn. The demolition
 // tab's and enemy page's 3D model view (model-3d.js) uses it and the Helldiver too.
@@ -47,7 +48,8 @@ export function loadHelldiver() {
     const diver = gltf.scene;
     diver.traverse(object => {
       if (!object.isMesh) return;
-      object.material = new THREE.MeshStandardMaterial({ color: DIVER_COLORS[object.material.name] ?? BODY, roughness: 0.6, metalness: 0.2 });
+      const map = object.material.map ?? null;
+      object.material = new THREE.MeshStandardMaterial(map ? { map, roughness: 0.75, metalness: 0 } : { color: DIVER_COLORS[object.material.name] ?? BODY, roughness: 0.6, metalness: 0.2 });
       object.castShadow = true; object.receiveShadow = true;
     });
     return diver;

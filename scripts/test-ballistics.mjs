@@ -152,6 +152,9 @@ const linked = modes.filter(mode => mode.record).length;
   check(diverInfo.높이_m.head_tip_관절_바인드 === sheet.head_tip.높이, 'the 3D Helldiver model is as tall as the head tip joint');
   const glb = await readFile(new URL('../dist/assets/character-models/avatar_helldiver.glb', import.meta.url)).catch(() => null);
   check(view3d.includes('avatar_helldiver.glb') && glb?.toString('latin1', 0, 4) === 'glTF', 'the 3D view draws the Helldiver model');
+  // The default B-01 Helldiver in the game's colours (user request 2026-12-01), its texture in WebP like the other models.
+  const diverJson = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)));
+  check(diverJson.images?.length && diverJson.images.every(image => image.mimeType === 'image/webp'), 'the Helldiver model has its colour texture, in WebP (python scripts/tools/models-to-webp.py)');
   check(arcAt(projectileBallistics['GL-21_P'], 5, 1.5).range > arcAt(projectileBallistics['GL-21_P'], 5).range, 'a raised muzzle lands farther');
 }
 
