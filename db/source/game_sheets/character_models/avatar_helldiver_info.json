@@ -3,12 +3,12 @@
  "unit": "content/fac_helldivers/cha_avatar/avatar_helldiver",
  "game_build_filediver": "release/01.007.203",
  "glb": "avatar_helldiver.glb",
- "glb_바이트": 209088,
- "삼각형": 5000,
+ "glb_바이트": 348184,
+ "삼각형": 19999,
  "재질별_삼각형": {
-  "armor": 3597,
-  "cape": 253,
-  "weapon": 1150
+  "armor": 13195,
+  "cape": 987,
+  "weapon": 5817
  },
  "원본_보이는_삼각형": {
   "armor": 50612,
