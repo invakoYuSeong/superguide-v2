@@ -5,12 +5,12 @@
 // [horizontal, vertical] after the default attachments, each with a horizontal bias and random ratios
 // [vertical, horizontal], the fire rate, the magazine, the spread [horizontal, vertical] in MRAD and the pellets.
 // Rules from helldiversotl.com/research/recoil: stance multipliers (aimed, standing still), drift keeps the larger
-// of the current and the new kick on each axis, a new climb kick replaces the one still being applied, and once the
+// of the current and the new kick on each axis, a new climb kick replaces the one still being applied (kept for the
+// sideways climb; the upward climb follows the measured curve below), and once the
 // view is more than about 0.57 degrees to one side a kick back towards the middle is cut to 1/16.
 // The build PC's reference (db/source/game_sheets/recoil_reconstruction.md, 2026-11-25) found none of the site
 // estimates below, nor the stance multipliers, in the game data: they stay estimates.
-// The view climbs steadily and stays where it climbed (nobody pulls it down), and one recoil unit is 0.0013 degrees
-// per round: seven mission recordings on the build PC (Stalwart standing and prone at 700 and 1,150 RPM, Liberator
+// The view climbs steadily in a long burst (nobody pulls it down), 0.0013 degrees a round per recoil unit: seven mission recordings on the build PC (Stalwart standing and prone at 700 and 1,150 RPM, Liberator
 // standing, crouched and prone; first person; recoil_reconstruction.md section 9, 2026-11-27) climbed 0.0011-0.0014
 // degrees per unit of vertical camera recoil a round, median 0.0013, straight for 250 rounds, with each round's climb
 // in within 20-40 ms and the stance ratios 0.9 / 0.6 / 0.4 (user decision 2026-11-27). Both weapons have a vertical
@@ -21,13 +21,18 @@
 // The build PC's second measurement (6 weapons, 17 magazines, no cold; recoil_reconstruction.md section 11, user
 // decision 2026-11-30): the view's side-to-side swing around its average was 1.55-2.08 times the site's for 5 of the
 // 6 weapons (the Liberator 4.4), so the swing of the camera kick is widened 1.7 times about its average (the average
-// pull to one side is kept; the Stalwart's, 3.4 times the site's, is not explained). And the view climbs back between
-// rounds when they come slowly: the shotguns (about 300 RPM, 0.2 s apart) were back near where they started before
-// the next round, the automatic weapons (633 RPM and up, under 0.1 s) kept every round's climb. So once RECOVER_DELAY
-// passes with no new round, the view slides back towards where it was before the last round's climb, with a
-// RECOVER_TAU time constant: about 8% of a Breaker round's climb and 13% of a Spray & Pray's is left at the next round
-// (measured -49 to -96% and 5 to 33%; the Breaker's dip below the start is not drawn). Both are estimates fitted to
-// those recordings; the sideways view does not come back (measured).
+// pull to one side is kept; the Stalwart's, 3.4 times the site's, is not explained); the sideways view does not
+// come back (measured).
+// The view's climb, round by round (HD2 analysis PC fit to the build PC's third measurement, 8 weapons, 51 magazines;
+// recoil_reconstruction.md section 12; user decision 2026-12-01): each round adds its own curve, whatever the gap to
+// the next. From the moment it fires the view rises evenly to the round's peak k in RISE (0.05 s), holds it until
+// HOLD (0.10 s), then eases back with a FADE (0.34 s) time constant towards KEPT x k, the share left for good: 0.5 for
+// the measured weapons other than shotguns (rifles, pistol, SMG, MG; fitted 0.40-0.55, pitch rms 0.031 degrees
+// against the earlier rule's 0.097), 0.25 for the Punisher, -0.35 for the Breaker and the Spray & Pray (they end below
+// where they started). Unmeasured shotguns take the value of the measured one with the same body, every other weapon
+// 0.5 (user decision 2026-12-01). In a long burst each round leaves KEPT x k, so k is UNIT / 0.5 and the long climb of
+// the recordings above stays as it was; the same curve also fits how little a long burst comes back after it stops
+// (Stalwart about 2%, heavy MG about 20%, measured 1-2% and 13-34%).
 // Site estimates (the game data does not give them): the unit above, drift settles with a 0.12 s time constant, a
 // climb kick plays out with a 0.01 s one, each pellet lands evenly inside an ellipse whose half-widths are the
 // spread, and semi and burst fire pull the trigger every 0.15 s at most.
@@ -42,7 +47,12 @@ import { html, raw } from './dom.js';
 import { detailDisclosure } from './item-detail.js';
 
 const UNIT = 0.0013, DRIFT_TAU = 0.12, CLIMB_TAU = 0.01, TURN = 0.57, STEP = 1 / 240;
-const SWAY = 1.7, RECOVER_DELAY = 0.1, RECOVER_TAU = 0.04;
+const SWAY = 1.7, PEAK = UNIT / 0.5, RISE = 0.05, HOLD = 0.1, FADE = 0.34;
+// The share of a round's climb left for good (measured weapons and the shotguns with the same body; 0.5 otherwise).
+const KEPT = { 'gear/punisher': 0.25, 'gear/slugger': 0.25, 'gear/breaker': -0.35, 'gear/breaker-spray-pray': -0.35, 'gear/breaker-incendiary': -0.35 };
+export const keptOf = key => KEPT[key] ?? 0.5;
+// One round's climb t seconds after it fired, for a peak of k (above).
+const climbAt = (t, k, kept) => t <= 0 ? 0 : t < RISE ? k * t / RISE : t < HOLD ? k : k * (kept + (1 - kept) * Math.exp(-(t - HOLD) / FADE));
 const MRAD = 180 / Math.PI / 1000; // degrees per milliradian
 const PULL = 0.15, PASSIVE = 0.7; // seconds between trigger pulls (estimate); the recoil passive's multiplier
 const STANCES = [['stand', 0.9, () => L('서서', 'Standing')], ['crouch', 0.6, () => L('앉아서', 'Crouched')], ['prone', 0.4, () => L('엎드려서', 'Prone')]];
@@ -56,14 +66,15 @@ function meanPull(bias, random) {
   return sum / 64;
 }
 // One shot's kick on [horizontal, vertical] for drift or climb (index i into bias and random); viewX = the view's
-// horizontal angle now. The climb's sideways swing is widened SWAY times about its average (measured, above).
+// horizontal angle now. The climb's sideways swing is widened SWAY times about its average and its height is the
+// round's peak (measured, above).
 function kick(sim, i, scale, viewX) {
   const [rv, rh] = sim.random[i];
   const base = i ? sim.climb : sim.drift;
   const pull = clamp(sim.bias[i] + rh * (Math.random() * 2 - 1), -1, 1);
   const side = i ? meanPull(sim.bias[i], rh) + SWAY * (pull - meanPull(sim.bias[i], rh)) : pull;
   let h = base[0] * UNIT * scale * side;
-  const v = base[1] * UNIT * scale * (1 - rv * Math.random());
+  const v = base[1] * (i ? PEAK : UNIT) * scale * (1 - rv * Math.random());
   if (Math.abs(viewX) > TURN && Math.sign(h) === -Math.sign(viewX)) h /= 16;
   return [h, v];
 }
@@ -79,7 +90,8 @@ function scatter(sim, x, y) {
 
 // The whole burst, sampled every STEP seconds: view (where the screen points), drift (the weapon's offset from it)
 // and the hits (view + drift at each shot, with the points its pellets land on). Angles in degrees, up = positive,
-// 0 = where you first aimed. sim.mode ('auto', 'semi' or 'burst' of sim.burst rounds) sets when each round fires.
+// 0 = where you first aimed. sim.mode ('auto', 'semi' or 'burst' of sim.burst rounds) sets when each round fires;
+// sim.kept is the share of each round's climb left for good (keptOf, 0.5 when not given).
 export function simulate(sim, scale) {
   const shots = Math.max(1, sim.magazine ?? 1), gap = 60 / sim.rpm;
   const mode = sim.mode ?? sim.modes?.[0] ?? 'auto';
@@ -88,9 +100,10 @@ export function simulate(sim, scale) {
   const timeOf = k => (n === Infinity ? k * gap : Math.floor(k / n) * ((n - 1) * gap + Math.max(gap, PULL)) + (k % n) * gap);
   const end = timeOf(shots - 1) + 0.5;
   const view = [0, 0], drift = [0, 0];
-  let pending = [0, 0], next = 0, fired = 0, lastShot = -Infinity, restY = 0;
+  const kept = sim.kept ?? 0.5, climbs = []; // [time fired, peak] of each round's climb
+  let pending = 0, next = 0, fired = 0;
   const frames = [], hits = [];
-  const settle = Math.exp(-STEP / DRIFT_TAU), take = 1 - Math.exp(-STEP / CLIMB_TAU), recover = 1 - Math.exp(-STEP / RECOVER_TAU);
+  const settle = Math.exp(-STEP / DRIFT_TAU), take = 1 - Math.exp(-STEP / CLIMB_TAU);
   const steps = Math.ceil(end / STEP);
   for (let i = 0; i <= steps; i++) {
     const t = i * STEP;
@@ -99,18 +112,15 @@ export function simulate(sim, scale) {
       hits.push({ t, x, y, points: scatter(sim, x, y) });
       const d = kick(sim, 0, scale, view[0]), c = kick(sim, 1, scale, view[0]);
       for (const a of [0, 1]) if (Math.abs(d[a]) > Math.abs(drift[a])) drift[a] = d[a];
-      // The height the view comes back to if no round follows soon: where it was before this round's climb.
-      restY = view[1] + pending[1]; lastShot = t;
-      pending = c;
+      // Sideways a new climb kick replaces the one still being applied; upwards each round adds its own curve.
+      pending = c[0]; climbs.push([t, c[1]]);
       fired++; next = timeOf(fired);
     }
-    for (const a of [0, 1]) {
-      drift[a] *= settle;
-      const move = pending[a] * take;
-      view[a] += move; pending[a] -= move;
-    }
-    // Slow fire: the view climbs back once no round has come for RECOVER_DELAY (measured on the shotguns, above).
-    if (t - lastShot >= RECOVER_DELAY) view[1] += (restY - view[1]) * recover;
+    for (const a of [0, 1]) drift[a] *= settle;
+    const move = pending * take;
+    view[0] += move; pending -= move;
+    view[1] = 0;
+    for (const [at, k] of climbs) view[1] += climbAt(t + STEP - at, k, kept);
     frames.push({ t, view: [...view], drift: [...drift] });
   }
   return { frames, hits, shots, gap, end };
@@ -157,8 +167,9 @@ let uid = 0; // gradient ids per element
 const Base = globalThis.HTMLElement ?? class {};
 class RecoilSim extends Base {
   connectedCallback() {
-    this.sim = weaponRecoil[this.dataset.key]?.sim;
-    if (!this.sim || this.built) return;
+    const base = weaponRecoil[this.dataset.key]?.sim;
+    if (!base || this.built) return;
+    this.sim = { ...base, kept: keptOf(this.dataset.key) };
     this.built = true;
     const sim = this.sim;
     this.stance = 0;
@@ -207,9 +218,9 @@ class RecoilSim extends Base {
       <p class="caption"><span class="recoil-sim-setup"></span></p>
       <p class="caption">${L('십자 = 조준점(고정)<br>점 = 탄착군(노란색 = 방금 쏜 탄, 산탄총은 펠릿마다 작은 점)<br>선 = 총구 궤적<br>원 = 총구 방향<br>표 배율은 모든 무기가 같고, 탄착이 넘칠 때만 줄어듭니다.',
         'Cross = aim point (fixed)<br>Dots = hit group (yellow = just fired; a shotgun shows a small dot per pellet)<br>Line = muzzle path<br>Circle = muzzle direction<br>Every weapon uses the same scale; it shrinks only when a burst would not fit.')}</p>
-      <p class="caption">${L('반동·탄퍼짐·부착물·패시브 배율은 게임 자료이고, 한 발 크기, 좌우로 흔들리는 폭, 연사가 느릴 때 화면이 돌아오는 모양은 실측에 맞춘 추정입니다.', 'Recoil, spread, attachment and passive multipliers are game data; the size of a round, the side-to-side swing and how the view comes back under slow fire are estimates fitted to recordings.')}
-        <span class="col-tip" tabindex="0" role="button" data-tip="${L('반동 값과 탄퍼짐은 게임 자료, 자세 배율은 자체 연구 값이고, 화면은 직접 내리지 않으면 꾸준히 오르고(연사가 느려 발 사이가 0.1초를 넘으면 다음 발 전에 거의 돌아옴, 산탄총 실측), 좌우 흔들림 폭은 실측에 맞춰 1.7배로 넓혔으며, 한 발의 크기는 실제 임무 화면에서 두 무기(스털워트·리버레이터)를 잰 값이라 아직 추정입니다. 게임 무기고의 반동 시뮬레이션 화면은 실제 시야를 그대로 그리지 않는 것으로 보여 따르지 않았습니다. 수평으로 움직이는 속도와 탄퍼짐 안에서 퍼지는 모양도 사이트 추정입니다(게임 데이터에서 찾지 못함). 총구·총열 하부 부착물의 반동·탄퍼짐 배율과 반동 30% 감소 패시브(공병 키트·강화, 0.7배)는 게임 자료이며, 이 패시브는 게임 설명과 달리 자세와 상관없이 적용됩니다. 단발·점사는 방아쇠를 0.15초마다 당긴다고 보았습니다(사이트 추정).',
-        'The recoil values and spread are game data, the stance multipliers come from our own research, the view climbs steadily unless you pull it down (with rounds over 0.1 s apart it mostly comes back before the next, as measured on shotguns), the side-to-side swing is widened 1.7 times to fit recordings, and the size of a round is still an estimate, measured on the real mission view for two weapons (Stalwart, Liberator); the recoil simulation view in the game armory does not seem to draw the real view, so it is not followed. The horizontal movement and how hits fall inside the spread are our estimate too (not found in the game data). The muzzle and underbarrel recoil and spread multipliers and the 30% recoil passive (Engineering Kit, Fortified, 0.7) are game data; the passive works in every stance, unlike its in-game text. Semi and burst fire pull the trigger every 0.15 s (our estimate).')}">${L('자세히', 'Details')}</span></p></div>`;
+      <p class="caption">${L('반동·탄퍼짐·부착물·패시브 배율은 게임 자료이고, 한 발 크기, 좌우로 흔들리는 폭, 발 사이에 화면이 돌아오는 모양은 실측에 맞춘 추정입니다.', 'Recoil, spread, attachment and passive multipliers are game data; the size of a round, the side-to-side swing and how the view comes back between rounds are estimates fitted to recordings.')}
+        <span class="col-tip" tabindex="0" role="button" data-tip="${L('반동 값과 탄퍼짐은 게임 자료, 자세 배율은 자체 연구 값이고, 화면은 직접 내리지 않으면 꾸준히 오르고(한 발마다 오른 높이의 절반쯤은 곧 천천히 돌아오며, 퍼니셔·슬러거는 4분의 3, 브레이커 계열은 쏘기 전보다 조금 아래까지 돌아옴, 무기 여덟 종 실측. 재지 않은 산탄총은 같은 몸통의 무기를 따름), 좌우 흔들림 폭은 실측에 맞춰 1.7배로 넓혔으며, 한 발의 크기는 실제 임무 화면에서 두 무기(스털워트·리버레이터)를 잰 값이라 아직 추정입니다. 게임 무기고의 반동 시뮬레이션 화면은 실제 시야를 그대로 그리지 않는 것으로 보여 따르지 않았습니다. 수평으로 움직이는 속도와 탄퍼짐 안에서 퍼지는 모양도 사이트 추정입니다(게임 데이터에서 찾지 못함). 총구·총열 하부 부착물의 반동·탄퍼짐 배율과 반동 30% 감소 패시브(공병 키트·강화, 0.7배)는 게임 자료이며, 이 패시브는 게임 설명과 달리 자세와 상관없이 적용됩니다. 단발·점사는 방아쇠를 0.15초마다 당긴다고 보았습니다(사이트 추정).',
+        'The recoil values and spread are game data, the stance multipliers come from our own research, the view climbs steadily unless you pull it down (about half the climb of each round soon eases back, three quarters for the Punisher and Slugger, and the Breakers end a little below where they started; measured on eight weapons, unmeasured shotguns follow the one with the same body), the side-to-side swing is widened 1.7 times to fit recordings, and the size of a round is still an estimate, measured on the real mission view for two weapons (Stalwart, Liberator); the recoil simulation view in the game armory does not seem to draw the real view, so it is not followed. The horizontal movement and how hits fall inside the spread are our estimate too (not found in the game data). The muzzle and underbarrel recoil and spread multipliers and the 30% recoil passive (Engineering Kit, Fortified, 0.7) are game data; the passive works in every stance, unlike its in-game text. Semi and burst fire pull the trigger every 0.15 s (our estimate).')}">${L('자세히', 'Details')}</span></p></div>`;
     this.grid = this.querySelector('.grid');
     this.trail = this.querySelector('.trail');
     this.hitLayer = this.querySelector('.hits');
