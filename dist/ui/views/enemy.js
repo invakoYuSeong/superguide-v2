@@ -546,17 +546,19 @@ function matchupSection(enemy, entries) {
 }
 
 // --- Blast part simulation (ui/blast-sim.js, loaded when opened): one blast of this mode placed next to the enemy's
-// part shapes from the game data sheets (user request 2026-11-30). Only for enemies with shapes and modes that explode.
+// part shapes from the game data sheets (user request 2026-11-30). Only for enemies with shapes, and modes that explode
+// or fire a single round (user request 2026-12-01: a bullet's direct hit too; not beams and flame streams, counted in
+// seconds, nor arcs, pellets and bomblets, counted by hit assumptions).
 const blastIds = new Set(blastZoneIds);
 const loadBlastSim = () => import('../blast-sim.js').catch(console.error);
 function blastSimBlock(enemy, mode) {
   if (!mode || mode.unsupported || !blastIds.has(enemy.id)) return '';
   const blasts = explosionsOf(mode).filter(b => b.radius > 0 && b.durable > 0).map(b => ({ standard: b.standard, durable: b.durable, ap: b.ap, innerRadius: b.innerRadius ?? 0, radius: b.radius }));
-  if (!blasts.length) return '';
-  if (state.blastSimOpen) loadBlastSim();
   // The round's own hit too (user request 2026-11-30: the simulation counts the direct hit, renamed for it); not for a
   // mode counted by hit assumptions (pellets, bomblets).
   const direct = !mode.hitCondition && (mode.standard > 0 || mode.durable > 0) ? { standard: mode.standard || 0, durable: mode.durable || 0, ap: mode.ap || 0 } : null;
+  if (!blasts.length && !(direct && !mode.beam && !mode.stream && !mode.events)) return '';
+  if (state.blastSimOpen) loadBlastSim();
   return html`<details class="block disclosure blast-sim-block" data-blast-sim ${state.blastSimOpen ? raw('open') : ''}><summary><h3>${L('적 대응 시뮬레이션', 'Matchup simulation')}</h3></summary>
     <blast-sim data-enemy="${enemy.id}" data-blasts="${JSON.stringify(blasts)}" data-direct="${JSON.stringify(direct)}"></blast-sim></details>`;
 }

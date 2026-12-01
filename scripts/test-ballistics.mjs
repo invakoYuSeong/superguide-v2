@@ -150,10 +150,8 @@ const linked = modes.filter(mode => mode.record).length;
   const view3d = await readFile(new URL('../dist/ui/blast-3d.js', import.meta.url), 'utf8');
   const diverInfo = JSON.parse(await readFile(new URL('../db/source/game_sheets/character_models/avatar_helldiver_info.json', import.meta.url), 'utf8'));
   check(diverInfo.높이_m.head_tip_관절_바인드 === sheet.head_tip.높이, 'the 3D Helldiver model is as tall as the head tip joint');
-  for (const file of ['avatar_helldiver.glb', 'cha_battlefront_seaf.glb']) {
-    const glb = await readFile(new URL(`../dist/assets/character-models/${file}`, import.meta.url)).catch(() => null);
-    check(view3d.includes(`'${file}'`) && glb?.toString('latin1', 0, 4) === 'glTF', `the 3D view draws ${file}`);
-  }
+  const glb = await readFile(new URL('../dist/assets/character-models/avatar_helldiver.glb', import.meta.url)).catch(() => null);
+  check(view3d.includes('avatar_helldiver.glb') && glb?.toString('latin1', 0, 4) === 'glTF', 'the 3D view draws the Helldiver model');
   check(arcAt(projectileBallistics['GL-21_P'], 5, 1.5).range > arcAt(projectileBallistics['GL-21_P'], 5).range, 'a raised muzzle lands farther');
 }
 

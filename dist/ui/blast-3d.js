@@ -1,7 +1,7 @@
 // 3D view of the blast placement simulation (blast-sim.js; user request 2026-11-30, after hd2armorinspector.com's
 // viewer, with three.js kept in dist/vendor/three, MIT). It draws the game's part collision shapes (capsules, spheres,
 // convex hulls; the site has no enemy meshes), each site part in its own colour, the blast's inner and outer spheres,
-// a line to each part it reaches, and a Helldiver and a SEAF soldier for scale (game models, below). Drag to turn, wheel to zoom,
+// a line to each part it reaches, and a Helldiver for scale (the game model, below). Drag to turn, wheel to zoom,
 // pointer over a part to name it, click a surface to set the blast there. Game axes: x right, y front, z up; three.js
 // is y up, so a game point (x, y, z) is drawn at (x, z, -y). Loaded only when the simulation opens.
 // Where the site has the enemy's 3D model (enemy.model: assets/enemy-models, the game's own mesh cut to 20,000
@@ -16,15 +16,12 @@ const BODY = '#b9c1c9';
 const GREY = new THREE.Color('#9aa3ac'), WHITE = new THREE.Color('#ffffff'), BLACK = new THREE.Color('#000000');
 const toThree = p => new THREE.Vector3(p[0], p[2], -p[1]);
 const toGame = v => ({ x: v.x, y: -v.z, z: v.y });
-// The Helldiver and the SEAF soldier for scale (assets/character-models, HD2 project's character_models.py, game
-// build 26568081; user request 2026-11-30): the game's meshes cut to 5,000 triangles, bent into one frame of a game
-// animation (the Helldiver holding the Liberator's receiver at the chest, the SEAF soldier standing at ease, no
-// weapon). The Helldiver's head tip joint is at 1.871 m as in the game data sheet (db/source/game_sheets/
-// character_models). glTF axes like the enemy models, front at -z, feet at the origin. Colours by material.
-const CHARACTERS = [
-  ['avatar_helldiver.glb', { armor: '#3d4248', cape: '#1c1e21', weapon: '#2a2c2e' }],
-  ['cha_battlefront_seaf.glb', { body: '#5d6650' }],
-];
+// The Helldiver for scale (assets/character-models, HD2 project's character_models.py, game build 26568081; user
+// request 2026-11-30): the game's mesh cut to 5,000 triangles, bent into one frame of a game animation, holding the
+// Liberator's receiver at the chest. Its head tip joint is at 1.871 m as in the game data sheet (db/source/game_sheets/
+// character_models). glTF axes like the enemy models, front at -z, feet at the origin. Colours by material. The SEAF
+// soldier the HD2 project also made is left out (user request 2026-12-01).
+const DIVER_COLORS = { armor: '#3d4248', cape: '#1c1e21', weapon: '#2a2c2e' };
 // Three's glTF loader with the Draco decoder (dist/vendor/three), loaded only when a model is drawn.
 function loadModel(url) {
   return Promise.all([import('../vendor/three/GLTFLoader.js'), import('../vendor/three/DRACOLoader.js')]).then(([{ GLTFLoader }, { DRACOLoader }]) => {
@@ -60,7 +57,7 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
   scene.add(sun, sun.target);
 
   // The enemy: one mesh per shape, the zone index kept for picking.
-  const zoneMeshes = [], modelMeshes = [];
+  const zoneMeshes = [], modelMeshes = [], baseMeshes = [];
   let showShapes = true, last = null;
   enemy.zones.forEach((zone, i) => {
     for (const s of zone.sh) {
@@ -70,30 +67,28 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
   });
   for (const s of enemy.base) {
     const m = meshOf(s, new THREE.MeshStandardMaterial({ color: BODY, roughness: 0.7, transparent: true, opacity: 0.55 }));
-    m.castShadow = true; scene.add(m);
+    m.castShadow = true; baseMeshes.push(m); scene.add(m);
   }
   const box = new THREE.Box3().setFromObject(scene), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
   const reach = Math.max(size.x, size.y, size.z);
-  // The Helldiver a metre off the enemy's front right, the SEAF soldier a metre past it, for scale (out of the camera's
-  // way), facing the head (a zone named so that kills when destroyed, as the simulation's start; user request
-  // 2026-11-30), else the enemy's middle. The models face -z, so they turn half a turn more.
+  // The Helldiver a metre off the enemy's front right, for scale (out of the camera's way), facing the head (a zone
+  // named so that kills when destroyed, as the simulation's start; user request 2026-11-30), else the enemy's middle.
+  // The model faces -z, so it turns half a turn more.
   const headZone = enemy.zones.find(z => z.fatal && /head/i.test(`${z.id} ${z.part ?? ''}`));
   const headBox = new THREE.Box3();
   for (const m of zoneMeshes) if (enemy.zones[m.userData.zone] === headZone) headBox.expandByObject(m);
   const look = headBox.isEmpty() ? mid : headBox.getCenter(new THREE.Vector3());
-  CHARACTERS.forEach(([file, colors], i) => {
-    loadModel(new URL(`../assets/character-models/${file}`, import.meta.url).href).then(gltf => {
-      const model = gltf.scene;
-      model.traverse(object => {
-        if (!object.isMesh) return;
-        object.material = new THREE.MeshStandardMaterial({ color: colors[object.material.name] ?? BODY, roughness: 0.6, metalness: 0.2 });
-        object.castShadow = true; object.receiveShadow = true;
-      });
-      model.position.set(box.max.x + 1 + i, 0, box.min.z + 0.5);
-      model.rotation.y = Math.atan2(look.x - model.position.x, look.z - model.position.z) + Math.PI;
-      scene.add(model); render();
-    }).catch(error => console.warn('character model', error));
-  });
+  loadModel(new URL('../assets/character-models/avatar_helldiver.glb', import.meta.url).href).then(gltf => {
+    const diver = gltf.scene;
+    diver.traverse(object => {
+      if (!object.isMesh) return;
+      object.material = new THREE.MeshStandardMaterial({ color: DIVER_COLORS[object.material.name] ?? BODY, roughness: 0.6, metalness: 0.2 });
+      object.castShadow = true; object.receiveShadow = true;
+    });
+    diver.position.set(box.max.x + 1, 0, box.min.z + 0.5);
+    diver.rotation.y = Math.atan2(look.x - diver.position.x, look.z - diver.position.z) + Math.PI;
+    scene.add(diver); render();
+  }).catch(error => console.warn('Helldiver model', error));
   // Ground: a shadow catcher and a 1 m grid.
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: 0.28 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
@@ -144,7 +139,7 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
     if (z !== hovered) { hovered = z; onHover(z == null ? null : String(z)); }
   });
   renderer.domElement.addEventListener('pointerleave', () => { hovered = null; onHover(null); });
-  renderer.domElement.addEventListener('pointerdown', ev => { down = [ev.clientX, ev.clientY]; });
+  renderer.domElement.addEventListener('pointerdown', ev => { down = ev.button === 0 ? [ev.clientX, ev.clientY] : null; }); // the right button pans
   renderer.domElement.addEventListener('pointerup', ev => {
     if (!down || Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 4) { down = null; return; }
     down = null;
@@ -173,10 +168,11 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
   }
 
   const view = {
-    // Lay the collision shapes over the model (or hide them; with no model they always show).
+    // Lay the collision shapes over the model (or hide them; with no model they always show). The body's own shapes
+    // outside every part go with them (user request 2026-12-01: a grey sphere showed at the Charger's head unchecked).
     setShapes(on) {
       showShapes = on || !modelMeshes.length;
-      for (const m of zoneMeshes) m.visible = showShapes;
+      for (const m of [...zoneMeshes, ...baseMeshes]) m.visible = showShapes;
       if (last) view.update(...last); else render();
     },
     // res: blastAt's result; p: the blast centre; radii in metres; focus: the zone index (string) outlined elsewhere.
@@ -186,7 +182,11 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
       for (const m of [inner, outer, outerWire, centre]) m.position.copy(at);
       inner.scale.setScalar(Math.max(0.001, innerRadius)); inner.visible = innerRadius > 0;
       outer.scale.setScalar(Math.max(0.001, outerRadius)); outerWire.scale.setScalar(Math.max(0.001, outerRadius));
+      outer.visible = outerWire.visible = outerRadius > 0; // a round with no blast marks only where it lands
       const byZone = new Map(res.rows.map(r => [enemy.zones.indexOf(r.zone), r]));
+      // The part the round itself hits shows as reached too (a bullet has no blast; user request 2026-12-01).
+      const struck = res.strike?.damage > 0 ? enemy.zones.indexOf(res.strike.zone) : -1;
+      if (struck >= 0 && !(byZone.get(struck)?.factor > 0)) byZone.set(struck, { factor: 1, seen: true, d: 0 });
       // Over the model the shapes are a faint overlay.
       const overlay = modelMeshes.length ? 0.35 : 1;
       for (const m of [...modelMeshes, ...zoneMeshes]) {
