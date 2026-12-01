@@ -60,8 +60,12 @@ console.log(`Copied ${FILES.length} files from game build ${[...builds][0]} into
 // enemies (사이트용/적_모델, enemy_models.py), the Helldiver for scale (캐릭터_모델, character_models.py; its SEAF
 // soldier is left out, user request 2026-12-01) and the demolition targets (철거_모델). The glb files go to the site
 // as they are, their notes beside the sheets.
-// Left out too: the Gazer MK2 (il_turret_tactical_obj), not a site structure and the same mesh as the Gazer.
-const SKIP = new Set(['cha_battlefront_seaf.glb', 'cha_battlefront_seaf_info.json', 'il_turret_tactical_obj.glb', 'il_turret_tactical_obj_info.json']);
+// Left out too: the Gazer MK2 (il_turret_tactical_obj), not a site structure and the same mesh as the Gazer; and three
+// demolition models paired with the wrong object, until the HD2 project replaces them (user 2026-12-01, letter
+// 빌드PC행/20261201_1051): the refinery (the fuel reserve is a fuel silo), the Truth Transmitter (a Super Earth one,
+// not the illegal broadcast) and a cargo container from the platinum mission (not the point of interest's).
+const SKIP = new Set(['cha_battlefront_seaf', 'il_turret_tactical_obj', 'cy_refinery_01', 'truth_transmitter_tower', 'cargo_container']
+  .flatMap(name => [`${name}.glb`, `${name}_info.json`]));
 for (const [folder, site, notes, what] of [['적_모델', 'enemy-models', 'enemy_models', 'enemy'], ['캐릭터_모델', 'character-models', 'character_models', 'character'], ['철거_모델', 'structure-models', 'structure_models', 'structure']]) {
   const models = join(input, '사이트용', folder);
   const modelFiles = (await readdir(models).catch(() => [])).filter(file => !SKIP.has(file));
@@ -74,9 +78,9 @@ for (const [folder, site, notes, what] of [['적_모델', 'enemy-models', 'enemy
   }
   console.log(`Copied ${modelFiles.filter(f => f.endsWith('.glb')).length} ${what} models into dist/assets/${site}/`);
   // The demolition tab's 3D view (ui/structure-3d.js): each site structure's models, from their notes (사이트_id).
-  // MOVED: a model the notes pair with the wrong structure goes to the right one, after its own models (user decision
-  // 2026-12-01: bug_spawner_large_01 is a bug hole, the bug hole's third model; the HD2 project has since paired the
-  // titan hole with colony_bug_spawner_01, whose model is still to come, so the titan hole has none for now).
+  // MOVED: a model goes to the given structure after its own models (user decision 2026-12-01: bug_spawner_large_01 is
+  // a bug hole, the bug hole's third model; the HD2 notes now say bug hole too, and pair the titan hole with
+  // colony_bug_spawner_01).
   if (folder === '철거_모델') {
     const MOVED = { 'bug_spawner_large_01.glb': 'bug-hole' };
     const byStructure = {}, moved = [];

@@ -188,16 +188,18 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
 }
 // The demolition tab's 3D models (data/structure-models.js, from the HD2 project; user decision 2026-12-01): every
 // listed structure exists and every file is a glTF in dist/assets/structure-models; every structure but the stalker
-// lair (no object of its own in the game) and the titan hole (its model is still to come; the one first paired with it
-// is the bug hole's third, user decision 2026-12-01) has one. The panel offers them as a closed fold.
+// lair (no object of its own in the game) and three whose models were paired with the wrong object (left out until the
+// HD2 project replaces them, user 2026-12-01) has one; the large hole is the bug hole's third model, not the titan
+// hole's (user decision 2026-12-01). The panel offers them as a closed fold.
 {
   const { structureModels } = await import('../dist/data/structure-models.js');
   for (const [id, files] of Object.entries(structureModels)) {
     ok(byId.has(id), `3D model for ${id}: a demolition structure`);
     for (const file of files) ok((await readFile(new URL(`../dist/assets/structure-models/${file}`, import.meta.url)).catch(() => null))?.toString('latin1', 0, 4) === 'glTF', `${id}: ${file} is a glTF file`);
   }
-  ok(structures.every(item => ['stalker-lair', 'titan-hole'].includes(item.id) || structureModels[item.id]), 'every structure but the stalker lair and the titan hole has a 3D model');
-  ok(!structureModels['titan-hole'] && structureModels['bug-hole'].at(-1) === 'bug_spawner_large_01.glb', 'the large bug hole model is the last of the bug hole, not the titan hole');
+  const none = ['stalker-lair', 'fuel-reserve', 'broadcast', 'container'];
+  ok(structures.every(item => none.includes(item.id) !== Boolean(structureModels[item.id])), `every structure but ${none.join(', ')} has a 3D model`);
+  ok(structureModels['titan-hole']?.[0] === 'colony_bug_spawner_01.glb' && structureModels['bug-hole'].at(-1) === 'bug_spawner_large_01.glb', 'the large bug hole model is the last of the bug hole, not the titan hole');
   const view = await readFile(new URL('../dist/ui/views/demolition.js', import.meta.url), 'utf8');
   ok(view.includes('data-demo-3d') && view.includes("import('../structure-3d.js')"), 'the structure panel offers the 3D model, loaded when opened');
 }

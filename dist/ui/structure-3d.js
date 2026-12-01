@@ -1,6 +1,7 @@
 // 3D view of a demolition structure (<structure-3d>, in the demolition tab's structure panel; user decision 2026-12-01).
 // The game's own model from the HD2 project (assets/structure-models, demolition_models.py: the parts shown by
-// default, bind pose, cut to 8,000 faces; data/structure-models.js lists each structure's models), with the Helldiver
+// default, bind pose, cut to 8,000 faces, the game shader's colour baked into one texture (model_color.py; no gloss,
+// glow or decals); data/structure-models.js lists each structure's models), with the Helldiver
 // beside it for scale. Bug holes and some bases reach down into tunnels under the ground (to 22 m below); that part is
 // cut away at the ground. A structure with several models (bug holes, memorials, the tower and its dish) gets a button
 // for each. Drag to turn, right-drag to pan, wheel to zoom. Loaded only when the panel's 3D fold opens (demolition.js).
@@ -9,7 +10,10 @@ import { OrbitControls } from '../vendor/three/OrbitControls.js';
 import { loadModel, loadHelldiver } from './blast-3d.js';
 import { L } from '../core/i18n.js';
 
-const MODEL = '#a9b1b9';
+const MODEL = '#a9b1b9'; // a model with no texture
+// Models that come out of the game files turned or sunk (user request 2026-12-01): turn = half turns about the
+// vertical, ground = sit the lowest point on the ground.
+const FIX = { 'il_spawner.glb': { turn: 1 }, 'il_scrambler_battery.glb': { ground: true } };
 const ABOVE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02); // keeps what is above the ground
 
 // The box of a model's points above the ground (the tunnels below would push the camera far away).
@@ -60,19 +64,26 @@ class Structure3d extends Base {
     this.show(files[0]);
   }
 
-  // One model in the middle, the Helldiver a metre off its right, the camera from the front left and a little above.
+  // One model in the middle, the camera from the front and a little to the model's right (-x), above; the Helldiver a
+  // metre off that side, so the model does not hide it.
   show(file) {
     const token = this.token = {};
     loadModel(new URL(`../assets/structure-models/${file}`, import.meta.url).href).then(async gltf => {
       if (token !== this.token || !this.renderer) return;
-      const model = gltf.scene;
-      model.traverse(o => { if (o.isMesh) o.material = new THREE.MeshStandardMaterial({ color: MODEL, roughness: 0.65, metalness: 0.15, side: THREE.DoubleSide, clippingPlanes: [ABOVE] }); });
+      const model = gltf.scene, fix = FIX[file] ?? {};
+      // Its baked colour texture, matte (the baked colour already holds the shading's tint).
+      model.traverse(o => { if (o.isMesh) o.material = new THREE.MeshStandardMaterial({ map: o.material.map ?? null, color: o.material.map ? '#ffffff' : MODEL, roughness: 0.75, metalness: 0, side: THREE.DoubleSide, clippingPlanes: [ABOVE] }); });
+      if (fix.turn) model.rotation.y = Math.PI * fix.turn;
+      if (fix.ground) model.position.y = -new THREE.Box3().setFromObject(model).min.y;
       if (this.model) this.scene.remove(this.model);
       this.scene.add(this.model = model);
-      const box = boxAbove(model), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
-      const reach = Math.max(size.x, size.y, size.z, 2);
+      const box = boxAbove(model), at = box.getCenter(new THREE.Vector3());
       const diver = await this.diver;
-      if (diver) diver.position.set(box.max.x + 1, 0, mid.z);
+      if (diver) diver.position.set(box.min.x - 1, 0, at.z);
+      // Frame the model and the Helldiver (1.9 m tall, about 0.4 m wide) together.
+      box.expandByPoint(new THREE.Vector3(box.min.x - 1.4, 1.9, at.z));
+      const size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
+      const reach = Math.max(size.x, size.y, size.z, 2);
       if (this.grid) this.scene.remove(this.grid);
       const line = getComputedStyle(this).getPropertyValue('--line').trim() || '#3a4550', span = Math.ceil(reach * 3);
       this.grid = new THREE.GridHelper(span, span, line, line);
