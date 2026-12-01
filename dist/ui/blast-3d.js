@@ -1,7 +1,7 @@
 // 3D view of the blast placement simulation (blast-sim.js; user request 2026-11-30, after hd2armorinspector.com's
 // viewer, with three.js kept in dist/vendor/three, MIT). It draws the game's part collision shapes (capsules, spheres,
 // convex hulls; the site has no enemy meshes), each site part in its own colour, the blast's inner and outer spheres,
-// a line to each part it reaches, and a Helldiver 1.87 m tall for scale (game data). Drag to turn, wheel to zoom,
+// a line to each part it reaches, and a Helldiver and a SEAF soldier for scale (game models, below). Drag to turn, wheel to zoom,
 // pointer over a part to name it, click a surface to set the blast there. Game axes: x right, y front, z up; three.js
 // is y up, so a game point (x, y, z) is drawn at (x, z, -y). Loaded only when the simulation opens.
 // Where the site has the enemy's 3D model (enemy.model: assets/enemy-models, the game's own mesh cut to 20,000
@@ -16,79 +16,21 @@ const BODY = '#b9c1c9';
 const GREY = new THREE.Color('#9aa3ac'), WHITE = new THREE.Color('#ffffff'), BLACK = new THREE.Color('#000000');
 const toThree = p => new THREE.Vector3(p[0], p[2], -p[1]);
 const toGame = v => ({ x: v.x, y: -v.z, z: v.y });
-// The Helldiver for scale, from simple shapes after the trailer and armoury look (user request 2026-11-30): a round
-// helmet with a yellow stripe and dark visor, shoulder pads, a chest plate, a coat skirt with yellow trim, knee pads,
-// boots, a cape, and a rifle held level at the weapon height. Heights from the game data sheet (system.json
-// 헬다이버_조작.관절_높이_m, bind pose): the head tip at 1.871 m, the weapon attach joint at 1.339 m (ballistics.js
-// MUZZLE_HEIGHT). Built facing +z in three.js space with its feet at the origin; the rest of the build is by eye.
-const DIVER_HEIGHT = 1.871, WEAPON_HEIGHT = 1.339;
-function helldiver() {
-  const group = new THREE.Group();
-  const mat = (color, roughness = 0.55, metalness = 0.25) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
-  const armor = mat('#33373c', 0.45, 0.45), cloth = mat('#24272b', 0.85, 0.05), trim = mat('#e0bd1f', 0.4, 0.3);
-  const visor = mat('#0d0f11', 0.15, 0.8), leather = mat('#1b1d20', 0.7, 0.1), gun = mat('#2a2c2e', 0.5, 0.6);
-  const add = (geometry, material, x, y, z, rx = 0, ry = 0, rz = 0) => {
-    const m = new THREE.Mesh(geometry, material);
-    m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; m.receiveShadow = true; group.add(m); return m;
-  };
-  const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-  // A rounded limb between two points.
-  const limb = (a, b, r, material) => {
-    const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), len = A.distanceTo(B);
-    const m = add(new THREE.CapsuleGeometry(r, len, 4, 10), material, 0, 0, 0);
-    m.position.copy(A.clone().add(B).multiplyScalar(0.5));
-    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize());
-    return m;
-  };
-  for (const s of [-1, 1]) {
-    const x = 0.11 * s;
-    add(box(0.13, 0.11, 0.27), leather, x, 0.055, 0.03);                         // boot
-    limb([x, 0.13, 0], [x, 0.47, 0.01], 0.062, cloth);                          // shin
-    add(box(0.13, 0.26, 0.05), armor, x, 0.3, 0.06);                            // shin guard
-    add(new THREE.SphereGeometry(0.072, 14, 10), armor, x, 0.5, 0.05);          // knee pad
-    add(box(0.11, 0.022, 0.03), trim, x, 0.555, 0.085);                         // knee trim
-    limb([x, 0.52, 0], [x, 0.9, 0], 0.08, cloth);                               // thigh
-    add(box(0.07, 0.2, 0.17), armor, x + 0.075 * s, 0.76, 0);                   // thigh plate
-  }
-  // Coat skirt with its yellow hem, belt and pouches.
-  add(new THREE.CylinderGeometry(0.19, 0.24, 0.34, 18, 1, true), cloth, 0, 0.86, 0);
-  add(new THREE.TorusGeometry(0.235, 0.012, 6, 24), trim, 0, 0.695, 0, Math.PI / 2);
-  add(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 18), leather, 0, 1.04, 0);
-  add(box(0.05, 0.04, 0.02), trim, 0, 1.04, 0.2);
-  for (const s of [-1, 1]) add(box(0.07, 0.1, 0.06), leather, 0.17 * s, 0.98, 0.12);
-  // Torso, chest plate with trim, collar.
-  add(box(0.4, 0.46, 0.25), cloth, 0, 1.29, 0);
-  add(box(0.36, 0.26, 0.06), armor, 0, 1.36, 0.14);
-  add(box(0.3, 0.02, 0.065), trim, 0, 1.235, 0.145);
-  add(box(0.34, 0.14, 0.05), armor, 0, 1.14, 0.13);
-  add(new THREE.CylinderGeometry(0.08, 0.1, 0.1, 12), cloth, 0, 1.56, 0);
-  // Helmet: a slightly tall dome, the face plate and visor, the yellow stripe over the top.
-  const headY = DIVER_HEIGHT - 0.145;
-  add(new THREE.SphereGeometry(0.145, 20, 14), armor, 0, headY, 0).scale.set(0.95, 1, 1.05);
-  add(box(0.2, 0.05, 0.05), visor, 0, headY - 0.005, 0.125);
-  add(box(0.15, 0.09, 0.06), armor, 0, headY - 0.09, 0.1);
-  add(new THREE.TorusGeometry(0.147, 0.013, 6, 24, Math.PI * 0.8), trim, 0, headY, 0, 0, Math.PI / 2, Math.PI * 0.1);
-  // Shoulder pads with a trim edge, arms to the rifle.
-  for (const s of [-1, 1]) {
-    add(new THREE.SphereGeometry(0.11, 14, 10), armor, 0.25 * s, 1.47, 0).scale.set(1, 0.85, 1.15);
-    add(box(0.025, 0.1, 0.14), trim, 0.33 * s, 1.43, 0);
-  }
-  limb([0.26, 1.44, 0], [0.27, 1.2, 0.1], 0.055, cloth);                       // right upper arm
-  limb([0.27, 1.2, 0.1], [0.08, WEAPON_HEIGHT - 0.04, 0.24], 0.05, armor);      // right forearm to the grip
-  limb([-0.26, 1.44, 0], [-0.24, 1.22, 0.16], 0.055, cloth);                   // left upper arm
-  limb([-0.24, 1.22, 0.16], [-0.02, WEAPON_HEIGHT - 0.03, 0.5], 0.05, armor);   // left forearm to the handguard
-  add(new THREE.SphereGeometry(0.045, 10, 8), leather, 0.08, WEAPON_HEIGHT - 0.05, 0.24);
-  add(new THREE.SphereGeometry(0.045, 10, 8), leather, -0.02, WEAPON_HEIGHT - 0.04, 0.5);
-  // Rifle held level at the weapon height, pointing ahead: stock, receiver, magazine, barrel.
-  add(box(0.06, 0.09, 0.2), gun, 0.06, WEAPON_HEIGHT, 0.12);
-  add(box(0.07, 0.1, 0.42), gun, 0.04, WEAPON_HEIGHT + 0.01, 0.42);
-  add(box(0.04, 0.12, 0.06), gun, 0.04, WEAPON_HEIGHT - 0.09, 0.4, 0.25);
-  add(new THREE.CylinderGeometry(0.014, 0.014, 0.22, 8), gun, 0.04, WEAPON_HEIGHT + 0.02, 0.73, Math.PI / 2);
-  // Cape from the shoulders down the back, flaring out.
-  const cape = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.36, 1.22, 16, 1, true, Math.PI * 0.62, Math.PI * 0.76),
-    new THREE.MeshStandardMaterial({ color: '#1c1e21', roughness: 0.9, side: THREE.DoubleSide }));
-  cape.position.set(0, 0.88, -0.03); cape.castShadow = true; group.add(cape);
-  return group;
+// The Helldiver and the SEAF soldier for scale (assets/character-models, HD2 project's character_models.py, game
+// build 26568081; user request 2026-11-30): the game's meshes cut to 5,000 triangles, bent into one frame of a game
+// animation (the Helldiver holding the Liberator's receiver at the chest, the SEAF soldier standing at ease, no
+// weapon). The Helldiver's head tip joint is at 1.871 m as in the game data sheet (db/source/game_sheets/
+// character_models). glTF axes like the enemy models, front at -z, feet at the origin. Colours by material.
+const CHARACTERS = [
+  ['avatar_helldiver.glb', { armor: '#3d4248', cape: '#1c1e21', weapon: '#2a2c2e' }],
+  ['cha_battlefront_seaf.glb', { body: '#5d6650' }],
+];
+// Three's glTF loader with the Draco decoder (dist/vendor/three), loaded only when a model is drawn.
+function loadModel(url) {
+  return Promise.all([import('../vendor/three/GLTFLoader.js'), import('../vendor/three/DRACOLoader.js')]).then(([{ GLTFLoader }, { DRACOLoader }]) => {
+    const draco = new DRACOLoader().setDecoderPath(new URL('../vendor/three/draco/', import.meta.url).href);
+    return new GLTFLoader().setDRACOLoader(draco).loadAsync(url).finally(() => draco.dispose());
+  });
 }
 
 function meshOf(s, material) {
@@ -132,17 +74,26 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
   }
   const box = new THREE.Box3().setFromObject(scene), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
   const reach = Math.max(size.x, size.y, size.z);
-  // A Helldiver a metre off the enemy's front right, for scale (out of the camera's way), facing the enemy.
-  const diver = helldiver();
-  diver.position.set(box.max.x + 1, 0, box.min.z + 0.5);
-  // Facing the head (a zone named so that kills when destroyed, as the simulation's start; user request 2026-11-30),
-  // else the enemy's middle.
+  // The Helldiver a metre off the enemy's front right, the SEAF soldier a metre past it, for scale (out of the camera's
+  // way), facing the head (a zone named so that kills when destroyed, as the simulation's start; user request
+  // 2026-11-30), else the enemy's middle. The models face -z, so they turn half a turn more.
   const headZone = enemy.zones.find(z => z.fatal && /head/i.test(`${z.id} ${z.part ?? ''}`));
   const headBox = new THREE.Box3();
   for (const m of zoneMeshes) if (enemy.zones[m.userData.zone] === headZone) headBox.expandByObject(m);
   const look = headBox.isEmpty() ? mid : headBox.getCenter(new THREE.Vector3());
-  diver.rotation.y = Math.atan2(look.x - diver.position.x, look.z - diver.position.z);
-  scene.add(diver);
+  CHARACTERS.forEach(([file, colors], i) => {
+    loadModel(new URL(`../assets/character-models/${file}`, import.meta.url).href).then(gltf => {
+      const model = gltf.scene;
+      model.traverse(object => {
+        if (!object.isMesh) return;
+        object.material = new THREE.MeshStandardMaterial({ color: colors[object.material.name] ?? BODY, roughness: 0.6, metalness: 0.2 });
+        object.castShadow = true; object.receiveShadow = true;
+      });
+      model.position.set(box.max.x + 1 + i, 0, box.min.z + 0.5);
+      model.rotation.y = Math.atan2(look.x - model.position.x, look.z - model.position.z) + Math.PI;
+      scene.add(model); render();
+    }).catch(error => console.warn('character model', error));
+  });
   // Ground: a shadow catcher and a 1 m grid.
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: 0.28 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
@@ -206,11 +157,7 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
 
   // The model, when there is one: loaded after the shapes are up (three's glTF and Draco loaders, in dist/vendor/three).
   if (enemy.model) {
-    Promise.all([import('../vendor/three/GLTFLoader.js'), import('../vendor/three/DRACOLoader.js')]).then(([{ GLTFLoader }, { DRACOLoader }]) => {
-      const draco = new DRACOLoader().setDecoderPath(new URL('../vendor/three/draco/', import.meta.url).href);
-      return new GLTFLoader().setDRACOLoader(draco).loadAsync(new URL(`../assets/enemy-models/${enemy.model}`, import.meta.url).href)
-        .finally(() => draco.dispose());
-    }).then(gltf => {
+    loadModel(new URL(`../assets/enemy-models/${enemy.model}`, import.meta.url).href).then(gltf => {
       const byId = new Map(enemy.zones.map((zone, i) => [zone.id, i]));
       gltf.scene.traverse(object => {
         if (!object.isMesh) return;

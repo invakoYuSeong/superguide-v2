@@ -56,14 +56,19 @@ for (const [from, to] of FILES) {
 }
 if (builds.size !== 1) throw new Error(`Sheets come from different game builds: ${[...builds].join(', ')}`);
 console.log(`Copied ${FILES.length} files from game build ${[...builds][0]} into db/source/game_sheets/`);
-// Enemy 3D models (사이트용/적_모델, made once from the game files by the HD2 project's enemy_models.py; user decision
-// 2026-11-30: one-off assets, AGENTS.md): the glb files go to the site as they are, their part lists beside the sheets.
-const models = join(input, '사이트용', '적_모델');
-const modelFiles = await readdir(models).catch(() => []);
-const siteModels = new URL('../../dist/assets/enemy-models/', import.meta.url), modelInfo = new URL('enemy_models/', out);
-await mkdir(siteModels, { recursive: true }); await mkdir(modelInfo, { recursive: true });
-for (const file of modelFiles) {
-  if (file.endsWith('.glb')) await copyFile(join(models, file), new URL(file, siteModels));
-  else if (file.endsWith('.json') || file === 'README.md') await writeFile(new URL(file, modelInfo), (await readFile(join(models, file), 'utf8')).replace(/\r\n/g, '\n'));
+// 3D models made once from the game files by the HD2 project (user decision 2026-11-30: one-off assets, AGENTS.md):
+// enemies (사이트용/적_모델, enemy_models.py), the Helldiver and the SEAF soldier for scale (캐릭터_모델,
+// character_models.py) and the demolition targets (철거_모델). The glb files go to the site as they are, their notes
+// beside the sheets.
+for (const [folder, site, notes, what] of [['적_모델', 'enemy-models', 'enemy_models', 'enemy'], ['캐릭터_모델', 'character-models', 'character_models', 'character'], ['철거_모델', 'structure-models', 'structure_models', 'structure']]) {
+  const models = join(input, '사이트용', folder);
+  const modelFiles = await readdir(models).catch(() => []);
+  if (!modelFiles.length) continue;
+  const siteModels = new URL(`../../dist/assets/${site}/`, import.meta.url), modelInfo = new URL(`${notes}/`, out);
+  await mkdir(siteModels, { recursive: true }); await mkdir(modelInfo, { recursive: true });
+  for (const file of modelFiles) {
+    if (file.endsWith('.glb')) await copyFile(join(models, file), new URL(file, siteModels));
+    else if (file.endsWith('.json') || file === 'README.md') await writeFile(new URL(file, modelInfo), (await readFile(join(models, file), 'utf8')).replace(/\r\n/g, '\n'));
+  }
+  console.log(`Copied ${modelFiles.filter(f => f.endsWith('.glb')).length} ${what} models into dist/assets/${site}/`);
 }
-if (modelFiles.length) console.log(`Copied ${modelFiles.filter(f => f.endsWith('.glb')).length} enemy models into dist/assets/enemy-models/`);

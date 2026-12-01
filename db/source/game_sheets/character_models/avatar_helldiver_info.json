@@ -1,0 +1,59 @@
+{
+ "설명": "도구/character_models.py 가 만듦(직접 고치지 않음). 형식은 같은 폴더 README.md",
+ "unit": "content/fac_helldivers/cha_avatar/avatar_helldiver",
+ "game_build_filediver": "release/01.007.203",
+ "glb": "avatar_helldiver.glb",
+ "glb_바이트": 36880,
+ "삼각형": 5000,
+ "재질별_삼각형": {
+  "armor": 3789,
+  "cape": 222,
+  "weapon": 989
+ },
+ "원본_보이는_삼각형": {
+  "armor": 41165,
+  "cape": 1755,
+  "weapon": 12627
+ },
+ "자세": {
+  "애니메이션": "0x2f665ea6f2c6e5eb",
+  "프레임": 0,
+  "고른_까닭": "상태 머신 층 2 상태 69(무기 쥔 자세 Blend, 변수 14 weapon_selected 로 고름)의 weapon_selected=10 칸(변수 기본값 10). 1 프레임짜리 자세"
+ },
+ "높이_m": {
+  "head_tip_관절_바인드": 1.871,
+  "head_tip_관절_이_자세": 1.8677,
+  "메시_꼭대기_이_자세(무기 뺌)": 1.8812,
+  "시트_head_tip": 1.871
+ },
+ "크기_m": {
+  "x": [
+   -0.311,
+   0.496
+  ],
+  "y": [
+   -0.023,
+   1.881
+  ],
+  "z": [
+   -0.546,
+   0.399
+  ]
+ },
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점(발 밑 땅)",
+ "무기": {
+  "unit": "content/fac_helldivers/equipment/primary_weapons/assault_rifle/assault_rifle",
+  "이름": "AR-23 Liberator 몸통(receiver)만",
+  "붙인_뼈": "attach_hand_r",
+  "손_거리_m": {
+   "attach_hand_r": {
+    "IK_right": 0.036,
+    "IK_left": 0.045
+   },
+   "attach_weapon": {
+    "IK_right": 0.6,
+    "IK_left": 0.464
+   }
+  }
+ }
+}
