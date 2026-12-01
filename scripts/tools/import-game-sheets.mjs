@@ -14,6 +14,7 @@
 // until both have run.
 import { readFile, writeFile, mkdir, readdir, copyFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
+import { HOLD } from '../build-blast-zones.mjs';
 
 const FILES = [
   ['방어구.json', 'armor.json'],
@@ -72,7 +73,7 @@ for (const [folder, site, notes, what] of [['적_모델', 'enemy-models', 'enemy
   const siteModels = new URL(`../../dist/assets/${site}/`, import.meta.url), modelInfo = new URL(`${notes}/`, out);
   await mkdir(siteModels, { recursive: true }); await mkdir(modelInfo, { recursive: true });
   for (const file of modelFiles) {
-    if (file.endsWith('.glb')) await copyFile(join(models, file), new URL(file, siteModels));
+    if (file.endsWith('.glb')) { if (folder !== '적_모델' || !HOLD.has(file)) await copyFile(join(models, file), new URL(file, siteModels)); } // HOLD: build-blast-zones.mjs
     else if (file.endsWith('.json') || file === 'README.md') await writeFile(new URL(file, modelInfo), (await readFile(join(models, file), 'utf8')).replace(/\r\n/g, '\n'));
   }
   // The HD2 project replaces demolition models under new names: drop the site's copies of models it no longer has.

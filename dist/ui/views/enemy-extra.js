@@ -175,8 +175,10 @@ export function photosSheet(enemy, targetId, backBtn) {
 // rows with no part of their own), otherwise this row's part in green. The row's site parts (anatomyLayers: the part,
 // or the flesh under it once its armor is off) pick the model's zones (enemy-model-parts.js); flesh under armor is
 // shown through its armor, which turns see-through. Loads three.js and the model only when the sheet opens.
-function modelZones(enemy, layers) {
+function modelZones(enemy, layers, row) {
   const [file, zones] = enemyModelParts[enemy.id], highlight = new Set(), cover = new Set();
+  // A row the matchup leaves out (the Heavy Devastator's Shield) paints the model's zones of that name.
+  if (row && !layers.length) zones.filter(([, part]) => part === row.name.toLowerCase()).forEach(([id]) => highlight.add(id));
   for (const layer of layers) {
     const owner = enemy.parts.find(part => part === layer || part.next === layer);
     if (!owner) continue;
@@ -189,7 +191,7 @@ function modelZones(enemy, layers) {
 
 function anatomyModel(enemy, row) {
   if (!enemyModelParts[enemy.id]) return '';
-  const raw3d = row.role === 'main' || row.role === 'pool', { file, highlight, cover } = modelZones(enemy, raw3d ? [] : anatomyLayers(enemy, row));
+  const raw3d = row.role === 'main' || row.role === 'pool', { file, highlight, cover } = modelZones(enemy, raw3d ? [] : anatomyLayers(enemy, row), raw3d ? null : row);
   import('../model-3d.js').catch(console.error);
   return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${raw3d ? '' : raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}'`)}></model-3d>`;
 }

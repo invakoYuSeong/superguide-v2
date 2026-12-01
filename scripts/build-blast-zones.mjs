@@ -29,6 +29,16 @@ const pct = v => Math.round((v ?? 0) * 100);
 // Radius' only the outer, 'None' neither). Kept only when it is not 'all' (o: outer only, n: none).
 const losOf = z => (z.폭발_시야 === '바깥만' ? { los: 'o' } : z.폭발_시야 === '없음' ? { los: 'n' } : z.폭발_시야 === '모두' ? {} : (() => { throw new Error(`unknown 폭발_시야 ${z.폭발_시야}`); })());
 
+// Bodies whose new part split (HD2 letter 20261201_1331, faces to parts by the game's bones) put most faces on one or
+// two parts: the site keeps the previous split (nearest part shape) of these files, the importer leaves them alone, and
+// their assembled models are not used, until the HD2 project fixes them (user decision 2026-12-01, letter
+// 빌드PC행/20261201_1655): the Stalker (10 parts -> 1), the Wretch (7 -> 1), the War Strider (11 -> 3) and the Rocket
+// Devastator (head, shoulders and arms painted as its rocket pods, one rocket of two).
+export const HOLD = new Set(['cha_stalker.glb', 'cha_bodyhorror_bladed.glb', 'cyborg_assault_walker.glb', 'cha_soldier_rocket.glb']);
+// A shield an assembled model carries (material '<shield unit>:<part>'): the site's Shield part, though the shield is not
+// one of the body's zones (user request 2026-12-01: the Devastators' shields were never painted in the part info).
+const shieldOf = name => /^[^:]*shield[^:]*:/.test(name);
+
 export async function blastZonesText() {
   const [sheet, shapes] = await Promise.all([read('enemies.json'), read('enemy_zones.json')]);
   const shapeOf = new Map(shapes.적.map(e => [e.경로, e]));
@@ -49,7 +59,7 @@ export async function blastZonesText() {
   const SAME = { cyborg_tank_base: 'cyborg_tank_heavycannon' };
   const modelOf = path => {
     const unit = path.split('/').at(-1), whole = assembled[SAME[unit] ?? unit];
-    return [whole && `assembled/${whole.glb}`, bodyOf.get(path), `${unit}.glb`].find(file => file && models.has(file));
+    return [whole && !HOLD.has(`${whole.몸}.glb`) && `assembled/${whole.glb}`, bodyOf.get(path), `${unit}.glb`].find(file => file && models.has(file));
   };
   const modules = await Promise.all(['combat-data.js', 'combat-enemies-expanded.js', 'combat-enemies-additional.js'].map(f => import(new URL(`dist/data/${f}`, root))));
   const site = modules.flatMap(m => Object.values(m).filter(v => Array.isArray(v) && v[0]?.main && v[0]?.parts).flat());
@@ -107,10 +117,16 @@ export async function blastZonesText() {
     zones: `${head}export const blastZonesBuild = ${JSON.stringify(String(sheet.game_build))};\nexport const blastZones = ${JSON.stringify(out)};\n`,
     // Which enemies have zone shapes, so the enemy page shows the block without loading the shapes.
     ids: `${head}export const blastZoneIds = ${JSON.stringify(Object.keys(out))};\n`,
-    modelParts: `${head}export const enemyModelParts = ${JSON.stringify(Object.fromEntries(Object.entries(out).filter(([, e]) => e.model)
-      .map(([id, e]) => [id, [e.model, e.zones.map(z => [z.id, z.part ?? 0, z.under ?? 0])]])))};\n`,
+    modelParts: `${head}export const enemyModelParts = ${JSON.stringify(Object.fromEntries(await Promise.all(Object.entries(out).filter(([, e]) => e.model)
+      .map(async ([id, e]) => [id, [e.model, [...e.zones.map(z => [z.id, z.part ?? 0, z.under ?? 0]), ...(await materialsOf(e.model)).filter(shieldOf).map(name => [name, 'shield', 0])]]]))))};\n`,
     pieces: `${head}${await piecesText(out)}`,
   };
+}
+
+// A model's material names, from its glTF JSON.
+async function materialsOf(file) {
+  const glb = await readFile(new URL(`dist/assets/enemy-models/${file}`, root));
+  return JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12))).materials.map(material => material.name);
 }
 
 // The engine's position piece counts (combat.js positionPieces; user request 2026-11-30, always by position): for every

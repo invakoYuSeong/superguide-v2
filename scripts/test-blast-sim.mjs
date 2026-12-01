@@ -147,6 +147,12 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   ok(JSON.stringify(attr(sheet('Head'), 'highlight')) === '["head"]', 'Charger Head: the head in green');
   ok(JSON.stringify(attr(sheet('Inner Flesh'), 'highlight')) === '["torso_inside"]' && attr(sheet('Inner Flesh'), 'cover').length === 2, 'Charger Inner Flesh: the flesh in green through its torso armor');
   ok(attr(sheet('Leg Flesh'), 'highlight').length === 4, 'Charger Leg Flesh: the flesh under all four leg armors');
+  // The Devastators' shields (equipment, not a body zone) paint in their Shield rows, the Heavy Devastator's too (a row
+  // the matchup leaves out).
+  for (const id of ['heavy-devastator', 'conflagration-devastator', 'incendiary-mg-devastator']) {
+    const shieldRow = enemyAnatomy[id].rows.findIndex(r => r.name === 'Shield'), html = String(anatomySheet(enemies.find(e => e.id === id), shieldRow).content);
+    ok(attr(html, 'highlight')?.some(zone => /shield/.test(zone)), `${id} Shield: the shield in green`);
+  }
   // The photo sheet offers the same model on a click only (no three.js or model download until then).
   const photo = String(photosSheet(charger, 'head', '').content), load = /data-load-3d="([^"]*)"/.exec(photo)?.[1]?.replace(/&quot;/g, '"');
   ok(!photo.includes('<model-3d') && load && JSON.parse(JSON.parse(load).highlight).join() === 'head', 'Charger head photo sheet: a 3D button that shows the head in green');
