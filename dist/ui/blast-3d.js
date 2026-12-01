@@ -48,8 +48,9 @@ export function loadHelldiver() {
     const diver = gltf.scene;
     diver.traverse(object => {
       if (!object.isMesh) return;
+      // Both sides: the cape is a single sheet, invisible from the front with back faces culled (user report 2026-12-01).
       const map = object.material.map ?? null;
-      object.material = new THREE.MeshStandardMaterial(map ? { map, roughness: 0.75, metalness: 0 } : { color: DIVER_COLORS[object.material.name] ?? BODY, roughness: 0.6, metalness: 0.2 });
+      object.material = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, ...(map ? { map, roughness: 0.75, metalness: 0 } : { color: DIVER_COLORS[object.material.name] ?? BODY, roughness: 0.6, metalness: 0.2 }) });
       object.castShadow = true; object.receiveShadow = true;
     });
     return diver;
