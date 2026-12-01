@@ -111,4 +111,15 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   const ac = weaponProfiles.autocannon.modes.find(m => m.id === 'aphet'), mob = enemies.find(e => e.id === 'fleshmob');
   ok(solveMatchup(mob, ac, { shieldCleared: true, distance: 200 }).best.hits >= solveMatchup(mob, ac, { shieldCleared: true }).best.hits, 'never quicker far away');
 }
+// The enemy page's 3D model fold (ui/model-3d.js, user request 2026-12-01): each listed model is a glTF file, the fold
+// sits above the details, and the matchup simulation keeps its part colours (no game colour switch).
+{
+  const { enemyModels } = await import('../dist/data/blast-zone-ids.js');
+  ok(Object.keys(enemyModels).length === Object.values(blastZones).filter(e => e.model).length, `${Object.keys(enemyModels).length} enemies list a 3D model`);
+  for (const [id, file] of Object.entries(enemyModels)) ok(blastZones[id]?.model === file && (await readFile(new URL(`../dist/assets/enemy-models/${file}`, import.meta.url)).catch(() => null))?.toString('latin1', 0, 4) === 'glTF', `${id}: ${file} is a glTF file`);
+  const view = await readFile(new URL('../dist/ui/views/enemy.js', import.meta.url), 'utf8');
+  ok(view.includes('${hero(enemy)}${enemyModel(enemy)}${enemyDetails(enemy)}') && view.includes("import('../model-3d.js')"), 'the 3D model fold sits above the details and loads when opened');
+  const sim = await readFile(new URL('../dist/ui/blast-sim.js', import.meta.url), 'utf8');
+  ok(!sim.includes('data-paint'), 'the matchup simulation keeps part colours only');
+}
 console.log(`PASS blast sim: ${checks} checks (${Object.keys(blastZones).length} enemies with zone shapes).`);

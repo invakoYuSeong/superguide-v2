@@ -8,7 +8,8 @@
 //   (mainOnly); a site part with the same values gives the zone its name, otherwise it keeps the sheet's name.
 // - `est`: a zone with a shape that is only an estimate (a ragdoll body, the sheet's 추정, or a mesh's bounding box),
 //   so a result it takes part in is an estimate.
-// Also writes dist/data/blast-zone-ids.js (the enemy ids only) and dist/data/blast-pieces.js (the engine's piece counts).
+// Also writes dist/data/blast-zone-ids.js (the enemy ids, and enemyModels: each enemy's 3D model for the enemy page's 3D
+// model fold, ui/model-3d.js) and dist/data/blast-pieces.js (the engine's piece counts).
 // Usage: node scripts/build-blast-zones.mjs (writes the files); the check compares them with blastZonesText().
 import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -82,7 +83,7 @@ export async function blastZonesText() {
   return {
     zones: `${head}export const blastZonesBuild = ${JSON.stringify(String(sheet.game_build))};\nexport const blastZones = ${JSON.stringify(out)};\n`,
     // Which enemies have zone shapes, so the enemy page shows the block without loading the shapes.
-    ids: `${head}export const blastZoneIds = ${JSON.stringify(Object.keys(out))};\n`,
+    ids: `${head}export const blastZoneIds = ${JSON.stringify(Object.keys(out))};\nexport const enemyModels = ${JSON.stringify(Object.fromEntries(Object.entries(out).filter(([, e]) => e.model).map(([id, e]) => [id, e.model])))};\n`,
     pieces: `${head}${await piecesText(out)}`,
   };
 }

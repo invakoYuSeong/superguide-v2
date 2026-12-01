@@ -201,6 +201,6 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
   ok(structures.every(item => none.includes(item.id) !== Boolean(structureModels[item.id])), `every structure but ${none.join(', ')} has a 3D model`);
   ok(structureModels['titan-hole']?.[0] === 'colony_bug_spawner_01.glb' && structureModels['bug-hole'].at(-1) === 'bug_spawner_large_01.glb', 'the large bug hole model is the last of the bug hole, not the titan hole');
   const view = await readFile(new URL('../dist/ui/views/demolition.js', import.meta.url), 'utf8');
-  ok(view.includes('data-demo-3d') && view.includes("import('../structure-3d.js')"), 'the structure panel offers the 3D model, loaded when opened');
+  ok(view.includes('data-demo-3d') && view.includes("import('../model-3d.js')"), 'the structure panel offers the 3D model, loaded when opened');
 }
 console.log(`PASS structures: ${checks} checks (${structures.length} structures, ${table.size} Demolition table rows, ${structures.filter(item => item.page).length} wiki pages, ${structures.filter(item => item.routes.some(route => route.threshold == null)).length} thresholds left 미확인, ${userRoutes.length} set by the user, ${Object.keys(moved).length} defences on the enemy page).`);

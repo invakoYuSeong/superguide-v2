@@ -14,7 +14,7 @@ import { difficultyIcons } from '../../data/difficulty-icons.js';
 import { factionGuides } from '../../data/faction-data.js';
 import { stratagems, stratagemById } from '../../core/catalog.js';
 import { solveMatchup, withHitAssumption, spearCannotLock, partPool, isFatal, FATAL, explosionsOf, ROUTE_DISTANCES } from '../../core/combat.js';
-import { blastZoneIds } from '../../data/blast-zone-ids.js';
+import { blastZoneIds, enemyModels } from '../../data/blast-zone-ids.js';
 import { compareAttacks } from '../../core/compare.js';
 import { enemySize, isLargeEnemy, SIZE_NAMES } from '../../core/enemy-size.js';
 import { solveAccumulation, noFatalPart } from '../../core/accumulate.js';
@@ -74,7 +74,7 @@ const compare = { picks: [], part: '' }; // [{ weaponId, modeId }] kept across e
 // Only the hit count starts blank; primary-hit options fall back to each mode's
 // own defaults (e.g. W.A.S.P. counts sub-missile hits, not the parent blast).
 const DEFAULT_ASSUME = { hitCount: '' };
-const state = { enemy: DEFAULT_ENEMY, group: 'support', weapon: null, mode: null, shield: true, faction: '', q: '', assume: { ...DEFAULT_ASSUME }, pickerOpen: false, attacksOpen: false, partsOpen: false, detailsOpen: true, distance: 0 };
+const state = { enemy: DEFAULT_ENEMY, group: 'support', weapon: null, mode: null, shield: true, faction: '', q: '', assume: { ...DEFAULT_ASSUME }, pickerOpen: false, attacksOpen: false, partsOpen: false, detailsOpen: true, modelOpen: false, distance: 0 };
 // Shooting distances for range falloff (wiki Damage formula); 0 = full close-range damage.
 const DISTANCES = ROUTE_DISTANCES;
 // Range only matters for a mode with a direct hit (a grenade launcher's 0 direct damage has nothing to lose).
@@ -221,6 +221,17 @@ function withDifficulty(text) {
 // "Details": Spawning, Behavior, Tactics and Field tips as plain blocks, with the Attacks table
 // folding inside (closed by default). The whole panel folds, open by default, and keeps the
 // player's choice across enemies (state.detailsOpen, user decision 2026-11-23).
+// The enemy's 3D model in the game's colours (ui/model-3d.js, user request 2026-12-01): a fold above the details, closed
+// at first and kept as the player leaves it across enemies; the view and three.js load only once it is open.
+const loadModel3d = () => import('../model-3d.js').catch(console.error);
+function enemyModel(enemy) {
+  const file = enemyModels[enemy.id];
+  if (!file) return '';
+  if (state.modelOpen) loadModel3d();
+  return html`<details class="panel fold enemy-details enemy-model" data-model3d ${state.modelOpen ? raw('open') : ''}><summary><h2>${L('3D 모델', '3D model')}</h2></summary>
+    <model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"></model-3d></details>`;
+}
+
 function enemyDetails(enemy) {
   const info = enemyPages[enemy.id];
   const block = (title, lines = [], linesEn = [], wide = false, divided = false) => lines.length ? html`<div class="${wide ? 'wide' : ''}${divided ? ' divided' : ''}"><h2>${title}</h2><ul class="notes">${(lang === 'en' ? linesEn : lines).map(line => html`<li>${withDifficulty(line)}</li>`)}</ul></div>` : '';
@@ -657,7 +668,7 @@ function renderMain() {
   const topKey = `${enemy.id}|${state.shield}`;
   if (renderedTopKey !== topKey) {
     renderedTopKey = topKey;
-    render($('#enemy-top', root), html`${hero(enemy)}${enemyDetails(enemy)}`);
+    render($('#enemy-top', root), html`${hero(enemy)}${enemyModel(enemy)}${enemyDetails(enemy)}`);
     renderExtraPanels(enemy);
     syncPickerSelection();
   }
@@ -767,6 +778,7 @@ export function mount(container, context) {
     if (event.target.matches?.('[data-attacks]')) state.attacksOpen = event.target.open;
     if (event.target.matches?.('[data-parts]')) state.partsOpen = event.target.open;
     if (event.target.matches?.('[data-details]')) state.detailsOpen = event.target.open;
+    if (event.target.matches?.('[data-model3d]')) { state.modelOpen = event.target.open; if (event.target.open) loadModel3d(); }
   }, true);
   root.addEventListener('change', onChange);
   root.addEventListener('input', onInput);

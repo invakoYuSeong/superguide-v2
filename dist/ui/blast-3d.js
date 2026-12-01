@@ -25,7 +25,7 @@ const toGame = v => ({ x: v.x, y: -v.z, z: v.y });
 // soldier the HD2 project also made is left out (user request 2026-12-01).
 const DIVER_COLORS = { armor: '#3d4248', cape: '#1c1e21', weapon: '#2a2c2e' };
 // Three's glTF loader with the Draco decoder (dist/vendor/three), loaded only when a model is drawn. The demolition
-// tab's 3D view (structure-3d.js) uses it and the Helldiver too.
+// tab's and enemy page's 3D model view (model-3d.js) uses it and the Helldiver too.
 export function loadModel(url) {
   return Promise.all([import('../vendor/three/GLTFLoader.js'), import('../vendor/three/DRACOLoader.js')]).then(([{ GLTFLoader }, { DRACOLoader }]) => {
     const draco = new DRACOLoader().setDecoderPath(new URL('../vendor/three/draco/', import.meta.url).href);

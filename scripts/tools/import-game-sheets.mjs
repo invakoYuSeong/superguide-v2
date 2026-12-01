@@ -77,7 +77,7 @@ for (const [folder, site, notes, what] of [['적_모델', 'enemy-models', 'enemy
     else if (file.endsWith('.json') || file === 'README.md') await writeFile(new URL(file, modelInfo), (await readFile(join(models, file), 'utf8')).replace(/\r\n/g, '\n'));
   }
   console.log(`Copied ${modelFiles.filter(f => f.endsWith('.glb')).length} ${what} models into dist/assets/${site}/`);
-  // The demolition tab's 3D view (ui/structure-3d.js): each site structure's models, from their notes (사이트_id).
+  // The demolition tab's 3D view (ui/model-3d.js): each site structure's models, from their notes (사이트_id).
   // MOVED: a model goes to the given structure after its own models (user decision 2026-12-01: bug_spawner_large_01 is
   // a bug hole, the bug hole's third model; the HD2 notes now say bug hole too, and pair the titan hole with
   // colony_bug_spawner_01).

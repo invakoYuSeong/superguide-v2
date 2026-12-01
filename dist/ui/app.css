@@ -747,10 +747,11 @@ blast-sim { display: grid; gap: 12px; }
 .blast-sim-issue { margin: 0; }
 .blast-sim-3d-host { background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; min-height: 260px; touch-action: none; cursor: grab; }
 .blast-sim-3d-host canvas { display: block; }
-.structure-3d { display: grid; gap: 8px; margin-top: 8px; }
-.structure-3d-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; }
-.structure-3d-host { background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; min-height: 260px; touch-action: none; cursor: grab; }
-.structure-3d-host canvas { display: block; }
+.model-3d { display: grid; gap: 8px; margin-top: 8px; }
+.enemy-model .model-3d { margin: 0; padding: 12px 16px 16px; }
+.model-3d-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; }
+.model-3d-host { background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; min-height: 260px; touch-action: none; cursor: grab; }
+.model-3d-host canvas { display: block; }
 .blast-sim-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--text-2); }
 .blast-sim-legend li { display: flex; align-items: center; gap: 6px; }
 .blast-sim-legend i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line-strong); }

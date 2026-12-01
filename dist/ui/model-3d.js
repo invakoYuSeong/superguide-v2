@@ -1,10 +1,11 @@
-// 3D view of a demolition structure (<structure-3d>, in the demolition tab's structure panel; user decision 2026-12-01).
-// The game's own model from the HD2 project (assets/structure-models, demolition_models.py: the parts shown by
-// default, bind pose, cut to 8,000 faces, the game shader's colour baked into one texture (model_color.py; no gloss,
-// glow or decals); data/structure-models.js lists each structure's models), with the Helldiver
-// beside it for scale. Bug holes and some bases reach down into tunnels under the ground (to 22 m below); that part is
-// cut away at the ground. A structure with several models (bug holes, memorials, the tower and its dish) gets a button
-// for each. Drag to turn, right-drag to pan, wheel to zoom. Loaded only when the panel's 3D fold opens (demolition.js).
+// 3D model view (<model-3d>): the 3D model fold of a demolition structure (demolition.js) and of an enemy (enemy.js)
+// (user decisions 2026-12-01). The game's own model from the HD2 project, the game shader's colour baked into one
+// texture (model_color.py; no gloss, glow or decals): data-folder names the assets folder (structure-models, listed by
+// data/structure-models.js: demolition_models.py, bind pose, 8,000 faces; enemy-models, listed by
+// data/blast-zone-ids.js: enemy_models.py, 20,000 faces), data-files its glb files, with the Helldiver beside it for
+// scale. data-ground: bug holes and some bases reach down into tunnels under the ground (to 22 m below), so that part
+// is cut away at the ground and left out of the framing. A structure with several models (bug holes, memorials) gets a
+// button for each. Drag to turn, right-drag to pan, wheel to zoom. Loaded only when its fold opens.
 import * as THREE from '../vendor/three/three.module.min.js';
 import { OrbitControls } from '../vendor/three/OrbitControls.js';
 import { loadModel, loadHelldiver } from './blast-3d.js';
@@ -16,31 +17,33 @@ const MODEL = '#a9b1b9'; // a model with no texture
 const FIX = { 'il_spawner.glb': { turn: 1 }, 'il_scrambler_battery.glb': { ground: true } };
 const ABOVE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02); // keeps what is above the ground
 
-// The box of a model's points above the ground (the tunnels below would push the camera far away).
-function boxAbove(object) {
+// The box of a model's points (above the ground only, with `above`: the tunnels below would push the camera far away).
+function boxOf(object, above) {
   const box = new THREE.Box3(), v = new THREE.Vector3();
   object.updateMatrixWorld(true);
   object.traverse(o => {
     const pos = o.isMesh && o.geometry.attributes.position;
     if (!pos) return;
-    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); if (v.y >= 0) box.expandByPoint(v); }
+    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); if (!above || v.y >= 0) box.expandByPoint(v); }
   });
   return box;
 }
 
 const Base = globalThis.HTMLElement ?? class {};
-class Structure3d extends Base {
+class Model3d extends Base {
   connectedCallback() {
     if (this.built) return;
     this.built = true;
     const files = JSON.parse(this.dataset.files || '[]');
-    this.innerHTML = `<div class="structure-3d-head">${files.length > 1 ? `<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${files.map((_, i) => `<button type="button" data-model="${i}" aria-pressed="${i === 0}">${L(`모델 ${i + 1}`, `Model ${i + 1}`)}</button>`).join('')}</div>` : ''}
+    this.folder = this.dataset.folder || 'structure-models';
+    this.ground = 'ground' in this.dataset;
+    this.innerHTML = `<div class="model-3d-head">${files.length > 1 ? `<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${files.map((_, i) => `<button type="button" data-model="${i}" aria-pressed="${i === 0}">${L(`모델 ${i + 1}`, `Model ${i + 1}`)}</button>`).join('')}</div>` : ''}
       <span class="caption">${L('좌클릭 드래그로 회전, 우클릭 드래그로 이동, 휠로 확대', 'Left-drag to rotate, right-drag to pan, wheel to zoom')}</span></div>
-      <div class="structure-3d-host"></div>`;
-    const host = this.querySelector('.structure-3d-host');
+      <div class="model-3d-host"></div>`;
+    const host = this.querySelector('.model-3d-host');
     const renderer = this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
-    renderer.localClippingEnabled = true;
+    renderer.localClippingEnabled = this.ground;
     host.append(renderer.domElement);
     const scene = this.scene = new THREE.Scene(), camera = this.camera = new THREE.PerspectiveCamera(40, 1, 0.05, 2000);
     scene.add(new THREE.HemisphereLight('#ffffff', '#3a4048', 1.3));
@@ -68,16 +71,16 @@ class Structure3d extends Base {
   // metre off that side, so the model does not hide it.
   show(file) {
     const token = this.token = {};
-    loadModel(new URL(`../assets/structure-models/${file}`, import.meta.url).href).then(async gltf => {
+    loadModel(new URL(`../assets/${this.folder}/${file}`, import.meta.url).href).then(async gltf => {
       if (token !== this.token || !this.renderer) return;
       const model = gltf.scene, fix = FIX[file] ?? {};
       // Its baked colour texture, matte (the baked colour already holds the shading's tint).
-      model.traverse(o => { if (o.isMesh) o.material = new THREE.MeshStandardMaterial({ map: o.material.map ?? null, color: o.material.map ? '#ffffff' : MODEL, roughness: 0.75, metalness: 0, side: THREE.DoubleSide, clippingPlanes: [ABOVE] }); });
+      model.traverse(o => { if (o.isMesh) o.material = new THREE.MeshStandardMaterial({ map: o.material.map ?? null, color: o.material.map ? '#ffffff' : MODEL, roughness: 0.75, metalness: 0, side: THREE.DoubleSide, clippingPlanes: this.ground ? [ABOVE] : [] }); });
       if (fix.turn) model.rotation.y = Math.PI * fix.turn;
       if (fix.ground) model.position.y = -new THREE.Box3().setFromObject(model).min.y;
       if (this.model) this.scene.remove(this.model);
       this.scene.add(this.model = model);
-      const box = boxAbove(model), at = box.getCenter(new THREE.Vector3());
+      const box = boxOf(model, this.ground), at = box.getCenter(new THREE.Vector3());
       const diver = await this.diver;
       if (diver) diver.position.set(box.min.x - 1, 0, at.z);
       // Frame the model and the Helldiver (1.9 m tall, about 0.4 m wide) together.
@@ -92,7 +95,7 @@ class Structure3d extends Base {
       this.camera.position.set(mid.x - reach * 0.9, mid.y + reach * 0.6, mid.z - reach * 1.4);
       this.controls.target.copy(mid); this.controls.minDistance = 1; this.controls.maxDistance = reach * 6;
       this.controls.update(); this.render();
-    }).catch(error => console.warn('structure model', error));
+    }).catch(error => console.warn('3D model', error));
   }
 
   disconnectedCallback() {
@@ -100,4 +103,4 @@ class Structure3d extends Base {
     this.renderer = null; this.built = false;
   }
 }
-if (globalThis.customElements && !customElements.get('structure-3d')) customElements.define('structure-3d', Structure3d);
+if (globalThis.customElements && !customElements.get('model-3d')) customElements.define('model-3d', Model3d);

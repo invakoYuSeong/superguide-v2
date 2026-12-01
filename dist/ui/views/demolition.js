@@ -192,15 +192,15 @@ function missionsBlock(structure) {
       <a href="${item.wiki}" target="_blank" rel="noopener noreferrer">${lang === 'en' ? titleCase(item.en) : item.name}<span aria-hidden="true"> ↗</span></a>${range(item) ? html` <span class="faint">· ${range(item)}${item.max != null && item.max < 10 ? L(' (난이도 10에는 없음)', ' (not at difficulty 10)') : ''}</span>` : ''}</li>`)}</ul></div>`;
 }
 
-// The game's 3D model of the structure (ui/structure-3d.js, user decision 2026-12-01): a fold, closed at first; the view
+// The game's 3D model of the structure (ui/model-3d.js, user decision 2026-12-01): a fold, closed at first; the view
 // and three.js load only once it is open.
-const loadStructure3d = () => import('../structure-3d.js').catch(console.error);
+const loadModel3d = () => import('../model-3d.js').catch(console.error);
 function modelBlock(structure) {
   const files = structureModels[structure.id];
   if (!files?.length) return '';
-  if (state.modelOpen) loadStructure3d();
+  if (state.modelOpen) loadModel3d();
   return html`<details class="fold demo-3d" data-demo-3d ${state.modelOpen ? raw('open') : ''}><summary><span class="note" style="font-weight:650;color:var(--text)">${L('3D 모델', '3D model')}</span></summary>
-    <structure-3d class="structure-3d" data-files="${JSON.stringify(files)}"></structure-3d></details>`;
+    <model-3d class="model-3d" data-folder="structure-models" data-ground data-files="${JSON.stringify(files)}"></model-3d></details>`;
 }
 
 function structurePanel(structure) {
@@ -413,7 +413,7 @@ export function mount(container, context) {
   // <details> toggle does not bubble: listen in the capture phase.
   root.addEventListener('toggle', event => {
     if (event.target.matches?.('[data-demo-tactics]')) state.tacticsOpen = event.target.open;
-    if (event.target.matches?.('[data-demo-3d]')) { state.modelOpen = event.target.open; if (event.target.open) loadStructure3d(); }
+    if (event.target.matches?.('[data-demo-3d]')) { state.modelOpen = event.target.open; if (event.target.open) loadModel3d(); }
   }, true);
   root.addEventListener('click', event => {
     const target = event.target.closest('button');
