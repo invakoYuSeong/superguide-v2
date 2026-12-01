@@ -137,7 +137,7 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   ok(blast3d.includes('enemy-models/shape/${enemy.model}'), 'the simulation loads the shape-only copy');
   const view = await readFile(new URL('../dist/ui/views/enemy.js', import.meta.url), 'utf8');
   ok(!view.includes('data-model3d'), 'no 3D model fold above the details any more');
-  const { anatomySheet } = await import('../dist/ui/views/enemy-extra.js');
+  const { anatomySheet, photosSheet } = await import('../dist/ui/views/enemy-extra.js');
   const { enemies } = await import('../dist/data/combat-data.js');
   const { enemyAnatomy } = await import('../dist/data/enemy-anatomy.js');
   const charger = enemies.find(e => e.id === 'charger'), rows = enemyAnatomy.charger.rows;
@@ -147,6 +147,9 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   ok(JSON.stringify(attr(sheet('Head'), 'highlight')) === '["head"]', 'Charger Head: the head in green');
   ok(JSON.stringify(attr(sheet('Inner Flesh'), 'highlight')) === '["torso_inside"]' && attr(sheet('Inner Flesh'), 'cover').length === 2, 'Charger Inner Flesh: the flesh in green through its torso armor');
   ok(attr(sheet('Leg Flesh'), 'highlight').length === 4, 'Charger Leg Flesh: the flesh under all four leg armors');
+  // The photo sheet offers the same model on a click only (no three.js or model download until then).
+  const photo = String(photosSheet(charger, 'head', '').content), load = /data-load-3d="([^"]*)"/.exec(photo)?.[1]?.replace(/&quot;/g, '"');
+  ok(!photo.includes('<model-3d') && load && JSON.parse(JSON.parse(load).highlight).join() === 'head', 'Charger head photo sheet: a 3D button that shows the head in green');
   const sim = await readFile(new URL('../dist/ui/blast-sim.js', import.meta.url), 'utf8');
   ok(!sim.includes('data-paint'), 'the matchup simulation keeps part colours only');
 }

@@ -831,6 +831,13 @@ function onClick(event) {
     state.weapon ||= selectedWeaponId(); state.mode = target.dataset.modePick; resetAssumption(); renderMain(); syncUrl();
   } else if (target.dataset.photo) openPhotos(target.dataset.photo);
   else if (target.dataset.anatomy) openAnatomy(Number(target.dataset.anatomy));
+  else if (target.hasAttribute('data-load-3d')) {
+    // The photo sheet's 3D model (ui/views/enemy-extra.js photoModel): built, and three.js loaded, on this click only.
+    const model = Object.assign(document.createElement('model-3d'), { className: 'model-3d' });
+    Object.assign(model.dataset, JSON.parse(target.getAttribute('data-load-3d')));
+    target.replaceWith(model);
+    import('../model-3d.js').catch(console.error);
+  }
   else if (target.dataset.compareAdd) togglePick(target.dataset.compareAdd, target.dataset.compareMode);
   else if (target.hasAttribute('data-compare-clear')) { compare.picks = []; compare.part = ''; renderMain(); }
   else if (target.hasAttribute('data-compare-open')) { compare.part = ''; openCompare(); }

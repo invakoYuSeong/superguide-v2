@@ -166,7 +166,8 @@ export function photosSheet(enemy, targetId, backBtn) {
     content: html`<div class="sheet-top"><span>${L('부위 위치', 'Part location')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
       <div class="sheet-content image-viewer">${backBtn}<h2 id="sheet-title" style="font-size:20px">${enemy.name} · ${target.name}</h2><p class="muted">${target.tip}${enemy.id === 'harvester' ? L(' 좌우는 적의 몸 기준입니다.', ' Left and right are from the enemy\'s point of view.') : ''}</p>
       ${photos.map(photo => { const caption = photo.caption || (target.next ? (photo.stage === 'initial' ? L('① 장갑이 남아 있는 상태', '① With the armor still on') : L('② 장갑을 벗긴 뒤 드러난 부위', '② Exposed once the armor is off')) : target.name);
-        return html`<figure><figcaption>${caption}</figcaption><img src="${photo.src}" alt="${L(`${enemy.name} ${caption} — 색칠된 영역이 조준 부위`, `${T(enemy.name)} ${T(caption)} — the colored area is where to aim`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${external(photo.source, L('위키 원본 이미지', 'Original wiki image'))}</span></figure>`; })}</div>`,
+        return html`<figure><figcaption>${caption}</figcaption><img src="${photo.src}" alt="${L(`${enemy.name} ${caption} — 색칠된 영역이 조준 부위`, `${T(enemy.name)} ${T(caption)} — the colored area is where to aim`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${external(photo.source, L('위키 원본 이미지', 'Original wiki image'))}</span></figure>`; })}
+      ${photoModel(enemy, target)}</div>`,
   };
 }
 
@@ -174,21 +175,33 @@ export function photosSheet(enemy, targetId, backBtn) {
 // rows with no part of their own), otherwise this row's part in green. The row's site parts (anatomyLayers: the part,
 // or the flesh under it once its armor is off) pick the model's zones (enemy-model-parts.js); flesh under armor is
 // shown through its armor, which turns see-through. Loads three.js and the model only when the sheet opens.
-function anatomyModel(enemy, row) {
-  const entry = enemyModelParts[enemy.id];
-  if (!entry) return '';
-  const [file, zones] = entry, highlight = new Set(), cover = new Set();
-  if (row.role !== 'main' && row.role !== 'pool') {
-    for (const layer of anatomyLayers(enemy, row)) {
-      const owner = enemy.parts.find(part => part === layer || part.next === layer);
-      if (!owner) continue;
-      const own = zones.filter(([, part]) => part === owner.id).map(([id]) => id);
-      const under = owner.next === layer ? zones.filter(([, , over]) => own.includes(over)).map(([id]) => id) : [];
-      if (under.length) { under.forEach(id => highlight.add(id)); own.forEach(id => cover.add(id)); } else own.forEach(id => highlight.add(id));
-    }
+function modelZones(enemy, layers) {
+  const [file, zones] = enemyModelParts[enemy.id], highlight = new Set(), cover = new Set();
+  for (const layer of layers) {
+    const owner = enemy.parts.find(part => part === layer || part.next === layer);
+    if (!owner) continue;
+    const own = zones.filter(([, part]) => part === owner.id).map(([id]) => id);
+    const under = owner.next === layer ? zones.filter(([, , over]) => own.includes(over)).map(([id]) => id) : [];
+    if (under.length) { under.forEach(id => highlight.add(id)); own.forEach(id => cover.add(id)); } else own.forEach(id => highlight.add(id));
   }
+  return { file, highlight: [...highlight], cover: [...cover] };
+}
+
+function anatomyModel(enemy, row) {
+  if (!enemyModelParts[enemy.id]) return '';
+  const raw3d = row.role === 'main' || row.role === 'pool', { file, highlight, cover } = modelZones(enemy, raw3d ? [] : anatomyLayers(enemy, row));
   import('../model-3d.js').catch(console.error);
-  return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${row.role === 'main' || row.role === 'pool' ? '' : raw(` data-highlight='${JSON.stringify([...highlight])}' data-cover='${JSON.stringify([...cover])}'`)}></model-3d>`;
+  return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${raw3d ? '' : raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}'`)}></model-3d>`;
+}
+
+// The same 3D model in a part's photo sheet (user request 2026-12-01), the part in green, but only on a click: the photo
+// sheet opens far more often than the part details, so three.js and the model (100-600 KB) load only for those who ask
+// (ui/views/enemy.js data-load-3d). The file is the one the part details use, so the browser's cache serves it again.
+function photoModel(enemy, target) {
+  if (!enemyModelParts[enemy.id]) return '';
+  const { file, highlight, cover } = modelZones(enemy, [target]);
+  const data = { folder: 'enemy-models', files: JSON.stringify([file]), highlight: JSON.stringify(highlight), cover: JSON.stringify(cover) };
+  return html`<button class="button" type="button" data-load-3d="${JSON.stringify(data)}" style="margin:12px 0">${L('3D 모델 보기', 'Show 3D model')}</button>`;
 }
 
 export function anatomySheet(enemy, index) {
