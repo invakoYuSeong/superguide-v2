@@ -77,8 +77,7 @@ class BlastSim extends Base {
         <label>${L('착탄 지점(m) · 오른쪽 · 앞 · 높이', 'Impact point (m) · right · forward · height')}<span class="blast-sim-xyz"><input type="number" step="0.1" data-k="x" aria-label="${L('오른쪽', 'Right')}"><input type="number" step="0.1" data-k="y" aria-label="${L('앞', 'Forward')}"><input type="number" step="0.1" data-k="z" aria-label="${L('높이', 'Height')}"></span></label>
       </div>
       <div class="blast-sim-3d"><figure><figcaption>${L('3D 보기 · 좌클릭 드래그로 회전, 우클릭 드래그로 이동, 휠로 확대, 클릭하면 그 자리에 적중', 'In 3D · left-drag to rotate, right-drag to pan, wheel to zoom, click to hit that spot')}
-          <label class="blast-sim-shapes" hidden><input type="checkbox" data-shapes> ${L('부위 충돌 모양 겹쳐 보기', 'Show the part collision shapes')}</label></figcaption><div class="blast-sim-3d-host" data-3d></div>
-          <p class="caption blast-sim-model" hidden>${L('게임의 실제 적 모델(면을 2만 개로 줄임)에 부위별 색을 칠했습니다. 표면의 부위 경계는 가장 가까운 부위 충돌 모양으로 정한 것이라 대략입니다. 계산은 충돌 모양으로 합니다.', "The enemy's own model from the game (cut to 20,000 faces), coloured by part. The part borders on the surface follow the nearest part collision shape, so they are approximate; the counts use the collision shapes.")}</p></figure>
+          <label class="blast-sim-shapes" hidden><input type="checkbox" data-shapes> ${L('부위 충돌 모양 겹쳐 보기', 'Show the part collision shapes')}</label></figcaption><div class="blast-sim-3d-host" data-3d></div></figure>
         <ul class="blast-sim-legend">${this.legend()}</ul></div>
       ${SHAPE_ISSUES[this.dataset.enemy] ? `<p class="callout warn blast-sim-issue">${SHAPE_ISSUES[this.dataset.enemy]}</p>` : ''}
       <div class="blast-sim-views">${VIEWS.map(v => `<figure><figcaption>${v.caption()}</figcaption><svg data-view="${v.key}" role="img" aria-label="${v.label()}"></svg></figure>`).join('')}</div>
@@ -135,11 +134,10 @@ class BlastSim extends Base {
         colorOf: z => this.colorOf(z),
         onHover: z => this.focusZone(z),
         onPick: p => this.move(p),
-        // The enemy's model came in: offer the shapes as an overlay and say what the model is.
+        // The enemy's model came in: offer the shapes as an overlay.
         onModel: ok => {
           if (!ok) return;
           this.querySelector('.blast-sim-shapes').hidden = false;
-          this.querySelector('.blast-sim-model').hidden = false;
         },
       });
       this.querySelector('[data-shapes]').addEventListener('change', e => this.view3d?.setShapes(e.target.checked));
@@ -160,7 +158,7 @@ class BlastSim extends Base {
     const item = (color, text) => `<li><i style="background:${color}"></i>${esc(text)}</li>`;
     return [...names.map((n, i) => item(PART_COLORS[i % PART_COLORS.length], T(n))),
       ...(this.enemy.zones.some(z => !z.name) ? [item('#8a949e', L('이름 없는 부위', 'Unnamed part'))] : []),
-      item('#b9c1c9', L('몸체', 'Body')), item('#33373c', L('헬다이버(키 1.87m, 무기 높이 1.34m)', 'Helldiver (1.87 m tall, weapon at 1.34 m)'))].join('');
+      item('#b9c1c9', L('몸체', 'Body')), item('#3d4248', L('헬다이버', 'Helldiver'))].join('');
   }
 
   move(p, fromList = false) {
