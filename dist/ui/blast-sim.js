@@ -77,6 +77,7 @@ class BlastSim extends Base {
         <label>${L('착탄 지점(m) · 오른쪽 · 앞 · 높이', 'Impact point (m) · right · forward · height')}<span class="blast-sim-xyz"><input type="number" step="0.1" data-k="x" aria-label="${L('오른쪽', 'Right')}"><input type="number" step="0.1" data-k="y" aria-label="${L('앞', 'Forward')}"><input type="number" step="0.1" data-k="z" aria-label="${L('높이', 'Height')}"></span></label>
       </div>
       <div class="blast-sim-3d"><figure><figcaption>${L('3D 보기 · 좌클릭 드래그로 회전, 우클릭 드래그로 이동, 휠로 확대, 클릭하면 그 자리에 적중', 'In 3D · left-drag to rotate, right-drag to pan, wheel to zoom, click to hit that spot')}
+          <span class="segmented blast-sim-paint" role="group" aria-label="${L('모델 색', 'Model colours')}" hidden><button type="button" data-paint="parts" aria-pressed="true">${L('부위 색', 'Part colours')}</button><button type="button" data-paint="game" aria-pressed="false">${L('게임 색', 'Game colours')}</button></span>
           <label class="blast-sim-shapes" hidden><input type="checkbox" data-shapes> ${L('부위 충돌 모양 겹쳐 보기', 'Show the part collision shapes')}</label></figcaption><div class="blast-sim-3d-host" data-3d></div></figure>
         <ul class="blast-sim-legend">${this.legend()}</ul></div>
       ${SHAPE_ISSUES[this.dataset.enemy] ? `<p class="callout warn blast-sim-issue">${SHAPE_ISSUES[this.dataset.enemy]}</p>` : ''}
@@ -134,13 +135,19 @@ class BlastSim extends Base {
         colorOf: z => this.colorOf(z),
         onHover: z => this.focusZone(z),
         onPick: p => this.move(p),
-        // The enemy's model came in: offer the shapes as an overlay.
-        onModel: ok => {
+        // The enemy's model came in: offer the shapes as an overlay, and its game colours when it has them.
+        onModel: (ok, textured) => {
           if (!ok) return;
           this.querySelector('.blast-sim-shapes').hidden = false;
+          this.querySelector('.blast-sim-paint').hidden = !textured;
         },
       });
       this.querySelector('[data-shapes]').addEventListener('change', e => this.view3d?.setShapes(e.target.checked));
+      // Part colours or the game's (user request 2026-12-01).
+      this.querySelectorAll('[data-paint]').forEach(b => b.addEventListener('click', () => {
+        this.querySelectorAll('[data-paint]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+        this.view3d?.setTextured(b.dataset.paint === 'game');
+      }));
       this.draw();
     }).catch(() => { this.querySelector('.blast-sim-3d')?.remove(); });
   }
