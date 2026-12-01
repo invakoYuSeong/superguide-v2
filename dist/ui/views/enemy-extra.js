@@ -5,6 +5,7 @@
 import { combatImages } from '../../data/combat-images.js';
 import { enemyWeapons, helldiverArmor } from '../../data/enemy-weapons.js';
 import { enemyAnatomy } from '../../data/enemy-anatomy.js';
+import { enemyModelParts } from '../../data/enemy-model-parts.js';
 import { rowPhoto } from '../../core/anatomy.js';
 import { num, pct, josa } from '../../core/explain.js';
 import { html, raw, icon, badge, external } from '../dom.js';
@@ -169,6 +170,27 @@ export function photosSheet(enemy, targetId, backBtn) {
   };
 }
 
+// The enemy's 3D model in a part's sheet (ui/model-3d.js, user request 2026-12-01): the game's colours for Main (and
+// rows with no part of their own), otherwise this row's part in green. The row's site parts (anatomyLayers: the part,
+// or the flesh under it once its armor is off) pick the model's zones (enemy-model-parts.js); flesh under armor is
+// shown through its armor, which turns see-through. Loads three.js and the model only when the sheet opens.
+function anatomyModel(enemy, row) {
+  const entry = enemyModelParts[enemy.id];
+  if (!entry) return '';
+  const [file, zones] = entry, highlight = new Set(), cover = new Set();
+  if (row.role !== 'main' && row.role !== 'pool') {
+    for (const layer of anatomyLayers(enemy, row)) {
+      const owner = enemy.parts.find(part => part === layer || part.next === layer);
+      if (!owner) continue;
+      const own = zones.filter(([, part]) => part === owner.id).map(([id]) => id);
+      const under = owner.next === layer ? zones.filter(([, , over]) => own.includes(over)).map(([id]) => id) : [];
+      if (under.length) { under.forEach(id => highlight.add(id)); own.forEach(id => cover.add(id)); } else own.forEach(id => highlight.add(id));
+    }
+  }
+  import('../model-3d.js').catch(console.error);
+  return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${row.role === 'main' || row.role === 'pool' ? '' : raw(` data-highlight='${JSON.stringify([...highlight])}' data-cover='${JSON.stringify([...cover])}'`)}></model-3d>`;
+}
+
 export function anatomySheet(enemy, index) {
   const row = enemyAnatomy[enemy.id]?.rows[index];
   if (!row) return null;
@@ -182,6 +204,7 @@ export function anatomySheet(enemy, index) {
       ${tips.map(tip => html`<p class="muted">${tip}</p>`)}${notes.map(note => html`<p class="muted">${note}</p>`)}
       ${photo ? html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${name} — 색칠된 영역이 이 부위`, `${T(enemy.name)} ${row.name} — the colored area is this part`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${external(photo.source, L('위키 원본 이미지', 'Original wiki image'))}</span></figure>`
         : html`<p class="faint">${L('위키에 이 부위의 이미지가 없습니다.', 'The wiki has no image of this part.')}</p>`}
+      ${anatomyModel(enemy, row)}
       <dl class="anatomy-facts">${ANATOMY_COLUMNS.slice(1).map(([key, label, tip]) => html`<div><dt>${label}</dt><dd><b>${cells[key]}</b><p>${tip}</p></dd></div>`)}</dl>
       <p class="sources" style="margin-top:12px">${external(`${enemy.source}#Anatomy`, L('위키 Anatomy', 'Wiki Anatomy'))}<span>${L(`위키 판 ${enemyAnatomy[enemy.id].revision}`, `wiki revision ${enemyAnatomy[enemy.id].revision}`)}</span></p></div>`,
   };

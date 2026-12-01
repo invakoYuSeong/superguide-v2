@@ -5,13 +5,16 @@
 // data/blast-zone-ids.js: enemy_models.py, 20,000 faces), data-files its glb files, with the Helldiver beside it for
 // scale. data-ground: bug holes and some bases reach down into tunnels under the ground (to 22 m below), so that part
 // is cut away at the ground and left out of the framing. A structure with several models (bug holes, memorials) gets a
-// button for each. Drag to turn, right-drag to pan, wheel to zoom. Loaded only when its fold opens.
+// button for each. data-highlight (enemy Part info sheets): the zones (material names) to paint green, the rest in the
+// game's colours; data-cover: zones over them, drawn see-through. Drag to turn, right-drag to pan, wheel to zoom.
+// Loaded only when its fold or sheet opens.
 import * as THREE from '../vendor/three/three.module.min.js';
 import { OrbitControls } from '../vendor/three/OrbitControls.js';
 import { loadModel, loadHelldiver, PIXEL_RATIO, disposeScene } from './blast-3d.js';
 import { L } from '../core/i18n.js';
 
 const MODEL = '#a9b1b9'; // a model with no texture
+const GREEN = '#3ddc68'; // a highlighted part, as the wiki's anatomy images mark it
 // Models that come out of the game files turned or sunk (user request 2026-12-01): turn = half turns about the
 // vertical, ground = sit the lowest point on the ground.
 const FIX = { 'il_spawner.glb': { turn: 1 }, 'il_scrambler_battery.glb': { ground: true } };
@@ -39,7 +42,9 @@ class Model3d extends Base {
     this.ground = 'ground' in this.dataset;
     this.innerHTML = `<div class="model-3d-head">${files.length > 1 ? `<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${files.map((_, i) => `<button type="button" data-model="${i}" aria-pressed="${i === 0}">${L(`모델 ${i + 1}`, `Model ${i + 1}`)}</button>`).join('')}</div>` : ''}
       <span class="caption">${L('좌클릭 드래그로 회전, 우클릭 드래그로 이동, 휠로 확대', 'Left-drag to rotate, right-drag to pan, wheel to zoom')}</span></div>
-      <div class="model-3d-host"></div>`;
+      <div class="model-3d-host"></div><p class="caption model-3d-note" hidden></p>`;
+    this.highlight = this.dataset.highlight ? new Set(JSON.parse(this.dataset.highlight)) : null;
+    this.cover = new Set(JSON.parse(this.dataset.cover || '[]'));
     const host = this.querySelector('.model-3d-host');
     const renderer = this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(PIXEL_RATIO);
@@ -75,7 +80,17 @@ class Model3d extends Base {
       if (token !== this.token || !this.renderer) return;
       const model = gltf.scene, fix = FIX[file] ?? {};
       // Its baked colour texture, matte (the baked colour already holds the shading's tint).
-      model.traverse(o => { if (o.isMesh) o.material = new THREE.MeshStandardMaterial({ map: o.material.map ?? null, color: o.material.map ? '#ffffff' : MODEL, roughness: 0.75, metalness: 0, side: THREE.DoubleSide, clippingPlanes: this.ground ? [ABOVE] : [] }); });
+      let lit = 0;
+      model.traverse(o => {
+        if (!o.isMesh) return;
+        const name = o.material.name, on = this.highlight?.has(name), see = this.highlight && this.cover.has(name);
+        if (on) lit++;
+        o.material = new THREE.MeshStandardMaterial({ map: on ? null : o.material.map ?? null, color: on ? GREEN : o.material.map ? '#ffffff' : MODEL, emissive: on ? GREEN : '#000000', emissiveIntensity: on ? 0.25 : 0,
+          roughness: 0.75, metalness: 0, side: THREE.DoubleSide, clippingPlanes: this.ground ? [ABOVE] : [], transparent: see, opacity: see ? 0.25 : 1, depthWrite: !see });
+      });
+      const note = this.querySelector('.model-3d-note');
+      note.hidden = !this.highlight || lit > 0;
+      note.textContent = L('이 부위는 모델의 겉면에서 찾지 못했습니다(몸 안쪽에 있거나 모양 자료가 없음).', 'This part has no surface on the model (it lies inside the body or has no shape data).');
       if (fix.turn) model.rotation.y = Math.PI * fix.turn;
       if (fix.ground) model.position.y = -new THREE.Box3().setFromObject(model).min.y;
       if (this.model) { this.scene.remove(this.model); disposeScene(this.model); } // the previous model's GPU memory

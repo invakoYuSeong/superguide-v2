@@ -15,6 +15,7 @@ const ok = (condition, message) => { assert(condition, message); checks++; };
 const text = await blastZonesText();
 ok(text.zones === await readFile(new URL('../dist/data/blast-zones.js', import.meta.url), 'utf8'), 'blast-zones.js is stale (run node scripts/build-blast-zones.mjs)');
 ok(text.ids === await readFile(new URL('../dist/data/blast-zone-ids.js', import.meta.url), 'utf8'), 'blast-zone-ids.js is stale (run node scripts/build-blast-zones.mjs)');
+ok(text.modelParts === await readFile(new URL('../dist/data/enemy-model-parts.js', import.meta.url), 'utf8'), 'enemy-model-parts.js is stale (run node scripts/build-blast-zones.mjs)');
 ok(text.pieces === await readFile(new URL('../dist/data/blast-pieces.js', import.meta.url), 'utf8'), 'blast-pieces.js is stale (run node scripts/build-blast-zones.mjs)');
 ok(JSON.stringify(blastZoneIds) === JSON.stringify(Object.keys(blastZones)), 'the id list names the enemies with zones');
 
@@ -111,10 +112,12 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   const ac = weaponProfiles.autocannon.modes.find(m => m.id === 'aphet'), mob = enemies.find(e => e.id === 'fleshmob');
   ok(solveMatchup(mob, ac, { shieldCleared: true, distance: 200 }).best.hits >= solveMatchup(mob, ac, { shieldCleared: true }).best.hits, 'never quicker far away');
 }
-// The enemy page's 3D model fold (ui/model-3d.js, user request 2026-12-01): each listed model is a glTF file, the fold
-// sits above the details, and the matchup simulation keeps its part colours (no game colour switch).
+// The 3D model in the Part info sheets (ui/model-3d.js, user request 2026-12-01): each listed model is a glTF file, Main
+// shows it raw, a part paints its zones green (the Charger's inner flesh through its see-through torso armor), and the
+// matchup simulation keeps its part colours (no game colour switch).
 {
-  const { enemyModels } = await import('../dist/data/blast-zone-ids.js');
+  const { enemyModelParts } = await import('../dist/data/enemy-model-parts.js');
+  const enemyModels = Object.fromEntries(Object.entries(enemyModelParts).map(([id, [file]]) => [id, file]));
   ok(Object.keys(enemyModels).length === Object.values(blastZones).filter(e => e.model).length, `${Object.keys(enemyModels).length} enemies list a 3D model`);
   for (const [id, file] of Object.entries(enemyModels)) ok(blastZones[id]?.model === file && (await readFile(new URL(`../dist/assets/enemy-models/${file}`, import.meta.url)).catch(() => null))?.toString('latin1', 0, 4) === 'glTF', `${id}: ${file} is a glTF file`);
   // Only the models in use ship, each with its shape-only copy for the simulation (user request 2026-12-01).
@@ -133,7 +136,17 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   const blast3d = await readFile(new URL('../dist/ui/blast-3d.js', import.meta.url), 'utf8');
   ok(blast3d.includes('enemy-models/shape/${enemy.model}'), 'the simulation loads the shape-only copy');
   const view = await readFile(new URL('../dist/ui/views/enemy.js', import.meta.url), 'utf8');
-  ok(view.includes('${hero(enemy)}${enemyModel(enemy)}${enemyDetails(enemy)}') && view.includes("import('../model-3d.js')"), 'the 3D model fold sits above the details and loads when opened');
+  ok(!view.includes('data-model3d'), 'no 3D model fold above the details any more');
+  const { anatomySheet } = await import('../dist/ui/views/enemy-extra.js');
+  const { enemies } = await import('../dist/data/combat-data.js');
+  const { enemyAnatomy } = await import('../dist/data/enemy-anatomy.js');
+  const charger = enemies.find(e => e.id === 'charger'), rows = enemyAnatomy.charger.rows;
+  const sheet = name => String(anatomySheet(charger, rows.findIndex(r => r.name === name)).content);
+  const attr = (html, key) => JSON.parse(new RegExp(`data-${key}='([^']*)'`).exec(html)?.[1] ?? 'null');
+  ok(sheet('Main').includes('<model-3d') && !sheet('Main').includes('data-highlight'), 'Charger Main: the raw model');
+  ok(JSON.stringify(attr(sheet('Head'), 'highlight')) === '["head"]', 'Charger Head: the head in green');
+  ok(JSON.stringify(attr(sheet('Inner Flesh'), 'highlight')) === '["torso_inside"]' && attr(sheet('Inner Flesh'), 'cover').length === 2, 'Charger Inner Flesh: the flesh in green through its torso armor');
+  ok(attr(sheet('Leg Flesh'), 'highlight').length === 4, 'Charger Leg Flesh: the flesh under all four leg armors');
   const sim = await readFile(new URL('../dist/ui/blast-sim.js', import.meta.url), 'utf8');
   ok(!sim.includes('data-paint'), 'the matchup simulation keeps part colours only');
 }

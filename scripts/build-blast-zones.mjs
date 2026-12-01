@@ -8,8 +8,9 @@
 //   (mainOnly); a site part with the same values gives the zone its name, otherwise it keeps the sheet's name.
 // - `est`: a zone with a shape that is only an estimate (a ragdoll body, the sheet's 추정, or a mesh's bounding box),
 //   so a result it takes part in is an estimate.
-// Also writes dist/data/blast-zone-ids.js (the enemy ids, and enemyModels: each enemy's 3D model for the enemy page's 3D
-// model fold, ui/model-3d.js) and dist/data/blast-pieces.js (the engine's piece counts).
+// Also writes dist/data/blast-zone-ids.js (the enemy ids only), dist/data/enemy-model-parts.js (each enemy's 3D model
+// and its zones [id, site part, zone it lies under], for the 3D model in the Part info sheets, ui/views/enemy-extra.js)
+// and dist/data/blast-pieces.js (the engine's piece counts).
 // And keeps dist/assets/enemy-models light (user request 2026-12-01, the site's load): it removes the models no site
 // enemy uses (the HD2 set has more units than the site pairs) and writes a shape-only copy of each one used
 // (enemy-models/shape/, shapeOnly below: the game colour texture, about three quarters of the file, taken out) for the
@@ -88,7 +89,9 @@ export async function blastZonesText() {
   return {
     zones: `${head}export const blastZonesBuild = ${JSON.stringify(String(sheet.game_build))};\nexport const blastZones = ${JSON.stringify(out)};\n`,
     // Which enemies have zone shapes, so the enemy page shows the block without loading the shapes.
-    ids: `${head}export const blastZoneIds = ${JSON.stringify(Object.keys(out))};\nexport const enemyModels = ${JSON.stringify(Object.fromEntries(Object.entries(out).filter(([, e]) => e.model).map(([id, e]) => [id, e.model])))};\n`,
+    ids: `${head}export const blastZoneIds = ${JSON.stringify(Object.keys(out))};\n`,
+    modelParts: `${head}export const enemyModelParts = ${JSON.stringify(Object.fromEntries(Object.entries(out).filter(([, e]) => e.model)
+      .map(([id, e]) => [id, [e.model, e.zones.map(z => [z.id, z.part ?? 0, z.under ?? 0])]])))};\n`,
     pieces: `${head}${await piecesText(out)}`,
   };
 }
@@ -196,12 +199,14 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const text = await blastZonesText();
   await writeFile(new URL('dist/data/blast-zones.js', root), text.zones);
   await writeFile(new URL('dist/data/blast-zone-ids.js', root), text.ids);
+  await writeFile(new URL('dist/data/enemy-model-parts.js', root), text.modelParts);
   await writeFile(new URL('dist/data/blast-pieces.js', root), text.pieces);
   const { blastZones } = await import(new URL('dist/data/blast-zones.js', root));
   const all = Object.values(blastZones), zones = all.flatMap(e => e.zones);
   console.log(`Wrote dist/data/blast-zones.js: ${all.length} enemies, ${zones.length} zones (${zones.filter(z => z.name).length} named after a site part, ${zones.filter(z => z.est).length} estimates), ${Math.round(text.zones.length / 1024)} KB`);
   // The enemy models: only those used, and their shape-only copies (above).
   const dir = new URL('dist/assets/enemy-models/', root), shapeDir = new URL('shape/', dir), used = new Set(all.map(e => e.model).filter(Boolean));
+  // (The coloured files serve the Part info sheets' 3D model, the shape copies the matchup simulation.)
   let removed = 0, saved = 0;
   for (const file of await readdir(dir)) if (file.endsWith('.glb') && !used.has(file)) { await rm(new URL(file, dir)); removed++; }
   await mkdir(shapeDir, { recursive: true });

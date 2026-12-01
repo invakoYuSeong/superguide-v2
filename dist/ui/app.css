@@ -748,7 +748,7 @@ blast-sim { display: grid; gap: 12px; }
 .blast-sim-3d-host { background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; min-height: 260px; touch-action: none; cursor: grab; }
 .blast-sim-3d-host canvas { display: block; }
 .model-3d { display: grid; gap: 8px; margin-top: 8px; }
-.enemy-model .model-3d { margin: 0; padding: 12px 16px 16px; }
+.image-viewer .model-3d { margin: 12px 0; }
 .model-3d-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; }
 .model-3d-host { background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; min-height: 260px; touch-action: none; cursor: grab; }
 .model-3d-host canvas { display: block; }
