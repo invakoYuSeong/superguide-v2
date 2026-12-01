@@ -723,6 +723,8 @@ export default {
   "연속 사격": "Volley",
   "재사용 대기": "Cooldown",
   "점프할 때마다": "After each jump",
+  "체공 시간": "Hover time",
+  "떠오른 뒤 버티는 시간": "How long it holds you up",
   "착탄 0.5초 뒤 전기 펄스 한 번 더": "One more electric pulse 0.5 s after impact",
   "탄이 조금 남으면 배낭으로 돌아와 채우고 다시 나갈 때까지": "Back to the backpack when low, refilled and out again",
   "가스통 하나": "One gas canister",
