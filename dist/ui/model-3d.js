@@ -17,11 +17,11 @@ import { L } from '../core/i18n.js';
 const MODEL = '#a9b1b9'; // a model with no texture
 const GREEN = '#3ddc68'; // a highlighted part, as the wiki's anatomy images mark it
 // Models that come out of the game files turned or sunk (user requests 2026-12-01): turn = half turns about the
-// vertical (the battery a quarter turn, its connector to the front), ground = sit the lowest point on the ground,
+// vertical (the battery three quarters, as the user picked), ground = sit the lowest point on the ground,
 // lift = raise by this many metres (the Warp Gate's foundation reaches 2.2 m down; 0.75 m sets its bottom step on the
 // ground, by eye), hang = lowest point this many metres up and the camera low, for a structure that hangs from a cave
 // ceiling (the Spore Lung: show its underside).
-const FIX = { 'il_spawner.glb': { turn: 1, lift: 0.75 }, 'il_scrambler_battery.glb': { turn: 0.5, ground: true }, 'hive_world_spore_lung.glb': { hang: 6 } };
+const FIX = { 'il_spawner.glb': { turn: 1, lift: 0.75 }, 'il_scrambler_battery.glb': { turn: 1.5, ground: true }, 'hive_world_spore_lung.glb': { hang: 6 } };
 const ABOVE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02); // keeps what is above the ground
 
 // The box of a model's points (above the ground only, with `above`: the tunnels below would push the camera far away).
