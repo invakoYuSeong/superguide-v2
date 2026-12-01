@@ -39,6 +39,10 @@ export const HOLD = new Set(['cha_stalker.glb', 'cha_bodyhorror_bladed.glb', 'cy
 // one of the body's zones (user request 2026-12-01: the Devastators' shields were never painted in the part info).
 const shieldOf = name => /^[^:]*shield[^:]*:/.test(name);
 
+// A part or zone name as words, singular, with the game's and the wiki's synonyms folded (face = head, limb = leg...).
+const SYNONYM = { face: 'head', limbs: 'leg', limb: 'leg', legs: 'leg', claws: 'claw', arms: 'arm', chest: 'torso', shoulderplate: 'shoulder', shoulders: 'shoulder', chunks: 'chunk' };
+const wordsOf = name => String(name).toLowerCase().split(/[^a-z]+/).filter(w => w.length > 2 && w !== 'zone' && w !== 'hitzone').map(w => SYNONYM[w] ?? w.replace(/s$/, ''));
+
 export async function blastZonesText() {
   const [sheet, shapes] = await Promise.all([read('enemies.json'), read('enemy_zones.json')]);
   const shapeOf = new Map(shapes.적.map(e => [e.경로, e]));
@@ -94,8 +98,11 @@ export async function blastZonesText() {
       const sh = geoZone.get(z.이름)?.모양 ?? [];
       if (!sh.length) continue;
       const mainOnly = z.체력 === -1;
-      const part = s.parts.find(p => (p.hp === z.체력 || (mainOnly && (p.mainOnly || p.hp === m.hp))) && p.armor === z.장갑
+      const same = s.parts.filter(p => (p.hp === z.체력 || (mainOnly && (p.mainOnly || p.hp === m.hp))) && p.armor === z.장갑
         && p.durability === pct(z.내구) && p.toMain === pct(z.본체_전달) && (p.exdr == null || p.exdr === z.폭발_저항));
+      // Several site parts with the zone's values (a Warrior's claws and legs, a Fleshmob's chunks, arms and legs): the one
+      // whose name shares a word with the zone's (user request 2026-12-01: the legs were painted as claws), else the first.
+      const part = same.length > 1 ? same.find(p => wordsOf(`${p.id} ${p.sourcePart ?? ''}`).some(w => wordsOf(z.이름).includes(w))) ?? same[0] : same[0];
       // con: the zone's bleed health past its own (체질). What the zone can pass to the main body over its life
       // (combat.js transferCap) is its health and bleed health where the site part has that cap (overflowCap), no cap
       // where it has none; a zone without a site part is assumed capped, the less favourable side (user decision
