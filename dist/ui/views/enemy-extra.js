@@ -196,14 +196,14 @@ function anatomyModel(enemy, row) {
   return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${raw3d ? '' : raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}'`)}></model-3d>`;
 }
 
-// The same 3D model in a part's photo sheet (user request 2026-12-01), the part in green, but only on a click: the photo
-// sheet opens far more often than the part details, so three.js and the model (100-600 KB) load only for those who ask
-// (ui/views/enemy.js data-load-3d). The file is the one the part details use, so the browser's cache serves it again.
+// The same 3D model in a part's photo sheet, the part in green, shown at once (user requests 2026-12-01; a click-to-load
+// button came first and was dropped). Three.js and the model load when the sheet opens; the file is the one the part
+// details use, so the browser's cache serves it again.
 function photoModel(enemy, target) {
   if (!enemyModelParts[enemy.id]) return '';
   const { file, highlight, cover } = modelZones(enemy, [target]);
-  const data = { folder: 'enemy-models', files: JSON.stringify([file]), highlight: JSON.stringify(highlight), cover: JSON.stringify(cover) };
-  return html`<button class="button" type="button" data-load-3d="${JSON.stringify(data)}" style="margin:12px 0">${L('3D 모델 보기', 'Show 3D model')}</button>`;
+  import('../model-3d.js').catch(console.error);
+  return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}'`)}></model-3d>`;
 }
 
 export function anatomySheet(enemy, index) {

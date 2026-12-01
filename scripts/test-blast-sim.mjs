@@ -153,9 +153,9 @@ for (const [id, enemy] of Object.entries(blastZones)) {
     const shieldRow = enemyAnatomy[id].rows.findIndex(r => r.name === 'Shield'), html = String(anatomySheet(enemies.find(e => e.id === id), shieldRow).content);
     ok(attr(html, 'highlight')?.some(zone => /shield/.test(zone)), `${id} Shield: the shield in green`);
   }
-  // The photo sheet offers the same model on a click only (no three.js or model download until then).
-  const photo = String(photosSheet(charger, 'head', '').content), load = /data-load-3d="([^"]*)"/.exec(photo)?.[1]?.replace(/&quot;/g, '"');
-  ok(!photo.includes('<model-3d') && load && JSON.parse(JSON.parse(load).highlight).join() === 'head', 'Charger head photo sheet: a 3D button that shows the head in green');
+  // The photo sheet shows the same model at once, the part in green.
+  const photo = String(photosSheet(charger, 'head', '').content);
+  ok(photo.includes('<model-3d') && JSON.stringify(attr(photo, 'highlight')) === '["head"]', 'Charger head photo sheet: the 3D model, the head in green');
   const sim = await readFile(new URL('../dist/ui/blast-sim.js', import.meta.url), 'utf8');
   ok(!sim.includes('data-paint'), 'the matchup simulation keeps part colours only');
 }
