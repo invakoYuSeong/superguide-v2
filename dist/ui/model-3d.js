@@ -17,8 +17,9 @@ import { L } from '../core/i18n.js';
 const MODEL = '#a9b1b9'; // a model with no texture
 const GREEN = '#3ddc68'; // a highlighted part, as the wiki's anatomy images mark it
 // Models that come out of the game files turned or sunk (user request 2026-12-01): turn = half turns about the
-// vertical, ground = sit the lowest point on the ground.
-const FIX = { 'il_spawner.glb': { turn: 1 }, 'il_scrambler_battery.glb': { ground: true } };
+// vertical, ground = sit the lowest point on the ground, hang = lowest point this many metres up and the camera low,
+// for a structure that hangs from a cave ceiling (the Spore Lung, user request 2026-12-01: show its underside).
+const FIX = { 'il_spawner.glb': { turn: 1 }, 'il_scrambler_battery.glb': { ground: true }, 'hive_world_spore_lung.glb': { hang: 6 } };
 const ABOVE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02); // keeps what is above the ground
 
 // The box of a model's points (above the ground only, with `above`: the tunnels below would push the camera far away).
@@ -86,6 +87,7 @@ class Model3d extends Base {
       this.paint();
       if (fix.turn) model.rotation.y = Math.PI * fix.turn;
       if (fix.ground) model.position.y = -new THREE.Box3().setFromObject(model).min.y;
+      if (fix.hang) model.position.y = fix.hang - new THREE.Box3().setFromObject(model).min.y;
       this.scene.add(model);
       const box = boxOf(model, this.ground), at = box.getCenter(new THREE.Vector3());
       const diver = await this.diver;
@@ -99,7 +101,8 @@ class Model3d extends Base {
       this.grid = new THREE.GridHelper(span, span, line, line);
       this.grid.material.transparent = true; this.grid.material.opacity = 0.6; this.scene.add(this.grid);
       this.sun.position.set(mid.x + reach, reach * 2, mid.z - reach * 1.2); this.sun.target.position.copy(mid);
-      this.camera.position.set(mid.x - reach * 0.9, mid.y + reach * 0.6, mid.z - reach * 1.4);
+      if (fix.hang) this.camera.position.set(mid.x - reach * 0.6, 1, mid.z - reach * 0.95);
+      else this.camera.position.set(mid.x - reach * 0.9, mid.y + reach * 0.6, mid.z - reach * 1.4);
       this.controls.target.copy(mid); this.controls.minDistance = 1; this.controls.maxDistance = reach * 6;
       this.controls.update(); this.render();
     }).catch(error => console.warn('3D model', error));
