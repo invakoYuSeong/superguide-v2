@@ -1,0 +1,147 @@
+{
+ "설명": "도구/enemy_models.py 가 만듦(직접 고치지 않음). 형식은 같은 폴더 README.md",
+ "unit": "content/fac_cyborgs/cha_lieutenant_assault/cha_lieutenant_assault",
+ "game_build": "26568081",
+ "적": [
+  {
+   "경로": "content/fac_cyborgs/cha_lieutenant/cha_lieutenant_assault",
+   "en": "Hulk Scorcher"
+  },
+  {
+   "경로": "content/fac_cyborgs/cha_lieutenant/cha_lieutenant_assault_jumppack",
+   "en": "Hulk Scorcher"
+  }
+ ],
+ "glb": "cha_lieutenant_assault.glb",
+ "glb_바이트": 388788,
+ "삼각형": 10000,
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 포즈. 적_부위위치.json 틀로는 시트(x, y, z) = glTF(x, -z, y)",
+ "부위_찾는_법": "glb 의 primitive(three.js 에서는 메시 하나)마다 재질 이름 = 적_부위위치.json 부위 '이름'. 기본_부위는 'default'",
+ "방법": "가장 가까운 부위 모양: 줄인 메시의 삼각형 무게중심에서 부위 모양(캡슐은 정확, 볼록/구/메시는 축 맞춤 상자)까지 거리가 가장 작은 부위",
+ "정확도_줄인_메시": {
+  "삼각형": 10000,
+  "모양_안_pct": 49.7,
+  "5cm_안_pct": 58.4,
+  "25cm_안_pct": 80.5,
+  "거리_중앙값_m": 0.002
+ },
+ "원본": {
+  "보이는_조각": 11,
+  "숨은_조각": 9,
+  "LOD0_보이는_삼각형": 21945,
+  "LOD0_숨은_삼각형": 21437,
+  "숨은_조각_이름": [
+   "shoulder_right_damaged",
+   "chest_damaged",
+   "leg_right_damaged",
+   "arm_right_damaged",
+   "shoulder_left_damaged",
+   "leg_left_damaged",
+   "back_damaged",
+   "arm_left_damaged",
+   "torso_damaged"
+  ]
+ },
+ "부위": [
+  {
+   "이름": "left_arm",
+   "삼각형": 1990,
+   "모양_표면_거리_m": -0.274,
+   "표면에서_떨어짐": false,
+   "추정_모양": true
+  },
+  {
+   "이름": "right_arm",
+   "삼각형": 1777,
+   "모양_표면_거리_m": -0.274,
+   "표면에서_떨어짐": false,
+   "추정_모양": true
+  },
+  {
+   "이름": "left_leg",
+   "삼각형": 2074,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": true
+  },
+  {
+   "이름": "right_leg",
+   "삼각형": 2003,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": true
+  },
+  {
+   "이름": "head",
+   "삼각형": 0,
+   "모양_표면_거리_m": 0.161,
+   "표면에서_떨어짐": true,
+   "추정_모양": false
+  },
+  {
+   "이름": "c_back_weakspot",
+   "삼각형": 0,
+   "모양_표면_거리_m": 0.453,
+   "표면에서_떨어짐": true,
+   "추정_모양": false
+  },
+  {
+   "이름": "default",
+   "삼각형": 2156,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false,
+   "메모": "적_부위위치.json 의 기본_부위(구역에 들지 않은 physics actor)"
+  }
+ ],
+ "부위_수": {
+  "모양_있는_부위": 7,
+  "삼각형이_붙은_부위": 5,
+  "표면에서_떨어진_부위": [
+   "head",
+   "c_back_weakspot"
+  ],
+  "모양_없는_부위": []
+ },
+ "색": {
+  "방식": "filediver '정확한 HD2 셰이더' .blend 재질의 Bake_Color(셰이더 템플릿 출력, 없으면 바탕색)를 원본 UV 를 다시 배치한 텍스처에 구움(도구/model_color.py)",
+  "텍스처_px": 1024,
+  "텍스처_형식": "JPEG(glb 안 baseColorTexture, 모든 재질이 한 장을 같이 씀)",
+  "빠지는_것": "광택, 금속감, 발광, 투명 구멍 무늬(격자 등), 실시간 데칼. 색만",
+  "고화질_원본": {
+   "경로": "작업공간/고화질모델_20261130/glb/적/cha_lieutenant_assault.glb",
+   "바이트": 8870480,
+   "삼각형": 21693,
+   "텍스처_px": 4096,
+   "git": "밖(도구/local_sync.py 로 분석PC 에)"
+  },
+  "맞춤_확인": {
+   "자세": "바인드",
+   "원본_상자": [
+    [
+     -1.736,
+     -1.1,
+     -0.026
+    ],
+    [
+     1.736,
+     0.879,
+     4.159
+    ]
+   ],
+   "대상_상자": [
+    [
+     -1.736,
+     -1.1,
+     -0.026
+    ],
+    [
+     1.736,
+     0.879,
+     4.159
+    ]
+   ],
+   "상자_차이_m": 0.0
+  }
+ }
+}

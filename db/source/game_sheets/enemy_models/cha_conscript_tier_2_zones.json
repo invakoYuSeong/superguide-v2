@@ -1,0 +1,140 @@
+{
+ "설명": "도구/enemy_models.py 가 만듦(직접 고치지 않음). 형식은 같은 폴더 README.md",
+ "unit": "content/fac_cyborgs/cha_conscript/cha_conscript_tier_2",
+ "game_build": "26568081",
+ "적": [
+  {
+   "경로": "content/fac_cyborgs/cha_conscript/cha_conscript_elite",
+   "en": "Trooper"
+  },
+  {
+   "경로": "content/fac_cyborgs/cha_conscript/cha_conscript_elite_machinegunner",
+   "en": "Trooper"
+  },
+  {
+   "경로": "content/fac_cyborgs/cha_conscript/cha_conscript_machinegunner",
+   "en": "MG Raider"
+  },
+  {
+   "경로": "content/fac_cyborgs/cha_conscript/cha_conscript_shotgun",
+   "en": "Trooper"
+  },
+  {
+   "경로": "content/fac_cyborgs/cha_conscript/cha_conscript_tier_3",
+   "en": "Marauder"
+  }
+ ],
+ "glb": "cha_conscript_tier_2.glb",
+ "glb_바이트": 432264,
+ "삼각형": 10000,
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 포즈. 적_부위위치.json 틀로는 시트(x, y, z) = glTF(x, -z, y)",
+ "부위_찾는_법": "glb 의 primitive(three.js 에서는 메시 하나)마다 재질 이름 = 적_부위위치.json 부위 '이름'. 기본_부위는 'default'",
+ "방법": "가장 가까운 부위 모양: 줄인 메시의 삼각형 무게중심에서 부위 모양(캡슐은 정확, 볼록/구/메시는 축 맞춤 상자)까지 거리가 가장 작은 부위",
+ "정확도_줄인_메시": {
+  "삼각형": 10000,
+  "모양_안_pct": 72.4,
+  "5cm_안_pct": 97.8,
+  "25cm_안_pct": 100.0,
+  "거리_중앙값_m": 0.0
+ },
+ "원본": {
+  "보이는_조각": 4,
+  "숨은_조각": 1,
+  "LOD0_보이는_삼각형": 17021,
+  "LOD0_숨은_삼각형": 511,
+  "숨은_조각_이름": [
+   "head_destroyed"
+  ]
+ },
+ "부위": [
+  {
+   "이름": "head",
+   "삼각형": 1462,
+   "모양_표면_거리_m": -0.071,
+   "표면에서_떨어짐": false,
+   "추정_모양": true
+  },
+  {
+   "이름": "chest",
+   "삼각형": 3130,
+   "모양_표면_거리_m": -0.103,
+   "표면에서_떨어짐": false,
+   "추정_모양": true
+  },
+  {
+   "이름": "left_arm",
+   "삼각형": 999,
+   "모양_표면_거리_m": -0.059,
+   "표면에서_떨어짐": false,
+   "추정_모양": true
+  },
+  {
+   "이름": "right_arm",
+   "삼각형": 1021,
+   "모양_표면_거리_m": -0.059,
+   "표면에서_떨어짐": false,
+   "추정_모양": true
+  },
+  {
+   "이름": "leg_right",
+   "삼각형": 1724,
+   "모양_표면_거리_m": -0.069,
+   "표면에서_떨어짐": false,
+   "추정_모양": true
+  },
+  {
+   "이름": "leg_left",
+   "삼각형": 1664,
+   "모양_표면_거리_m": -0.069,
+   "표면에서_떨어짐": false,
+   "추정_모양": true
+  }
+ ],
+ "부위_수": {
+  "모양_있는_부위": 6,
+  "삼각형이_붙은_부위": 6,
+  "표면에서_떨어진_부위": [],
+  "모양_없는_부위": []
+ },
+ "색": {
+  "방식": "filediver '정확한 HD2 셰이더' .blend 재질의 Bake_Color(셰이더 템플릿 출력, 없으면 바탕색)를 원본 UV 를 다시 배치한 텍스처에 구움(도구/model_color.py)",
+  "텍스처_px": 1024,
+  "텍스처_형식": "JPEG(glb 안 baseColorTexture, 모든 재질이 한 장을 같이 씀)",
+  "빠지는_것": "광택, 금속감, 발광, 투명 구멍 무늬(격자 등), 실시간 데칼. 색만",
+  "고화질_원본": {
+   "경로": "작업공간/고화질모델_20261130/glb/적/cha_conscript_tier_2.glb",
+   "바이트": 7882780,
+   "삼각형": 17021,
+   "텍스처_px": 4096,
+   "git": "밖(도구/local_sync.py 로 분석PC 에)"
+  },
+  "맞춤_확인": {
+   "자세": "바인드",
+   "원본_상자": [
+    [
+     -0.717,
+     -0.261,
+     -0.036
+    ],
+    [
+     0.717,
+     0.252,
+     2.016
+    ]
+   ],
+   "대상_상자": [
+    [
+     -0.717,
+     -0.261,
+     -0.036
+    ],
+    [
+     0.717,
+     0.252,
+     2.016
+    ]
+   ],
+   "상자_차이_m": 0.0
+  }
+ }
+}

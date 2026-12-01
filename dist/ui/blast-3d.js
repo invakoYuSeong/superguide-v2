@@ -6,7 +6,9 @@
 // is y up, so a game point (x, y, z) is drawn at (x, z, -y). Loaded only when the simulation opens.
 // Where the site has the enemy's 3D model (enemy.model: assets/enemy-models, the game's own mesh cut to 20,000
 // triangles with one primitive per damage zone whose material is named after the zone; HD2 project, user request
-// 2026-11-30), the model is drawn instead of the shapes, coloured by part; the shapes can be laid over it. glTF is y up
+// 2026-11-30; since 2026-12-01 for 42 of the 69 enemies, each triangle given its zone through the game's own link,
+// bone to physics actor to zone, as asked in letter 20261201_0937), the model is drawn instead of the shapes, coloured
+// by part; the shapes can be laid over it. glTF is y up
 // with the front at -z, the same axes as this view, so the model goes in as it is.
 import * as THREE from '../vendor/three/three.module.min.js';
 import { OrbitControls } from '../vendor/three/OrbitControls.js';
