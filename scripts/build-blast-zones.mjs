@@ -42,6 +42,7 @@ const shieldOf = name => /^[^:]*shield[^:]*:/.test(name);
 // A part or zone name as words, singular, with the game's and the wiki's synonyms folded (face = head, limb = leg...).
 const SYNONYM = { face: 'head', limbs: 'leg', limb: 'leg', legs: 'leg', claws: 'claw', arms: 'arm', chest: 'torso', shoulderplate: 'shoulder', shoulders: 'shoulder', collar: 'shoulder', chunks: 'chunk' };
 const GENERIC = new Set(['zone', 'hitzone', 'left', 'right', 'front', 'back', 'rear', 'upper', 'lower', 'armor', 'armour', 'top', 'bottom', 'inner', 'outer', 'side']);
+const sidesOf = name => String(name).toLowerCase().replace(/(^|_)([lr])(?=_)/g, (m, pre, c) => `${pre}${c === 'l' ? 'left' : 'right'}`).split(/[^a-z]+/).filter(w => ['left', 'right', 'front', 'back', 'rear'].includes(w)).map(w => (w === 'rear' ? 'back' : w));
 const wordsOf = name => String(name).toLowerCase().split(/[^a-z]+/).filter(w => w.length > 2 && !GENERIC.has(w)).map(w => SYNONYM[w] ?? w.replace(/s$/, ''));
 
 export async function blastZonesText() {
@@ -103,8 +104,10 @@ export async function blastZonesText() {
         && p.durability === pct(z.내구) && p.toMain === pct(z.본체_전달) && (p.exdr == null || p.exdr === z.폭발_저항));
       // Several site parts with the zone's values (a Warrior's claws and legs, a Fleshmob's chunks, arms and legs): the one
       // whose name shares the most words with the zone's (user request 2026-12-01: the legs were painted as claws), else the
-// first. Side and generic words (left, armor...) do not count.
-      const score = p => wordsOf(`${p.id} ${p.sourcePart ?? ''}`).filter(w => wordsOf(z.이름).includes(w)).length;
+// first. Generic words (armor...) do not count; a side (left, right...) only settles a tie (the Elevated Overseer's
+// left arm went to its right arm).
+      const score = p => 10 * wordsOf(`${p.id} ${p.sourcePart ?? ''}`).filter(w => wordsOf(z.이름).includes(w)).length
+        + sidesOf(`${p.id} ${p.sourcePart ?? ''}`).filter(w => sidesOf(z.이름).includes(w)).length;
       const part = same.length > 1 ? same.reduce((best, p) => (score(p) > score(best) ? p : best)) : same[0];
       // con: the zone's bleed health past its own (체질). What the zone can pass to the main body over its life
       // (combat.js transferCap) is its health and bleed health where the site part has that cap (overflowCap), no cap
