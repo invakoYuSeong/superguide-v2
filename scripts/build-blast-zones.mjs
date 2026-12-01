@@ -45,6 +45,28 @@ const GENERIC = new Set(['zone', 'hitzone', 'left', 'right', 'front', 'back', 'r
 const sidesOf = name => String(name).toLowerCase().replace(/(^|_)([lr])(?=_)/g, (m, pre, c) => `${pre}${c === 'l' ? 'left' : 'right'}`).split(/[^a-z]+/).filter(w => ['left', 'right', 'front', 'back', 'rear'].includes(w)).map(w => (w === 'rear' ? 'back' : w));
 const wordsOf = name => String(name).toLowerCase().split(/[^a-z]+/).filter(w => w.length > 2 && !GENERIC.has(w)).map(w => SYNONYM[w] ?? w.replace(/s$/, ''));
 
+// Where a zone sits on its enemy, as words a part name may use (sheet coordinates: x right, y forward, z up): its
+// shapes' centre against the box of all the enemy's shapes, a third of the way out from the middle (a quarter across).
+const pointsOf = shapes => shapes.flatMap(sh => (sh.t === 's' ? [sh.c] : sh.t === 'c' ? [sh.a, sh.b] : sh.v ?? []));
+function placer(all) {
+  const pts = pointsOf(all), lo = [0, 1, 2].map(i => Math.min(...pts.map(p => p[i]))), hi = [0, 1, 2].map(i => Math.max(...pts.map(p => p[i])));
+  return shapes => {
+    const p = pointsOf(shapes), c = [0, 1, 2].map(i => p.reduce((sum, q) => sum + q[i], 0) / (p.length || 1));
+    const f = c.map((v, i) => (v - (lo[i] + hi[i]) / 2) / ((hi[i] - lo[i]) / 2 || 1)), at = new Set();
+    if (f[1] > 1 / 3) at.add('front'); if (f[1] < -1 / 3) at.add('back');
+    if (f[0] > 1 / 4) at.add('right'); if (f[0] < -1 / 4) at.add('left');
+    if (Math.abs(f[0]) > 1 / 4) at.add('side'); else at.add('middle');
+    if (f[2] > 1 / 3) at.add('top'); if (f[2] < -1 / 3) at.add('bottom');
+    return at;
+  };
+}
+// The places a part name speaks of.
+const PLACE = { front: 'front', bow: 'front', frontal: 'front', faceplate: 'front', rear: 'back', back: 'back', stern: 'back', butt: 'back', engine: 'back',
+  side: 'side', left: 'left', right: 'right', pauldron: 'side', shoulder: 'side', arm: 'side', leg: 'side', claw: 'side', wing: 'side',
+  top: 'top', upper: 'top', crest: 'top', helmet: 'top', chassis: 'top', carapace: 'top', bottom: 'bottom', under: 'bottom', underside: 'bottom', belly: 'bottom', lower: 'bottom', foot: 'bottom', shin: 'bottom',
+  head: 'middle', neck: 'middle', torso: 'middle', chest: 'middle', fuselage: 'middle', hull: 'middle', crotch: 'middle', pelvis: 'middle', stomach: 'middle' };
+const placeWords = name => [...new Set(String(name).toLowerCase().split(/[^a-z]+/).map(w => PLACE[w] ?? PLACE[w.replace(/s$/, '')]).filter(Boolean))];
+
 export async function blastZonesText() {
   const [sheet, shapes] = await Promise.all([read('enemies.json'), read('enemy_zones.json')]);
   const shapeOf = new Map(shapes.적.map(e => [e.경로, e]));
@@ -95,6 +117,7 @@ export async function blastZonesText() {
     const geo = game && shapeOf.get(game.경로);
     if (!geo) continue;
     const geoZone = new Map(geo.부위.map(z => [z.이름, z]));
+    const placeOf = placer(geo.부위.flatMap(z => z.모양 ?? []));
     const zones = [];
     for (const z of game.부위) {
       const sh = geoZone.get(z.이름)?.모양 ?? [];
@@ -105,9 +128,11 @@ export async function blastZonesText() {
       // Several site parts with the zone's values (a Warrior's claws and legs, a Fleshmob's chunks, arms and legs): the one
       // whose name shares the most words with the zone's (user request 2026-12-01: the legs were painted as claws), else the
 // first. Generic words (armor...) do not count; a side (left, right...) only settles a tie (the Elevated Overseer's
-// left arm went to its right arm).
-      const score = p => 10 * wordsOf(`${p.id} ${p.sourcePart ?? ''}`).filter(w => wordsOf(z.이름).includes(w)).length
-        + sidesOf(`${p.id} ${p.sourcePart ?? ''}`).filter(w => sidesOf(z.이름).includes(w)).length;
+// left arm went to its right arm), and where the zone sits settles what is left: a zone named by a hash only (a tank's
+// hull plates) goes to the part whose name says that place (front, side, top...).
+      const at = placeOf(sh), score = p => 100 * wordsOf(`${p.id} ${p.sourcePart ?? ''}`).filter(w => wordsOf(z.이름).includes(w)).length
+        + 10 * sidesOf(`${p.id} ${p.sourcePart ?? ''}`).filter(w => sidesOf(z.이름).includes(w)).length
+        + placeWords(`${p.id} ${p.sourcePart ?? ''}`).filter(w => at.has(w)).length;
       const part = same.length > 1 ? same.reduce((best, p) => (score(p) > score(best) ? p : best)) : same[0];
       // con: the zone's bleed health past its own (체질). What the zone can pass to the main body over its life
       // (combat.js transferCap) is its health and bleed health where the site part has that cap (overflowCap), no cap
