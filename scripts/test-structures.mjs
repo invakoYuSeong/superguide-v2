@@ -201,7 +201,7 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
       ok(json && (json.images ?? []).every(image => image.mimeType === 'image/webp'), `${id}: ${file} is a glTF file with a WebP texture (python scripts/tools/models-to-webp.py)`);
     }
   }
-  const none = ['stalker-lair', 'fuel-reserve', 'broadcast', 'container'];
+  const none = ['stalker-lair'];
   ok(structures.every(item => none.includes(item.id) !== Boolean(structureModels[item.id])), `every structure but ${none.join(', ')} has a 3D model`);
   ok(structureModels['titan-hole']?.[0] === 'colony_bug_spawner_01.glb' && structureModels['bug-hole'].at(-1) === 'bug_spawner_large_01.glb', 'the large bug hole model is the last of the bug hole, not the titan hole');
   const view = await readFile(new URL('../dist/ui/views/demolition.js', import.meta.url), 'utf8');

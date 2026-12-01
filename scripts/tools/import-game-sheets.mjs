@@ -12,7 +12,7 @@
 // Then, for the 3D models: python scripts/tools/models-to-webp.py (their textures to 512 px WebP, the site's load) and
 // node scripts/build-blast-zones.mjs (only the enemy models in use, and their shape-only copies). The checks fail
 // until both have run.
-import { readFile, writeFile, mkdir, readdir, copyFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir, copyFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const FILES = [
@@ -63,12 +63,8 @@ console.log(`Copied ${FILES.length} files from game build ${[...builds][0]} into
 // enemies (사이트용/적_모델, enemy_models.py), the Helldiver for scale (캐릭터_모델, character_models.py: only the
 // default B-01 Helldiver, avatar_helldiver; the armor sets and the SEAF soldiers are left out, user requests 2026-12-01)
 // and the demolition targets (철거_모델). The glb files go to the site as they are, their notes beside the sheets.
-// Left out too: the Gazer MK2 (il_turret_tactical_obj), not a site structure and the same mesh as the Gazer; and three
-// demolition models paired with the wrong object, until the HD2 project replaces them (user 2026-12-01, letter
-// 빌드PC행/20261201_1051): the refinery (the fuel reserve is a fuel silo), the Truth Transmitter (a Super Earth one,
-// not the illegal broadcast) and a cargo container from the platinum mission (not the point of interest's).
-const SKIP = new Set(['il_turret_tactical_obj', 'cy_refinery_01', 'truth_transmitter_tower', 'cargo_container']
-  .flatMap(name => [`${name}.glb`, `${name}_info.json`]));
+// Left out too: the Gazer MK2 (il_turret_tactical_obj), not a site structure and the same mesh as the Gazer.
+const SKIP = new Set(['il_turret_tactical_obj'].flatMap(name => [`${name}.glb`, `${name}_info.json`]));
 for (const [folder, site, notes, what] of [['적_모델', 'enemy-models', 'enemy_models', 'enemy'], ['캐릭터_모델', 'character-models', 'character_models', 'character'], ['철거_모델', 'structure-models', 'structure_models', 'structure']]) {
   const models = join(input, '사이트용', folder);
   const modelFiles = (await readdir(models).catch(() => [])).filter(file => !SKIP.has(file) && (folder !== '캐릭터_모델' || /^(avatar_helldiver(\.glb|_info\.json)|README\.md)$/.test(file)));
@@ -78,6 +74,12 @@ for (const [folder, site, notes, what] of [['적_모델', 'enemy-models', 'enemy
   for (const file of modelFiles) {
     if (file.endsWith('.glb')) await copyFile(join(models, file), new URL(file, siteModels));
     else if (file.endsWith('.json') || file === 'README.md') await writeFile(new URL(file, modelInfo), (await readFile(join(models, file), 'utf8')).replace(/\r\n/g, '\n'));
+  }
+  // The HD2 project replaces demolition models under new names: drop the site's copies of models it no longer has.
+  if (folder === '철거_모델') {
+    for (const [dir, ext] of [[siteModels, /\.glb$/], [modelInfo, /_info\.json$/]]) {
+      for (const file of await readdir(dir)) if (ext.test(file) && !modelFiles.includes(file)) await rm(new URL(file, dir));
+    }
   }
   console.log(`Copied ${modelFiles.filter(f => f.endsWith('.glb')).length} ${what} models into dist/assets/${site}/`);
   // The demolition tab's 3D view (ui/model-3d.js): each site structure's models, from their notes (사이트_id).

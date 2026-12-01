@@ -4,30 +4,174 @@
  "사이트_이름": "전송 네트워크",
  "사이트_철거력": 30,
  "짝": "맞음",
- "메모": "송신기 판 등급 1 = 10",
+ "메모": "송신기 판 등급 1 = 10. 판은 탑의 노드나 엔티티가 아니라 레벨이 따로 놓음 -> 레벨 배치대로 탑 + 판 4 + 받침(cyborg_turret_base, 철거 대상 아님) 조립(12-01)",
  "unit": "content/objectives/obj_cyborgs/cyborg_network_tower/cy_network_tower",
  "unit_해시": "0x4e6a3daf2d221aa5",
  "철거_등급": 3,
  "철거력": 30,
  "glb": "cy_network_tower.glb",
- "glb_바이트": 239404,
- "삼각형": 4178,
- "원본_보이는_삼각형": 4178,
+ "glb_바이트": 332252,
+ "삼각형": 7999,
+ "원본_보이는_삼각형": 9974,
  "크기_m": {
   "x": [
-   -1.15,
-   1.14
+   -2.84,
+   2.88
   ],
   "y": [
-   -0.8,
+   -6.63,
    16.12
   ],
   "z": [
-   -0.96,
-   1.22
+   -2.88,
+   2.83
   ]
  },
- "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 자세",
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 기준 unit(조합 첫째) 원점, 바인드 자세. 조합_배치 행렬 = 조각 glb 좌표 -> 이 모델 좌표(4x4 row-major)",
+ "조합": [
+  "content/objectives/obj_cyborgs/cyborg_network_tower/cy_network_tower",
+  "content/objectives/obj_cyborgs/cyborg_network_tower/cy_network_tower_dish",
+  "content/env_cyborg/cyborg_turret_base/cyborg_turret_base"
+ ],
+ "조합_배치": [
+  {
+   "unit": "content/objectives/obj_cyborgs/cyborg_network_tower/cy_network_tower",
+   "행렬": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_cyborgs/cyborg_network_tower/cy_network_tower_dish",
+   "행렬": [
+    1.0,
+    0.0,
+    0.0,
+    0.636231,
+    0.0,
+    0.0,
+    -1.0,
+    3.240629,
+    0.0,
+    1.0,
+    0.0,
+    -0.007309,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_cyborgs/cyborg_network_tower/cy_network_tower_dish",
+   "행렬": [
+    0.0,
+    1.0,
+    -0.0,
+    -0.035028,
+    0.173648,
+    -0.0,
+    -0.984808,
+    5.329963,
+    -0.984808,
+    -0.0,
+    -0.173648,
+    -0.742332,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_cyborgs/cyborg_network_tower/cy_network_tower_dish",
+   "행렬": [
+    -0.984808,
+    0.173648,
+    -0.0,
+    -0.676897,
+    0.173648,
+    0.984808,
+    -0.0,
+    6.372867,
+    0.0,
+    -0.0,
+    -1.0,
+    -0.081096,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_cyborgs/cyborg_network_tower/cy_network_tower_dish",
+   "행렬": [
+    0.696364,
+    -0.122788,
+    -0.707107,
+    0.405072,
+    0.173648,
+    0.984808,
+    -0.0,
+    6.421188,
+    0.696364,
+    -0.122788,
+    0.707107,
+    0.401977,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_cyborg/cyborg_turret_base/cyborg_turret_base",
+   "행렬": [
+    1.0,
+    0.0,
+    0.0,
+    0.017048,
+    0.0,
+    1.0,
+    0.0,
+    -1.748708,
+    0.0,
+    0.0,
+    1.0,
+    -0.02589,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  }
+ ],
+ "배치_근거": {
+  "레벨": "0x2dde116ca98b39fa",
+  "기준_unit_uuid": "0x4b9124a0d35eb1a1",
+  "고른_법": "기준 unit 인스턴스 중 수평 2.5 m 안 조각이 가장 많은 것",
+  "조각_수": {
+   "cy_network_tower": 1,
+   "cy_network_tower_dish": 4,
+   "cyborg_turret_base": 1
+  },
+  "출처": "filediver --level-format json(게임 .level 의 unit 위치, 회전 사원수 xyzw, 크기)"
+ },
  "색": {
   "방식": "filediver '정확한 HD2 셰이더' .blend 재질의 Bake_Color(셰이더 템플릿 출력, 없으면 바탕색)를 원본 UV 를 다시 배치한 텍스처에 구움(도구/model_color.py)",
   "텍스처_px": 1024,
@@ -35,8 +179,8 @@
   "빠지는_것": "광택, 금속감, 발광, 투명 구멍 무늬(격자 등), 실시간 데칼. 색만",
   "고화질_원본": {
    "경로": "작업공간/고화질모델_20261130/glb/철거/cy_network_tower.glb",
-   "바이트": 7027572,
-   "삼각형": 4178,
+   "바이트": 7738836,
+   "삼각형": 9934,
    "텍스처_px": 4096,
    "git": "밖(도구/local_sync.py 로 분석PC 에)"
   },
@@ -44,25 +188,25 @@
    "자세": "바인드",
    "원본_상자": [
     [
-     -1.149,
-     -1.221,
-     -0.795
+     -2.842,
+     -2.833,
+     -6.631
     ],
     [
-     1.143,
-     0.962,
+     2.877,
+     2.885,
      16.116
     ]
    ],
    "대상_상자": [
     [
-     -1.149,
-     -1.221,
-     -0.795
+     -2.842,
+     -2.833,
+     -6.631
     ],
     [
-     1.143,
-     0.962,
+     2.877,
+     2.885,
      16.116
     ]
    ],
