@@ -9,7 +9,7 @@
   }
  ],
  "glb": "cha_scavenger_defiler.glb",
- "glb_바이트": 274668,
+ "glb_바이트": 276284,
  "삼각형": 9999,
  "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 포즈. 적_부위위치.json 틀로는 시트(x, y, z) = glTF(x, -z, y)",
  "부위_찾는_법": "glb 의 primitive(three.js 에서는 메시 하나)마다 재질 이름 = 적_부위위치.json 부위 '이름'. 기본_부위는 'default'",
@@ -31,14 +31,19 @@
   },
   "부위별_줄이기_전_면": {
    "hitzone_limbs_right": [
-    596,
-    596,
-    596
+    1716,
+    1716,
+    1716
    ],
    "hitzone_limbs_left": [
     1718,
     1718,
     1718
+   ],
+   "hitzone_limbs_right#2": [
+    596,
+    596,
+    596
    ],
    "face": [
     3431,
@@ -76,7 +81,7 @@
  "부위": [
   {
    "이름": "hitzone_limbs_right",
-   "삼각형": 1618,
+   "삼각형": 1146,
    "모양_표면_거리_m": -0.071,
    "표면에서_떨어짐": false,
    "추정_모양": true
@@ -90,10 +95,11 @@
   },
   {
    "이름": "hitzone_limbs_right",
-   "삼각형": 1618,
+   "삼각형": 472,
    "모양_표면_거리_m": -0.071,
    "표면에서_떨어짐": false,
-   "추정_모양": true
+   "추정_모양": true,
+   "재질": "hitzone_limbs_right#2"
   },
   {
    "이름": "face",
@@ -105,7 +111,7 @@
  ],
  "부위_수": {
   "모양_있는_부위": 4,
-  "삼각형이_붙은_부위": 4,
+  "삼각형이_붙은_부위": 5,
   "표면에서_떨어진_부위": [],
   "모양_없는_부위": []
  },
@@ -169,7 +175,7 @@
     "숨김": false,
     "삼각형": 1881,
     "부위": {
-     "hitzone_limbs_right": 29,
+     "hitzone_limbs_right#2": 29,
      "default": 1852
     }
    },
@@ -178,8 +184,9 @@
     "숨김": false,
     "삼각형": 4761,
     "부위": {
-     "hitzone_limbs_right": 1441,
+     "hitzone_limbs_right": 998,
      "hitzone_limbs_left": 998,
+     "hitzone_limbs_right#2": 443,
      "face": 225,
      "default": 2097
     }

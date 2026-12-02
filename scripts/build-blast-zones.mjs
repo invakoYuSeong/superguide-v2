@@ -44,12 +44,16 @@ const shieldOf = name => /^[^:]*shield[^:]*:/.test(name);
 const EQUIPMENT = [
   [/jumppack|jetpack/, ['Jetpack']], [/backpack_flamer/, ['Fuel Tanks']], [/backpack/, ['Backpack']],
   [/^(lieutenant_(cannon|launcher|saw)|0x08886d27a6f6db8c|soldier_(machinegun|standard_rifle|chainsaw)|conscript_melee_claw|helmetguy_cleaver)/, ['Arms', 'Arm']],
-  [/^cyborg_tank_turret_rocketlauncher/, ['Launch Tubes']], [/^cyborg_tank_turret/, ['Turret Front', 'Turret Front and Sides']],
+  // A tank turret's back part is the game's turret zone 'back' (750/3), the wiki's Turret Heatsink (HD2 2026-12-03).
+  [/^cyborg_tank_turret_rocketlauncher/, ['Launch Tubes']], [/^cyborg_tank_turret[^:]*:back$/, ['Turret Heatsink']], [/^cyborg_tank_turret/, ['Turret Front', 'Turret Front and Sides']],
   [/^cyborg_big_walker_turret_cannon/, ['Cannon Turret', 'Cannons']], [/^cyborg_top_turret_mg/, ['Fusion Gatling Guns', 'Miniguns']],
   [/^wep_scoutwalker_hmg/, ['HMG']], [/^wep_scoutwalker_rocket.*:rail/, ['Rocket Rails']], [/^wep_scoutwalker_rocket/, ['Rockets']],
   [/^illuminate_turret_wm_cannon/, ['Turrets']],
   // The War Strider's two guns, units named only by hash, at its attach_right_gun and attach_left_gun (2026-12-02).
   [/^0x(9ab036439f74c115|8372619b2702d743)/, ['Fusion Cannons']],
+  // The Scout Strider's front plate (350/4) and the Reinforced Strider's faceplate (400/4): plates of their own, entities
+  // with their own health named only by hash (HD2 2026-12-03, from their health tables).
+  [/^0xee00bfe8ff769f70/, ['Front Plate']], [/^0xd3cd6f0ca83bb51e/, ['Faceplate']],
 ];
 // Zones the name match gives to the wrong one of several site parts with the same values, set by where they sit on
 // the model against the wiki anatomy photos (user request 2026-12-02): the Leviathan's second and third segments (their
@@ -71,6 +75,9 @@ const ZONE_PART = {
   impaler: { c98ebc56: 'rear-armor' },
   agitator: { '698cf267': 'pauldron', f3c6b261: 'pauldron' },
   'factory-strider': { front_armor: 'front-armor' },
+  // The Veracitor's two back_leg zones: the first is its rear hip (actor c_hip_back), the second its rear leg (HD2
+  // 2026-12-03). The Reinforced Strider's torso is its Waist under the turret, as on the Scout Strider.
+  veracitor: { back_leg: 'rear-hip', 'back_leg#24': 'rear-leg' }, 'reinforced-strider': { torso: 'waist' },
   'warp-ship': { body_left: 'front-fuselage', body_right: 'front-fuselage', fin_front: 'bow', fin_middle_left: 'rear-fuselage', fin_middle_right: 'rear-fuselage', fin_bottom_left: 'stern', fin_bottom_right: 'stern' },
 };
 
@@ -82,7 +89,9 @@ const ZONE_PART = {
 // are the Inner Flesh under the dorsal plates, not the Mouth (user request 2026-12-02).
 const HIVE_PLATES = Object.fromEntries([0, 1, 2, 3, 4, 5].flatMap(i => [[`spine${i}`, 'sterna-armor'], [`body_spine${i}`, 0]]));
 const PAINT = {
-  'rocket-devastator': { right_hip: 'pelvis' },
+  'rocket-devastator': { right_hip: 'pelvis', 'right_hip#9': 'pelvis' },
+  // The Warp Ship's default material is almost all its rear engine (the game's c_back_engine, HD2 2026-12-03).
+  'warp-ship': { default: 'engine' },
   // Model zones the game unit's sheet does not list (its assembled body brings them): the Brawler's head, the Assault
   // Raider's right leg (its left is leg_left).
   brawler: { head: 'head' }, 'assault-raider': { leg_right: 'leg' },
@@ -226,8 +235,12 @@ export async function blastZonesText() {
     const geoZone = new Map(geo.부위.map(z => [z.이름, z]));
     const placeOf = placer(geo.부위.flatMap(z => z.모양 ?? []));
     const zones = [];
-    for (const z of game.부위) {
-      const sh = geoZone.get(z.이름)?.모양 ?? [];
+    for (const [i, z] of game.부위.entries()) {
+      // A zone whose name an earlier zone of the unit has (the Veracitor's rear hip and rear leg, both back_leg): its
+      // own shape, at its place in the sheet, and its own material in the model, '<name>#<its place>' (HD2 bake rule
+      // 2026-12-03); the first keeps the name.
+      const id = game.부위.findIndex(o => o.이름 === z.이름) < i ? `${z.이름}#${i}` : z.이름;
+      const sh = (geo.부위[i]?.이름 === z.이름 ? geo.부위[i] : geoZone.get(z.이름))?.모양 ?? [];
       const mainOnly = z.체력 === -1;
       const same = s.parts.filter(p => (p.hp === z.체력 || (mainOnly && (p.mainOnly || p.hp === m.hp))) && p.armor === z.장갑
         && p.durability === pct(z.내구) && p.toMain === pct(z.본체_전달) && (p.exdr == null || p.exdr === z.폭발_저항));
@@ -239,10 +252,10 @@ export async function blastZonesText() {
       const at = sh.length ? placeOf(sh) : new Set(), score = p => 100 * wordsOf(`${p.id} ${p.sourcePart ?? ''}`).filter(w => wordsOf(z.이름).includes(w)).length
         + 10 * sidesOf(`${p.id} ${p.sourcePart ?? ''}`).filter(w => sidesOf(z.이름).includes(w)).length
         + placeWords(`${p.id} ${p.sourcePart ?? ''}`).filter(w => at.has(w)).length;
-      const part = same.find(p => p.id === ZONE_PART[s.id]?.[z.이름]) ?? (same.length > 1 ? same.reduce((best, p) => (score(p) > score(best) ? p : best)) : same[0]);
+      const part = same.find(p => p.id === ZONE_PART[s.id]?.[id]) ?? (same.length > 1 ? same.reduce((best, p) => (score(p) > score(best) ? p : best)) : same[0]);
       // A zone with no shape in the sheet (the Leviathan's tail, the Brawler's head) still has its triangles in the
       // model: painted by its part, kept out of the blast sim (user request 2026-12-02).
-      if (!sh.length) { (bare[s.id] ??= []).push([z.이름, part?.id ?? 0]); continue; }
+      if (!sh.length) { (bare[s.id] ??= []).push([id, part?.id ?? 0]); continue; }
       // con: the zone's bleed health past its own (체질). What the zone can pass to the main body over its life
       // (combat.js transferCap) is its health and bleed health where the site part has that cap (overflowCap), no cap
       // where it has none; a zone without a site part is assumed capped, the less favourable side (user decision
@@ -252,7 +265,7 @@ export async function blastZonesText() {
       // What destroying it does (적.json): kill (파괴시_처치), knock down (파괴시_쓰러짐, the matchup's 'down'), bleed out
       // once the bleed health runs out too (출혈), or nothing for a zone that cannot be destroyed (불사).
       const ends = z.불사 ? {} : { ...(z.파괴시_처치 && { fatal: true }), ...(z.파괴시_쓰러짐 && { down: true }), ...(z.출혈 && { bleed: true }) };
-      zones.push({ id: z.이름, ...(part && { part: part.id, name: part.name }), hp: mainOnly ? m.hp : z.체력, ...(con && { con }), ...(mainOnly && { mainOnly: true }), ...(cap != null && { cap }),
+      zones.push({ id, ...(part && { part: part.id, name: part.name }), hp: mainOnly ? m.hp : z.체력, ...(con && { con }), ...(mainOnly && { mainOnly: true }), ...(cap != null && { cap }),
         ...(z.불사 && { immortal: true }), ...(part?.prerequisite && { cond: true }), ...losOf(z), armor: z.장갑, durability: pct(z.내구), toMain: pct(z.본체_전달), exdr: z.폭발_저항, ...ends,
         ...(sh.some(x => x.est) && { est: true }), sh: sh.map(({ est, ...x }) => x) });
     }
