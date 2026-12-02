@@ -202,10 +202,7 @@ function modelZones(enemy, layers, row) {
 function anatomyModel(enemy, row) {
   if (!enemyModelParts[enemy.id]) return '';
   const raw3d = row.role === 'main' || row.role === 'pool', { file, highlight, cover, glass } = modelZones(enemy, raw3d ? [] : anatomyLayers(enemy, row), raw3d ? null : row);
-  // A row with nothing to paint says so (user decision 2026-12-03: the Berserker's shoulder plates are in the game's data
-  // but have no shape in its model, as the HD2 project found in the game files).
-  const none = !raw3d && !highlight.length ? html`<p class="faint">${L('게임 모델에 이 부위의 모양이 따로 없어 칠하지 않았습니다.', 'The game model has no shape of its own for this part, so nothing is painted.')}</p>` : '';
-  return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${raw3d ? '' : raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}' data-glass='${JSON.stringify(glass)}'`)}></model-3d>${none}`;
+  return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${raw3d ? '' : raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}' data-glass='${JSON.stringify(glass)}'`)}></model-3d>`;
 }
 
 // The same 3D model in a part's photo sheet, the part in green, with no button (user requests 2026-12-01; a click-to-load

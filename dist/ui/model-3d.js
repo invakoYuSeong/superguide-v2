@@ -96,7 +96,10 @@ class Model3d extends Base {
     loadModel(new URL(`../assets/${this.folder}/${file}`, import.meta.url).href).then(async gltf => {
       if (token !== this.token || !this.renderer) return;
       const model = gltf.scene, fix = FIX[file] ?? {};
-      model.traverse(o => { if (o.isMesh) { o.userData.zone = o.material.name; o.userData.map = o.material.map ?? null; o.userData.later = !shownByDefault(o); } });
+      // see: a see-through piece keeps its own colour and opacity (the Gatekeeper's and Veracitor's cockpit shield, shown
+      // by default since the user's decision of 2026-12-03, a dark blue glass).
+      model.traverse(o => { if (o.isMesh) { o.userData.zone = o.material.name; o.userData.map = o.material.map ?? null; o.userData.later = !shownByDefault(o);
+        o.userData.see = o.material.transparent ? { color: o.material.color.clone(), emissive: o.material.emissive?.clone() ?? new THREE.Color(0), opacity: o.material.opacity } : null; } });
       if (this.model) { this.scene.remove(this.model); disposeScene(this.model); } // the previous model's GPU memory
       this.model = model;
       this.paint();
@@ -139,8 +142,9 @@ class Model3d extends Base {
       o.visible = !o.userData.later || flesh;
       if (on && o.visible) lit++;
       o.material.dispose();
-      o.material = new THREE.MeshStandardMaterial({ map: on ? null : map, color: on ? GREEN : map ? '#ffffff' : MODEL, emissive: on ? GREEN : '#000000', emissiveIntensity: on ? 0.25 : 0,
-        roughness: 0.75, metalness: 0, side: THREE.DoubleSide, clippingPlanes: this.ground ? [ABOVE] : [], transparent: see, opacity: see ? 0.25 : 1, depthWrite: !see });
+      const own = !on && !see && o.userData.see;
+      o.material = new THREE.MeshStandardMaterial({ map: on ? null : map, color: on ? GREEN : own ? own.color : map ? '#ffffff' : MODEL, emissive: on ? GREEN : own ? own.emissive : '#000000', emissiveIntensity: on ? 0.25 : own ? 1 : 0,
+        roughness: 0.75, metalness: 0, side: THREE.DoubleSide, clippingPlanes: this.ground ? [ABOVE] : [], transparent: see || !!own, opacity: see ? 0.25 : own ? own.opacity : 1, depthWrite: !see && !own });
     });
     const note = this.querySelector('.model-3d-note');
     note.hidden = !this.highlight || lit > 0;
