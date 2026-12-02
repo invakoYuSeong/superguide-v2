@@ -1,9 +1,8 @@
 // Additive fallback only: never modifies the single-part combat engine.
-import { FATAL, hitDamage, known, partPool, solveMatchup, spearCannotLock } from './combat.js';
+import { FATAL, hitDamage, known, partPool, passOn, solveMatchup, spearCannotLock } from './combat.js';
 import { L } from './i18n.js';
 
 const MAX_HITS = 20000;
-const floor = value => Math.floor(value + 1e-9);
 const optionalKnown = (object, key) => !Object.hasOwn(object, key) || known(object[key]);
 export const ACCUMULATION_SUMMARY = L('덩어리를 하나씩 터뜨리며 본체를 깎는 누적 경로입니다.', 'Cumulative route: pop the lumps one by one to wear down main health.');
 
@@ -41,10 +40,9 @@ function instanceTrace(enemy, part, mode, options) {
     shots.push(transfers);
     for (const { damage, times } of impacts) for (let i = 0; i < times; i++) {
       const partDamage = damage.direct + damage.explosion;
-      let transfer = split
-        ? [damage.direct, ...damage.blasts.map(blast => blast.toPart)].reduce((sum, value) => sum + floor(value * part.toMain / 100), 0)
-        : floor(partDamage * part.toMain / 100);
-      if (part.overflowCap) { transfer = Math.min(transfer, capLeft); capLeft -= transfer; }
+      const passed = passOn(split ? [damage.direct, ...damage.blasts.map(blast => blast.toPart)] : [partDamage], part.toMain, part.overflowCap, capLeft, options.legacyTransfer);
+      const transfer = passed.transfer;
+      capLeft = passed.left;
       partLeft -= partDamage;
       const mainDamage = transfer + damage.mainExplosion + (partLeft <= 0 ? part.destroyMainDamage || 0 : 0);
       transfers.push(mainDamage);

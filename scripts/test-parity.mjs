@@ -114,7 +114,9 @@ for (const expected of golden.combat) {
   // engine blocked, so shieldShots false replays it.
   // Deliberate change (user request 2026-11-30): a blast now catches as many pieces of a part as the game's part
   // shapes say (combat.js positionPieces); the legacy engine counted one, so blastParts 1 replays it.
-  const { rows, best } = solveMatchup(enemy, withHitAssumption(mode, options), { ...options, blastParts: 1, blastRoutes: false, shieldShots: false });
+  // Deliberate change (user decision 2026-12-02 to follow helldiversotl.com): what a part passes on to main is held to
+  // what it has left to take before its share and rounded up (combat.js passOn); legacyTransfer replays the old rule.
+  const { rows, best } = solveMatchup(enemy, withHitAssumption(mode, options), { ...options, blastParts: 1, blastRoutes: false, shieldShots: false, legacyTransfer: true });
   const label = `${expected.enemy} × ${expected.weapon}/${expected.mode} ${JSON.stringify(expected.options)}`;
   const pairIds = { 'hive-guard': 'claw-both', 'brood-commander': 'claw-both', 'alpha-commander': 'claw-both', 'vox-engine': 'cannon-both' };
   const pairRows = rows.filter(row => row.target.id === pairIds[enemy.id]);
@@ -313,7 +315,7 @@ for (const guide of factionGuides) for (const unit of guide.units) for (const ch
   }
   const expected = recorded.get(`${guide.id}/${unit.enemy}/${choice}`);
   picks++;
-  const pick = recommend(unit, choice, legacyEnemy(findEnemy(unit.enemy)), { blastRoutes: false, shieldShots: false });
+  const pick = recommend(unit, choice, legacyEnemy(findEnemy(unit.enemy)), { blastRoutes: false, shieldShots: false, legacyTransfer: true });
   // Flak picks recorded without a count are counted now with the default fragment hits (user request 2026-11-27).
   const nowCounted = newlyCounted.has(choice) && expected.row === null && pick.route;
   if (nowCounted) countedPicks++;

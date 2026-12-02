@@ -7,7 +7,7 @@
 //   the most exact count, where version 1 used each hull's axis-aligned bounding box);
 // - a zone immune to explosions (ExDR 100) and the body outside every zone pass the blast to the main body once per
 //   explosion, at the nearest of them, instead of once for each.
-import { hitDamage, explosionsOf } from './combat.js';
+import { hitDamage, explosionsOf, passOn } from './combat.js';
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -150,7 +150,7 @@ const outerOf = attack => Math.max(0, ...explosionsOf(attack).map(b => (Number.i
 
 /**
  * One round of `attack` going off at p next to `enemy` (a blastZones entry): its direct hit on the part it touches
- * (strike), then its explosions. strike: {zone, d, damage, transfer, toMain} or null, when p is within 30 cm of a
+ * (strike), then its explosions. strike: {zone, d, damage, toMain} or null, when p is within 30 cm of a
  * standing part and the attack has direct damage (user request 2026-11-30: the simulation counts the direct hit too;
  * on the ground or in mid-air there is none).
  * rows: every zone, nearest first, with distance d, strength (largest falloff factor of its explosions; 0 and capped
@@ -185,10 +185,10 @@ export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
         continue;
       }
       const toPart = hit.explosion ?? 0;
-      // transfer: the share of its damage the zone passes on (capped below). A partial explosive resistance only
-      // lowers what the zone takes (combat.js hitDamage; user decision 2026-11-30); the main body is hit directly
-      // once per blast, through the zones immune to explosions or the body (`direct` below).
-      rows.push({ zone, d, factor, redirected, toPart, transfer: Math.floor(toPart * zone.toMain / 100 + 1e-9), seen, pt: reach?.pt });
+      // What the zone passes on is worked out per blast (combat.js passOn, its cap below). A partial explosive
+      // resistance only lowers what the zone takes (combat.js hitDamage; user decision 2026-11-30); the main body is hit
+      // directly once per blast, through the zones immune to explosions or the body (`direct` below).
+      rows.push({ zone, d, factor, redirected, toPart, seen, pt: reach?.pt });
     }
     rows.sort((a, b) => a.d - b.d);
     // One blast wears down at most the MAX_PARTS nearest parts it reaches (game measurement 2026-12-02: a grenade on a
@@ -199,7 +199,7 @@ export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
     let placed = 0;
     for (const row of rows) {
       if (!(row.factor > 0) || row.redirected) continue;
-      if (placed++ >= MAX_PARTS) Object.assign(row, { factor: 0, toPart: 0, transfer: 0, capped: true });
+      if (placed++ >= MAX_PARTS) Object.assign(row, { factor: 0, toPart: 0, capped: true });
     }
     const body = reachOf(enemy.base, p, standing.flatMap(z => z.sh), outer, losFree(main, inner));
     if (body && body.d < outer) take(body.d, null);
@@ -211,13 +211,13 @@ export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
       const near = standing.map(zone => ({ zone, d: nearest(zone.sh, p) })).sort((a, b) => a.d - b.d)[0];
       if (near && near.d <= TOUCH) {
         const damage = hitDamage({ standard: attack.standard, durable: attack.durable, ap: attack.ap }, near.zone, main).direct ?? 0;
-        strike = { ...near, damage, transfer: Math.floor(damage * near.zone.toMain / 100 + 1e-9) };
+        strike = { ...near, damage };
       }
     }
     return { rows, direct, strike };
   };
-  // Blasts in the same spot, one after another, as combat.js counts impacts: a zone passes at most its cap to the
-  // main body over its life (overflowCap) and takes damage until its health and bleed health (con) are gone, then is
+  // Blasts in the same spot, one after another, as combat.js counts impacts: a zone with the cap (overflowCap) passes
+  // on only what it has left to take (combat.js passOn; cap: its health and bleed health, none without it) and takes damage until its health and bleed health (con) are gone, then is
   // destroyed. What ends it, as the matchup counts (FATAL kill, bleed, down): a zone that kills at 0 health, one that
   // knocks the enemy down at 0, one that bleeds out at minus its bleed health, or the main health reaching 0 (bleeding
   // out on the main's bleed health where it has one). A zone that cannot be destroyed (immortal) never ends it.
@@ -230,8 +230,8 @@ export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
     // The direct hit first, then the blast, as the matchup counts an impact and its explosion.
     const st = now.strike;
     if (st && st.damage > 0) {
-      const s = state.get(st.zone), transfer = Math.min(st.transfer, s.cap);
-      s.cap -= transfer; toMain += transfer; s.hp -= st.damage; damaged = true;
+      const s = state.get(st.zone), pass = passOn([st.damage], st.zone.toMain, s.cap < Infinity, s.cap);
+      s.cap = pass.left; toMain += pass.transfer; s.hp -= st.damage; damaged = true;
       const end = ends(st.zone, s.hp);
       if (end) { by = st.zone; how = end; }
       if (s.hp <= -(st.zone.con || 0)) { gone.add(st.zone); broke = true; }
@@ -239,9 +239,9 @@ export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
     for (const row of now.rows) {
       const s = state.get(row.zone);
       if (row.redirected || !(row.factor > 0)) continue;
-      const transfer = Math.min(row.transfer, s.cap);
-      s.cap -= transfer;
-      toMain += transfer;
+      const pass = passOn([row.toPart], row.zone.toMain, s.cap < Infinity, s.cap);
+      s.cap = pass.left;
+      toMain += pass.transfer;
       if (row.toPart > 0) { s.hp -= row.toPart; damaged = true; }
       const end = ends(row.zone, s.hp);
       if (end && (!by || end === 'kill' && how !== 'kill')) { by = row.zone; how = end; }
@@ -254,10 +254,16 @@ export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
     return { toMain, by, how, damaged };
   };
   const shown = now;
+  // The table shows the first blast, with the cap applied (as blast() below passes it on: the direct hit first).
+  const capOf = zone => zone.cap ?? Infinity, firstLeft = new Map();
+  const shownPass = (zone, amount) => {
+    const pass = passOn([amount], zone.toMain, capOf(zone) < Infinity, firstLeft.get(zone) ?? capOf(zone));
+    firstLeft.set(zone, pass.left);
+    return pass.transfer;
+  };
+  if (shown.strike) shown.strike.toMain = shown.strike.damage > 0 ? shownPass(shown.strike.zone, shown.strike.damage) : 0;
+  for (const row of shown.rows) row.toMain = row.redirected || !(row.factor > 0) ? 0 : shownPass(row.zone, row.toPart);
   const first = blast();
-  // The table shows the first blast, with the cap applied.
-  for (const row of shown.rows) row.toMain = row.redirected || !(row.factor > 0) ? 0 : Math.min(row.transfer, row.zone.cap ?? Infinity);
-  if (shown.strike) shown.strike.toMain = Math.min(shown.strike.transfer, shown.strike.zone.cap ?? Infinity);
   let step = first;
   for (let n = 1; n <= 200; n++) {
     if (step.by) { kill = { hits: n, by: step.by, how: step.how }; break; }

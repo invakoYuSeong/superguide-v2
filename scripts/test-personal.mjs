@@ -7,7 +7,7 @@ import { personalWeapons, personalWeaponsCheckedAt, personalWeaponsSource } from
 import { personalProfiles, personalUnsupported, personalGroups } from '../dist/core/personal-combat.js';
 import { enemies, weaponProfiles } from '../dist/data/combat-data.js';
 import { stratagems } from '../dist/core/catalog.js';
-import { solveMatchup, withHitAssumption } from '../dist/core/combat.js';
+import { passOn, solveMatchup, withHitAssumption } from '../dist/core/combat.js';
 import { compareAttacks, resolveAttack } from '../dist/core/compare.js';
 import { encodeLoadout, decodeLoadout, loadoutFactions, loadoutCoverage, suggestFixes, loadoutView } from '../dist/core/loadout.js';
 import { parseRoute, formatRoute } from '../dist/core/route.js';
@@ -43,13 +43,13 @@ for (const [weaponId, expectedHits, expectedSteps] of [
   ['autocannon', 9, [
     ['head-chunk', 6, 1, 6, 3780], ['stomach-chunk', 2, 1, 2, 822], ['leg', 1, 1, 1, 411],
   ]],
-  ['machine-gun', 54, [
-    ['head-chunk', 6, 6, 36, 3924], ['stomach-chunk', 2, 7, 14, 882], ['leg', 1, 4, 4, 252],
+  ['machine-gun', 53, [
+    ['head-chunk', 6, 6, 36, 3960], ['stomach-chunk', 2, 7, 14, 882], ['leg', 1, 3, 3, 189],
   ]],
 ]) {
   const attack = weaponProfiles[weaponId].modes[0];
-  // MG head = floor(90*.75+23*.25)=73, transfer=floor(73*1.5)=109;
-  // six 400-HP heads: 36 hits/3924 main; stomach+legs: 63 main per hit.
+  // MG head = floor(90*.75+23*.25)=73, transfer=ceil(73*1.5)=110 (combat.js passOn, rounded up);
+  // six 400-HP heads: 36 hits/3960 main; stomach+legs: 63 main per hit.
   // AC head = floor(325*.75+260*.25)=308 direct + floor(150*.75)=112 blast;
   // (308+112)*1.5=630 main; the 25% the part's ExDR blocks is lost (user decision 2026-11-30).
   // Stomach/leg: 299+112=411 main.
@@ -111,7 +111,14 @@ eq(solveAccumulation(redirectSequence, { ...sequenceMode, explosion: 100, explos
 const roundingSequence = changedSequence({ hp: 1, count: 5, toMain: 50 }, { hp: 5 });
 const roundingMode = { ...sequenceMode, standard: 1, durable: 1, explosion: 1, explosionAp: 3 };
 eq(solveAccumulation(roundingSequence, roundingMode).hits, 5, 'legacy combined transfer rounding');
-eq(solveAccumulation(roundingSequence, { ...roundingMode, explosions: [{ standard: 1, durable: 1, ap: 3 }] }), null, 'explicit separate blast rounds transfer separately');
+// Separate blasts pass on separately, each rounded up (combat.js passOn): 1 x 50% twice gives 2 per chunk, not 0.
+eq(solveAccumulation(roundingSequence, { ...roundingMode, explosions: [{ standard: 1, durable: 1, ap: 3 }] }).hits, 3, 'explicit separate blast rounds each transfer up');
+// What a part passes on to main (combat.js passOn, helldiversotl.com rule): rounded up on the game's float share, so a
+// frag grenade's 390 on a Charger's back (50%) and middle (60%) legs gives 195 + 235 = 430 (game measurement
+// 2026-12-02); a capped part holds the damage to what it has left before its share (650 on 300 left at 80%: 240).
+eq(passOn([390], 50, false, Infinity).transfer + passOn([390], 60, false, Infinity).transfer, 430, 'Charger legs pass on 430');
+eq(passOn([650], 80, true, 300), { transfer: 240, left: 0 }, 'the cap holds the damage before the share');
+eq(passOn([300], 150, false, Infinity).transfer, 450, 'a 150% part passes on 450 for 300');
 const rankedSequence = { ...sequenceEnemy, main: { ...sequenceEnemy.main, hp: 500 }, parts: [
   { ...sequenceEnemy.parts[0], id: 'slow', hp: 200, toMain: 50, count: 6 },
   { ...sequenceEnemy.parts[0], id: 'fast', hp: 200, toMain: 150, count: 2 },

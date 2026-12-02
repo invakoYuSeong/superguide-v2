@@ -22,6 +22,29 @@ export const armorFactor = (ap, armor) => ap < armor ? 0 : ap === armor ? 0.65 :
 // Static constitution is extra health that never decays (not a bleed timer).
 export const partPool = part => part.hp + (part.staticConstitution || 0);
 const transferCap = part => partPool(part) + (part.constitution || 0) + (part.transferExtraHealth || 0);
+// What a part passes on to main health for one hit, as helldiversotl.com/research/explosion-line-of-sight has it (game
+// code 7.1.0; user decision 2026-12-02 to follow that site): each amount the part takes (`amounts`: the direct hit and
+// each blast where they count apart) is first held to what a part with the cap (`capped`) has left to take (`left`,
+// its health and bleed health, transferCap), then multiplied by its share and rounded up. The game data stores the share
+// as a 32-bit float (AffectsMainHealth, read as one in the game data sheets), so it and the product are worked out in
+// single precision: 0.6 is a hair above 0.6 and 390 x 0.6 a hair above 234, as a frag grenade on a Charger showed (390
+// off two legs, 50% and 60%, and 430 off main: 195 + 235, game measurement 2026-12-02; plain doubles give 429).
+// Returns {transfer, left}.
+// legacy: the site's rule before (rounded down, the cap held on the share passed on), which test-parity.mjs replays.
+export function passOn(amounts, toMain, capped, left, legacy = false) {
+  if (legacy) {
+    const transfer = Math.min(amounts.reduce((sum, amount) => sum + floor(amount * toMain / 100), 0), capped ? left : Infinity);
+    return { transfer, left: capped ? left - transfer : left };
+  }
+  const share = Math.fround(toMain / 100);
+  let transfer = 0;
+  for (const amount of amounts) {
+    const taken = capped ? Math.min(amount, Math.max(0, left)) : amount;
+    if (capped) left -= taken;
+    transfer += taken > 0 ? Math.ceil(Math.fround(taken * share)) : 0;
+  }
+  return { transfer, left };
+}
 
 // Attacks list their explosions explicitly, or carry one legacy explosion field
 // (where an explicit `explosionDurable: null` means "unverified", not "same").
@@ -274,17 +297,17 @@ function solveImpacts(enemy, target, attack, options) {
         applied++;
         const { direct, explosion, mainExplosion, blasts } = event.damage;
         const partDamage = direct + explosion;
-        let transfer = splitTransfer
-          ? [direct, ...blasts.map(blast => blast.toPart)].reduce((sum, amount) => sum + floor(amount * part.toMain / 100), 0)
-          : floor(partDamage * part.toMain / 100);
-        if (part.overflowCap) { transfer = Math.min(transfer, capLeft); capLeft -= transfer; }
+        const passed = passOn(splitTransfer ? [direct, ...blasts.map(blast => blast.toPart)] : [partDamage], part.toMain, part.overflowCap, capLeft, options.legacyTransfer);
+        const transfer = passed.transfer;
+        capLeft = passed.left;
         mainLeft -= transfer + mainExplosion;
         // A sticky thermite charge burns on into main health once per shot (attack.mainDot; data audit 2026-11-27).
         if (attack.mainDot && applied === perShot && !target.isolated) mainLeft -= attack.mainDot.total;
         for (const piece of others) {
           if (piece.left <= 0 || !explosion) continue;
-          let passed = splitTransfer ? blasts.reduce((sum, blast) => sum + floor((blast.toPart || 0) * part.toMain / 100), 0) : floor(explosion * part.toMain / 100);
-          if (part.overflowCap) { passed = Math.min(passed, piece.cap); piece.cap -= passed; }
+          const pass = passOn(splitTransfer ? blasts.map(blast => blast.toPart || 0) : [explosion], part.toMain, part.overflowCap, piece.cap, options.legacyTransfer);
+          const passed = pass.transfer;
+          piece.cap = pass.left;
           piece.left -= explosion;
           mainLeft -= passed; spreadMain += passed;
         }
@@ -504,8 +527,9 @@ function blastPhase(stream, target, main, options) {
   for (const attack of hits) {
     const d = hitDamage(attack, target, main, options);
     if (![d.direct, d.explosion, d.mainExplosion].every(known)) return { loss };
-    let transfer = Math.floor((d.direct + d.explosion) * (target.toMain ?? 100) / 100);
-    if (target.overflowCap) { transfer = Math.min(transfer, capLeft); capLeft -= transfer; }
+    const passed = passOn([d.direct + d.explosion], target.toMain ?? 100, target.overflowCap, capLeft, options.legacyTransfer);
+    const transfer = passed.transfer;
+    capLeft = passed.left;
     loss += transfer + d.mainExplosion;
     partLeft -= d.direct + d.explosion;
     if (loss >= main.hp) return { loss: main.hp, outcome: main.constitution && loss < main.hp + main.constitution ? 'bleed' : 'kill', via: 'main' };
