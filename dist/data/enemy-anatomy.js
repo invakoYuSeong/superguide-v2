@@ -5767,7 +5767,7 @@ export const enemyAnatomy = {
     "name": "Pelvis",
     "part": "pelvis",
     "hp": 500,
-    "armor": 1,
+    "armor": 2,
     "durability": 0,
     "exdr": 100,
     "toMain": 75,
@@ -5777,7 +5777,10 @@ export const enemyAnatomy = {
     "images": [
      "Rocket Devastator Pelvis Front.png",
      "Rocket Devastator Pelvis Side.png"
-    ]
+    ],
+    "game": {
+     "armor": 1
+    }
    },
    {
     "name": "Legs",

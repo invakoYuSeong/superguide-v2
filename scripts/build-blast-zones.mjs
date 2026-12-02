@@ -52,9 +52,9 @@ const EQUIPMENT = [
   [/^0x(9ab036439f74c115|8372619b2702d743)/, ['Fusion Cannons']],
 ];
 // Zones painted as a site part their values do not match, for the 3D model only (the blast sim keeps them partless):
-// the Rocket Devastator's pelvis is armor 2 in the game sheet, its wiki Pelvis row armor 1, so only the two small
-// right_hip zones (armor 1) matched and the row stayed nearly unpainted (user decision 2026-12-02: paint it for now).
-const PAINT = { 'rocket-devastator': { pelvis: 'pelvis' } };
+// the Rocket Devastator's two small right_hip zones (armor 1) sit on its Pelvis, which follows the game sheet's pelvis
+// zone at armor 2 (user decision 2026-12-02).
+const PAINT = { 'rocket-devastator': { right_hip: 'pelvis' } };
 
 // The part id a row name stands for on this enemy (its site part), else the row name itself (a row the matchup leaves
 // out, which ui/views/enemy-extra.js matches by name).

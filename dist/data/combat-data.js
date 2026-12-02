@@ -376,6 +376,9 @@ const originalEnemies = [
     // Every part matches Wiki Anatomy revision 138979 (checked 2026-10-22).
     // Parts after the legacy ones were added then.
     anatomyRevision: 138979, anatomyCheckedAt: '2026-10-22',
+    // The game data sheet gives the pelvis armor 2 (user decision 2026-12-02: follow the game).
+    anatomyGame: { 'pelvis.armor': { wiki: 1, source: 'Game data sheet, game build 26568081' } },
+    anatomyLegacy: { 'pelvis.armor': 1 },
     parts: [
       part('head', '머리', 110, 1, 0, 100, 100, true, 'kill', '어깨 로켓 포드 사이의 작은 얼굴을 직접 맞히세요.', { sourcePart: 'Head' }),
       part('stomach', '복부', 350, 1, 0, 100, 100, true, 'kill', '가슴 장갑 아래의 얇은 허리를 노리세요.', { sourcePart: 'Stomach' }),
@@ -383,7 +386,7 @@ const originalEnemies = [
       part('torso', '흉부 장갑', 425, 3, 30, 100, 100, true, 'kill', '넓어서 맞히기 쉽지만 머리·복부보다 높은 관통이 필요합니다.', { sourcePart: 'Torso' }),
       part('shoulder', '어깨 한쪽', 150, 2, 0, 100, 25, true, 'break', '팔이 붙은 어깨 장갑 하나입니다. 부숴도 죽지 않습니다.', { sourcePart: 'Shoulders (2)' }),
       part('arm', '팔 한쪽', 260, 1, 0, 100, 50, false, 'break', '무기를 든 팔 하나입니다. 부숴도 죽지 않습니다.', { sourcePart: 'Arms (2)' }),
-      part('pelvis', '골반부', 500, 1, 0, 100, 75, true, 'kill', '허리 아래 골반을 맞히세요. 파괴하면 죽습니다.', { sourcePart: 'Pelvis' }),
+      part('pelvis', '골반부', 500, 2, 0, 100, 75, true, 'kill', '허리 아래 골반을 맞히세요. 파괴하면 죽습니다.', { sourcePart: 'Pelvis' }),
       part('leg', '다리 한쪽', 500, 2, 30, 100, 60, true, 'kill', '다리 하나를 계속 맞히세요. 파괴하면 죽습니다.', { sourcePart: 'Legs (2)' }),
       part('rockets', '로켓', 200, 0, 0, 100, 100, true, 'break', '로켓 포드에 실린 로켓입니다. 부숴도 죽지 않지만 피해가 모두 본체로 전달됩니다.', { sourcePart: 'Rockets' }),
     ],
