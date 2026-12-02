@@ -224,7 +224,8 @@ export const MEASURED = {
   veto: { reload: 4.2 },
   trident: { heatCapacity: { seconds: 2.8, shots: 14, raw: '2.8s (14)' } },
   sai: { heatCapacity: { seconds: 4.6, shots: 62, raw: '4.6s (62)' } },
-  frag: { fuse: 2.5 },
+  // The frag grenade keeps the wiki fuse 2.4 s, the same as the game files; the meter's 2.5 s likely took in the throw
+  // (user decision 2026-12-02).
 };
 
 // Wiki infobox traits shown as badges on the gear page, in this order.

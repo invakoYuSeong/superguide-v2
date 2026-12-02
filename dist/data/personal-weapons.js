@@ -7352,7 +7352,7 @@ export const personalWeapons = [
     dot: { element: null, perSecond: null, duration: null, raw: null },
     heatCapacity: { seconds: null, shots: null, raw: null },
     swingsPerMinute: null,
-    fuse: 2.5,
+    fuse: 2.4,
     throwableCapacity: 6,
     shield: null,
     notes: ['유형 불일치: 분류=standard-throwables, 인포박스 weapon_type=Standard. 인포박스 값을 우선합니다.', '재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', 'variants는 원본 공격·부가 피해별 수치입니다. 하위 level은 충전 단계가 아닌 연결 깊이이며, 동시 명중이나 선택 가능한 모드라고 단정하지 않습니다.', '파편 variant는 파편 1개의 피해입니다. 폭발 1회당 개수는 shrapnelCount이며, 실제로 맞는 파편 수는 거리·각도에 따라 달라 합산하지 않습니다.'],
