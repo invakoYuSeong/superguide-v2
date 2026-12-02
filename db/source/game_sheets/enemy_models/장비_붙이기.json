@@ -5429,6 +5429,158 @@
      ]
     }
    ]
+  },
+  {
+   "조립": "cyborg_turret_small_autocannon",
+   "부모_엔티티": "content/fac_cyborgs/turrets/cyborg_turret_small_autocannon/cyborg_turret_small_autocannon",
+   "몸": "cyborg_turret_small_autocannon",
+   "glb": "적_모델/cyborg_turret_small_autocannon.glb",
+   "장비": [
+    {
+     "장비": "cyborg_turret_base",
+     "unit": "content/env_cyborg/cyborg_turret_base/cyborg_turret_base",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "",
+       "자리_이름": "받침(레벨 배치)",
+       "행렬": [
+        0.999902,
+        -0.0,
+        -0.014018,
+        -0.004043,
+        0.0,
+        1.0,
+        -0.0,
+        -2.2558,
+        0.014018,
+        -0.0,
+        0.999902,
+        -0.111101,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "레벨 배치(장착 표, 프리팹에 없음): 레벨 1908 개의 포탑 인스턴스 20 중 아래 받침 {'cyborg_turret_tall': 2, 'cyborg_turret_base': 9, 'cyborg_turret_aa_base': 9}. cyborg_turret_base 9 곳의 상대 자리 묶음 5 중 가장 흔한 4 곳(포탑 기준 받침 x 0.0, y 0.1, z -2.3 m, yaw 0 도, Stingray Z 위), 행렬은 레벨 0x09ad0cdab90639b0. 받침은 이 포탑 아래에 레벨이 가장 많이 놓은 것, 위키 아이콘 그림과 같은 꼴(12-02)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cyborg_turret_autocannons",
+   "부모_엔티티": "content/fac_cyborgs/turrets/cyborg_tank_turret_autocannons/cyborg_turret_autocannons",
+   "몸": "cyborg_tank_turret_autocannons",
+   "glb": "적_모델/cyborg_tank_turret_autocannons.glb",
+   "장비": [
+    {
+     "장비": "cyborg_turret_base",
+     "unit": "content/env_cyborg/cyborg_turret_base/cyborg_turret_base",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "",
+       "자리_이름": "받침(레벨 배치)",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        0.022253,
+        0.0,
+        1.0,
+        -0.0,
+        -2.352679,
+        0.0,
+        -0.0,
+        1.0,
+        -0.431961,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "레벨 배치(장착 표, 프리팹에 없음): 레벨 1908 개의 포탑 인스턴스 62 중 아래 받침 {'cyborg_turret_tall': 9, 'cyborg_turret_base': 55, 'cyborg_turret_aa_base': 2}. cyborg_turret_base 55 곳의 상대 자리 묶음 15 중 가장 흔한 18 곳(포탑 기준 받침 x 0.0, y 0.4, z -2.4 m, yaw 0 도, Stingray Z 위), 행렬은 레벨 0x1aa04d288591f746. 받침은 이 포탑 아래에 레벨이 가장 많이 놓은 것, 위키 아이콘 그림과 같은 꼴(12-02)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cyborg_turret_mortar",
+   "부모_엔티티": "content/fac_cyborgs/turrets/cyborg_tank_turret_mortar/cyborg_turret_mortar",
+   "몸": "cyborg_tank_turret_mortar",
+   "glb": "적_모델/cyborg_tank_turret_mortar.glb",
+   "장비": [
+    {
+     "장비": "cyborg_turret_base",
+     "unit": "content/env_cyborg/cyborg_turret_base/cyborg_turret_base",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "",
+       "자리_이름": "받침(레벨 배치)",
+       "행렬": [
+        -0.051874,
+        -0.0,
+        -0.998654,
+        8e-06,
+        0.0,
+        1.0,
+        -0.0,
+        -2.291012,
+        0.998654,
+        -0.0,
+        -0.051874,
+        1e-06,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "레벨 배치(장착 표, 프리팹에 없음): 레벨 1908 개의 포탑 인스턴스 34 중 아래 받침 {'cyborg_turret_tall': 2, 'cyborg_turret_base': 32, 'cyborg_turret_aa_base': 0}. cyborg_turret_base 32 곳의 상대 자리 묶음 6 중 가장 흔한 15 곳(포탑 기준 받침 x 0.0, y 0.0, z -2.3 m, yaw 270 도, Stingray Z 위), 행렬은 레벨 0x111006f8f592e693. 받침은 이 포탑 아래에 레벨이 가장 많이 놓은 것, 위키 아이콘 그림과 같은 꼴(12-02)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cyborg_turret_heavycannon",
+   "부모_엔티티": "content/fac_cyborgs/turrets/cyborg_tank_turret_cannon/cyborg_turret_heavycannon",
+   "몸": "cyborg_tank_turret_cannon",
+   "glb": "적_모델/cyborg_tank_turret_cannon.glb",
+   "장비": [
+    {
+     "장비": "cyborg_turret_tall",
+     "unit": "content/env_cyborg/cyborg_turret_tall/cyborg_turret_tall",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "",
+       "자리_이름": "받침(레벨 배치)",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        0.0,
+        -0.0,
+        1.0,
+        0.0,
+        -7.45,
+        0.0,
+        -0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "레벨 배치(장착 표, 프리팹에 없음): 레벨 1908 개의 포탑 인스턴스 11 중 아래 받침 {'cyborg_turret_tall': 7, 'cyborg_turret_base': 4, 'cyborg_turret_aa_base': 0}. cyborg_turret_tall 7 곳의 상대 자리 묶음 6 이 흩어져(가장 흔한 묶음 2 곳) 모든 자리의 축별 가운데 값에 가장 가까운 자리(포탑 기준 받침 x 0.0, y 0.0, z -7.45 m, yaw 0 도, Stingray Z 위), 행렬은 레벨 0x55a653b590117fef. 받침은 이 포탑 아래에 레벨이 가장 많이 놓은 것, 위키 아이콘 그림과 같은 꼴(12-02)"
+      }
+     ]
+    }
+   ]
   }
  ]
 }

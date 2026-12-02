@@ -29,12 +29,10 @@ const pct = v => Math.round((v ?? 0) * 100);
 // Radius' only the outer, 'None' neither). Kept only when it is not 'all' (o: outer only, n: none).
 const losOf = z => (z.폭발_시야 === '바깥만' ? { los: 'o' } : z.폭발_시야 === '없음' ? { los: 'n' } : z.폭발_시야 === '모두' ? {} : (() => { throw new Error(`unknown 폭발_시야 ${z.폭발_시야}`); })());
 
-// Bodies whose new part split (HD2 letter 20261201_1331, faces to parts by the game's bones) put most faces on one or
-// two parts: the site keeps the previous split (nearest part shape) of these files, the importer leaves them alone, and
-// their assembled models are not used, until the HD2 project fixes them (user decision 2026-12-01, letter
-// 빌드PC행/20261201_1655): the Stalker (10 parts -> 1), the Wretch (7 -> 1), the War Strider (11 -> 3) and the Rocket
-// Devastator (head, shoulders and arms painted as its rocket pods, one rocket of two).
-export const HOLD = new Set(['cha_stalker.glb', 'cha_bodyhorror_bladed.glb', 'cyborg_assault_walker.glb', 'cha_soldier_rocket.glb']);
+// Bodies whose part split is held back: the site keeps its previous copy of these files, the importer leaves them
+// alone, and their assembled models are not used. None since the HD2 project's rebake of 2026-12-02 split the Stalker,
+// the Wretch, the War Strider and the Rocket Devastator again (held from 2026-12-01, most faces on one or two parts).
+export const HOLD = new Set();
 // A shield an assembled model carries (material '<shield unit>:<part>'): the site's Shield part, though the shield is not
 // one of the body's zones (user request 2026-12-01: the Devastators' shields were never painted in the part info).
 const shieldOf = name => /^[^:]*shield[^:]*:/.test(name);
@@ -50,6 +48,8 @@ const EQUIPMENT = [
   [/^cyborg_big_walker_turret_cannon/, ['Cannon Turret', 'Cannons']], [/^cyborg_top_turret_mg/, ['Fusion Gatling Guns', 'Miniguns']],
   [/^wep_scoutwalker_hmg/, ['HMG']], [/^wep_scoutwalker_rocket.*:rail/, ['Rocket Rails']], [/^wep_scoutwalker_rocket/, ['Rockets']],
   [/^illuminate_turret_wm_cannon/, ['Turrets']],
+  // The War Strider's two guns, units named only by hash, at its attach_right_gun and attach_left_gun (2026-12-02).
+  [/^0x(9ab036439f74c115|8372619b2702d743)/, ['Fusion Cannons']],
 ];
 // The part id a row name stands for on this enemy (its site part), else the row name itself (a row the matchup leaves
 // out, which ui/views/enemy-extra.js matches by name).

@@ -11,7 +11,7 @@
 // right-drag to pan, wheel to zoom. Loaded only when its fold or sheet opens.
 import * as THREE from '../vendor/three/three.module.min.js';
 import { OrbitControls } from '../vendor/three/OrbitControls.js';
-import { loadModel, loadHelldiver, PIXEL_RATIO, disposeScene } from './blast-3d.js';
+import { loadModel, loadHelldiver, PIXEL_RATIO, disposeScene, shownByDefault } from './blast-3d.js';
 import { L } from '../core/i18n.js';
 
 const MODEL = '#a9b1b9'; // a model with no texture
@@ -95,7 +95,7 @@ class Model3d extends Base {
     loadModel(new URL(`../assets/${this.folder}/${file}`, import.meta.url).href).then(async gltf => {
       if (token !== this.token || !this.renderer) return;
       const model = gltf.scene, fix = FIX[file] ?? {};
-      model.traverse(o => { if (o.isMesh) { o.userData.zone = o.material.name; o.userData.map = o.material.map ?? null; } });
+      model.traverse(o => { if (o.isMesh) { o.userData.zone = o.material.name; o.userData.map = o.material.map ?? null; o.userData.later = !shownByDefault(o); } });
       if (this.model) { this.scene.remove(this.model); disposeScene(this.model); } // the previous model's GPU memory
       this.model = model;
       this.paint();
@@ -124,14 +124,18 @@ class Model3d extends Base {
   }
 
   // The model's materials: its baked colour texture, matte (the baked colour already holds the shading's tint), and the
-  // part in green.
+  // part in green. A piece the enemy shows only later (blast-3d.js shownByDefault) stays hidden, except the flesh
+  // under armor in its own row (a cover is set): what of it lies in this row's zones or in the armor over them (the
+  // flesh a broken plate leaves, painted with the plate's zone: the Charger's side) shows, in green.
   paint() {
     if (!this.model) return;
     let lit = 0;
     this.model.traverse(o => {
       if (!o.isMesh) return;
-      const name = o.userData.zone, on = this.highlight?.has(name), see = this.highlight && this.cover.has(name), map = o.userData.map;
-      if (on) lit++;
+      const name = o.userData.zone, flesh = o.userData.later && this.cover.size > 0 && (this.highlight.has(name) || this.cover.has(name));
+      const on = this.highlight?.has(name) || flesh, see = this.highlight && this.cover.has(name) && !flesh, map = o.userData.map;
+      o.visible = !o.userData.later || flesh;
+      if (on && o.visible) lit++;
       o.material.dispose();
       o.material = new THREE.MeshStandardMaterial({ map: on ? null : map, color: on ? GREEN : map ? '#ffffff' : MODEL, emissive: on ? GREEN : '#000000', emissiveIntensity: on ? 0.25 : 0,
         roughness: 0.75, metalness: 0, side: THREE.DoubleSide, clippingPlanes: this.ground ? [ABOVE] : [], transparent: see, opacity: see ? 0.25 : 1, depthWrite: !see });

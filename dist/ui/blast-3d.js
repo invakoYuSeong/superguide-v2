@@ -42,6 +42,13 @@ export function loadModel(url) {
     return new GLTFLoader().setDRACOLoader(draco).loadAsync(url).finally(() => draco.dispose());
   });
 }
+// Whether a model piece shows as the enemy stands: not the flesh under armor (node extras `hidden`, seen once the armor
+// is off) nor an effect seen only while the enemy acts (`기본_보임` false), as the HD2 project's models mark them
+// (2026-12-02); the loader keeps a node's extras in userData, on a group above the meshes of a piece.
+export function shownByDefault(object) {
+  for (let o = object; o; o = o.parent) if (o.userData.hidden || o.userData.기본_보임 === false) return false;
+  return true;
+}
 // The Helldiver, coloured, its feet at the origin and facing -z.
 export function loadHelldiver() {
   return loadModel(new URL('../assets/character-models/avatar_helldiver.glb', import.meta.url).href).then(gltf => {
@@ -178,6 +185,7 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
       const byId = new Map(enemy.zones.map((zone, i) => [zone.id, i]));
       gltf.scene.traverse(object => {
         if (!object.isMesh) return;
+        if (!shownByDefault(object)) { object.visible = false; return; }
         const i = byId.get(object.material.name), zone = enemy.zones[i];
         object.material = new THREE.MeshStandardMaterial({ color: zone ? colorOf(zone) : BODY, roughness: 0.55, metalness: 0.1, transparent: true });
         object.castShadow = true; object.receiveShadow = true;

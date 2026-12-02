@@ -176,11 +176,6 @@
    "몸": "cha_exomech_ranged",
    "부모_엔티티": "content/fac_illuminate/cha_exomech_ranged/cha_exomech_ranged"
   },
-  "cha_illuminate_guy_staff_fake": {
-   "glb": "cha_illuminate_guy_staff_fake.glb",
-   "몸": "cha_illuminate_guy_staff_fake",
-   "부모_엔티티": "content/fac_illuminate/cha_illuminate_guy_staff/cha_illuminate_guy_staff_fake"
-  },
   "cha_illuminate_guy_staff": {
    "glb": "cha_illuminate_guy_staff.glb",
    "몸": "cha_illuminate_guy_staff",
@@ -188,6 +183,16 @@
   },
   "cha_illuminate_guy_staff_tier_2": {
    "glb": "cha_illuminate_guy_staff.glb",
+   "몸": "cha_illuminate_guy_staff",
+   "부모_엔티티": null
+  },
+  "cha_illuminate_guy_staff_shield": {
+   "glb": "cha_illuminate_guy_staff_shield.glb",
+   "몸": "cha_illuminate_guy_staff",
+   "부모_엔티티": "content/fac_illuminate/cha_illuminate_guy_staff/cha_illuminate_guy_staff"
+  },
+  "cha_illuminate_guy_staff_tier_2_shield": {
+   "glb": "cha_illuminate_guy_staff_shield.glb",
    "몸": "cha_illuminate_guy_staff",
    "부모_엔티티": null
   },
@@ -355,6 +360,26 @@
    "glb": "cyborg_tank_turret_heavycannon.glb",
    "몸": "cyborg_tank_turret_cannon",
    "부모_엔티티": "content/fac_cyborgs/turrets/cyborg_tank_turret_cannon/cyborg_tank_turret_heavycannon"
+  },
+  "cyborg_turret_autocannons": {
+   "glb": "cyborg_turret_autocannons.glb",
+   "몸": "cyborg_tank_turret_autocannons",
+   "부모_엔티티": "content/fac_cyborgs/turrets/cyborg_tank_turret_autocannons/cyborg_turret_autocannons"
+  },
+  "cyborg_turret_heavycannon": {
+   "glb": "cyborg_turret_heavycannon.glb",
+   "몸": "cyborg_tank_turret_cannon",
+   "부모_엔티티": "content/fac_cyborgs/turrets/cyborg_tank_turret_cannon/cyborg_turret_heavycannon"
+  },
+  "cyborg_turret_mortar": {
+   "glb": "cyborg_turret_mortar.glb",
+   "몸": "cyborg_tank_turret_mortar",
+   "부모_엔티티": "content/fac_cyborgs/turrets/cyborg_tank_turret_mortar/cyborg_turret_mortar"
+  },
+  "cyborg_turret_small_autocannon": {
+   "glb": "cyborg_turret_small_autocannon.glb",
+   "몸": "cyborg_turret_small_autocannon",
+   "부모_엔티티": "content/fac_cyborgs/turrets/cyborg_turret_small_autocannon/cyborg_turret_small_autocannon"
   },
   "cyborg_walker_scout": {
    "glb": "cyborg_walker_scout.glb",
