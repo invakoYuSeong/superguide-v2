@@ -51,7 +51,7 @@ for (const [id, enemy] of Object.entries(blastZones)) {
 }
 
 // The Breacher's blast placed among a Fleshmob's chunks kills it in one blast somewhere, with two parts at most
-// (MAX_PARTS, game measurement 2026-12-02).
+// (the Fleshmob's maxParts, game measurement 2026-12-02).
 {
   const attack = { standard: 0, durable: 0, explosions: explosionsOf(personalProfiles.breacher.modes[0]).filter(b => b.radius > 0) };
   const enemy = blastZones.fleshmob, { mn, mx } = boundsOf(enemy);
@@ -89,7 +89,7 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   const { weaponProfiles } = await import('../dist/data/combat-data.js');
   // The game's explosion line-of-sight mode (적.json 폭발_시야, user decision 2026-11-30 to follow it): every Fleshmob
   // part is 'outer only', so inside the grenade's 3.5 m inner radius no line is needed and all six head chunks are
-  // reached; a Charger head ('all') still needs one. One blast wears down only the two nearest (MAX_PARTS, game
+  // reached; a Charger head ('all') still needs one. One blast wears down only the two nearest on a Fleshmob (maxParts, game
   // measurement 2026-12-02), so the piece count stops at two.
   ok(blastZones.fleshmob.zones.every(z => z.los === 'o') && !blastZones.charger.zones.find(z => z.id === 'head').los, 'line-of-sight modes from the game data');
   ok(pieceCounts(blastZones.fleshmob, weaponProfiles['grenade-launcher'].modes[0])['head-chunk'] === 2, 'a grenade inside the inner radius counts two head chunks (the two-part cap)');
@@ -105,11 +105,16 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   }
   // A G-12 on the ground 1.5 m left of a Charger's middle (game measurement 2026-12-02): two left legs 800 -> 410 and
   // the main body 820, its own 390 plus 195 + 235 passed on by the legs (combat.js passOn, rounded up in single precision).
+  // With no part cap on a Charger (only the Fleshmob has one, HD2 measurement 2026-12-02) the site also reaches the right
+  // back leg across the body, which the game did not: the parts in reach are counted generously where the body shields.
   const charger = blastZones.charger, he = personalProfiles['high-explosive'].modes[0];
   const g12 = blastAt(charger, he, { x: 0.03 - 1.5 * Math.cos(Math.PI / 12), y: -0.05 - 1.5 * Math.sin(Math.PI / 12), z: 0 });
-  const legs = g12.rows.filter(row => row.toPart > 0);
-  ok(legs.map(row => row.zone.id).sort().join() === 'l_back_leg,l_middle_leg' && legs.every(row => row.toPart === 390) && g12.direct?.damage === 390 && g12.mainTotal === 820,
-    `G-12 beside a Charger: two left legs 390, main 820 (measured)`);
+  const legs = g12.rows.filter(row => row.toPart > 0), left = legs.filter(row => row.zone.id.startsWith('l_'));
+  ok(left.map(row => row.zone.id).sort().join() === 'l_back_leg,l_middle_leg' && legs.every(row => row.toPart === 390) && g12.direct?.damage === 390
+    && g12.mainTotal === 820 + legs.filter(row => !left.includes(row)).reduce((sum, row) => sum + Math.ceil(Math.fround(390 * Math.fround(row.zone.toMain / 100))), 0),
+    `G-12 beside a Charger: two left legs 390, main 820 from them (measured), the right back leg on top (site only)`);
+  // A Leveller on a Factory Strider wears down far more than two parts (HD2 measurement: about 26).
+  ok(!blastZones['factory-strider'].maxParts && blastZones.fleshmob.maxParts === 2, 'only the Fleshmob caps the parts one blast wears down');
 }
 // Blast routes (user request 2026-11-30): the matchup counts the parts around the one aimed at. A Fleshmob takes
 // fewer grenades than one part at a time (13 by an arm) but more than one; an inner layer (the Charger's leg flesh) is
