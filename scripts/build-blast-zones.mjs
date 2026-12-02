@@ -54,25 +54,30 @@ const EQUIPMENT = [
 // Zones the name match gives to the wrong one of several site parts with the same values, set by where they sit on
 // the model against the wiki anatomy photos (user request 2026-12-02): the Leviathan's second and third segments (their
 // vertebrae, the third's fins), the Harvester's middle upper thigh and lower leg plates (lower thigh, shin, foot) and
-// the Warp Ship's hull (its two halves, the bow fin, the middle and rear fin pairs). Only a part with the zone's values
+// the Warp Ship's hull (its two halves, the bow fin, the middle and rear fin pairs), the Spore Burst Bile Titan's rear
+// sac (its Lower Sac). Only a part with the zone's values
 // is taken, so the blast sim's numbers stay the game's.
 const ZONE_PART = {
   leviathan: { seg1_center: 'forward-middle-vertebra', seg2_center: 'rearward-middle-vertebra', '3e5d3605': 'rearward-middle-fin', '26e83243': 'rearward-middle-fin' },
   harvester: { back_upper_leg_top: 'middle-upper-thigh', left_upper_leg: 'lower-thigh', right_upper_leg: 'lower-thigh', back_upper_leg: 'lower-thigh',
     '39241507': 'shin-armor', ff9a5522: 'shin-armor', e3f951e2: 'shin-armor', right_lower_leg: 'foot-armor', back_lower_leg: 'foot-armor' },
+  'spore-burst-bile-titan': { '01479078': 'lower-sac' },
   'warp-ship': { body_left: 'front-fuselage', body_right: 'front-fuselage', fin_front: 'bow', fin_middle_left: 'rear-fuselage', fin_middle_right: 'rear-fuselage', fin_bottom_left: 'stern', fin_bottom_right: 'stern' },
 };
 
 // Zones painted otherwise than their site part, for the 3D model only (the blast sim keeps its own match); 0 leaves a
 // zone unpainted. The Rocket Devastator's two small right_hip zones (armor 1) sit on its Pelvis, which follows the
 // game sheet's pelvis zone at armor 2 (user decision 2026-12-02). The Bile Titan's rear sac is the wiki's Lower Sac (a
-// row the matchup leaves out, painted by its name); the front one stays the Upper Sac. The Hive Lord's plates and crown
+// row the matchup leaves out here, painted by its name); the front one stays the Upper Sac. The Hive Lord's plates and crown
 // match no site part (the wiki's explosive resistance 25 and crown share against the game's 0), and its body segments
 // are the Inner Flesh under the dorsal plates, not the Mouth (user request 2026-12-02).
 const HIVE_PLATES = Object.fromEntries([0, 1, 2, 3, 4, 5].flatMap(i => [[`spine${i}`, 'sterna-armor'], [`body_spine${i}`, 0]]));
 const PAINT = {
   'rocket-devastator': { right_hip: 'pelvis' },
-  'bile-titan': { '01479078': 'lower sac' }, 'spore-burst-bile-titan': { '01479078': 'lower sac' },
+  // Model zones the game unit's sheet does not list (its assembled body brings them): the Brawler's head, the Assault
+  // Raider's right leg (its left is leg_left).
+  brawler: { head: 'head' }, 'assault-raider': { leg_right: 'leg' },
+  'bile-titan': { '01479078': 'lower sac' },
   'hive-lord': { ...HIVE_PLATES, spine1_back: 'dorsal-armor', spine3_back: 'dorsal-armor', spine4_back: 'dorsal-armor', spine5_back: 'dorsal-armor',
     defeat_arrowhead: 'dorsal-armor', boss_back: 'dorsal-armor', crown: 'crown' },
 };
@@ -177,7 +182,7 @@ export async function blastZonesText() {
   const siteById = new Map(site.map(e => [e.id, e])), { enemyAnatomy } = await import(new URL('dist/data/enemy-anatomy.js', root));
   const byName = new Map();
   for (const e of sheet.적) if (e.ko) (byName.get(e.ko) ?? byName.set(e.ko, []).get(e.ko)).push(e);
-  const out = {};
+  const out = {}, bare = {};
   for (const s of site) {
     const m = s.main;
     const named = UNIT[s.id] ? sheet.적.filter(e => e.경로.split('/').at(-1) === UNIT[s.id]) : byName.get(s.name) ?? [];
@@ -190,7 +195,6 @@ export async function blastZonesText() {
     const zones = [];
     for (const z of game.부위) {
       const sh = geoZone.get(z.이름)?.모양 ?? [];
-      if (!sh.length) continue;
       const mainOnly = z.체력 === -1;
       const same = s.parts.filter(p => (p.hp === z.체력 || (mainOnly && (p.mainOnly || p.hp === m.hp))) && p.armor === z.장갑
         && p.durability === pct(z.내구) && p.toMain === pct(z.본체_전달) && (p.exdr == null || p.exdr === z.폭발_저항));
@@ -199,10 +203,13 @@ export async function blastZonesText() {
 // first. Generic words (armor...) do not count; a side (left, right...) only settles a tie (the Elevated Overseer's
 // left arm went to its right arm), and where the zone sits settles what is left: a zone named by a hash only (a tank's
 // hull plates) goes to the part whose name says that place (front, side, top...).
-      const at = placeOf(sh), score = p => 100 * wordsOf(`${p.id} ${p.sourcePart ?? ''}`).filter(w => wordsOf(z.이름).includes(w)).length
+      const at = sh.length ? placeOf(sh) : new Set(), score = p => 100 * wordsOf(`${p.id} ${p.sourcePart ?? ''}`).filter(w => wordsOf(z.이름).includes(w)).length
         + 10 * sidesOf(`${p.id} ${p.sourcePart ?? ''}`).filter(w => sidesOf(z.이름).includes(w)).length
         + placeWords(`${p.id} ${p.sourcePart ?? ''}`).filter(w => at.has(w)).length;
       const part = same.find(p => p.id === ZONE_PART[s.id]?.[z.이름]) ?? (same.length > 1 ? same.reduce((best, p) => (score(p) > score(best) ? p : best)) : same[0]);
+      // A zone with no shape in the sheet (the Leviathan's tail, the Brawler's head) still has its triangles in the
+      // model: painted by its part, kept out of the blast sim (user request 2026-12-02).
+      if (!sh.length) { (bare[s.id] ??= []).push([z.이름, part?.id ?? 0]); continue; }
       // con: the zone's bleed health past its own (체질). What the zone can pass to the main body over its life
       // (combat.js transferCap) is its health and bleed health where the site part has that cap (overflowCap), no cap
       // where it has none; a zone without a site part is assumed capped, the less favourable side (user decision
@@ -243,7 +250,7 @@ export async function blastZonesText() {
     // Which enemies have zone shapes, so the enemy page shows the block without loading the shapes.
     ids: `${head}export const blastZoneIds = ${JSON.stringify(Object.keys(out))};\n`,
     modelParts: `${head}export const enemyModelParts = ${JSON.stringify(Object.fromEntries(await Promise.all(Object.entries(out).filter(([, e]) => e.model)
-      .map(async ([id, e]) => [id, [e.model, [...e.zones.map(z => { const glass = glassOf(id, z); return [z.id, PAINT[id]?.[z.id] ?? z.part ?? 0, paintUnder(id, e.zones, z) || z.under || 0, ...(glass.length ? [glass] : [])]; }), ...(await materialsOf(e.model)).filter(name => !e.zones.some(z => z.id === name)).flatMap(name => { const part = shieldOf(name) ? 'shield' : equipmentPart(name, siteById.get(id), enemyAnatomy[id]?.rows ?? []); return part ? [[name, part, 0]] : []; })]]]))))};\n`,
+      .map(async ([id, e]) => [id, [e.model, [...e.zones.map(z => { const glass = glassOf(id, z); return [z.id, PAINT[id]?.[z.id] ?? z.part ?? 0, paintUnder(id, e.zones, z) || z.under || 0, ...(glass.length ? [glass] : [])]; }), ...(await materialsOf(e.model)).filter(name => !e.zones.some(z => z.id === name)).flatMap(name => { const part = PAINT[id]?.[name] ?? bare[id]?.find(([zone]) => zone === name)?.[1] ?? (shieldOf(name) ? 'shield' : equipmentPart(name, siteById.get(id), enemyAnatomy[id]?.rows ?? [])); return part ? [[name, part, 0]] : []; })]]]))))};\n`,
     pieces: `${head}${await piecesText(out)}`,
   };
 }
