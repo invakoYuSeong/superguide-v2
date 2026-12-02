@@ -7,7 +7,7 @@
 // is cut away at the ground and left out of the framing. A structure with several models (bug holes, memorials) gets a
 // button for each. data-highlight (enemy Part info sheets): the zones (the material names the model's triangles were
 // given) to paint green, the rest in the game's colours; data-cover: the zones over them (the armor over a flesh part),
-// drawn see-through. (A per-pixel hit test paint was tried and dropped, user decision 2026-12-01.) Drag to turn,
+// drawn see-through; data-glass: other zones that would hide them, drawn see-through too. (A per-pixel hit test paint was tried and dropped, user decision 2026-12-01.) Drag to turn,
 // right-drag to pan, wheel to zoom. Loaded only when its fold or sheet opens.
 import * as THREE from '../vendor/three/three.module.min.js';
 import { OrbitControls } from '../vendor/three/OrbitControls.js';
@@ -58,6 +58,7 @@ class Model3d extends Base {
     this.ground = 'ground' in this.dataset;
     this.highlight = this.dataset.highlight ? new Set(JSON.parse(this.dataset.highlight)) : null;
     this.cover = new Set(JSON.parse(this.dataset.cover || '[]'));
+    this.glass = new Set(JSON.parse(this.dataset.glass || '[]'));
     this.innerHTML = `<div class="model-3d-head">${files.length > 1 ? `<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${files.map((_, i) => `<button type="button" data-model="${i}" aria-pressed="${i === 0}">${L(`모델 ${i + 1}`, `Model ${i + 1}`)}</button>`).join('')}</div>` : ''}
       <span class="caption">${L('좌클릭 드래그로 회전, 우클릭 드래그로 이동, 휠로 확대', 'Left-drag to rotate, right-drag to pan, wheel to zoom')}</span></div>
       <div class="model-3d-host"></div><p class="caption model-3d-note" hidden></p>`;
@@ -126,14 +127,15 @@ class Model3d extends Base {
   // The model's materials: its baked colour texture, matte (the baked colour already holds the shading's tint), and the
   // part in green. A piece the enemy shows only later (blast-3d.js shownByDefault) stays hidden, except the flesh
   // under armor in its own row (a cover is set): what of it lies in this row's zones or in the armor over them (the
-  // flesh a broken plate leaves, painted with the plate's zone: the Charger's side) shows, in green.
+  // flesh a broken plate leaves, painted with the plate's zone: the Charger's side) shows, in green; so does that of
+  // this row's zones where glass is set (the Bile Titan's underside, under its torso armor).
   paint() {
     if (!this.model) return;
     let lit = 0;
     this.model.traverse(o => {
       if (!o.isMesh) return;
-      const name = o.userData.zone, flesh = o.userData.later && this.cover.size > 0 && (this.highlight.has(name) || this.cover.has(name));
-      const on = this.highlight?.has(name) || flesh, see = this.highlight && this.cover.has(name) && !flesh, map = o.userData.map;
+      const name = o.userData.zone, flesh = o.userData.later && ((this.cover.size > 0 && (this.highlight.has(name) || this.cover.has(name))) || (this.glass.size > 0 && this.highlight.has(name)));
+      const on = this.highlight?.has(name) || flesh, see = this.highlight && (this.cover.has(name) || this.glass.has(name)) && !flesh, map = o.userData.map;
       o.visible = !o.userData.later || flesh;
       if (on && o.visible) lit++;
       o.material.dispose();

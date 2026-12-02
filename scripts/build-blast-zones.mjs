@@ -51,10 +51,49 @@ const EQUIPMENT = [
   // The War Strider's two guns, units named only by hash, at its attach_right_gun and attach_left_gun (2026-12-02).
   [/^0x(9ab036439f74c115|8372619b2702d743)/, ['Fusion Cannons']],
 ];
-// Zones painted as a site part their values do not match, for the 3D model only (the blast sim keeps them partless):
-// the Rocket Devastator's two small right_hip zones (armor 1) sit on its Pelvis, which follows the game sheet's pelvis
-// zone at armor 2 (user decision 2026-12-02).
-const PAINT = { 'rocket-devastator': { right_hip: 'pelvis' } };
+// Zones the name match gives to the wrong one of several site parts with the same values, set by where they sit on
+// the model against the wiki anatomy photos (user request 2026-12-02): the Leviathan's second and third segments (their
+// vertebrae, the third's fins), the Harvester's middle upper thigh and lower leg plates (lower thigh, shin, foot) and
+// the Warp Ship's hull (its two halves, the bow fin, the middle and rear fin pairs). Only a part with the zone's values
+// is taken, so the blast sim's numbers stay the game's.
+const ZONE_PART = {
+  leviathan: { seg1_center: 'forward-middle-vertebra', seg2_center: 'rearward-middle-vertebra', '3e5d3605': 'rearward-middle-fin', '26e83243': 'rearward-middle-fin' },
+  harvester: { back_upper_leg_top: 'middle-upper-thigh', left_upper_leg: 'lower-thigh', right_upper_leg: 'lower-thigh', back_upper_leg: 'lower-thigh',
+    '39241507': 'shin-armor', ff9a5522: 'shin-armor', e3f951e2: 'shin-armor', right_lower_leg: 'foot-armor', back_lower_leg: 'foot-armor' },
+  'warp-ship': { body_left: 'front-fuselage', body_right: 'front-fuselage', fin_front: 'bow', fin_middle_left: 'rear-fuselage', fin_middle_right: 'rear-fuselage', fin_bottom_left: 'stern', fin_bottom_right: 'stern' },
+};
+
+// Zones painted otherwise than their site part, for the 3D model only (the blast sim keeps its own match); 0 leaves a
+// zone unpainted. The Rocket Devastator's two small right_hip zones (armor 1) sit on its Pelvis, which follows the
+// game sheet's pelvis zone at armor 2 (user decision 2026-12-02). The Bile Titan's rear sac is the wiki's Lower Sac (a
+// row the matchup leaves out, painted by its name); the front one stays the Upper Sac. The Hive Lord's plates and crown
+// match no site part (the wiki's explosive resistance 25 and crown share against the game's 0), and its body segments
+// are the Inner Flesh under the dorsal plates, not the Mouth (user request 2026-12-02).
+const HIVE_PLATES = Object.fromEntries([0, 1, 2, 3, 4, 5].flatMap(i => [[`spine${i}`, 'sterna-armor'], [`body_spine${i}`, 0]]));
+const PAINT = {
+  'rocket-devastator': { right_hip: 'pelvis' },
+  'bile-titan': { '01479078': 'lower sac' }, 'spore-burst-bile-titan': { '01479078': 'lower sac' },
+  'hive-lord': { ...HIVE_PLATES, spine1_back: 'dorsal-armor', spine3_back: 'dorsal-armor', spine4_back: 'dorsal-armor', spine5_back: 'dorsal-armor',
+    defeat_arrowhead: 'dorsal-armor', boss_back: 'dorsal-armor', crown: 'crown' },
+};
+// Zones painted as the flesh under the nearest zone of a part (ui/views/enemy-extra.js shows them in that part's
+// flesh row): the Hive Lord's body segments under its dorsal plates.
+const PAINT_UNDER = { 'hive-lord': [/^body_spine\d$/, 'dorsal-armor'] };
+// Zones drawn see-through in the row of a zone they hide (user request 2026-12-02: the green of these rows lay behind
+// them): by default the zone a part's zone lies under (the Factory Strider's neck under its neck armor), and these,
+// set by where the zones sit on the model (an empty list: none, the Hive Lord's mouth, which is not under a plate).
+const PAINT_GLASS = {
+  gatekeeper: { boss_weakspot_left: ['boss_armor_left', '6c40f976'], boss_weakspot_right: ['boss_armor_right', '6c40f976'], left_arm: ['left_collar_armor'], right_arm: ['right_collar_armor'] },
+  'factory-strider': { engine_rear_weakspot: ['engine_rear', 'back_body', 'left_body', 'right_body'] },
+  'bile-titan': { inner_body: ['torso_left', 'torso_right', 'butt_lower'] }, 'spore-burst-bile-titan': { inner_body: ['torso_left', 'torso_right', 'butt_lower'] },
+  veracitor: { pilot: ['pilot_seat', 'pilot_seat_weakspot', 'left_lower_arm', 'left_arm_weakspot', 'shield'] },
+  leviathan: { rotator: ['seg0_center'] },
+  'hive-lord': { body_head: [] },
+};
+const glassOf = (id, z) => PAINT_GLASS[id]?.[z.id] ?? (z.part && z.under ? [z.under] : []);
+// Exposed zones that match a part's inner layer as well as a part of their own: not hidden under the nearest zone of
+// that part (the Harvester's Exposed Leg Internals, which the Lower Thigh Armor's internals share values with).
+const EXPOSED = { harvester: /^(e5abc38d|daec5c1a|1169970e|7f762a37)$/ };
 
 // The part id a row name stands for on this enemy (its site part), else the row name itself (a row the matchup leaves
 // out, which ui/views/enemy-extra.js matches by name).
@@ -163,7 +202,7 @@ export async function blastZonesText() {
       const at = placeOf(sh), score = p => 100 * wordsOf(`${p.id} ${p.sourcePart ?? ''}`).filter(w => wordsOf(z.이름).includes(w)).length
         + 10 * sidesOf(`${p.id} ${p.sourcePart ?? ''}`).filter(w => sidesOf(z.이름).includes(w)).length
         + placeWords(`${p.id} ${p.sourcePart ?? ''}`).filter(w => at.has(w)).length;
-      const part = same.length > 1 ? same.reduce((best, p) => (score(p) > score(best) ? p : best)) : same[0];
+      const part = same.find(p => p.id === ZONE_PART[s.id]?.[z.이름]) ?? (same.length > 1 ? same.reduce((best, p) => (score(p) > score(best) ? p : best)) : same[0]);
       // con: the zone's bleed health past its own (체질). What the zone can pass to the main body over its life
       // (combat.js transferCap) is its health and bleed health where the site part has that cap (overflowCap), no cap
       // where it has none; a zone without a site part is assumed capped, the less favourable side (user decision
@@ -185,6 +224,7 @@ export async function blastZonesText() {
     const { nearest } = await import(new URL('dist/core/blast-zones.js', root));
     const same = (z, layer) => z.hp === layer.hp && z.armor === layer.armor && z.durability === layer.durability && z.toMain === layer.toMain;
     for (const zone of zones) {
+      if (EXPOSED[s.id]?.test(zone.id)) continue;
       const parents = s.parts.filter(part => { for (let layer = part.next; layer; layer = layer.next) if (same(zone, layer)) return true; return false; });
       const covers = zones.filter(z => z !== zone && parents.some(part => z.part === part.id));
       if (!covers.length) continue;
@@ -203,9 +243,19 @@ export async function blastZonesText() {
     // Which enemies have zone shapes, so the enemy page shows the block without loading the shapes.
     ids: `${head}export const blastZoneIds = ${JSON.stringify(Object.keys(out))};\n`,
     modelParts: `${head}export const enemyModelParts = ${JSON.stringify(Object.fromEntries(await Promise.all(Object.entries(out).filter(([, e]) => e.model)
-      .map(async ([id, e]) => [id, [e.model, [...e.zones.map(z => [z.id, z.part ?? PAINT[id]?.[z.id] ?? 0, z.under ?? 0]), ...(await materialsOf(e.model)).filter(name => !e.zones.some(z => z.id === name)).flatMap(name => { const part = shieldOf(name) ? 'shield' : equipmentPart(name, siteById.get(id), enemyAnatomy[id]?.rows ?? []); return part ? [[name, part, 0]] : []; })]]]))))};\n`,
+      .map(async ([id, e]) => [id, [e.model, [...e.zones.map(z => { const glass = glassOf(id, z); return [z.id, PAINT[id]?.[z.id] ?? z.part ?? 0, paintUnder(id, e.zones, z) || z.under || 0, ...(glass.length ? [glass] : [])]; }), ...(await materialsOf(e.model)).filter(name => !e.zones.some(z => z.id === name)).flatMap(name => { const part = shieldOf(name) ? 'shield' : equipmentPart(name, siteById.get(id), enemyAnatomy[id]?.rows ?? []); return part ? [[name, part, 0]] : []; })]]]))))};\n`,
     pieces: `${head}${await piecesText(out)}`,
   };
+}
+
+// The zone a PAINT_UNDER zone lies under: the nearest, by its shapes' centre, of the zones painted as that part.
+function paintUnder(id, zones, zone) {
+  const [test, part] = PAINT_UNDER[id] ?? [];
+  if (!test?.test(zone.id)) return 0;
+  const centre = sh => { const pts = sh.flatMap(x => (x.t === 's' ? [x.c] : x.t === 'c' ? [x.a, x.b] : x.v)); return [0, 1, 2].map(i => pts.reduce((a, q) => a + q[i], 0) / pts.length); };
+  const at = centre(zone.sh), far = z => Math.hypot(...centre(z.sh).map((v, i) => v - at[i]));
+  const over = zones.filter(z => (PAINT[id]?.[z.id] ?? z.part) === part);
+  return over.length ? over.reduce((best, z) => (far(z) < far(best) ? z : best)).id : 0;
 }
 
 // A model's material names, from its glTF JSON.

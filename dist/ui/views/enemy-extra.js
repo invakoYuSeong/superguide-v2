@@ -192,13 +192,17 @@ function modelZones(enemy, layers, row) {
     const under = owner.next === layer ? zones.filter(([, , over]) => own.includes(over)).map(([id]) => id) : [];
     if (under.length) { under.forEach(id => highlight.add(id)); own.forEach(id => cover.add(id)); } else own.forEach(id => highlight.add(id));
   }
-  return { file, highlight: [...highlight], cover: [...cover] };
+  // glass: the zones that would hide a highlighted one (the armor over the Factory Strider's neck; enemy-model-parts.js
+  // names them), drawn see-through as well.
+  const glass = new Set();
+  for (const [id, , , over] of zones) if (highlight.has(id)) for (const g of over ?? []) if (!highlight.has(g) && !cover.has(g)) glass.add(g);
+  return { file, highlight: [...highlight], cover: [...cover], glass: [...glass] };
 }
 
 function anatomyModel(enemy, row) {
   if (!enemyModelParts[enemy.id]) return '';
-  const raw3d = row.role === 'main' || row.role === 'pool', { file, highlight, cover } = modelZones(enemy, raw3d ? [] : anatomyLayers(enemy, row), raw3d ? null : row);
-  return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${raw3d ? '' : raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}'`)}></model-3d>`;
+  const raw3d = row.role === 'main' || row.role === 'pool', { file, highlight, cover, glass } = modelZones(enemy, raw3d ? [] : anatomyLayers(enemy, row), raw3d ? null : row);
+  return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${raw3d ? '' : raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}' data-glass='${JSON.stringify(glass)}'`)}></model-3d>`;
 }
 
 // The same 3D model in a part's photo sheet, the part in green, with no button (user requests 2026-12-01; a click-to-load
@@ -206,8 +210,8 @@ function anatomyModel(enemy, row) {
 // so the browser's cache serves it again.
 function photoModel(enemy, target) {
   if (!enemyModelParts[enemy.id]) return '';
-  const { file, highlight, cover } = modelZones(enemy, [target]);
-  return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}'`)}></model-3d>`;
+  const { file, highlight, cover, glass } = modelZones(enemy, [target]);
+  return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}' data-glass='${JSON.stringify(glass)}'`)}></model-3d>`;
 }
 
 export function anatomySheet(enemy, index) {
