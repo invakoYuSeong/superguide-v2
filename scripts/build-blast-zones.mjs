@@ -55,13 +55,22 @@ const EQUIPMENT = [
 // the model against the wiki anatomy photos (user request 2026-12-02): the Leviathan's second and third segments (their
 // vertebrae, the third's fins), the Harvester's middle upper thigh and lower leg plates (lower thigh, shin, foot) and
 // the Warp Ship's hull (its two halves, the bow fin, the middle and rear fin pairs), the Spore Burst Bile Titan's rear
-// sac (its Lower Sac). Only a part with the zone's values
+// sac (its Lower Sac). Then the parts whose rows had no green (user request 2026-12-02): the Bile Titans' legs other
+// than the front left one (their Leg Armor and Leg Flesh rows), the Dragonroach's rear sac (Abdomen Sac), the Impaler's
+// rearmost torso plate (Rear Armor Plates), the Agitator's shoulder plates (Pauldrons) and the Factory Strider's front
+// plate, the game's front_armor (Front Armor). Only a part with the zone's values
 // is taken, so the blast sim's numbers stay the game's.
+const OTHER_LEGS = Object.fromEntries(['right_front_leg_armor', 'db99c998', '38f96f03', 'left_back_leg_armor', '67b95a64', 'd67bf0be', 'right_back_leg_armor', 'cd333e30', '56d79ff0'].map(zone => [zone, 'leg']));
 const ZONE_PART = {
   leviathan: { seg1_center: 'forward-middle-vertebra', seg2_center: 'rearward-middle-vertebra', '3e5d3605': 'rearward-middle-fin', '26e83243': 'rearward-middle-fin' },
   harvester: { back_upper_leg_top: 'middle-upper-thigh', left_upper_leg: 'lower-thigh', right_upper_leg: 'lower-thigh', back_upper_leg: 'lower-thigh',
     '39241507': 'shin-armor', ff9a5522: 'shin-armor', e3f951e2: 'shin-armor', right_lower_leg: 'foot-armor', back_lower_leg: 'foot-armor' },
-  'spore-burst-bile-titan': { '01479078': 'lower-sac' },
+  'spore-burst-bile-titan': { '01479078': 'lower-sac', ...OTHER_LEGS, d4890690: 'leg-flesh', '11091c35': 'leg-flesh', '4929bf22': 'leg-flesh' },
+  'bile-titan': OTHER_LEGS,
+  dragonroach: { '01479078': 'abdomen-sac' },
+  impaler: { c98ebc56: 'rear-armor' },
+  agitator: { '698cf267': 'pauldron', f3c6b261: 'pauldron' },
+  'factory-strider': { front_armor: 'front-armor' },
   'warp-ship': { body_left: 'front-fuselage', body_right: 'front-fuselage', fin_front: 'bow', fin_middle_left: 'rear-fuselage', fin_middle_right: 'rear-fuselage', fin_bottom_left: 'stern', fin_bottom_right: 'stern' },
 };
 
@@ -77,6 +86,18 @@ const PAINT = {
   // Model zones the game unit's sheet does not list (its assembled body brings them): the Brawler's head, the Assault
   // Raider's right leg (its left is leg_left).
   brawler: { head: 'head' }, 'assault-raider': { leg_right: 'leg' },
+  // Rows that had no green, whose zones differ from the site part in a value (user request 2026-12-02): the Alpha
+  // Warrior's head, claws and legs (the wiki's 50% to main against the game's 100% and 40%), the Factory Strider's
+  // front top plate (explosive resistance), the Dragonroach's leg plates (durability) and innards (the body's inner
+  // zone as the Thorax Innards, its main-health inner zone as the Abdomen Innards), the Gatekeeper's legs (the row the
+  // matchup leaves out; they match its hips), and the Scout Strider's rider (its pilot rows).
+  'alpha-warrior': { face: 'head', r_claw: 'claw', l_claw: 'claw', hitzone_l_rear_leg: 'leg', hitzone_r_rear_leg: 'leg', hitzone_r_front_leg: 'leg', hitzone_l_front_leg: 'leg' },
+  'factory-strider': { front_top_armor: 'front-top-armor' },
+  dragonroach: { ...Object.fromEntries(['left_front_leg_armor', '285c6f3c', '6d6924fa', 'right_front_leg_armor', 'db99c998', '38f96f03', 'left_back_leg_armor', '67b95a64', 'd67bf0be', 'right_back_leg_armor', 'cd333e30', '56d79ff0'].map(zone => [zone, 'leg-armor'])),
+    inner_body: 'thorax-innards', inner_torso: 'abdomen-innards' },
+  gatekeeper: { left_leg: 'legs', right_leg: 'legs', back_leg: 'legs' },
+  'scout-strider': { 'cha_conscript_탑승자:head': 'pilot-head', 'cha_conscript_탑승자:chest': 'pilot-torso', 'cha_conscript_탑승자:left_arm': 'pilot-arm',
+    'cha_conscript_탑승자:right_arm': 'pilot-arm', 'cha_conscript_탑승자:leg_left': 'pilot-leg', 'cha_conscript_탑승자:leg_right': 'pilot-leg' },
   'bile-titan': { '01479078': 'lower sac' },
   'hive-lord': { ...HIVE_PLATES, spine1_back: 'dorsal-armor', spine3_back: 'dorsal-armor', spine4_back: 'dorsal-armor', spine5_back: 'dorsal-armor',
     defeat_arrowhead: 'dorsal-armor', boss_back: 'dorsal-armor', crown: 'crown' },
