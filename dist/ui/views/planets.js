@@ -139,7 +139,8 @@ const duration = minutes => {
 
 function timeTab() {
   return html`<p class="lede-note">${L('행성마다 현지 시각이 흐르는 속도가 다릅니다. 낮은 06시~18시, 밤은 18시~06시로 동일하며, 은하 지도의 시각 옆 해·달 아이콘이 이때 바뀝니다.',
-      'Each planet\'s local clock runs at its own speed. Day runs 06:00-18:00 and night 18:00-06:00 on every planet; the sun and moon icon beside the galaxy map clock switches at those hours.')}</p>
+      'Each planet\'s local clock runs at its own speed. Day runs 06:00-18:00 and night 18:00-06:00 on every planet; the sun and moon icon beside the galaxy map clock switches at those hours.')}
+      ${L('\'옛 빌드\'로 표시한 행성은 HD2 분석 프로젝트가 이전 게임 빌드(25480438)의 사본에서 잰 값입니다. 행성 배정과 주기는 지금 빌드와 같습니다.', 'Planets marked "older build" were measured by the HD2 analysis project in a copy of an earlier game build (25480438); their planets and periods match the current build.')}</p>
     <div class="compare-scroll" role="region" aria-label="${L('행성별 시간 배율', 'Clock speed by planet')}" tabindex="0"><table class="compare-table time-table">
       <thead><tr><th scope="col">${L('행성', 'Planet')}</th><th scope="col">${L('생물군계', 'Biome')}</th><th scope="col">${L('배율', 'Rate')}</th><th scope="col" aria-sort="${state.timeSort === 'asc' ? 'ascending' : 'descending'}"><button type="button" class="th-sort" data-time-sort data-dir="${state.timeSort}">${L('자전주기', 'Rotation period')}</button></th></tr></thead>
       <tbody>${[...planetTimeScales].sort((a, b) => (Math.abs(b.rate) - Math.abs(a.rate)) * (state.timeSort === 'asc' ? 1 : -1)).map(item => {
@@ -147,7 +148,7 @@ function timeTab() {
         const day = Math.round(1440 / Math.abs(item.rate));
         return html`<tr ${item.rate < 0 ? 'data-reverse' : ''}><th scope="row">${planet ? planetLink(planet) : item.en}${planet && lang !== 'en' && planet.name !== planet.en ? html`<small>${planet.en}</small>` : ''}</th>
           <td>${biome ? html`<a href="#/planets?tab=biomes&b=${biome.id}">${title(biome)}</a>` : '-'}</td>
-          <td><b>${L(`${item.rate}배`, `${item.rate}x`)}</b>${item.rate < 0 ? html`<small>${L('거꾸로 흐름', 'runs backwards')}</small>` : ''}</td>
+          <td><b>${L(`${item.rate}배`, `${item.rate}x`)}</b>${item.rate < 0 ? html`<small>${L('거꾸로 흐름', 'runs backwards')}</small>` : ''}${item.testBuild ? html`<small class="faint">${L('옛 빌드', 'older build')}</small>` : ''}</td>
           <td>${duration(day)}</td></tr>`;
       })}</tbody>
     </table></div>`;
