@@ -51,6 +51,11 @@ const EQUIPMENT = [
   // The War Strider's two guns, units named only by hash, at its attach_right_gun and attach_left_gun (2026-12-02).
   [/^0x(9ab036439f74c115|8372619b2702d743)/, ['Fusion Cannons']],
 ];
+// Zones painted as a site part their values do not match, for the 3D model only (the blast sim keeps them partless):
+// the Rocket Devastator's pelvis is armor 2 in the game sheet, its wiki Pelvis row armor 1, so only the two small
+// right_hip zones (armor 1) matched and the row stayed nearly unpainted (user decision 2026-12-02: paint it for now).
+const PAINT = { 'rocket-devastator': { pelvis: 'pelvis' } };
+
 // The part id a row name stands for on this enemy (its site part), else the row name itself (a row the matchup leaves
 // out, which ui/views/enemy-extra.js matches by name).
 function equipmentPart(name, site, rows) {
@@ -198,7 +203,7 @@ export async function blastZonesText() {
     // Which enemies have zone shapes, so the enemy page shows the block without loading the shapes.
     ids: `${head}export const blastZoneIds = ${JSON.stringify(Object.keys(out))};\n`,
     modelParts: `${head}export const enemyModelParts = ${JSON.stringify(Object.fromEntries(await Promise.all(Object.entries(out).filter(([, e]) => e.model)
-      .map(async ([id, e]) => [id, [e.model, [...e.zones.map(z => [z.id, z.part ?? 0, z.under ?? 0]), ...(await materialsOf(e.model)).filter(name => !e.zones.some(z => z.id === name)).flatMap(name => { const part = shieldOf(name) ? 'shield' : equipmentPart(name, siteById.get(id), enemyAnatomy[id]?.rows ?? []); return part ? [[name, part, 0]] : []; })]]]))))};\n`,
+      .map(async ([id, e]) => [id, [e.model, [...e.zones.map(z => [z.id, z.part ?? PAINT[id]?.[z.id] ?? 0, z.under ?? 0]), ...(await materialsOf(e.model)).filter(name => !e.zones.some(z => z.id === name)).flatMap(name => { const part = shieldOf(name) ? 'shield' : equipmentPart(name, siteById.get(id), enemyAnatomy[id]?.rows ?? []); return part ? [[name, part, 0]] : []; })]]]))))};\n`,
     pieces: `${head}${await piecesText(out)}`,
   };
 }
