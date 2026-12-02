@@ -28,7 +28,7 @@ const transferCap = part => partPool(part) + (part.constitution || 0) + (part.tr
 // its health and bleed health, transferCap), then multiplied by its share and rounded up. The game data stores the share
 // as a 32-bit float (AffectsMainHealth, read as one in the game data sheets), so it and the product are worked out in
 // single precision: 0.6 is a hair above 0.6 and 390 x 0.6 a hair above 234, as a frag grenade on a Charger showed (390
-// off two legs, 50% and 60%, and 430 off main: 195 + 235, game measurement 2026-12-02; plain doubles give 429).
+// off two legs, 50% and 60%, passing 430 on to main: 195 + 235, game measurement 2026-12-02; plain doubles give 429).
 // Returns {transfer, left}.
 // legacy: the site's rule before (rounded down, the cap held on the share passed on), which test-parity.mjs replays.
 export function passOn(amounts, toMain, capped, left, legacy = false) {
