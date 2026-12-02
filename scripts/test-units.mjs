@@ -16,6 +16,7 @@ import { combatImages } from '../dist/data/combat-images.js';
 import { pickerEnemyImages, pickerStructureImages } from '../dist/data/selector-images.js';
 import { solveMatchup, hitDamage, blastFalloff } from '../dist/core/combat.js';
 import { ignitionThresholds, ignitionOf, IGNITION_DEFAULT } from '../dist/data/enemy-ignition.js';
+import { enemyGameStats } from '../dist/data/game-catalog.js';
 import { recommend } from '../dist/core/factions.js';
 import { versionFiles, readSources, localReferences } from './version-assets.mjs';
 
@@ -136,7 +137,15 @@ for (const [id, item] of Object.entries(ignitionThresholds)) {
   ok(enemies.some(enemy => enemy.id === id), `${id}: ignition threshold for an unknown enemy`);
   ok(item.value === (item.max ?? item.min) && item.revision > 0 && item.source.startsWith('https://helldivers.wiki.gg/wiki/'), `${id}: ignition threshold value and source`);
 }
-ok(ignitionOf('charger').value === 8.5 && !ignitionOf('charger').estimated && ignitionOf('bile-titan').value === IGNITION_DEFAULT && ignitionOf('bile-titan').estimated, 'unknown thresholds are estimated');
+// The game's value comes first (game-catalog.js: surely alight), then the wiki's, then the estimate. Where the wiki
+// names a threshold the game data does not match, the check only prints CHECK (user decision 2026-11-26 on wiki checks).
+const gameIgnition = id => enemyGameStats[id]?.ignition;
+ok(ignitionOf('charger').value === 10 && !ignitionOf('charger').estimated && ignitionOf('bile-titan').value === 13 && !ignitionOf('bile-titan').estimated
+  && ignitionOf('test-enemy').value === IGNITION_DEFAULT && ignitionOf('test-enemy').estimated, 'game thresholds first, unknown ones estimated');
+for (const [id, item] of Object.entries(ignitionThresholds)) {
+  const g = gameIgnition(id);
+  if (g && (g[0] !== item.min || (item.max != null && g[1] !== item.max))) console.warn(`CHECK ignition ${id}: wiki ${item.min}${item.max != null ? `~${item.max}` : ''}, game ${g[0]}~${g[1]}`);
+}
 
 // --- Search ------------------------------------------------------------------------
 const names = query => search(stratagems, query, stratagemFields).map(item => item.name);

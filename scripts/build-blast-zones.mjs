@@ -165,6 +165,31 @@ const PLACE = { front: 'front', bow: 'front', frontal: 'front', faceplate: 'fron
   head: 'middle', neck: 'middle', torso: 'middle', chest: 'middle', fuselage: 'middle', hull: 'middle', crotch: 'middle', pelvis: 'middle', stomach: 'middle' };
 const placeWords = name => [...new Set(String(name).toLowerCase().split(/[^a-z]+/).map(w => PLACE[w] ?? PLACE[w.replace(/s$/, '')]).filter(Boolean))];
 
+// Site enemies named otherwise than in the game sheet (user request 2026-12-01: 21 enemies had no 3D model or shapes):
+// their game unit, still checked against the sheet's health, armor and durability below. The Alpha Warrior is the
+// Alpha Commander's guard warrior and the Incendiary Rocket Raider the Incendiary Corps body with the raider cannon
+// (ASSEMBLY, an assembled model with no unit name of its own) [both by the sheet's values and the HD2 assembly list].
+export const UNIT = {
+  'alpha-warrior': 'cha_warrior_tier_2_guard', 'spore-burst-bile-titan': 'cha_strider_gloom', 'hive-lord': 'cha_hive_lord',
+  devastator: 'cha_soldier', 'jet-brigade-trooper': 'cha_conscript_jump', 'jet-brigade-commissar': 'cha_conscript_commander_jump',
+  'jet-brigade-mg-raider': 'cha_conscript_machinegunner_jump', 'jet-brigade-devastator': 'cha_soldier_jumppack',
+  'jet-brigade-hulk-scorcher': 'cha_lieutenant_assault_jumppack', 'jet-brigade-hulk-bruiser': 'cha_lieutenant_suppressor_jumppack',
+  'incendiary-rocket-raider': 'cha_conscript_ivory_legion_tier_2', 'shredder-tank': 'cyborg_tank_autocannons',
+  'mortar-emplacement': 'cyborg_turret_mortar', 'voteless-light': 'cha_corrupted', 'voteless-medium': 'cha_corrupted_v2',
+  'voteless-heavy': 'cha_corrupted_v3', overseer: 'cha_illuminate_guy_staff', 'elevated-overseer': 'cha_jet_champion',
+  'warp-ship': 'illuminate_dropship',
+};
+/** Finds a site enemy's game sheet unit (enemies.json): by UNIT or its Korean name, with the site's health, armor and
+ * durability; undefined when none matches. */
+export function gameUnitFinder(sheet) {
+  const byName = new Map();
+  for (const e of sheet.적) if (e.ko) (byName.get(e.ko) ?? byName.set(e.ko, []).get(e.ko)).push(e);
+  return s => {
+    const m = s.main, named = UNIT[s.id] ? sheet.적.filter(e => e.경로.split('/').at(-1) === UNIT[s.id]) : byName.get(s.name) ?? [];
+    return named.find(e => e.체력 === m.hp && e.기본_부위.장갑 === m.armor && pct(e.기본_부위.내구) === m.durability);
+  };
+}
+
 export async function blastZonesText() {
   const [sheet, shapes] = await Promise.all([read('enemies.json'), read('enemy_zones.json')]);
   const shapeOf = new Map(shapes.적.map(e => [e.경로, e]));
@@ -183,20 +208,6 @@ export async function blastZonesText() {
     for (const unit of note.적 ?? []) if (!bodyOf.has(unit.경로)) bodyOf.set(unit.경로, note.glb);
   }
   const SAME = { cyborg_tank_base: 'cyborg_tank_heavycannon' };
-  // Site enemies named otherwise than in the game sheet (user request 2026-12-01: 21 enemies had no 3D model or shapes):
-  // their game unit, still checked against the sheet's health, armor and durability below. The Alpha Warrior is the
-  // Alpha Commander's guard warrior and the Incendiary Rocket Raider the Incendiary Corps body with the raider cannon
-  // (ASSEMBLY, an assembled model with no unit name of its own) [both by the sheet's values and the HD2 assembly list].
-  const UNIT = {
-    'alpha-warrior': 'cha_warrior_tier_2_guard', 'spore-burst-bile-titan': 'cha_strider_gloom', 'hive-lord': 'cha_hive_lord',
-    devastator: 'cha_soldier', 'jet-brigade-trooper': 'cha_conscript_jump', 'jet-brigade-commissar': 'cha_conscript_commander_jump',
-    'jet-brigade-mg-raider': 'cha_conscript_machinegunner_jump', 'jet-brigade-devastator': 'cha_soldier_jumppack',
-    'jet-brigade-hulk-scorcher': 'cha_lieutenant_assault_jumppack', 'jet-brigade-hulk-bruiser': 'cha_lieutenant_suppressor_jumppack',
-    'incendiary-rocket-raider': 'cha_conscript_ivory_legion_tier_2', 'shredder-tank': 'cyborg_tank_autocannons',
-    'mortar-emplacement': 'cyborg_turret_mortar', 'voteless-light': 'cha_corrupted', 'voteless-medium': 'cha_corrupted_v2',
-    'voteless-heavy': 'cha_corrupted_v3', overseer: 'cha_illuminate_guy_staff', 'elevated-overseer': 'cha_jet_champion',
-    'warp-ship': 'illuminate_dropship',
-  };
   const ASSEMBLY = { 'incendiary-rocket-raider': 'cha_conscript_ivory_legion__0x09dfb04b2e578bc3' };
   const modelOf = path => {
     const unit = path.split('/').at(-1), whole = assembled[SAME[unit] ?? unit];
@@ -205,13 +216,10 @@ export async function blastZonesText() {
   const modules = await Promise.all(['combat-data.js', 'combat-enemies-expanded.js', 'combat-enemies-additional.js'].map(f => import(new URL(`dist/data/${f}`, root))));
   const site = modules.flatMap(m => Object.values(m).filter(v => Array.isArray(v) && v[0]?.main && v[0]?.parts).flat());
   const siteById = new Map(site.map(e => [e.id, e])), { enemyAnatomy } = await import(new URL('dist/data/enemy-anatomy.js', root));
-  const byName = new Map();
-  for (const e of sheet.적) if (e.ko) (byName.get(e.ko) ?? byName.set(e.ko, []).get(e.ko)).push(e);
+  const unitOf = gameUnitFinder(sheet);
   const out = {}, bare = {};
   for (const s of site) {
-    const m = s.main;
-    const named = UNIT[s.id] ? sheet.적.filter(e => e.경로.split('/').at(-1) === UNIT[s.id]) : byName.get(s.name) ?? [];
-    const game = named.find(e => e.체력 === m.hp && e.기본_부위.장갑 === m.armor && pct(e.기본_부위.내구) === m.durability);
+    const m = s.main, game = unitOf(s);
     if (UNIT[s.id] && !game) throw new Error(`${s.id}: ${UNIT[s.id]} is not in the game sheet with the site's health, armor and durability`);
     const geo = game && shapeOf.get(game.경로);
     if (!geo) continue;

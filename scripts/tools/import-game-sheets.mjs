@@ -31,6 +31,9 @@ const FILES = [
   // Enemy part shapes in the default pose (도구/enemy_zones.py), kept only as far as the blast part simulation
   // (scripts/build-blast-zones.mjs) reads them: compacted below, since the sheet is about 4 MB.
   ['적_부위위치.json', 'enemy_zones.json'],
+  // Values read from the current game build at the places the HellForge editor catalog names (도구/hf_catalog_merge.py),
+  // kept only as far as scripts/build-game-catalog.mjs reads them (compacted below, the sheet is about 1.7 MB).
+  ['HF카탈로그_보강.json', 'hf_catalog.json'],
 ];
 // 적_부위위치.json: each part's shapes as a sphere (centre, radius), a capsule (two end points, radius) or a convex hull
 // (its vertices as the sheet gives them, in centimetres, and its convex radius): a convex shape, an oriented box (8
@@ -42,7 +45,17 @@ const shapeOf = m => m.종류 === '구' ? { t: 's', c: m.중심.map(mm), r: mm(m
   : m.종류 === '캡슐' ? { t: 'c', a: m.끝점[0].map(mm), b: m.끝점[1].map(mm), r: mm(m.반지름) }
   : ['볼록', '상자', '메시_범위상자'].includes(m.종류) && m.꼭짓점?.length ? { t: 'h', v: m.꼭짓점.map(p => p.map(mm)), r: mm(m.반지름 ?? 0) } : null;
 const shapes = list => (list ?? []).map(m => { const s = shapeOf(m); return s && (m.추정 || m.종류 === '메시_범위상자' ? { ...s, est: true } : s); }).filter(Boolean);
+// HF카탈로그_보강.json: enemy ignition and stun build-up, movement speeds and sight; the Helldiver's speeds, stamina and
+// part health; stratagem targeting ranges (user decision 2026-12-02 on which of its values the site uses).
+const pick = (values, keep) => Object.fromEntries(Object.entries(values ?? {}).filter(([k]) => keep.test(k)));
+const HF_ENEMY = /^(순찰 속도_mps|전투 속도_mps|돌진 속도_mps|시야_m|status::(fire|stun)\.(min|sure)_buildup)$/;
+const HF_DIVER = /^(helldiver\.(speed|stamina|supply)\.|entity\.health$|entity\.explosive_damage_percentage$|\w+:zone\.(health|affects_main_health)$)/;
 const COMPACT = {
+  'hf_catalog.json': sheet => ({ game_build: sheet.game_build, hf_build: sheet.hf_build, 출처: sheet.출처,
+    note: 'HF카탈로그_보강.json compacted by scripts/tools/import-game-sheets.mjs (the values scripts/build-game-catalog.mjs reads)',
+    적: sheet.적.map(e => ({ 엔티티: e.엔티티, en: e.en, ko: e.ko, 값: pick(e.값, HF_ENEMY) })).filter(e => Object.keys(e.값).length),
+    헬다이버: sheet.헬다이버.map(e => ({ 엔티티: e.엔티티, 값: pick(e.값, HF_DIVER) })),
+    스트라타젬: sheet.스트라타젬.filter(e => e.값?.['targeting.range'] != null).map(e => ({ 엔티티: e.엔티티, en: e.en, ko: e.ko, 분류: e.분류, 값: pick(e.값, /^targeting\./) })) }),
   'enemy_zones.json': sheet => ({ game_build: sheet.game_build, note: '적_부위위치.json compacted by scripts/tools/import-game-sheets.mjs (shapes only)',
     적: sheet.적.map(e => ({ 경로: e.경로, 부위: e.부위.map(z => ({ 이름: z.이름, 모양: shapes(z.모양) })),
       기본_부위: (Array.isArray(e.기본_부위) ? e.기본_부위 : [e.기본_부위]).filter(Boolean).flatMap(b => shapes(b.모양)) })) }),
