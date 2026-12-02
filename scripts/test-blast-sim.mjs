@@ -103,6 +103,13 @@ for (const [id, enemy] of Object.entries(blastZones)) {
     ok(worn.length === 2 && worn.every(row => row.toPart === 300) && res.mainTotal === 1300 && res.kill?.hits === 4 && res.rows.some(row => row.capped),
       `grenade at the Fleshmob ${id}: two parts 300, main 1,300, 4 to kill (measured 4 to 5)`);
   }
+  // A G-12 on the ground 1.5 m left of a Charger's middle (game measurement 2026-12-02): two left legs 800 -> 410 and
+  // the main body 820, its own 390 plus 195 + 235 passed on by the legs (combat.js passOn, rounded up in single precision).
+  const charger = blastZones.charger, he = personalProfiles['high-explosive'].modes[0];
+  const g12 = blastAt(charger, he, { x: 0.03 - 1.5 * Math.cos(Math.PI / 12), y: -0.05 - 1.5 * Math.sin(Math.PI / 12), z: 0 });
+  const legs = g12.rows.filter(row => row.toPart > 0);
+  ok(legs.map(row => row.zone.id).sort().join() === 'l_back_leg,l_middle_leg' && legs.every(row => row.toPart === 390) && g12.direct?.damage === 390 && g12.mainTotal === 820,
+    `G-12 beside a Charger: two left legs 390, main 820 (measured)`);
 }
 // Blast routes (user request 2026-11-30): the matchup counts the parts around the one aimed at. A Fleshmob takes
 // fewer grenades than one part at a time (13 by an arm) but more than one; an inner layer (the Charger's leg flesh) is
