@@ -50,7 +50,8 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   ok(Number.isFinite(enemy.main.hp) && enemy.main.hp > 0, `${id}: main health`);
 }
 
-// The Breacher's blast placed among a Fleshmob's chunks kills it in one blast somewhere.
+// The Breacher's blast placed among a Fleshmob's chunks kills it in one blast somewhere, with two parts at most
+// (MAX_PARTS, game measurement 2026-12-02).
 {
   const attack = { standard: 0, durable: 0, explosions: explosionsOf(personalProfiles.breacher.modes[0]).filter(b => b.radius > 0) };
   const enemy = blastZones.fleshmob, { mn, mx } = boundsOf(enemy);
@@ -59,7 +60,7 @@ for (const [id, enemy] of Object.entries(blastZones)) {
     const r = blastAt(enemy, attack, { x, y, z });
     if (!best || r.mainTotal > best.mainTotal) best = r;
   }
-  ok(best.kill?.hits === 1, `Breacher kills a Fleshmob in one blast (best ${best.mainTotal} of ${enemy.main.hp})`);
+  ok(best.kill?.hits === 1 && best.rows.filter(row => row.toPart > 0).length <= 2, `Breacher kills a Fleshmob in one blast, two parts at most (best ${best.mainTotal} of ${enemy.main.hp})`);
 }
 // The matchup's Position count (pieceCounts, full-strength pieces only) is never better than the simulation's best
 // spot among shots aimed at the part's pieces (impactPoint): Fleshmob head chunks, grenade launcher and HE grenade.
@@ -88,9 +89,20 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   const { weaponProfiles } = await import('../dist/data/combat-data.js');
   // The game's explosion line-of-sight mode (적.json 폭발_시야, user decision 2026-11-30 to follow it): every Fleshmob
   // part is 'outer only', so inside the grenade's 3.5 m inner radius no line is needed and all six head chunks are
-  // reached; a Charger head ('all') still needs one.
+  // reached; a Charger head ('all') still needs one. One blast wears down only the two nearest (MAX_PARTS, game
+  // measurement 2026-12-02), so the piece count stops at two.
   ok(blastZones.fleshmob.zones.every(z => z.los === 'o') && !blastZones.charger.zones.find(z => z.id === 'head').los, 'line-of-sight modes from the game data');
-  ok(pieceCounts(blastZones.fleshmob, weaponProfiles['grenade-launcher'].modes[0])['head-chunk'] === 6, 'inside the inner radius a grenade reaches all six head chunks (outer only)');
+  ok(pieceCounts(blastZones.fleshmob, weaponProfiles['grenade-launcher'].modes[0])['head-chunk'] === 2, 'a grenade inside the inner radius counts two head chunks (the two-part cap)');
+  // The game measurement (2026-12-02, GL-21 behind a Fleshmob's head): each grenade took two head chunks 300 each and
+  // the main body 1,300 (400 direct + 450 passed on by each chunk); 4, 4 and 5 grenades killed.
+  const { blastAt } = await import('../dist/core/blast-zones.js');
+  const mob = blastZones.fleshmob, gl = weaponProfiles['grenade-launcher'].modes[0];
+  for (const id of ['head_zone', 'back_face_zone']) {
+    const res = blastAt(mob, gl, impactPoint(mob, mob.zones.find(z => z.id === id)));
+    const worn = res.rows.filter(row => row.toPart > 0);
+    ok(worn.length === 2 && worn.every(row => row.toPart === 300) && res.mainTotal === 1300 && res.kill?.hits === 4 && res.rows.some(row => row.capped),
+      `grenade at the Fleshmob ${id}: two parts 300, main 1,300, 4 to kill (measured 4 to 5)`);
+  }
 }
 // Blast routes (user request 2026-11-30): the matchup counts the parts around the one aimed at. A Fleshmob takes
 // fewer grenades than one part at a time (13 by an arm) but more than one; an inner layer (the Charger's leg flesh) is

@@ -142,6 +142,8 @@ export function reachOf(shapes, p, blockers, outer, free = 0) {
 // How far from the blast a zone (or the main body, for the body) is reached without a clear line: its los from the game
 // data (build-blast-zones.mjs): none -> any distance, outer only -> the inner radius, all (no field) -> 0.
 const losFree = (zone, inner) => (zone?.los === 'n' ? Infinity : zone?.los === 'o' ? inner : 0);
+// The most parts one blast wears down (blastAt, game measurement 2026-12-02).
+export const MAX_PARTS = 2;
 const innerOf = attack => Math.max(0, ...explosionsOf(attack).map(b => (Number.isFinite(b.innerRadius) ? b.innerRadius : 0)));
 
 const outerOf = attack => Math.max(0, ...explosionsOf(attack).map(b => (Number.isFinite(b.radius) ? b.radius : 0)));
@@ -151,7 +153,8 @@ const outerOf = attack => Math.max(0, ...explosionsOf(attack).map(b => (Number.i
  * (strike), then its explosions. strike: {zone, d, damage, transfer, toMain} or null, when p is within 30 cm of a
  * standing part and the attack has direct damage (user request 2026-11-30: the simulation counts the direct hit too;
  * on the ground or in mid-air there is none).
- * rows: every zone, nearest first, with distance d, strength (largest falloff factor of its explosions), toPart and
+ * rows: every zone, nearest first, with distance d, strength (largest falloff factor of its explosions; 0 and capped
+ * past the MAX_PARTS nearest reached), toPart and
  * toMain; direct: the main body's own share {d, damage, why} or null; mainTotal (the first blast); kill: {hits, by,
  * how} (blasts in the same spot until a zone or the main health ends it; how: kill, down or bleed) or null; est: a zone
  * it reaches is an estimate.
@@ -187,10 +190,20 @@ export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
       // once per blast, through the zones immune to explosions or the body (`direct` below).
       rows.push({ zone, d, factor, redirected, toPart, transfer: Math.floor(toPart * zone.toMain / 100 + 1e-9), seen, pt: reach?.pt });
     }
+    rows.sort((a, b) => a.d - b.d);
+    // One blast wears down at most the MAX_PARTS nearest parts it reaches (game measurement 2026-12-02: a grenade on a
+    // Fleshmob always took exactly two head chunks and the main body, 4 to 5 rounds to kill; a frag grenade on a Charger
+    // two legs and the main body). The farther ones count as capped and take nothing. The main body's own share stays
+    // outside the cap (the measured third hit, 400 on the Fleshmob), so a part passing all to the main body (`direct`)
+    // takes no place; a part its armor stops does, as one of the nearest reached (not measured).
+    let placed = 0;
+    for (const row of rows) {
+      if (!(row.factor > 0) || row.redirected) continue;
+      if (placed++ >= MAX_PARTS) Object.assign(row, { factor: 0, toPart: 0, transfer: 0, capped: true });
+    }
     const body = reachOf(enemy.base, p, standing.flatMap(z => z.sh), outer, losFree(main, inner));
     if (body && body.d < outer) take(body.d, null);
     if (direct) direct.damage = hitDamage(attack, main, main, { directHit: false, blastDistance: direct.d }).explosion ?? 0;
-    rows.sort((a, b) => a.d - b.d);
     // The direct hit: the nearest standing part the round touches takes its direct damage through that part's armor
     // and durability (combat.js), and passes its share on to main as a shot would.
     let strike = null;
@@ -322,8 +335,8 @@ export const touching = (enemy, p) => p.z <= TOUCH || nearest([...enemy.zones.fl
  * each piece in turn goes off where it touches the surface (impactPoint, not inside the piece) and the pieces of that
  * part it reaches in sight within the inner radius are counted
  * (the matchup gives every extra piece the full blast, so only pieces at full strength count; user decision
- * 2026-11-30: never the best case everywhere); the count is the lower middle of those, not the best spot.
- * Returns {partId: count}.
+ * 2026-11-30: never the best case everywhere); the count is the lower middle of those, not the best spot, and never
+ * more than MAX_PARTS. Returns {partId: count}.
  */
 export function pieceCounts(enemy, attack) {
   const inner = Math.max(0, ...explosionsOf(attack).map(b => (Number.isFinite(b.innerRadius) ? b.innerRadius : 0))), out = {};
@@ -334,7 +347,7 @@ export function pieceCounts(enemy, attack) {
     if (pieces.length < 2) continue;
     const counts = pieces.map(piece => {
       const p = impactPoint(enemy, piece);
-      return pieces.filter(other => reachOf(other.sh, p, [...enemy.zones.filter(z => z !== other).flatMap(z => z.sh), ...enemy.base], inner, losFree(other, inner))).length;
+      return Math.min(MAX_PARTS, pieces.filter(other => reachOf(other.sh, p, [...enemy.zones.filter(z => z !== other).flatMap(z => z.sh), ...enemy.base], inner, losFree(other, inner))).length);
     }).sort((a, b) => a - b);
     if (!counts.at(-1)) continue;
     out[part] = counts[Math.floor((counts.length - 1) / 2)];
