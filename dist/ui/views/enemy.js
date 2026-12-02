@@ -10,7 +10,8 @@ import { weaponImages } from '../../data/weapon-images.js';
 import { pickerEnemyImages } from '../../data/selector-images.js';
 import { wikiIcons } from '../../data/wiki-icons.js';
 import { enemyPages, difficultyNames } from '../../data/enemy-pages.js';
-import { ignitionOf } from '../../data/enemy-ignition.js';
+import { ignitionOf, ignitionThresholds } from '../../data/enemy-ignition.js';
+import { enemyGameStats, helldiverStats } from '../../data/game-catalog.js';
 import { difficultyIcons } from '../../data/difficulty-icons.js';
 import { factionGuides } from '../../data/faction-data.js';
 import { stratagems, stratagemById } from '../../core/catalog.js';
@@ -208,6 +209,22 @@ const REINFORCEMENTS = { breach: L('페로몬으로 버그 출몰', 'Bug Breach 
 // Wiki fire damage multiplier shown like the explosive resistance: x0.8 = 20%, x1.5 = -50% (takes more).
 const fireText = mult => mult == null ? L('미확인', 'Unverified') : pct(Math.round((1 - mult) * 100));
 
+// Values from the game files (data/game-catalog.js, user decision 2026-12-02). Ignition: the fire build-up from which
+// the enemy may catch fire to the one that surely sets it alight (the count uses the latter), else the wiki threshold,
+// else the estimate. Speeds: patrol, combat and charge (m/s), set against the Helldiver's sprint.
+const faint = text => `<span class="faint">${text}</span>`;
+function ignitionText(id) {
+  const g = enemyGameStats[id]?.ignition, w = ignitionThresholds[id];
+  if (g) return g[0] === g[1] ? num(g[1]) : `${num(g[0])}~${num(g[1])}`;
+  if (w) return w.max != null ? `${num(w.min)}~${num(w.max)}` : num(w.min);
+  return raw(`${num(ignitionOf(id).value)} ${faint(L('추정', 'est.'))}`);
+}
+function speedText([patrol, combat, charge]) {
+  const parts = [patrol != null && L(`순찰 ${num(patrol)}`, `patrol ${num(patrol)}`), L(`전투 ${num(combat)}`, `combat ${num(combat)}`), charge != null && L(`돌진 ${num(charge)}`, `charge ${num(charge)}`)].filter(Boolean);
+  const sprint = helldiverStats.speed.sprint, faster = Math.max(combat, charge ?? 0) > sprint;
+  return raw(`${parts.join(' · ')} m/s${faster ? ` ${faint(L(`질주(${num(sprint)})보다 빠름`, `faster than a sprint (${num(sprint)})`))}` : ''}`);
+}
+
 // "난이도 N" / "Difficulty N" in a summary line: the wiki difficulty icon and the game's name for that level.
 function withDifficulty(text) {
   return text.split(/((?:난이도|Difficulty) \d+)/).map((part, i) => {
@@ -256,13 +273,17 @@ function renderExtraPanels(enemy) {
 function hero(enemy) {
   const m = enemy.main;
   const info = enemyPages[enemy.id];
-  const sub = info?.subfaction && factionGuides.find(guide => guide.id === info.subfaction);
+  const sub = info?.subfaction && factionGuides.find(guide => guide.id === info.subfaction), game = enemyGameStats[enemy.id];
   const vitals = [
     [L('본체 체력', 'Main health'), num(m.hp)], [L('본체 장갑', 'Main armor'), m.armor], [L('내구도', 'Durability'), pct(m.durability)], [L('폭발 저항', 'Explosive resistance'), pct(m.exdr)],
     ...(m.constitution ? [[L('출혈 체력', 'Bleed-out health'), num(m.constitution)]] : []),
     // Fire resistance: the wiki infobox, or a game measurement where it has none (scripts/enemy-fire-measured.mjs).
     // Arc resistance only where the wiki infobox gives arc_mult (the Fleshmob, user request 2026-11-26).
     [L('화염 저항', 'Fire resistance'), info?.fireMultFrom === 'measured' ? raw(`${fireText(info.fireMult)} <span class="faint">${L('게임 실측', 'game measurement')}</span>`) : fireText(info?.fireMult)], ...(info?.arcMult != null ? [[L('아크 저항', 'Arc resistance'), fireText(info.arcMult)]] : []), [L('경직치', 'Stagger threshold'), info?.staggerReq == null ? L('미확인', 'Unverified') : num(info.staggerReq)],
+    [L('점화 기준치', 'Ignition threshold'), ignitionText(enemy.id)],
+    ...(game?.stun != null ? [[L('기절 기준치', 'Stun threshold'), num(game.stun)]] : []),
+    ...(game?.speed ? [[L('이동 속도', 'Speed'), speedText(game.speed)]] : []),
+    ...(game?.sight ? [[L('시야', 'Sight'), `${num(game.sight)} m`]] : []),
     // Enemies that can call reinforcements (wiki Behavior): worth killing first.
     ...(info?.reinforcements ? [[L('증원 호출', 'Calls reinforcements'), REINFORCEMENTS[info.reinforcements]]] : []),
   ];
