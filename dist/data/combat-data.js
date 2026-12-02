@@ -226,7 +226,7 @@ const originalEnemies = [
     parts: [
       part('joint', '오른쪽·중앙 고관절 한 곳', 1000, 3, 70, 100, 60, true, 'kill', '몸통 바로 아래, 다리가 시작되는 가로 연결부 한 곳에 집중하세요.', { sourcePart: 'Right & Middle Hip Joints (2)' }),
       part('left-joint', '왼쪽 고관절', 1000, 3, 70, 100, 45, true, 'kill', '왼쪽 연결부도 파괴하면 죽습니다. 본체로 전달되는 피해 비율은 다릅니다.', { sourcePart: 'Left Hip Joint' }),
-      part('eye', '눈', 350, 2, 0, 100, 120, false, 'break', '눈 파괴 자체는 즉사가 아닙니다. 부서진 뒤에도 같은 자리를 계속 맞히면 피해가 본체로 넘어가 처치할 수 있습니다.', { sourcePart: 'Eye' }),
+      part('eye', '눈', 350, 2, 0, 100, 120, false, 'break', '눈 파괴 자체는 즉사가 아닙니다. 피해는 눈이 깨질 때까지만 본체로 넘어가고, 깨진 뒤 눈을 맞힌 피해는 본체에 들어가지 않습니다. 눈을 깨는 한 발은 남은 체력과 상관없이 통째로 넘어가므로, 한 번에 큰 피해를 주는 무기가 유리합니다.', { sourcePart: 'Eye' }),
       part('generator', '보호막 생성기 한 개', 350, 3, 0, 100, 10, true, 'break', '눈 위아래의 돌출 부위를 하나 파괴하면 보호막 재생을 막을 수 있습니다.', { sourcePart: 'Shield Generators (3)' }),
       part('chassis', '몸통', 2000, 4, 75, 0, 100, true, 'kill', '다리 위의 둥근 몸통 본체를 맞히세요. 파괴하면 죽습니다.', { sourcePart: 'Chassis' }),
       part('carapace', '등갑 → 내부', 800, 4, 75, 100, 100, false, 'armor', '몸통 위 등갑 한 장을 벗긴 뒤 드러난 내부를 계속 맞히세요.', {
@@ -534,8 +534,10 @@ const enemyRank = new Map(enemyOrder.map((id, index) => [id, index]));
 // source data and all legacy single-part inputs unchanged.
 // Parts that stay where they are once broken and let excess damage overflow: shooting the same spot keeps passing
 // damage to main (hd2-armor-inspector's rule, user decision 2026-11-30, only for parts that stay; limbs, claws, wings,
-// chunks and plates that expose something underneath come off or change, so they are left out).
-const STAYS_WHEN_BROKEN = { harvester: ['eye', 'carapace-weakspot'], impaler: ['butt'], 'vox-engine': ['sarcophagus', 'undercarriage'], 'warp-ship': ['rear-fuselage'] };
+// chunks and plates that expose something underneath come off or change, so they are left out). Not the Harvester's
+// eye: the HD2 project's test range showed shots into a broken eye pass nothing to main (game build 25480438,
+// 2026-12-03, a correction the user asked for); the shot that breaks it passes all its damage.
+const STAYS_WHEN_BROKEN = { harvester: ['carapace-weakspot'], impaler: ['butt'], 'vox-engine': ['sarcophagus', 'undercarriage'], 'warp-ship': ['rear-fuselage'] };
 const countedEnemies = [...originalEnemies, ...expandedEnemies, ...additionalEnemies].map(enemy => ({
   ...enemy, parts: enemy.parts.map(part => {
     const count = part.sourcePart?.match(/\((\d+)\)$/)?.[1];

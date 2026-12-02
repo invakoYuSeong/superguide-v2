@@ -735,7 +735,6 @@ export const enemyPages = {
   "summaryRevision": 141639,
   "subfaction": "rupture",
   "fireMult": 1,
-  "fireMultFrom": "measured",
   "arcMult": null,
   "staggerReq": 30,
   "spawning": [
@@ -1195,10 +1194,12 @@ export const enemyPages = {
    "All its attacks are fire, so armor with the Inflammable, Acclimated or Desert Stormer passive helps a lot, and the Ballistic Shield Backpack blocks the flames completely."
   ],
   "tips": [
-   "궤도 레일캐넌 타격은 신호기 주변에서 가장 큰 적을 노리므로, 다른 대형 적이 없을 때 드래곤로치가 가까이 오면 던지세요."
+   "궤도 레일캐넌 타격은 신호기 주변에서 가장 큰 적을 노리므로, 다른 대형 적이 없을 때 드래곤로치가 가까이 오면 던지세요.",
+   "화염 무기를 겉 장갑에 쏘면 막혀서 불이 붙지 않습니다. 배처럼 장갑이 없는 곳을 맞혀야 불이 붙습니다(사격장 측정)."
   ],
   "tipsEn": [
-   "The Orbital Railcannon Strike targets the largest enemy near its beacon, so throw it when the Dragonroach is close and no other large enemy is around."
+   "The Orbital Railcannon Strike targets the largest enemy near its beacon, so throw it when the Dragonroach is close and no other large enemy is around.",
+   "Flames on its outer armor are blocked and do not set it alight. Hit an unarmored spot such as its belly to ignite it (test range measurement)."
   ]
  },
  "bile-titan": {
@@ -2858,7 +2859,7 @@ export const enemyPages = {
   "revision": 136791,
   "summaryRevision": 136791,
   "subfaction": null,
-  "fireMult": null,
+  "fireMult": 1,
   "arcMult": null,
   "staggerReq": null,
   "spawning": [

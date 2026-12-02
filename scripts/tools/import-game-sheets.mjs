@@ -45,10 +45,11 @@ const shapeOf = m => m.종류 === '구' ? { t: 's', c: m.중심.map(mm), r: mm(m
   : m.종류 === '캡슐' ? { t: 'c', a: m.끝점[0].map(mm), b: m.끝점[1].map(mm), r: mm(m.반지름) }
   : ['볼록', '상자', '메시_범위상자'].includes(m.종류) && m.꼭짓점?.length ? { t: 'h', v: m.꼭짓점.map(p => p.map(mm)), r: mm(m.반지름 ?? 0) } : null;
 const shapes = list => (list ?? []).map(m => { const s = shapeOf(m); return s && (m.추정 || m.종류 === '메시_범위상자' ? { ...s, est: true } : s); }).filter(Boolean);
-// HF카탈로그_보강.json: enemy ignition and stun build-up, movement speeds and sight; the Helldiver's speeds, stamina and
-// part health; stratagem targeting ranges (user decision 2026-12-02 on which of its values the site uses).
+// HF카탈로그_보강.json: enemy ignition and stun build-up, movement speeds and sight, fire damage multiplier (HD2 test
+// range runs 2026-12-03 matched it on all 43 enemies tried); the Helldiver's speeds, stamina and part health;
+// stratagem targeting ranges (user decision 2026-12-02 on which of its values the site uses).
 const pick = (values, keep) => Object.fromEntries(Object.entries(values ?? {}).filter(([k]) => keep.test(k)));
-const HF_ENEMY = /^(순찰 속도_mps|전투 속도_mps|돌진 속도_mps|시야_m|status::(fire|stun)\.(min|sure)_buildup)$/;
+const HF_ENEMY = /^(순찰 속도_mps|전투 속도_mps|돌진 속도_mps|시야_m|status::(fire|stun)\.(min|sure)_buildup|elements::fire\.multiplier)$/;
 const HF_DIVER = /^(helldiver\.(speed|stamina|supply)\.|entity\.health$|entity\.explosive_damage_percentage$|\w+:zone\.(health|affects_main_health)$)/;
 const COMPACT = {
   'hf_catalog.json': sheet => ({ game_build: sheet.game_build, hf_build: sheet.hf_build, 출처: sheet.출처,

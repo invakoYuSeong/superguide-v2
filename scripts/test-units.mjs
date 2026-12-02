@@ -217,20 +217,23 @@ ok(next.get('ui/views/arsenal.js') !== versions.get('ui/views/arsenal.js'), 'imp
 ok(next.get('core/combat.js') === versions.get('core/combat.js'), 'unrelated modules keep their key');
 assert.deepEqual(versionFiles(files).files, files, 'versioning is idempotent'); checks++;
 
-// A broken part that stays (staysWhenBroken, user decision 2026-11-30): shots into the Harvester's broken eye go on
-// passing damage to main until it dies; a leg that comes off (the Rupture Warrior's) still stops at the break.
+// A broken part that stays (staysWhenBroken, user decision 2026-11-30): shots into the Harvester's broken carapace
+// weakspot go on passing damage to main until it dies; a leg that comes off (the Rupture Warrior's) still stops at the
+// break, and so does the Harvester's eye, which passes nothing once broken (HD2 test range 2026-12-03).
 {
   const { personalProfiles } = await import('../dist/core/personal-combat.js');
   const liberator = personalProfiles.liberator.modes[0];
   const harvester = enemies.find(enemy => enemy.id === 'harvester'), rupture = enemies.find(enemy => enemy.id === 'rupture-warrior');
+  const spot = solveMatchup(harvester, liberator, { shieldCleared: true }).rows.find(row => row.target.id === 'carapace-weakspot');
+  ok(spot.outcome === 'kill' && spot.via === 'main' && spot.keptOn, `Liberator kills a Harvester through its broken carapace weakspot (${spot.hits} shots)`);
   const eye = solveMatchup(harvester, liberator, { shieldCleared: true }).rows.find(row => row.target.id === 'eye');
-  ok(eye.outcome === 'kill' && eye.via === 'main' && eye.keptOn && eye.hits > 7, `Liberator kills a Harvester through its broken eye (${eye.hits} shots)`);
+  ok(eye.outcome === 'break' && !eye.keptOn, 'the Harvester eye stops at the break');
   const leg = solveMatchup(rupture, liberator, { shieldCleared: true }).rows.find(row => row.target.id === 'leg');
   ok(leg && leg.outcome === 'break' && !leg.keptOn, 'a Rupture Warrior leg still stops at the break');
   // Beams too (user request 2026-11-30), not flame streams.
-  const scythe = solveMatchup(harvester, personalProfiles.scythe.modes[0], { shieldCleared: true, fireMult: 1 }).rows.find(row => row.target.id === 'eye');
-  ok(scythe.outcome === 'kill' && scythe.keptOn, `Scythe kills a Harvester through its broken eye (${scythe.hits} s)`);
-  const flame = solveMatchup(harvester, weaponProfiles.flamethrower.modes[0], { shieldCleared: true, fireMult: 1 }).rows.find(row => row.target.id === 'eye');
-  ok(flame.outcome === 'break' && !flame.keptOn, 'a flame stream still stops at the broken eye');
+  const scythe = solveMatchup(harvester, personalProfiles.scythe.modes[0], { shieldCleared: true, fireMult: 1 }).rows.find(row => row.target.id === 'carapace-weakspot');
+  ok(scythe.outcome === 'kill' && scythe.keptOn, `Scythe kills a Harvester through its broken carapace weakspot (${scythe.hits} s)`);
+  const flame = solveMatchup(harvester, weaponProfiles.flamethrower.modes[0], { shieldCleared: true, fireMult: 1 }).rows.find(row => row.target.id === 'carapace-weakspot');
+  ok(flame.outcome === 'break' && !flame.keptOn, 'a flame stream still stops at the broken carapace weakspot');
 }
 console.log(`PASS units: ${checks} checks (catalogue, assets, references, search, routes, rendering, analytics, versioning).`);

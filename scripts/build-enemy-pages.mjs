@@ -10,6 +10,7 @@ import { enemies } from '../dist/data/combat-data.js';
 import { factionGuides } from '../dist/data/faction-data.js';
 import { pageTitle, infoboxNumber, reinforcementOf } from './enemy-page-title.mjs';
 import { MEASURED_FIRE } from './enemy-fire-measured.mjs';
+import { enemyGameStats } from '../dist/data/game-catalog.js';
 
 const read = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
 const wiki = await read('../db/source/wiki_enemy_pages.json');
@@ -42,8 +43,10 @@ for (const enemy of enemies) {
   const subfaction = guideIds.has(SUBFACTIONS[page.faction]) ? SUBFACTIONS[page.faction] : null;
   for (const [key, value] of [['fire_mult', page.fireMult], ['arc_mult', page.arcMult], ['stagger_req', page.staggerReq]]) if (value != null && infoboxNumber(value) == null) notes.push(`${title}: ${key} "${value}" is not a number (shown as unverified)`);
   const lines = key => summary?.[key] ?? [];
-  // No wiki fire multiplier: the game measurement, marked fireMultFrom 'measured' (enemy-fire-measured.mjs).
-  const wikiFire = infoboxNumber(page.fireMult), measuredFire = wikiFire == null ? MEASURED_FIRE[enemy.id] : undefined;
+  // The fire multiplier of the game files first (game-catalog.js, the user's game-first rule; HD2 test range runs matched
+  // it on all 43 enemies tried, 2026-12-03), then the wiki's, then the game measurement, marked fireMultFrom 'measured'
+  // (enemy-fire-measured.mjs).
+  const gameFire = enemyGameStats[enemy.id]?.fire, wikiFire = gameFire ?? infoboxNumber(page.fireMult), measuredFire = wikiFire == null ? MEASURED_FIRE[enemy.id] : undefined;
   out[enemy.id] = {
     page: title, revision: page.revision, ...(summary && { summaryRevision: summary.revision }), subfaction,
     fireMult: wikiFire ?? measuredFire ?? null, ...(measuredFire != null && { fireMultFrom: 'measured' }), arcMult: infoboxNumber(page.arcMult ?? null), staggerReq: infoboxNumber(page.staggerReq),

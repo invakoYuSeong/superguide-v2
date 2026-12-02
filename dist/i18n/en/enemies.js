@@ -732,7 +732,7 @@ export default {
   "몽둥이를 든 팔을 부수면 해당 공격을 막지만 다른 공격을 할 수 있습니다.": "Breaking the club arm stops that attack, but it can still use its other attacks.",
   "몸통 바로 아래, 다리가 시작되는 가로 연결부 한 곳에 집중하세요.": "Focus on one of the horizontal joints just below the body, where the legs begin.",
   "왼쪽 연결부도 파괴하면 죽습니다. 본체로 전달되는 피해 비율은 다릅니다.": "Destroying the left joint also kills it. The share of damage transferred to main is different.",
-  "눈 파괴 자체는 즉사가 아닙니다. 부서진 뒤에도 같은 자리를 계속 맞히면 피해가 본체로 넘어가 처치할 수 있습니다.": "Destroying the eye is not an instant kill. Keep shooting the same spot after it breaks: the damage goes on to main and can kill it.",
+  "눈 파괴 자체는 즉사가 아닙니다. 피해는 눈이 깨질 때까지만 본체로 넘어가고, 깨진 뒤 눈을 맞힌 피해는 본체에 들어가지 않습니다. 눈을 깨는 한 발은 남은 체력과 상관없이 통째로 넘어가므로, 한 번에 큰 피해를 주는 무기가 유리합니다.": "Destroying the eye is not an instant kill. Damage passes to main only until the eye breaks; shots into the broken eye do nothing to main. The shot that breaks it passes all its damage, whatever health the eye has left, so weapons that deal a lot in one hit do best.",
   "눈 위아래의 돌출 부위를 하나 파괴하면 보호막 재생을 막을 수 있습니다.": "Destroy one of the protrusions above or below the eye to stop its shield from regenerating.",
   "조종석 위의 생성기를 파괴하면 조종사 보호막 재생을 막습니다. 생성기만 파괴하는 것은 처치가 아닙니다.": "Destroy the generator above the cockpit to stop the pilot's shield from regenerating. Destroying only the generator is not a kill.",
   "조종석을 받치는 기체 중앙 연결부를 노리세요.": "Aim for the central chassis joint that holds up the cockpit.",
