@@ -5,7 +5,7 @@ import { armors, armorPassives, armorWeights, armorCheckedAt } from '../../data/
 import { armorImages } from '../../data/armor-images.js';
 import { warbonds } from '../../data/warbonds.js';
 import { num } from '../../core/explain.js';
-import { helldiverStats } from '../../data/game-catalog.js';
+import { helldiverStats, gameCatalogBuild } from '../../data/game-catalog.js';
 import { search, personalNames, collabKeywords } from '../../core/search.js';
 import { html, render, $, $$, badge, external, icon } from '../dom.js';
 import { L, lang } from '../../core/i18n.js';
@@ -117,33 +117,36 @@ const searchFields = armor => ({ names: [...personalNames(armor), passiveById.ge
  *  state.q searches every set (as the gear browser searches every group), still grouped by passive. */
 // The Helldiver's own numbers from the game files (data/game-catalog.js, user decision 2026-12-02), above the armor
 // list: what the armor's speed and stamina regen work on. Folded, under the search.
-// The three weights' base armor rating, speed and stamina regen (wiki Armor page: speed 600 - rating; regen 150 -
-// rating / 2 under 100, 200 - rating from 100). The game values are light armor's (user decision 2026-12-03); medium and
-// heavy scale its speeds by speed / 550 and its regen times by 125 / regen (an estimate), and the damage taken follows
-// the wiki's 1.5 - rating / 200 (user request 2026-12-03: pick a weight to see its values).
-const BASE_WEIGHTS = [['light', L('경량', 'Light'), 50, 550, 125], ['medium', L('일반', 'Medium'), 100, 500, 100], ['heavy', L('중량', 'Heavy'), 150, 450, 50]];
-let baseWeight = 'light';
+// The three weights (user request 2026-12-03): rating / speed / stamina regen as the armor screen shows them, and the
+// game code's constants for them (HD2 project 게임코드표.json 방어구_무게등급, game build 26568081): speed multiplier
+// 1.1 / 1.0 / 0.9 and stamina multiplier 0.75 / 1.0 / 1.5 (regen shown = 100 x (2 - it)), damage taken 1.25 / 1.00 /
+// 0.75 (its armor damage curve, the same as the wiki's 1.5 - rating / 200). The game's Helldiver values are medium
+// armor's (multiplier 1.0). The stamina multiplier is taken on the regen times (an interpretation of the constant).
+const BASE_WEIGHTS = [['light', L('경량', 'Light'), 50, 550, 125, 1.1, 0.75, 1.25], ['medium', L('일반', 'Medium'), 100, 500, 100, 1, 1, 1], ['heavy', L('중량', 'Heavy'), 150, 450, 50, 0.9, 1.5, 0.75]];
+let baseWeight = 'medium';
 function helldiverRows(weight) {
-  const [, name, rating, speed, regen] = BASE_WEIGHTS.find(([id]) => id === weight);
-  const d = helldiverStats, st = d.stamina, pc = v => `${num(Math.round(v * 100))}%`, r2 = v => Math.round(v * 100) / 100;
-  const sp = Object.fromEntries(Object.entries(d.speed).map(([k, v]) => [k, k === 'direction_factor' ? v : r2(v * speed / 550)]));
-  const rt = v => num(r2(v * 125 / regen));
-  const note = weight === 'light' ? L('경량 방어구 기준입니다.', 'For light armor.')
-    : L(`${name} 방어구 기준입니다. 속도와 기력 회복은 경량 값에 등급 비율을 곱한 추정입니다.`, `For ${String(name).toLowerCase()} armor. Speeds and stamina regen are light armor's scaled by the ratings (estimate).`);
+  const [, name, rating, , , speedMul, staminaMul, taken] = BASE_WEIGHTS.find(([id]) => id === weight);
+  const d = helldiverStats, st = d.stamina, pc = v => `${num(Math.round(v * 10000) / 100)}%`, r2 = v => Math.round(v * 100) / 100;
+  const sp = Object.fromEntries(Object.entries(d.speed).map(([k, v]) => [k, k === 'direction_factor' ? v : r2(v * speedMul)]));
+  const rt = v => num(r2(v * staminaMul));
+  // A part's share of a hit times the armor's damage taken; armor of 100 or less leaves the head at its share (wiki
+  // Helldiver page, Full Armor Table: the head stays 150% at 50 and 100, 112.5% at 150).
+  const [head, body, arm] = [d.parts.head, d.parts.body, d.parts.arm].map(([, share]) => share);
+  const note = L(`${name} 방어구 기준입니다. 무게별 속도·기력 배율과 받는 피해는 게임 코드 값(빌드 ${gameCatalogBuild})입니다.`, `For ${String(name).toLowerCase()} armor. The speed and stamina multipliers and the damage taken by weight are the game code's (build ${gameCatalogBuild}).`);
   const rows = [
-    [L('받는 피해', 'Damage taken'), `×${num(r2(1.5 - rating / 200))}`, '', L(`장갑 등급 ${rating} · 위키 공식`, `armor rating ${rating} · wiki formula`)],
-    [L('질주', 'Sprint'), num(sp.sprint), 'm/s', ''],
+    [L('받는 피해', 'Damage taken'), `×${num(taken)}`, '', L(`장갑 등급 ${rating}`, `armor rating ${rating}`)],
+    [L('부위별 받는 피해', 'Damage taken by part'), `${pc(head * Math.min(1, taken))} · ${pc(body * taken)} · ${pc(arm * taken)} · ${pc(d.explosive * taken)}`, '', L('머리 · 몸 · 팔다리 · 폭발. 엎드리거나 쓰러져 있으면 폭발 피해가 90% 줄어듭니다(위키)', 'head · body · arms and legs · explosions. Prone or ragdolled, explosive damage drops by 90% (wiki)')],
+    [L('질주', 'Sprint'), num(sp.sprint), 'm/s', L(`속도 배율 ×${num(speedMul)}`, `speed multiplier ×${num(speedMul)}`)],
     // Its own row (user request 2026-12-03), no longer a note under Sprint.
     [L('지쳤을 때 질주', 'Sprint when exhausted'), num(sp.sprint_exhausted), 'm/s', L('기력이 다한 뒤', 'once stamina runs out')],
     [L('조깅 · 걷기', 'Jog · walk'), `${num(sp.jog)} · ${num(sp.walk)}`, 'm/s', L(`옆이나 뒤로는 ${num(sp.direction_factor)}배`, `x${num(sp.direction_factor)} sideways or back`)],
     [L('앉아서 · 엎드려 · 수영', 'Crouched · prone · swimming'), `${num(sp.crouch_walk)} · ${num(sp.prone)} · ${num(sp.swim)}`, 'm/s', L(`앉아서 질주 ${num(sp.crouch_sprint)}`, `crouched sprint ${num(sp.crouch_sprint)}`)],
     [L('기력(질주)', 'Stamina (sprint)'), num(st.sprint_duration), L('초', 's'), L(`점프 ${pc(st.cost_jump)} · 다이브 ${pc(st.cost_dodge)} · 슬라이드 ${pc(st.cost_slide)}`, `jump ${pc(st.cost_jump)} · dive ${pc(st.cost_dodge)} · slide ${pc(st.cost_slide)}`)],
-    [L('기력 회복', 'Stamina regen'), `${rt(st.recover_time_standing)} · ${rt(st.recover_time_crouching)} · ${rt(st.recover_time_prone)}`, L('초', 's'), L(`서서 · 앉아서 · 엎드려, 다 차는 시간(${num(st.recover_delay)}초 쉰 뒤부터)`, `standing · crouched · prone, to full (after a ${num(st.recover_delay)} s pause)`)],
-    [L('체력', 'Health'), num(d.health), '', L(`폭발 피해는 ${pc(d.explosive)}만 받음`, `takes ${pc(d.explosive)} of explosive damage`)],
-    [L('부위 체력', 'Part health'), `${num(d.parts.head[0])} · ${num(d.parts.body[0])} · ${num(d.parts.arm[0])} · ${num(d.parts.leg[0])}`, '', L('머리 · 몸 · 팔 · 다리', 'head · body · arm · leg')],
-    // The game's main health share per part, as a multiplier on its own row (user request 2026-12-03). The catalog's
-    // zone damage multiplier (2 on every part, an unconfirmed whole-number field) is left out.
-    [L('부위 피해 배율', 'Part damage multiplier'), [d.parts.head, d.parts.body, d.parts.arm, d.parts.leg].map(([, share]) => `×${num(share)}`).join(' · '), '', L('머리 · 몸 · 팔 · 다리, 맞은 피해가 체력에 들어가는 배율', 'head · body · arm · leg, how much of a hit reaches health')],
+    [L('기력 회복', 'Stamina regen'), `${rt(st.recover_time_standing)} · ${rt(st.recover_time_crouching)} · ${rt(st.recover_time_prone)}`, L('초', 's'), L(`서서 · 앉아서 · 엎드려, 다 차는 시간(${num(st.recover_delay)}초 쉰 뒤부터) · 기력 배율 ×${num(staminaMul)}`, `standing · crouched · prone, to full (after a ${num(st.recover_delay)} s pause) · stamina multiplier ×${num(staminaMul)}`)],
+    [L('체력', 'Health'), num(d.health), '', L('화염 피해 50% · 가스 피해 130%(위키)', 'fire damage 50% · gas damage 130% (wiki)')],
+    [L('부위 체력', 'Part health'), `${num(d.parts.head[0])} · ${num(d.parts.body[0])} · ${num(d.parts.arm[0])} · ${num(d.parts.leg[0])}`, '', L('머리 · 몸 · 팔 · 다리. 서보 보조면 팔 52 · 다리 67(위키)', 'head · body · arm · leg. With Servo-Assisted, arm 52 · leg 67 (wiki)')],
+    // What breaking a part does (wiki Helldiver page, Tactical Information).
+    [L('부위가 부서지면', 'When a part breaks'), L('몸 출혈 10/초', 'body bleeds 10/s'), '', L('머리는 사망, 몸은 각성제를 쓸 때까지 출혈, 팔은 조준 흔들림이 커지고(오른팔은 투척 거리도 줄어듦), 다리는 느려지고 기력이 0에서 차지 않습니다(위키)', 'head: death; body: bleeds until a stim; arm: more sway (the right arm also throws shorter); leg: slower, stamina at 0 and not regenerating (wiki)')],
     [L('보급품의 각성제', 'Stims per supply'), num(d.stimsFromSupply), L('개', ''), ''],
   ];
   return html`<div class="segmented" role="group" aria-label="${L('방어구 무게', 'Armor weight')}">${BASE_WEIGHTS.map(([id, label, a, s, r]) => html`<button type="button" data-base-weight="${id}" aria-pressed="${id === weight}">${label}(${a}/${s}/${r})</button>`)}</div>
