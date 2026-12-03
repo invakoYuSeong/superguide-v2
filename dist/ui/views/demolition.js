@@ -195,7 +195,7 @@ function missionsBlock(structure) {
 // The structure's pictures, the HD2 project's 2D renders of the game models (user decision 2026-12-03, in place of the
 // 3D model: sharper and lighter): a fold, closed at first, one model and one view at a time by tabs; a picture loads
 // once shown. Views as on the enemy page: quarter view (45 degrees round, from above), front, side, three-quarter view.
-const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('쓰리쿼터뷰', 'Three-quarter view') };
+const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view') };
 function imageBlock(structure) {
   const models = structureRenders[structure.id];
   if (!models?.length) return '';
