@@ -40,8 +40,10 @@ RENDERS = {
     "dropship": "적_자세/cyborg_dropship_q34",
     "dropship-base": "적_자세/cyborg_dropship_q34",
     "war-strider": "조립/cyborg_assault_walker_q34",
-    # Not the Predator Stalker: its render (cha_stalker) wears the plain Stalker's skin, the Predator's is not rendered
-    # (user 2026-12-03: the two differ only by skin, keep them apart).
+    # The Predator Stalker and the Alpha Warrior in their own skins, the HD2 renders of their units (cha_prowler,
+    # cha_warrior_tier_2_guard) that came 2026-12-03 (user 2026-12-03: received as they should be).
+    "predator-stalker": "조립/cha_prowler_q34",
+    "alpha-warrior": "조립/cha_warrior_tier_2_guard_q34",
     "gunship": "조립/cyborg_gunship_q34",
     "hulk-obliterator": "조립/cha_lieutenant_artillery_q34",
     "hulk-bruiser": "조립/cha_lieutenant_suppressor_q34",
@@ -55,8 +57,7 @@ RENDERS = {
     "devastator": "조립/cha_soldier_front",
     "rocket-devastator": "조립/cha_soldier_rpg_front",
     "berserker": "조립/cha_berserker_front",
-    # The rest in three-quarter view (user decision 2026-12-03), except the Alpha Warrior (its render wears the plain
-    # Warrior's skin). The Obtruder's model came 2026-12-03 (a nameless unit in the game files). The Impaler and the Hive Lord in poses the user picked (the Hive
+    # The rest in three-quarter view (user decision 2026-12-03). The Obtruder's model came 2026-12-03 (a nameless unit in the game files). The Impaler and the Hive Lord in poses the user picked (the Hive
     # Lord's straight body was a thin line); the Warp Ship without its shield (the plain body render).
     "scavenger": "적_자세/cha_scavenger_q34",
     "spore-burst-scavenger": "적_자세/cha_scavenger_gloom_q34",
