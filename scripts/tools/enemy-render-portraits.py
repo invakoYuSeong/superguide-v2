@@ -20,8 +20,10 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="repla
 
 MAX_SIDE = 280
 QUALITY = 88
-# Site enemy id -> render (folder/name_view, from 그림_목록.json): the assembled model (with its weapons) or the posed
-# body, three-quarter view for the emplacements, front for the Voteless (whose three kinds shared one wiki picture).
+# Site enemy id -> render (folder/name_view, from 그림_목록.json): the assembled model (with its weapons) where there is
+# one, else the posed body; three-quarter view for machines and beasts, front for foot soldiers (as the Voteless,
+# whose three kinds shared one wiki picture). Then the wiki portraits that were too dark to see on a dark screen or
+# had scenery behind them, and the parked Air Base dropship, which had a mission icon (user decisions 2026-12-03).
 RENDERS = {
     "bunker-turret": "조립/cyborg_turret_small_autocannon_q34",
     "aa-emplacement": "조립/cyborg_turret_autocannons_q34",
@@ -29,6 +31,29 @@ RENDERS = {
     "voteless-light": "적_자세/cha_corrupted_front",
     "voteless-medium": "적_자세/cha_corrupted_v2_front",
     "voteless-heavy": "적_자세/cha_corrupted_v3_front",
+    "vox-engine": "조립/cyborg_siege_engine_q34",
+    "gatekeeper": "조립/cha_exomech_ranged_q34",
+    "veracitor": "적_자세/cha_exomech_melee_q34",
+    "fleshmob": "적_자세/cha_meatglue_q34",
+    "factory-strider": "조립/cyborg_spawner_q34",
+    "dropship": "적_자세/cyborg_dropship_q34",
+    "dropship-base": "적_자세/cyborg_dropship_q34",
+    "war-strider": "조립/cyborg_assault_walker_q34",
+    # Not the Predator Stalker: its render (cha_stalker) wears the plain Stalker's skin, the Predator's is not rendered
+    # (user 2026-12-03: the two differ only by skin, keep them apart).
+    "gunship": "조립/cyborg_gunship_q34",
+    "hulk-obliterator": "조립/cha_lieutenant_artillery_q34",
+    "hulk-bruiser": "조립/cha_lieutenant_suppressor_q34",
+    "annihilator-tank": "조립/cyborg_tank_heavycannon_q34",
+    "spore-charger": "적_자세/cha_charger_acid_q34",
+    "radical": "조립/cha_cyborg_elite_rusher_front",
+    "crescent-overseer": "조립/cha_beamer_champion_front",
+    "crusher": "조립/cha_bodyhorror_helmetguy_front",
+    "trooper": "조립/cha_conscript_scout_walker_rider_front",
+    "rocket-raider": "조립/cha_conscript_cannoneer_front",
+    "devastator": "조립/cha_soldier_front",
+    "rocket-devastator": "조립/cha_soldier_rpg_front",
+    "berserker": "조립/cha_berserker_front",
 }
 
 root = pathlib.Path(__file__).resolve().parents[2]

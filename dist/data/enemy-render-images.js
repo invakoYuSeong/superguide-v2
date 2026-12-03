@@ -60,5 +60,215 @@ export const renderPickerImages = {
     "sha256": "ab5ef82742bc9dee77f985163c73f6570fe663a4d0d7085d1cf886cee93ec196",
     "sourceSha256": "a16ba3656eb52e817fa2544715406229ab3c39bc94320e2cb86cad40d83a8456",
     "kind": "render"
+  },
+  "vox-engine": {
+    "src": "./assets/pickers/enemy-vox-engine-render.webp",
+    "title": "cyborg_siege_engine_q34.webp",
+    "source": "HD2 analysis project, 2D render of the game model",
+    "width": 280,
+    "height": 276,
+    "sha256": "232011da967558f5f5a2029c093581f1ac58b3e5a1416e0ab70a476279c15438",
+    "sourceSha256": "4c048222642382a50df043ebbfab56d348c02dda8f67bfac11a3e428fd16a729",
+    "kind": "render"
+  },
+  "gatekeeper": {
+    "src": "./assets/pickers/enemy-gatekeeper-render.webp",
+    "title": "cha_exomech_ranged_q34.webp",
+    "source": "HD2 analysis project, 2D render of the game model",
+    "width": 264,
+    "height": 280,
+    "sha256": "7cb8de16c2c6ea2cf6be6cc0043ee23f1f19f1aa0251f214bbc1e5c411cff694",
+    "sourceSha256": "37842ad8b84917ec4722109ec5a557d727b8871c163381405b8c93b0bde4ad9f",
+    "kind": "render"
+  },
+  "veracitor": {
+    "src": "./assets/pickers/enemy-veracitor-render.webp",
+    "title": "cha_exomech_melee_q34.webp",
+    "source": "HD2 analysis project, 2D render of the game model",
+    "width": 273,
+    "height": 280,
+    "sha256": "31a0180259c495e0973f5f0ca49f15dff8fcbfd2e4d850a057df3b3f22d09eab",
+    "sourceSha256": "cffbfb1e40bc9aff76230581db22ba9fefe206c00620387b0ee160ed88d0432f",
+    "kind": "render"
+  },
+  "fleshmob": {
+    "src": "./assets/pickers/enemy-fleshmob-render.webp",
+    "title": "cha_meatglue_q34.webp",
+    "source": "HD2 analysis project, 2D render of the game model",
+    "width": 210,
+    "height": 280,
+    "sha256": "98c6b2a78232107a4df134cf082e7ba4d716e7b85611538cf18644d167b80c79",
+    "sourceSha256": "b9619345c8984c5b431ec4fd6d5170737330236b43d9bdc022b29e2a8c56925f",
+    "kind": "render"
+  },
+  "factory-strider": {
+    "src": "./assets/pickers/enemy-factory-strider-render.webp",
+    "title": "cyborg_spawner_q34.webp",
+    "source": "HD2 analysis project, 2D render of the game model",
+    "width": 259,
+    "height": 280,
+    "sha256": "6a80166981b5cdd7958f5d0ffa62b7ff36ccd5bd44bf1e709f66b10b3884c362",
+    "sourceSha256": "ec3b8108810ce91a8cdbb8cb22021fbcb575324b4b846132d6ffaa99479bfc28",
+    "kind": "render"
+  },
+  "dropship": {
+    "src": "./assets/pickers/enemy-dropship-render.webp",
+    "title": "cyborg_dropship_q34.webp",
+    "source": "HD2 analysis project, 2D render of the game model",
+    "width": 280,
+    "height": 194,
+    "sha256": "e1ae8457fe17fb53bc10729d69018adc9a06111c72a11131c05fbd9ef3d0801f",
+    "sourceSha256": "cf830777f18405d3ea0c68f54768dde0e65325ba00df6343681741444825e10a",
+    "kind": "render"
+  },
+  "dropship-base": {
+    "src": "./assets/pickers/enemy-dropship-base-render.webp",
+    "title": "cyborg_dropship_q34.webp",
+    "source": "HD2 analysis project, 2D render of the game model",
+    "width": 280,
+    "height": 194,
+    "sha256": "e1ae8457fe17fb53bc10729d69018adc9a06111c72a11131c05fbd9ef3d0801f",
+    "sourceSha256": "cf830777f18405d3ea0c68f54768dde0e65325ba00df6343681741444825e10a",
+    "kind": "render"
+  },
+  "war-strider": {
+    "src": "./assets/pickers/enemy-war-strider-render.webp",
+    "title": "cyborg_assault_walker_q34.webp",
+    "source": "HD2 analysis project, 2D render of the game model",
+    "width": 231,
+    "height": 280,
+    "sha256": "54db48a8540503a06b910a236d9701214627ad0ac8d52ddc4291bd461355535f",
+    "sourceSha256": "7b6c620ba3985d15e9d25c99dd858a63ac8e5454fa4d1304dc8da6ecb2d7b042",
+    "kind": "render"
+  },
+  "gunship": {
+    "src": "./assets/pickers/enemy-gunship-render.webp",
+    "title": "cyborg_gunship_q34.webp",
+    "source": "HD2 analysis project, 2D render of the game model",
+    "width": 280,
+    "height": 215,
+    "sha256": "ff379494976ad5ed453abd0393222a9a46122ddba6eac972935782472c2da3c5",
+    "sourceSha256": "21d88608da0fa2bae48c900ae7a09bd4b189d7aea93a57f1864ee8d9c4504d9b",
+    "kind": "render"
+  },
+  "hulk-obliterator": {
+    "src": "./assets/pickers/enemy-hulk-obliterator-render.webp",
+    "title": "cha_lieutenant_artillery_q34.webp",
+    "source": "HD2 analysis project, 2D render of the game model",
+    "width": 217,
+    "height": 280,
+    "sha256": "0aaa888813593f566ccb89e0cb1ee818c48fe7fcd6a4ec2f8ed197e5af631ff5",
+    "sourceSha256": "8cdde596e5da9a6a1d1be91e3e592513b542bb4e732a67b51bdc348933308df9",
+    "kind": "render"
+  },
+  "hulk-bruiser": {
+    "src": "./assets/pickers/enemy-hulk-bruiser-render.webp",
+    "title": "cha_lieutenant_suppressor_q34.webp",
+    "source": "HD2 analysis project, 2D render of the game model",
+    "width": 230,
+    "height": 280,
+    "sha256": "703ffc463c43cea756ffdedc8aa29e56ac1cbfe39d4537104862513da8f49165",
+    "sourceSha256": "62172c21337f0f4dc7d12392513d015b3219cfc15f48c6ff8e95573f55de5ba1",
+    "kind": "render"
+  },
+  "annihilator-tank": {
+    "src": "./assets/pickers/enemy-annihilator-tank-render.webp",
+    "title": "cyborg_tank_heavycannon_q34.webp",
+    "source": "HD2 analysis project, 2D render of the game model",
+    "width": 280,
+    "height": 215,
+    "sha256": "379bf9f5c2334b568734fb8a52bc4fdda46e780a8fe8220a8709deb857ddb014",
+    "sourceSha256": "9a00673eaa0288255a1fd06cdfad6bc3dd32ad487a5a1ec5a60b450a13130769",
+    "kind": "render"
+  },
+  "spore-charger": {
+    "src": "./assets/pickers/enemy-spore-charger-render.webp",
+    "title": "cha_charger_acid_q34.webp",
+    "source": "HD2 analysis project, 2D render of the game model",
+    "width": 280,
+    "height": 260,
+    "sha256": "15f4a2d584819173120f0ab54bbdf87710b960d57355d333c24806852a9a91db",
+    "sourceSha256": "ac97c35fb1fc47c45818a85733bd3613ae0422e7a51dbde8a83d6f9c5cf97ecc",
+    "kind": "render"
+  },
+  "radical": {
+    "src": "./assets/pickers/enemy-radical-render.webp",
+    "title": "cha_cyborg_elite_rusher_front.webp",
+    "source": "HD2 analysis project, 2D render of the game model",
+    "width": 147,
+    "height": 280,
+    "sha256": "99d373b8b7fb87962ba55370ad7ee7ed74816d5753294d10c7ccec4140116f03",
+    "sourceSha256": "9747344abccdee158f9cd5bb4cd5d356c1263376dcb38592e064a56e026db795",
+    "kind": "render"
+  },
+  "crescent-overseer": {
+    "src": "./assets/pickers/enemy-crescent-overseer-render.webp",
+    "title": "cha_beamer_champion_front.webp",
+    "source": "HD2 analysis project, 2D render of the game model",
+    "width": 128,
+    "height": 280,
+    "sha256": "577c01795a24d729590bda8ecc78e43ada0547af01b94eadff43b5713de1fe7f",
+    "sourceSha256": "fa542dc0d783cccecd38ffb203138ea55f902c3ca6ff80ec4873e3337f1c8cc3",
+    "kind": "render"
+  },
+  "crusher": {
+    "src": "./assets/pickers/enemy-crusher-render.webp",
+    "title": "cha_bodyhorror_helmetguy_front.webp",
+    "source": "HD2 analysis project, 2D render of the game model",
+    "width": 174,
+    "height": 280,
+    "sha256": "23f1b8fc3a42a23ec894c438d264ea0054ebcb74721064cb8d67acfe0bb85c45",
+    "sourceSha256": "eea2c5b22c2afe7a61efe5e9f1d1af3a7c3aede6e1ab6a4d2fffc7c0ac4613ae",
+    "kind": "render"
+  },
+  "trooper": {
+    "src": "./assets/pickers/enemy-trooper-render.webp",
+    "title": "cha_conscript_scout_walker_rider_front.webp",
+    "source": "HD2 analysis project, 2D render of the game model",
+    "width": 118,
+    "height": 280,
+    "sha256": "0f5dff58fac2f4bcf115e04a549de94a18fe216ed0c61eb2efaecb7b8fdf1e2a",
+    "sourceSha256": "0489c3d472a439530afe15db4e3e6e56555792be52279faab7a71082d740006a",
+    "kind": "render"
+  },
+  "rocket-raider": {
+    "src": "./assets/pickers/enemy-rocket-raider-render.webp",
+    "title": "cha_conscript_cannoneer_front.webp",
+    "source": "HD2 analysis project, 2D render of the game model",
+    "width": 179,
+    "height": 280,
+    "sha256": "0305dbb1ea6601026f3d59e065bd85762bcd31bd7965d4739827bc0e7705b7d2",
+    "sourceSha256": "7cc0c92b6e6cb07fc4e0a7c66878f55c0c3bfef0f40f2c95a3c3ac019d0faaee",
+    "kind": "render"
+  },
+  "devastator": {
+    "src": "./assets/pickers/enemy-devastator-render.webp",
+    "title": "cha_soldier_front.webp",
+    "source": "HD2 analysis project, 2D render of the game model",
+    "width": 184,
+    "height": 280,
+    "sha256": "200f799288979640418cc2a522e5125ae4564f08c0b0d29ccbc9a121ec5b898d",
+    "sourceSha256": "e2a7b8e714764306fd8c7b42aae8955cd6c16ce1dabf43db7ef7eaf0822acd8b",
+    "kind": "render"
+  },
+  "rocket-devastator": {
+    "src": "./assets/pickers/enemy-rocket-devastator-render.webp",
+    "title": "cha_soldier_rpg_front.webp",
+    "source": "HD2 analysis project, 2D render of the game model",
+    "width": 235,
+    "height": 280,
+    "sha256": "e0e0d5c06a88235d3998d3457762853f8ce86a92670c62240dac407b78d23951",
+    "sourceSha256": "6f87a5c231cda4ba52f4a39a4f44f459bc406205893950e730cd28d91ee526b8",
+    "kind": "render"
+  },
+  "berserker": {
+    "src": "./assets/pickers/enemy-berserker-render.webp",
+    "title": "cha_berserker_front.webp",
+    "source": "HD2 analysis project, 2D render of the game model",
+    "width": 280,
+    "height": 243,
+    "sha256": "8eb15be6d0ee424ee7444881956fc9c5a8ef070f4c84e846086a9a883272e307",
+    "sourceSha256": "16bf5e1708928b8e70800f583a3a897c402fedd15ea259ee4f255ce9675b77ae",
+    "kind": "render"
   }
 };
