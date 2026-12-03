@@ -20,8 +20,8 @@ const GREEN = '#3ddc68'; // a highlighted part, as the wiki's anatomy images mar
 // vertical (the battery three quarters, as the user picked), ground = sit the lowest point on the ground,
 // lift = raise by this many metres (the Warp Gate's foundation reaches 2.2 m down; 0.75 m sets its bottom step on the
 // ground, by eye), hang = lowest point this many metres up and the camera low, for a structure that hangs from a cave
-// ceiling (the Spore Lung: show its underside).
-const FIX = { 'il_spawner.glb': { turn: 1, lift: 0.75 }, 'il_scrambler_battery.glb': { turn: 1.5, ground: true }, 'hive_world_spore_lung.glb': { hang: 6 } };
+// ceiling (the Spore Lung: show its underside). The Void Blossom's stem reaches 0.17 m below the ground (user 2026-12-03).
+const FIX = { 'il_spawner.glb': { turn: 1, lift: 0.75 }, 'il_scrambler_battery.glb': { turn: 1.5, ground: true }, 'hive_world_spore_lung.glb': { hang: 6 }, 'rift_spores_obj.glb': { ground: true } };
 const ABOVE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02); // keeps what is above the ground
 
 // The box of a model's points (above the ground only, with `above`: the tunnels below would push the camera far away).
