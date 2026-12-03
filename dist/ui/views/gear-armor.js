@@ -128,14 +128,13 @@ const searchFields = armor => ({ names: [...personalNames(armor), passiveById.ge
 const BASE_WEIGHTS = [['light', L('경량', 'Light'), 50, 550, 125, 1.1, 0.75, 1.25], ['medium', L('일반', 'Medium'), 100, 500, 100, 1, 1, 1], ['heavy', L('중량', 'Heavy'), 150, 450, 50, 0.9, 1.5, 0.75]];
 let baseWeight = 'medium';
 function helldiverRows(weight) {
-  const [, name, rating, , , speedMul, staminaMul, taken] = BASE_WEIGHTS.find(([id]) => id === weight);
+  const [, , rating, , , speedMul, staminaMul, taken] = BASE_WEIGHTS.find(([id]) => id === weight);
   const d = helldiverStats, st = d.stamina, pc = v => `${num(Math.round(v * 10000) / 100)}%`, r2 = v => Math.round(v * 100) / 100;
   const sp = Object.fromEntries(Object.entries(d.speed).map(([k, v]) => [k, k === 'direction_factor' ? v : r2(v * speedMul)]));
   const rt = v => num(r2(v / staminaMul));
   // A part's share of a hit times the armor's damage taken; armor of 100 or less leaves the head at its share (wiki
   // Helldiver page, Full Armor Table: the head stays 150% at 50 and 100, 112.5% at 150).
   const [head, body, arm] = [d.parts.head, d.parts.body, d.parts.arm].map(([, share]) => share);
-  const note = L(`${name} 방어구 기준입니다.`, `For ${String(name).toLowerCase()} armor.`);
   const rows = [
     [L('받는 피해', 'Damage taken'), `×${num(taken)}`, '', L(`장갑 등급 ${rating}`, `armor rating ${rating}`)],
     [L('부위별 받는 피해', 'Damage taken by part'), `${pc(head * Math.min(1, taken))} · ${pc(body * taken)} · ${pc(arm * taken)} · ${pc(d.explosive * taken)}`, '', L('머리 · 몸 · 팔다리 · 폭발. 엎드리거나 쓰러져 있으면 폭발 피해가 90% 줄어듭니다(위키)', 'head · body · arms and legs · explosions. Prone or ragdolled, explosive damage drops by 90% (wiki)')],
@@ -153,7 +152,6 @@ function helldiverRows(weight) {
     [L('보급품의 각성제', 'Stims per supply'), num(d.stimsFromSupply), L('개', ''), ''],
   ];
   return html`<div class="segmented" role="group" aria-label="${L('방어구 무게', 'Armor weight')}">${BASE_WEIGHTS.map(([id, label, a, s, r]) => html`<button type="button" data-base-weight="${id}" aria-pressed="${id === weight}">${label}(${a}/${s}/${r})</button>`)}</div>
-    <p class="faint">${note}</p>
     <dl class="detail-grid">${rows.map(([label, value, unit, caption]) => html`<div><dt>${label}</dt><dd>${value}${unit ? html`<small>${unit}</small>` : ''}</dd>${caption ? html`<div class="caption">${caption}</div>` : ''}</div>`)}</dl>`;
 }
 function helldiverBase() {

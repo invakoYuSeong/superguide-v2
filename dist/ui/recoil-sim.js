@@ -344,7 +344,9 @@ class RecoilSim extends Base {
     const fresh = []; // [time fired, dot] still yellow
     const start = performance.now();
     const tick = now => {
-      const t = Math.min((now - start) / 1000, run.end);
+      // The frame's timestamp can come a little before `start` (it is when the frame began): never below 0, or the
+      // first frame reads aim[-2] and draws NaN.
+      const t = Math.max(0, Math.min((now - start) / 1000, run.end));
       // Blend the two simulation steps around t so the motion does not step at the display's frame rate.
       const pos = t / STEP, i = Math.min(n - 1, Math.floor(pos)), j = Math.min(n - 1, i + 1), f = pos - i;
       const x = aim[i * 2] + (aim[j * 2] - aim[i * 2]) * f, y = aim[i * 2 + 1] + (aim[j * 2 + 1] - aim[i * 2 + 1]) * f;
