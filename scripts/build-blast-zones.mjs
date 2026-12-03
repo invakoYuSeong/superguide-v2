@@ -106,6 +106,10 @@ const PAINT = {
   // The Rupture Warrior's rear legs, whose values differ from its front ones (user request 2026-12-03: its Legs row
   // painted only two of the four).
   'rupture-warrior': { hitzone_l_rear_leg: 'leg', hitzone_r_rear_leg: 'leg' },
+  // The elite Automatons' left leg (c7624c9c, the model's -x side) is the wiki's Pelvis and Left Leg, not the Right Leg
+  // (both legs have the same values); the Radical's head shell (armor_head_zone) is its Head, its armor_torso_zone (the
+  // belt) not its Pauldron (user request 2026-12-03).
+  radical: { c7624c9c: 'pelvis-left-leg', armor_head_zone: 'head', armor_torso_zone: 0 }, agitator: { c7624c9c: 'pelvis-left-leg' },
   'factory-strider': { front_top_armor: 'front-top-armor' },
   dragonroach: { ...Object.fromEntries(['left_front_leg_armor', '285c6f3c', '6d6924fa', 'right_front_leg_armor', 'db99c998', '38f96f03', 'left_back_leg_armor', '67b95a64', 'd67bf0be', 'right_back_leg_armor', 'cd333e30', '56d79ff0'].map(zone => [zone, 'leg-armor'])),
     inner_body: 'thorax-innards', inner_torso: 'abdomen-innards' },

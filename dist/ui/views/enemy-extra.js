@@ -179,11 +179,11 @@ export function photosSheet(enemy, targetId, backBtn) {
 // Only for the rows the user named (2026-12-03), the other rows keep their look: FILL_UNDER, armor parts whose row also
 // paints the flesh showing between its plates (the Chargers' leg armor had dark holes); FLESH_OVER, flesh rows that
 // also paint the armor over them see-through green, where the flesh is once it is off (the Bile Titans' leg flesh
-// barely shows on its own), by the row's part.
+// barely shows on its own; the Agitator's exposed head, only a sliver of neck under its helmet), by the row's part.
 const CHARGER_LEGS = ['front-leg', 'rear-leg'];
 const FILL_UNDER = { charger: CHARGER_LEGS, behemoth: CHARGER_LEGS, 'spore-charger': CHARGER_LEGS, 'rupture-charger': ['rear-leg'] };
 const TITAN_LEGS = { 'front-left-leg-flesh': 'front-left-leg', 'leg-flesh': 'leg' };
-const FLESH_OVER = { 'bile-titan': TITAN_LEGS, 'spore-burst-bile-titan': TITAN_LEGS };
+const FLESH_OVER = { 'bile-titan': TITAN_LEGS, 'spore-burst-bile-titan': TITAN_LEGS, agitator: { head: 'helmet' } };
 function modelZones(enemy, layers, row) {
   const [file, zones] = enemyModelParts[enemy.id], highlight = new Set(), cover = new Set();
   // A row the matchup leaves out (the Heavy Devastator's Shield, the Gatekeeper's Arms) paints the model's zones of that
