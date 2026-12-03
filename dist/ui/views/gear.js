@@ -6,6 +6,7 @@
 //   #/gear?tab=boosters&b=<booster>   (boosters, gear-boosters.js)
 //   #/gear?tab=modules&u=<module>   now opens the stratagem view's ship module tab (#/arsenal?tab=modules, user request 2026-11-26)
 import { personalWeapons, personalWeaponsCheckedAt } from '../../data/personal-weapons.js';
+import { throwableStats } from '../../data/game-catalog.js';
 import { structures } from '../../data/structures.js';
 import { personalProfiles } from '../../data/personal-profiles.js';
 import { weaponImages } from '../../data/weapon-images.js';
@@ -21,7 +22,7 @@ import { blastFigure, blastCaption } from '../blast.js';
 import { ballisticsBlock } from '../ballistics-view.js';
 import { recoilSimBlock } from '../recoil-sim.js';
 import { modeIcon } from '../mode-icons.js';
-import { detailColumns, detailDisclosure, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FORCE_NOTE, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
+import { detailColumns, detailDisclosure, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { warbondChip } from '../warbond-chip.js';
 import { bindTips, tipLabel } from '../tips.js';
 import { GROUPS, groupOf, typeName, weaponById, displayName, orderTypes } from '../gear-shared.js';
@@ -32,7 +33,7 @@ const DOT_ICON = { gas: 'gas', fire: 'fire', arc: 'arc', electric: 'arc' };
 const ELEMENTS = { fire: L('화상', 'Fire'), gas: L('가스', 'Gas'), arc: L('아크', 'Arc'), electric: L('아크', 'Arc') };
 // Chip words, the game's trait names (user requests 2026-11-27): fire is '인화성' (INCENDIARY) on chips, while damage
 // labels keep ELEMENTS; arc stays '아크' (ARC).
-const TRAIT_BADGES = { fire: L('인화성', 'Incendiary'), guided: L('유도', 'Guided'), arc: L('아크', 'Arc'), stun: L('기절', 'Stun'), 'one-handed': L('한손', 'One-handed') };
+const TRAIT_BADGES = { fire: L('인화성', 'Incendiary'), guided: L('유도', 'Guided'), arc: L('아크', 'Arc'), stun: L('기절', 'Stun'), 'charge-up': L('차지업', 'Charge-up'), 'one-handed': L('한손', 'One-handed') };
 const SORTS = [
   { id: '', name: L('기본 순서', 'Default order') },
   { id: 'damage', name: L('피해 순', 'Damage'), value: w => w.direct != null ? w.direct * (w.pellets || 1) : w.splash },
@@ -251,6 +252,19 @@ function renderBrowse() {
 // Recoil for the detailed stats: the wiki's own recoil cell (EXTRA_STATS) and the base kick and climb (weapon-recoil.js).
 const recoilCells = w => [...(w.extraStats ?? []).filter(cell => cell.label === '반동').map(cell => ({ label: L('반동 수치', 'Recoil rating'), text: num(cell.value), unit: cell.unit, caption: cell.caption })), ...recoilStats(`gear/${w.id}`)];
 
+// The best ergonomics the attachment table reaches from `base` (the default attachments): in each slot, the option
+// with the most ergonomics in place of the default one (the free level 1 part).
+function bestErgonomics(w, base) {
+  const slots = new Map();
+  for (const it of weaponAttachments[w.id] ?? []) {
+    const part = attachmentParts[it.part];
+    if (part) (slots.get(part.slot) ?? slots.set(part.slot, []).get(part.slot)).push({ ...it, e: part.effects?.ergonomics ?? 0 });
+  }
+  let best = base;
+  for (const list of slots.values()) best += Math.max(...list.map(it => it.e)) - (list.find(it => it.level === 1 && it.cost === 0)?.e ?? 0);
+  return best;
+}
+
 // The reload and tactical reload of a weapon, the missing ones taken from its default magazine (the free level 1
 // magazine of its attachment table) when that magazine's reload is the weapon's own. Modes of a weapon with several
 // (an underbarrel has no reload of its own) are left as they are.
@@ -281,14 +295,14 @@ function detailRows(w) {
     add(L('화염 피해', 'Fire damage'), num(w.dot.perSecond), perSecond, L('불길이 닿는 동안 · 위키 표기', 'While the flames touch · wiki value'));
     rows.at(-1).icon = 'fire';
   }
-  if (w.direct != null && w.damageKind === 'dps') add(L('광선 피해', 'Beam damage'), num(w.direct), perSecond, L('비추고 있는 동안', 'While the beam is on target'));
+  if (w.direct != null && w.damageKind === 'dps') add(L('광선 피해', 'Beam damage'), num(w.direct), perSecond, L('광선이 닿는 동안', 'While the beam is on target'));
   if (w.direct != null && w.damageKind === 'dps') rows.at(-1).icon = 'laser';
   else if (w.direct != null && kind === 'spray') add(L('입자 피해', 'Particle damage'), num(w.direct), '', L('분사 입자 1개', 'One spray particle'));
   else if (w.direct != null) add(w.pellets > 1 ? L('펠릿당 피해', 'Damage per pellet') : kind === 'arc' ? L('아크 피해', 'Arc damage') : kind === 'beam' ? L('광선 피해', 'Beam damage') : L('직격 피해', 'Direct damage'), num(w.direct), '', w.pellets > 1 ? L(`${w.pellets}발 모두 맞으면 ${num(w.direct * w.pellets)}`, `${num(w.direct * w.pellets)} if all ${w.pellets} hit`) : L('관통이 장갑보다 높을 때 들어가는 피해', 'Damage when penetration beats the armor'));
   // Arc and beam hits carry their damage icon (user request 2026-11-26).
   if (w.direct != null && w.damageKind !== 'dps' && kind !== 'spray' && !(w.pellets > 1)) rows.at(-1).icon = kind === 'arc' ? 'arc' : kind === 'beam' ? 'laser' : 'ballistic';
   // Direct, durable, then blast damage (user request 2026-11-26); the volley counts follow them.
-  if (w.durable != null) add(L('내구 피해', 'Durable damage'), num(w.durable), '', L('단단한 부위에 들어가는 피해', 'Damage against durable parts'));
+  if (w.durable != null) add(tipLabel(L('내구 피해', 'Durable damage'), durableNote(w.direct, w.durable)), num(w.durable), '', L('단단한 부위에 들어가는 피해', 'Damage against durable parts'));
   if (w.splash != null) add(L('폭발 피해', 'Blast damage'), num(w.splash), '', w.splashAp != null ? L(`폭발 AP ${w.splashAp}`, `Blast AP ${w.splashAp}`) : '');
   if (w.splash != null) rows.at(-1).icon = 'blast';
   // Only firing modes carry ammoPerShot (all barrels at once, a volley).
@@ -299,8 +313,8 @@ function detailRows(w) {
   const UNIT_EN = { '초': 's', '개': '' };
   // The wiki's recoil cell goes to the detailed stats with the other recoil numbers (recoilCells).
   const extra = after => (w.extraStats ?? []).filter(cell => cell.after === after && cell.label !== '반동')
-    .forEach(cell => add(cell.label, num(cell.value), lang === 'en' ? UNIT_EN[cell.unit] ?? cell.unit : cell.unit, cell.caption));
-  if (apOf(w) != null) add(L('관통', 'Penetration'), apText(w), '', apBandOf({ ap: apOf(w) })?.name);
+    .forEach(cell => add(cell.label, typeof cell.value === 'number' ? num(cell.value) : cell.value, lang === 'en' ? UNIT_EN[cell.unit] ?? cell.unit : cell.unit, cell.caption));
+  if (apOf(w) != null) add(tipLabel(L('관통', 'Penetration'), AP_NOTE), apText(w), '', apBandOf({ ap: apOf(w) })?.name);
   if (w.shrapnelCount) add(L('파편', 'Fragments'), num(w.shrapnelCount), L('개', ''), L('폭발 1회당 · 다 맞지는 않음', 'Per explosion · not all of them hit'));
   extra('damage');
   // A flame spray's wiki damage is its spray (above), so its burn is the Fire status instead.
@@ -316,11 +330,16 @@ function detailRows(w) {
   else if (w.radius != null && kind === 'arc') add(L('아크 범위', 'Arc reach'), num(w.radius), 'm');
   else if (w.radius != null) add(L('폭발 반경', 'Blast radius'), num(w.radius), 'm', L('외곽', 'Outer'));
   extra('reach');
+  // A throwable's farthest throw and, where it has one, its arming delay (game files, user request 2026-12-03).
+  const thrown = throwableStats[w.id];
+  if (thrown) add(L('최대 투척 거리', 'Farthest throw'), num(thrown.reach), 'm', L('조준해 던질 때 · 방어구 패시브 적용 전', 'aimed throw · before armor passives'));
+  if (thrown?.arming) add(L('무장 지연', 'Arming delay'), num(thrown.arming), L('초', 's'), L('던진 뒤 터질 수 있게 될 때까지', 'after the throw, before it can go off'));
   // The deployed shield of the Shield grenade (wiki datamine table).
   if (w.shield) {
-    add(L('실드 내구', 'Shield capacity'), num(w.shield.capacity), '', L(`재생 초당 ${num(w.shield.regen)}`, `Regen ${num(w.shield.regen)}/s`));
+    // A shield that never regenerates (regen 0, the G/SH-39) has no regen delay to show: its lifetime is an extra cell.
+    add(L('실드 내구', 'Shield capacity'), num(w.shield.capacity), '', w.shield.regen ? L(`재생 초당 ${num(w.shield.regen)}`, `Regen ${num(w.shield.regen)}/s`) : L('재생 없음', 'No regen'));
     add(L('실드 반경', 'Shield radius'), num(w.shield.radius), 'm', L('전방위', 'All around'));
-    add(L('재생 대기', 'Regen delay'), num(w.shield.regenDelay), s, L(`맞은 뒤 · 깨지면 ${num(w.shield.brokenDelay)}초`, `After a hit · ${num(w.shield.brokenDelay)} s once broken`));
+    if (w.shield.regen) add(L('재생 대기', 'Regen delay'), num(w.shield.regenDelay), s, L(`맞은 뒤 · 깨지면 ${num(w.shield.brokenDelay)}초`, `After a hit · ${num(w.shield.brokenDelay)} s once broken`));
   }
   // Spare ammo is the magazine cell's second line (user request 2026-11-24); a heat weapon has no magazine,
   // so its spare heatsinks go under 'until overheat' instead.
@@ -362,7 +381,8 @@ function detailRows(w) {
   // The game armory screen's value replaces the wiki value where the game data sheet has one.
   const customizable = w.category === 'primary' && weaponAttachments[w.id]?.length;
   const ergonomics = gameErgonomics(`gear/${w.id}`) ?? w.ergonomics;
-  if (ergonomics != null) add(L('인체공학형', 'Ergonomics'), num(ergonomics), '', customizable ? L('기본 부착물 기준 · 높을수록 조준이 빠름', 'With the default attachments · higher = faster aim') : L('높을수록 조준이 빠름', 'Higher = faster aim'));
+  const ergoLabel = ergonomics != null && ergonomics < ERGONOMICS_LOW ? tipLabel(L('인체공학형', 'Ergonomics'), ergonomicsNote(customizable && bestErgonomics(w, ergonomics) >= ERGONOMICS_LOW)) : L('인체공학형', 'Ergonomics');
+  if (ergonomics != null) add(ergoLabel, num(ergonomics), '', customizable ? L('기본 부착물 기준 · 높을수록 조준이 빠름', 'With the default attachments · higher = faster aim') : L('높을수록 조준이 빠름', 'Higher = faster aim'));
   // Sway only where it differs from the standard 100% (user decision 2026-11-19).
   if (w.sway != null && w.sway !== 1) add(L('흔들림', 'Sway'), num(Math.round(w.sway * 100)), '%', L('표준 100% · 낮을수록 덜 흔들림', 'Standard 100% · lower sways less'));
   if (w.throwableCapacity != null) add(L('소지 수', 'Carried'), num(w.throwableCapacity), L('개', ''), w.throwableStart != null ? L(`출격 시 ${w.throwableStart}개`, `${w.throwableStart} at deployment`) : '');
@@ -523,7 +543,8 @@ export function attachmentTable(w, expanded = false) {
   const row = item => {
     const part = attachmentParts[item.part];
     const effects = part.effects ? attachmentEffects(part.effects) : null;
-    return html`<tr><th scope="row">${part.none ? L('장착 안 함', part.name) : part.ko ? L(part.ko, part.name) : part.name}</th>
+    // An empty choice shows the game's own name where it has one (총열 하부 없음), else 장착 안 함.
+    return html`<tr><th scope="row">${part.ko ? L(part.ko, part.name) : part.none ? L('장착 안 함', part.name) : part.name}</th>
       <td>${item.level != null ? html`${L(`레벨 ${item.level}`, `Level ${item.level}`)}${weaponExperience[item.level] ? html`<small class="attach-xp">${L(`누적 경험치 ${num(weaponExperience[item.level])}`, `${num(weaponExperience[item.level])} XP total`)}</small>` : ''}` : unconfirmed}</td>
       <td>${item.builtIn ? L('기본 장착', 'Built in') : item.cost != null ? num(item.cost) : unconfirmed}</td>
       <td>${effects == null ? unconfirmed : effects.length ? html`<ul class="attach-effects">${effects.map(e => html`<li>${e.label} <b>${e.text}</b></li>`)}</ul>` : html`<span class="faint">${L('변화 없음', 'No change')}</span>`}</td></tr>`;
@@ -682,6 +703,7 @@ async function renderLoadout() {
     render(panel, html`<p class="faint" style="padding:24px 0">${L('로드아웃 점검 도구를 불러오는 중…', 'Loading the loadout check…')}</p>`);
     loadoutUi = Promise.all([
       import('./gear-loadout.js'),
+      import('../../core/blast-data.js').then(m => m.loadBlastData()),
       lang === 'en' ? import('../../i18n/en-loader.js').then(m => m.loadEnglishFor('gear-loadout')) : null,
     ]).then(([m]) => m);
   }

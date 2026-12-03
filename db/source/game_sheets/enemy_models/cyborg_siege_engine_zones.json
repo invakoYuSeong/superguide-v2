@@ -1,0 +1,772 @@
+{
+ "설명": "도구/enemy_models.py 가 만듦(직접 고치지 않음). 형식은 같은 폴더 README.md",
+ "unit": "content/fac_cyborgs/vehicles/cyborg_siege_engine/cyborg_siege_engine",
+ "game_build": "26568081",
+ "적": [
+  {
+   "경로": "content/fac_cyborgs/vehicles/cyborg_siege_engine/cyborg_siege_engine",
+   "en": "Vox Engine"
+  }
+ ],
+ "glb": "cyborg_siege_engine.glb",
+ "glb_바이트": 463696,
+ "삼각형": 10000,
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 포즈. 적_부위위치.json 틀로는 시트(x, y, z) = glTF(x, -z, y)",
+ "부위_찾는_법": "glb 의 primitive(three.js 에서는 메시 하나)마다 재질 이름 = 적_부위위치.json 부위 '이름'. 기본_부위는 'default'",
+ "방법": "게임 연결(2026-12-01 superguide 편지 20261201_0937): 줄인 삼각형 무게중심 -> 원본 메시의 가장 가까운 면 -> 정점 가중치가 가장 큰 뼈 -> (없으면 부모 뼈로) 적_부위위치.json 부위 actor 의 '관절'. 여러 부위가 같은 뼈면 그중 가까운 모양, 연결이 없으면 가장 가까운 부위 모양(캡슐은 정확, 볼록/구/메시는 축 맞춤 상자). 수는 정확도_줄인_메시 의 게임_연결, 가까운_모양으로_대신",
+ "정확도_줄인_메시": {
+  "삼각형": 10000,
+  "방식": "줄이기 전 면마다 게임 연결 -> 자기 모양 밖이고 다른 부위 모양 안인 보이는 면은 그 부위 -> 모양 밖 default -> 조각 다수결 -> 작은 섬 흡수 -> 떨어진 섬 옮김 -> 경계 보존 줄이기(작은 부위 그대로)",
+  "원본_면": 34088,
+  "게임_연결_면": 34088,
+  "가까운_모양으로_대신_면": 0,
+  "조각_통째": 8,
+  "다른_부위_모양_안_옮김_면": 176,
+  "섬_흡수_면": 326,
+  "경계_모서리": 455,
+  "모양_밖_default_면": 0,
+  "떨어진_섬_옮김": {
+   "섬": 2,
+   "면": 12
+  },
+  "부위별_줄이기_전_면": {
+   "torso": [
+    4909,
+    4909,
+    4911
+   ],
+   "left_speaker": [
+    171,
+    171,
+    172
+   ],
+   "right_speaker": [
+    171,
+    171,
+    172
+   ],
+   "left_head_flap": [
+    244,
+    244,
+    209
+   ],
+   "right_head_flap": [
+    243,
+    243,
+    209
+   ],
+   "left_front_track_knee": [
+    229,
+    229,
+    231
+   ],
+   "left_back_track_knee": [
+    250,
+    250,
+    251
+   ],
+   "right_front_track_knee": [
+    229,
+    229,
+    231
+   ],
+   "right_back_track_knee": [
+    250,
+    250,
+    251
+   ],
+   "left_front_tracks": [
+    4334,
+    4335,
+    4344
+   ],
+   "left_back_tracks": [
+    4284,
+    4284,
+    4278
+   ],
+   "right_front_tracks": [
+    4334,
+    4335,
+    4344
+   ],
+   "right_back_tracks": [
+    4284,
+    4284,
+    4278
+   ],
+   "vent_back_bar": [
+    12,
+    12,
+    12
+   ],
+   "fc4e1ac7": [
+    87,
+    87,
+    70
+   ],
+   "329da32c": [
+    64,
+    64,
+    64
+   ],
+   "138b0aaa": [
+    92,
+    92,
+    92
+   ],
+   "vent_sarcophagus": [
+    208,
+    208,
+    208
+   ],
+   "vent_under": [
+    31,
+    31,
+    31
+   ],
+   "60284a21": [
+    92,
+    92,
+    92
+   ],
+   "924c5ea2": [
+    87,
+    87,
+    95
+   ],
+   "f32f319b": [
+    64,
+    64,
+    64
+   ],
+   "left_rocket": [
+    1192,
+    1197,
+    1197
+   ],
+   "right_rocket": [
+    1181,
+    1186,
+    1186
+   ],
+   "head": [
+    4982,
+    4972,
+    4948
+   ],
+   "default": [
+    2064,
+    2062,
+    2148
+   ]
+  },
+  "조각_다수결_기준": "게임 메시 조각",
+  "모양_안_pct": 92.8,
+  "5cm_안_pct": 97.5,
+  "25cm_안_pct": 99.9,
+  "거리_중앙값_m": -0.184,
+  "떨어진_섬_남음": [],
+  "줄이기": {
+   "보이는_면_비율": 0.2883,
+   "줄이지_않은_작은_부위": {
+    "vent_back_bar": 12,
+    "fc4e1ac7": 70,
+    "329da32c": 64,
+    "vent_under": 31,
+    "f32f319b": 64
+   },
+   "숨은_조각_면": 0,
+   "숨은_조각_비율": null
+  }
+ },
+ "원본": {
+  "보이는_조각": 32,
+  "숨은_조각": 17,
+  "LOD0_보이는_삼각형": 34088,
+  "LOD0_숨은_삼각형": 13895,
+  "숨은_조각_이름": [
+   "torso_damaged",
+   "body_damaged",
+   "right_front_tracks_damaged",
+   "tracks_static",
+   "left_front_tracks_damaged",
+   "left_back_tracks_damaged",
+   "right_back_tracks_damaged",
+   "left_rocket_damaged",
+   "right_rocket_damaged",
+   "left_speaker_damaged",
+   "0xc6f4b828",
+   "0x9ff82b07",
+   "right_speaker_damaged",
+   "vent_under_damaged",
+   "0xda9368a8",
+   "0xe1e29f85",
+   "0xf1a41290"
+  ]
+ },
+ "부위": [
+  {
+   "이름": "torso",
+   "삼각형": 1649,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false
+  },
+  {
+   "이름": "left_speaker",
+   "삼각형": 56,
+   "모양_표면_거리_m": 4.25,
+   "표면에서_떨어짐": true,
+   "추정_모양": false
+  },
+  {
+   "이름": "right_speaker",
+   "삼각형": 56,
+   "모양_표면_거리_m": 4.25,
+   "표면에서_떨어짐": true,
+   "추정_모양": false
+  },
+  {
+   "이름": "left_head_flap",
+   "삼각형": 109,
+   "모양_표면_거리_m": 0.978,
+   "표면에서_떨어짐": true,
+   "추정_모양": false
+  },
+  {
+   "이름": "right_head_flap",
+   "삼각형": 109,
+   "모양_표면_거리_m": 0.978,
+   "표면에서_떨어짐": true,
+   "추정_모양": false
+  },
+  {
+   "이름": "left_front_track_knee",
+   "삼각형": 93,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false
+  },
+  {
+   "이름": "left_back_track_knee",
+   "삼각형": 105,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false
+  },
+  {
+   "이름": "right_front_track_knee",
+   "삼각형": 92,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false
+  },
+  {
+   "이름": "right_back_track_knee",
+   "삼각형": 105,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false
+  },
+  {
+   "이름": "left_front_tracks",
+   "삼각형": 1088,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false
+  },
+  {
+   "이름": "left_back_tracks",
+   "삼각형": 1073,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false
+  },
+  {
+   "이름": "right_front_tracks",
+   "삼각형": 1090,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false
+  },
+  {
+   "이름": "right_back_tracks",
+   "삼각형": 1075,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false
+  },
+  {
+   "이름": "vent_back_bar",
+   "삼각형": 12,
+   "모양_표면_거리_m": 1.88,
+   "표면에서_떨어짐": true,
+   "추정_모양": false
+  },
+  {
+   "이름": "fc4e1ac7",
+   "삼각형": 70,
+   "모양_표면_거리_m": 2.389,
+   "표면에서_떨어짐": true,
+   "추정_모양": false
+  },
+  {
+   "이름": "329da32c",
+   "삼각형": 64,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false
+  },
+  {
+   "이름": "138b0aaa",
+   "삼각형": 27,
+   "모양_표면_거리_m": 1.954,
+   "표면에서_떨어짐": true,
+   "추정_모양": false
+  },
+  {
+   "이름": "vent_sarcophagus",
+   "삼각형": 38,
+   "모양_표면_거리_m": 3.093,
+   "표면에서_떨어짐": true,
+   "추정_모양": false
+  },
+  {
+   "이름": "vent_under",
+   "삼각형": 31,
+   "모양_표면_거리_m": 1.417,
+   "표면에서_떨어짐": true,
+   "추정_모양": false
+  },
+  {
+   "이름": "60284a21",
+   "삼각형": 27,
+   "모양_표면_거리_m": 1.953,
+   "표면에서_떨어짐": true,
+   "추정_모양": false
+  },
+  {
+   "이름": "924c5ea2",
+   "삼각형": 61,
+   "모양_표면_거리_m": 2.389,
+   "표면에서_떨어짐": true,
+   "추정_모양": false
+  },
+  {
+   "이름": "f32f319b",
+   "삼각형": 64,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false
+  },
+  {
+   "이름": "left_rocket",
+   "삼각형": 330,
+   "모양_표면_거리_m": 2.153,
+   "표면에서_떨어짐": true,
+   "추정_모양": false
+  },
+  {
+   "이름": "right_rocket",
+   "삼각형": 327,
+   "모양_표면_거리_m": 2.153,
+   "표면에서_떨어짐": true,
+   "추정_모양": false
+  },
+  {
+   "이름": "head",
+   "삼각형": 1756,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false
+  },
+  {
+   "이름": "default",
+   "삼각형": 493,
+   "모양_표면_거리_m": 0.0,
+   "표면에서_떨어짐": false,
+   "추정_모양": false,
+   "메모": "적_부위위치.json 의 기본_부위(구역에 들지 않은 physics actor)"
+  }
+ ],
+ "부위_수": {
+  "모양_있는_부위": 26,
+  "삼각형이_붙은_부위": 26,
+  "표면에서_떨어진_부위": [
+   "left_speaker",
+   "right_speaker",
+   "left_head_flap",
+   "right_head_flap",
+   "vent_back_bar",
+   "fc4e1ac7",
+   "138b0aaa",
+   "vent_sarcophagus",
+   "vent_under",
+   "60284a21",
+   "924c5ea2",
+   "left_rocket",
+   "right_rocket"
+  ],
+  "모양_없는_부위": [
+   "tracks"
+  ]
+ },
+ "색": {
+  "방식": "filediver '정확한 HD2 셰이더' .blend 재질의 Bake_Color(셰이더 템플릿 출력, 없으면 바탕색)를 원본 UV 를 다시 배치한 텍스처에 구움(도구/model_color.py)",
+  "텍스처_px": 1024,
+  "텍스처_형식": "JPEG(glb 안 baseColorTexture, 모든 재질이 한 장을 같이 씀)",
+  "빠지는_것": "광택, 금속감, 투명 구멍 무늬(격자 등), 실시간 데칼(발광은 '발광' 칸)",
+  "고화질_원본": {
+   "경로": "작업공간/고화질모델_20261130/glb/적/cyborg_siege_engine.glb",
+   "바이트": 8814504,
+   "삼각형": 34088,
+   "텍스처_px": 4096,
+   "git": "밖(도구/local_sync.py 로 분석PC 에)"
+  },
+  "맞춤_확인": {
+   "자세": "바인드",
+   "원본_상자": [
+    [
+     -6.067,
+     -8.58,
+     -0.324
+    ],
+    [
+     6.067,
+     8.23,
+     11.43
+    ]
+   ],
+   "대상_상자": [
+    [
+     -6.067,
+     -8.58,
+     -0.324
+    ],
+    [
+     6.067,
+     8.23,
+     11.43
+    ]
+   ],
+   "상자_차이_m": 0.0
+  }
+ },
+ "조각": {
+  "설명": "사이트 glb 는 게임 메시 조각마다 노드 하나(노드, mesh 이름 = 조각 이름 = 원본 노드 extras.name, 노드 extras.piece 도 같음), 그 안 primitive 는 부위(재질 이름)마다. 숨은 손상 조각(DAMAGED_FLESH_MODELS 의 게임 기본 숨김 조각, 장갑 아래 살)은 노드 extras.hidden = true: 사이트가 불러올 때 숨기고 '장갑 아래 살' 행에서만 보임. 부위[].삼각형 과 이 목록의 삼각형은 숨은 조각을 포함",
+  "목록": [
+   {
+    "이름": "right_rocket",
+    "숨김": false,
+    "삼각형": 297,
+    "부위": {
+     "right_rocket": 293,
+     "head": 4
+    }
+   },
+   {
+    "이름": "0x8dc6adf9",
+    "숨김": false,
+    "삼각형": 13,
+    "부위": {
+     "right_rocket": 13
+    }
+   },
+   {
+    "이름": "left_rocket",
+    "숨김": false,
+    "삼각형": 313,
+    "부위": {
+     "left_rocket": 309,
+     "head": 4
+    }
+   },
+   {
+    "이름": "sarcophagus",
+    "숨김": false,
+    "삼각형": 213,
+    "부위": {
+     "vent_sarcophagus": 32,
+     "head": 181
+    }
+   },
+   {
+    "이름": "right_back_knee",
+    "숨김": false,
+    "삼각형": 98,
+    "부위": {
+     "right_back_track_knee": 87,
+     "right_back_tracks": 11
+    }
+   },
+   {
+    "이름": "left_back_tracks_whole",
+    "숨김": false,
+    "삼각형": 165,
+    "부위": {
+     "left_back_tracks": 165
+    }
+   },
+   {
+    "이름": "right_front_knee",
+    "숨김": false,
+    "삼각형": 97,
+    "부위": {
+     "right_front_track_knee": 86,
+     "right_front_tracks": 11
+    }
+   },
+   {
+    "이름": "vent_under",
+    "숨김": false,
+    "삼각형": 10,
+    "부위": {
+     "torso": 2,
+     "vent_under": 8
+    }
+   },
+   {
+    "이름": "0x21672db8",
+    "숨김": false,
+    "삼각형": 14,
+    "부위": {
+     "head": 14
+    }
+   },
+   {
+    "이름": "torso_whole",
+    "숨김": false,
+    "삼각형": 1880,
+    "부위": {
+     "torso": 22,
+     "left_head_flap": 8,
+     "right_head_flap": 8,
+     "vent_back_bar": 10,
+     "fc4e1ac7": 66,
+     "138b0aaa": 25,
+     "60284a21": 25,
+     "924c5ea2": 57,
+     "left_rocket": 21,
+     "right_rocket": 21,
+     "head": 1541,
+     "default": 76
+    }
+   },
+   {
+    "이름": "boss_lid",
+    "숨김": false,
+    "삼각형": 74,
+    "부위": {
+     "default": 74
+    }
+   },
+   {
+    "이름": "right_back_tracks_whole",
+    "숨김": false,
+    "삼각형": 167,
+    "부위": {
+     "right_back_tracks": 167
+    }
+   },
+   {
+    "이름": "right_front_tracks_whole",
+    "숨김": false,
+    "삼각형": 126,
+    "부위": {
+     "right_front_tracks": 126
+    }
+   },
+   {
+    "이름": "left_back_knee",
+    "숨김": false,
+    "삼각형": 98,
+    "부위": {
+     "left_back_track_knee": 87,
+     "left_back_tracks": 11
+    }
+   },
+   {
+    "이름": "tracks_whole",
+    "숨김": false,
+    "삼각형": 226,
+    "부위": {
+     "left_front_tracks": 55,
+     "left_back_tracks": 58,
+     "right_front_tracks": 55,
+     "right_back_tracks": 58
+    }
+   },
+   {
+    "이름": "0x896c960c",
+    "숨김": false,
+    "삼각형": 2,
+    "부위": {
+     "138b0aaa": 2
+    }
+   },
+   {
+    "이름": "0x8dc6adf9_2",
+    "숨김": false,
+    "삼각형": 4,
+    "부위": {
+     "924c5ea2": 4
+    }
+   },
+   {
+    "이름": "left_flap",
+    "숨김": false,
+    "삼각형": 130,
+    "부위": {
+     "left_head_flap": 101,
+     "head": 5,
+     "default": 24
+    }
+   },
+   {
+    "이름": "left_front_knee",
+    "숨김": false,
+    "삼각형": 98,
+    "부위": {
+     "left_front_track_knee": 87,
+     "left_front_tracks": 11
+    }
+   },
+   {
+    "이름": "vent_sarcophagus",
+    "숨김": false,
+    "삼각형": 6,
+    "부위": {
+     "vent_sarcophagus": 6
+    }
+   },
+   {
+    "이름": "left_speaker",
+    "숨김": false,
+    "삼각형": 56,
+    "부위": {
+     "left_speaker": 56
+    }
+   },
+   {
+    "이름": "right_speaker",
+    "숨김": false,
+    "삼각형": 56,
+    "부위": {
+     "right_speaker": 56
+    }
+   },
+   {
+    "이름": "body_whole",
+    "숨김": false,
+    "삼각형": 125,
+    "부위": {
+     "torso": 42,
+     "left_front_tracks": 7,
+     "right_front_tracks": 7,
+     "default": 69
+    }
+   },
+   {
+    "이름": "right_flap",
+    "숨김": false,
+    "삼각형": 130,
+    "부위": {
+     "right_head_flap": 101,
+     "head": 5,
+     "default": 24
+    }
+   },
+   {
+    "이름": "left_front_tracks_whole",
+    "숨김": false,
+    "삼각형": 167,
+    "부위": {
+     "left_front_tracks": 167
+    }
+   },
+   {
+    "이름": "0xb4fff892",
+    "숨김": false,
+    "삼각형": 10,
+    "부위": {
+     "default": 10
+    }
+   },
+   {
+    "이름": "udim 0",
+    "숨김": false,
+    "삼각형": 5401,
+    "부위": {
+     "torso": 1583,
+     "left_front_track_knee": 6,
+     "left_back_track_knee": 18,
+     "right_front_track_knee": 6,
+     "right_back_track_knee": 18,
+     "left_front_tracks": 848,
+     "left_back_tracks": 839,
+     "right_front_tracks": 891,
+     "right_back_tracks": 839,
+     "329da32c": 56,
+     "vent_under": 23,
+     "f32f319b": 56,
+     "head": 2,
+     "default": 216
+    }
+   },
+   {
+    "이름": "0x0922e9dd",
+    "숨김": false,
+    "삼각형": 2,
+    "부위": {
+     "60284a21": 2
+    }
+   },
+   {
+    "이름": "vent_back_bar",
+    "숨김": false,
+    "삼각형": 2,
+    "부위": {
+     "vent_back_bar": 2
+    }
+   },
+   {
+    "이름": "0x63d08f86",
+    "숨김": false,
+    "삼각형": 4,
+    "부위": {
+     "fc4e1ac7": 4
+    }
+   },
+   {
+    "이름": "0x2b5e39ae",
+    "숨김": false,
+    "삼각형": 8,
+    "부위": {
+     "329da32c": 8
+    }
+   },
+   {
+    "이름": "0xcbf1a9ea",
+    "숨김": false,
+    "삼각형": 8,
+    "부위": {
+     "f32f319b": 8
+    }
+   }
+  ]
+ },
+ "발광": {
+  "방식": "원본 .blend 발광(템플릿 Bake_Emissive, filediver Principled 발광, 게임 머티리얼 변수)을 따로 구워 glb emissiveTexture 로(도구/model_glow.py)",
+  "glTF": "emissiveTexture(JPEG, baseColor 와 같은 UV, 모든 재질 같이 씀) x emissiveFactor 1 x KHR_materials_emissive_strength 2",
+  "대응_규칙": "그림 값 = 게임 발광 선형 색 / (최대 채널 + 2): 색상 그대로, 밝기는 넘침 없이 눌러 담음(사이트용, 게임 값이 아님)",
+  "블룸": "glb 에 없음. 빛 번짐은 사이트 후처리(UnrealBloomPass 등)에서",
+  "그림_px": 1024,
+  "사이트_구움": {
+   "원본_최대_밝기": 0.93,
+   "그림_최대": 0.93,
+   "발광_화소": 14075,
+   "발광_화소_pct": 1.342
+  }
+ }
+}

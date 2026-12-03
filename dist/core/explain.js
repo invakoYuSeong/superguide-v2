@@ -194,16 +194,16 @@ export function assumptionText(mode) {
     : L('같은 부위에 광선을 계속 비추는 조건. 쌓인 점화 수치가 적의 점화 기준치에 도달하면 불이 붙는다고 봅니다.', 'Assumes the beam stays on the same part. It catches fire once the build-up reaches the enemy\'s ignition threshold.');
   if (c) return L('선택한 명중 수가 모두 해당 부위에 최대 피해로 들어가는 가정. 여러 부위 동시 피해는 더하지 않습니다.',
     'Assumes every chosen hit lands on the part at full damage. Damage to several parts at once is not added.');
-  if (mode?.delivery === 'adhesive') return L('장약 하나하나가 해당 부위에 최대 폭발 피해를 주는 조건. 다른 부위 피해는 ‘폭발 범위’에서 고른 같은 부위만 더합니다.',
-    'Assumes each charge deals full explosion damage to the part. Damage to other parts is added only for the pieces chosen under Blast.');
+  if (mode?.delivery === 'adhesive') return L('장약 하나하나가 해당 부위에 최대 폭발 피해를 주는 조건. 다른 부위 피해는 게임의 부위 위치로 센 같은 부위만 더합니다.',
+    'Assumes each charge deals full explosion damage to the part. Damage to other parts is added only for the pieces of the same part the game part positions count.');
   if (mode?.delivery === 'melee' || mode?.delivery === 'flag') return L('같은 부위를 정면에서 계속 타격하는 조건. 방어구의 근접 피해 보너스는 제외합니다.',
     'Assumes repeated strikes on the same part from the front. Armor melee bonuses are left out.');
   if (mode?.delivery === 'guided') return L('미사일이 해당 부위에 직접 착탄하는 조건. 유도 궤적이 이 부위를 보장하지는 않습니다.',
     'Assumes the missile impacts this part directly. The guided path does not guarantee it.');
   if (mode?.delivery === 'arc') return L('아크가 해당 부위에 계속 닿는 조건. 아크는 부위를 골라 조준할 수 없습니다.',
     'Assumes the arc keeps hitting this part. Arcs cannot be aimed at a specific part.');
-  if (explosionsOf(mode || {}).length) return L('같은 부위에 직격과 최대 폭발 피해가 함께 들어가는 조건. 다른 부위 피해는 ‘폭발 범위’에서 고른 같은 부위만 더합니다.',
-    'Assumes the part takes the direct hit plus full explosion damage. Damage to other parts is added only for the pieces chosen under Blast.');
+  if (explosionsOf(mode || {}).length) return L('같은 부위에 직격과 최대 폭발 피해가 함께 들어가는 조건. 다른 부위 피해는 게임의 부위 위치로 센 같은 부위만 더합니다.',
+    'Assumes the part takes the direct hit plus full explosion damage. Damage to other parts is added only for the pieces of the same part the game part positions count.');
   return L('같은 부위를 최대 피해로 계속 맞히는 조건. 거리·각도·빗맞음에 따라 실전에서는 더 필요합니다.',
     'Assumes every shot hits the same part at full damage. Range, angle and misses mean you will need more in a real fight.');
 }
@@ -242,6 +242,20 @@ export function routeNotes(row, mode) {
       : multi && row.reason === 'leftover-events' ? L('장갑이 깨진 뒤 같은 발의 남은 탄체·펠릿·파편이 안쪽에 닿는지 확인되지 않아 처치 횟수를 계산하지 않습니다.', 'It is unverified whether the rest of the same shot (projectiles, pellets, fragments) reaches the inside once the armor breaks, so the kill count is not calculated.') : reasonText(row));
   }
   notes.push(...row.notes);
+  // The shield still up (combat.js shieldShots, user request 2026-11-30): its shots are in the count.
+  if (row.shieldShots) {
+    const energy = row.shieldKind === 'energy', unit = n => unitOf(mode, n).unit;
+    notes.push(L(`${energy ? '보호막' : '방패'}을 깨는 데 먼저 ${num(row.shieldShots)}${unit(row.shieldShots)}을 쓰고, 그 뒤 ${num(row.hits - row.shieldShots)}${unit(row.hits - row.shieldShots)}로 처치합니다. 위의 ${energy ? '보호막' : '방패'} 선택을 켜면 깨는 데 쓰는 횟수를 빼고 셉니다.`,
+      `First ${num(row.shieldShots)} to break the shield, then ${num(row.hits - row.shieldShots)} to kill. Turn on the shield option above to leave the shield out.`));
+  }
+  // A blast route (combat.js withBlastRoute, user request 2026-11-30): the count comes from the blast placement
+  // simulation, every part the blast reaches added; the damage math below is still this part's alone.
+  if (row.blastRoute) notes.push(L('이 부위를 노려 쏜 탄이 겉면에서 터질 때 주변 부위에도 닿는 피해까지, 게임의 부위 위치로 합산한 횟수입니다(부위의 조각마다 따로 노려 센 값의 중간, 탄이 직접 맞는 피해 포함). 아래 계산 과정은 이 부위 하나만의 값입니다. 자세한 위치는 적 대응 시뮬레이션에서 볼 수 있습니다.', 'Counted with every part the blast reaches when a round aimed here goes off on the surface, by the game\'s part positions (the middle over shots at each piece of the part, the round\'s direct hit included). The damage math below is for this part alone; see the matchup simulation for the spot.'));
+  // A broken part that stays (combat.js staysWhenBroken): the count goes on into the same spot (user decision 2026-11-30).
+  // A held beam is counted in seconds (user request 2026-11-30: beams too, not flames).
+  if (row.keptOn) notes.push(mode?.unit === '초'
+    ? L('부위가 부서진 뒤에도 같은 자리에 광선이 계속 닿는다고 보고 센 시간입니다. 부서진 부위에 들어간 피해가 본체로 계속 넘어갑니다.', 'Timed with the beam staying on the same spot after the part breaks: the damage it takes keeps passing to main.')
+    : L('부위가 부서진 뒤에도 같은 자리를 계속 맞힌다고 보고 센 횟수입니다. 부서진 부위에 들어간 피해와 초과 피해가 본체로 계속 넘어갑니다.', 'Counted with the shots going on into the same spot after the part breaks: the damage it takes and its excess keep passing to main.'));
   if (target.followupNote) notes.push(target.followupNote);
   if (target.destroyMainDamage) notes.push(L(`부위가 파괴되면 본체에 ${num(target.destroyMainDamage)} 피해가 한 번 더 들어갑니다.`, `Destroying the part deals another ${num(target.destroyMainDamage)} damage to main health.`));
   for (const part of [target, target.next].filter(Boolean)) {

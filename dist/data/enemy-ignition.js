@@ -7,6 +7,11 @@
 // Enemies with no threshold on the wiki take IGNITION_DEFAULT, the strength 5 of the Fire status in the wiki status
 // datamine (Module:Decodedata-Attacks/status data.json, revision 139342). Reading that strength as a threshold is
 // an estimate, shown as one (user decision 2026-11-26).
+// The game's own values come first (user decision 2026-12-02): the fire build-up that surely sets each enemy alight,
+// read from the current game build (scripts/build-game-catalog.mjs, enemyGameStats ignition [may, surely]); the wiki
+// thresholds below stay for the enemies the game data does not cover and for the checks (test-units.mjs prints CHECK
+// where they differ).
+import { enemyGameStats } from './game-catalog.js';
 export const ignitionCheckedAt = '2026-11-26';
 export const IGNITION_DEFAULT = 5;
 const wiki = page => `https://helldivers.wiki.gg/wiki/${page.replaceAll(' ', '_')}`;
@@ -40,7 +45,7 @@ export const ignitionThresholds = {
   'jet-brigade-hulk-bruiser': threshold('Jet Brigade Hulk Bruiser', 141869, 9),
   'fleshmob': threshold('Fleshmob', 140060, 4.5),
 };
-/** The threshold an enemy's count uses: { value, estimated }. */
-export const ignitionOf = enemyId => Object.hasOwn(ignitionThresholds, enemyId)
-  ? { value: ignitionThresholds[enemyId].value, estimated: false }
+/** The threshold an enemy's count uses: { value, estimated }: the game's (surely alight), else the wiki's, else 5. */
+export const ignitionOf = enemyId => enemyGameStats[enemyId]?.ignition ? { value: enemyGameStats[enemyId].ignition[1], estimated: false }
+  : Object.hasOwn(ignitionThresholds, enemyId) ? { value: ignitionThresholds[enemyId].value, estimated: false }
   : { value: IGNITION_DEFAULT, estimated: true };

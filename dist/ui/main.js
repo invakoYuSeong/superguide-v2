@@ -3,6 +3,7 @@ import { parseRoute, formatRoute, TAB_OF } from '../core/route.js';
 import { lang, L } from '../core/i18n.js';
 import { $, $$, icon, render, html } from './dom.js';
 import { initAnalytics } from './analytics.js';
+import { loadBlastData } from '../core/blast-data.js';
 
 const VIEW_MODULES = {
   warbonds: () => import('./views/warbonds.js'),
@@ -21,6 +22,17 @@ const TITLES = {
   superstore: L('슈퍼 스토어', 'Superstore'),
 };
 const SITE = L('HD2 필드 가이드', 'HD2 Field Guide');
+// Screens that solve matchups wait for the blast data (core/blast-data.js), loaded in parallel with their module; the
+// others fetch it in the background once the browser is idle after first paint (user request 2026-11-30).
+const NEEDS_BLAST = new Set(['enemy', 'factions']);
+const blastFor = view => (NEEDS_BLAST.has(view) ? loadBlastData().catch(console.error) : null);
+let blastIdle = false;
+const prefetchBlast = () => {
+  if (blastIdle) return;
+  blastIdle = true;
+  const start = () => loadBlastData().catch(() => { blastIdle = false; });
+  if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 8000 }); else setTimeout(start, 2000);
+};
 
 const root = $('#view');
 const loaded = new Map();
@@ -140,18 +152,18 @@ async function handle() {
   document.title = `${TITLES[route.view]} — ${SITE}`;
 
   let module = loaded.get(route.view);
-  const enTask = loadEnglish(route.view);
+  const enTask = loadEnglish(route.view), blastTask = blastFor(route.view);
   if (!module) {
     root.setAttribute('aria-busy', 'true');
-    try { [module] = await Promise.all([VIEW_MODULES[route.view](), enTask]); } catch (error) {
+    try { [module] = await Promise.all([VIEW_MODULES[route.view](), enTask, blastTask]); } catch (error) {
       root.removeAttribute('aria-busy');
       render(root, html`<div class="empty"><h2>${L('화면을 불러오지 못했습니다', 'This screen could not be loaded')}</h2><p>${L('연결을 확인한 뒤 새로 고침해 주세요.', 'Check your connection and reload the page.')}</p></div>`);
       throw error;
     }
     loaded.set(route.view, module);
     root.removeAttribute('aria-busy');
-  } else if (enTask) {
-    await enTask;
+  } else if (enTask || blastTask) {
+    await Promise.all([enTask, blastTask]);
   }
   if (lang === 'en' && !document.documentElement.hasAttribute('data-i18n-ready')) {
     document.documentElement.setAttribute('data-i18n-ready', '');
@@ -170,6 +182,7 @@ async function handle() {
     track(route.view);
   }
   module.update(route);
+  prefetchBlast();
 }
 window.addEventListener('hashchange', () => handle().catch(console.error));
 handle().catch(console.error);
@@ -246,7 +259,7 @@ document.addEventListener('click', event => {
   if (event.target.closest('.skip')) { event.preventDefault(); root.focus(); return; }
   const action = event.target.closest('[data-action]')?.dataset.action;
   if (action === 'palette') openPalette();
-  if (action === 'method') Promise.all([import('./views/method.js'), loadEnglish('all')]).then(([module]) => module.openMethod(ctx));
+  if (action === 'method') Promise.all([import('./views/method.js'), loadEnglish('all'), loadBlastData()]).then(([module]) => module.openMethod(ctx));
   if (action === 'theme') toggleTheme();
   if (action === 'lang') switchLanguage();
   if (action === 'size') openSizes(sizeMenu.hidden);

@@ -9,8 +9,10 @@ import { html, raw, render, $, $$, icon, keycaps, badge, external } from '../dom
 import { blastFigure, blastCaption } from '../blast.js';
 import { ballisticsBlock } from '../ballistics-view.js';
 import { recoilSimBlock } from '../recoil-sim.js';
+import { strikeSimBlock } from '../strike-sim.js';
 import { modeIcon } from '../mode-icons.js';
-import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FORCE_NOTE, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
+import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
+import { stratagemRanges, stratagemTurrets } from '../../data/game-catalog.js';
 import { supportProjectileRecords, propelledModes } from '../../data/support-records.js';
 // Emplacements' rounds for the detailed stats only (user request 2026-11-26), not for the combat range falloff: the
 // Grenadier Battlement fires the Grenade Launcher's round, the other two their game data sheet round (ballistics.js).
@@ -70,7 +72,10 @@ function stats(item) {
   const dps = item.damageKind === 'dps';
   const none = item.utility;
   const value = (number, text, zero) => text ? { text } : none ? { text: '—', dim: true } : number == null ? { text: L('미확인', 'Unverified'), dim: true } : number === 0 && zero ? { text: zero, dim: true } : { text: num(number), unit: dps && zero == null ? '/s' : '' };
-  const reach = item.range != null ? { text: num(item.range), unit: 'm', label: L('사거리', 'Range'), caption: item.rangeType }
+  // Where the game's targeting range (data/game-catalog.js, user decision 2026-12-02) is not the range shown (the Tesla
+  // Tower's arc reach, the Flame Sentry's spray), the caption adds it.
+  const detect = stratagemRanges[item.id], reachCaption = detect != null && detect !== item.range ? L(`${item.rangeType ?? ''} · 표적 탐지 ${num(detect)} m`, `${item.rangeType ?? ''} · targets from ${num(detect)} m`) : item.rangeType;
+  const reach = item.range != null ? { text: num(item.range), unit: 'm', label: L('사거리', 'Range'), caption: reachCaption }
     // With both radii known, the full-damage core is the headline and the falloff edge the caption (user decision 2026-11-23).
     : item.radius != null && item.innerRadius != null ? { text: num(item.innerRadius), unit: 'm', label: L('반경', 'Radius'), caption: blastCaption(item) }
     : item.radius != null ? { text: num(item.radius), unit: 'm', label: L('반경', 'Radius'), caption: L('폭발 외곽 반경', 'Outer blast radius') }
@@ -326,7 +331,7 @@ function ammoCells(item) {
   const wikiNote = item.magazineWiki != null ? L(`게임 데이터 기준 · 위키 표기 ${num(item.magazineWiki)}`, `Game data · wiki says ${num(item.magazineWiki)}`) : '';
   return [
     // durableText: a range in place of one number (Railgun Unsafe Mode).
-    item.durable != null ? cell(L('내구 피해', 'Durable damage'), item.durableText ?? num(item.durable), item.damageKind === 'dps' ? '/s' : '', L('단단한 부위에 들어가는 피해', 'Damage against durable parts')) : '',
+    item.durable != null ? cell(tipLabel(L('내구 피해', 'Durable damage'), item.durableText ? durableNote() : durableNote(item.direct, item.durable)), item.durableText ?? num(item.durable), item.damageKind === 'dps' ? '/s' : '', L('단단한 부위에 들어가는 피해', 'Damage against durable parts')) : '',
     item.magazine != null ? cell(item.fuel ? L('연료', 'Fuel') : item.gas ? L('가스', 'Gas') : L('용량', 'Capacity'), num(item.magazine), item.fuel || item.gas ? '' : item.countUnit ? L('개', '') : L('발', ''), [ownNote, spare, wikiNote].filter(Boolean).join(' · ')) : '',
     item.magazine == null && item.spareMags != null ? cell(item.fuel ? L('예비 연료통', 'Spare tanks') : L('예비 탄창', 'Spare magazines'), num(item.spareMags), L('개', ''), L('최대 보유', 'Maximum carried')) : '',
     item.magazine == null && item.spareRounds != null ? cell(L('예비탄', 'Spare rounds'), num(item.spareRounds), L('발', ''), L('최대 보유', 'Maximum carried')) : '',
@@ -580,7 +585,10 @@ const RELOAD_CUT = Number(/reload time for all support weapons by (\d+)%/i.exec(
 function reloadModuleNote(item) {
   const r = stratagemStats[item.id]?.reload;
   const main = r?.time != null ? 'time' : 'tactical';
-  if (!r?.[`${main}Upgraded`] || !RELOAD_CUT) return '';
+  if (!r?.[`${main}Upgraded`]) return '';
+  // A time measured in game with every module (stratagem-stats-parse.mjs MEASURED_RELOAD) is not the module's 10% cut.
+  if (r.measured) return L(`함선 모듈을 모두 올린 상태에서 잰 값입니다. 모듈이 없을 때는 ${num(r[main])}초입니다.`, `Measured with every ship module upgrade. Without them it is ${num(r[main])}s.`);
+  if (!RELOAD_CUT) return '';
   const cut = RELOAD_CUT;
   return L(`함선 모듈 업그레이드 시 재장전 시간이 ${num(r[main])}초에서 ${cut}% 감소합니다.`, `The ship module upgrade cuts the reload from ${num(r[main])}s by ${cut}%.`);
 }
@@ -593,8 +601,18 @@ const statsWithEffects = (shown, cells, expanded = false) => statGrid(shown, cel
 // handling, unlock. A stat the item does not have at all (no blast, '—' on utility gear) is left out;
 // an unverified one stays as 미확인.
 const statCell = detailStatCell;
+// A sentry's or vehicle gun's turret (game files, user request 2026-12-03): turn speeds, aim angles, and its traverse
+// where it does not turn all the way round.
+const deg = v => `${num(v)}°`;
+const turretCells = item => {
+  const t = stratagemTurrets[item.id];
+  if (!t) return '';
+  const full = t.traverse[0] <= -180 && t.traverse[1] >= 180;
+  return html`${statCell({ label: L('포탑 회전 속도', 'Turret turn speed'), text: num(t.yaw), unit: '°/s', caption: t.pitch !== t.yaw ? L(`위아래 ${num(t.pitch)}°/s`, `up and down ${num(t.pitch)}°/s`) : L('좌우와 위아래가 같음', 'side to side and up and down alike') })}${statCell({ label: L('사격 각도', 'Aim angles'), text: `${deg(t.aim[0])} ~ ${deg(t.aim[1])}`, unit: '', caption: full ? L('위아래 각도 · 좌우로는 한 바퀴 돎', 'up and down · all the way round') : L(`위아래 각도 · 좌우 ${deg(t.traverse[0])} ~ ${deg(t.traverse[1])}`, `up and down · side to side ${deg(t.traverse[0])} ~ ${deg(t.traverse[1])}`) })}`;
+};
 const statGrid = (item, effects = [], expanded = false) => {
-  const [direct, blast, ap, reach] = stats(item);
+  const [direct, blast, apStat, reach] = stats(item);
+  const ap = { ...apStat, label: tipLabel(apStat.label, AP_NOTE) };
   const [durable, ...ammo] = ammoCells(item);
   const { ergonomics: wikiErgonomics, sway, unlock, times, body } = stratagemStats[item.id] ?? {};
   // The game armory screen's ergonomics where the game data sheet has it (user decision 2026-11-25).
@@ -621,7 +639,8 @@ const statGrid = (item, effects = [], expanded = false) => {
   const bodyCells = body && !item.defense?.body ? [
     { label: body.drone ? L('드론 체력', 'Drone health') : L('본체 체력', 'Main health'), text: num(bodyHealth),
       caption: [L(`장갑 ${body.armor}`, `Armor ${body.armor}`), load?.healthBase != null ? moduleNote(load.health, load.healthBase, load.healthModules) : ''].filter(Boolean).join(' · ') },
-    ...(body.magazine != null ? [{ label: L('드론 탄창', 'Drone magazine'), text: num(body.magazine), caption: ['hot-dog', 'dog-breath'].includes(item.id) ? L(`연료 · 최대 ${body.mags}개 보유`, `Fuel · up to ${body.mags} carried`) : L(`최대 ${body.mags}개 보유`, `Up to ${body.mags} carried`) }] : []),
+    // The item's own spare count where it has one (Hot Dog 12 measured in game, user decision 2026-11-30).
+    ...(body.magazine != null ? [{ label: L('드론 탄창', 'Drone magazine'), text: num(body.magazine), caption: ['hot-dog', 'dog-breath'].includes(item.id) ? L(`연료 · 최대 ${item.spareMags ?? body.mags}개 보유`, `Fuel · up to ${item.spareMags ?? body.mags} carried`) : L(`최대 ${item.spareMags ?? body.mags}개 보유`, `Up to ${item.spareMags ?? body.mags} carried`) }] : []),
   ] : [];
   // Sentry gun (stratagem-stats.js `sentry`): fire rate from the wiki stats table, else the datamine; ammo with
   // the ship module; and, when it fires fewer rounds than it carries before reloading, the reload point. The
@@ -645,21 +664,26 @@ const statGrid = (item, effects = [], expanded = false) => {
   // A support weapon with no known reach leaves the area cell out instead of showing 미확인 (user request 2026-11-23).
   const unverifiedArea = item.category === 'support' && reach.dim && reach.text === L('미확인', 'Unverified');
   const handling = [
-    ...(ergonomics == null ? [] : [{ label: L('인체공학형', 'Ergonomics'), text: num(ergonomics), caption: L('높을수록 조준이 빠름', 'Higher = faster aim') }]),
+    // Support weapons take no attachments: below 30 only the armor passives are named.
+    ...(ergonomics == null ? [] : [{ label: ergonomics < ERGONOMICS_LOW ? tipLabel(L('인체공학형', 'Ergonomics'), ergonomicsNote(false)) : L('인체공학형', 'Ergonomics'), text: num(ergonomics), caption: L('높을수록 조준이 빠름', 'Higher = faster aim') }]),
     // Sway only where it differs from the standard 100% (user decision 2026-11-19).
     ...(sway == null || sway === 1 ? [] : [{ label: L('흔들림', 'Sway'), text: num(Math.round(sway * 100)), unit: '%', caption: L('표준 100% · 낮을수록 덜 흔들림', 'Standard 100% · lower sways less') }]),
     ...(unlock ? [{ label: L('해금', 'Unlock'), text: L(`레벨 ${unlock.level}`, `Level ${unlock.level}`), caption: unlock.requisition ? L(`요청 신청서 ${num(unlock.requisition)}`, `${num(unlock.requisition)} Requisition Slips`) : L('처음부터 사용 가능', 'Available from the start') }] : []),
   ];
   // Extra cells from the data (numbers the stats above have no slot for), placed with their group.
+  // A count that a ship module raises (modules: More Guns +1 salvo on the 380 and 120, XXL Weapons Bay +1 bomb)
+  // follows the list's ship module choice, on by default (user decision 2026-11-28).
   const UNIT_EN = { '발': '', '회': '', '개': '', '초': 's' };
+  const withModules = cell => cell.modules != null && modulesOn();
   const extra = after => (item.extraStats ?? []).filter(cell => (cell.after ?? 'damage') === after)
-    .map(cell => statCell({ label: cell.label, icon: cell.icon, text: typeof cell.value === 'number' ? num(cell.value) : cell.value, unit: lang === 'en' ? UNIT_EN[cell.unit] ?? cell.unit : cell.unit,
+    .map(cell => statCell({ label: cell.label, icon: cell.icon, text: withModules(cell) ? num(cell.modules) : typeof cell.value === 'number' ? num(cell.value) : cell.value, unit: lang === 'en' ? UNIT_EN[cell.unit] ?? cell.unit : cell.unit,
       // A warning part (the overcharge) shows in the overcharge blast note's colour (user request 2026-11-26).
-      caption: cell.warn ? html`${cell.caption ? html`${cell.caption} · ` : ''}<span class="force-note">${cell.warn}</span>` : cell.caption }));
+      caption: cell.warn ? html`${cell.caption ? html`${cell.caption} · ` : ''}<span class="force-note">${cell.warn}</span>`
+        : withModules(cell) ? (cell.caption === '기본' ? L('함선 모듈 적용', 'With ship modules') : html`${cell.caption} · ${L('함선 모듈 적용', 'with ship modules')}`) : cell.caption }));
   // A direct hit that practically never happens (a carrier shell bursting in the air) is flagged in orange.
   if (item.directWarn) direct.warn = item.directWarn;
   // Direct, durable, then blast damage (user request 2026-11-26).
-  return html`<dl class="detail-grid">${absent(direct) ? '' : statCell(direct)}${durable}${absent(blast) ? '' : statCell(blast)}${absent(ap) ? '' : statCell(ap)}${extra('damage')}${unverifiedArea || item.noReach ? '' : statCell(reach)}${extra('reach')}${ammo}${extra('ammo')}${rateCell(item)}${reloadCell(item)}${sentryCells.map(statCell)}${timeCells.map(statCell)}${bodyCells.map(statCell)}${handling.map(statCell)}${effects}</dl>`;
+  return html`<dl class="detail-grid">${absent(direct) ? '' : statCell(direct)}${durable}${absent(blast) ? '' : statCell(blast)}${absent(ap) ? '' : statCell(ap)}${extra('damage')}${unverifiedArea || item.noReach ? '' : statCell(reach)}${extra('reach')}${turretCells(item)}${ammo}${extra('ammo')}${rateCell(item)}${reloadCell(item)}${sentryCells.map(statCell)}${timeCells.map(statCell)}${bodyCells.map(statCell)}${handling.map(statCell)}${effects}</dl>`;
 };
 
 // Weapons whose shot grows with the charge rather than switching modes (user request 2026-11-25): no mode tabs; the
@@ -681,7 +705,11 @@ export function stratagemDetail(item, { demolition = false, force = null, header
   const variants = item.variants?.length > 1 && !charge ? item.variants : null;
   const current = variantOf(item, variant);
   const combat = item.category === 'support';
-  const notes = [item.rangeNote, item.notes, ...(item.modes || [])].filter(Boolean);
+  // Every vehicle comes down with a Pelican that fires on enemies nearby (game sheet shuttle_gunship_turret_hmg: 500
+  // rounds, 300 a minute, 40mm shell 450 AP 5, blast 150 out to 6 m; the in-game meter saw 3-shot bursts about 2 s apart,
+  // 39 shells from 3 Pelicans in about 15 s, HD2 project 2026-11-29; user decision 2026-11-30).
+  const pelican = item.category === 'vehicle' ? L('탈것을 내려 주는 펠리컨이 주변 적을 쏩니다. 40mm 포탄(피해 450, 관통 5, 폭발 150, 반경 6 m)을 약 2초마다 3발씩 쏩니다.', 'The Pelican that drops the vehicle fires on enemies nearby: 40mm shells (450 damage, AP 5, 150 blast out to 6 m) in bursts of 3 about every 2 seconds.') : '';
+  const notes = [item.rangeNote, item.notes, pelican, ...(item.modes || [])].filter(Boolean);
   const inCompare = state.compare.has(item.id);
   const variantStats = variants?.map(mode => ({ mode, stats: withVariant(item, mode) }));
   const effectsByMode = variants?.some(v => v.record);
@@ -716,13 +744,15 @@ export function stratagemDetail(item, { demolition = false, force = null, header
     ? raw(rangeGrid(...[chargeRecords[0], chargeRecords.at(-1)].map(record => String(ballisticsBlock([{ label: '', record }], expanded, recoilStats(`arsenal/${item.id}`))))))
     : ballisticsBlock(Object.entries(supportProjectileRecords[item.id] ?? DETAIL_RECORDS[item.id] ?? {}).map(([modeId, record]) => ({ label: T(item.variants?.find(v => v.id === modeId)?.name) ?? MODE_LABELS[modeId] ?? item.name, record, propelled: propelledModes[item.id]?.includes(modeId) })), expanded, recoilStats(`arsenal/${item.id}`));
   const recoilSim = recoilSimBlock(`arsenal/${item.id}`, expanded);
+  // Orbital and Eagle strikes: where and when the shells or bombs land, after the blast radius (strike-sim.js).
+  const strikeSim = strikeSimBlock(item.id, expanded);
   const statsLayout = expanded
     ? html`${timing}${variantStats || !blasts ? base : detailColumns(base, blasts)}
-      ${firing}${ballistics}${recoilSim}${changes}${detailColumns(spread, defense)}${durability}`
-    : html`${timing}${firing}${base}${blasts}${spread}${durability}${defense}${ballistics}${recoilSim}${changes}`;
+      ${strikeSim}${firing}${ballistics}${recoilSim}${changes}${detailColumns(spread, defense)}${durability}`
+    : html`${timing}${firing}${base}${blasts}${strikeSim}${spread}${durability}${defense}${ballistics}${recoilSim}${changes}`;
   const heroHead = html`<div class="detail-id${expandable && !item.input ? ' item-detail-actions' : ''}"><img class="strat-icon large" src="${wikiIcons[item.id]?.src}" alt="" width="64" height="64">
       <div><h2 id="${titleId}">${item.name}</h2><p>${subtitle(item)}</p>
-      <div class="chips" style="margin-top:6px">${badge(cat.name, 'outline')}${warbondChip('arsenal', item.id)}${charge ? badge(`AP ${charge[0].ap}~${charge[1].ap} · ${apBandOf(charge[0]).name}~${apBandOf(charge[1]).name}`, 'accent') : item.ap != null ? badge(`AP ${item.ap} · ${apBandOf(item).name}`, 'accent') : ''}${item.tags.map(tag => badge(tag))}${stratagemStats[item.id]?.oneHanded ? badge(L('한손', 'One-handed')) : ''}${holeTag(item)}${reloadTags(item)}</div>${holeNote(item)}</div>
+      <div class="chips" style="margin-top:6px">${badge(cat.name, 'outline')}${warbondChip('arsenal', item.id)}${charge ? badge(`AP ${charge[0].ap}~${charge[1].ap} · ${apBandOf(charge[0]).name}~${apBandOf(charge[1]).name}`, 'accent') : item.ap != null ? badge(`AP ${item.ap} · ${apBandOf(item).name}`, 'accent') : ''}${item.tags.map(tag => badge(tag))}${stratagemStats[item.id]?.oneHanded ? badge(L('한손', 'One-handed')) : ''}${stratagemStats[item.id]?.chargeUp ? badge(L('차지업', 'Charge-up')) : ''}${holeTag(item)}${reloadTags(item)}</div>${holeNote(item)}</div>
       ${expandable && !item.input ? itemDetailToggle(expanded) : ''}</div>
     ${item.input ? html`<div class="item-detail-actions item-detail-strat-bar"><div class="block"><h3>${L('호출 코드', 'Stratagem code')}</h3>${keycaps(item.input, 'large')}</div>${expandable ? itemDetailToggle(expanded) : ''}</div>` : ''}
     <p class="item-detail-summary" style="font-size:16px">${item.summary}</p>`;

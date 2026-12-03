@@ -7,7 +7,7 @@ import { personalWeapons, personalWeaponsCheckedAt, personalWeaponsSource } from
 import { personalProfiles, personalUnsupported, personalGroups } from '../dist/core/personal-combat.js';
 import { enemies, weaponProfiles } from '../dist/data/combat-data.js';
 import { stratagems } from '../dist/core/catalog.js';
-import { solveMatchup, withHitAssumption } from '../dist/core/combat.js';
+import { passOn, solveMatchup, withHitAssumption } from '../dist/core/combat.js';
 import { compareAttacks, resolveAttack } from '../dist/core/compare.js';
 import { encodeLoadout, decodeLoadout, loadoutFactions, loadoutCoverage, suggestFixes, loadoutView } from '../dist/core/loadout.js';
 import { parseRoute, formatRoute } from '../dist/core/route.js';
@@ -41,35 +41,38 @@ eq(noFatalPart(null), false);
 const beforeAccumulation = JSON.stringify(fleshmob);
 for (const [weaponId, expectedHits, expectedSteps] of [
   ['autocannon', 9, [
-    ['head-chunk', 6, 1, 6, 4002], ['stomach-chunk', 2, 1, 2, 896], ['leg', 1, 1, 1, 448],
+    ['head-chunk', 6, 1, 6, 3780], ['stomach-chunk', 2, 1, 2, 822], ['leg', 1, 1, 1, 411],
   ]],
-  ['machine-gun', 54, [
-    ['head-chunk', 6, 6, 36, 3924], ['stomach-chunk', 2, 7, 14, 882], ['leg', 1, 4, 4, 252],
+  ['machine-gun', 53, [
+    ['head-chunk', 6, 6, 36, 3960], ['stomach-chunk', 2, 7, 14, 882], ['leg', 1, 3, 3, 189],
   ]],
 ]) {
   const attack = weaponProfiles[weaponId].modes[0];
-  // MG head = floor(90*.75+23*.25)=73, transfer=floor(73*1.5)=109;
-  // six 400-HP heads: 36 hits/3924 main; stomach+legs: 63 main per hit.
+  // MG head = floor(90*.75+23*.25)=73, transfer=ceil(73*1.5)=110 (combat.js passOn, rounded up);
+  // six 400-HP heads: 36 hits/3960 main; stomach+legs: 63 main per hit.
   // AC head = floor(325*.75+260*.25)=308 direct + floor(150*.75)=112 blast;
-  // (308+112)*1.5=630 main, plus the 25% the part's ExDR blocks, floor(150*.25)=37, passed to the
-  // AV 0 main: 667. Stomach/leg: 299+112+37=448 main.
-  eq(solveMatchup(fleshmob, attack).best, null, 'legacy still has no fatal part route');
-  const route = solveAccumulation(fleshmob, attack);
+  // (308+112)*1.5=630 main; the 25% the part's ExDR blocks is lost (user decision 2026-11-30).
+  // Stomach/leg: 299+112=411 main.
+  // One part at a time (no blast routes, one piece per blast): the piled-up route. The Autocannon's blast radius
+  // (user request 2026-11-30) gives it a blast route by default, checked below.
+  const single = { blastRoutes: false, blastParts: 1 };
+  eq(solveMatchup(fleshmob, attack, single).best, null, 'legacy still has no fatal part route');
+  const route = solveAccumulation(fleshmob, attack, single);
   eq(route.hits, expectedHits);
   eq(route.outcome, 'kill');
   eq(route.steps.map(s => [s.partId, s.instances, s.hitsPerInstance, s.hits, s.mainDamage]), expectedSteps, 'hand-computed sequential damage');
   eq(route.steps.reduce((sum, s) => sum + s.hits, 0), route.hits);
-  const answer = compareAttacks(fleshmob, [{ weaponId }]).entries[0];
+  const answer = compareAttacks(fleshmob, [{ weaponId }], single).entries[0];
   eq([answer.status, answer.verified, answer.accumulated, answer.oneShot, answer.hits], ['route', true, true, false, expectedHits]);
   eq(answer.steps, route.steps);
   ok(answer.reason.includes('누적 경로'));
   eq(compareAttacks(fleshmob, [{ weaponId }], { partId: 'head-chunk' }).entries[0].accumulated, false, 'part selection cannot silently become a sequence');
   const row = loadoutCoverage({ stratagems: [weaponId] }, 'illuminate').rows.find(r => r.enemyId === 'fleshmob');
-  // The loadout takes the weapon's fewest-hit mode: with the ExDR share the autocannon's flak mode
-  // (8, default fragment assumption) now beats APHET (9).
-  eq([row.status, row.best.accumulated, row.oneShot], ['route', true, false]);
+  // The loadout counts with the game's part positions: a blast weapon (the Autocannon, with its blast radius since
+  // 2026-11-30) gets a blast route, fewer rounds than the piled-up one; the Machine Gun still piles up.
+  eq([row.status, row.oneShot], ['route', false]);
   ok(row.best.hits <= expectedHits, 'loadout takes the fewest-hit mode');
-  if (row.best.modeId === attack.id) eq([row.best.hits, row.best.steps], [expectedHits, route.steps]);
+  if (row.best.accumulated && row.best.modeId === attack.id) eq([row.best.hits, row.best.steps], [expectedHits, route.steps]);
   eq(loadoutView({ stratagems: [weaponId] }, 'illuminate', { limit: 0 }).rows.find(r => r.enemyId === 'fleshmob').best.steps, row.best.steps);
 }
 eq(JSON.stringify(fleshmob), beforeAccumulation, 'accumulation never mutates source anatomy');
@@ -108,15 +111,24 @@ eq(solveAccumulation(redirectSequence, { ...sequenceMode, explosion: 100, explos
 const roundingSequence = changedSequence({ hp: 1, count: 5, toMain: 50 }, { hp: 5 });
 const roundingMode = { ...sequenceMode, standard: 1, durable: 1, explosion: 1, explosionAp: 3 };
 eq(solveAccumulation(roundingSequence, roundingMode).hits, 5, 'legacy combined transfer rounding');
-eq(solveAccumulation(roundingSequence, { ...roundingMode, explosions: [{ standard: 1, durable: 1, ap: 3 }] }), null, 'explicit separate blast rounds transfer separately');
+// Separate blasts pass on separately, each rounded up (combat.js passOn): 1 x 50% twice gives 2 per chunk, not 0.
+eq(solveAccumulation(roundingSequence, { ...roundingMode, explosions: [{ standard: 1, durable: 1, ap: 3 }] }).hits, 3, 'explicit separate blast rounds each transfer up');
+// What a part passes on to main (combat.js passOn, helldiversotl.com rule): rounded up on the game's float share, so a
+// frag grenade's 390 on a Charger's back (50%) and middle (60%) legs gives 195 + 235 = 430 (game measurement
+// 2026-12-02); a capped part holds the damage to what it has left before its share (650 on 300 left at 80%: 240).
+eq(passOn([390], 50, false, Infinity).transfer + passOn([390], 60, false, Infinity).transfer, 430, 'Charger legs pass on 430');
+eq(passOn([650], 80, true, 300), { transfer: 240, left: 0 }, 'the cap holds the damage before the share');
+eq(passOn([300], 150, false, Infinity).transfer, 450, 'a 150% part passes on 450 for 300');
 const rankedSequence = { ...sequenceEnemy, main: { ...sequenceEnemy.main, hp: 500 }, parts: [
   { ...sequenceEnemy.parts[0], id: 'slow', hp: 200, toMain: 50, count: 6 },
   { ...sequenceEnemy.parts[0], id: 'fast', hp: 200, toMain: 150, count: 2 },
 ] };
 eq(solveAccumulation(rankedSequence, sequenceMode).steps[0].partId, 'fast', 'higher main transfer per shot first');
-const cachedSequence = compareAttacks(fleshmob, [{ weaponId: 'autocannon' }]).entries[0];
+// One part at a time, so the Autocannon still piles up a sequence (its blast route would end it sooner).
+const sequenceOnly = { blastRoutes: false, blastParts: 1 };
+const cachedSequence = compareAttacks(fleshmob, [{ weaponId: 'autocannon' }], sequenceOnly).entries[0];
 cachedSequence.steps[0].instances = 999;
-eq(compareAttacks(fleshmob, [{ weaponId: 'autocannon' }]).entries[0].steps[0].instances, 6, 'sequence cache isolates callers');
+eq(compareAttacks(fleshmob, [{ weaponId: 'autocannon' }], sequenceOnly).entries[0].steps[0].instances, 6, 'sequence cache isolates callers');
 // The cache is isolated at every depth, not only the first level (route stages, parts, targets, notes).
 {
   const hulk = enemy('hulk');
@@ -180,7 +192,12 @@ for (const profile of Object.values(personalProfiles)) {
   profile.modes.forEach(collectModeCopy);
 }
 for (const text of playerCopy) ok(!/ap1|원본|레코드|탄체|\blevel\b|damage(?:_id)?|durable|splash|beam_fire_rate|charge_time|tac_reload_time/i.test(text), 'personal combat copy has no internal terminology');
-eq(personalUnsupported.purifier, '충전했을 때의 정확한 피해가 확인되지 않아 계산하지 않습니다.');
+// Charge weapons (user request 2026-11-30): the least and the full charge from the datamine's charge stages, which
+// match the wiki infobox of the Purifier (100 uncharged bolt with a 75 blast, 200 charged with a 300 blast).
+eq(personalProfiles.purifier.modes.map(m => [m.id, m.standard, m.explosion]), [['uncharged', 100, 75], ['charged', 200, 300]]);
+eq(personalProfiles.loyalist.modes.map(m => [m.id, m.standard, m.explosion]), [['uncharged', 75, 75], ['charged', 150, 225]]);
+eq(personalProfiles['accelerator-rifle'].modes.map(m => m.id), ['standard']);
+ok(!personalUnsupported.purifier && !personalUnsupported.loyalist && !personalUnsupported['accelerator-rifle'], 'charge weapons are counted');
 // Trident: six beams per shot, counted like pellets (wiki: 360 per shot, 6 beams).
 eq([personalProfiles.trident.modes[0].standard, personalProfiles.trident.modes[0].hitCondition], [60, { kind: 'pellets', min: 1, max: 6, projectileName: '광선', defaultPct: 50, default: 3 }]);
 // Held beams and flame streams are counted in seconds (user request 2026-11-26).
@@ -281,7 +298,8 @@ eq(frag.stages[0].damage, { direct: 0, explosion: 0, mainExplosion: 500 });
 // ExDR blocks, floor(2000*0.25)=500, goes to main (AP7 beats its armor).
 eq(personalProfiles.breacher.modes.length, 1, 'Breacher has one firing mode');
 eq(mode('breacher').explosions.map(b => [b.id, b.durable, b.ap, b.innerRadius, b.radius]), [['delayed', 2000, 7, 1.5, 2.5]]);
-eq(head('charger', mode('breacher')).stages[0].damage, { direct: 9, explosion: 1500, mainExplosion: 500 });
+// The Charger head resists 25% of the blast; that share is lost, not passed to main (user decision 2026-11-30).
+eq(head('charger', mode('breacher')).stages[0].damage, { direct: 9, explosion: 1500, mainExplosion: 0 });
 eq([head('charger', mode('breacher')).hits, head('charger', mode('breacher')).outcome], [1, 'kill']);
 // A held beam burns through armor and carries on into the exposed layer.
 // Meltagun near = 3640 per 1.4s shot. Impaler leg armor 1000 takes 0.2747 of
@@ -387,8 +405,8 @@ const numericView = result => result.rows.map(row => [row.target.id, row.hits, r
 // result against a plain blast built from the local explosion, with no direct hit.
 const plainFlakBlast = { standard: 0, durable: 0, ap: 0, explosion: 190, explosionDurable: 190, explosionAp: 3, innerRadius: 2, radius: 7 };
 for (const target of enemies) for (const shieldCleared of [false, true]) eq(
-  numericView(solveMatchup(target, flakZero, { shieldCleared })),
-  numericView(solveMatchup(target, plainFlakBlast, { shieldCleared })), `${target.id}: zero fragments preserves plain blast numeric results`);
+  numericView(solveMatchup(target, flakZero, { shieldCleared, blastRoutes: false })),
+  numericView(solveMatchup(target, plainFlakBlast, { shieldCleared, blastRoutes: false })), `${target.id}: zero fragments preserves plain blast numeric results`);
 eq(head('hunter-hardened', flakZero).stages[0].damage, { direct: 0, explosion: 0, mainExplosion: 190 });
 eq(head('hunter-hardened', withHitAssumption(flakMode, { hitCount: 6 })).stages[0].damage, { direct: 660, explosion: 0, mainExplosion: 190 });
 const waspDefault = withHitAssumption(waspMode, { hitCount: 1 });
@@ -464,7 +482,8 @@ eq(resolveAttack('liberator').kind, 'personal');
 eq(resolveAttack('autocannon').profile, weaponProfiles.autocannon);
 ok(resolveAttack('__proto__').unsupported && !resolveAttack('__proto__').profile, 'untrusted IDs cannot resolve prototypes');
 eq(compare('hunter-hardened', 'liberator', { partId: 'head' }).magazinesNeeded, 1);
-eq(compare('hunter-hardened', 'purifier').status, 'unsupported');
+eq(compare('hunter-hardened', 'stim-pistol').status, 'unsupported');
+eq(compare('hunter-hardened', 'purifier').status, 'route', 'a charge weapon is counted (user request 2026-11-30)');
 // A flame stream needs the enemy's fire multiplier; with it, the answer is in seconds and never a one-shot.
 eq(compare('hunter-hardened', 'torcher').status, 'none', 'no fire multiplier, no flame count');
 const torched = compare('hunter-hardened', 'torcher', { fireMult: 1, ignition: { value: 5, estimated: true } });
@@ -477,7 +496,7 @@ eq(compare('hunter-hardened', 'liberator').oneShot, true, 'one bullet fatal answ
 eq(compare('hunter-hardened', 'frag').oneShot, true, 'one grenade fatal answer');
 eq(compare('hunter-hardened', 'saber').oneShot, true, 'one melee hit fatal answer');
 eq(compare('hunter-hardened', 'senator', { partId: 'claw' }).oneShot, false, 'one-hit nonfatal break is not oneShot');
-eq(compare('hunter-hardened', 'purifier').oneShot, false, 'unsupported is not oneShot');
+eq(compare('hunter-hardened', 'stim-pistol').oneShot, false, 'unsupported is not oneShot');
 eq(compare('harvester', 'recoilless').oneShot, false, 'blocked shield is not oneShot');
 eq(compare('hunter-hardened', 'breaker', { assume: { hitCount: 2 } }).oneShot, false, 'nonaccepted assumption is not oneShot even if hits is 1');
 // Pellets default to half hitting (11 -> 6; user request 2026-11-26).
@@ -513,7 +532,16 @@ for (const id of ['eruptor', 'frag', 'pineapple', 'lure-mine']) {
 eq(compare('hunter-hardened', 'sickle').magazinesNeeded, null, 'heat is not a magazine');
 eq(compare('hunter-hardened', 'frag', { assume: { hitCount: 0 } }).magazinesNeeded, null, 'throwables are not magazines');
 eq(compare('hunter-hardened', 'spear').status, 'unsupported', 'lock-on restriction');
-eq(compare('harvester', 'recoilless').verified, false, 'shield uncleared by default');
+// With the shield up (user request 2026-11-30) the shots that break it are counted in; the old block stays with
+// shieldShots false.
+{
+  const up = compare('harvester', 'recoilless'), down = compare('harvester', 'recoilless', { shieldCleared: true });
+  ok(up.verified && up.hits > down.hits, `shield shots counted with the shield up (${up.hits} vs ${down.hits})`);
+  const row = solveMatchup(enemy('harvester'), weaponProfiles.recoilless.modes[0]).rows.find(r => r.shieldShots);
+  ok(row && row.hits === solveMatchup(enemy('harvester'), weaponProfiles.recoilless.modes[0], { shieldCleared: true }).rows.find(r => r.target.id === row.target.id).hits + row.shieldShots, 'shield shots come on top of the route');
+  eq(solveMatchup(enemy('harvester'), weaponProfiles.recoilless.modes[0], { shieldShots: false }).best, null, 'shieldShots false keeps the block');
+  eq(solveMatchup(enemy('incendiary-mg-devastator'), weaponProfiles.recoilless.modes[0]).rows.filter(r => r.outcome === 'shield').length > 0, true, 'an indestructible shield still blocks');
+}
 ok(compare('harvester', 'recoilless', { shieldCleared: true }).shieldAssumed, 'shield prerequisite visible');
 const synthetic = { id: 'test', main: { hp: 99999, armor: 0, exdr: 0 }, parts: [{ id: 'body', name: '몸통', hp: 46 * 90, armor: 0, durability: 0, exdr: 0, toMain: 0, overflowCap: false, effect: 'kill' }] };
 eq(compareAttacks(synthetic, [{ weaponId: 'liberator' }]).entries[0].magazinesNeeded, 2, 'magazine boundary');

@@ -1,0 +1,380 @@
+{
+ "설명": "도구/demolition_models.py models 가 만듦(직접 고치지 않음). 형식은 같은 폴더 README.md",
+ "사이트_id": "command-bunker",
+ "사이트_이름": "지휘 벙커",
+ "사이트_철거력": null,
+ "짝": "맞음",
+ "메모": "등급 9 = 90(어떤 무기도 못 넘음, 사이트 '체력으로만')",
+ "unit": "content/objectives/obj_cyborgs/cyborg_command_bunker/cyborg_command_bunker",
+ "unit_해시": "0x6e499c5c95b019fc",
+ "철거_등급": 9,
+ "철거력": 90,
+ "glb": "cyborg_command_bunker.glb",
+ "glb_바이트": 289420,
+ "삼각형": 8000,
+ "원본_보이는_삼각형": 85386,
+ "크기_m": {
+  "x": [
+   -14.07,
+   14.07
+  ],
+  "y": [
+   -1.04,
+   9.28
+  ],
+  "z": [
+   -14.07,
+   14.07
+  ]
+ },
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 기준 unit(조합 첫째) 원점, 바인드 자세. 조합_배치 행렬 = 조각 glb 좌표 -> 이 모델 좌표(4x4 row-major)",
+ "조합": [
+  "content/objectives/obj_cyborgs/cyborg_command_bunker/cyborg_command_bunker",
+  "content/objectives/obj_cyborgs/cyborg_command_bunker/cyborg_command_bunker_side",
+  "content/fac_cyborgs/turrets/cyborg_turret_command_bunker_hmg/cyborg_turret_command_bunker_hmg",
+  "content/fac_cyborgs/turrets/cyborg_turret_small_autocannon/cyborg_turret_small_autocannon"
+ ],
+ "조합_배치": [
+  {
+   "unit": "content/objectives/obj_cyborgs/cyborg_command_bunker/cyborg_command_bunker",
+   "행렬": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_cyborgs/cyborg_command_bunker/cyborg_command_bunker_side",
+   "행렬": [
+    0.0,
+    -0.0,
+    -1.0,
+    5.0,
+    0.0,
+    1.0,
+    -0.0,
+    0.0,
+    1.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_cyborgs/cyborg_command_bunker/cyborg_command_bunker_side",
+   "행렬": [
+    0.0,
+    0.0,
+    1.0,
+    -5.0,
+    -0.0,
+    1.0,
+    -0.0,
+    0.0,
+    -1.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_cyborgs/cyborg_command_bunker/cyborg_command_bunker_side",
+   "행렬": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    1.0,
+    -5.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_cyborgs/cyborg_command_bunker/cyborg_command_bunker_side",
+   "행렬": [
+    -1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -1.0,
+    5.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/fac_cyborgs/turrets/cyborg_turret_command_bunker_hmg/cyborg_turret_command_bunker_hmg",
+   "행렬": [
+    0.0,
+    -0.0,
+    -1.0,
+    8.2,
+    0.0,
+    1.0,
+    -0.0,
+    4.65,
+    1.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/fac_cyborgs/turrets/cyborg_turret_command_bunker_hmg/cyborg_turret_command_bunker_hmg",
+   "행렬": [
+    0.0,
+    0.0,
+    1.0,
+    -8.2,
+    -0.0,
+    1.0,
+    -0.0,
+    4.65,
+    -1.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/fac_cyborgs/turrets/cyborg_turret_command_bunker_hmg/cyborg_turret_command_bunker_hmg",
+   "행렬": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    4.649999,
+    0.0,
+    0.0,
+    1.0,
+    -8.2,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/fac_cyborgs/turrets/cyborg_turret_command_bunker_hmg/cyborg_turret_command_bunker_hmg",
+   "행렬": [
+    -1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    -0.0,
+    4.65,
+    0.0,
+    -0.0,
+    -1.0,
+    8.199999,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/fac_cyborgs/turrets/cyborg_turret_small_autocannon/cyborg_turret_small_autocannon",
+   "행렬": [
+    0.707107,
+    -0.0,
+    -0.707107,
+    5.5,
+    0.0,
+    1.0,
+    -0.0,
+    7.999999,
+    0.707107,
+    -0.0,
+    0.707107,
+    -5.5,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/fac_cyborgs/turrets/cyborg_turret_small_autocannon/cyborg_turret_small_autocannon",
+   "행렬": [
+    -0.707107,
+    -0.0,
+    -0.707107,
+    5.5,
+    0.0,
+    1.0,
+    -0.0,
+    7.999999,
+    0.707107,
+    -0.0,
+    -0.707107,
+    5.499999,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/fac_cyborgs/turrets/cyborg_turret_small_autocannon/cyborg_turret_small_autocannon",
+   "행렬": [
+    -0.707107,
+    0.0,
+    0.707107,
+    -5.5,
+    -0.0,
+    1.0,
+    -0.0,
+    7.999999,
+    -0.707107,
+    -0.0,
+    -0.707107,
+    5.499999,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/fac_cyborgs/turrets/cyborg_turret_small_autocannon/cyborg_turret_small_autocannon",
+   "행렬": [
+    0.707107,
+    0.0,
+    0.707107,
+    -5.5,
+    -0.0,
+    1.0,
+    -0.0,
+    7.999999,
+    -0.707107,
+    -0.0,
+    0.707107,
+    -5.5,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  }
+ ],
+ "배치_근거": {
+  "고른_법": "장착 표(MountComponentData) 부모 노드에 붙임",
+  "부모_엔티티": "content/objectives/obj_cyborgs/cyborg_command_bunker/cyborg_command_bunker",
+  "붙인_노드": [
+   "cyborg_command_bunker.Bone_b2c2a343 -> cyborg_command_bunker_side",
+   "cyborg_command_bunker.Bone_46f37037 -> cyborg_command_bunker_side",
+   "cyborg_command_bunker.Bone_7dfcade2 -> cyborg_command_bunker_side",
+   "cyborg_command_bunker.Bone_4159499a -> cyborg_command_bunker_side",
+   "cyborg_command_bunker.StingrayEntityRoot -> cyborg_command_bunker_spawner",
+   "cyborg_command_bunker_side.turret -> cyborg_turret_command_bunker_hmg",
+   "cyborg_command_bunker_side.turret -> cyborg_turret_command_bunker_hmg",
+   "cyborg_command_bunker_side.turret -> cyborg_turret_command_bunker_hmg",
+   "cyborg_command_bunker_side.turret -> cyborg_turret_command_bunker_hmg",
+   "cyborg_command_bunker_spawner.Bone_15bbba7b -> cyborg_turret_small_autocannon",
+   "cyborg_command_bunker_spawner.Bone_31baa974 -> cyborg_turret_small_autocannon",
+   "cyborg_command_bunker_spawner.Bone_7438896a -> cyborg_turret_small_autocannon",
+   "cyborg_command_bunker_spawner.Bone_bee8d43e -> cyborg_turret_small_autocannon"
+  ],
+  "조각_수": {
+   "cyborg_command_bunker": 1,
+   "cyborg_command_bunker_side": 4,
+   "cyborg_command_bunker_spawner": 1,
+   "cyborg_turret_command_bunker_hmg": 4,
+   "cyborg_turret_small_autocannon": 4
+  },
+  "출처": "작업공간/고화질모델_20261130/mount_table.json(도구/mount_table.py), 노드 월드는 원본 glb 바인드 자세"
+ },
+ "색": {
+  "방식": "filediver '정확한 HD2 셰이더' .blend 재질의 Bake_Color(셰이더 템플릿 출력, 없으면 바탕색)를 원본 UV 를 다시 배치한 텍스처에 구움(도구/model_color.py)",
+  "텍스처_px": 1024,
+  "텍스처_형식": "JPEG(glb 안 baseColorTexture, 모든 재질이 한 장을 같이 씀)",
+  "빠지는_것": "광택, 금속감, 발광, 투명 구멍 무늬(격자 등), 실시간 데칼. 색만",
+  "고화질_원본": {
+   "경로": "작업공간/고화질모델_20261130/glb/철거/cyborg_command_bunker.glb",
+   "바이트": 10694656,
+   "삼각형": 85386,
+   "텍스처_px": 4096,
+   "git": "밖(도구/local_sync.py 로 분석PC 에)"
+  },
+  "맞춤_확인": {
+   "자세": "바인드",
+   "원본_상자": [
+    [
+     -14.069,
+     -14.069,
+     -1.04
+    ],
+    [
+     14.069,
+     14.069,
+     9.28
+    ]
+   ],
+   "대상_상자": [
+    [
+     -14.069,
+     -14.069,
+     -1.04
+    ],
+    [
+     14.069,
+     14.069,
+     9.28
+    ]
+   ],
+   "상자_차이_m": 0.0
+  }
+ }
+}

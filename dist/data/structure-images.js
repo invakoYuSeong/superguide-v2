@@ -441,5 +441,50 @@ export const pickerStructureImages = {
     "license": "",
     "kind": "map",
     "note": "임무 표식"
+  },
+  "access-node": {
+    "src": "./assets/pickers/structure-exospire.svg",
+    "title": "Destroy Exospire Mission Icon.svg",
+    "source": "https://helldivers.wiki.gg/wiki/File:Destroy_Exospire_Mission_Icon.svg",
+    "originalUrl": "https://helldivers.wiki.gg/images/Destroy_Exospire_Mission_Icon.svg?877c3a",
+    "assetUrl": "https://helldivers.wiki.gg/images/Destroy_Exospire_Mission_Icon.svg?877c3a",
+    "width": 512,
+    "height": 512,
+    "sha256": "5cb861831013bdc0f94053d087ca39358544a4147eb76b55610e3d3ebcc483a3",
+    "retrievedAt": "2026-12-03",
+    "uploader": "Dogo314",
+    "license": "",
+    "kind": "map",
+    "note": "임무 표식"
+  },
+  "dark-fluid-cell": {
+    "src": "./assets/pickers/structure-exospire.svg",
+    "title": "Destroy Exospire Mission Icon.svg",
+    "source": "https://helldivers.wiki.gg/wiki/File:Destroy_Exospire_Mission_Icon.svg",
+    "originalUrl": "https://helldivers.wiki.gg/images/Destroy_Exospire_Mission_Icon.svg?877c3a",
+    "assetUrl": "https://helldivers.wiki.gg/images/Destroy_Exospire_Mission_Icon.svg?877c3a",
+    "width": 512,
+    "height": 512,
+    "sha256": "5cb861831013bdc0f94053d087ca39358544a4147eb76b55610e3d3ebcc483a3",
+    "retrievedAt": "2026-12-03",
+    "uploader": "Dogo314",
+    "license": "",
+    "kind": "map",
+    "note": "임무 표식"
+  },
+  "void-blossom": {
+    "src": "./assets/pickers/structure-void-blossom.svg",
+    "title": "Suppress Toxic Pollination Mission Icon.svg",
+    "source": "https://helldivers.wiki.gg/wiki/File:Suppress_Toxic_Pollination_Mission_Icon.svg",
+    "originalUrl": "https://helldivers.wiki.gg/images/Suppress_Toxic_Pollination_Mission_Icon.svg?1b2cfb",
+    "assetUrl": "https://helldivers.wiki.gg/images/Suppress_Toxic_Pollination_Mission_Icon.svg?1b2cfb",
+    "width": 512,
+    "height": 512,
+    "sha256": "8b1a412e5734c0cb7bf096cbb8e6bcdc762eda6a8723f6ac8242e1d057b9f860",
+    "retrievedAt": "2026-12-03",
+    "uploader": "Dogo314",
+    "license": "",
+    "kind": "map",
+    "note": "임무 표식"
   }
 };

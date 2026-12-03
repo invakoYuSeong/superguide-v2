@@ -148,7 +148,8 @@ const CAUTIONS = {
     '일반 신관이 없어 던진 자리에 붙어 있다가 중형·대형 적이 밟으면 터집니다. 대부분의 표면에 붙고, 안전한 거리에서 쏘면 직접 터뜨릴 수 있습니다. 엑소슈트 같은 차량을 탄 아군이 밟아도 터지니 조심하세요.',
   ],
   'double-edge-sickle': [
-    '열이 오를수록 사용자도 화상 피해를 입습니다. 열 25%까지는 피해가 없고, 26~50%는 초당 10, 51~90%는 초당 20, 91% 이상에서는 사용자에게 불이 붙어 초당 50과 불붙은 피해를 함께 받아 매우 위험합니다.',
+    // Measured in game by the HD2 project with Vitality Enhancement on (user decision 2026-11-30, over the wiki's 25/50/90%).
+    "열이 오를수록 사용자도 화상 피해를 입습니다. 열(최대 200) 64 미만은 피해가 없고, 64~100은 초당 약 1, 100~190은 초당 약 4, 190~200은 초당 약 20입니다('생명력 증진' 부스터를 쓴 상태에서 잰 값).",
     '91% 이상에서는 엎드리면 불이 붙지 않습니다. 인화성 물질 패시브는 화상 피해를 4분의 1로 줄이고, 적응력은 50%, 사막 돌격대는 40% 줄입니다. 방열판을 교체하면 열이 초기화되지만 높은 열의 추가 피해도 사라집니다.',
   ],
   evictor: '너무 가까운 적을 쏘면 폭발에 사용자가 죽을 수 있습니다. 가까이 있는 아군도 조심하세요.',
@@ -168,8 +169,9 @@ const CAUTIONS = {
 export const EXTRA_STATS = {
   // Charge times from the wiki pages (user request 2026-11-26): Purifier 'Maximum charge of 1 sec', Loyalist
   // 'Shorter charge-up time on full charge up from 1 sec to 0.75 sec'; the Accelerator Rifle page gives none.
-  purifier: [{ label: '충전 시간', value: 1, unit: '초', caption: '최대 충전', after: 'ammo' }],
-  loyalist: [{ label: '충전 시간', value: 0.75, unit: '초', caption: '완전 충전', after: 'ammo' }],
+  // Both fire uncharged too, so the charge runs from 0 to the full charge (user request 2026-11-28).
+  purifier: [{ label: '충전 시간', value: '0~1', unit: '초', caption: '최대 충전', after: 'ammo' }],
+  loyalist: [{ label: '충전 시간', value: '0~0.75', unit: '초', caption: '완전 충전', after: 'ammo' }],
   'bolt-pistol': [{ label: '반동', value: 325, unit: '', caption: '모든 무기 중 가장 큼', after: 'ammo' }],
   ultimatum: [{ label: '사거리', value: 17, unit: 'm', caption: '서서 수평으로 발사 · 45도면 약 40 m', after: 'reach' }],
   incendiary: [{ label: '불 지속 시간', value: 20, unit: '초', caption: '남는 불길 · 소이 충격보다 5초 길다', after: 'reach' }],
@@ -186,10 +188,67 @@ export const EXTRA_STATS = {
   torcher: [{ label: '연속 분사', value: 12.4, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
   crisper: [{ label: '연속 분사', value: 6.1, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
   stoker: [{ label: '연속 분사', value: 6.1, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '하부 화염방사기 · 첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
+  // Measured in game by the HD2 project (2026-11-28 and 11-29; user decision 2026-11-29: numbers
+  // the site has no field for go in the stats area). Sai: from 0 heat, firing nonstop, by heat sink.
+  sai: [{ label: '고용량 방열판', value: 6.7, unit: '초', caption: '과열까지 · 90발', after: 'ammo' }, { label: '고효율 방열판', value: 5.4, unit: '초', caption: '과열까지 · 73발', after: 'ammo' }],
+  'missile-pistol': [{ label: '최대 사거리', value: 200, unit: 'm', caption: '맞지 않으면 3초 뒤 폭발', after: 'reach' }],
+  breacher: [{ label: '지연 폭발', value: 6, unit: '초', caption: '쏜 뒤 붙은 탄이 터질 때까지', after: 'damage' }],
+  // In-game measurement, current build, 2026-11-28: five blasts exactly 2.00 s apart in all nine records, each 3-8 m from the
+  // last (user request 2026-12-03). Its hits (50-318, rising by 53 a bounce on one target) are left out.
+  arc: [{ label: '아크 방출', value: 5, unit: '번', caption: '2초 간격 · 튈 때마다 3~8 m씩 자리를 옮김', after: 'reach' }],
+  // The wiki fuse 2.9 s is kept: the in-game timing ran from release to the last blast, likely another thing (user decision 2026-11-29).
+  thermite: [{ label: '마지막 폭발', value: '9.2~9.8', unit: '초', caption: '손에서 놓은 뒤', after: 'reach' }],
+  gas: [{ label: '가스 지속 시간', value: '13~14', unit: '초', caption: '가스 구름이 보이는 시간', after: 'reach' }],
+  // Health from the public raw game data Helldivers2_RawData HealthComponentData.json (game 1.007.200), the same as the in-game meter now (HD2 project 2026-11-29).
+  'lure-mine': [{ label: '지뢰 체력', value: 300, caption: '장갑 0', after: 'ammo' }],
+  'melta-mine': [{ label: '지뢰 체력', value: 150, caption: '장갑 0', after: 'ammo' }],
+  // The shield stays about 20 s (meter 19.1-20.6 s, 4 times); its datamine delays are 20 s with no regen.
+  shield: [{ label: '유지 시간', value: 20, unit: '초', caption: '던진 뒤 1.4~2.6초에 펼쳐짐', after: 'reach' }],
+};
+
+// Measured in game by the HD2 project (2026-11-28 and 11-29), replacing the wiki value where they
+// differ (user decision 2026-11-29). Reloads end with the reload animation, as the wiki's reload_time. The heat of the
+// Trident and Sai counts the cooling between shots (the wiki's shot count leaves it out).
+export const MEASURED = {
+  liberator: { reloadTactical: 1.9 },
+  knight: { reloadTactical: 1.7 },
+  defender: { reloadTactical: 1.9 },
+  'liberator-penetrator': { reloadTactical: 1.9 },
+  sickle: { reload: 1.9 },
+  // Longer than the wiki's 6.45 s because it is timed to the end of the reload animation (0.43 s after the last shell
+  // goes in); the wiki time ends as the last shell is loaded.
+  slugger: { reload: 6.8 },
+  dagger: { reloadTactical: 2.3 },
+  // Longer than the wiki's 2.66 s because it is timed to the end of the reload animation (about 1.2 s after the six
+  // rounds go in); the wiki time ends as the rounds are loaded.
+  'stim-pistol': { reload: 3.8 },
+  // Longer than the wiki's 3.3 s (= 1.45 + 1.85 s, the two loads of six) because it is timed to the end of the reload
+  // animation, about 1 s after the last load.
+  veto: { reload: 4.2 },
+  // In-game tests, older game build 25480438, 2026-12-01 and 12-02, each timed three or more times (user decision
+  // 2026-12-03). The Constitution's full reload is its five-round clip after emptying, the tactical one at half; the
+  // Punisher's and the Sweeper's are longer than the wiki's for the reason given for the Slugger. The measured 3.00 s
+  // for the Diligence, 1.95 s for the Constitution and 2.10 s for the Redeemer match the game files' reload times of
+  // the current build (3.0, 2.0, 2.1).
+  constitution: { reload: 2.0, reloadTactical: 1.5 },
+  diligence: { reload: 3.0, reloadTactical: 1.9 },
+  punisher: { reload: 6.8 },
+  sweeper: { reload: 4.2 },
+  redeemer: { reload: 2.1 },
+  peacemaker: { reloadTactical: 1.4 },
+  hyena: { reloadTactical: 1.5 },
+  breaker: { reloadTactical: 1.8 },
+  'breaker-spray-pray': { reloadTactical: 2.1 },
+  trident: { heatCapacity: { seconds: 2.8, shots: 14, raw: '2.8s (14)' } },
+  sai: { heatCapacity: { seconds: 4.6, shots: 62, raw: '4.6s (62)' } },
+  // The frag grenade keeps the wiki fuse 2.4 s, the same as the game files; the measured 2.5 s likely took in the throw
+  // (user decision 2026-12-02).
 };
 
 // Wiki infobox traits shown as badges on the gear page, in this order.
-const TRAIT_TAGS = { incendiary: 'fire', guided: 'guided', arc: 'arc', stun: 'stun', 'one handed': 'one-handed' };
+// Charged before it fires though the wiki lists no Chargeup trait (user request 2026-11-30).
+const CHARGE_UP = ['accelerator-rifle'];
+const TRAIT_TAGS = { incendiary: 'fire', guided: 'guided', arc: 'arc', stun: 'stun', chargeup: 'charge-up', 'one handed': 'one-handed' };
 
 export function playerDetails(weapon, box) {
   const fuse = fuseDetails(box.fuse, weapon.category);
@@ -225,6 +284,6 @@ export function playerDetails(weapon, box) {
   if (weapon.id === 'breacher') playerNotes.push('최대 약 400 m 떨어진 착륙한 워프 함선도 맞혀 한 발에 부술 수 있습니다.');
   // Effect badges straight from the wiki infobox trait list ("Incendiary {{*}} Guided ...").
   const traits = String(box.weapon_traits ?? box.throwable_traits ?? '').split('{{*}}').map(trait => trait.trim().toLowerCase());
-  const traitTags = Object.entries(TRAIT_TAGS).filter(([wiki]) => traits.includes(wiki)).map(([, tag]) => tag);
+  const traitTags = Object.entries(TRAIT_TAGS).filter(([wiki]) => traits.includes(wiki) || (wiki === 'chargeup' && CHARGE_UP.includes(weapon.id))).map(([, tag]) => tag);
   return { ...fuse, playerNotes, traitTags, ...(EXTRA_STATS[weapon.id] && { extraStats: EXTRA_STATS[weapon.id] }) };
 }

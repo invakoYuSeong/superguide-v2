@@ -1,0 +1,170 @@
+// 3D model view (<model-3d>): the 3D model fold of a demolition structure (demolition.js) and of an enemy (enemy.js)
+// (user decisions 2026-12-01). The game's own model from the HD2 project, the game shader's colour baked into one
+// texture (model_color.py; no gloss, glow or decals): data-folder names the assets folder (structure-models, listed by
+// data/structure-models.js: demolition_models.py, bind pose, 8,000 faces; enemy-models, listed by
+// data/blast-zone-ids.js: enemy_models.py, 20,000 faces), data-files its glb files, with the Helldiver beside it for
+// scale. data-ground: bug holes and some bases reach down into tunnels under the ground (to 22 m below), so that part
+// is cut away at the ground and left out of the framing. A structure with several models (bug holes, memorials) gets a
+// button for each. data-highlight (enemy Part info sheets): the zones (the material names the model's triangles were
+// given) to paint green, the rest in the game's colours; data-cover: the zones over them (the armor over a flesh part),
+// drawn see-through; data-glass: other zones that would hide them, drawn see-through too. (A per-pixel hit test paint was tried and dropped, user decision 2026-12-01.) Drag to turn,
+// right-drag to pan, wheel to zoom. Loaded only when its fold or sheet opens.
+import * as THREE from '../vendor/three/three.module.min.js';
+import { OrbitControls } from '../vendor/three/OrbitControls.js';
+import { loadModel, loadHelldiver, PIXEL_RATIO, disposeScene, shownByDefault } from './blast-3d.js';
+import { L } from '../core/i18n.js';
+
+const MODEL = '#a9b1b9'; // a model with no texture
+const GREEN = '#3ddc68'; // a highlighted part, as the wiki's anatomy images mark it
+// Models that come out of the game files turned or sunk: turn = half turns about the vertical, ground = sit the lowest
+// point on the ground, lift = raise by this many metres, hang = lowest point this many metres up and the camera low.
+// Sat on the ground (user requests 2026-12-03): the Bunker Turret, Anti-Air and Mortar Emplacements (their pyramid
+// bases about 2.3 m down), and the Gunship, Dropship, Warp Ship, Stingray and Leviathan (sunk into the ground). The
+// demolition structures' fixes went with their 3D models (user decision 2026-12-03). The Watcher and the Obtruder fly:
+// held 1 m above the ground, out of it (user request 2026-12-03).
+const FIX = {
+  ...Object.fromEntries(['assembled/cyborg_turret_small_autocannon.glb', 'assembled/cyborg_turret_autocannons.glb', 'assembled/cyborg_turret_mortar.glb',
+    'assembled/cyborg_gunship.glb', 'cyborg_dropship.glb', 'illuminate_dropship.glb', 'illuminate_attack_ship.glb', 'assembled/illuminate_war_machine.glb'].map(file => [file, { ground: true }])),
+  'assembled/cha_observer.glb': { hang: 1 },
+  // pieces: zones by the model's mesh pieces in place of its materials. The Obtruder's bake matched no face to the game
+  // and put most of it on the eye (HD2 2026-12-03, rebake asked); its pieces are its body, four wings and eye.
+  '0x34dfd23365472e9e.glb': { hang: 1, pieces: { base: 'body', wing_right_whole: 'right_wing', wing_left_whole: 'left_wing', wing_top_whole: 'top_wing', wing_bottom_whole: 'bottom_wing', eye_whole: 'eye' } } };
+const ABOVE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02); // keeps what is above the ground
+
+// The box of a model's points (above the ground only, with `above`: the tunnels below would push the camera far away;
+// shown pieces only, with `shown`: a hidden effect such as the Dropship's searchlight cone would lift it off the ground).
+function boxOf(object, above, shown = false) {
+  const box = new THREE.Box3(), v = new THREE.Vector3();
+  object.updateMatrixWorld(true);
+  object.traverse(o => {
+    const pos = o.isMesh && (!shown || o.visible) && o.geometry.attributes.position;
+    if (!pos) return;
+    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); if (!above || v.y >= 0) box.expandByPoint(v); }
+  });
+  return box;
+}
+
+const Base = globalThis.HTMLElement ?? class {};
+class Model3d extends Base {
+  // Built, and the model loaded, only once it scrolls into view (user request 2026-12-01: a sheet opened for its photos
+  // should not load the model below them).
+  connectedCallback() {
+    if (this.built || this.seen) return;
+    this.seen = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      this.seen.disconnect(); this.seen = null;
+      this.build();
+    });
+    this.seen.observe(this);
+  }
+
+  build() {
+    if (this.built) return;
+    this.built = true;
+    const files = JSON.parse(this.dataset.files || '[]');
+    this.folder = this.dataset.folder || 'structure-models';
+    this.ground = 'ground' in this.dataset;
+    this.highlight = this.dataset.highlight ? new Set(JSON.parse(this.dataset.highlight)) : null;
+    this.cover = new Set(JSON.parse(this.dataset.cover || '[]'));
+    this.glass = new Set(JSON.parse(this.dataset.glass || '[]'));
+    this.innerHTML = `<div class="model-3d-head">${files.length > 1 ? `<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${files.map((_, i) => `<button type="button" data-model="${i}" aria-pressed="${i === 0}">${L(`모델 ${i + 1}`, `Model ${i + 1}`)}</button>`).join('')}</div>` : ''}
+      <span class="caption">${L('좌클릭 드래그로 회전, 우클릭 드래그로 이동, 휠로 확대', 'Left-drag to rotate, right-drag to pan, wheel to zoom')}</span></div>
+      <div class="model-3d-host"></div><p class="caption model-3d-note" hidden></p>`;
+    const host = this.querySelector('.model-3d-host');
+    const renderer = this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(PIXEL_RATIO);
+    renderer.localClippingEnabled = this.ground;
+    host.append(renderer.domElement);
+    const scene = this.scene = new THREE.Scene(), camera = this.camera = new THREE.PerspectiveCamera(40, 1, 0.05, 2000);
+    scene.add(new THREE.HemisphereLight('#ffffff', '#3a4048', 1.3));
+    this.sun = new THREE.DirectionalLight('#ffffff', 1.4);
+    scene.add(this.sun, this.sun.target);
+    this.controls = new OrbitControls(camera, renderer.domElement);
+    this.controls.enableDamping = false; this.controls.maxPolarAngle = Math.PI * 0.495;
+    this.render = () => { cancelAnimationFrame(this.frame); this.frame = requestAnimationFrame(() => renderer.render(scene, camera)); };
+    this.controls.addEventListener('change', this.render);
+    const resize = () => {
+      const w = host.clientWidth, h = Math.max(260, Math.min(480, Math.round(w * 0.6)));
+      if (!w) return;
+      renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); this.render();
+    };
+    this.resizer = new ResizeObserver(resize); this.resizer.observe(host); resize();
+    this.querySelectorAll('[data-model]').forEach(b => b.addEventListener('click', () => {
+      this.querySelectorAll('[data-model]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+      this.show(files[Number(b.dataset.model)]);
+    }));
+    this.diver = loadHelldiver().then(diver => { scene.add(diver); return diver; }).catch(() => null);
+    this.show(files[0]);
+  }
+
+  // One model in the middle, the camera from the front and a little to the model's right (-x), above; the Helldiver a
+  // metre off that side, so the model does not hide it.
+  show(file) {
+    const token = this.token = {};
+    loadModel(new URL(`../assets/${this.folder}/${file}`, import.meta.url).href).then(async gltf => {
+      if (token !== this.token || !this.renderer) return;
+      const model = gltf.scene, fix = FIX[file] ?? {};
+      // see: a see-through piece keeps its own colour and opacity (the Gatekeeper's and Veracitor's cockpit shield, shown
+      // by default since the user's decision of 2026-12-03, a dark blue glass).
+      model.traverse(o => { if (o.isMesh) { o.userData.zone = fix.pieces?.[o.name] ?? fix.pieces?.[o.parent?.name] ?? o.material.name; o.userData.map = o.material.map ?? null; o.userData.later = !shownByDefault(o);
+        o.userData.see = o.material.transparent ? { color: o.material.color.clone(), emissive: o.material.emissive?.clone() ?? new THREE.Color(0), opacity: o.material.opacity } : null; } });
+      if (this.model) { this.scene.remove(this.model); disposeScene(this.model); } // the previous model's GPU memory
+      this.model = model;
+      this.paint();
+      if (fix.turn) model.rotation.y = Math.PI * fix.turn;
+      if (fix.ground) model.position.y = -boxOf(model, false, true).min.y;
+      if (fix.lift) model.position.y = fix.lift;
+      if (fix.hang) model.position.y = fix.hang - new THREE.Box3().setFromObject(model).min.y;
+      this.scene.add(model);
+      const box = boxOf(model, this.ground), at = box.getCenter(new THREE.Vector3());
+      const diver = await this.diver;
+      if (diver) diver.position.set(box.min.x - 1, 0, at.z);
+      // Frame the model and the Helldiver (1.9 m tall, about 0.4 m wide) together.
+      box.expandByPoint(new THREE.Vector3(box.min.x - 1.4, 1.9, at.z));
+      const size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
+      const reach = Math.max(size.x, size.y, size.z, 2);
+      if (this.grid) { this.scene.remove(this.grid); disposeScene(this.grid); }
+      const line = getComputedStyle(this).getPropertyValue('--line').trim() || '#3a4550', span = Math.ceil(reach * 3);
+      this.grid = new THREE.GridHelper(span, span, line, line);
+      this.grid.material.transparent = true; this.grid.material.opacity = 0.6; this.scene.add(this.grid);
+      this.sun.position.set(mid.x + reach, reach * 2, mid.z - reach * 1.2); this.sun.target.position.copy(mid);
+      if (fix.hang) this.camera.position.set(mid.x - reach * 0.6, 1, mid.z - reach * 0.95);
+      else this.camera.position.set(mid.x - reach * 0.9, mid.y + reach * 0.6, mid.z - reach * 1.4);
+      this.controls.target.copy(mid); this.controls.minDistance = 1; this.controls.maxDistance = reach * 6;
+      this.controls.update(); this.render();
+    }).catch(error => console.warn('3D model', error));
+  }
+
+  // The model's materials: its baked colour texture, matte (the baked colour already holds the shading's tint), and the
+  // part in green. A piece the enemy shows only later (blast-3d.js shownByDefault) stays hidden, except the flesh
+  // under armor in its own row (a cover is set): what of it lies in this row's zones or in the armor over them (the
+  // flesh a broken plate leaves, painted with the plate's zone: the Charger's side) shows, in green; so does that of
+  // this row's zones where glass is set (the Bile Titan's underside, under its torso armor).
+  paint() {
+    if (!this.model) return;
+    let lit = 0;
+    this.model.traverse(o => {
+      if (!o.isMesh) return;
+      const name = o.userData.zone, flesh = o.userData.later && ((this.cover.size > 0 && (this.highlight.has(name) || this.cover.has(name))) || (this.glass.size > 0 && this.highlight.has(name)));
+      const on = this.highlight?.has(name) || flesh, see = this.highlight && (this.cover.has(name) || this.glass.has(name)) && !flesh, map = o.userData.map;
+      o.visible = !o.userData.later || flesh;
+      if (on && o.visible) lit++;
+      o.material.dispose();
+      const own = !on && !see && o.userData.see;
+      o.material = new THREE.MeshStandardMaterial({ map: on ? null : map, color: on ? GREEN : own ? own.color : map ? '#ffffff' : MODEL, emissive: on ? GREEN : own ? own.emissive : '#000000', emissiveIntensity: on ? 0.25 : own ? 1 : 0,
+        roughness: 0.75, metalness: 0, side: THREE.DoubleSide, clippingPlanes: this.ground ? [ABOVE] : [], transparent: see || !!own, opacity: see ? 0.25 : own ? own.opacity : 1, depthWrite: !see && !own });
+    });
+    const note = this.querySelector('.model-3d-note');
+    note.hidden = !this.highlight || lit > 0;
+    note.textContent = L('이 부위는 모델의 겉면에서 찾지 못했습니다(몸 안쪽에 있거나 모양 자료가 없음).', 'This part has no surface on the model (it lies inside the body or has no shape data).');
+  }
+
+  disconnectedCallback() {
+    this.seen?.disconnect(); this.seen = null;
+    cancelAnimationFrame(this.frame); this.resizer?.disconnect(); this.controls?.dispose();
+    if (this.scene) disposeScene(this.scene);
+    this.renderer?.dispose(); this.renderer?.domElement.remove();
+    this.renderer = null; this.built = false;
+  }
+}
+if (globalThis.customElements && !customElements.get('model-3d')) customElements.define('model-3d', Model3d);

@@ -57,7 +57,25 @@ assert(!golden.combat.some(row => row.weapon === 'wasp'), 'W.A.S.P. had no legac
 // value in anatomyLegacy ('main.armor', 'head.armor', 'leg.next.hp'). Legacy
 // results are replayed on those values, so the engine is still checked
 // exactly; test-anatomy.mjs checks the new values against the wiki.
+const LEGACY_SHIELD_NOTES = {
+  "방패를 피해서 머리·복부·배낭을 직접 맞힐 수 있습니다.": "방패를 피해서 머리·복부·배낭에 직접 맞히는 조건입니다. 방패 파괴 탄수와 방패를 통한 폭발은 포함하지 않습니다.",
+  "방패를 피해 공격할 수 있습니다. 위키 표와 본문이 방패의 실탄 피해 여부에서 서로 달라, 에너지 보호막으로 다루지 않습니다.": "방패 우회 조건. 실탄 피해 가능 여부는 표와 본문이 충돌하며, 방패를 에너지 보호막으로 다루지 않습니다.",
+  "파괴할 수 없는 방패라, 방패를 피해 노출된 부위를 직접 맞혀야 합니다.": "파괴 불가 방패를 피해 노출된 부위를 직접 맞히는 조건입니다.",
+  "팔의 방패를 우회해 부위를 직접 맞힐 수 있습니다.": "팔의 방패를 우회해 해당 부위를 직접 맞히는 조건입니다. 방패에 맞는 탄수는 포함하지 않습니다.",
+  "조종석 앞만 보호막이 가려, 몸통·다리처럼 보호막 밖 부위는 보호막과 상관없이 계산합니다.": "조종석 보호막 체력 1,300·장갑 2. 조종사 공격은 보호막 제거 뒤 기준이며 제거 공격은 제외합니다. 몸통·다리처럼 보호막 밖 부위는 이 확인 없이 계산합니다.",
+  "방어막이 다시 생기기 전에 선체에 명중해야 합니다.": "보호막 용량 2,500. 보호막 제거에 쓴 공격은 제외합니다. 방어막이 다시 생기기 전에 선체에 명중해야 합니다.",
+  "보호막은 강한 한 발도 흡수하고 다시 생성될 수 있습니다.": "보호막은 강한 한 발도 흡수하고 다시 생성될 수 있습니다. 보호막 제거에 쓴 탄수는 아래 계산에서 제외합니다."
+};
 function legacyEnemy(enemy) {
+  // Deliberate change (user decision 2026-11-30): a broken part that stays (staysWhenBroken: the Harvester's eye, the
+  // Vox Engine's sarcophagus...) keeps passing the damage of shots into the same spot to main; the legacy engine
+  // stopped at the break, so the mark is taken off for the replay (test-units.mjs checks the new count).
+  if (enemy.parts.some(part => part.staysWhenBroken)) enemy = { ...enemy, parts: enemy.parts.map(({ staysWhenBroken: _stays, ...part }) => part) };
+  // Deliberate change (user request 2026-11-30): the shield notes lost the sentences that the shots spent on a shield
+  // are left out (they are counted now with the toggle off) and the health already shown beside them; the legacy notes
+  // had them and are compared word for word.
+  const legacyNote = LEGACY_SHIELD_NOTES[enemy.shield?.note];
+  if (legacyNote) enemy = { ...enemy, shield: { ...enemy.shield, note: legacyNote } };
   if (!enemy.anatomyLegacy) return enemy;
   const copy = structuredClone(enemy);
   for (const [path, value] of Object.entries(enemy.anatomyLegacy)) {
@@ -92,10 +110,13 @@ for (const expected of golden.combat) {
   const legacyMode = key === 'speargun:direct' ? { ...withoutCarrier, explosion: 0, explosionAp: 0, explosionDurable: undefined, innerRadius: undefined, radius: undefined } : withoutCarrier;
   const mode = legacyUnsupported[key] ? { ...legacyMode, unsupported: legacyUnsupported[key] } : legacyMode;
   const options = addedHitConditions.has(key) ? { ...expected.options, hitCount: 0 } : expected.options;
-  // Deliberate change: a partly explosion-resistant part now passes the share it blocks to Main
-  // (combat.js hitDamage, exdrRedirect). The legacy engine had no such share, so it is switched off
-  // here; scripts/test-units.mjs checks the share itself.
-  const { rows, best } = solveMatchup(enemy, withHitAssumption(mode, options), { ...options, exdrRedirect: false });
+  // Deliberate change (user request 2026-11-30): with the shield up the shots that break it are counted; the legacy
+  // engine blocked, so shieldShots false replays it.
+  // Deliberate change (user request 2026-11-30): a blast now catches as many pieces of a part as the game's part
+  // shapes say (combat.js positionPieces); the legacy engine counted one, so blastParts 1 replays it.
+  // Deliberate change (user decision 2026-12-02 to follow helldiversotl.com): what a part passes on to main is held to
+  // what it has left to take before its share and rounded up (combat.js passOn); legacyTransfer replays the old rule.
+  const { rows, best } = solveMatchup(enemy, withHitAssumption(mode, options), { ...options, blastParts: 1, blastRoutes: false, shieldShots: false, legacyTransfer: true });
   const label = `${expected.enemy} × ${expected.weapon}/${expected.mode} ${JSON.stringify(expected.options)}`;
   const pairIds = { 'hive-guard': 'claw-both', 'brood-commander': 'claw-both', 'alpha-commander': 'claw-both', 'vox-engine': 'cannon-both' };
   const pairRows = rows.filter(row => row.target.id === pairIds[enemy.id]);
@@ -210,8 +231,13 @@ for (const [id, modeIds] of Object.entries(healthAdded)) if (legacyProfiles[id])
   else if (!current.health) assert.equal(current.outcome, legacy.outcome, `${structure.id} × ${id}/${modeId}: unchanged without health`);
 }
 assert(healthResolved > 0, 'added structure damage resolves some health paths');
+// Thresholds changed to the game's since the fixture (user decision 2026-12-01: the Lightning Spire 20 -> 30, game
+// destruction settings): the replay runs on the legacy threshold so the rest of each verdict stays checked.
+const thresholdCorrected = { 'lightning-spire': { spire: 20 } };
+const legacyStructure = item => !thresholdCorrected[item?.id] ? item
+  : { ...item, routes: item.routes.map(route => (route.id in thresholdCorrected[item.id] ? { ...route, threshold: thresholdCorrected[item.id][route.id], thresholdSource: undefined } : route)) };
 for (const expected of golden.demolition) {
-  const structure = structures.find(item => item.id === expected.structure);
+  const structure = legacyStructure(structures.find(item => item.id === expected.structure));
   const profile = legacyProfiles[expected.weapon];
   const mode = profile.modes.find(item => item.id === expected.mode);
   const result = solveDemolition(structure, profile, mode, expected.options);
@@ -239,13 +265,13 @@ assert.equal(legacyCatalogue.length, 110, 'legacy catalogue size');
 // Structures added after the legacy fixture (2026-11-09) are left out of the
 // "every structure" overviews the same way; test-structures.mjs checks them.
 const legacyStructureIds = new Set(golden.demolition.map(row => row.structure));
-const legacyStructures = structures.filter(item => legacyStructureIds.has(item.id));
+const legacyStructures = structures.filter(item => legacyStructureIds.has(item.id)).map(legacyStructure);
 assert.equal(legacyStructures.length, 18, 'legacy structure list size');
 // The known exceptions (profile.notOn) turn the legacy result for that pair into 'cannot'.
 const knownNot = (weapon, structure) => legacyProfiles[weapon]?.notOn?.includes(structure);
 for (const expected of golden.selections) {
   const options = { shieldCleared: expected.shieldCleared, jammerDisabled: false };
-  const structure = structures.find(item => item.id === expected.structure);
+  const structure = legacyStructure(structures.find(item => item.id === expected.structure));
   const label = `${expected.structure} × ${expected.weapon}/${expected.mode}`;
   if (expected.view === 'empty') {
     assert(!structure && expected.weapon === 'all' || !stratagems.some(item => item.id === expected.weapon) && expected.weapon !== 'all', label);
@@ -289,7 +315,7 @@ for (const guide of factionGuides) for (const unit of guide.units) for (const ch
   }
   const expected = recorded.get(`${guide.id}/${unit.enemy}/${choice}`);
   picks++;
-  const pick = recommend(unit, choice, legacyEnemy(findEnemy(unit.enemy)), { exdrRedirect: false });
+  const pick = recommend(unit, choice, legacyEnemy(findEnemy(unit.enemy)), { blastRoutes: false, shieldShots: false, legacyTransfer: true });
   // Flak picks recorded without a count are counted now with the default fragment hits (user request 2026-11-27).
   const nowCounted = newlyCounted.has(choice) && expected.row === null && pick.route;
   if (nowCounted) countedPicks++;

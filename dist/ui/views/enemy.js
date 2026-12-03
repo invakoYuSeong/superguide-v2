@@ -3,17 +3,21 @@
 // any weapon for part-by-part detail.
 import { enemies, weaponProfiles, unsupportedWeapons, combatCheckedAt, damageSource } from '../../data/combat-data.js';
 import { bindTips, tipLabel } from '../tips.js';
+import { stickyInTop } from '../sheet-top.js';
 import { personalProfiles, personalUnsupported } from '../../core/personal-combat.js';
 import { personalWeapons } from '../../data/personal-weapons.js';
 import { weaponImages } from '../../data/weapon-images.js';
 import { pickerEnemyImages } from '../../data/selector-images.js';
+import { renderGallery } from '../../data/enemy-render-images.js';
 import { wikiIcons } from '../../data/wiki-icons.js';
 import { enemyPages, difficultyNames } from '../../data/enemy-pages.js';
 import { ignitionOf } from '../../data/enemy-ignition.js';
+import { enemyGameStats, helldiverStats } from '../../data/game-catalog.js';
 import { difficultyIcons } from '../../data/difficulty-icons.js';
 import { factionGuides } from '../../data/faction-data.js';
 import { stratagems, stratagemById } from '../../core/catalog.js';
-import { solveMatchup, withHitAssumption, spearCannotLock, partPool, isFatal, FATAL } from '../../core/combat.js';
+import { solveMatchup, withHitAssumption, spearCannotLock, partPool, isFatal, FATAL, explosionsOf, ROUTE_DISTANCES } from '../../core/combat.js';
+import { blastZoneIds } from '../../data/blast-zone-ids.js';
 import { compareAttacks } from '../../core/compare.js';
 import { enemySize, isLargeEnemy, SIZE_NAMES } from '../../core/enemy-size.js';
 import { solveAccumulation, noFatalPart } from '../../core/accumulate.js';
@@ -47,14 +51,10 @@ const groupOf = id => GROUPS.find(group => group.id === id);
 const oneShot = entry => entry.status === 'route' && !entry.mode?.stream && entry.best?.hits === 1 && isFatal(entry.best) && !entry.best.lowerBound;
 // The enemy's wiki fire damage multiplier and ignition threshold, for held beams, flame streams and burning
 // (core/combat.js solveStream).
-// Engine options from the enemy (fire multiplier, ignition threshold) and the blast-pieces choice below.
-const fireOptions = enemy => ({ fireMult: enemyPages[enemy.id]?.fireMult, ignition: ignitionOf(enemy.id), blastParts: blastPartsOf(enemy) });
-// How many pieces of the same part one blast catches (user request 2026-11-27, after hd2armorinspector.com's 3D blasts):
-// an enemy made of several same pieces with no fatal part (the Fleshmob) starts at 2, others at 1; the user can change it.
-const BLAST_PARTS = [1, 2, 3];
-const hasBlastPieces = enemy => enemy.parts.some(part => (part.count || 1) > 1 && !part.next && !FATAL.includes(part.effect));
-const blastPartsOf = enemy => (hasBlastPieces(enemy) ? state.blastParts ?? (noFatalPart(enemy) ? 2 : 1) : 1);
-const blastControl = enemy => hasBlastPieces(enemy) ? html`<div class="segmented blast-tabs" role="group" aria-label="${L('폭발이 함께 맞는 같은 부위 수', 'Pieces of the same part one blast catches')}" title="${L('부위가 여러 개인 적(예: 플레시몹 덩어리)에서 폭발 한 번이 같은 부위 몇 개에 함께 맞는지 가정합니다. 위치 자료가 없어 직접 고르는 가정입니다.', 'For an enemy with several pieces of a part (Fleshmob chunks), how many of them one blast catches. An assumption you choose: there is no position data.')}"><span class="seg-label">${L('폭발 범위', 'Blast')}</span>${BLAST_PARTS.map(n => html`<button type="button" data-blast-parts="${n}" aria-pressed="${n === blastPartsOf(enemy)}">${L(`${n}부위`, `${n} ${n === 1 ? 'piece' : 'pieces'}`)}</button>`)}</div>` : '';
+// Engine options from the enemy (fire multiplier, ignition threshold). How many pieces of a part one blast catches
+// is always counted from the game's part shapes inside the engine (data/blast-pieces.js; user request 2026-11-30,
+// replacing the 1/2/3-piece buttons).
+const fireOptions = enemy => ({ fireMult: enemyPages[enemy.id]?.fireMult, ignition: ignitionOf(enemy.id) });
 // Enemies without a fatal part die from damage piled onto the main body across
 // several parts; such routes come from solveAccumulation (parts one after another).
 const stepName = step => L(step.partName.replace(/ 한 ?(개|쪽)$/, ''), T(step.partName).replace(/^One /, ''));
@@ -79,7 +79,7 @@ const compare = { picks: [], part: '' }; // [{ weaponId, modeId }] kept across e
 const DEFAULT_ASSUME = { hitCount: '' };
 const state = { enemy: DEFAULT_ENEMY, group: 'support', weapon: null, mode: null, shield: true, faction: '', q: '', assume: { ...DEFAULT_ASSUME }, pickerOpen: false, attacksOpen: false, partsOpen: false, detailsOpen: true, distance: 0 };
 // Shooting distances for range falloff (wiki Damage formula); 0 = full close-range damage.
-const DISTANCES = [0, 25, 50, 100, 150, 200];
+const DISTANCES = ROUTE_DISTANCES;
 // Range only matters for a mode with a direct hit (a grenade launcher's 0 direct damage has nothing to lose).
 const hitsDirect = mode => mode && mode.directKind !== 'none' && (mode.standard > 0 || mode.durable > 0);
 const rangeFor = mode => (fallsWithRange(mode) && hitsDirect(mode) ? state.distance : 0);
@@ -144,8 +144,9 @@ const PRIMARY_HITS = [['blast', L('주탄 폭발만', 'Main projectile explosion
 
 // --- Ranking ----------------------------------------------------------------------
 const rankCache = new Map();
+const PREFERRED_MODE = { variable: 'total' };
 function rankWeapons(enemy, shieldCleared, group = state.group) {
-  const key = `${enemy.id}|${shieldCleared}|${group}|${state.distance}|${blastPartsOf(enemy)}`;
+  const key = `${enemy.id}|${shieldCleared}|${group}|${state.distance}`;
   if (rankCache.has(key)) return rankCache.get(key);
   const entries = weaponsOf[group].map((weapon, order) => {
     const profile = profileOf(weapon.id);
@@ -165,7 +166,10 @@ function rankWeapons(enemy, shieldCleared, group = state.group) {
     });
     // A weapon with both (the Stoker's underbarrel flamethrower) ranks by its shots; seconds never beat shots by number.
     const routes = tries.filter(item => item.status === 'route').sort((a, b) => Number(Boolean(a.mode.stream)) - Number(Boolean(b.mode.stream)) || a.best.hits - b.best.hits || Number(a.best.outcome !== 'kill') - Number(b.best.outcome !== 'kill'));
-    const pick = routes[0] || tries.find(item => item.status === 'assume') || tries.find(item => item.status === 'none') || tries[0];
+    // A weapon listed by one of its modes whenever that mode has a route (the Variable by its full-magazine volley,
+    // user request 2026-11-30); otherwise its fastest mode.
+    const preferred = PREFERRED_MODE[weapon.id] && routes.find(item => item.mode.id === PREFERRED_MODE[weapon.id]);
+    const pick = preferred || routes[0] || tries.find(item => item.status === 'assume') || tries.find(item => item.status === 'none') || tries[0];
     return { weapon, order, profile, ...pick, spear: spearCannotLock(enemy, pick.mode), reference: wikiReference(enemy, weapon.id, pick.mode) };
   });
   const tier = entry => ({ route: 0, assume: 1, none: 2, unsupported: 3 })[entry.status];
@@ -205,6 +209,14 @@ const REINFORCEMENTS = { breach: L('페로몬으로 버그 출몰', 'Bug Breach 
 
 // Wiki fire damage multiplier shown like the explosive resistance: x0.8 = 20%, x1.5 = -50% (takes more).
 const fireText = mult => mult == null ? L('미확인', 'Unverified') : pct(Math.round((1 - mult) * 100));
+
+// Speeds from the game files (data/game-catalog.js, user decision 2026-12-02): patrol, combat and charge (m/s); one
+// faster than the Helldiver's sprint says so in its tooltip (user request 2026-12-03).
+function speedText([patrol, combat, charge]) {
+  const parts = [patrol != null && L(`순찰 ${num(patrol)}`, `patrol ${num(patrol)}`), L(`전투 ${num(combat)}`, `combat ${num(combat)}`), charge != null && L(`돌진 ${num(charge)}`, `charge ${num(charge)}`)].filter(Boolean);
+  const sprint = helldiverStats.speed.sprint, faster = Math.max(combat, charge ?? 0) > sprint;
+  return faster ? html`<span title="${L(`질주(${num(sprint)})보다 빠름`, `Faster than a sprint (${num(sprint)})`)}">${parts.join(' · ')} m/s</span>` : `${parts.join(' · ')} m/s`;
+}
 
 // "난이도 N" / "Difficulty N" in a summary line: the wiki difficulty icon and the game's name for that level.
 function withDifficulty(text) {
@@ -254,17 +266,24 @@ function renderExtraPanels(enemy) {
 function hero(enemy) {
   const m = enemy.main;
   const info = enemyPages[enemy.id];
-  const sub = info?.subfaction && factionGuides.find(guide => guide.id === info.subfaction);
+  const sub = info?.subfaction && factionGuides.find(guide => guide.id === info.subfaction), game = enemyGameStats[enemy.id];
   const vitals = [
-    [L('본체 체력', 'Main health'), num(m.hp)], [L('본체 장갑', 'Main armor'), m.armor], [L('내구도', 'Durability'), pct(m.durability)], [L('폭발 저항', 'Explosive resistance'), pct(m.exdr)],
+    // Main health and armor, ignition and stun thresholds stay in the data only (user request 2026-12-03), and a value
+    // not verified is left out rather than shown as such.
+    [L('내구도', 'Durability'), pct(m.durability)], [L('폭발 저항', 'Explosive resistance'), pct(m.exdr)],
     ...(m.constitution ? [[L('출혈 체력', 'Bleed-out health'), num(m.constitution)]] : []),
+    // Fire resistance: the wiki infobox, or a game measurement where it has none (scripts/enemy-fire-measured.mjs).
     // Arc resistance only where the wiki infobox gives arc_mult (the Fleshmob, user request 2026-11-26).
-    [L('화염 저항', 'Fire resistance'), fireText(info?.fireMult)], ...(info?.arcMult != null ? [[L('아크 저항', 'Arc resistance'), fireText(info.arcMult)]] : []), [L('경직치', 'Stagger threshold'), info?.staggerReq == null ? L('미확인', 'Unverified') : num(info.staggerReq)],
+    ...(info?.fireMult != null ? [[L('화염 저항', 'Fire resistance'), info.fireMultFrom === 'measured' ? raw(`${fireText(info.fireMult)} <span class="faint">${L('게임 실측', 'game measurement')}</span>`) : fireText(info.fireMult)]] : []), ...(info?.arcMult != null ? [[L('아크 저항', 'Arc resistance'), fireText(info.arcMult)]] : []), ...(info?.staggerReq != null ? [[L('경직치', 'Stagger threshold'), num(info.staggerReq)]] : []),
+    ...(game?.speed ? [[L('이동 속도', 'Speed'), speedText(game.speed)]] : []),
+    ...(game?.sight ? [[L('시야', 'Sight'), `${num(game.sight)} m`]] : []),
     // Enemies that can call reinforcements (wiki Behavior): worth killing first.
     ...(info?.reinforcements ? [[L('증원 호출', 'Calls reinforcements'), REINFORCEMENTS[info.reinforcements]]] : []),
   ];
+  // A small button at the panel's top left opens the enemy's 2D renders large in the side sheet (user request 2026-12-03).
+  const zoom = renderGallery[enemy.id]?.length ? html`<button class="icon-button hero-zoom" type="button" data-render-gallery aria-label="${L('썸네일 이미지 크게 보기', 'View the picture large')}" title="${L('썸네일 이미지 크게 보기', 'View the picture large')}">${icon('expand', 16)}</button>` : '';
   return html`<section class="panel enemy-hero" data-faction="${enemy.faction}">
-    ${portrait(enemy, '', true)}
+    ${zoom}${portrait(enemy, '', true)}
     <div><span class="faction-tag">${enemy.faction}${sub ? html` · ${sub.name}` : ''}</span>${sizeTag(enemy)}<h1>${enemy.name}</h1>
       <div class="vitals">${vitals.map(([label, value]) => html`<span>${label}<b>${value}</b></span>`)}</div>
       <p class="note">${enemy.note}</p>
@@ -273,7 +292,7 @@ function hero(enemy) {
   </section>
   ${enemy.shield ? html`<label class="toggle" style="margin-top:12px"><input type="checkbox" data-shield ${state.shield ? raw('checked') : ''}>
     <div><b>${icon('shield', 16)} ${enemy.shield.label || (enemy.shield.kind === 'energy' ? L('보호막을 제거한 상태로 계산', 'Calculate with the shield down') : L('방패를 피해 부위에 닿는 상태로 계산', 'Calculate hits that get past the shield'))}</b>
-    <span>${enemy.shield.kind === 'energy' ? L('보호막', 'Shield') : L('방패', 'Shield')} ${enemy.shield.infiniteHealth ? L('파괴 불가', 'indestructible') : L(`체력 ${num(enemy.shield.hp)}`, `health ${num(enemy.shield.hp)}`)}${Number.isFinite(enemy.shield.armor) ? L(` · 장갑 ${enemy.shield.armor}`, ` · armor ${enemy.shield.armor}`) : ''}. ${enemy.shield.note} ${L('제거·우회에 드는 공격은 횟수에 포함하지 않습니다.', 'Attacks spent removing or getting around it are not counted.')}</span></div></label>` : ''}`;
+    <span>${enemy.shield.kind === 'energy' ? L('보호막', 'Shield') : L('방패', 'Shield')} ${enemy.shield.infiniteHealth ? L('파괴 불가', 'indestructible') : L(`체력 ${num(enemy.shield.hp)}`, `health ${num(enemy.shield.hp)}`)}${Number.isFinite(enemy.shield.armor) ? L(` · 장갑 ${enemy.shield.armor}`, ` · armor ${enemy.shield.armor}`) : ''}. ${enemy.shield.note}</span></div></label>` : ''}`;
 }
 
 // The quickest kill that needs a prerequisite first (e.g. the Impaler's face
@@ -301,6 +320,8 @@ function rankRow(entry, selected, large = false, noFatal = false) {
     const aside = entry.reference ? L(`위키 전술: ${entry.reference.target} ${entry.reference.hits}${unit}`, `Wiki tactic: ${T(entry.reference.target)} ${entry.reference.hits}${unitOf(entry.mode, entry.reference.hits).unit}`)
       : entry.spear ? L('직접 락온 불가 · 참고값', 'No direct lock-on · reference only')
       : entry.best.accumulated ? L('누적 처치 · 덩어리를 차례로 터뜨림', 'Cumulative kill · pop the lumps in turn')
+      : entry.best.blastRoute ? L('폭발이 주변 부위에도 닿는 것까지 합산', 'Counts the parts around it the blast also hits')
+      : entry.best.keptOn ? L('부서진 뒤에도 같은 자리를 계속 맞힘', 'Keep shooting the same spot after it breaks')
       : conditional && conditional.hits < entry.best.hits ? conditionalText(conditional, entry.mode)
       : entry.mode?.stream?.capacity ? capacityText(entry.mode.stream.capacity, entry.best.fireSeconds ?? entry.best.seconds ?? entry.best.hits)
       : entry.defaulted ? defaultLabel(entry.mode) : assumptionTag(entry.mode);
@@ -318,9 +339,17 @@ function rankRow(entry, selected, large = false, noFatal = false) {
     const blocked = entry.rows.every(row => ['blocked', 'shield'].includes(row.outcome) || row.hits != null);
     const pierces = entry.rows.some(row => row.hits != null);
     if (noFatal && pierces) { part = html`<span class="faint">${L('치명 부위 없음 · 여러 부위에 피해를 쌓아야 함', 'No fatal part · damage has to build up over several parts')}</span>`; tag = badge(L('누적 필요', 'Cumulative'), 'conditional'); }
-    else { part = html`<span class="faint">${blocked ? L('확인된 처치 경로 없음', 'No verified kill route') : entry.rows.some(row => row.reason === 'fire-mult-missing') ? L('이 적의 화염 피해 배율 미확인', 'Fire multiplier unverified for this enemy') : L('일부 부위 자료 미확인', 'Some part data unverified')}</span>`; tag = badge(blocked ? L('처치 경로 없음', 'No kill route') : L('계산 보류', 'Not calculated'), blocked ? 'blocked' : 'unknown'); }
+    else {
+      // Why there is no route (user request 2026-11-30): the quickest part it can break, or that it gets through no armor.
+      const breaks = entry.rows.filter(row => row.hits != null).sort((x, y) => x.hits - y.hits);
+      const why = !blocked ? (entry.rows.some(row => row.reason === 'fire-mult-missing') ? L('이 적의 화염 피해 배율 미확인', 'Fire multiplier unverified for this enemy') : L('일부 부위 자료 미확인', 'Some part data unverified'))
+        : breaks.length ? L(`부술 수 있는 부위만 있음 · ${breaks[0].target.name} ${num(breaks[0].hits)}${unitOf(entry.mode, breaks[0].hits).unit}에 파괴`, `It only breaks parts · ${T(breaks[0].target.name)} in ${num(breaks[0].hits)}${unitOf(entry.mode, breaks[0].hits).unit}`)
+        : L('모든 부위의 장갑을 뚫지 못함', 'It gets through no part armor');
+      part = html`<span class="faint">${why}</span>`; tag = badge(blocked ? L('처치 경로 없음', 'No kill route') : L('계산 보류', 'Not calculated'), blocked ? 'blocked' : 'unknown');
+    }
   } else {
-    part = html`<span class="faint">${L('정밀 계산 미지원', 'Not supported yet')}</span>`; tag = badge(L('미지원', 'Unsupported'), 'unknown');
+    // The weapon's own reason under the label (gear that deals no damage, guided fire not counted...).
+    part = html`<span class="faint">${L('정밀 계산 미지원', 'Not supported yet')}</span>${entry.reason ? html`<small>${T(entry.reason)}</small>` : ''}`; tag = badge(L('미지원', 'Unsupported'), 'unknown');
   }
   if (single) hits = html`<span class="hits one-shot-hits" title="${L('한 발 처치', 'One-shot kill')}">1<small>${unitOf(entry.mode, 1).unit}</small></span>`;
   return html`<button class="rank-row ${single ? 'one-shot' : ''}" type="button" data-weapon="${weapon.id}" data-mode="${entry.mode?.id || ''}" aria-current="${selected}" aria-expanded="${selected}">
@@ -344,7 +373,7 @@ function ranking(enemy, entries, selectedId) {
   ${large ? html`<div class="one-shot-note ${singles ? '' : 'none'}">${L(singles ? html`<b>${SIZE_NAMES[enemySize(enemy)]} 적</b> · ${groupOf(state.group).name} 중 <b>${singles}종</b>이 한 발에 처치합니다. 강조된 줄을 먼저 보세요.` : html`<b>${SIZE_NAMES[enemySize(enemy)]} 적</b> · ${groupOf(state.group).name} 중 한 발에 처치하는 무기가 없습니다. 여러 발이 필요하니 주의하세요.`,
     singles ? html`<b>${SIZE_NAMES[enemySize(enemy)]} enemy</b> · <b>${singles}</b> ${groupOf(state.group).name.toLowerCase()} ${singles === 1 ? 'weapon kills' : 'weapons kill'} it in one shot. Check the highlighted rows first.` : html`<b>${SIZE_NAMES[enemySize(enemy)]} enemy</b> · no ${groupOf(state.group).name.toLowerCase()} weapon kills it in one shot. Expect to need several.`)}</div>` : ''}
   <div class="rank-filters"><div class="segmented group-tabs" role="group" aria-label="${L('무기 분류', 'Weapon group')}">${GROUPS.map(group => html`<button type="button" data-group-pick="${group.id}" aria-pressed="${group.id === state.group}">${group.name} <span class="count">${weaponsOf[group.id].length}</span></button>`)}</div>
-    <div class="segmented range-tabs" role="group" aria-label="${L('사격 거리', 'Shooting distance')}">${DISTANCES.map(d => html`<button type="button" data-distance="${d}" aria-pressed="${d === state.distance}">${d}m</button>`)}</div>${blastControl(enemy)}</div>
+    <div class="segmented range-tabs" role="group" aria-label="${L('사격 거리', 'Shooting distance')}">${DISTANCES.map(d => html`<button type="button" data-distance="${d}" aria-pressed="${d === state.distance}">${d}m</button>`)}</div></div>
   <div class="panel ranking">
     <div class="rank-head" aria-hidden="true"><span></span><span>${L('무기', 'Weapon')}</span><span>${L('노릴 부위', 'Aim for')}</span><span>${L('횟수', 'Shots')}</span><span>${L('결과', 'Result')}</span></div>
     ${main.map(row)}
@@ -378,6 +407,10 @@ function stageLines(row, enemy, mode) {
   });
 }
 
+// What a part can pass to main over its life (combat.js transferCap: health, bleed and extra health) where it has a
+// cap; none where excess damage overflows (user request 2026-11-30).
+const capText = part => (part.mainOnly ? L('본체 공유', 'Shares main') : part.overflowCap == null ? L('미확인', 'Unverified')
+  : part.overflowCap ? num(partPool(part) + (part.constitution || 0) + (part.transferExtraHealth || 0)) : L('없음', 'None'));
 function partCard(row, enemy, mode, isBest) {
   const target = row.target;
   const outcome = outcomeOf(row);
@@ -396,6 +429,8 @@ function partCard(row, enemy, mode, isBest) {
       ${stat(L('장갑', 'Armor'), num(target.armor), next ? num(next.armor) : null)}
       ${stat(L('내구도', 'Durability'), pct(target.durability), next ? pct(next.durability) : null)}
       ${stat(L('폭발 저항', 'Explosive resistance'), pct(target.exdr))}
+      ${stat(L('본체 전달', 'To main'), target.toMain == null ? L('미확인', 'Unverified') : pct(target.toMain), next?.toMain != null ? pct(next.toMain) : null)}
+      ${stat(L('전달 상한', 'Transfer cap'), capText(target), next ? capText(next) : null)}
     </dl>
     <div class="aim">${aimText(row, mode).map((line, index) => html`<p>${index === 0 ? '' : '· '}${line}</p>`)}</div>
     ${notes.length ? html`<ul class="notes">${notes.map(note => html`<li>${note}</li>`)}</ul>` : ''}
@@ -507,9 +542,10 @@ function matchupSection(enemy, entries) {
   const rangeNote = !falls ? (state.distance && mode && !mode.unsupported ? L('이 모드는 사격 거리로 피해가 줄지 않습니다(항력이 없는 탄, 로켓 추진탄, 폭발, 광선 등).', 'This mode does not lose damage with shooting distance (no-drag or rocket-propelled rounds, explosions, beams and the like).') : '')
     : state.distance ? L(`${state.distance}m에서 탄 피해가 ${Math.round(falloffAt(ballisticsOf(mode), state.distance) * 100)}%로 줄어든 값으로 계산했습니다. 폭발 피해와, 평탄화기처럼 로켓 추진으로 속도를 유지하는 탄의 피해는 거리로 줄지 않습니다.`, `Counted with shot damage down to ${Math.round(falloffAt(ballisticsOf(mode), state.distance) * 100)}% at ${state.distance} m. Explosion damage, and rounds that keep their speed by rocket propulsion like the Leveller's, do not fall off with range.`)
     : L(`가까운 거리(0m) 기준입니다. 위에서 사격 거리를 고르면 거리에 따라 줄어든 피해로 다시 계산합니다(100m에서 탄 피해 ${Math.round(falloffAt(ballisticsOf(mode), 100) * 100)}%).`, `Counted at close range (0 m). Pick a shooting distance above to recount with the damage left at that range (${Math.round(falloffAt(ballisticsOf(mode), 100) * 100)}% shot damage at 100 m).`);
-  const notes = [rangeNote, mode?.note, profile?.note].filter(Boolean);
+  // The calculation's assumption joins the notes (user request 2026-11-30: not beside the section title).
+  const notes = [assumptionText(mode), rangeNote, mode?.note, profile?.note].filter(Boolean);
   return html`<section class="matchup" id="matchup">
-    <div class="section-title" style="margin-bottom:0"><h2>${L('부위별 계산', 'Part by part')}</h2><p>${assumptionText(mode)}</p></div>
+    <div class="section-title" style="margin-bottom:0"><h2>${L('부위별 계산', 'Part by part')}</h2></div>
     <div class="panel" style="padding:16px;display:grid;gap:12px">
       <div class="matchup-head">${weaponIcon(weapon.id, 44)}<div><h2>${weapon.name}</h2><a class="ext" href="${group.link(weapon.id)}">${group.linkLabel}</a></div>
         ${compareToggle(weapon, rawMode)}
@@ -521,9 +557,28 @@ function matchupSection(enemy, entries) {
     ${verdict(enemy, weapon, mode, matchup, reference)}
     ${wikiReferenceBlock(reference, unitOf(mode, reference?.hits).unit)}
     ${mode && !mode.unsupported ? html`<div class="parts">${matchup.rows.map(row => partCard(row, enemy, mode, row === matchup.best))}</div>` : ''}
+    ${blastSimBlock(enemy, mode)}
     <p class="sources">${external(enemy.source, L('적 부위 수치', 'Enemy part stats'))} ${external(profile?.source || weapon.source, L('무기 수치', 'Weapon stats'))} ${profile?.extraSource ? external(profile.extraSource, L('광선 세부 수치', 'Beam details')) : ''} ${external(damageSource, L('피해 계산 규칙', 'Damage rules'))}
       <span>${L(`적 자료 ${enemy.checkedAt || combatCheckedAt} · 무기 자료 ${profile?.checkedAt || combatCheckedAt} 확인`, `Enemy data checked ${enemy.checkedAt || combatCheckedAt} · weapon data ${profile?.checkedAt || combatCheckedAt}`)}</span></p>
   </section>`;
+}
+
+// --- Blast part simulation (ui/blast-sim.js, loaded when opened): one blast of this mode placed next to the enemy's
+// part shapes from the game data sheets (user request 2026-11-30). Only for enemies with shapes, and modes that explode
+// or fire a single round (user request 2026-12-01: a bullet's direct hit too; not beams and flame streams, counted in
+// seconds, nor arcs, pellets and bomblets, counted by hit assumptions).
+const blastIds = new Set(blastZoneIds);
+const loadBlastSim = () => import('../blast-sim.js').catch(console.error);
+function blastSimBlock(enemy, mode) {
+  if (!mode || mode.unsupported || !blastIds.has(enemy.id)) return '';
+  const blasts = explosionsOf(mode).filter(b => b.radius > 0 && b.durable > 0).map(b => ({ standard: b.standard, durable: b.durable, ap: b.ap, innerRadius: b.innerRadius ?? 0, radius: b.radius }));
+  // The round's own hit too (user request 2026-11-30: the simulation counts the direct hit, renamed for it); not for a
+  // mode counted by hit assumptions (pellets, bomblets).
+  const direct = !mode.hitCondition && (mode.standard > 0 || mode.durable > 0) ? { standard: mode.standard || 0, durable: mode.durable || 0, ap: mode.ap || 0 } : null;
+  if (!blasts.length && !(direct && !mode.beam && !mode.stream && !mode.events)) return '';
+  if (state.blastSimOpen) loadBlastSim();
+  return html`<details class="block disclosure blast-sim-block" data-blast-sim ${state.blastSimOpen ? raw('open') : ''}><summary><h3>${L('적 대응 시뮬레이션', 'Matchup simulation')}</h3></summary>
+    <blast-sim data-enemy="${enemy.id}" data-blasts="${JSON.stringify(blasts)}" data-direct="${JSON.stringify(direct)}"></blast-sim></details>`;
 }
 
 // --- Comparison: the same enemy (and optionally the same part) for up to three weapons ---
@@ -601,6 +656,7 @@ function openCompare(keepScroll = false) {
   const label = L('같은 적 기준 무기 비교', 'Weapon comparison against one enemy');
   if (sheetView) { sheetView = 'compare'; showSheet(compareContent(), label, keepScroll); }
   else ctx.openSheet(compareContent(), { wide: true, label, keepScroll });
+  stickyBack();
 }
 let sheetListener = null;
 
@@ -631,7 +687,7 @@ function renderMain() {
   if (sheetView === 'matchup') showMatchupSheet(true);
 }
 
-const urlQuery = () => ({ g: state.group === 'support' ? null : state.group, w: state.weapon, m: state.weapon ? state.mode : null, shield: state.shield ? null : '0', r: state.distance || null, b: state.blastParts ?? null });
+const urlQuery = () => ({ g: state.group === 'support' ? null : state.group, w: state.weapon, m: state.weapon ? state.mode : null, shield: state.shield ? null : '0', r: state.distance || null });
 function syncUrl() {
   ctx.replace({ view: 'enemy', id: state.enemy, query: urlQuery() });
 }
@@ -664,7 +720,7 @@ function showMatchupSheet(keepScroll = false) {
     const picks = compare.picks.length;
     showSheet(html`<div class="sheet-top"><span>${enemy.name} · ${L('부위별 계산', 'Part by part')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
       <div class="sheet-content matchup-sheet">
-        <div class="rank-filters"><div class="segmented range-tabs" role="group" aria-label="${L('사격 거리', 'Shooting distance')}">${DISTANCES.map(d => html`<button type="button" data-distance="${d}" aria-pressed="${d === state.distance}">${d}m</button>`)}</div>${blastControl(enemy)}
+        <div class="rank-filters"><div class="segmented range-tabs" role="group" aria-label="${L('사격 거리', 'Shooting distance')}">${DISTANCES.map(d => html`<button type="button" data-distance="${d}" aria-pressed="${d === state.distance}">${d}m</button>`)}</div>
           ${picks ? html`<span class="sheet-compare">${L(`비교에 담은 무기 ${picks}/${MAX_COMPARE}`, `${picks}/${MAX_COMPARE} in the comparison`)} <button class="button small" type="button" data-compare-open ${picks < 2 ? raw('disabled') : ''}>${L('비교 보기', 'Compare')}</button></span>` : ''}</div>
         ${matchupSection(enemy, entries)}
       </div>`, L(`${enemy.name} 부위별 계산`, `${T(enemy.name)} part by part`), keepScroll);
@@ -677,6 +733,30 @@ function showMatchupSheet(keepScroll = false) {
   }
 }
 
+// The enemy's 2D renders (the HD2 project's, of the game model) large in the side sheet, one side at a time by tabs,
+// the three-quarter view from above (the thumbnail's) first (user request 2026-12-03).
+// q34: 45 degrees round from the front, 29 degrees above; eye45: 45 degrees round at eye level (the renders' cameras).
+const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view') };
+const galleryTabs = (enemy, shots) => {
+  const ordered = Object.keys(VIEW_NAMES).map(view => shots.find(shot => shot[0] === view)).filter(Boolean);
+  return html`<div class="segmented view-tabs" role="group" aria-label="${L('구도', 'View')}">${ordered.map(([view], i) => html`<button type="button" data-view-tab="${view}" aria-pressed="${i === 0}">${VIEW_NAMES[view]}</button>`)}</div>
+    ${ordered.map(([view, src, width, height], i) => html`<figure class="view-pane" data-view-pane="${view}"${i ? raw(' hidden') : ''}><img src="${src}" alt="${enemy.name} · ${VIEW_NAMES[view]}" width="${width}" height="${height}" decoding="async"></figure>`)}`;
+};
+// A tab of a sheet's views (data-view-tab, here and in ui/views/enemy-extra.js viewTabs) shows its pane.
+function switchView(button) {
+  const box = button.closest('.sheet-content') ?? button.parentElement.parentElement, key = button.dataset.viewTab;
+  for (const tab of button.parentElement.querySelectorAll('[data-view-tab]')) tab.setAttribute('aria-pressed', String(tab === button));
+  for (const pane of box.querySelectorAll('[data-view-pane]')) pane.hidden = pane.dataset.viewPane !== key;
+  for (const hint of box.querySelectorAll('[data-view-hint]')) hint.hidden = hint.dataset.viewHint !== key;
+}
+function openGallery() {
+  const enemy = enemyById.get(state.enemy), shots = renderGallery[enemy.id] ?? [];
+  ctx.openSheet(html`<div class="sheet-top"><span>${enemy.name} · ${L('2D 이미지', '2D images')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
+    <div class="sheet-content image-viewer render-gallery"><h2 id="sheet-title" style="font-size:20px">${enemy.name}</h2>
+      ${galleryTabs(enemy, shots)}
+    </div>`, { wide: true, label: L(`${enemy.name} 2D 이미지`, `${T(enemy.name)} 2D images`) });
+}
+
 async function openPhotos(targetId) {
   const enemy = enemyById.get(state.enemy);
   const mod = await loadExtra();
@@ -684,6 +764,8 @@ async function openPhotos(targetId) {
   const { content, label } = mod.photosSheet(enemy, targetId, backToMatchup());
   sheetView = 'photo';
   showSheet(content, label);
+  lazyModels();
+  stickyBack();
 }
 
 // A part info row in the side sheet: the wiki image large, then every value with the column's note.
@@ -695,6 +777,25 @@ async function openAnatomy(index) {
   if (!result) return;
   sheetView = 'photo';
   showSheet(result.content, result.label);
+  lazyModels();
+}
+// The sheets' 3D models (<model-3d>, ui/views/enemy-extra.js) stay undefined, so nothing loads, until one scrolls into
+// view: then three.js and the model (a few hundred KB) load (user request 2026-12-01: most open a sheet for the photos).
+// Its 'back to the part-by-part math' button, once scrolled away, shows at the left of the sheet's top bar (user requests
+// 2026-12-01).
+function stickyBack() {
+  const body = $('#sheet-body');
+  stickyInTop(body, [{ el: $('[data-matchup-back]', body), className: 'sheet-top-back', start: true }]);
+}
+function lazyModels() {
+  const models = [...$('#sheet').querySelectorAll('model-3d')];
+  if (!models.length || customElements.get('model-3d')) return; // once defined, each model waits for its own view
+  const seen = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    seen.disconnect();
+    import('../model-3d.js').catch(console.error);
+  });
+  models.forEach(model => seen.observe(model));
 }
 
 // --- Lifecycle ----------------------------------------------------------------------------------
@@ -702,9 +803,11 @@ export function mount(container, context) {
   root = container; ctx = context;
   // Leaving the page closes the sheet without its handler: start clean.
   sheetView = null; state.pushedMatchup = false; renderedTopKey = ''; ++extraGen;
-  const families = new Set(enemies.map(enemy => enemy.family || enemy.id)).size;
+  // What the page lists: every enemy in the picker and every weapon in the four ranking tabs (user request 2026-12-03:
+  // the counts of enemy families and calculated profiles did not match the lists).
+  const enemyCount = enemies.length, weaponCount = Object.values(weaponsOf).reduce((sum, list) => sum + list.length, 0);
   render(root, html`<div class="page-head"><div><div class="eyebrow">Target Analysis</div><h1>${L('적 대응', 'Enemies')}</h1><p>${L('적을 고르면 지원 무기·주무기·보조무기·투척을 필요 횟수 순으로 비교합니다. 무기를 누르면 부위별 계산이 열립니다.', 'Pick an enemy to rank support, primary, secondary and throwable weapons by shots to kill. Tap a weapon to open the part-by-part math.')}</p></div>
-    <span class="badge outline">${L(`적 ${families}종 · 비교 무기 ${Object.keys(weaponProfiles).length + Object.keys(personalProfiles).length}종`, `${families} enemies · ${Object.keys(weaponProfiles).length + Object.keys(personalProfiles).length} weapons compared`)}</span></div>
+    <span class="badge outline">${L(`적 ${enemyCount}종 · 비교 무기 ${weaponCount}종`, `${enemyCount} enemies · ${weaponCount} weapons compared`)}</span></div>
   <div class="enemy-layout">
     <aside class="panel picker" aria-label="${L('적 선택', 'Choose an enemy')}">
       <div class="picker-head">
@@ -734,7 +837,54 @@ export function mount(container, context) {
   root.addEventListener('change', onChange);
   root.addEventListener('input', onInput);
   root.addEventListener('click', onClick);
+  // The blast simulation can sit in the page or in the part-by-part sheet: listen on the document.
+  if (!blastToggleBound) {
+    blastToggleBound = true;
+    document.addEventListener('toggle', event => {
+      if (!event.target.matches?.('[data-blast-sim]')) return;
+      state.blastSimOpen = event.target.open;
+      if (state.blastSimOpen) loadBlastSim();
+    }, true);
+  }
   bindTips();
+  bindListKeys();
+}
+let blastToggleBound = false;
+
+// Arrow keys on the enemy list (user request 2026-12-03): up and down pick the previous and next enemy as the list
+// shows them, left and right the previous and next faction filter. Only while the focus is on the list or nowhere in
+// particular: not while typing (the search box keeps its keys), elsewhere on the page or with a dialog open.
+let listKeysBound = false;
+function bindListKeys() {
+  if (listKeysBound) return;
+  listKeysBound = true;
+  document.addEventListener('keydown', event => {
+    if (document.body.dataset.view !== 'enemy' || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || document.querySelector('dialog[open]')) return;
+    const active = document.activeElement;
+    if (active && active !== document.body && (!active.closest('.picker') || ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName))) return;
+    event.preventDefault();
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      const filters = $$('[data-faction-filter]', root).map(button => button.dataset.factionFilter);
+      const i = Math.max(filters.indexOf(state.faction), 0);
+      state.faction = filters[(i + (event.key === 'ArrowRight' ? 1 : -1) + filters.length) % filters.length];
+      renderPicker();
+      return;
+    }
+    const items = $$('[data-enemy]', root).map(button => button.dataset.enemy);
+    if (!items.length) return;
+    const i = items.indexOf(state.enemy);
+    const next = i < 0 ? items[0] : items[Math.min(Math.max(i + (event.key === 'ArrowDown' ? 1 : -1), 0), items.length - 1)];
+    if (next === state.enemy) return;
+    ctx.go({ view: 'enemy', id: next, query: urlQuery() });
+    // Keep the picked enemy in sight in the list (only the list scrolls, not the page).
+    setTimeout(() => {
+      const list = $('#enemy-list', root), item = list && $('[aria-current="true"]', list);
+      if (!item) return;
+      const box = list.getBoundingClientRect(), at = item.getBoundingClientRect();
+      if (at.top < box.top || at.bottom > box.bottom) list.scrollTop += at.top - box.top - (box.height - at.height) / 2;
+    }, 60);
+  });
 }
 
 // Shared by the page and the part-by-part sheet (listenToSheet); `scope` is where the event came from.
@@ -780,11 +930,11 @@ function onClick(event) {
     ctx.go({ view: 'enemy', id: state.enemy, query: { ...urlQuery(), w: target.dataset.weapon, m: target.dataset.mode || null } });
   } else if (target.dataset.distance) {
     state.distance = Number(target.dataset.distance); renderMain(); syncUrl();
-  } else if (target.dataset.blastParts) {
-    state.blastParts = Number(target.dataset.blastParts); renderMain(); syncUrl();
   } else if (target.dataset.modePick) {
     state.weapon ||= selectedWeaponId(); state.mode = target.dataset.modePick; resetAssumption(); renderMain(); syncUrl();
-  } else if (target.dataset.photo) openPhotos(target.dataset.photo);
+  } else if (target.hasAttribute('data-render-gallery')) openGallery();
+  else if (target.dataset.viewTab) switchView(target);
+  else if (target.dataset.photo) openPhotos(target.dataset.photo);
   else if (target.dataset.anatomy) openAnatomy(Number(target.dataset.anatomy));
   else if (target.dataset.compareAdd) togglePick(target.dataset.compareAdd, target.dataset.compareMode);
   else if (target.hasAttribute('data-compare-clear')) { compare.picks = []; compare.part = ''; renderMain(); }
@@ -823,7 +973,6 @@ export function update(route) {
     mode: modes.some(mode => mode.id === route.query.m) ? route.query.m : weapon ? state.weapon === weapon ? state.mode : null : null,
     shield: route.query.shield !== '0',
     distance: DISTANCES.includes(Number(route.query.r)) ? Number(route.query.r) : 0,
-    blastParts: BLAST_PARTS.includes(Number(route.query.b)) ? Number(route.query.b) : null,
   });
   renderMain();
   if (route.id !== enemy) syncUrl();

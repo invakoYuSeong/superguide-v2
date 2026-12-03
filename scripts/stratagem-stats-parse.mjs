@@ -14,6 +14,8 @@ export const value = text => {
 
 // Cooldowns from the game data sheet (db/source/game_sheets/stratagems.json, game build 26568081) for the
 // stratagems whose wiki page differs or gives none (user decision 2026-11-25), matched by English name and call code.
+// Charged before every shot though the wiki lists no Chargeup trait: the Nova, 1.6 s (user request 2026-11-30).
+export const CHARGE_UP = ['nova'];
 export const GAME_COOLDOWNS = ['reinforce', 'sos', 'eagle-rearm', 'seaf-artillery', 'cargo-container', 'hive-breaker', 'super-earth-flag', 'upload-data', 'aquifer-drill'];
 const ARROWS = { up: '↑', down: '↓', left: '←', right: '→' };
 const gameStratagems = JSON.parse(readFileSync(new URL('../db/source/game_sheets/stratagems.json', import.meta.url), 'utf8')).스트라타젬;
@@ -72,6 +74,8 @@ export function statsOf(entry) {
     // Wiki infobox trait "One Handed" (only kept when set, like the weapons' one-handed badge).
     ...(unlockOf(box) && { unlock: unlockOf(box) }),
     ...(/\bone handed\b/i.test(/\|\s*traits\s*=([^\n]*)/.exec(box || '')?.[1] ?? '') && { oneHanded: true }),
+    // Wiki infobox trait "Chargeup": charged before it fires (user request 2026-11-28).
+    ...(/\bchargeup\b/i.test(/\|\s*traits\s*=([^\n]*)/.exec(box || '')?.[1] ?? '') && { chargeUp: true }),
   };
 }
 
@@ -149,6 +153,17 @@ const reloadParts = text => {
   // '1.2s {{*}} 1.35s (Base)' (Railgun): the labelled base wins over an unlabelled number.
   return { base: out.base ?? out.plain ?? null, upgraded: out.upgraded ?? null, assisted: out.assisted ?? null, assistedPerClip: out['assisted per clip'] ?? null };
 };
+// Reloads measured in game with every ship module (HD2 project 2026-11-28, end of the reload animation), over
+// the wiki's upgraded value (user decision 2026-11-30).
+const MEASURED_RELOAD = {
+  // 1.13-1.14 s (8). Shorter than the wiki's 1.35 s, which has no upgraded value: likely the base time without the module.
+  'RS-422 Railgun': { timeUpgraded: 1.1, measured: true },
+  // 4.54-4.55 s (3), the round in at 3.54-3.6 s. Closer to the wiki's base 4.65 s than its upgraded 4.2 s; why is not known.
+  'FAF-14 Spear': { timeUpgraded: 4.6, measured: true },
+  // 4.79 and 4.86 s (2). Longer than the wiki's upgraded 4.25 s because it is timed to the end of the reload animation:
+  // the last shell went in at 4.21 and 4.26 s, the wiki's time.
+  'GL-52 De-Escalator': { timeUpgraded: 4.8, measured: true },
+};
 export function reloadOf(entry) {
   const box = entry?.infobox ?? '';
   if (!/Infobox Support Weapon/.test(box)) return null;
@@ -160,6 +175,7 @@ export function reloadOf(entry) {
   // *Upgraded: the wiki's value with the ship module (shown while ship modules are on, user request 2026-11-24).
   const pair = (key, parts) => ({ ...(parts.base != null && { [key]: parts.base }), ...(parts.upgraded != null && { [`${key}Upgraded`]: parts.upgraded }) });
   const out = { ...pair('time', full), ...pair('tactical', tac), ...(full.assisted != null && { assisted: full.assisted }), ...(full.assistedPerClip != null && { assistedPerClip: full.assistedPerClip }), ...pair('clipFirst', first), ...pair('clipRest', rest), ...(stationary && { stationary }) };
+  Object.assign(out, MEASURED_RELOAD[entry.title]);
   return Object.keys(out).length ? out : null;
 }
 export const swayOf = found => Number.isFinite(found?.entry?.sway) ? found.entry.sway : null;

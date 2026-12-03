@@ -3,6 +3,9 @@ import { expandedPickerImages } from './selector-images-expanded.js';
 // Original files and source-served image versions; no generated game artwork.
 import { predatorHunterPortrait } from './predator-hunter-images.js';
 import { additionalPickerImages } from './enemy-images-additional.js';
+// The HD2 project's 2D renders of the game models over a wiki portrait that is missing, shared or hard to see
+// (scripts/tools/enemy-render-portraits.py, user decision 2026-12-03).
+import { renderPickerImages } from './enemy-render-images.js';
 export const pickerEnemyImages = {
   ...additionalPickerImages,
   'predator-hunter': predatorHunterPortrait,
@@ -433,7 +436,8 @@ export const pickerEnemyImages = {
     "retrievedAt": "2026-09-16",
     "license": "",
     "kind": "portrait"
-  }
+  },
+  ...renderPickerImages,
 };
 
 export { pickerStructureImages } from './structure-images.js';

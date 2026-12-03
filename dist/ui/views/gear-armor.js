@@ -5,6 +5,7 @@ import { armors, armorPassives, armorWeights, armorCheckedAt } from '../../data/
 import { armorImages } from '../../data/armor-images.js';
 import { warbonds } from '../../data/warbonds.js';
 import { num } from '../../core/explain.js';
+import { helldiverStats } from '../../data/game-catalog.js';
 import { search, personalNames, collabKeywords } from '../../core/search.js';
 import { html, render, $, $$, badge, external, icon } from '../dom.js';
 import { L, lang } from '../../core/i18n.js';
@@ -114,6 +115,51 @@ const searchFields = armor => ({ names: [...personalNames(armor), passiveById.ge
 
 /** Renders the armor tab into panel. state.weight and state.passive (comma list) filter ('' = all); state.focus marks one set.
  *  state.q searches every set (as the gear browser searches every group), still grouped by passive. */
+// The Helldiver's own numbers from the game files (data/game-catalog.js, user decision 2026-12-02), above the armor
+// list: what the armor's speed and stamina regen work on. Folded, under the search.
+// The three weights (user request 2026-12-03): rating / speed / stamina regen as the armor screen shows them, and the
+// game code's constants for them (HD2 project 게임코드표.json 방어구_무게등급, game build 26568081): speed multiplier
+// 1.1 / 1.0 / 0.9 and stamina multiplier 0.75 / 1.0 / 1.5 (regen shown = 100 x (2 - it)), damage taken 1.25 / 1.00 /
+// 0.75 (its armor damage curve, the same as the wiki's 1.5 - rating / 200). The game's Helldiver values are medium
+// armor's (multiplier 1.0). The stamina multiplier drains stamina faster: sprint time and the time to refill are the
+// base divided by it. A test video (HellLab, 'Extra Padding vs Oxygenator', 2026-05-20, user request 2026-12-03) bears
+// both out: medium armor sprints 126 m in about 23 s (5.47 m/s) and refills in 7 s; heavy sprints about 79 m in 16 s
+// (4.9 m/s) and refills in about 5.1 s (here 15.3 s and 4.7 s). Light armor is not in the video.
+const BASE_WEIGHTS = [['light', L('경량', 'Light'), 50, 550, 125, 1.1, 0.75, 1.25], ['medium', L('일반', 'Medium'), 100, 500, 100, 1, 1, 1], ['heavy', L('중량', 'Heavy'), 150, 450, 50, 0.9, 1.5, 0.75]];
+let baseWeight = 'medium';
+function helldiverRows(weight) {
+  const [, name, rating, , , speedMul, staminaMul, taken] = BASE_WEIGHTS.find(([id]) => id === weight);
+  const d = helldiverStats, st = d.stamina, pc = v => `${num(Math.round(v * 10000) / 100)}%`, r2 = v => Math.round(v * 100) / 100;
+  const sp = Object.fromEntries(Object.entries(d.speed).map(([k, v]) => [k, k === 'direction_factor' ? v : r2(v * speedMul)]));
+  const rt = v => num(r2(v / staminaMul));
+  // A part's share of a hit times the armor's damage taken; armor of 100 or less leaves the head at its share (wiki
+  // Helldiver page, Full Armor Table: the head stays 150% at 50 and 100, 112.5% at 150).
+  const [head, body, arm] = [d.parts.head, d.parts.body, d.parts.arm].map(([, share]) => share);
+  const note = L(`${name} 방어구 기준입니다.`, `For ${String(name).toLowerCase()} armor.`);
+  const rows = [
+    [L('받는 피해', 'Damage taken'), `×${num(taken)}`, '', L(`장갑 등급 ${rating}`, `armor rating ${rating}`)],
+    [L('부위별 받는 피해', 'Damage taken by part'), `${pc(head * Math.min(1, taken))} · ${pc(body * taken)} · ${pc(arm * taken)} · ${pc(d.explosive * taken)}`, '', L('머리 · 몸 · 팔다리 · 폭발. 엎드리거나 쓰러져 있으면 폭발 피해가 90% 줄어듭니다(위키)', 'head · body · arms and legs · explosions. Prone or ragdolled, explosive damage drops by 90% (wiki)')],
+    [L('질주', 'Sprint'), num(sp.sprint), 'm/s', L(`속도 배율 ×${num(speedMul)}`, `speed multiplier ×${num(speedMul)}`)],
+    // Its own row (user request 2026-12-03), no longer a note under Sprint.
+    [L('지쳤을 때 질주', 'Sprint when exhausted'), num(sp.sprint_exhausted), 'm/s', L('기력이 다한 뒤', 'once stamina runs out')],
+    [L('조깅 · 걷기', 'Jog · walk'), `${num(sp.jog)} · ${num(sp.walk)}`, 'm/s', L(`옆이나 뒤로는 ${num(sp.direction_factor)}배`, `x${num(sp.direction_factor)} sideways or back`)],
+    [L('앉아서 · 엎드려 · 수영', 'Crouched · prone · swimming'), `${num(sp.crouch_walk)} · ${num(sp.prone)} · ${num(sp.swim)}`, 'm/s', L(`앉아서 질주 ${num(sp.crouch_sprint)}`, `crouched sprint ${num(sp.crouch_sprint)}`)],
+    [L('기력(질주)', 'Stamina (sprint)'), rt(st.sprint_duration), L('초', 's'), L(`점프 ${pc(st.cost_jump)} · 다이브 ${pc(st.cost_dodge)} · 슬라이드 ${pc(st.cost_slide)}`, `jump ${pc(st.cost_jump)} · dive ${pc(st.cost_dodge)} · slide ${pc(st.cost_slide)}`)],
+    [L('기력 회복', 'Stamina regen'), `${rt(st.recover_time_standing)} · ${rt(st.recover_time_crouching)} · ${rt(st.recover_time_prone)}`, L('초', 's'), L(`서서 · 앉아서 · 엎드려, 다 차는 시간(${num(st.recover_delay)}초 쉰 뒤부터). 기력이 닳는 속도와 차는 속도 ×${num(staminaMul)}`, `standing · crouched · prone, to full (after a ${num(st.recover_delay)} s pause). stamina drains and refills at ×${num(staminaMul)}`)],
+    [L('체력', 'Health'), num(d.health), '', L('화염 피해 50% · 가스 피해 130%(위키)', 'fire damage 50% · gas damage 130% (wiki)')],
+    [L('부위 체력', 'Part health'), `${num(d.parts.head[0])} · ${num(d.parts.body[0])} · ${num(d.parts.arm[0])} · ${num(d.parts.leg[0])}`, '', L('머리 · 몸 · 팔 · 다리. 서보 보조 방어구는 팔 52 · 다리 67(위키)', 'head · body · arm · leg. Servo-Assisted armor: arm 52 · leg 67 (wiki)')],
+    // What breaking a part does (wiki Helldiver page, Tactical Information).
+    [L('부위가 부서지면', 'When a part breaks'), L('몸 출혈 초당 10', 'body bleeds 10/s'), '', L('머리는 사망합니다. 몸은 각성제를 쓸 때까지 피를 흘리고, 팔은 조준이 더 흔들리며(오른팔은 투척 거리도 줄어듦), 다리는 느려지고 기력이 0이 된 채 차지 않습니다(위키)', 'head: death; body: bleeds until a stim; arm: more sway (the right arm also throws shorter); leg: slower, stamina at 0 and not regenerating (wiki)')],
+    [L('보급품의 각성제', 'Stims per supply'), num(d.stimsFromSupply), L('개', ''), ''],
+  ];
+  return html`<div class="segmented" role="group" aria-label="${L('방어구 무게', 'Armor weight')}">${BASE_WEIGHTS.map(([id, label, a, s, r]) => html`<button type="button" data-base-weight="${id}" aria-pressed="${id === weight}">${label}(${a}/${s}/${r})</button>`)}</div>
+    <p class="faint">${note}</p>
+    <dl class="detail-grid">${rows.map(([label, value, unit, caption]) => html`<div><dt>${label}</dt><dd>${value}${unit ? html`<small>${unit}</small>` : ''}</dd>${caption ? html`<div class="caption">${caption}</div>` : ''}</div>`)}</dl>`;
+}
+function helldiverBase() {
+  return html`<details class="disclosure armor-base"><summary>${L('헬다이버 기본 수치', 'Helldiver base stats')}</summary><div class="armor-base-body">${helldiverRows(baseWeight)}</div></details>`;
+}
+
 export function renderArmor(panel, { state, onChange, onOpen = null }) {
   focus = state.focus || '';
   // The search box is drawn once and kept, so typing does not lose focus when the list below redraws.
@@ -122,8 +168,15 @@ export function renderArmor(panel, { state, onChange, onOpen = null }) {
         <div class="row"><label class="field">${icon('search', 18)}<span class="sr-only">${L('방어구 검색', 'Search armor')}</span><input class="input" id="armor-q" type="search" placeholder="${L('이름·코드·패시브 검색 — 초성도 됩니다 (예: ㅈㅅ, B-01)', 'Search by name, code or passive (e.g. Tactical, B-01)')}" autocomplete="off"></label></div>
         <div id="armor-filters" class="arsenal-tools" style="margin:0"></div>
       </div>
+      ${helldiverBase()}
       <div id="armor-results"></div>`);
     $('#armor-q', panel).addEventListener('input', event => { state.q = event.target.value; state.focus = ''; onChange(); });
+    $('.armor-base', panel).addEventListener('click', event => {
+      const button = event.target.closest('[data-base-weight]');
+      if (!button) return;
+      baseWeight = button.dataset.baseWeight;
+      render($('.armor-base-body', panel), helldiverRows(baseWeight));
+    });
   }
   const input = $('#armor-q', panel);
   if (input.value !== (state.q || '')) input.value = state.q || '';
