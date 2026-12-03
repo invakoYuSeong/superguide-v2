@@ -75,8 +75,8 @@ export const structures = [
   // only its size), and the wiki has no way to bring either down but destroying 148 Dark Fluid cells, which destabilizes
   // the core (the core's game health 1,200 / armor 8 sits in an underground chamber, never seen destroyed otherwise). The Access Node's model is the
   // HD2 project's estimate. Names: the game's objective strings (game_strings_ko.tsv).
-  building('access-node', '액세스 노드', '일루미닛', [route('generator', '방어막 생성기')], '보호막을 먼저 벗긴 뒤 방어막 생성기를 부수세요. 부순 뒤 데이터 잭을 호출해 지켜야 합니다.', { health: health(800, 2, 100, 0), page: 'Destroy Exospire', revision: 142853, note: '위키와 게임 자료 모두 철거력 기준이 없어 체력으로만 계산합니다. 3D 모델이 이 장치인지는 추정입니다.' }),
-  building('dark-fluid-cell', '다크 플루이드 전지', '일루미닛', [route('cell', '전지 한 개', 20, false, { thresholdSource: 'game' })], '엑소스파이어 코어 방 벽 틈에 줄지어 있습니다. 148개 이상 부숴야 코어가 불안정해집니다.', { health: health(200, 1, 100, 0), page: 'Destroy Exospire', revision: 142853, note: '철거력 20은 위키 수치가 아니라 게임 철거 설정 값입니다.' }),
-  building('void-blossom', '보이드 블로섬', '일루미닛', [route('flower', '꽃 한 송이', 20, false, { thresholdSource: 'game' })], '가운데 화관(장갑 1)을 맞히면 바로 부서집니다. 꽃잎은 장갑 3입니다. 부순 자리 5m 안에서는 12초 동안 조작이 뒤집히니 떨어져서 부수세요.', { page: 'Blitz: Suppress Toxic Pollination', revision: 131914, note: '철거력 20은 위키 수치가 아니라 게임 철거 설정 값입니다. 위키에 체력이 없어 체력 계산은 하지 않습니다.' }),
+  building('access-node', '액세스 노드', '일루미닛', [route('generator', '방어막 생성기', null, false, { healthOnly: true })], '보호막을 먼저 벗긴 뒤 방어막 생성기를 부수세요. 부순 뒤 데이터 잭을 호출해 지켜야 합니다.', { health: health(800, 2, 100, 0), page: 'Destroy Exospire', revision: 142853 }),
+  building('dark-fluid-cell', '다크 플루이드 전지', '일루미닛', [route('cell', '전지 한 개', 20, false, { thresholdSource: 'game' })], '엑소스파이어 코어 방 벽 틈에 줄지어 있습니다. 148개 이상 부숴야 코어가 불안정해집니다.', { health: health(200, 1, 100, 0), page: 'Destroy Exospire', revision: 142853 }),
+  building('void-blossom', '보이드 블로섬', '일루미닛', [route('flower', '꽃 한 송이', 20, false, { thresholdSource: 'game' })], '가운데 화관(장갑 1)을 맞히면 바로 부서집니다. 꽃잎은 장갑 3입니다. 부순 자리 5m 안에서는 12초 동안 조작이 뒤집히니 떨어져서 부수세요.', { page: 'Blitz: Suppress Toxic Pollination', revision: 131914 }),
 ];
 

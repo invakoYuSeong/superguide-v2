@@ -232,13 +232,10 @@ export default {
   "액세스 노드": "Access Node",
   "방어막 생성기": "Shield Generator",
   "보호막을 먼저 벗긴 뒤 방어막 생성기를 부수세요. 부순 뒤 데이터 잭을 호출해 지켜야 합니다.": "Take down its shield first, then destroy the Shield Generator. After that, call down the Data Jack and defend it.",
-  "위키와 게임 자료 모두 철거력 기준이 없어 체력으로만 계산합니다. 3D 모델이 이 장치인지는 추정입니다.": "Neither the wiki nor the game data gives a demolition threshold, so only its health is calculated. That the 3D model is this device is an estimate.",
   "다크 플루이드 전지": "Dark Fluid Cell",
   "전지 한 개": "One cell",
   "엑소스파이어 코어 방 벽 틈에 줄지어 있습니다. 148개 이상 부숴야 코어가 불안정해집니다.": "They line the wall crevices of the Exospire's core chamber. The core destabilizes once at least 148 are destroyed.",
-  "철거력 20은 위키 수치가 아니라 게임 철거 설정 값입니다.": "Demolition force 20 is not a wiki figure but the game's destruction setting.",
   "보이드 블로섬": "Void Blossom",
   "꽃 한 송이": "One flower",
   "가운데 화관(장갑 1)을 맞히면 바로 부서집니다. 꽃잎은 장갑 3입니다. 부순 자리 5m 안에서는 12초 동안 조작이 뒤집히니 떨어져서 부수세요.": "Hitting the corona in the middle (armor 1) destroys it at once; the petals have armor 3. Within 5 m of a destroyed flower the controls are reversed for 12 seconds, so destroy it from a distance.",
-  "철거력 20은 위키 수치가 아니라 게임 철거 설정 값입니다. 위키에 체력이 없어 체력 계산은 하지 않습니다.": "Demolition force 20 is not a wiki figure but the game's destruction setting. The wiki gives no health, so no health is calculated.",
 };
