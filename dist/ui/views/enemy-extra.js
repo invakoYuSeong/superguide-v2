@@ -5,7 +5,7 @@
 import { combatImages } from '../../data/combat-images.js';
 import { enemyWeapons, helldiverArmor } from '../../data/enemy-weapons.js';
 import { enemyAnatomy } from '../../data/enemy-anatomy.js';
-import { enemyModelParts } from '../../data/enemy-model-parts.js';
+import { enemyModelParts, enemyRowModels } from '../../data/enemy-model-parts.js';
 import { rowPhoto } from '../../core/anatomy.js';
 import { num, pct, josa } from '../../core/explain.js';
 import { html, raw, icon, badge, external } from '../dom.js';
@@ -198,7 +198,10 @@ const OVERSEER_LIMBS = { 'right-arm': ['66738fc8', '36401148'], 'left-arm': ['b4
 const FLESH_OVER = { 'bile-titan': TITAN_LEGS, 'spore-burst-bile-titan': TITAN_LEGS, agitator: { head: 'helmet' },
   overseer: OVERSEER_LIMBS, 'elevated-overseer': OVERSEER_LIMBS, 'crescent-overseer': OVERSEER_LIMBS };
 function modelZones(enemy, layers, row) {
-  const [file, zones] = enemyModelParts[enemy.id], highlight = new Set(), cover = new Set();
+  // A part carried only by another model of the enemy (the Factory Strider's Stratagem Scrambler, on the jammer Factory
+  // Strider: enemyRowModels) shows that model (user request 2026-12-03).
+  const other = layers.map(layer => enemyRowModels[enemy.id]?.[layer.id]).find(Boolean);
+  const [file, zones] = other ?? enemyModelParts[enemy.id], highlight = new Set(), cover = new Set();
   // A row the matchup leaves out (the Heavy Devastator's Shield, the Gatekeeper's Arms) paints the model's zones of that
   // name: by their site part, or a zone with no site part whose own name has the row's words.
   // A heading row (the Scout Strider's Pilot) paints every part under it ('pilot-head', 'pilot-torso'...), and an Armor
@@ -252,7 +255,9 @@ export function anatomySheet(enemy, index) {
       <div class="sheet-content image-viewer"><h2 id="sheet-title" style="font-size:20px">${enemy.name} · ${name}</h2>
       ${lang === 'en' ? '' : html`<p class="faint">${L('위키 이름', 'Wiki name')}: ${row.name}${row.count ? ` (${row.count})` : ''}</p>`}
       ${tips.map(tip => html`<p class="muted">${tip}</p>`)}${notes.map(note => html`<p class="muted">${note}</p>`)}
-      ${photo ? viewTabs([['photo', L('2D 사진', '2D photo'), html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${name} — 색칠된 영역이 이 부위`, `${T(enemy.name)} ${row.name} — the colored area is this part`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${external(photo.source, L('위키 원본 이미지', 'Original wiki image'))}</span></figure>`], ['model', L('3D 모델', '3D model'), anatomyModel(enemy, row)]])
+      ${photo ? viewTabs([['photo', L('2D 사진', '2D photo'), photo.kind === 'render'
+        ? html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} 게임 모델 · ${name}`, `${T(enemy.name)} game model · ${row.name}`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${L('위키에 이 부위의 이미지가 없어 이 부위를 단 게임 모델 그림을 보여 줍니다.', 'The wiki has no image of this part: a render of the game model that carries it.')}</span></figure>`
+        : html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${name} — 색칠된 영역이 이 부위`, `${T(enemy.name)} ${row.name} — the colored area is this part`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${external(photo.source, L('위키 원본 이미지', 'Original wiki image'))}</span></figure>`], ['model', L('3D 모델', '3D model'), anatomyModel(enemy, row)]])
         : html`${html`<p class="faint">${L('위키에 이 부위의 이미지가 없습니다.', 'The wiki has no image of this part.')}</p>`}${anatomyModel(enemy, row)}`}
       <dl class="anatomy-facts">${ANATOMY_COLUMNS.slice(1).map(([key, label, tip]) => html`<div><dt>${label}</dt><dd><b>${cells[key]}</b><p>${tip}</p></dd></div>`)}</dl>
       <p class="sources" style="margin-top:12px">${external(`${enemy.source}#Anatomy`, L('위키 Anatomy', 'Wiki Anatomy'))}<span>${L(`위키 판 ${enemyAnatomy[enemy.id].revision}`, `wiki revision ${enemyAnatomy[enemy.id].revision}`)}</span></p></div>`,

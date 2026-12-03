@@ -33,6 +33,9 @@ const losOf = z => (z.폭발_시야 === '바깥만' ? { los: 'o' } : z.폭발_�
 // alone, and their assembled models are not used. None since the HD2 project's rebake of 2026-12-02 split the Stalker,
 // the Wretch, the War Strider and the Rocket Devastator again (held from 2026-12-01, most faces on one or two parts).
 export const HOLD = new Set();
+// A part shown on another assembled model of the same body: the Factory Strider's Stratagem Scrambler on the jammer
+// Factory Strider, which carries it in place of the cannon turret (user request 2026-12-03).
+const ROW_MODELS = { 'factory-strider': { scrambler: 'assembled/cyborg_spawner_jammer.glb' } };
 // A shield an assembled model carries (material '<shield unit>:<part>'): the site's Shield part, though the shield is not
 // one of the body's zones (user request 2026-12-01: the Devastators' shields were never painted in the part info).
 const shieldOf = name => /^[^:]*shield[^:]*:/.test(name);
@@ -48,7 +51,7 @@ const EQUIPMENT = [
   // A tank turret's back part is the game's turret zone 'back' (750/3), the wiki's Turret Heatsink (HD2 2026-12-03).
   // The Annihilator's turret top and barrel (its turret's default part) are not the Turret Front (user request 2026-12-03).
   [/^cyborg_tank_turret_rocketlauncher/, ['Launch Tubes']], [/^cyborg_tank_turret[^:]*:back$/, ['Turret Heatsink']], [/^cyborg_tank_turret_cannon:default$/, []], [/^cyborg_tank_turret/, ['Turret Front', 'Turret Front and Sides']],
-  [/^cyborg_big_walker_turret_cannon/, ['Cannon Turret', 'Cannons']], [/^cyborg_top_turret_mg/, ['Fusion Gatling Guns', 'Miniguns']],
+  [/^cyborg_spawner_jammer/, ['Stratagem Scrambler']], [/^cyborg_big_walker_turret_cannon/, ['Cannon Turret', 'Cannons']], [/^cyborg_top_turret_mg/, ['Fusion Gatling Guns', 'Miniguns']],
   [/^wep_scoutwalker_hmg/, ['HMG']], [/^wep_scoutwalker_rocket.*:rail/, ['Rocket Rails']], [/^wep_scoutwalker_rocket/, ['Rockets']],
   [/^illuminate_turret_wm_cannon/, ['Turrets']],
   // The War Strider's two guns, units named only by hash, at its attach_right_gun and attach_left_gun (2026-12-02).
@@ -308,9 +311,18 @@ export async function blastZonesText() {
     // Which enemies have zone shapes, so the enemy page shows the block without loading the shapes.
     ids: `${head}export const blastZoneIds = ${JSON.stringify(Object.keys(out))};\n`,
     modelParts: `${head}export const enemyModelParts = ${JSON.stringify(Object.fromEntries(await Promise.all(Object.entries(out).filter(([, e]) => e.model)
-      .map(async ([id, e]) => [id, [e.model, [...e.zones.map(z => { const glass = glassOf(id, z); return [z.id, PAINT[id]?.[z.id] ?? z.part ?? 0, paintUnder(id, e.zones, z) || z.under || 0, ...(glass.length ? [glass] : [])]; }), ...(await materialsOf(e.model)).filter(name => !e.zones.some(z => z.id === name)).flatMap(name => { const part = PAINT[id]?.[name] ?? bare[id]?.find(([zone]) => zone === name)?.[1] ?? onZone(id, e.zones, name) ?? (shieldOf(name) ? 'shield' : equipmentPart(name, siteById.get(id), enemyAnatomy[id]?.rows ?? [])); return part ? [[name, part, 0]] : []; })]]]))))};\n`,
+      .map(async ([id, e]) => [id, await partsOf(id, e, e.model)]))))};
+// Parts shown on another model of the enemy (ROW_MODELS): enemy id -> site part -> [file, zones] as above.
+export const enemyRowModels = ${JSON.stringify(Object.fromEntries(await Promise.all(Object.entries(ROW_MODELS).filter(([id]) => out[id])
+      .map(async ([id, rows]) => [id, Object.fromEntries(await Promise.all(Object.entries(rows).map(async ([part, file]) => [part, await partsOf(id, out[id], file)])))]))))};\n`,
     pieces: `${head}${await piecesText(out)}`,
   };
+
+  // A model's zones and materials with the site part each paints: [file, [[zone or material, part or 0, the zone it
+  // lies under or 0, the zones hiding it]...]].
+  async function partsOf(id, e, file) {
+    return [file, [...e.zones.map(z => { const glass = glassOf(id, z); return [z.id, PAINT[id]?.[z.id] ?? z.part ?? 0, paintUnder(id, e.zones, z) || z.under || 0, ...(glass.length ? [glass] : [])]; }), ...(await materialsOf(file)).filter(name => !e.zones.some(z => z.id === name)).flatMap(name => { const part = PAINT[id]?.[name] ?? bare[id]?.find(([zone]) => zone === name)?.[1] ?? onZone(id, e.zones, name) ?? (shieldOf(name) ? 'shield' : equipmentPart(name, siteById.get(id), enemyAnatomy[id]?.rows ?? [])); return part ? [[name, part, 0]] : []; })]];
+  }
 }
 
 // Equipment on a body zone (material '<equipment>:<zone id>', the HD2 bake of 2026-12-03: the elite Automatons'
@@ -445,7 +457,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const all = Object.values(blastZones), zones = all.flatMap(e => e.zones);
   console.log(`Wrote dist/data/blast-zones.js: ${all.length} enemies, ${zones.length} zones (${zones.filter(z => z.name).length} named after a site part, ${zones.filter(z => z.est).length} estimates), ${Math.round(text.zones.length / 1024)} KB`);
   // The enemy models: only those used, and their shape-only copies (above).
-  const dir = new URL('dist/assets/enemy-models/', root), shapeDir = new URL('shape/', dir), used = new Set(all.map(e => e.model).filter(Boolean));
+  const dir = new URL('dist/assets/enemy-models/', root), shapeDir = new URL('shape/', dir), used = new Set([...all.map(e => e.model), ...Object.values(ROW_MODELS).flatMap(Object.values)].filter(Boolean));
   // (The coloured files serve the Part info sheets' 3D model, the shape copies the matchup simulation.)
   let removed = 0, saved = 0;
   for (const sub of ['', 'assembled/']) {

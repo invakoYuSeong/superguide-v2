@@ -1,8 +1,10 @@
 // Photos for the rows of a wiki Anatomy table (data/enemy-anatomy.js). A site part photo
 // (data/combat-images.js) is used only when it is one of that row's current wiki images;
-// otherwise the row's own downloaded wiki image (data/anatomy-row-images.js), if any.
+// otherwise the row's own downloaded wiki image (data/anatomy-row-images.js), if any; a row with no wiki image at all
+// may have a 2D render of the game model (data/anatomy-render-rows.js).
 import { combatImages } from '../data/combat-images.js';
 import { anatomyRowImages } from '../data/anatomy-row-images.js';
+import { anatomyRenderRows } from '../data/anatomy-render-rows.js';
 
 const same = (a, b) => a.replaceAll('_', ' ') === b.replaceAll('_', ' ');
 export function sitePhoto(enemyId, row) {
@@ -13,5 +15,6 @@ export function sitePhoto(enemyId, row) {
 // A downloaded row image the wiki has since replaced is left out rather than shown for the wrong part.
 export function rowPhoto(enemyId, row) {
   const own = anatomyRowImages[enemyId]?.[row.name];
-  return sitePhoto(enemyId, row) || (own && row.images.some(file => same(file, own.title)) ? own : null);
+  return sitePhoto(enemyId, row) || (own && row.images.some(file => same(file, own.title)) ? own : null)
+    || (!row.images.length && anatomyRenderRows[enemyId]?.[row.name]) || null;
 }
