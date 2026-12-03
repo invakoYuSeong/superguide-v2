@@ -734,8 +734,9 @@ function showMatchupSheet(keepScroll = false) {
 }
 
 // The enemy's 2D renders (the HD2 project's, of the game model) large in the side sheet, one side at a time by tabs,
-// the three-quarter view (the thumbnail's) first (user request 2026-12-03).
-const VIEW_NAMES = { q34: L('비스듬히', 'Three-quarter'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('위에서', 'From above') };
+// the three-quarter view from above (the thumbnail's) first (user request 2026-12-03).
+// q34: 45 degrees round from the front, 29 degrees above; eye45: 45 degrees round at eye level (the renders' cameras).
+const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('쓰리쿼터뷰', 'Three-quarter view') };
 const galleryTabs = (enemy, shots) => {
   const ordered = Object.keys(VIEW_NAMES).map(view => shots.find(shot => shot[0] === view)).filter(Boolean);
   return html`<div class="segmented view-tabs" role="group" aria-label="${L('구도', 'View')}">${ordered.map(([view], i) => html`<button type="button" data-view-tab="${view}" aria-pressed="${i === 0}">${VIEW_NAMES[view]}</button>`)}</div>
@@ -843,8 +844,45 @@ export function mount(container, context) {
     }, true);
   }
   bindTips();
+  bindListKeys();
 }
 let blastToggleBound = false;
+
+// Arrow keys on the enemy list (user request 2026-12-03): up and down pick the previous and next enemy as the list
+// shows them, left and right the previous and next faction filter. Only while the focus is on the list or nowhere in
+// particular: not while typing (the search box keeps its keys), elsewhere on the page or with a dialog open.
+let listKeysBound = false;
+function bindListKeys() {
+  if (listKeysBound) return;
+  listKeysBound = true;
+  document.addEventListener('keydown', event => {
+    if (document.body.dataset.view !== 'enemy' || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || document.querySelector('dialog[open]')) return;
+    const active = document.activeElement;
+    if (active && active !== document.body && (!active.closest('.picker') || ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName))) return;
+    event.preventDefault();
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      const filters = $$('[data-faction-filter]', root).map(button => button.dataset.factionFilter);
+      const i = Math.max(filters.indexOf(state.faction), 0);
+      state.faction = filters[(i + (event.key === 'ArrowRight' ? 1 : -1) + filters.length) % filters.length];
+      renderPicker();
+      return;
+    }
+    const items = $$('[data-enemy]', root).map(button => button.dataset.enemy);
+    if (!items.length) return;
+    const i = items.indexOf(state.enemy);
+    const next = i < 0 ? items[0] : items[Math.min(Math.max(i + (event.key === 'ArrowDown' ? 1 : -1), 0), items.length - 1)];
+    if (next === state.enemy) return;
+    ctx.go({ view: 'enemy', id: next, query: urlQuery() });
+    // Keep the picked enemy in sight in the list (only the list scrolls, not the page).
+    setTimeout(() => {
+      const list = $('#enemy-list', root), item = list && $('[aria-current="true"]', list);
+      if (!item) return;
+      const box = list.getBoundingClientRect(), at = item.getBoundingClientRect();
+      if (at.top < box.top || at.bottom > box.bottom) list.scrollTop += at.top - box.top - (box.height - at.height) / 2;
+    }, 60);
+  });
+}
 
 // Shared by the page and the part-by-part sheet (listenToSheet); `scope` is where the event came from.
 function onChange(event) {

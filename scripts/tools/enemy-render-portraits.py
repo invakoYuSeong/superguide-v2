@@ -123,7 +123,10 @@ RENDERS = {
 # The enemy page's large view (user request 2026-12-03): each enemy's render from four sides, as 512 px WebP in
 # dist/assets/enemy-renders/<id>-<view>.webp; the views of the portrait's render unless set here.
 VIEWS = ["front", "q34", "side", "eye45"]
-GALLERY_MAX = 512
+# From the 2048 px originals (the HD2 project's 작업공간/고화질모델_20261130/render2d, git-ignored there) where they are,
+# else the 512 px site renders (user request 2026-12-03: the large view was blurry next to the 800 px wiki photos).
+GALLERY_MAX = 1024
+ORIGINALS = "작업공간/고화질모델_20261130/render2d"
 GALLERY_QUALITY = 80
 GALLERY = {
     "hive-lord": {
@@ -151,6 +154,15 @@ def trimmed(image):
     return image.crop((max(box[0] - pad, 0), max(box[1] - pad, 0), min(box[2] + pad, image.width), min(box[3] + pad, image.height)))
 
 
+def original(render):
+    """The 2048 px original PNG of a render (the same folder and name under ORIGINALS), else the render itself."""
+    if "." not in pathlib.Path(render).name:
+        png = source.parents[4] / ORIGINALS / f"{render}.png"
+        if png.exists():
+            return png
+    return render_file(render)
+
+
 def render_file(render):
     """A render name with its extension is an original under the HD2 project root (its 작업공간 renders, git-ignored
     there); otherwise a WebP under 2D_그림."""
@@ -166,7 +178,7 @@ for enemy, render in RENDERS.items():
     }
     shots = []
     for view in VIEWS:
-        file = render_file(views[view])
+        file = original(views[view])
         if not file.exists():
             continue
         image = trimmed(Image.open(file).convert("RGBA"))
