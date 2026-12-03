@@ -193,6 +193,9 @@ export const EXTRA_STATS = {
   sai: [{ label: '고용량 방열판', value: 6.7, unit: '초', caption: '과열까지 · 90발', after: 'ammo' }, { label: '고효율 방열판', value: 5.4, unit: '초', caption: '과열까지 · 73발', after: 'ammo' }],
   'missile-pistol': [{ label: '최대 사거리', value: 200, unit: 'm', caption: '맞지 않으면 3초 뒤 폭발', after: 'reach' }],
   breacher: [{ label: '지연 폭발', value: 6, unit: '초', caption: '쏜 뒤 붙은 탄이 터질 때까지', after: 'damage' }],
+  // The meter, current build, 2026-11-28: five blasts exactly 2.00 s apart in all nine records, each 3-8 m from the
+  // last (user request 2026-12-03). Its hits (50-318, rising by 53 a bounce on one target) are left out.
+  arc: [{ label: '아크 방출', value: 5, unit: '번', caption: '2초 간격 · 튈 때마다 3~8 m 옮겨 감', after: 'reach' }],
   // The wiki fuse 2.9 s is kept: the meter timed release to the last blast, likely another thing (user decision 2026-11-29).
   thermite: [{ label: '마지막 폭발', value: '9.2~9.8', unit: '초', caption: '손에서 놓은 뒤', after: 'reach' }],
   gas: [{ label: '가스 지속 시간', value: '13~14', unit: '초', caption: '가스 구름이 보이는 시간', after: 'reach' }],
@@ -222,6 +225,20 @@ export const MEASURED = {
   // Longer than the wiki's 3.3 s (= 1.45 + 1.85 s, the two loads of six) because it is timed to the end of the reload
   // animation, about 1 s after the last load.
   veto: { reload: 4.2 },
+  // HellForge range, older game build 25480438, 2026-12-01 and 12-02, each timed three or more times (user decision
+  // 2026-12-03). The Constitution's full reload is its five-round clip after emptying, the tactical one at half; the
+  // Punisher's and the Sweeper's are longer than the wiki's for the reason given for the Slugger. The measured 3.00 s
+  // for the Diligence, 1.95 s for the Constitution and 2.10 s for the Redeemer match the game files' reload times of
+  // the current build (3.0, 2.0, 2.1).
+  constitution: { reload: 2.0, reloadTactical: 1.5 },
+  diligence: { reload: 3.0, reloadTactical: 1.9 },
+  punisher: { reload: 6.8 },
+  sweeper: { reload: 4.2 },
+  redeemer: { reload: 2.1 },
+  peacemaker: { reloadTactical: 1.4 },
+  hyena: { reloadTactical: 1.5 },
+  breaker: { reloadTactical: 1.8 },
+  'breaker-spray-pray': { reloadTactical: 2.1 },
   trident: { heatCapacity: { seconds: 2.8, shots: 14, raw: '2.8s (14)' } },
   sai: { heatCapacity: { seconds: 4.6, shots: 62, raw: '4.6s (62)' } },
   // The frag grenade keeps the wiki fuse 2.4 s, the same as the game files; the meter's 2.5 s likely took in the throw
