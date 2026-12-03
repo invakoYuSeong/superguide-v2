@@ -81,6 +81,8 @@ const ZONE_PART = {
   // 2026-12-03). The Reinforced Strider's torso is its Waist under the turret, as on the Scout Strider.
   veracitor: { back_leg: 'rear-hip', 'back_leg#24': 'rear-leg' }, 'reinforced-strider': { torso: 'waist' },
   'warp-ship': { body_left: 'front-fuselage', body_right: 'front-fuselage', fin_front: 'bow', fin_middle_left: 'rear-fuselage', fin_middle_right: 'rear-fuselage', fin_bottom_left: 'stern', fin_bottom_right: 'stern' },
+  // The Obtruder's side wings are its Lateral Fins; the long top and bottom ones are the Vertical Fins (wiki photos).
+  obtruder: { right_wing: 'lateral-fin', left_wing: 'lateral-fin' },
 };
 
 // Zones painted otherwise than their site part, for the 3D model only (the blast sim keeps its own match); 0 leaves a
@@ -94,6 +96,8 @@ const PAINT = {
   'rocket-devastator': { right_hip: 'pelvis', 'right_hip#9': 'pelvis' },
   // The Warp Ship's default material is almost all its rear engine (the game's c_back_engine, HD2 2026-12-03).
   'warp-ship': { default: 'engine' },
+  // The Obtruder's top and bottom wings (armor 1 in the game sheet, 0 on the wiki) are its Vertical Fins.
+  obtruder: { top_wing: 'vertical-fin', bottom_wing: 'vertical-fin' },
   // Model zones the game unit's sheet does not list (its assembled body brings them): the Brawler's head, the Assault
   // Raider's right leg (its left is leg_left).
   brawler: { head: 'head' }, 'assault-raider': { leg_right: 'leg' },

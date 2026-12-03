@@ -56,7 +56,7 @@ RENDERS = {
     "rocket-devastator": "조립/cha_soldier_rpg_front",
     "berserker": "조립/cha_berserker_front",
     # The rest in three-quarter view (user decision 2026-12-03), except the Alpha Warrior (its render wears the plain
-    # Warrior's skin) and the Obtruder (no render). The Impaler and the Hive Lord in poses the user picked (the Hive
+    # Warrior's skin). The Obtruder's model came 2026-12-03 (a nameless unit in the game files). The Impaler and the Hive Lord in poses the user picked (the Hive
     # Lord's straight body was a thin line); the Warp Ship without its shield (the plain body render).
     "scavenger": "적_자세/cha_scavenger_q34",
     "spore-burst-scavenger": "적_자세/cha_scavenger_gloom_q34",
@@ -114,6 +114,7 @@ RENDERS = {
     "overseer": "조립/cha_illuminate_guy_staff_q34",
     "elevated-overseer": "조립/cha_jet_champion_q34",
     "watcher": "조립/cha_observer_q34",
+    "obtruder": "적/0x34dfd23365472e9e_q34",
     "harvester": "조립/cha_tripod_q34",
     "stingray": "조립/illuminate_attack_ship_q34",
     "warp-ship": "적/illuminate_dropship_q34",
