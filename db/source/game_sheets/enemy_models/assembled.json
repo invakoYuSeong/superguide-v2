@@ -246,6 +246,11 @@
    "몸": "cha_observer",
    "부모_엔티티": "content/fac_illuminate/cha_observer/cha_observer"
   },
+  "cha_prowler": {
+   "glb": "cha_prowler.glb",
+   "몸": "cha_stalker",
+   "부모_엔티티": "content/fac_bugs/cha_prowler/cha_prowler"
+  },
   "cha_soldier_heavy_weapon__0x91ebd77931110afc": {
    "glb": "cha_soldier_heavy_weapon__0x91ebd77931110afc.glb",
    "몸": "cha_soldier_heavy_weapon",
@@ -315,6 +320,11 @@
    "glb": "cha_tripod.glb",
    "몸": "cha_tripod",
    "부모_엔티티": null
+  },
+  "cha_warrior_tier_2_guard": {
+   "glb": "cha_warrior_tier_2_guard.glb",
+   "몸": "cha_warrior",
+   "부모_엔티티": "content/fac_bugs/cha_warrior/cha_warrior_tier_2_guard"
   },
   "cyborg_assault_walker": {
    "glb": "cyborg_assault_walker.glb",
