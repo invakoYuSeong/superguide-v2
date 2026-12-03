@@ -68,5 +68,16 @@ export const structures = [
   // 2026-10-20, 'Gazer Spire' = objectives/obj_illuminate/il_orbital_cannon/il_obj_asset_orbital_cannon), an earlier
   // build than the game sheets; its Fabricator 1500, Warp Ship 5000 and battery 180 match the in-game meter now.
   building('gazer-spire', '게이저 스파이어', '일루미닛', [route('spire', '스파이어 본체', 60)], '철거력 60이 필요해 휴대용 지옥폭탄, 지옥폭탄, SEAF 소형 핵탄두로만 파괴할 수 있습니다. 솔로 사일로는 철거력이 모자랍니다. 주변의 워프 게이트웨이는 따로 부숴야 적이 그만 나옵니다.', { health: health(900, 9), healthFrom: 'game', page: 'Gazer Spire', revision: 138883 }),
+  // The Exospire mission's targets and the Void Blossom (user request 2026-12-03, with the HD2 project's models). The
+  // wiki's Demolition table has none of them: the thresholds are the game's destruction settings (HD2 철거_모델 notes,
+  // the grade times 10; none for the Access Node), health the mission pages' Anatomy rows. The Exospire and its core
+  // follow the wiki (user decision 2026-12-03): no threshold (the game's 60 and 50 left out), since the wiki has no way to
+  // demolish them, only the core destabilizing once 148 Dark Fluid cells are destroyed. The Exospire Core's and the
+  // Access Node's models are the HD2 project's estimate. Names: the game's objective strings (game_strings_ko.tsv).
+  building('exospire', '엑소스파이어', '일루미닛', [route('tower', '탑 본체')], '임무에서는 탑 아래 지하에 있는 코어를 교란해 탑을 무너뜨립니다. 먼저 액세스 노드를 부숴 코어 방의 방어막을 끄세요.', { page: 'Destroy Exospire', revision: 142853, note: '위키에는 탑을 직접 부수는 방법이 없습니다. 다크 플루이드 전지를 148개 이상 부수면 코어가 불안정해져 탑이 무너집니다.' }),
+  building('exospire-core', '엑소스파이어 코어', '일루미닛', [route('core', '코어')], '코어 방 벽 틈의 다크 플루이드 전지를 148개 이상 부숴야 코어가 불안정해집니다.', { page: 'Destroy Exospire', revision: 142853, note: '위키에는 코어를 직접 부수는 방법이 없습니다. 전지를 부숴 불안정하게 만드는 것이 유일한 방법입니다. 3D 모델이 이 코어인지는 추정입니다.' }),
+  building('access-node', '액세스 노드', '일루미닛', [route('generator', '방어막 생성기')], '보호막을 먼저 벗긴 뒤 방어막 생성기를 부수세요. 부순 뒤 데이터 잭을 호출해 지켜야 합니다.', { health: health(800, 2, 100, 0), page: 'Destroy Exospire', revision: 142853, note: '위키와 게임 자료 모두 철거력 기준이 없어 체력으로만 계산합니다. 3D 모델이 이 장치인지는 추정입니다.' }),
+  building('dark-fluid-cell', '다크 플루이드 전지', '일루미닛', [route('cell', '전지 한 개', 20, false, { thresholdSource: 'game' })], '엑소스파이어 코어 방 벽 틈에 줄지어 있습니다. 148개 이상 부숴야 코어가 불안정해집니다.', { health: health(200, 1, 100, 0), page: 'Destroy Exospire', revision: 142853, note: '철거력 20은 위키 수치가 아니라 게임 철거 설정 값입니다.' }),
+  building('void-blossom', '보이드 블로섬', '일루미닛', [route('flower', '꽃 한 송이', 20, false, { thresholdSource: 'game' })], '가운데 화관(장갑 1)을 맞히면 바로 부서집니다. 꽃잎은 장갑 3입니다. 부순 자리 5m 안에서는 12초 동안 조작이 뒤집히니 떨어져서 부수세요.', { page: 'Blitz: Suppress Toxic Pollination', revision: 131914, note: '철거력 20은 위키 수치가 아니라 게임 철거 설정 값입니다. 위키에 체력이 없어 체력 계산은 하지 않습니다.' }),
 ];
 

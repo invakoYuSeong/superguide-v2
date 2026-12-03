@@ -116,6 +116,8 @@ for (const [folder, site, notes, what] of [['적_모델', 'enemy-models', 'enemy
     const byStructure = {}, moved = [];
     for (const file of modelFiles.filter(f => f.endsWith('_info.json')).sort()) {
       const info = JSON.parse(await readFile(join(models, file), 'utf8'));
+      // An open-state copy (smuggler_cache_open, the container with its door broken) names no site structure: not used.
+      if (!info.사이트_id) continue;
       if (MOVED[info.glb]) moved.push(info.glb);
       else (byStructure[info.사이트_id] ??= []).push(info.glb);
     }

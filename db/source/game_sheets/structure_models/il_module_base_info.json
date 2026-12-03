@@ -1,0 +1,145 @@
+{
+ "설명": "도구/demolition_models.py models 가 만듦(직접 고치지 않음). 형식은 같은 폴더 README.md",
+ "사이트_id": "access-node",
+ "사이트_이름": "액세스 노드",
+ "사이트_철거력": null,
+ "짝": "추정",
+ "메모": "공식 문자열 'Destroy Access Node = 액세스 노드 파괴하기', 데이터 잭 설명 '일루미닛 액세스 노드에 장착'. 위키 'Disrupt Shield Generator' 의 Access Node(본체 + Top). 엔티티 nexus_machine 받침 il_module_base + 장착 표 위쪽 il_module_shield(등급 3 = Top 으로 봄). 엑소스파이어 레벨 밖이라 짝은 추정",
+ "unit": "content/env_illuminate/modules/il_module_base",
+ "unit_해시": "0x375105b607d10187",
+ "철거_등급": null,
+ "철거력": null,
+ "glb": "il_module_base.glb",
+ "glb_바이트": 310836,
+ "삼각형": 7999,
+ "원본_보이는_삼각형": 28644,
+ "크기_m": {
+  "x": [
+   -2.51,
+   2.51
+  ],
+  "y": [
+   0.0,
+   10.09
+  ],
+  "z": [
+   -1.0,
+   1.0
+  ]
+ },
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 기준 unit(조합 첫째) 원점, 바인드 자세. 조합_배치 행렬 = 조각 glb 좌표 -> 이 모델 좌표(4x4 row-major)",
+ "조합": [
+  "content/env_illuminate/modules/il_module_base",
+  "content/env_illuminate/modules/il_module_shield"
+ ],
+ "조합_배치": [
+  {
+   "unit": "content/env_illuminate/modules/il_module_base",
+   "행렬": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_illuminate/modules/il_module_shield",
+   "행렬": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  }
+ ],
+ "배치_근거": {
+  "고른_법": "장착 표(MountComponentData) 부모 노드에 붙임",
+  "부모_엔티티": "content/objectives/obj_illuminate/entities/il_hijack_tech_hub/il_obj_asset_hijack_tech_hub_nexus_machine",
+  "붙인_노드": [
+   "il_module_base.StingrayEntityRoot -> il_module_shield"
+  ],
+  "조각_수": {
+   "il_module_base": 1,
+   "il_module_shield": 1
+  },
+  "출처": "작업공간/고화질모델_20261130/mount_table.json(도구/mount_table.py), 노드 월드는 원본 glb 바인드 자세"
+ },
+ "색": {
+  "방식": "filediver '정확한 HD2 셰이더' .blend 재질의 Bake_Color(셰이더 템플릿 출력, 없으면 바탕색)를 원본 UV 를 다시 배치한 텍스처에 구움(도구/model_color.py)",
+  "텍스처_px": 1024,
+  "텍스처_형식": "JPEG(glb 안 baseColorTexture, 모든 재질이 한 장을 같이 씀)",
+  "빠지는_것": "광택, 금속감, 투명 구멍 무늬(격자 등), 실시간 데칼(발광은 '발광' 칸)",
+  "고화질_원본": {
+   "경로": "작업공간/고화질모델_20261130/glb/철거/il_module_base.glb",
+   "바이트": 6914972,
+   "삼각형": 28644,
+   "텍스처_px": 4096,
+   "git": "밖(도구/local_sync.py 로 분석PC 에)"
+  },
+  "맞춤_확인": {
+   "자세": "바인드",
+   "원본_상자": [
+    [
+     -2.511,
+     -1.003,
+     0.002
+    ],
+    [
+     2.511,
+     1.003,
+     10.091
+    ]
+   ],
+   "대상_상자": [
+    [
+     -2.511,
+     -1.003,
+     0.002
+    ],
+    [
+     2.511,
+     1.003,
+     10.091
+    ]
+   ],
+   "상자_차이_m": 0.0
+  }
+ },
+ "발광": {
+  "방식": "원본 .blend 발광(템플릿 Bake_Emissive, filediver Principled 발광, 게임 머티리얼 변수)을 따로 구워 glb emissiveTexture 로(도구/model_glow.py)",
+  "glTF": "emissiveTexture(JPEG, baseColor 와 같은 UV, 모든 재질 같이 씀) x emissiveFactor 1 x KHR_materials_emissive_strength 2",
+  "대응_규칙": "그림 값 = 게임 발광 선형 색 / (최대 채널 + 2): 색상 그대로, 밝기는 넘침 없이 눌러 담음(사이트용, 게임 값이 아님)",
+  "블룸": "glb 에 없음. 빛 번짐은 사이트 후처리(UnrealBloomPass 등)에서",
+  "그림_px": 1024,
+  "사이트_구움": {
+   "원본_최대_밝기": 0.888,
+   "그림_최대": 0.888,
+   "발광_화소": 5682,
+   "발광_화소_pct": 0.542
+  }
+ }
+}
