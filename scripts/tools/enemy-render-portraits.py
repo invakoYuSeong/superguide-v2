@@ -54,6 +54,69 @@ RENDERS = {
     "devastator": "조립/cha_soldier_front",
     "rocket-devastator": "조립/cha_soldier_rpg_front",
     "berserker": "조립/cha_berserker_front",
+    # The rest in three-quarter view (user decision 2026-12-03), except the Alpha Warrior (its render wears the plain
+    # Warrior's skin) and the Obtruder (no render). The Impaler and the Hive Lord in poses the user picked (the Hive
+    # Lord's straight body was a thin line); the Warp Ship without its shield (the plain body render).
+    "scavenger": "적_자세/cha_scavenger_q34",
+    "spore-burst-scavenger": "적_자세/cha_scavenger_gloom_q34",
+    "noxious-scavenger": "적_자세/cha_scavenger_defiler_q34",
+    "bile-spitter": "적_자세/cha_scavenger_spitter_q34",
+    "pouncer": "적_자세/cha_scavenger_predator_q34",
+    "hunter-hardened": "적_자세/cha_hunter_q34",
+    "predator-hunter": "적_자세/cha_hunter_tier3_q34",
+    "spore-burst-hunter": "적_자세/cha_hunter_gloom_tier1_q34",
+    "warrior-hardened": "적_자세/cha_warrior_q34",
+    "bile-warrior": "적_자세/cha_warrior_acid_q34",
+    "rupture-warrior": "적_자세/cha_warrior_burrower_q34",
+    "spore-burst-warrior": "적_자세/cha_warrior_gloom_tier_1_q34",
+    "hive-guard": "적_자세/cha_warrior_plus_q34",
+    "brood-commander": "적_자세/cha_warrior_big_q34",
+    "alpha-commander": "적_자세/cha_warrior_big_tier2_q34",
+    "nursing-spewer": "조립/cha_boomer_nurser_q34",
+    "bile-spewer-armored": "조립/cha_boomer_q34",
+    "rupture-spewer": "조립/cha_boomer_burrower_q34",
+    "noxious-spewer": "조립/cha_boomer_defiler_q34",
+    "stalker": "적_자세/cha_stalker_q34",
+    "charger": "적_자세/cha_charger_q34",
+    "behemoth": "적_자세/cha_charger_bull_q34",
+    "rupture-charger": "적_자세/cha_charger_burrower_q34",
+    "impaler": "적_자세/cha_impaler__guard_q34",
+    "shrieker": "적_자세/cha_shrieker_q34",
+    "dragonroach": "조립/cha_dragon_q34",
+    "bile-titan": "적_자세/cha_strider_q34",
+    "spore-burst-bile-titan": "적_자세/cha_strider_gloom_q34",
+    "hive-lord": "작업공간/고화질모델_20261130/render2d/적_자세/cha_hive_lord__attack_low_eye.png",
+    "jet-brigade-trooper": "조립/cha_conscript_jump_q34",
+    "pyro-trooper": "조립/cha_conscript_flamer_q34",
+    "brawler": "조립/cha_conscript_melee_q34",
+    "commissar": "조립/cha_conscript_commander_q34",
+    "jet-brigade-commissar": "조립/cha_conscript_commander_jump_q34",
+    "incendiary-rocket-raider": "조립/cha_conscript_ivory_legion__0x09dfb04b2e578bc3_q34",
+    "assault-raider": "조립/cha_conscript_jump_melee_q34",
+    "marauder": "조립/cha_conscript_tier_3_q34",
+    "mg-raider": "조립/cha_conscript_ivory_legion_machinegunner_q34",
+    "jet-brigade-mg-raider": "조립/cha_conscript_machinegunner_jump_q34",
+    "agitator": "조립/cha_cyborg_elite_q34",
+    "heavy-devastator": "조립/cha_soldier_mg_q34",
+    "conflagration-devastator": "조립/cha_soldier_shotgun_ivory_legion_q34",
+    "incendiary-mg-devastator": "조립/cha_soldier_mg_ivory_legion_q34",
+    "jet-brigade-devastator": "조립/cha_soldier_jumppack_q34",
+    "scout-strider": "조립/cyborg_walker_scout_q34",
+    "reinforced-strider": "조립/cyborg_walker_scout_tier2_q34",
+    "hulk": "조립/cha_lieutenant_assault_q34",
+    "hulk-firebomber": "조립/cha_lieutenant_ivory_legion_q34",
+    "jet-brigade-hulk-scorcher": "조립/cha_lieutenant_assault_jumppack_q34",
+    "jet-brigade-hulk-bruiser": "조립/cha_lieutenant_suppressor_jumppack_q34",
+    "shredder-tank": "조립/cyborg_tank_autocannons_q34",
+    "barrager-tank": "조립/cyborg_tank_rocketlauncher_q34",
+    "wretch": "적_자세/cha_bodyhorror_bladed_q34",
+    "overseer": "조립/cha_illuminate_guy_staff_q34",
+    "elevated-overseer": "조립/cha_jet_champion_q34",
+    "watcher": "조립/cha_observer_q34",
+    "harvester": "조립/cha_tripod_q34",
+    "stingray": "조립/illuminate_attack_ship_q34",
+    "warp-ship": "적/illuminate_dropship_q34",
+    "leviathan": "조립/illuminate_war_machine_q34",
 }
 
 root = pathlib.Path(__file__).resolve().parents[2]
@@ -61,7 +124,8 @@ source = pathlib.Path(sys.argv[1])
 pickers = root / "dist" / "assets" / "pickers"
 records = {}
 for enemy, render in RENDERS.items():
-    file = source / f"{render}.webp"
+    # A render name with its extension is an original under the HD2 project root (its 작업공간 renders, git-ignored there).
+    file = (source.parents[4] / render) if "." in pathlib.Path(render).name else source / f"{render}.webp"
     raw = file.read_bytes()
     image = Image.open(file).convert("RGBA")
     image.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)

@@ -321,7 +321,6 @@ export default {
   "안전 모드 · 기본 충전": "Safe Mode · Standard Charge",
   "안전 해제 모드 · 최대 피해 충전": "Unsafe Mode · Max Damage Charge",
   "2. 장갑 제거 후 몸통 위치 · 위키 공용 도해": "2. Torso location after armor removal · Shared wiki diagram",
-  "오버시어 대표 이미지": "Overseer main image",
   "관심 지점 공통 표식": "Shared point-of-interest marker",
   "진영 공통 아이콘": "Shared faction icon",
   "인지 분열기 목표 표식": "Cognitive Disruptor objective marker",
