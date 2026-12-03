@@ -53,11 +53,16 @@ def trimmed(image):
 
 
 THUMB_SIDE = 280
+# Effects on (user request 2026-12-03): the Lightning Spire's and the Gazer Spire's charged renders (_active), the
+# Monolith's with its effects (_fx), the Detector's with its search beam (_active); and as a second model the Warp
+# Gateway's with its portal lit (_fx) and the landed Warp Ship's with its shield glow (_active).
+RENDER_OF = {"il_teslatower": "il_teslatower_active", "il_laser_tower": "il_laser_tower_active", "il_monolith": "il_monolith_fx", "cy_detector_tower": "cy_detector_tower_active"}
+EXTRA_MODELS = {"warp-gate": ["il_spawner_fx.glb"], "warp-ship": ["il_encounter_ship_landed_active.glb"]}
 records, thumbs, missing, total = {}, {}, [], 0
 for structure, files in structures.items():
     models = []
-    for glb in files:
-        name = glb.removesuffix(".glb")
+    for glb in files + EXTRA_MODELS.get(structure, []):
+        name = RENDER_OF.get(glb.removesuffix(".glb"), glb.removesuffix(".glb"))
         shots = []
         for view in VIEWS:
             original = hd2 / ORIGINALS / f"{name}_{view}.png"
