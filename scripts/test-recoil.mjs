@@ -57,13 +57,13 @@ const saiFocus = configure(sai, { slots: { muzzle: focus } });
 ok(saiFocus.rpm === 600 && saiFocus.spread[0] < sai.spread[0], 'sai: the Focus Lens fires at 600 RPM with a tighter spread');
 ok(configure(sai, { slots: { magazine: slotOf(sai, 'magazine').options.findIndex(o => o.en === 'High Capacity Heatsink') } }).magazine > sai.magazine, 'sai: the high capacity heatsink fires more rounds before overheating');
 ok(configure(lib, { slots: { magazine: slotOf(lib, 'magazine').options.findIndex(o => o.en === 'Drum Magazine') } }).magazine === 60, 'liberator: the drum magazine fires 60 rounds');
-// The view climbs steadily (no recovery) by 0.0013 degrees per unit of vertical camera recoil a round, times the
+// In a long burst the view climbs steadily by 0.0013 degrees per unit of vertical camera recoil a round, times the
 // standing 0.9 (vertical random off here), as the mission recordings did (recoil_reconstruction.md section 9,
-// 2026-11-27), and firing faster or slower climbs the same per round.
+// 2026-11-27; each round keeps half its peak, section 12), and firing faster or slower climbs the same per round.
 const stalwart = { ...weaponRecoil['arsenal/stalwart'].sim, random: [[0, 1], [0, 1]], drift: [0, 0] };
 const steady = simulate(stalwart, 0.9).hits.map(h => h.y);
 const expectedRound = 0.0013 * stalwart.climb[1] * 0.9;
-ok(steady.every((y, i) => i === 0 || y > steady[i - 1]) && Math.abs(steady.at(-1) / (steady.length - 1) / expectedRound - 1) < 0.02, `stalwart: climbs steadily 0.0013 degrees per recoil unit a round (${(steady.at(-1) / (steady.length - 1)).toFixed(4)})`);
+ok(steady.every((y, i) => i === 0 || y > steady[i - 1]) && Math.abs(steady.at(-1) / (steady.length - 1) / expectedRound - 1) < 0.03, `stalwart: climbs steadily 0.0013 degrees per recoil unit a round (${(steady.at(-1) / (steady.length - 1)).toFixed(4)})`);
 const perRound = rpm => { const ys = simulate({ ...stalwart, rpm }, 0.9).hits.map(h => h.y); return ys.at(-1) / (ys.length - 1); };
 ok(Math.abs(perRound(700) / perRound(1150) - 1) < 0.05, 'stalwart: the same climb per round at 700 and 1150 RPM');
 
@@ -99,4 +99,21 @@ const laserCannon = String(stratagemDetail(stratagems.find(s => s.id === 'laser-
 ok(!laserCannon.includes('<dt>반동</dt>') && !laserCannon.includes('ballistic-block'), 'laser cannon: no 0 / 0 recoil cell and no detailed stats');
 const autocannon = String(stratagemDetail(stratagems.find(s => s.id === 'autocannon')));
 ok(groupOk(autocannon), 'autocannon (two rounds): the recoil cell is with the numbers and the simulation is its own card');
+// Each round's climb (recoil_reconstruction.md section 12, user decision 2026-12-01): up to its peak in 0.05 s, held
+// to 0.1 s, then easing back towards the share left for good: 0.5 for most weapons, 0.25 for the Punisher family and
+// -0.35 for the Breaker family (below where it started).
+{
+  const { keptOf } = await import('../dist/ui/recoil-sim.js');
+  const one = key => {
+    const sim = { ...weaponRecoil[key].sim, magazine: 1, random: [[0, 1], [0, 1]], drift: [0, 0], kept: keptOf(key) };
+    const peak = 0.0026 * sim.climb[1] * 0.9, run = simulate(sim, 0.9), at = t => run.frames.find(f => f.t >= t - 1e-9).view[1] / peak;
+    return { at, end: run.frames.at(-1).view[1] / peak, endT: run.frames.at(-1).t };
+  };
+  const curve = (kept, t) => kept + (1 - kept) * Math.exp(-(t - 0.1) / 0.34);
+  for (const [key, kept] of [['gear/liberator', 0.5], ['arsenal/stalwart', 0.5], ['gear/punisher', 0.25], ['gear/slugger', 0.25], ['gear/breaker', -0.35], ['gear/breaker-incendiary', -0.35], ['gear/breaker-spray-pray', -0.35], ['gear/cookout', 0.5]]) {
+    const r = one(key), endT = r.endT + 1 / 240;
+    ok(keptOf(key) === kept && Math.abs(r.at(0.025 - 1 / 240) - 0.5) < 0.03 && Math.abs(r.at(0.075) - 1) < 1e-6 && Math.abs(r.end - curve(kept, endT)) < 1e-6, `${key}: one round climbs to its peak in 0.05 s, holds to 0.1 s and eases back towards ${kept}`);
+  }
+  ok(one('gear/breaker').end < 0.2 && one('gear/liberator').end > 0.6, 'the Breaker comes back further than the Liberator half a second after a round');
+}
 console.log(`PASS recoil: ${checks} checks (${Object.keys(weaponRecoil).length} weapons, wiki datamine revision ${recoilSource.revision}).`);

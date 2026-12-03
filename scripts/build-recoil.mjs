@@ -87,8 +87,8 @@ export async function buildRecoil() {
     const values = [...new Set((named.length ? named : own).map(g => JSON.stringify({ screen: [g.조작.화면.수평_반동, g.조작.화면.수직_반동], ergonomics: g.조작.화면.인체공학, ...(simOf(g) && { sim: simOf(g) }) })))];
     return values.length === 1 ? JSON.parse(values[0]) : null;
   };
-  // The attachment choices of a customizable weapon, per slot whose parts change recoil or spread: the fitted part,
-  // the empty choice and every part that changes either, in the order of the weapon's attachment table.
+  // The attachment choices of a customizable weapon, per slot whose parts change recoil or spread: every part of the
+  // slot, in the order of the weapon's attachment table.
   const slotsOf = (key, sim) => {
     const id = key.startsWith('gear/') ? key.slice(5) : null;
     const parts = (weaponAttachments[id] ?? []).map(it => attachmentParts[it.part]);
@@ -112,7 +112,9 @@ export async function buildRecoil() {
       // (the Liberator Legacy's table has no empty underbarrel).
       const fitted = names.find(name => (defaults ?? []).includes(f(name).ko) && name !== empty) ?? empty ?? names.find(name => !changes(f(name)));
       if (!fitted) throw new Error(`${key}: default ${slot} not found`);
-      const options = names.filter(name => name === fitted || name === empty || changes(f(name)))
+      // Every part of the slot, in the attachment table's order, so the choices match the table (user request
+      // 2026-11-30; parts that change nothing act like the empty choice).
+      const options = names
         .map(name => ({ en: name, ko: f(name).ko, drift: f(name).drift, climb: f(name).climb, spread: f(name).spread, ...(f(name).rpm != null && { rpm: f(name).rpm }) }));
       slots.push({ slot, options, fitted: options.findIndex(o => o.en === fitted) });
     }
