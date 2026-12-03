@@ -163,7 +163,8 @@ export function photoButton(enemy, target) {
 export function viewTabs(views) {
   const shown = views.filter(([, , content]) => content && (!Array.isArray(content) || content.length));
   if (shown.length < 2) return shown.map(([, , content]) => content);
-  return html`<div class="segmented view-tabs" role="group" aria-label="${L('보기', 'View')}">${shown.map(([key, label], i) => html`<button type="button" data-view-tab="${key}" aria-pressed="${i === 0}">${label}</button>`)}</div>
+  // The 3D model's how-to sits on the tab row, shown while its tab is on (user request 2026-12-03).
+  return html`<div class="view-tabs-row"><div class="segmented view-tabs" role="group" aria-label="${L('보기', 'View')}">${shown.map(([key, label], i) => html`<button type="button" data-view-tab="${key}" aria-pressed="${i === 0}">${label}</button>`)}</div>${shown.some(([key]) => key === 'model') ? html`<span class="caption" data-view-hint="model"${shown[0][0] === 'model' ? '' : raw(' hidden')}>${L('좌클릭 드래그로 회전, 우클릭 드래그로 이동, 휠로 확대', 'Left-drag to rotate, right-drag to pan, wheel to zoom')}</span>` : ''}</div>
     ${shown.map(([key, , content], i) => html`<div class="view-pane" data-view-pane="${key}"${i ? raw(' hidden') : ''}>${content}</div>`)}`;
 }
 
@@ -175,7 +176,7 @@ export function photosSheet(enemy, targetId, backBtn) {
     content: html`<div class="sheet-top"><span>${L('부위 위치', 'Part location')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
       <div class="sheet-content image-viewer">${backBtn}<h2 id="sheet-title" style="font-size:20px">${enemy.name} · ${target.name}</h2><p class="muted">${target.tip}${enemy.id === 'harvester' ? L(' 좌우는 적의 몸 기준입니다.', ' Left and right are from the enemy\'s point of view.') : ''}</p>
       ${viewTabs([['photo', L('2D 사진', '2D photo'), photos.length ? photos.map(photo => { const caption = photo.caption || (target.next ? (photo.stage === 'initial' ? L('① 장갑이 남아 있는 상태', '① With the armor still on') : L('② 장갑을 벗긴 뒤 드러난 부위', '② Exposed once the armor is off')) : target.name);
-        return html`<figure><figcaption>${caption}</figcaption><img src="${photo.src}" alt="${L(`${enemy.name} ${caption} — 색칠된 영역이 조준 부위`, `${T(enemy.name)} ${T(caption)} — the colored area is where to aim`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${external(photo.source, L('위키 원본 이미지', 'Original wiki image'))}</span></figure>`; }) : null],
+        return html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${caption} — 색칠된 영역이 조준 부위`, `${T(enemy.name)} ${T(caption)} — the colored area is where to aim`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${external(photo.source, L('위키 원본 이미지', 'Original wiki image'))}</span></figure>`; }) : null],
         ['model', L('3D 모델', '3D model'), photoModel(enemy, target)]])}</div>`,
   };
 }

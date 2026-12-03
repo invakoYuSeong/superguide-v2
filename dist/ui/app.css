@@ -920,6 +920,12 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .enemy-hero .hero-zoom { position: absolute; top: 8px; left: 8px; width: 30px; height: 30px; }
 .render-gallery img { object-fit: contain; max-height: 70vh; }
 .view-tabs { justify-self: start; }
+.view-tabs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.view-tabs-row .caption[hidden] { display: none; }
+/* In a tab, the 3D model sits as close as the picture does; its how-to is on the tab row. */
+.view-pane .model-3d { margin: 0; }
+.view-pane .model-3d-head:not(:has(.segmented)) { display: none; }
+.view-pane .model-3d-head .caption { display: none; }
 .view-pane[hidden] { display: none !important; }
 .demo-images-body { display: grid; gap: 12px; justify-items: start; }
 .demo-images-body figure { margin: 0; width: 100%; }

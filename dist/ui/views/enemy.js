@@ -747,6 +747,7 @@ function switchView(button) {
   const box = button.closest('.sheet-content') ?? button.parentElement.parentElement, key = button.dataset.viewTab;
   for (const tab of button.parentElement.querySelectorAll('[data-view-tab]')) tab.setAttribute('aria-pressed', String(tab === button));
   for (const pane of box.querySelectorAll('[data-view-pane]')) pane.hidden = pane.dataset.viewPane !== key;
+  for (const hint of box.querySelectorAll('[data-view-hint]')) hint.hidden = hint.dataset.viewHint !== key;
 }
 function openGallery() {
   const enemy = enemyById.get(state.enemy), shots = renderGallery[enemy.id] ?? [];
