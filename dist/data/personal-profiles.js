@@ -2430,7 +2430,7 @@ export const personalProfiles = {
         magazine: null,
         ammoPerShot: 1,
         mainDot: { perSecond: 150, duration: 6.5, total: 975 },
-        note: '붙은 수류탄이 타는 피해(초당 150 × 6.5초 = 975)를 폭발 뒤 본체 체력에 더합니다(위키: 본체 체력에 직접 들어감).',
+        note: '붙은 수류탄이 타는 피해(초당 150 × 6.5초 = 975)를 폭발 뒤 본체 체력에 더합니다.',
       },
     ],
   },

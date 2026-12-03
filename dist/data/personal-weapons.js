@@ -4066,7 +4066,7 @@ export const personalWeapons = [
         statuses: ['Fire', 'FlamerSlowed', 'Fire_Panic'],
         dot: { element: 'fire', perSecond: 150, duration: null, raw: '{{Damage|Fire| 150 DPS}}' },
         fuel: true,
-        modeNotes: ['사거리는 약 20m(1인칭 측정)이고, 연료를 가득 채우면 약 6.1초 동안 계속 분사합니다.'],
+        modeNotes: ['사거리는 약 20m이고, 연료를 가득 채우면 약 6.1초 동안 계속 분사합니다.'],
       },
     },
     image: 'SMGFLAM-34 Stoker Primary Icon.png',
@@ -7072,7 +7072,7 @@ export const personalWeapons = [
     record: null,
     fuseType: 'timed',
     fuseOptions: [],
-    playerNotes: ['위키 표기 피해는 아크 1개당 100(x10)입니다. 던지면 땅에 잠시 머문 뒤, 작은 범위에서 튕기며 아크를 모두 5번 내뿜습니다.'],
+    playerNotes: ['피해는 아크 1개당 100(x10)입니다. 던지면 땅에 잠시 머문 뒤, 작은 범위에서 튕기며 아크를 모두 5번 내뿜습니다.'],
     traitTags: ['arc'],
     extraStats: [
       { label: '아크 방출', value: 5, unit: '번', caption: '2초 간격 · 튈 때마다 3~8 m씩 자리를 옮김', after: 'reach' },

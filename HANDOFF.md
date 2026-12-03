@@ -1,7 +1,7 @@
 # 인수인계 (현재 상황판)
 
-- 마지막 갱신은 2026-12-03, Claude 담당(fork `invakoYuSeong/superguide-v2`의 12-03 묶음 PR).
-- `master`는 PR #21(인수인계 갱신, `64ef99e`) 위에 이 묶음 PR이 올라가는 상태다. 병합하면 바로 배포된다.
+- 마지막 갱신은 2026-12-03 밤, Claude 담당(fork `invakoYuSeong/superguide-v2`의 문구 정리 PR).
+- `master`는 PR #22(12-03 묶음), PR #23(모델 메모·시트 문서 문구) 위에 이 PR이 올라가는 상태다. 병합하면 바로 배포된다.
 - 게임 데이터 시트(`db/source/game_sheets/`, 게임 빌드 26568081, 안내 `db/GAME_DATA.md`)는 HD2 분석 프로젝트가 만들고 이 저장소가 가져온다: `node scripts/tools/import-game-sheets.mjs <게임시트 폴더>`(시트 하나만이면 `--only hf_catalog.json`처럼) → `node scripts/tools/compare-game-sheets.mjs`(차이는 `diff.md`). 위키와 다른 값은 사용자 확인 뒤 한 항목씩 게임 값으로 바꾼다.
 - 3D 모델·부위 모양을 다시 가져올 때 순서(빠뜨리면 검사 실패): 가져오기 → `python scripts/tools/models-to-webp.py`(Pillow 필요) → `node scripts/build-blast-zones.mjs` → `node scripts/build-game-catalog.mjs`. 가져오기는 시트를 모두 복사하므로 바꾸기로 한 것만 남긴다. 2D 그림은 `python scripts/tools/enemy-render-portraits.py <2D_그림 폴더>`, `python scripts/tools/structure-renders.py <2D_그림 폴더>`.
 
@@ -20,7 +20,6 @@
 - **용량**: 이번 묶음으로 3D 모델 약 33 MB, 적 큰 그림 약 31 MB, 철거 그림 약 13 MB가 늘었다. 그림은 처음 열 때만 받는다. 더 줄이려면 큰 그림 해상도(1024 px)를 낮추는 방법이 있다.
 - **HD2 분석 프로젝트에 요청한 것**: 옵트루더 모델의 부위 면 배정 다시 굽기(지금은 `dist/ui/model-3d.js` FIX `pieces`로 조각 이름에 따라 칠함, 다시 구워 오면 뺀다), 워프 함선 보호막 2D 그림(부위 정보의 'Shield' 행만 그림 없음), 테러리스트 기념물 뒤쪽 쿼터뷰·반측면(지금은 정면·측면만, `scripts/tools/structure-renders.py` `VIEW_FROM`). 부위 충돌 모양을 삼각형 메시로 바꾼 새 부위 모양 시트는 엔진이 메시 거리를 지원해야 넣을 수 있어 아직 안 넣었다(옵트루더 줄만 더함).
 - **반동 시뮬레이션 수평**: 사이트는 위 1 : 오른쪽 약 0.25로 가지만 스털워트 임무 녹화는 약 1 : 1.2였다. 3인칭으로 잰 단발 한 발 크기는 모델의 4\~6배로 나와 쓰지 않았다(카메라 차이로 보임).
-- 반동 시뮬레이션의 SVG에 'Expected number NaN' 콘솔 오류가 난다(이번 묶음 전부터). 화면에는 문제가 보이지 않았다.
 - 계산하지 않고 안내만 하는 것: 작살총 가스, 재교육기 가스, 멜타 지뢰 남는 불. 화염 무기가 부서져도 남는 부위(하베스터 눈 등)를 계속 태우는 규칙은 광선에만 넣었다.
 - 모드 아이콘이 없는 것: 엑소슈트 2종(위키에 무기 휠 스크린샷 없음), 에포크(모드 없음).
 - **위키를 새로 받으면**: `fetch-enemy-anatomy.mjs`·`fetch-structure-pages.mjs`가 부위 정보 표를 다시 만든다. 새 위키 이미지는 `node scripts/fetch-anatomy-row-photos.mjs`로 받는다. 점화 기준치는 게임 값이 먼저라 위키가 바뀌면 검사가 'CHECK'로 알린다.
@@ -31,6 +30,7 @@
 
 ## 사용자가 정한 것
 
+- 사이트 문구와 PR(2026-12-03): 값이 어디서 왔는지(위키·게임 데이터·실측), 어떤 게임 버전·날짜에 쟀는지, 무슨 수단으로 조사했는지, 맞는지에 대한 정확도는 쓰지 않는다. 라이선스 표시(위키 링크, 그림 출처)만 남긴다. '미확인'(값 없음)은 남긴다. PR에는 변경사항만 적는다.
 - 기본 브랜치 `master`는 PR을 통해 반영하며 필수 승인 수는 0명이다.
 - 상세 전체 화면은 추가 클릭 없이 수치를 보여 주고(접는 영역 없음) 전환 버튼은 사용자가 지정한 위치에 둔다.
 - 특수 효과는 별도 블록 없이 '기본 수치' 칸 끝에, 반동은 '세부 수치'에 둔다(2026-11-24).

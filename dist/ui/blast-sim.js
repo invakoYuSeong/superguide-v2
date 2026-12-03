@@ -88,15 +88,15 @@ class BlastSim extends Base {
       </tr></thead><tbody></tbody></table></div>
       <ul class="notes">
         <li>${L("'착탄 위치'에서 부위를 고르면, 적의 바깥에서 그 부위 쪽으로 쏜 탄이 처음 닿는 겉면에서 터집니다.", "Picking a part under Impact position sets the impact where a round fired at that part from outside first touches the surface.")}</li>
-        <li>${L('적이 서 있는 기본 자세에서 부위 모양까지의 거리로 계산한 추정입니다. 걷거나 공격하는 동안에는 거리가 달라집니다.', "An estimate from the distance to each part's shape in the enemy's default standing pose; it differs while the enemy walks or attacks.")}</li>
-        ${shot ? '' : `<li>${L("세기는 폭발 중심에서 부위의 가장 가까운 곳까지 거리로 정합니다. 닿는지는 폭발 중심에서 부위 한가운데로 곧은 선 하나를 그어, 다른 부위나 몸체에 먼저 막히면 닿지 않는 것으로 셉니다(가려짐, 그림에서 점선). 다만 게임 자료에서 부위마다 정한 시야 판정을 따라, '바깥만' 부위는 안쪽 반경 안이면 가려도 닿고 '없음' 부위는 언제나 닿습니다. 선을 부위의 어디로 긋는지는 알려지지 않아 추정입니다.", "Strength goes by the distance from the blast centre to the part's nearest point. Whether it reaches is one straight line from the centre to the middle of the part: if another part or the body is in the way, it is not reached (hidden, dashed in the views). Each part's line-of-sight mode from the game data applies: an 'outer radius only' part is reached inside the inner radius even when hidden, and a 'none' part always. Where the line goes on the part is not known, so this is an estimate.")}</li>`}
+        <li>${L('적이 서 있는 기본 자세에서 부위 모양까지의 거리로 계산합니다. 걷거나 공격하는 동안에는 거리가 달라집니다.', "An estimate from the distance to each part's shape in the enemy's default standing pose; it differs while the enemy walks or attacks.")}</li>
+        ${shot ? '' : `<li>${L("세기는 폭발 중심에서 부위의 가장 가까운 곳까지 거리로 정합니다. 닿는지는 폭발 중심에서 부위 한가운데로 곧은 선 하나를 그어, 다른 부위나 몸체에 먼저 막히면 닿지 않는 것으로 셉니다(가려짐, 그림에서 점선). 다만 부위마다 정한 시야 판정을 따라, '바깥만' 부위는 안쪽 반경 안이면 가려도 닿고 '없음' 부위는 언제나 닿습니다.", "Strength goes by the distance from the blast centre to the part's nearest point. Whether it reaches is one straight line from the centre to the middle of the part: if another part or the body is in the way, it is not reached (hidden, dashed in the views). Each part's line-of-sight mode applies: an 'outer radius only' part is reached inside the inner radius even when hidden, and a 'none' part always. Where the line goes on the part is not known, so this is an estimate.")}</li>`}
         <li>${shot ? L('탄이 적의 부위에 닿은 자리(30cm 안)이면 가장 가까운 부위가 탄의 직격 피해를 받습니다. 땅이나 공중에서는 맞는 부위가 없습니다.', 'Where the round touches a part (within 30 cm), the nearest part takes its direct hit. On the ground or in mid-air it hits nothing.') : L('탄이 적의 부위에 닿은 자리(30cm 안)에서 터지면, 가장 가까운 부위가 먼저 탄의 직격 피해를 받고 이어서 폭발 피해를 셉니다. 땅이나 공중에서는 직격이 없습니다. 펠릿·자탄처럼 여러 발로 나뉘는 탄은 폭발만 셉니다.', 'Where the round touches a part (within 30 cm), the nearest part takes its direct hit first, then the blast is counted. On the ground or in mid-air there is no direct hit. Rounds that split into pellets or bomblets count the blast only.')}</li>
-        ${shot ? '' : `<li>${L('폭발은 닿은 부위를 모두 깎고, 본체는 따로 한 번 받습니다. 플레시몹만은 폭발 하나가 피해를 주는 가장 가까운 부위 2개까지만 깎습니다. 장갑에 막혀 피해가 0인 부위는 이 2개에 들지 않습니다(게임 실측).', 'One blast wears down every part it reaches, and the main body once on its own. Only on a Fleshmob does one blast wear down no more than the 2 nearest parts it damages; a part its armor stops takes no place among the 2 (game measurement).')}</li>`}
+        ${shot ? '' : `<li>${L('폭발은 닿은 부위를 모두 깎고, 본체는 따로 한 번 받습니다. 플레시몹만은 폭발 하나가 피해를 주는 가장 가까운 부위 2개까지만 깎습니다. 장갑에 막혀 피해가 0인 부위는 이 2개에 들지 않습니다.', 'One blast wears down every part it reaches, and the main body once on its own. Only on a Fleshmob does one blast wear down no more than the 2 nearest parts it damages; a part its armor stops takes no place among the 2.')}</li>`}
         ${shot ? '' : `<li>${L('폭발 저항 100%인 부위와 어느 부위에도 들지 않은 몸체는 폭발 한 번에 본체가 한 번만(가장 가까운 곳) 받습니다.', 'Blast only; for the direct hit see the part cards above. Parts with 100% explosive resistance and the body outside every part pass one blast to the main body once, at the nearest of them.')}</li>`}
         <li>${L(`처치까지 ${shot ? '탄' : '폭발'} 수는 한 번씩 이어서 셉니다. 부위가 본체로 넘기는 피해는 비율을 곱해 올림하고, 상한이 있는 부위는 남은 체력까지의 피해에만 비율을 곱합니다(부위 정보에 상한이 없는 부위는 제외, 이름 없는 부위는 상한이 있다고 봄). 부서진 부위는 더 받지 않습니다.`, `${shot ? 'Rounds' : 'Blasts'} to kill are counted one after another. What a part passes to the main body is its share rounded up, and a part with the cap applies its share only to damage up to its remaining health (except parts without that cap in the part info; unnamed parts are assumed to have it). A destroyed part takes nothing more.`)}</li>
         ${shot ? '' : `<li>${L('세기는 안쪽 반경까지 100%이고 바깥 반경까지 줄어듭니다. 안쪽 반경 밖에서는 관통이 1 낮아집니다.', 'Strength is 100% out to the inner radius and falls off to the outer; outside the inner radius penetration is 1 lower.')}</li>`}
         <li>${L('부위 체력 옆 +는 출혈 체력입니다. 쓰러짐 표시는 부수면 적이 쓰러지는 부위, 출혈 표시는 부순 뒤 출혈 체력까지 깎이면 죽는 부위입니다.', 'A + beside part health is bleed health. A down mark is a part that knocks the enemy down when destroyed, a bleed mark one that kills once its bleed health is gone too.')}</li>
-        <li>${L("*는 부수면 처치되는 부위입니다. '추정'은 적이 쓰러질 때 쓰는 몸체에서 가져왔거나, 부위를 감싼 상자로 그린 모양이라 실제와 다를 수 있는 부위입니다.", "* marks a part that kills when destroyed. 'Estimate' marks a part whose shape comes from the body the enemy uses when it falls, or from a box around it, so it may differ from the real one.")}</li>
+        <li>${L("*는 부수면 처치되는 부위입니다.", "* marks a part that kills when destroyed. 'Estimate' marks a part whose shape comes from the body the enemy uses when it falls, or from a box around it, so it may differ from the real one.")}</li>
       </ul>`;
     this.svgs = Object.fromEntries(VIEWS.map(v => [v.key, this.querySelector(`[data-view=${v.key}]`)]));
     this.querySelector('[data-zone]').addEventListener('change', e => {
@@ -226,7 +226,6 @@ class BlastSim extends Base {
     for (const input of this.querySelectorAll('[data-k]')) input.value = this.p[input.dataset.k].toFixed(1);
     const reached = res.rows.filter(r => r.factor > 0 && !r.redirected);
     const hiddenCount = res.rows.filter(r => !r.seen && r.d < this.outer).length;
-    const est = res.est ? ` <span class="faint">${L('추정', 'Estimate')}</span>` : '';
     const cells = [
       [L('직격', 'Direct hit'), res.strike?.damage ? `${esc(zoneName(res.strike.zone))} ${fmt(res.strike.damage)}` : '-'],
       ...(this.shot ? [] : [[L('폭발이 닿은 부위', 'Parts the blast reaches'), `${reached.length}${res.direct ? L(' + 몸체', ' + body') : ''}`]]),
@@ -244,18 +243,18 @@ class BlastSim extends Base {
     // The part cap (core/blast-zones.js maxPartsOf: the Fleshmob's two, game measurement 2026-12-02).
     const most = maxPartsOf(this.enemy);
     const cappedCount = res.rows.filter(r => r.capped).length;
-    const cappedText = cappedCount ? L(` 폭발 하나는 가장 가까운 부위 ${most}개까지만 깎으므로(게임 실측) 범위 안의 다른 부위 ${cappedCount}개는 피해를 받지 않습니다.`, ` One blast wears down only the ${most} nearest parts (game measurement), so ${cappedCount} other ${cappedCount === 1 ? 'part' : 'parts'} in range ${cappedCount === 1 ? 'takes' : 'take'} nothing.`) : '';
+    const cappedText = cappedCount ? L(` 폭발 하나는 가장 가까운 부위 ${most}개까지만 깎으므로 범위 안의 다른 부위 ${cappedCount}개는 피해를 받지 않습니다.`, ` One blast wears down only the ${most} nearest parts, so ${cappedCount} other ${cappedCount === 1 ? 'part' : 'parts'} in range ${cappedCount === 1 ? 'takes' : 'take'} nothing.`) : '';
     const hiddenText = hiddenCount ? L(` 범위 안의 부위 ${hiddenCount}개는 다른 부위에 가려 닿지 않습니다.`, ` ${hiddenCount} ${hiddenCount === 1 ? 'part' : 'parts'} in range ${hiddenCount === 1 ? 'is' : 'are'} hidden behind others.`) : '';
     // A round with no blast: what its direct hit does here, or that it hits nothing.
     const shotText = !res.strike ? L('이 자리는 적의 몸에 닿지 않아 탄이 맞는 부위가 없습니다. 착탄 위치에서 부위를 고르거나 3D 보기에서 적의 겉면을 누르세요.', 'This spot does not touch the enemy, so the round hits no part. Pick a part under Impact position or click the enemy in the 3D view.')
       : !res.strike.damage ? L(`탄이 <b>${esc(zoneName(res.strike.zone))}</b>에 맞지만 장갑을 뚫지 못해 피해가 없습니다.`, `The round hits <b>${esc(zoneName(res.strike.zone))}</b> but does not get through its armor.`)
       : res.kill ? L(`${strikeText}한 발에 본체 체력 <b>${fmt(res.mainTotal)}</b>을 깎습니다. 같은 자리에 <b>${res.kill.hits}발</b> 맞으면 처치합니다(${esc(by)}).`, `${strikeText}one round takes <b>${fmt(res.mainTotal)}</b> main health. It dies after <b>${res.kill.hits}</b> ${res.kill.hits === 1 ? 'round' : 'rounds'} in the same spot (${esc(by)}).`)
       : L(`${strikeText}이 자리에서는 처치할 수 없습니다.`, `${strikeText}it cannot kill from this spot.`);
-    if (this.shot) this.querySelector('.blast-sim-verdict').innerHTML = shotText + est;
+    if (this.shot) this.querySelector('.blast-sim-verdict').innerHTML = shotText;
     else this.querySelector('.blast-sim-verdict').innerHTML = (res.kill
       ? L(`${strikeText}폭발이 부위 <b>${reached.length}개</b>${res.direct ? '와 몸체' : ''}에 닿아, 한 발에 본체 체력 <b>${fmt(res.mainTotal)}</b>을 깎습니다. 같은 자리에 <b>${res.kill.hits}발</b> 맞으면 처치합니다(${esc(by)}).`,
         `${strikeText}The blast reaches <b>${reached.length}</b> ${reached.length === 1 ? 'part' : 'parts'}${res.direct ? ' and the body' : ''}; one round takes <b>${fmt(res.mainTotal)}</b> main health. It dies after <b>${res.kill.hits}</b> ${res.kill.hits === 1 ? 'round' : 'rounds'} in the same spot (${esc(by)}).`)
-      : L('이 자리에서는 본체 피해가 없습니다.', 'No main damage from this spot.')) + cappedText + hiddenText + est
+      : L('이 자리에서는 본체 피해가 없습니다.', 'No main damage from this spot.')) + cappedText + hiddenText
       // Mid-air (user request 2026-11-30): a shell that goes off on contact cannot explode there.
       + (air ? ` <b class="blast-sim-air">${L('이 위치는 땅이나 적의 몸에 닿지 않은 공중입니다. 닿아야 터지는 탄은 여기서 터지지 않으므로 위 수치는 실제로 나올 수 없는 값입니다.', 'This spot is in mid-air, touching neither the ground nor the enemy. A round that goes off on contact does not explode here, so the numbers above cannot happen.')}</b>` : '');
     const ap = r => Math.max(0, ...this.attack.explosions.map(b => (r.d <= (b.innerRadius || 0) ? b.ap : Math.max(2, b.ap - 1))));
@@ -263,7 +262,7 @@ class BlastSim extends Base {
       const z = r.zone, i = this.enemy.zones.indexOf(z), on = r.factor > 0, hidden = !r.seen && r.d < this.outer;
       const part = r.redirected ? (on ? L('본체가 받음', 'To main body') : '-') : r.toPart ? fmt(r.toPart) : '-';
       const strength = on ? `${Math.round(r.factor * 100)}%` : hidden ? L('가려짐', 'Hidden') : r.capped ? L(`${maxPartsOf(this.enemy)}개 넘음`, `Past ${maxPartsOf(this.enemy)}`) : '-';
-      return `<tr data-z="${i}" class="${on ? '' : 'off'}${this.focus === String(i) ? ' focus' : ''}"><th scope="row">${esc(zoneName(z))}${z.est ? ` <span class="faint">${L('추정', 'est.')}</span>` : ''}</th><td>${r.d.toFixed(2)}m</td><td>${strength}</td><td>${on ? `${ap(r)} / ${z.armor}` : z.armor}</td><td>${z.exdr}%</td><td>${part}</td><td>${z.mainOnly ? L('본체 공유', 'Shares main') : fmt(z.hp)}${z.con ? ` <span class="faint">+${fmt(z.con)}</span>` : ''}${z.fatal ? ' *' : z.down ? ` ${L('쓰러짐', 'down')}` : z.bleed ? ` ${L('출혈', 'bleed')}` : ''}</td><td>${r.toMain ? fmt(r.toMain) : '-'}</td></tr>`;
+      return `<tr data-z="${i}" class="${on ? '' : 'off'}${this.focus === String(i) ? ' focus' : ''}"><th scope="row">${esc(zoneName(z))}</th><td>${r.d.toFixed(2)}m</td><td>${strength}</td><td>${on ? `${ap(r)} / ${z.armor}` : z.armor}</td><td>${z.exdr}%</td><td>${part}</td><td>${z.mainOnly ? L('본체 공유', 'Shares main') : fmt(z.hp)}${z.con ? ` <span class="faint">+${fmt(z.con)}</span>` : ''}${z.fatal ? ' *' : z.down ? ` ${L('쓰러짐', 'down')}` : z.bleed ? ` ${L('출혈', 'bleed')}` : ''}</td><td>${r.toMain ? fmt(r.toMain) : '-'}</td></tr>`;
     });
     // The direct hit on top (user request 2026-11-30).
     const st = res.strike;

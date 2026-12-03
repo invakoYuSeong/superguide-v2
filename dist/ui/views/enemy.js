@@ -1,7 +1,7 @@
 // Enemy-first combat view: pick an enemy, see every weapon of a group (support,
 // primary, secondary, throwable) ranked by its quickest verified route, then open
 // any weapon for part-by-part detail.
-import { enemies, weaponProfiles, unsupportedWeapons, combatCheckedAt, damageSource } from '../../data/combat-data.js';
+import { enemies, weaponProfiles, unsupportedWeapons, damageSource } from '../../data/combat-data.js';
 import { bindTips, tipLabel } from '../tips.js';
 import { stickyInTop } from '../sheet-top.js';
 import { personalProfiles, personalUnsupported } from '../../core/personal-combat.js';
@@ -274,7 +274,7 @@ function hero(enemy) {
     ...(m.constitution ? [[L('출혈 체력', 'Bleed-out health'), num(m.constitution)]] : []),
     // Fire resistance: the wiki infobox, or a game measurement where it has none (scripts/enemy-fire-measured.mjs).
     // Arc resistance only where the wiki infobox gives arc_mult (the Fleshmob, user request 2026-11-26).
-    ...(info?.fireMult != null ? [[L('화염 저항', 'Fire resistance'), info.fireMultFrom === 'measured' ? raw(`${fireText(info.fireMult)} <span class="faint">${L('게임 실측', 'game measurement')}</span>`) : fireText(info.fireMult)]] : []), ...(info?.arcMult != null ? [[L('아크 저항', 'Arc resistance'), fireText(info.arcMult)]] : []), ...(info?.staggerReq != null ? [[L('경직치', 'Stagger threshold'), num(info.staggerReq)]] : []),
+    ...(info?.fireMult != null ? [[L('화염 저항', 'Fire resistance'), fireText(info.fireMult)]] : []), ...(info?.arcMult != null ? [[L('아크 저항', 'Arc resistance'), fireText(info.arcMult)]] : []), ...(info?.staggerReq != null ? [[L('경직치', 'Stagger threshold'), num(info.staggerReq)]] : []),
     ...(game?.speed ? [[L('이동 속도', 'Speed'), speedText(game.speed)]] : []),
     ...(game?.sight ? [[L('시야', 'Sight'), `${num(game.sight)} m`]] : []),
     // Enemies that can call reinforcements (wiki Behavior): worth killing first.
@@ -446,7 +446,7 @@ function wikiReferenceBlock(reference, unit) {
     ${x ? html`<details class="disclosure" style="margin-top:8px"><summary>${L('왜 가능한가 — 여러 부위 동시 피격 가정', 'Why it works — assumes several parts are hit at once')}</summary><div>
       <p>${x.intro}</p><ul class="notes">${x.attacks.map(item => html`<li>${item}</li>`)}</ul>
       <table><thead><tr><th>${L('피격 부위', 'Part hit')}</th><th>${L('전달 계산', 'Transfer')}</th><th>${L('본체 피해', 'Main damage')}</th></tr></thead><tbody>${x.rows.map(item => html`<tr><td>${item.part}</td><td>${item.formula}</td><td>${num(item.mainDamage)}</td></tr>`)}</tbody>
-      <tfoot><tr><th colspan="2">${L('가정 합계 (실측 아님)', 'Assumed total (not measured)')}</th><td>${num(x.total)}</td></tr></tfoot></table>
+      <tfoot><tr><th colspan="2">${L('가정 합계', 'Assumed total')}</th><td>${num(x.total)}</td></tr></tfoot></table>
       <ul class="notes">${x.notes.map(item => html`<li>${item}</li>`)}</ul>
       <p class="sources">${x.sources.map(source => external(source.url, source.label))}</p></div></details>` : ''}
     <p class="sources" style="margin-top:6px">${external(reference.source, L('위키 전술 설명', 'Wiki tactic'))} · ${L('확인', 'checked')} ${reference.checkedAt}</p>
@@ -558,8 +558,7 @@ function matchupSection(enemy, entries) {
     ${wikiReferenceBlock(reference, unitOf(mode, reference?.hits).unit)}
     ${mode && !mode.unsupported ? html`<div class="parts">${matchup.rows.map(row => partCard(row, enemy, mode, row === matchup.best))}</div>` : ''}
     ${blastSimBlock(enemy, mode)}
-    <p class="sources">${external(enemy.source, L('적 부위 수치', 'Enemy part stats'))} ${external(profile?.source || weapon.source, L('무기 수치', 'Weapon stats'))} ${profile?.extraSource ? external(profile.extraSource, L('광선 세부 수치', 'Beam details')) : ''} ${external(damageSource, L('피해 계산 규칙', 'Damage rules'))}
-      <span>${L(`적 자료 ${enemy.checkedAt || combatCheckedAt} · 무기 자료 ${profile?.checkedAt || combatCheckedAt} 확인`, `Enemy data checked ${enemy.checkedAt || combatCheckedAt} · weapon data ${profile?.checkedAt || combatCheckedAt}`)}</span></p>
+    <p class="sources">${external(enemy.source, L('적 부위 수치', 'Enemy part stats'))} ${external(profile?.source || weapon.source, L('무기 수치', 'Weapon stats'))} ${profile?.extraSource ? external(profile.extraSource, L('광선 세부 수치', 'Beam details')) : ''} ${external(damageSource, L('피해 계산 규칙', 'Damage rules'))}</p>
   </section>`;
 }
 
