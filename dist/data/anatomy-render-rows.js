@@ -14,6 +14,19 @@ export const anatomyRenderRows = {
       "kind": "render"
     }
   },
+  "overseer": {
+    "Shield": {
+      "src": "./assets/anatomy/render-overseer-shield.webp",
+      "thumbnail": "./assets/anatomy/render-overseer-shield-thumb.webp",
+      "title": "il_champion_shield_q34.png",
+      "source": "HD2 analysis project, 2D render of the game model",
+      "width": 800,
+      "height": 533,
+      "thumbnailWidth": 320,
+      "thumbnailHeight": 213,
+      "kind": "render"
+    }
+  },
   "wretch": {
     "Main": {
       "src": "./assets/anatomy/capture-wretch-main.webp",

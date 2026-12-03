@@ -148,8 +148,26 @@ export function attacks(enemy, attacksOpen = false) {
   </details>`;
 }
 
+// A part's photos: the site's part photos, else the picture of its wiki Anatomy row (the row's wiki image, a render of the
+// game model, or this site's 3D view; user request 2026-12-03: the Crusher's, the Wretch's and the Stratagem
+// Scrambler's part calculation showed no photo though their rows had one).
+function partPhotos(enemy, target) {
+  const own = combatImages[enemy.id]?.[target.id];
+  if (own?.length) return own;
+  // The row named as the part's wiki source first (the Crusher's exposed head is the Head row, under its helmet's part).
+  const source = target.sourcePart?.replace(/\s*\(\d+\)$/, '');
+  const rows = (enemyAnatomy[enemy.id]?.rows ?? []).filter(row => (row.part === target.id || row.name === source) && row.role !== 'main')
+    .sort((a, b) => Number(b.name === source) - Number(a.name === source) || Number(/^Armor Broken/.test(a.name)) - Number(/^Armor Broken/.test(b.name)));
+  const photo = rows.map(row => rowPhoto(enemy.id, row)).find(Boolean);
+  return photo ? [{ ...photo, stage: 'initial' }] : [];
+}
+// The source line under a photo: the wiki image's link, or what a render or capture is.
+const photoSource = photo => photo.kind === 'capture' ? L('위키에 이 부위의 이미지가 없어 이 사이트의 3D 모델로 그렸습니다.', "The wiki has no image of this part: drawn from this site's 3D model.")
+  : photo.kind === 'render' ? L('위키에 이 부위의 이미지가 없어 게임 모델 그림을 보여 줍니다.', 'The wiki has no image of this part: a render of the game model.')
+  : external(photo.source, L('위키 원본 이미지', 'Original wiki image'));
+
 export function photoButton(enemy, target) {
-  const photo = combatImages[enemy.id]?.[target.id]?.find(item => item.stage === 'initial');
+  const photo = partPhotos(enemy, target).find(item => item.stage === 'initial');
   if (!photo) return html`<span class="part-photo" style="cursor:default;display:grid;place-items:center;font-size:11.5px;color:var(--text-3);text-align:center">${L(html`부위 사진<br>없음`, html`No part<br>photo`)}</span>`;
   const tw = photo.thumbnailWidth || 320, th = photo.thumbnailHeight || 213;
   const [x, y, w, h] = photo.thumbnailCrop || [0, 0, tw, th];
@@ -170,13 +188,13 @@ export function viewTabs(views) {
 
 export function photosSheet(enemy, targetId, backBtn) {
   const target = enemy.parts.find(part => part.id === targetId);
-  const photos = combatImages[enemy.id]?.[targetId] || [];
+  const photos = partPhotos(enemy, target);
   return {
     label: `${T(enemy.name)} ${T(target.name)} ${L('사진', 'photos')}`,
     content: html`<div class="sheet-top"><span>${L('부위 위치', 'Part location')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
       <div class="sheet-content image-viewer">${backBtn}<h2 id="sheet-title" style="font-size:20px">${enemy.name} · ${target.name}</h2><p class="muted">${target.tip}${enemy.id === 'harvester' ? L(' 좌우는 적의 몸 기준입니다.', ' Left and right are from the enemy\'s point of view.') : ''}</p>
       ${viewTabs([['photo', L('2D 사진', '2D photo'), photos.length ? photos.map(photo => { const caption = photo.caption || (target.next ? (photo.stage === 'initial' ? L('① 장갑이 남아 있는 상태', '① With the armor still on') : L('② 장갑을 벗긴 뒤 드러난 부위', '② Exposed once the armor is off')) : target.name);
-        return html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${caption} — 색칠된 영역이 조준 부위`, `${T(enemy.name)} ${T(caption)} — the colored area is where to aim`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${external(photo.source, L('위키 원본 이미지', 'Original wiki image'))}</span></figure>`; }) : null],
+        return html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${caption} — 색칠된 영역이 조준 부위`, `${T(enemy.name)} ${T(caption)} — the colored area is where to aim`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${photoSource(photo)}</span></figure>`; }) : null],
         ['model', L('3D 모델', '3D model'), photoModel(enemy, target)]])}</div>`,
   };
 }
@@ -265,7 +283,7 @@ export function anatomySheet(enemy, index) {
       ${photo ? viewTabs([['photo', L('2D 사진', '2D photo'), photo.kind === 'capture'
         ? html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${name} — 색칠된 영역이 이 부위`, `${T(enemy.name)} ${row.name} — the colored area is this part`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${L('위키에 이 부위의 이미지가 없어 이 사이트의 3D 모델로 그렸습니다.', "The wiki has no image of this part: drawn from this site's 3D model.")}</span></figure>`
         : photo.kind === 'render'
-        ? html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} 게임 모델 · ${name}`, `${T(enemy.name)} game model · ${row.name}`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${L('위키에 이 부위의 이미지가 없어 이 부위를 단 게임 모델 그림을 보여 줍니다.', 'The wiki has no image of this part: a render of the game model that carries it.')}</span></figure>`
+        ? html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} 게임 모델 · ${name}`, `${T(enemy.name)} game model · ${row.name}`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${L('위키에 이 부위의 이미지가 없어 게임 모델 그림을 보여 줍니다.', 'The wiki has no image of this part: a render of the game model.')}</span></figure>`
         : html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${name} — 색칠된 영역이 이 부위`, `${T(enemy.name)} ${row.name} — the colored area is this part`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${external(photo.source, L('위키 원본 이미지', 'Original wiki image'))}</span></figure>`], ['model', L('3D 모델', '3D model'), anatomyModel(enemy, row)]])
         : html`${html`<p class="faint">${L('위키에 이 부위의 이미지가 없습니다.', 'The wiki has no image of this part.')}</p>`}${anatomyModel(enemy, row)}`}
       <dl class="anatomy-facts">${ANATOMY_COLUMNS.slice(1).map(([key, label, tip]) => html`<div><dt>${label}</dt><dd><b>${cells[key]}</b><p>${tip}</p></dd></div>`)}</dl>

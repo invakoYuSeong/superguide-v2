@@ -233,7 +233,9 @@ for enemy, render in RENDERS.items():
 ROW_RENDERS = {
     "factory-strider": {
         "Stratagem Scrambler": ("scrambler", "조립/cyborg_spawner_jammer_side")
-    }
+    },
+    # The Overseer's energy shield, its own model (il_champion_shield).
+    "overseer": {"Shield": ("shield", "적장비/il_champion_shield_q34")},
 }
 anatomy = root / "dist" / "assets" / "anatomy"
 
