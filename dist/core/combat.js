@@ -8,6 +8,7 @@
 // Rules follow https://helldivers.wiki.gg/wiki/Damage.
 import { L } from './i18n.js';
 import { ballisticsOf, falloffAt, fallsWithRange } from './ballistics.js';
+import { blastData } from './blast-data.js';
 
 const EPSILON = 1e-9;
 const MAX_HITS = 20000;
@@ -21,6 +22,29 @@ export const armorFactor = (ap, armor) => ap < armor ? 0 : ap === armor ? 0.65 :
 // Static constitution is extra health that never decays (not a bleed timer).
 export const partPool = part => part.hp + (part.staticConstitution || 0);
 const transferCap = part => partPool(part) + (part.constitution || 0) + (part.transferExtraHealth || 0);
+// What a part passes on to main health for one hit, as helldiversotl.com/research/explosion-line-of-sight has it (game
+// code 7.1.0; user decision 2026-12-02 to follow that site): each amount the part takes (`amounts`: the direct hit and
+// each blast where they count apart) is first held to what a part with the cap (`capped`) has left to take (`left`,
+// its health and bleed health, transferCap), then multiplied by its share and rounded up. The game data stores the share
+// as a 32-bit float (AffectsMainHealth, read as one in the game data sheets), so it and the product are worked out in
+// single precision: 0.6 is a hair above 0.6 and 390 x 0.6 a hair above 234, as a frag grenade on a Charger showed (390
+// off two legs, 50% and 60%, passing 430 on to main: 195 + 235, game measurement 2026-12-02; plain doubles give 429).
+// Returns {transfer, left}.
+// legacy: the site's rule before (rounded down, the cap held on the share passed on), which test-parity.mjs replays.
+export function passOn(amounts, toMain, capped, left, legacy = false) {
+  if (legacy) {
+    const transfer = Math.min(amounts.reduce((sum, amount) => sum + floor(amount * toMain / 100), 0), capped ? left : Infinity);
+    return { transfer, left: capped ? left - transfer : left };
+  }
+  const share = Math.fround(toMain / 100);
+  let transfer = 0;
+  for (const amount of amounts) {
+    const taken = capped ? Math.min(amount, Math.max(0, left)) : amount;
+    if (capped) left -= taken;
+    transfer += taken > 0 ? Math.ceil(Math.fround(taken * share)) : 0;
+  }
+  return { transfer, left };
+}
 
 // Attacks list their explosions explicitly, or carry one legacy explosion field
 // (where an explicit `explosionDurable: null` means "unverified", not "same").
@@ -71,8 +95,11 @@ function directDamage(attack, part, directHit, distance = 0) {
 }
 
 // One impact against one part. A part immune to explosions (ExDR 100) routes
-// the blast to the main body's armor and resistance instead.
-export function hitDamage(attack, part, main, { directHit = true, excludeMainExplosion = false, blastDistance = 0, distance = 0, exdrRedirect = true } = {}) {
+// the blast to the main body's armor and resistance instead. A part that resists only part of a blast
+// (0 < ExDR < 100) just takes less: the wiki Damage page says the share is negated, and the game sheet gives the part
+// only its explosion damage ratio (1 - ExDR). The blocked share no longer goes on to main as hd2armorinspector.com
+// models it (user decision 2026-11-30, replacing the 2026-11-23 one).
+export function hitDamage(attack, part, main, { directHit = true, excludeMainExplosion = false, blastDistance = 0, distance = 0 } = {}) {
   const direct = directDamage(attack, part, directHit, distance);
   const blasts = explosionsOf(attack).map(blast => {
     const { factor, ap } = blastAt(blast, blastDistance);
@@ -85,15 +112,8 @@ export function hitDamage(attack, part, main, { directHit = true, excludeMainExp
     else if ([factor, ap, blast.durable, receiver.armor].every(known) && Number.isFinite(receiver.exdr) && receiver.exdr <= 100) {
       amount = floor(blast.durable * factor * armorFactor(ap, receiver.armor) * (1 - receiver.exdr / 100));
     }
-    // A part that resists part of an explosion (0 < ExDR < 100) passes the share it blocks to the
-    // main body through Main's armor but not its ExDR, as hd2armorinspector.com models it. The wiki
-    // Damage page only says the share is negated; this follows the inspector (user decision 2026-11-23).
-    const share = exdrRedirect && !redirected && !excludeMainExplosion && part !== main && !part.mainOnly
-      && Number.isFinite(part.exdr) && part.exdr > 0 && part.exdr < 100 && factor > 0
-      && [ap, blast.durable, main?.armor].every(known)
-      ? floor(blast.durable * factor * (part.exdr / 100) * armorFactor(ap, main.armor)) : 0;
     return { ...blast, effectiveAp: ap, factor, armor: receiver.armor, exdr: receiver.exdr, redirected, excluded,
-      toPart: redirected ? 0 : amount, toMain: redirected ? amount : share, exdrShare: share };
+      toPart: redirected ? 0 : amount, toMain: redirected ? amount : 0 };
   });
   return {
     direct, blasts,
@@ -177,11 +197,30 @@ export function solveRoute(enemy, target, attack, options = {}) {
 
 const pending = target => ({ target, stages: [], hits: null, outcome: 'unknown', conditional: Boolean(target.prerequisite), notes: [] });
 
+// Shots to break the enemy's shield with this attack, as a part of its own (its health and armor, nothing passed on:
+// a shield takes even one strong round whole), or null when it cannot be broken (no health, indestructible) or the
+// attack does not get through it.
+function shieldShots(enemy, attack, options) {
+  const s = enemy.shield;
+  if (!s || s.infiniteHealth || !(s.hp > 0)) return null;
+  const part = { id: 'shield', name: L('보호막', 'Shield'), hp: s.hp, armor: s.armor ?? 0, durability: s.durability ?? 0, exdr: s.exdr ?? 0, toMain: 0, effect: 'break', overflowCap: true };
+  const main = { hp: Number.MAX_SAFE_INTEGER, armor: 0, durability: 0, exdr: 0 };
+  const route = solveReviewed({ ...enemy, id: `${enemy.id}:shield`, shield: null, main, parts: [part] }, { ...part, main }, attack,
+    { ...options, shieldCleared: true, blastParts: 1, blastRoutes: false });
+  return route.outcome === 'break' && route.hits > 0 ? route.hits : null;
+}
+
 function solveReviewed(enemy, target, attack, options) {
   const base = pending(target);
   if (!attack || attack.unsupported) return { ...base, reason: 'unsupported', detail: attack?.unsupported };
   if (enemy.shield && !options.shieldCleared && (!enemy.shield.partial || target.requiresShieldClear)) {
-    return { ...base, outcome: 'shield', reason: 'shield', detail: enemy.shield.note };
+    // With the shield still up (the toggle off; user request 2026-11-30), the shots that break it come first and are
+    // added to the route; a shield that cannot be broken still blocks.
+    // options.shieldShots === false keeps the old block (the legacy replay).
+    const shots = options.shieldShots === false ? null : shieldShots(enemy, attack, options);
+    const route = shots ? solveReviewed(enemy, target, attack, { ...options, shieldCleared: true }) : null;
+    if (!route || route.hits == null) return { ...base, outcome: 'shield', reason: 'shield', detail: enemy.shield.note };
+    return { ...route, hits: route.hits + shots, shieldShots: shots, shieldKind: enemy.shield.kind ?? null, ...(route.seconds != null && { seconds: route.seconds + shots }) };
   }
   if (target.unknownReason) return { ...base, reason: 'part-unknown', detail: target.unknownReason };
   if (attack.beam) return solveBeam(enemy, target, attack, options);
@@ -215,7 +254,11 @@ function solveImpacts(enemy, target, attack, options) {
   // hd2armorinspector.com works out from its 3D models. Each extra piece takes the same blast on its own health and
   // passes its share to main; the share an ExDR part blocks reaches main once per blast. Fatal and layered parts are
   // left to the single-part count.
-  const spread = Math.min(Math.max(1, Math.floor(options.blastParts || 1)), part.count || 1);
+  // blastParts may also be a function giving each part its own count for this attack. Without it, the count comes
+  // from the game's part shapes (data/blast-pieces.js, built by scripts/build-blast-zones.mjs): always by position
+  // (user request 2026-11-30, replacing the 1/2/3-piece buttons).
+  const pieces = typeof options.blastParts === 'function' ? options.blastParts(part, attack) : options.blastParts ?? positionPieces(enemy, part, attack);
+  const spread = Math.min(Math.max(1, Math.floor(pieces || 1)), part.count || 1);
   const others = spread > 1 && !target.isolated && !part.next && !part.mainOnly && !FATAL.includes(part.effect)
     ? Array.from({ length: spread - 1 }, () => ({ left: partPool(part), cap: transferCap(part) })) : [];
   let spreadMain = 0;
@@ -239,6 +282,8 @@ function solveImpacts(enemy, target, attack, options) {
 
     let partLeft = part.mainOnly ? Infinity : partPool(part);
     let capLeft = transferCap(part);
+    // keptOn: the part broke but stays (staysWhenBroken), and the shots go on into the same spot.
+    let keptOn = false;
     let advanced = false;
     for (let shot = 0; shot < MAX_HITS && !advanced; shot++) {
       if (lit && burnGap > 0) {
@@ -252,17 +297,17 @@ function solveImpacts(enemy, target, attack, options) {
         applied++;
         const { direct, explosion, mainExplosion, blasts } = event.damage;
         const partDamage = direct + explosion;
-        let transfer = splitTransfer
-          ? [direct, ...blasts.map(blast => blast.toPart)].reduce((sum, amount) => sum + floor(amount * part.toMain / 100), 0)
-          : floor(partDamage * part.toMain / 100);
-        if (part.overflowCap) { transfer = Math.min(transfer, capLeft); capLeft -= transfer; }
+        const passed = passOn(splitTransfer ? [direct, ...blasts.map(blast => blast.toPart)] : [partDamage], part.toMain, part.overflowCap, capLeft, options.legacyTransfer);
+        const transfer = passed.transfer;
+        capLeft = passed.left;
         mainLeft -= transfer + mainExplosion;
         // A sticky thermite charge burns on into main health once per shot (attack.mainDot; data audit 2026-11-27).
         if (attack.mainDot && applied === perShot && !target.isolated) mainLeft -= attack.mainDot.total;
         for (const piece of others) {
           if (piece.left <= 0 || !explosion) continue;
-          let passed = splitTransfer ? blasts.reduce((sum, blast) => sum + floor((blast.toPart || 0) * part.toMain / 100), 0) : floor(explosion * part.toMain / 100);
-          if (part.overflowCap) { passed = Math.min(passed, piece.cap); piece.cap -= passed; }
+          const pass = passOn(splitTransfer ? blasts.map(blast => blast.toPart || 0) : [explosion], part.toMain, part.overflowCap, piece.cap, options.legacyTransfer);
+          const passed = pass.transfer;
+          piece.cap = pass.left;
           piece.left -= explosion;
           mainLeft -= passed; spreadMain += passed;
         }
@@ -275,11 +320,14 @@ function solveImpacts(enemy, target, attack, options) {
         if (partLeft <= -(part.constitution || Infinity) && part.effect === 'bleed' && copy >= (part.copies || 1)) return { ...done, outcome: 'kill', via: 'part' };
         // An isolated part never assumes a fresh main pool.
         if (!target.isolated && mainLeft <= 0) {
-          return { ...done, outcome: main.constitution && mainLeft > -main.constitution ? 'bleed' : 'kill', via: 'main' };
+          return { ...done, outcome: main.constitution && mainLeft > -main.constitution ? 'bleed' : 'kill', via: 'main', ...(keptOn && { keptOn: true }) };
         }
         if (partLeft <= 0) {
           if (copy < (part.copies || 1)) { copy++; advanced = true; break eventsInShot; }
           copy = 1;
+          // A part that stays where it is once broken and lets excess damage overflow (the Harvester's eye) keeps passing
+          // the damage of shots into the same spot to main (user decision 2026-11-30, as hd2-armor-inspector counts it).
+          if (!part.next && part.staysWhenBroken && part.effect === 'break' && part.overflowCap === false && part.toMain > 0 && !target.isolated) { keptOn = true; continue; }
           if (!part.next) return { ...done, outcome: part.effect, via: 'part' };
           // Leftover arcs/bomblets of the same shot hitting the exposed layer is unverified.
           if (applied < perShot) return { ...base, stages, reason: 'leftover-events' };
@@ -308,6 +356,8 @@ function solveBeam(enemy, target, attack, options) {
   let spent = 0;
   let part = target;
   let copy = 1;
+  // keptOn: a broken part that stays (staysWhenBroken); the beam goes on into the same spot (user request 2026-11-30).
+  let keptOn = false;
   while (part) {
     const damage = hitDamage(attack, part, main, options);
     const stage = { part, hits: 0, damage, events: [{ name: null, attack, times: 1, damage }], ...(part.copies > 1 ? { copy } : {}) };
@@ -320,7 +370,7 @@ function solveBeam(enemy, target, attack, options) {
       return part === target ? { ...base, stages, outcome: 'blocked', reason: 'beam-blocked' }
         : { ...base, stages, hits: Math.ceil(spent - EPSILON), outcome: 'armor', reason: 'no-damage-after-armor' };
     }
-    const partBursts = part.mainOnly ? Infinity : partPool(part) / damage.direct;
+    const partBursts = part.mainOnly || keptOn ? Infinity : partPool(part) / damage.direct;
     const transferPerBurst = damage.direct * part.toMain / 100;
     const cap = part.overflowCap ? transferCap(part) : Infinity;
     const mainBursts = !target.isolated && transferPerBurst > 0 && mainLeft <= cap ? mainLeft / transferPerBurst : Infinity;
@@ -332,7 +382,7 @@ function solveBeam(enemy, target, attack, options) {
     // A layer's count is the shots that start on it; a shot that breaks the
     // armor carries on into the next layer.
     Object.assign(stage, { hits: hits - Math.ceil(before - EPSILON), contactSeconds: bursts * beam.duration, partTotal: damage.direct * bursts, mainTotal: Math.min(transferPerBurst * bursts, cap) });
-    const done = { ...base, stages, hits };
+    const done = { ...base, stages, hits, ...(keptOn && { keptOn: true }) };
     if (partBursts <= mainBursts && part.effect === 'kill' && copy >= (part.copies || 1)) return { ...done, outcome: 'kill', via: 'part' };
     if (partBursts <= mainBursts && mainLeft - stage.mainTotal - (part.destroyMainDamage || 0) <= 0) return { ...done, outcome: bleedOrKill, via: 'main' };
     if (mainBursts <= partBursts) return { ...done, outcome: bleedOrKill, via: 'main' };
@@ -341,6 +391,7 @@ function solveBeam(enemy, target, attack, options) {
       spent = hits; copy++; continue;
     }
     copy = 1;
+    if (!part.next && part.staysWhenBroken && part.effect === 'break' && part.overflowCap === false && part.toMain > 0 && !target.isolated) { mainLeft -= stage.mainTotal + (part.destroyMainDamage || 0); keptOn = true; continue; }
     if (!part.next) return { ...done, outcome: part.effect, via: 'part' };
     mainLeft -= stage.mainTotal + (part.destroyMainDamage || 0);
     part = part.next;
@@ -423,6 +474,8 @@ function solveStream(enemy, target, attack, options) {
   let time = 0;
   let part = target;
   let copy = 1;
+  // keptOn: a beam (not a flame) on a broken part that stays goes on into the same spot (user request 2026-11-30).
+  let keptOn = false;
   while (part) {
     const damage = hitDamage(own, part, main, options);
     const stage = { part, hits: 0, damage, events: [{ name: null, attack, times: 1, damage }], ...(part.copies > 1 ? { copy } : {}) };
@@ -434,7 +487,7 @@ function solveStream(enemy, target, attack, options) {
       return part === target ? { ...base, stages, notes, outcome: 'blocked', reason: 'stream-blocked' }
         : { ...base, stages, notes, hits: streamSeconds(warm + time), outcome: 'armor', reason: 'no-damage-after-armor' };
     }
-    const partTime = part.mainOnly ? Infinity : partPool(part) / damage.direct;
+    const partTime = part.mainOnly || keptOn ? Infinity : partPool(part) / damage.direct;
     const transfer = target.isolated ? 0 : damage.direct * part.toMain / 100;
     const cap = part.overflowCap ? transferCap(part) : Infinity;
     const mainTime = target.isolated ? Infinity : drainSeconds(mainLeft, transfer, cap, burn, burn > 0 ? Math.max(0, after - time) : Infinity);
@@ -445,13 +498,14 @@ function solveStream(enemy, target, attack, options) {
     time += span;
     Object.assign(stage, { hits: streamSeconds(span), contactSeconds: span, partTotal: damage.direct * span, mainTotal: transferred, burnTotal: burned });
     // Over before the fire catches: say no burning was added.
-    const done = { ...base, stages, notes: burn > 0 && time < after ? [...notes, OVER_BEFORE_BURN] : notes, hits: streamSeconds(warm + time), seconds: warm + time, fireSeconds: time, ignitedAt: burn > 0 ? warm + after : null };
+    const done = { ...base, stages, notes: burn > 0 && time < after ? [...notes, OVER_BEFORE_BURN] : notes, hits: streamSeconds(warm + time), seconds: warm + time, fireSeconds: time, ignitedAt: burn > 0 ? warm + after : null, ...(keptOn && { keptOn: true }) };
     if (partTime <= mainTime && part.effect === 'kill' && copy >= (part.copies || 1)) return { ...done, outcome: 'kill', via: 'part' };
     if (partTime <= mainTime && mainLeft - transferred - burned - (part.destroyMainDamage || 0) <= EPSILON) return { ...done, outcome: bleedOrKill, via: 'main' };
     if (mainTime < partTime) return { ...done, outcome: bleedOrKill, via: 'main' };
     mainLeft -= transferred + burned + (part.destroyMainDamage || 0);
     if (copy < (part.copies || 1)) { copy++; continue; }
     copy = 1;
+    if (!part.next && !stream.fire && part.staysWhenBroken && part.effect === 'break' && part.overflowCap === false && part.toMain > 0 && !target.isolated) { keptOn = true; continue; }
     if (!part.next) return { ...done, outcome: part.effect, via: 'part' };
     part = part.next;
   }
@@ -473,8 +527,9 @@ function blastPhase(stream, target, main, options) {
   for (const attack of hits) {
     const d = hitDamage(attack, target, main, options);
     if (![d.direct, d.explosion, d.mainExplosion].every(known)) return { loss };
-    let transfer = Math.floor((d.direct + d.explosion) * (target.toMain ?? 100) / 100);
-    if (target.overflowCap) { transfer = Math.min(transfer, capLeft); capLeft -= transfer; }
+    const passed = passOn([d.direct + d.explosion], target.toMain ?? 100, target.overflowCap, capLeft, options.legacyTransfer);
+    const transfer = passed.transfer;
+    capLeft = passed.left;
     loss += transfer + d.mainExplosion;
     partLeft -= d.direct + d.explosion;
     if (loss >= main.hp) return { loss: main.hp, outcome: main.constitution && loss < main.hp + main.constitution ? 'bleed' : 'kill', via: 'main' };
@@ -533,12 +588,47 @@ function solveGas(base, target, main, stream, attack, options) {
 // --- Matchups ------------------------------------------------------------------
 
 export const FATAL = ['kill', 'bleed', 'down'];
+// An attack's blasts as a key (durable damage, AP, inner and outer radius of each), for the position piece counts.
+export const blastSignature = attack => explosionsOf(attack).filter(b => b.radius > 0 && b.durable > 0).map(b => [b.durable, b.ap, b.innerRadius ?? 0, b.radius].join('/')).join('|');
+// Pieces of a part one blast catches by the game's part shapes; 1 where the shapes or the attack are not in the table.
+// The shooting distances the matchup offers (ui/views/enemy.js); blast routes are counted ahead for each.
+export const ROUTE_DISTANCES = [0, 25, 50, 100, 150, 200];
+// The round with its direct damage after `distance` metres of flight, as directDamage scales it (user request
+// 2026-11-30: a blast route's direct hit falls off with range like a part route's).
+export const atDistance = (attack, distance) => {
+  if (!(distance > 0) || !fallsWithRange(attack) || !(attack.standard > 0 || attack.durable > 0)) return attack;
+  const range = falloffAt(ballisticsOf(attack), distance);
+  return { ...attack, standard: floor(attack.standard * range), durable: floor(attack.durable * range) };
+};
+// A blast route also counts the round's direct hit (user request 2026-11-30), so its key adds the direct damage.
+export const routeSignature = attack => `${attack.standard || 0}/${attack.durable || 0}/${attack.ap || 0}#${blastSignature(attack)}`;
+const positionPieces = (enemy, part, attack) => blastData.pieces[enemy.id]?.[blastSignature(attack)]?.[part.id] ?? 1;
 export const isFatal = row => !row.conditional && FATAL.includes(row.outcome) && row.hits != null;
 const byFewestHits = (a, b) => a.hits - b.hits || Number(a.outcome !== 'kill') - Number(b.outcome !== 'kill');
 
 /** Every part route of an enemy, plus the quickest unconditional fatal route. */
+// A blast also hits the parts around the one aimed at (user request 2026-11-30: a Fleshmob counted one part per
+// grenade took 13). Where the game's part shapes give it (data/blast-pieces.js blastKills, built from the blast
+// placement simulation: shots aimed at each piece of the part, the lower middle over the pieces), a part's route is
+// the count of blasts in that spot when that is fewer, or when the part alone has no kill. Only for one blast per shot
+// with no hit assumption (pellets, bomblets), the shield down, and not in options.blastRoutes === false (the legacy
+// replay). The round's direct hit on the part it touches is counted first, then the blast.
+const HOW = { k: 'kill', b: 'bleed', d: 'down' };
+function withBlastRoute(enemy, part, attack, options, row) {
+  if (options.blastRoutes === false || attack.hitCondition || enemy.shield && !options.shieldCleared) return row;
+  if (explosionsOf(attack).filter(b => b.radius > 0 && b.durable > 0).length !== 1) return row;
+  // At the chosen distance (a distance not counted ahead finds no route, and the part route stands). Never fewer than
+  // at point blank: with less direct damage a piece can last a round longer and pass more on, which would make a
+  // longer shot look quicker (user principle 2026-11-30: not the best case everywhere).
+  const kills = blastData.kills[enemy.id], code = kills?.[routeSignature(atDistance(attack, options.distance))]?.[part.id];
+  if (!code) return row;
+  const near = kills[routeSignature(attack)]?.[part.id];
+  const hits = Math.max(parseInt(code, 10), near ? parseInt(near, 10) : 0), outcome = HOW[code.at(-1)];
+  if (FATAL.includes(row.outcome) && !row.conditional && row.hits <= hits) return row;
+  return { ...row, outcome, hits, via: 'blast', blastRoute: true, conditional: Boolean(part.prerequisite), reason: undefined, lowerBound: false };
+}
 export function solveMatchup(enemy, attack, options = {}) {
-  const rows = enemy.parts.map(part => solveRoute(enemy, part, attack, options));
+  const rows = enemy.parts.map(part => withBlastRoute(enemy, part, attack, options, solveRoute(enemy, part, attack, options)));
   const best = rows.filter(row => !row.conditional && FATAL.includes(row.outcome)).sort(byFewestHits)[0] || null;
   return { rows, best };
 }

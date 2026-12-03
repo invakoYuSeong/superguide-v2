@@ -51,15 +51,20 @@ function matchup(enemy, rawMode, options, readonly = false) {
   // flame stream (combat.js solveStream).
   const fireMult = Number.isFinite(options.fireMult) ? options.fireMult : null;
   const ignition = Number.isFinite(options.ignition?.value) ? { value: options.ignition.value, estimated: Boolean(options.ignition.estimated) } : null;
-  const blastParts = Number.isInteger(options.blastParts) && options.blastParts > 1 ? options.blastParts : 1;
-  const key = JSON.stringify([options.shieldCleared === true, distance, fireMult, ignition, blastParts, assume.hitCount ?? '',
+  // A per-part count function (position count) caches under its own key (blastPartsKey).
+  // A fixed count (1 replays one piece per blast) or none (the game's part positions, combat.js positionPieces);
+  // blastRoutes false leaves out the blast routes (the checks' one-part-at-a-time cases).
+  const blastParts = typeof options.blastParts === 'function' ? options.blastParts : Number.isInteger(options.blastParts) && options.blastParts > 0 ? options.blastParts : null;
+  const blastRoutes = options.blastRoutes !== false;
+  const blastKey = typeof blastParts === 'function' ? options.blastPartsKey ?? 'fn' : blastParts;
+  const key = JSON.stringify([options.shieldCleared === true, distance, fireMult, ignition, blastKey, blastRoutes, assume.hitCount ?? '',
     assume.primaryHit === undefined ? rawMode.hitCondition?.defaultPrimaryHit ?? 'blast' : assume.primaryHit,
     assume.bombletDirect === undefined ? rawMode.hitCondition?.defaultBombletDirect ?? false : assume.bombletDirect]);
   let cached = values.get(key);
   if (!cached) {
     if (values.size >= 64) values.delete(values.keys().next().value);
     const mode = withHitAssumption(rawMode, assume);
-    const combatOptions = { shieldCleared: options.shieldCleared === true, distance, fireMult, ignition, ...(blastParts > 1 ? { blastParts } : {}) };
+    const combatOptions = { shieldCleared: options.shieldCleared === true, distance, fireMult, ignition, ...(blastParts != null && { blastParts }), ...(!blastRoutes && { blastRoutes: false }) };
     const single = solveMatchup(enemy, mode, combatOptions);
     const accumulated = single.best ? null : solveAccumulation(enemy, mode, combatOptions);
     // A synthetic target distinguishes a sequence from any single hitbox.

@@ -1418,6 +1418,12 @@ export const additionalEnemies = [
     "checkedAt": "2026-09-17",
     "anatomyRevision": 138037,
     "anatomyCheckedAt": "2026-10-22",
+    "anatomyGame": {
+      "vertical-fin.armor": { "wiki": 0, "source": "Game data sheet, game build 26568081" }
+    },
+    "anatomyLegacy": {
+      "vertical-fin.armor": 0
+    },
     "main": {
       "hp": 400,
       "armor": 0,
@@ -1458,7 +1464,7 @@ export const additionalEnemies = [
         "id": "vertical-fin",
         "name": "세로 날개 한쪽",
         "hp": 100,
-        "armor": 0,
+        "armor": 1,
         "durability": 0,
         "exdr": 100,
         "toMain": 100,

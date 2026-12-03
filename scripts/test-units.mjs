@@ -16,6 +16,7 @@ import { combatImages } from '../dist/data/combat-images.js';
 import { pickerEnemyImages, pickerStructureImages } from '../dist/data/selector-images.js';
 import { solveMatchup, hitDamage, blastFalloff } from '../dist/core/combat.js';
 import { ignitionThresholds, ignitionOf, IGNITION_DEFAULT } from '../dist/data/enemy-ignition.js';
+import { enemyGameStats } from '../dist/data/game-catalog.js';
 import { recommend } from '../dist/core/factions.js';
 import { versionFiles, readSources, localReferences } from './version-assets.mjs';
 
@@ -50,6 +51,11 @@ for (const photo of photos) for (const src of [photo.src, photo.thumbnail].filte
   if (anatomy[src]) ok(sha256(await readFile(new URL(src.replace(/^\.\//, ''), dist))) === anatomy[src].sha256, `${src}: WebP matches manifest`);
 }
 for (const image of [...Object.values(pickerEnemyImages), ...Object.values(pickerStructureImages)]) if (image?.src) ok(await exists(image.src), `missing portrait ${image.src}`);
+// The enemy page's large view of the 2D renders (enemy-render-images.js renderGallery).
+{
+  const { renderGallery } = await import('../dist/data/enemy-render-images.js');
+  for (const [id, shots] of Object.entries(renderGallery)) for (const [view, src] of shots) ok(await exists(src), `${id} ${view}: missing render ${src}`);
+}
 for (const side of factionSides) ok(await exists(side.icon), `missing faction icon ${side.icon}`);
 
 // --- Cross references ----------------------------------------------------------------
@@ -94,17 +100,15 @@ ok(beamPair.hits === 4 && beamPair.stages.length === 2 && beamPair.stages.every(
 const implicit = routeFor(testPart), explicit = routeFor({ ...testPart, copies: 1 });
 ok(JSON.stringify([implicit.hits, implicit.outcome, implicit.via, implicit.stages.map(s => [s.hits, s.damage])]) === JSON.stringify([explicit.hits, explicit.outcome, explicit.via, explicit.stages.map(s => [s.hits, s.damage])]), 'default copy count preserves results');
 
-// ExDR share (hd2armorinspector model): a part with 0 < ExDR < 100 keeps its reduced blast and
-// passes the blocked share to Main through Main's armor (not its ExDR); ExDR 100 still redirects
-// the whole blast; switching the rule off restores the old engine.
+// Partial ExDR (user decision 2026-11-30): a part with 0 < ExDR < 100 only takes the reduced blast; the blocked share
+// does not go on to Main (it did under the hd2armorinspector model, 2026-11-23); ExDR 100 still redirects the whole
+// blast to Main.
 const blastShot = { standard: 0, durable: 0, ap: 0, explosion: 400, explosionDurable: 400, explosionAp: 4, innerRadius: 1, radius: 2 };
 const resist = { ...testPart, exdr: 25 };
 const shareTo = (main, options) => hitDamage(blastShot, resist, main, options);
 const open = shareTo({ hp: 1000, armor: 2, exdr: 50 });
-ok(open.explosion === 300 && open.mainExplosion === 100, 'blocked 25% reaches main, ignoring its ExDR');
-ok(shareTo({ hp: 1000, armor: 4, exdr: 0 }).mainExplosion === 65, 'equal AP passes 65% of the share');
-ok(shareTo({ hp: 1000, armor: 5, exdr: 0 }).mainExplosion === 0, 'main armor above the blast AP stops the share');
-ok(shareTo({ hp: 1000, armor: 0, exdr: 0 }, { exdrRedirect: false }).mainExplosion === 0, 'rule off: no share');
+ok(open.explosion === 300 && open.mainExplosion === 0, 'a 25% resistant part takes 75% and passes nothing on as explosion');
+ok(shareTo({ hp: 1000, armor: 0, exdr: 0 }).mainExplosion === 0, 'no blocked share reaches an open main either');
 ok(hitDamage(blastShot, { ...testPart, exdr: 100 }, { hp: 1000, armor: 0, exdr: 0 }).mainExplosion === 400, 'ExDR 100 still redirects the whole blast');
 // Blast falloff (helldiversotl.com explosion-falloff tables): Leveller 12.5 m of 10-25 m = 59.2%, Eagle 500kg 20 m = 55.6%.
 ok(Math.round(blastFalloff(2.5 / 15) * 1000) === 592 && Math.round(blastFalloff(10 / 15, true) * 1000) === 556, 'standard and wide blast falloff curves');
@@ -138,7 +142,15 @@ for (const [id, item] of Object.entries(ignitionThresholds)) {
   ok(enemies.some(enemy => enemy.id === id), `${id}: ignition threshold for an unknown enemy`);
   ok(item.value === (item.max ?? item.min) && item.revision > 0 && item.source.startsWith('https://helldivers.wiki.gg/wiki/'), `${id}: ignition threshold value and source`);
 }
-ok(ignitionOf('charger').value === 8.5 && !ignitionOf('charger').estimated && ignitionOf('bile-titan').value === IGNITION_DEFAULT && ignitionOf('bile-titan').estimated, 'unknown thresholds are estimated');
+// The game's value comes first (game-catalog.js: surely alight), then the wiki's, then the estimate. Where the wiki
+// names a threshold the game data does not match, the check only prints CHECK (user decision 2026-11-26 on wiki checks).
+const gameIgnition = id => enemyGameStats[id]?.ignition;
+ok(ignitionOf('charger').value === 10 && !ignitionOf('charger').estimated && ignitionOf('bile-titan').value === 13 && !ignitionOf('bile-titan').estimated
+  && ignitionOf('test-enemy').value === IGNITION_DEFAULT && ignitionOf('test-enemy').estimated, 'game thresholds first, unknown ones estimated');
+for (const [id, item] of Object.entries(ignitionThresholds)) {
+  const g = gameIgnition(id);
+  if (g && (g[0] !== item.min || (item.max != null && g[1] !== item.max))) console.warn(`CHECK ignition ${id}: wiki ${item.min}${item.max != null ? `~${item.max}` : ''}, game ${g[0]}~${g[1]}`);
+}
 
 // --- Search ------------------------------------------------------------------------
 const names = query => search(stratagems, query, stratagemFields).map(item => item.name);
@@ -210,4 +222,23 @@ ok(next.get('ui/views/arsenal.js') !== versions.get('ui/views/arsenal.js'), 'imp
 ok(next.get('core/combat.js') === versions.get('core/combat.js'), 'unrelated modules keep their key');
 assert.deepEqual(versionFiles(files).files, files, 'versioning is idempotent'); checks++;
 
+// A broken part that stays (staysWhenBroken, user decision 2026-11-30): shots into the Harvester's broken carapace
+// weakspot go on passing damage to main until it dies; a leg that comes off (the Rupture Warrior's) still stops at the
+// break, and so does the Harvester's eye, which passes nothing once broken (HD2 in-game test 2026-12-03).
+{
+  const { personalProfiles } = await import('../dist/core/personal-combat.js');
+  const liberator = personalProfiles.liberator.modes[0];
+  const harvester = enemies.find(enemy => enemy.id === 'harvester'), rupture = enemies.find(enemy => enemy.id === 'rupture-warrior');
+  const spot = solveMatchup(harvester, liberator, { shieldCleared: true }).rows.find(row => row.target.id === 'carapace-weakspot');
+  ok(spot.outcome === 'kill' && spot.via === 'main' && spot.keptOn, `Liberator kills a Harvester through its broken carapace weakspot (${spot.hits} shots)`);
+  const eye = solveMatchup(harvester, liberator, { shieldCleared: true }).rows.find(row => row.target.id === 'eye');
+  ok(eye.outcome === 'break' && !eye.keptOn, 'the Harvester eye stops at the break');
+  const leg = solveMatchup(rupture, liberator, { shieldCleared: true }).rows.find(row => row.target.id === 'leg');
+  ok(leg && leg.outcome === 'break' && !leg.keptOn, 'a Rupture Warrior leg still stops at the break');
+  // Beams too (user request 2026-11-30), not flame streams.
+  const scythe = solveMatchup(harvester, personalProfiles.scythe.modes[0], { shieldCleared: true, fireMult: 1 }).rows.find(row => row.target.id === 'carapace-weakspot');
+  ok(scythe.outcome === 'kill' && scythe.keptOn, `Scythe kills a Harvester through its broken carapace weakspot (${scythe.hits} s)`);
+  const flame = solveMatchup(harvester, weaponProfiles.flamethrower.modes[0], { shieldCleared: true, fireMult: 1 }).rows.find(row => row.target.id === 'carapace-weakspot');
+  ok(flame.outcome === 'break' && !flame.keptOn, 'a flame stream still stops at the broken carapace weakspot');
+}
 console.log(`PASS units: ${checks} checks (catalogue, assets, references, search, routes, rendering, analytics, versioning).`);

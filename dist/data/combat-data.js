@@ -192,7 +192,7 @@ const originalEnemies = [
   {
     id: 'overseer', name: '오버시어 · 지상형', faction: '일루미닛', source: wiki('Overseer'),
     main: main(600, 0, 0, 0),
-    shield: { hp: 1500, armor: 2, label: '방패를 피해서 공격할 수 있음', note: '팔의 방패를 우회해 해당 부위를 직접 맞히는 조건입니다. 방패에 맞는 탄수는 포함하지 않습니다.' },
+    shield: { hp: 1500, armor: 2, label: '방패를 피해서 공격할 수 있음', note: '팔의 방패를 우회해 부위를 직접 맞힐 수 있습니다.' },
     note: '흉부는 장갑을 먼저 벗겨야 합니다. 방패가 사선을 가리고 있다면 아래의 직격 계산을 그대로 적용할 수 없습니다.',
     // Every part matches Wiki Anatomy revision 140056 (checked 2026-10-31).
     // Parts after the legacy ones were added on 2026-09-28.
@@ -213,7 +213,8 @@ const originalEnemies = [
   {
     id: 'harvester', name: '하베스터', faction: '일루미닛', source: wiki('Harvester'),
     main: main(3000, 4, 70, 0),
-    shield: { hp: 1500, armor: 0, label: '보호막이 이미 제거된 상태', note: '보호막은 강한 한 발도 흡수하고 다시 생성될 수 있습니다. 보호막 제거에 쓴 탄수는 아래 계산에서 제외합니다.' },
+    // An energy shield (user request 2026-11-30: called 보호막, its shots counted when the toggle is off).
+    shield: { kind: 'energy', hp: 1500, armor: 0, label: '보호막이 이미 제거된 상태', note: '보호막은 강한 한 발도 흡수하고 다시 생성될 수 있습니다.' },
     note: '다리와 몸통을 잇는 가로 관절이 치명 부위입니다. 눈은 파괴해도 생존하며 빔 공격이 강해질 수 있습니다.',
     // Every part matches Wiki Anatomy revision 140061 (checked 2026-10-31),
     // the Intact and Armor Broken tabs. Parts after the first four were added on 2026-09-28.
@@ -225,7 +226,7 @@ const originalEnemies = [
     parts: [
       part('joint', '오른쪽·중앙 고관절 한 곳', 1000, 3, 70, 100, 60, true, 'kill', '몸통 바로 아래, 다리가 시작되는 가로 연결부 한 곳에 집중하세요.', { sourcePart: 'Right & Middle Hip Joints (2)' }),
       part('left-joint', '왼쪽 고관절', 1000, 3, 70, 100, 45, true, 'kill', '왼쪽 연결부도 파괴하면 죽습니다. 본체로 전달되는 피해 비율은 다릅니다.', { sourcePart: 'Left Hip Joint' }),
-      part('eye', '눈', 350, 2, 0, 100, 120, false, 'break', '눈 파괴 자체는 즉사가 아닙니다. 강한 탄의 초과 피해로 본체 체력을 소진하면 처치할 수 있습니다.', { sourcePart: 'Eye' }),
+      part('eye', '눈', 350, 2, 0, 100, 120, false, 'break', '눈 파괴 자체는 즉사가 아닙니다. 피해는 눈이 깨질 때까지만 본체로 넘어가고, 깨진 뒤 눈을 맞힌 피해는 본체에 들어가지 않습니다. 눈을 깨는 한 발은 남은 체력과 상관없이 통째로 넘어가므로, 한 번에 큰 피해를 주는 무기가 유리합니다.', { sourcePart: 'Eye' }),
       part('generator', '보호막 생성기 한 개', 350, 3, 0, 100, 10, true, 'break', '눈 위아래의 돌출 부위를 하나 파괴하면 보호막 재생을 막을 수 있습니다.', { sourcePart: 'Shield Generators (3)' }),
       part('chassis', '몸통', 2000, 4, 75, 0, 100, true, 'kill', '다리 위의 둥근 몸통 본체를 맞히세요. 파괴하면 죽습니다.', { sourcePart: 'Chassis' }),
       part('carapace', '등갑 → 내부', 800, 4, 75, 100, 100, false, 'armor', '몸통 위 등갑 한 장을 벗긴 뒤 드러난 내부를 계속 맞히세요.', {
@@ -349,7 +350,7 @@ const originalEnemies = [
       }),
       part('underside', '아래쪽 복부', 4000, 2, 100, 100, 150, true, 'kill', '몸 아래쪽을 맞히세요. 장갑 2로 얇고 본체 체력을 공유하며, 피해의 150%가 본체로 들어갑니다.', { mainOnly: true, sourcePart: 'Underside' }),
       part('rear-armor', '후방 장갑판', 1000, 4, 75, 0, 75, true, 'break', '몸 뒤쪽의 장갑판입니다. 부숴도 죽지 않으며, 본체로 전달되는 피해는 이 부위 체력까지입니다.', { sourcePart: 'Rear Armor Plates' }),
-      part('butt', '후방 복부', 1100, 1, 85, 0, 140, false, 'break', '뒤쪽 끝의 장갑이 얇은 부위입니다. 부숴도 죽지 않지만, 한 발의 초과 피해까지 140%로 본체에 들어갑니다.', { sourcePart: 'Butt' }),
+      part('butt', '후방 복부', 1100, 1, 85, 0, 140, false, 'break', '뒤쪽 끝의 장갑이 얇은 부위입니다. 부숴도 죽지 않고, 부서진 뒤에도 같은 자리를 계속 맞히면 피해가 140%로 본체에 들어갑니다.', { sourcePart: 'Butt' }),
     ],
   },
   {
@@ -375,6 +376,9 @@ const originalEnemies = [
     // Every part matches Wiki Anatomy revision 138979 (checked 2026-10-22).
     // Parts after the legacy ones were added then.
     anatomyRevision: 138979, anatomyCheckedAt: '2026-10-22',
+    // The game data sheet gives the pelvis armor 2 (user decision 2026-12-02: follow the game).
+    anatomyGame: { 'pelvis.armor': { wiki: 1, source: 'Game data sheet, game build 26568081' } },
+    anatomyLegacy: { 'pelvis.armor': 1 },
     parts: [
       part('head', '머리', 110, 1, 0, 100, 100, true, 'kill', '어깨 로켓 포드 사이의 작은 얼굴을 직접 맞히세요.', { sourcePart: 'Head' }),
       part('stomach', '복부', 350, 1, 0, 100, 100, true, 'kill', '가슴 장갑 아래의 얇은 허리를 노리세요.', { sourcePart: 'Stomach' }),
@@ -382,7 +386,7 @@ const originalEnemies = [
       part('torso', '흉부 장갑', 425, 3, 30, 100, 100, true, 'kill', '넓어서 맞히기 쉽지만 머리·복부보다 높은 관통이 필요합니다.', { sourcePart: 'Torso' }),
       part('shoulder', '어깨 한쪽', 150, 2, 0, 100, 25, true, 'break', '팔이 붙은 어깨 장갑 하나입니다. 부숴도 죽지 않습니다.', { sourcePart: 'Shoulders (2)' }),
       part('arm', '팔 한쪽', 260, 1, 0, 100, 50, false, 'break', '무기를 든 팔 하나입니다. 부숴도 죽지 않습니다.', { sourcePart: 'Arms (2)' }),
-      part('pelvis', '골반부', 500, 1, 0, 100, 75, true, 'kill', '허리 아래 골반을 맞히세요. 파괴하면 죽습니다.', { sourcePart: 'Pelvis' }),
+      part('pelvis', '골반부', 500, 2, 0, 100, 75, true, 'kill', '허리 아래 골반을 맞히세요. 파괴하면 죽습니다.', { sourcePart: 'Pelvis' }),
       part('leg', '다리 한쪽', 500, 2, 30, 100, 60, true, 'kill', '다리 하나를 계속 맞히세요. 파괴하면 죽습니다.', { sourcePart: 'Legs (2)' }),
       part('rockets', '로켓', 200, 0, 0, 100, 100, true, 'break', '로켓 포드에 실린 로켓입니다. 부숴도 죽지 않지만 피해가 모두 본체로 전달됩니다.', { sourcePart: 'Rockets' }),
     ],
@@ -390,7 +394,7 @@ const originalEnemies = [
   {
     id: 'heavy-devastator', name: '거대 데버스테이터', faction: '오토마톤', source: wiki('Heavy_Devastator'), sourceRevision: 135122,
     main: main(750, 2, 0, 0),
-    shield: { hp: 800, armor: 4, label: '방패에 가리지 않은 부위를 조준', note: '방패를 피해서 머리·복부·배낭에 직접 맞히는 조건입니다. 방패 파괴 탄수와 방패를 통한 폭발은 포함하지 않습니다.' },
+    shield: { hp: 800, armor: 4, label: '방패에 가리지 않은 부위를 조준', note: '방패를 피해서 머리·복부·배낭을 직접 맞힐 수 있습니다.' },
     note: '방패 자체에 맞은 탄은 아래 부위의 직격 피해가 아닙니다. 작은 얼굴이나 측면·후방에서 드러나는 배낭을 노리세요.',
     // Every part matches Wiki Anatomy revision 139373 (checked 2026-10-22).
     // Parts after the legacy ones were added then.
@@ -525,14 +529,22 @@ const originalEnemies = [
 const enemyOrder = ["scavenger","spore-burst-scavenger","noxious-scavenger","bile-spitter","pouncer","hunter-hardened","predator-hunter","spore-burst-hunter","warrior-hardened","alpha-warrior","bile-warrior","rupture-warrior","spore-burst-warrior","hive-guard","brood-commander","alpha-commander","nursing-spewer","bile-spewer-armored","rupture-spewer","noxious-spewer","stalker","predator-stalker","charger","behemoth","spore-charger","rupture-charger","impaler","shrieker","dragonroach","bile-titan","spore-burst-bile-titan","hive-lord","trooper","jet-brigade-trooper","pyro-trooper","brawler","commissar","jet-brigade-commissar","rocket-raider","incendiary-rocket-raider","assault-raider","marauder","mg-raider","jet-brigade-mg-raider","berserker","radical","agitator","devastator","rocket-devastator","heavy-devastator","conflagration-devastator","incendiary-mg-devastator","jet-brigade-devastator","scout-strider","reinforced-strider","hulk","hulk-bruiser","hulk-obliterator","hulk-firebomber","jet-brigade-hulk-scorcher","jet-brigade-hulk-bruiser","annihilator-tank","shredder-tank","barrager-tank","bunker-turret","aa-emplacement","mortar-emplacement","gunship","dropship","dropship-base","war-strider","factory-strider","vox-engine","voteless-light","voteless-medium","voteless-heavy","wretch","overseer","elevated-overseer","crescent-overseer","watcher","obtruder","fleshmob","crusher","harvester","veracitor","gatekeeper","stingray","warp-ship","leviathan"];
 const factionOrder = ['테르미니드', '오토마톤', '일루미닛'];
 const enemyRank = new Map(enemyOrder.map((id, index) => [id, index]));
-// Explicit instance counts in the reviewed Fleshmob anatomy (revision 135182).
-// Keep the imported source data and all legacy single-part inputs unchanged.
-const countedEnemies = [...originalEnemies, ...expandedEnemies, ...additionalEnemies].map(enemy => enemy.id !== 'fleshmob' ? enemy : {
+// Explicit instance counts in the reviewed wiki anatomy part names ('Claws (2)', 'Legs (4)'; the Fleshmob from
+// revision 135182, every enemy since 2026-11-30 so the blast buttons reach them: user request). Keep the imported
+// source data and all legacy single-part inputs unchanged.
+// Parts that stay where they are once broken and let excess damage overflow: shooting the same spot keeps passing
+// damage to main (hd2-armor-inspector's rule, user decision 2026-11-30, only for parts that stay; limbs, claws, wings,
+// chunks and plates that expose something underneath come off or change, so they are left out). Not the Harvester's
+// eye: the HD2 project's in-game tests showed shots into a broken eye pass nothing to main (game build 25480438,
+// 2026-12-03, a correction the user asked for); the shot that breaks it passes all its damage.
+const STAYS_WHEN_BROKEN = { harvester: ['carapace-weakspot'], impaler: ['butt'], 'vox-engine': ['sarcophagus', 'undercarriage'], 'warp-ship': ['rear-fuselage'] };
+const countedEnemies = [...originalEnemies, ...expandedEnemies, ...additionalEnemies].map(enemy => ({
   ...enemy, parts: enemy.parts.map(part => {
     const count = part.sourcePart?.match(/\((\d+)\)$/)?.[1];
-    return count ? { ...part, count: Number(count) } : part;
+    const stays = STAYS_WHEN_BROKEN[enemy.id]?.includes(part.id);
+    return count || stays ? { ...part, ...(count && { count: Number(count) }), ...(stays && { staysWhenBroken: true }) } : part;
   }),
-});
+}));
 export const enemies = countedEnemies.sort((a, b) =>
   factionOrder.indexOf(a.faction) - factionOrder.indexOf(b.faction)
   || (enemyRank.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (enemyRank.get(b.id) ?? Number.MAX_SAFE_INTEGER)
