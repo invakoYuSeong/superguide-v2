@@ -5,7 +5,7 @@ import { armors, armorPassives, armorWeights, armorCheckedAt } from '../../data/
 import { armorImages } from '../../data/armor-images.js';
 import { warbonds } from '../../data/warbonds.js';
 import { num } from '../../core/explain.js';
-import { helldiverStats, gameCatalogBuild } from '../../data/game-catalog.js';
+import { helldiverStats } from '../../data/game-catalog.js';
 import { search, personalNames, collabKeywords } from '../../core/search.js';
 import { html, render, $, $$, badge, external, icon } from '../dom.js';
 import { L, lang } from '../../core/i18n.js';
@@ -132,7 +132,7 @@ function helldiverRows(weight) {
   // A part's share of a hit times the armor's damage taken; armor of 100 or less leaves the head at its share (wiki
   // Helldiver page, Full Armor Table: the head stays 150% at 50 and 100, 112.5% at 150).
   const [head, body, arm] = [d.parts.head, d.parts.body, d.parts.arm].map(([, share]) => share);
-  const note = L(`${name} 방어구 기준입니다. 무게별 속도·기력 배율과 받는 피해는 게임 코드 값(빌드 ${gameCatalogBuild})입니다.`, `For ${String(name).toLowerCase()} armor. The speed and stamina multipliers and the damage taken by weight are the game code's (build ${gameCatalogBuild}).`);
+  const note = L(`${name} 방어구 기준입니다.`, `For ${String(name).toLowerCase()} armor.`);
   const rows = [
     [L('받는 피해', 'Damage taken'), `×${num(taken)}`, '', L(`장갑 등급 ${rating}`, `armor rating ${rating}`)],
     [L('부위별 받는 피해', 'Damage taken by part'), `${pc(head * Math.min(1, taken))} · ${pc(body * taken)} · ${pc(arm * taken)} · ${pc(d.explosive * taken)}`, '', L('머리 · 몸 · 팔다리 · 폭발. 엎드리거나 쓰러져 있으면 폭발 피해가 90% 줄어듭니다(위키)', 'head · body · arms and legs · explosions. Prone or ragdolled, explosive damage drops by 90% (wiki)')],
