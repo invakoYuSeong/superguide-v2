@@ -158,6 +158,15 @@ export function photoButton(enemy, target) {
     <img src="${photo.thumbnail}" alt="" width="${tw}" height="${th}" loading="lazy" decoding="async" style="${style}"><span class="zoom">${icon('expand', 14)}</span></button>`;
 }
 
+// The wiki picture and the 3D model one at a time, switched by tabs above them (user request 2026-12-03; the clicks are
+// handled in ui/views/enemy.js, data-view-tab). A view with nothing to show is left out, and a single view has no tabs.
+export function viewTabs(views) {
+  const shown = views.filter(([, , content]) => content && (!Array.isArray(content) || content.length));
+  if (shown.length < 2) return shown.map(([, , content]) => content);
+  return html`<div class="segmented view-tabs" role="group" aria-label="${L('보기', 'View')}">${shown.map(([key, label], i) => html`<button type="button" data-view-tab="${key}" aria-pressed="${i === 0}">${label}</button>`)}</div>
+    ${shown.map(([key, , content], i) => html`<div class="view-pane" data-view-pane="${key}"${i ? raw(' hidden') : ''}>${content}</div>`)}`;
+}
+
 export function photosSheet(enemy, targetId, backBtn) {
   const target = enemy.parts.find(part => part.id === targetId);
   const photos = combatImages[enemy.id]?.[targetId] || [];
@@ -165,9 +174,9 @@ export function photosSheet(enemy, targetId, backBtn) {
     label: `${T(enemy.name)} ${T(target.name)} ${L('사진', 'photos')}`,
     content: html`<div class="sheet-top"><span>${L('부위 위치', 'Part location')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
       <div class="sheet-content image-viewer">${backBtn}<h2 id="sheet-title" style="font-size:20px">${enemy.name} · ${target.name}</h2><p class="muted">${target.tip}${enemy.id === 'harvester' ? L(' 좌우는 적의 몸 기준입니다.', ' Left and right are from the enemy\'s point of view.') : ''}</p>
-      ${photos.map(photo => { const caption = photo.caption || (target.next ? (photo.stage === 'initial' ? L('① 장갑이 남아 있는 상태', '① With the armor still on') : L('② 장갑을 벗긴 뒤 드러난 부위', '② Exposed once the armor is off')) : target.name);
-        return html`<figure><figcaption>${caption}</figcaption><img src="${photo.src}" alt="${L(`${enemy.name} ${caption} — 색칠된 영역이 조준 부위`, `${T(enemy.name)} ${T(caption)} — the colored area is where to aim`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${external(photo.source, L('위키 원본 이미지', 'Original wiki image'))}</span></figure>`; })}
-      ${photoModel(enemy, target)}</div>`,
+      ${viewTabs([['photo', L('2D 사진', '2D photo'), photos.length ? photos.map(photo => { const caption = photo.caption || (target.next ? (photo.stage === 'initial' ? L('① 장갑이 남아 있는 상태', '① With the armor still on') : L('② 장갑을 벗긴 뒤 드러난 부위', '② Exposed once the armor is off')) : target.name);
+        return html`<figure><figcaption>${caption}</figcaption><img src="${photo.src}" alt="${L(`${enemy.name} ${caption} — 색칠된 영역이 조준 부위`, `${T(enemy.name)} ${T(caption)} — the colored area is where to aim`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${external(photo.source, L('위키 원본 이미지', 'Original wiki image'))}</span></figure>`; }) : null],
+        ['model', L('3D 모델', '3D model'), photoModel(enemy, target)]])}</div>`,
   };
 }
 
@@ -242,9 +251,8 @@ export function anatomySheet(enemy, index) {
       <div class="sheet-content image-viewer"><h2 id="sheet-title" style="font-size:20px">${enemy.name} · ${name}</h2>
       ${lang === 'en' ? '' : html`<p class="faint">${L('위키 이름', 'Wiki name')}: ${row.name}${row.count ? ` (${row.count})` : ''}</p>`}
       ${tips.map(tip => html`<p class="muted">${tip}</p>`)}${notes.map(note => html`<p class="muted">${note}</p>`)}
-      ${photo ? html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${name} — 색칠된 영역이 이 부위`, `${T(enemy.name)} ${row.name} — the colored area is this part`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${external(photo.source, L('위키 원본 이미지', 'Original wiki image'))}</span></figure>`
-        : html`<p class="faint">${L('위키에 이 부위의 이미지가 없습니다.', 'The wiki has no image of this part.')}</p>`}
-      ${anatomyModel(enemy, row)}
+      ${photo ? viewTabs([['photo', L('2D 사진', '2D photo'), html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${name} — 색칠된 영역이 이 부위`, `${T(enemy.name)} ${row.name} — the colored area is this part`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${external(photo.source, L('위키 원본 이미지', 'Original wiki image'))}</span></figure>`], ['model', L('3D 모델', '3D model'), anatomyModel(enemy, row)]])
+        : html`${html`<p class="faint">${L('위키에 이 부위의 이미지가 없습니다.', 'The wiki has no image of this part.')}</p>`}${anatomyModel(enemy, row)}`}
       <dl class="anatomy-facts">${ANATOMY_COLUMNS.slice(1).map(([key, label, tip]) => html`<div><dt>${label}</dt><dd><b>${cells[key]}</b><p>${tip}</p></dd></div>`)}</dl>
       <p class="sources" style="margin-top:12px">${external(`${enemy.source}#Anatomy`, L('위키 Anatomy', 'Wiki Anatomy'))}<span>${L(`위키 판 ${enemyAnatomy[enemy.id].revision}`, `wiki revision ${enemyAnatomy[enemy.id].revision}`)}</span></p></div>`,
   };

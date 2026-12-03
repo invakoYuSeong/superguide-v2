@@ -916,6 +916,11 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .picker-toggle { display: none; }
 
 .enemy-hero { display: grid; grid-template-columns: 140px 1fr; gap: 20px; padding: 18px; align-items: center; }
+.enemy-hero { position: relative; }
+.enemy-hero .hero-zoom { position: absolute; top: 8px; left: 8px; width: 30px; height: 30px; }
+.render-gallery img { object-fit: contain; max-height: 70vh; }
+.view-tabs { justify-self: start; }
+.view-pane[hidden] { display: none !important; }
 .enemy-hero img { width: 140px; height: 110px; object-fit: contain; }
 .enemy-hero h1 { font-size: 26px; font-weight: 800; margin: 2px 0 6px; }
 .enemy-hero .note { max-width: none; }

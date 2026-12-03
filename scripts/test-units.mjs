@@ -51,6 +51,11 @@ for (const photo of photos) for (const src of [photo.src, photo.thumbnail].filte
   if (anatomy[src]) ok(sha256(await readFile(new URL(src.replace(/^\.\//, ''), dist))) === anatomy[src].sha256, `${src}: WebP matches manifest`);
 }
 for (const image of [...Object.values(pickerEnemyImages), ...Object.values(pickerStructureImages)]) if (image?.src) ok(await exists(image.src), `missing portrait ${image.src}`);
+// The enemy page's large view of the 2D renders (enemy-render-images.js renderGallery).
+{
+  const { renderGallery } = await import('../dist/data/enemy-render-images.js');
+  for (const [id, shots] of Object.entries(renderGallery)) for (const [view, src] of shots) ok(await exists(src), `${id} ${view}: missing render ${src}`);
+}
 for (const side of factionSides) ok(await exists(side.icon), `missing faction icon ${side.icon}`);
 
 // --- Cross references ----------------------------------------------------------------

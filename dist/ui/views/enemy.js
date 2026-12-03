@@ -8,6 +8,7 @@ import { personalProfiles, personalUnsupported } from '../../core/personal-comba
 import { personalWeapons } from '../../data/personal-weapons.js';
 import { weaponImages } from '../../data/weapon-images.js';
 import { pickerEnemyImages } from '../../data/selector-images.js';
+import { renderGallery } from '../../data/enemy-render-images.js';
 import { wikiIcons } from '../../data/wiki-icons.js';
 import { enemyPages, difficultyNames } from '../../data/enemy-pages.js';
 import { ignitionOf } from '../../data/enemy-ignition.js';
@@ -279,8 +280,10 @@ function hero(enemy) {
     // Enemies that can call reinforcements (wiki Behavior): worth killing first.
     ...(info?.reinforcements ? [[L('증원 호출', 'Calls reinforcements'), REINFORCEMENTS[info.reinforcements]]] : []),
   ];
+  // A small button at the panel's top left opens the enemy's 2D renders large in the side sheet (user request 2026-12-03).
+  const zoom = renderGallery[enemy.id]?.length ? html`<button class="icon-button hero-zoom" type="button" data-render-gallery aria-label="${L('썸네일 이미지 크게 보기', 'View the picture large')}" title="${L('썸네일 이미지 크게 보기', 'View the picture large')}">${icon('expand', 16)}</button>` : '';
   return html`<section class="panel enemy-hero" data-faction="${enemy.faction}">
-    ${portrait(enemy, '', true)}
+    ${zoom}${portrait(enemy, '', true)}
     <div><span class="faction-tag">${enemy.faction}${sub ? html` · ${sub.name}` : ''}</span>${sizeTag(enemy)}<h1>${enemy.name}</h1>
       <div class="vitals">${vitals.map(([label, value]) => html`<span>${label}<b>${value}</b></span>`)}</div>
       <p class="note">${enemy.note}</p>
@@ -730,6 +733,28 @@ function showMatchupSheet(keepScroll = false) {
   }
 }
 
+// The enemy's 2D renders (the HD2 project's, of the game model) large in the side sheet, one side at a time by tabs,
+// the three-quarter view (the thumbnail's) first (user request 2026-12-03).
+const VIEW_NAMES = { q34: L('비스듬히', 'Three-quarter'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('위에서', 'From above') };
+const galleryTabs = (enemy, shots) => {
+  const ordered = Object.keys(VIEW_NAMES).map(view => shots.find(shot => shot[0] === view)).filter(Boolean);
+  return html`<div class="segmented view-tabs" role="group" aria-label="${L('구도', 'View')}">${ordered.map(([view], i) => html`<button type="button" data-view-tab="${view}" aria-pressed="${i === 0}">${VIEW_NAMES[view]}</button>`)}</div>
+    ${ordered.map(([view, src, width, height], i) => html`<figure class="view-pane" data-view-pane="${view}"${i ? raw(' hidden') : ''}><img src="${src}" alt="${enemy.name} · ${VIEW_NAMES[view]}" width="${width}" height="${height}" decoding="async"></figure>`)}`;
+};
+// A tab of a sheet's views (data-view-tab, here and in ui/views/enemy-extra.js viewTabs) shows its pane.
+function switchView(button) {
+  const box = button.closest('.sheet-content') ?? button.parentElement.parentElement, key = button.dataset.viewTab;
+  for (const tab of button.parentElement.querySelectorAll('[data-view-tab]')) tab.setAttribute('aria-pressed', String(tab === button));
+  for (const pane of box.querySelectorAll('[data-view-pane]')) pane.hidden = pane.dataset.viewPane !== key;
+}
+function openGallery() {
+  const enemy = enemyById.get(state.enemy), shots = renderGallery[enemy.id] ?? [];
+  ctx.openSheet(html`<div class="sheet-top"><span>${enemy.name} · ${L('2D 이미지', '2D images')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
+    <div class="sheet-content image-viewer render-gallery"><h2 id="sheet-title" style="font-size:20px">${enemy.name}</h2>
+      ${galleryTabs(enemy, shots)}
+    </div>`, { wide: true, label: L(`${enemy.name} 2D 이미지`, `${T(enemy.name)} 2D images`) });
+}
+
 async function openPhotos(targetId) {
   const enemy = enemyById.get(state.enemy);
   const mod = await loadExtra();
@@ -866,7 +891,9 @@ function onClick(event) {
     state.distance = Number(target.dataset.distance); renderMain(); syncUrl();
   } else if (target.dataset.modePick) {
     state.weapon ||= selectedWeaponId(); state.mode = target.dataset.modePick; resetAssumption(); renderMain(); syncUrl();
-  } else if (target.dataset.photo) openPhotos(target.dataset.photo);
+  } else if (target.hasAttribute('data-render-gallery')) openGallery();
+  else if (target.dataset.viewTab) switchView(target);
+  else if (target.dataset.photo) openPhotos(target.dataset.photo);
   else if (target.dataset.anatomy) openAnatomy(Number(target.dataset.anatomy));
   else if (target.dataset.compareAdd) togglePick(target.dataset.compareAdd, target.dataset.compareMode);
   else if (target.hasAttribute('data-compare-clear')) { compare.picks = []; compare.part = ''; renderMain(); }
