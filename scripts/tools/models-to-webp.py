@@ -62,10 +62,36 @@ def write_glb(doc, views):
     )
 
 
+# The HD2 project's working notes inside a model (long sentences in its extras: how a part or colour was found) are
+# not shipped with the site (user decision 2026-12-03). The site reads only short extras (piece names, `hidden`,
+# `기본_보임`), so an extras string longer than NOTE_LENGTH characters is dropped.
+NOTE_LENGTH = 40
+
+
+def scrub(node, in_extras=False):
+    """Drop the long note strings under every `extras`; returns (new node, whether anything was dropped)."""
+    if isinstance(node, list):
+        pairs = [scrub(v, in_extras) for v in node]
+        return [v for v, _ in pairs], any(c for _, c in pairs)
+    if isinstance(node, dict):
+        out, changed = {}, False
+        for key, value in node.items():
+            if in_extras and isinstance(value, str) and len(value) > NOTE_LENGTH:
+                changed = True
+                continue
+            out[key], c = scrub(value, in_extras or key == "extras")
+            changed = changed or c
+        return out, changed
+    return node, False
+
+
 def shrink(data, size, quality):
     doc, binary = read_glb(data)
+    doc, scrubbed = scrub(doc)
     images = doc.get("images", [])
-    if not images or all(image.get("mimeType") == "image/webp" for image in images):
+    if (
+        not images or all(image.get("mimeType") == "image/webp" for image in images)
+    ) and not scrubbed:
         return None
     views = [
         binary[v.get("byteOffset", 0) : v.get("byteOffset", 0) + v["byteLength"]]
@@ -112,7 +138,7 @@ def main():
             data = path.read_bytes()
             result = shrink(data, args.size, args.quality)
             if result is None:
-                print(f"SKIP {path.name}: no JPEG texture")
+                print(f"SKIP {path.name}: no JPEG texture, no note to reword")
                 continue
             target = (args.out / path.name) if args.out else path
             target.parent.mkdir(parents=True, exist_ok=True)
