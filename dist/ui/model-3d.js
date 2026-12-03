@@ -22,10 +22,10 @@ const GREEN = '#3ddc68'; // a highlighted part, as the wiki's anatomy images mar
 // ground, by eye), hang = lowest point this many metres up and the camera low, for a structure that hangs from a cave
 // ceiling (the Spore Lung: show its underside). Sat on the ground (user requests 2026-12-03): the Void Blossom (its stem
 // reached 0.17 m below), the Bunker Turret, Anti-Air and Mortar Emplacements (their pyramid bases about 2.3 m down), and
-// the Gunship and Dropship (sunk into the ground).
+// the Gunship, Dropship, Warp Ship, Stingray and Leviathan (sunk into the ground).
 const FIX = { 'il_spawner.glb': { turn: 1, lift: 0.75 }, 'il_scrambler_battery.glb': { turn: 1.5, ground: true }, 'hive_world_spore_lung.glb': { hang: 6 },
   ...Object.fromEntries(['rift_spores_obj.glb', 'assembled/cyborg_turret_small_autocannon.glb', 'assembled/cyborg_turret_autocannons.glb', 'assembled/cyborg_turret_mortar.glb',
-    'assembled/cyborg_gunship.glb', 'cyborg_dropship.glb'].map(file => [file, { ground: true }])) };
+    'assembled/cyborg_gunship.glb', 'cyborg_dropship.glb', 'illuminate_dropship.glb', 'illuminate_attack_ship.glb', 'assembled/illuminate_war_machine.glb'].map(file => [file, { ground: true }])) };
 const ABOVE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02); // keeps what is above the ground
 
 // The box of a model's points (above the ground only, with `above`: the tunnels below would push the camera far away;
