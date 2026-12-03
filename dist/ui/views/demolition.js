@@ -170,7 +170,7 @@ const structureImage = (structure, size = 44) => {
 function forceScale(structure) {
   return html`<div class="force-scale">${structure.routes.map(route => html`<div class="force-row">
     <span>${route.name}${route.explosiveOnly ? html` <span class="faint">· ${blastIcon()}${L('내부 폭발만', 'explosions inside only')}</span>` : ''}</span>
-    <span class="force-bar" role="img" aria-label="${route.healthOnly ? L('철거력으로는 부서지지 않음', 'No demolition force destroys it') : route.threshold == null ? L('필요한 철거력 미확인', 'Demolition force needed is unverified') : L(`철거력 ${route.threshold} 필요`, `Needs demolition force ${route.threshold}`)}"><i style="width:${(route.threshold ?? 0) / MAX_FORCE * 100}%"></i></span>
+    <span class="force-bar" role="img" aria-label="${route.healthOnly ? L('철거력으로는 부서지지 않음', 'No demolition force destroys it') : route.threshold == null ? L('필요한 철거력 미확인', 'Demolition force needed is unverified') : L(`철거력 ${route.threshold} 필요`, `Needs demolition force ${route.threshold}`)}"><i style="width:${(route.threshold ?? 0) / MAX_FORCE * 100}%${route.threshold ? `;background-size:${MAX_FORCE / route.threshold * 100}% 100%` : ''}"></i></span>
     <b class="num">${thresholdText(route)}</b></div>`)}</div>`;
 }
 
