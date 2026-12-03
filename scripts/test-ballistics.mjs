@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { ballisticsOutput } from './build-ballistics.mjs';
 import { projectileBallistics } from '../dist/data/ballistics.js';
-import { dragOf, falloffAt, distanceAt, trajectory, ballisticsOf, speedAt, timeAt } from '../dist/core/ballistics.js';
+import { dragOf, falloffAt, distanceAt, trajectory, ballisticsOf, speedAt, timeAt, arcAt, farthestArc, GAME_GRAVITY, MUZZLE_HEIGHT } from '../dist/core/ballistics.js';
 import { num } from '../dist/core/explain.js';
 import { hitDamage, solveMatchup } from '../dist/core/combat.js';
 import { compareAttacks } from '../dist/core/compare.js';
@@ -132,5 +132,30 @@ check(compareAttacks(hulk, [{ weaponId: 'anti-materiel' }], { distance: 100 }).e
 check(compareAttacks(hulk, [{ weaponId: 'anti-materiel' }]).entries[0].hits === fewest(0), 'comparison defaults to 0 m');
 
 const linked = modes.filter(mode => mode.record).length;
+
+// Range by angle (user request 2026-11-30): without drag it is the textbook v^2 sin(2a) / g; with it, the 40 mm grenade
+// goes farthest near 30 degrees, not 45; a shot whose lifetime ends it in the air (the Eruptor's 1 s) has no landing.
+{
+  const plain = { velocity: 50, gravity: 1, lifetime: 0, caliber: 0, mass: 1, drag: 0 };
+  for (const deg of [10, 30, 45]) near(arcAt(plain, deg).range, 50 ** 2 * Math.sin(2 * deg * Math.PI / 180) / GAME_GRAVITY, 0.1, `no-drag range at ${deg} degrees`);
+  check(farthestArc(plain).deg === 45, 'no drag: 45 degrees is farthest');
+  const grenade = farthestArc(projectileBallistics['GL-21_P']);
+  check(grenade.deg === 30 && Math.round(grenade.range) === 111, `40 mm grenade farthest at 30 degrees, 111 m (${grenade.deg}, ${grenade.range})`);
+  check(arcAt(projectileBallistics['R-36_P'], 30) === null, 'the Eruptor round ends in the air');
+  // The standing weapon height is the game's weapon attach joint (user request 2026-11-30); from it the shot lands
+  // farther than back at muzzle height.
+  const sheet = JSON.parse(await readFile(new URL('../db/source/game_sheets/system.json', import.meta.url), 'utf8')).헬다이버_조작.관절_높이_m;
+  check(MUZZLE_HEIGHT === sheet.attach_weapon.높이, `weapon height ${MUZZLE_HEIGHT} is the sheet's attach_weapon`);
+  // The 3D view's Helldiver is the game model (blast-3d.js), its head tip joint where the sheet has it.
+  const view3d = await readFile(new URL('../dist/ui/blast-3d.js', import.meta.url), 'utf8');
+  const diverInfo = JSON.parse(await readFile(new URL('../db/source/game_sheets/character_models/avatar_helldiver_info.json', import.meta.url), 'utf8'));
+  check(diverInfo.높이_m.head_tip_관절_바인드 === sheet.head_tip.높이, 'the 3D Helldiver model is as tall as the head tip joint');
+  const glb = await readFile(new URL('../dist/assets/character-models/avatar_helldiver.glb', import.meta.url)).catch(() => null);
+  check(view3d.includes('avatar_helldiver.glb') && glb?.toString('latin1', 0, 4) === 'glTF', 'the 3D view draws the Helldiver model');
+  // The default B-01 Helldiver in the game's colours (user request 2026-12-01), its texture in WebP like the other models.
+  const diverJson = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)));
+  check(diverJson.images?.length && diverJson.images.every(image => image.mimeType === 'image/webp'), 'the Helldiver model has its colour texture, in WebP (python scripts/tools/models-to-webp.py)');
+  check(arcAt(projectileBallistics['GL-21_P'], 5, 1.5).range > arcAt(projectileBallistics['GL-21_P'], 5).range, 'a raised muzzle lands farther');
+}
 
 console.log(`PASS ballistics: ${checks} checks (${Object.keys(projectileBallistics).length} projectile records, ${linked} combat modes with a projectile record).`);
