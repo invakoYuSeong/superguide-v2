@@ -2,7 +2,7 @@
 import { structures, demolitionProfiles, demolitionCheckedAt, demolitionSource, structureDamageSource } from '../../data/demolition-data.js';
 import { pickerStructureImages } from '../../data/structure-images.js';
 import { structureObjectives } from '../../data/structure-objectives.js';
-import { structureModels } from '../../data/structure-models.js';
+import { structureRenders } from '../../data/structure-renders.js';
 import { wikiIcons } from '../../data/wiki-icons.js';
 import { stratagems, stratagemById, categories, categoryOf } from '../../core/catalog.js';
 import { solveDemolition, structureOverview, forceRange, hitCountOf } from '../../core/demolition.js';
@@ -89,9 +89,9 @@ const gearFields = w => ({ names: personalNames(w), text: [typeName(w.type), gro
 const gearIcon = (w, size = 40) => weaponImages[w.id]?.src ? html`<img src="${weaponImages[w.id].src}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" style="width:${size}px;height:${size}px;object-fit:contain">` : '';
 
 let root, ctx, renderedBy = null;
-// tacticsOpen: the Tactics fold starts open and keeps the player's choice across structures; modelOpen: the 3D model
+// tacticsOpen: the Tactics fold starts open and keeps the player's choice across structures; imagesOpen: the pictures
 // fold starts closed and keeps it too.
-const state = { hitPct: {}, by: 'structure', structure: null, weapon: null, gear: null, mode: null, shieldCleared: false, jammerDisabled: false, q: '', gearQ: '', tacticsOpen: true, modelOpen: false };
+const state = { hitPct: {}, by: 'structure', structure: null, weapon: null, gear: null, mode: null, shieldCleared: false, jammerDisabled: false, q: '', gearQ: '', tacticsOpen: true, imagesOpen: false };
 
 // --- Text -----------------------------------------------------------------------------
 const OUTCOME = {
@@ -192,15 +192,28 @@ function missionsBlock(structure) {
       <a href="${item.wiki}" target="_blank" rel="noopener noreferrer">${lang === 'en' ? titleCase(item.en) : item.name}<span aria-hidden="true"> ↗</span></a>${range(item) ? html` <span class="faint">· ${range(item)}${item.max != null && item.max < 10 ? L(' (난이도 10에는 없음)', ' (not at difficulty 10)') : ''}</span>` : ''}</li>`)}</ul></div>`;
 }
 
-// The game's 3D model of the structure (ui/model-3d.js, user decision 2026-12-01): a fold, closed at first; the view
-// and three.js load only once it is open.
-const loadModel3d = () => import('../model-3d.js').catch(console.error);
-function modelBlock(structure) {
-  const files = structureModels[structure.id];
-  if (!files?.length) return '';
-  if (state.modelOpen) loadModel3d();
-  return html`<details class="fold demo-3d" data-demo-3d ${state.modelOpen ? raw('open') : ''}><summary><span class="note" style="font-weight:650;color:var(--text)">${L('3D 모델', '3D model')}</span></summary>
-    <model-3d class="model-3d" data-folder="structure-models" data-ground data-files="${JSON.stringify(files)}"></model-3d></details>`;
+// The structure's pictures, the HD2 project's 2D renders of the game models (user decision 2026-12-03, in place of the
+// 3D model: sharper and lighter): a fold, closed at first, one model and one view at a time by tabs; a picture loads
+// once shown. Views as on the enemy page: quarter view (45 degrees round, from above), front, side, three-quarter view.
+const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('쓰리쿼터뷰', 'Three-quarter view') };
+function imageBlock(structure) {
+  const models = structureRenders[structure.id];
+  if (!models?.length) return '';
+  const views = Object.keys(VIEW_NAMES).filter(view => models.some(([, shots]) => shots.some(shot => shot[0] === view))), first = views[0];
+  return html`<details class="fold demo-images" data-demo-images ${state.imagesOpen ? raw('open') : ''}><summary><span class="note" style="font-weight:650;color:var(--text)">${L('이미지', 'Pictures')}</span></summary>
+    <div class="demo-images-body" data-model="0" data-view="${first}">
+      ${models.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${models.map((model, i) => html`<button type="button" data-render-model="${i}" aria-pressed="${i === 0}">${L(`모델 ${i + 1}`, `Model ${i + 1}`)}</button>`)}</div>` : ''}
+      <div class="segmented" role="group" aria-label="${L('구도', 'View')}">${views.map(view => html`<button type="button" data-render-view="${view}" aria-pressed="${view === first}">${VIEW_NAMES[view]}</button>`)}</div>
+      ${models.map(([, shots], i) => shots.map(([view, src, width, height]) => html`<figure data-model="${i}" data-view="${view}"${i === 0 && view === first ? '' : raw(' hidden')}><img src="${src}" alt="${structure.name} · ${VIEW_NAMES[view]}" width="${width}" height="${height}" loading="lazy" decoding="async"></figure>`))}
+    </div></details>`;
+}
+// A model or view tab of the pictures shows the picture of the chosen model from the chosen side.
+function switchPicture(button) {
+  const body = button.closest('.demo-images-body');
+  if (button.dataset.renderModel != null) body.dataset.model = button.dataset.renderModel;
+  else body.dataset.view = button.dataset.renderView;
+  for (const tab of button.parentElement.querySelectorAll('button')) tab.setAttribute('aria-pressed', String(tab === button));
+  for (const figure of body.querySelectorAll('figure')) figure.hidden = figure.dataset.model !== body.dataset.model || figure.dataset.view !== body.dataset.view;
 }
 
 function structurePanel(structure) {
@@ -209,7 +222,7 @@ function structurePanel(structure) {
     <div style="display:flex;gap:14px;align-items:center">${structureImage(structure, 56)}<div><span class="faction-tag">${structure.faction}</span><h2 style="font-size:22px;font-weight:800">${structure.name}</h2></div></div>
     <p class="muted">${structure.tip}</p>
     ${structure.tactics ? html`<details class="fold demo-tactics" data-demo-tactics ${state.tacticsOpen ? raw('open') : ''}><summary><span class="note" style="font-weight:650;color:var(--text)">${L('공략 요령', 'Tactics')}</span></summary><ul class="notes">${structure.tactics.map(line => html`<li>${line}</li>`)}</ul></details>` : ''}
-    ${modelBlock(structure)}
+    ${imageBlock(structure)}
     ${structure.tips ? html`<div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('실전 팁', 'Field tips')}</div><ul class="notes">${structure.tips.map(line => html`<li>${line}</li>`)}</ul></div>` : ''}
     <div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('필요한 철거력', 'Demolition force needed')} <span class="faint" style="font-weight:500">· ${L('한 번의 명중·폭발 기준, 합산 안 됨', 'per single hit or explosion; does not add up')}</span></div>${forceScale(structure)}</div>
     ${h ? html`<p class="note">${L(html`${structure.routes.every(route => route.healthOnly) ? '체력으로만' : '체력으로도'} 부술 수 있습니다: <b style="color:var(--text)">체력 ${num(h.hp)}</b> · 장갑 ${h.armor} · 내구도 ${h.durability}%${h.exdr < 0 ? ` · 폭발 피해 ×${num(1 - h.exdr / 100)}` : ''}`, html`It can ${structure.routes.every(route => route.healthOnly) ? 'only' : 'also'} be destroyed through health: <b style="color:var(--text)">health ${num(h.hp)}</b> · armor ${h.armor} · durability ${h.durability}%${h.exdr < 0 ? ` · explosion damage ×${num(1 - h.exdr / 100)}` : ''}`)}</p>` : ''}
@@ -413,7 +426,7 @@ export function mount(container, context) {
   // <details> toggle does not bubble: listen in the capture phase.
   root.addEventListener('toggle', event => {
     if (event.target.matches?.('[data-demo-tactics]')) state.tacticsOpen = event.target.open;
-    if (event.target.matches?.('[data-demo-3d]')) { state.modelOpen = event.target.open; if (event.target.open) loadModel3d(); }
+    if (event.target.matches?.('[data-demo-images]')) state.imagesOpen = event.target.open;
   }, true);
   root.addEventListener('click', event => {
     const target = event.target.closest('button');
@@ -423,6 +436,7 @@ export function mount(container, context) {
     else if (target.dataset.weapon) { state.weapon = target.dataset.weapon; state.mode = null; renderResult(); syncUrl(); scrollToResult(); }
     else if (target.dataset.gear) { state.gear = target.dataset.gear; state.mode = null; renderResult(); syncUrl(); scrollToResult(); }
     else if (target.dataset.modePick) { state.mode = target.dataset.modePick; renderResult(); syncUrl(); }
+    else if (target.dataset.renderModel != null || target.dataset.renderView) switchPicture(target);
   });
   root.addEventListener('change', event => {
     if (event.target.dataset.demoPct) { state.hitPct[event.target.dataset.demoPct] = Number(event.target.value); renderResult(); return; }

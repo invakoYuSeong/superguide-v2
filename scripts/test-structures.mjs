@@ -188,25 +188,19 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
   const view = await readFile(new URL('../dist/ui/views/demolition.js', import.meta.url), 'utf8');
   ok(view.includes('route.explosiveOnly ? blastIcon('), 'explosive-only thresholds carry the explosion marker');
 }
-// The demolition tab's 3D models (data/structure-models.js, from the HD2 project; user decision 2026-12-01): every
-// listed structure exists and every file is a glTF in dist/assets/structure-models; every structure but the stalker
-// lair (no object of its own in the game) and three whose models were paired with the wrong object (left out until the
-// HD2 project replaces them, user 2026-12-01) has one; the large hole is the bug hole's third model, not the titan
-// hole's (user decision 2026-12-01). The panel offers them as a closed fold.
+// The demolition tab's pictures (data/structure-renders.js, the HD2 project's renders of the structures' models; user
+// decision 2026-12-03, in place of the 3D model): every structure but the stalker lair (no object of its own in the
+// game) has them, every file exists, and the panel offers them as a closed fold without the 3D view.
 {
-  const { structureModels } = await import('../dist/data/structure-models.js');
-  for (const [id, files] of Object.entries(structureModels)) {
-    ok(byId.has(id), `3D model for ${id}: a demolition structure`);
-    for (const file of files) {
-      const glb = await readFile(new URL(`../dist/assets/structure-models/${file}`, import.meta.url)).catch(() => null);
-      const json = glb?.toString('latin1', 0, 4) === 'glTF' && JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)));
-      ok(json && (json.images ?? []).every(image => image.mimeType === 'image/webp'), `${id}: ${file} is a glTF file with a WebP texture (python scripts/tools/models-to-webp.py)`);
-    }
+  const { structureRenders } = await import('../dist/data/structure-renders.js');
+  const { access } = await import('node:fs/promises');
+  for (const [id, models] of Object.entries(structureRenders)) {
+    ok(byId.has(id), `pictures for ${id}: a demolition structure`);
+    for (const [model, shots] of models) for (const [view, src] of shots) ok(await access(new URL(`../dist/${src.replace(/^\.\//, '')}`, import.meta.url)).then(() => true, () => false), `${id} ${model} ${view}: missing ${src}`);
   }
   const none = ['stalker-lair'];
-  ok(structures.every(item => none.includes(item.id) !== Boolean(structureModels[item.id])), `every structure but ${none.join(', ')} has a 3D model`);
-  ok(structureModels['titan-hole']?.[0] === 'colony_bug_spawner_01.glb' && structureModels['bug-hole'].at(-1) === 'bug_spawner_large_01.glb', 'the large bug hole model is the last of the bug hole, not the titan hole');
+  ok(structures.every(item => none.includes(item.id) !== Boolean(structureRenders[item.id])), `every structure but ${none.join(', ')} has pictures`);
   const view = await readFile(new URL('../dist/ui/views/demolition.js', import.meta.url), 'utf8');
-  ok(view.includes('data-demo-3d') && view.includes("import('../model-3d.js')"), 'the structure panel offers the 3D model, loaded when opened');
+  ok(view.includes('data-demo-images') && !view.includes('model-3d'), 'the structure panel offers the pictures, not the 3D model');
 }
 console.log(`PASS structures: ${checks} checks (${structures.length} structures, ${table.size} Demolition table rows, ${structures.filter(item => item.page).length} wiki pages, ${structures.filter(item => item.routes.some(route => route.threshold == null)).length} thresholds left 미확인, ${userRoutes.length} set by the user, ${Object.keys(moved).length} defences on the enemy page).`);

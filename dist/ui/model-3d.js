@@ -16,15 +16,13 @@ import { L } from '../core/i18n.js';
 
 const MODEL = '#a9b1b9'; // a model with no texture
 const GREEN = '#3ddc68'; // a highlighted part, as the wiki's anatomy images mark it
-// Models that come out of the game files turned or sunk (user requests 2026-12-01): turn = half turns about the
-// vertical (the battery three quarters, as the user picked), ground = sit the lowest point on the ground,
-// lift = raise by this many metres (the Warp Gate's foundation reaches 2.2 m down; 0.75 m sets its bottom step on the
-// ground, by eye), hang = lowest point this many metres up and the camera low, for a structure that hangs from a cave
-// ceiling (the Spore Lung: show its underside). Sat on the ground (user requests 2026-12-03): the Void Blossom (its stem
-// reached 0.17 m below), the Bunker Turret, Anti-Air and Mortar Emplacements (their pyramid bases about 2.3 m down), and
-// the Gunship, Dropship, Warp Ship, Stingray and Leviathan (sunk into the ground).
-const FIX = { 'il_spawner.glb': { turn: 1, lift: 0.75 }, 'il_scrambler_battery.glb': { turn: 1.5, ground: true }, 'hive_world_spore_lung.glb': { hang: 6 },
-  ...Object.fromEntries(['rift_spores_obj.glb', 'assembled/cyborg_turret_small_autocannon.glb', 'assembled/cyborg_turret_autocannons.glb', 'assembled/cyborg_turret_mortar.glb',
+// Models that come out of the game files turned or sunk: turn = half turns about the vertical, ground = sit the lowest
+// point on the ground, lift = raise by this many metres, hang = lowest point this many metres up and the camera low.
+// Sat on the ground (user requests 2026-12-03): the Bunker Turret, Anti-Air and Mortar Emplacements (their pyramid
+// bases about 2.3 m down), and the Gunship, Dropship, Warp Ship, Stingray and Leviathan (sunk into the ground). The
+// demolition structures' fixes went with their 3D models (user decision 2026-12-03).
+const FIX = {
+  ...Object.fromEntries(['assembled/cyborg_turret_small_autocannon.glb', 'assembled/cyborg_turret_autocannons.glb', 'assembled/cyborg_turret_mortar.glb',
     'assembled/cyborg_gunship.glb', 'cyborg_dropship.glb', 'illuminate_dropship.glb', 'illuminate_attack_ship.glb', 'assembled/illuminate_war_machine.glb'].map(file => [file, { ground: true }])) };
 const ABOVE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02); // keeps what is above the ground
 

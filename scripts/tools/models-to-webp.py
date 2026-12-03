@@ -1,6 +1,6 @@
 """Shrink the colour textures inside the site's 3D models (glb) to sized WebP.
 
-The HD2 project's models (dist/assets/enemy-models, structure-models) bake the game's colour into one 1024 px JPEG
+The HD2 project's models (dist/assets/enemy-models, character-models) bake the game's colour into one 1024 px JPEG
 each, about three quarters of every file. The 3D views draw a model a few hundred pixels across, so the texture is
 resized to SIZE px and re-encoded as WebP (EXT_texture_webp, which three.js's GLTFLoader reads), user request
 2026-12-01 (the site's load). Geometry, materials and every other buffer view stay as they are. A texture already
@@ -10,7 +10,7 @@ Run it after scripts/tools/import-game-sheets.mjs (which copies the JPEG models 
 scripts/build-blast-zones.mjs (which makes the enemies' shape-only copies).
 
 Usage: python scripts/tools/models-to-webp.py [--size 512] [--quality 80] [--out DIR] [glb ...]
-       (default: every glb in dist/assets/enemy-models and structure-models, rewritten in place; requires Pillow)
+       (default: every glb in dist/assets/enemy-models and character-models, rewritten in place; requires Pillow)
 """
 
 import argparse
@@ -26,7 +26,6 @@ root = pathlib.Path(__file__).resolve().parents[2]
 FOLDERS = [
     root / "dist" / "assets" / "enemy-models",
     root / "dist" / "assets" / "enemy-models" / "assembled",
-    root / "dist" / "assets" / "structure-models",
     root / "dist" / "assets" / "character-models",
 ]
 
