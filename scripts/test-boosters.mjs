@@ -28,7 +28,8 @@ for (const booster of boosters) {
   ok(Boolean(booster.description || booster.detail), `${booster.id}: nothing to say about it`);
   // Every number in the detail lines comes from the wiki page.
   const numbers = `${booster.detail || ''} ${booster.detailEn || ''}`.match(/\d+(?:\.\d+)?/g) || [];
-  for (const number of numbers) ok(page.text.includes(number), `${booster.id}: ${number} in the detail line is not on the wiki page`);
+  // ...or is one the user gave (userNumbers in booster_korean.json, user request 2026-11-30).
+  for (const number of numbers) ok(page.text.includes(number) || text.userNumbers?.includes(number), `${booster.id}: ${number} in the detail line is not on the wiki page`);
   ok(Boolean(booster.detail) === Boolean(booster.detailEn), `${booster.id}: detail needs both Korean and English`);
   // Icon: the original SVG, unchanged and safe.
   const bytes = await readFile(new URL(`../dist/${booster.icon.src.slice(2)}`, import.meta.url));

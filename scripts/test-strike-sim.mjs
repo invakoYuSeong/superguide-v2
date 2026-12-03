@@ -1,0 +1,54 @@
+// Strike simulation: dist/data/strike-sim.js is what build-strike-sim.mjs makes from the game data sheets and the
+// hd2-modding measurements, every key is an orbital or Eagle stratagem, and the simulation keeps its rules:
+// shells = per salvo x salvos (More Guns +1 when ship modules are on), the Gatling's one round in four explodes,
+// square barrages stay inside their square, Eagles keep their recorded drop count, the 500 kg lands short towards the Helldiver, smoke has no safe distance,
+// and the safe distance reaches past the knockdown radius plus the 3 m camera.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { strikeSim } from '../dist/data/strike-sim.js';
+import { orbitals, eagles } from '../dist/data/data-offense.js';
+import { buildStrikeSim, strikeSimText } from './build-strike-sim.mjs';
+
+let checks = 0;
+const ok = (value, message) => { assert(value, message); checks++; };
+
+ok(await readFile(new URL('../dist/data/strike-sim.js', import.meta.url), 'utf8') === strikeSimText(await buildStrikeSim()), 'strike-sim.js is out of date: run node scripts/build-strike-sim.mjs');
+const known = new Set([...orbitals, ...eagles].map(item => item.id));
+for (const id of Object.keys(strikeSim)) ok(known.has(id), `${id} is an orbital or Eagle stratagem`);
+
+const { gen, stats, safety, salvos, arrivalText, sqHalf } = await import('../dist/ui/strike-sim.js');
+// Values are not pinned (a balance patch must not stop deploys): only the rules.
+for (const [id, s] of Object.entries(strikeSim)) {
+  for (const mod of [true, false]) {
+    const ev = gen(s, { mod, dist: 45, seed: 3 });
+    ok(ev.length > 0 && ev.every(e => [e.t, e.x, e.y].every(Number.isFinite)), `${id}: impacts are numbers`);
+    ok(ev.every((e, i) => !i || ev[i - 1].t <= e.t), `${id}: impacts in time order`);
+    const st = stats(s, ev, mod);
+    if (s.type === 'orbital' && !s.airburst) ok(st.n === s.n * salvos(s, mod), `${id}: shells = per salvo x salvos`);
+    if (s.type === 'orbital' && s.moreGuns) ok(salvos(s, true) === salvos(s, false) + 1, `${id}: More Guns adds a salvo`);
+    if (s.sq) {
+      const c = Math.cos(ev.rot), sn = Math.sin(ev.rot), h = sqHalf(s, mod) + 1e-9;
+      ok(Number.isFinite(ev.rot) && ev.filter(e => e.k === 'hit').every(e => { const x = e.x, y = e.y - 45; return Math.abs(x * c + y * sn) <= h && Math.abs(-x * sn + y * c) <= h; }), `${id}: shells inside the square`);
+    }
+    if (s.gatling) ok(ev.filter(e => e.k === 'hit').length * 4 === st.n, `${id}: one round in four explodes`);
+    if (s.type === 'eagle' && s.kind !== '500kg' && s.kind !== 'cluster') ok(st.n === s.hits.length - (!mod && s.xxl ? 1 : 0), `${id}: the recorded drop count`);
+    const sf = safety(s, ev, { mod, dist: 45 });
+    if (s.smoke || s.kind === 'smoke') ok(sf.hud === null, `${id}: smoke has no safe distance`);
+    else ok(sf.hud >= Math.round(sf.haz + 3) && Number.isInteger(sf.hud), `${id}: the safe distance covers the knockdown radius and the camera`);
+    ok(typeof arrivalText(s, mod) === 'string', `${id}: arrival text`);
+  }
+}
+// The Railcannon arrives 1.8 s after activation with ship modules, 2.8 s without (user decision 2026-11-28);
+// 'At a glance' lists every simulation.
+if (strikeSim['orbital-railcannon']) {
+  ok(arrivalText(strikeSim['orbital-railcannon'], true) === '1.8초', 'orbital-railcannon arrives in 1.8 s with ship modules');
+  ok(arrivalText(strikeSim['orbital-railcannon'], false) === '2.8초', 'orbital-railcannon arrives in 2.8 s without ship modules');
+}
+const { compareRows } = await import('../dist/ui/strike-sim.js');
+for (const mod of [true, false]) {
+  const rows = compareRows(mod);
+  ok(rows.length === Object.keys(strikeSim).length && rows.every(r => r.name && strikeSim[r.id]), 'At a glance: a row per simulated stratagem with its name');
+}
+const k500 = strikeSim['eagle-500kg'];
+if (k500) ok(gen(k500, { dist: 45 }).filter(e => e.k === 'hit').every(e => e.y < 45), 'eagle-500kg lands short towards the Helldiver');
+console.log(`PASS strike-sim: ${checks} checks (${Object.keys(strikeSim).length} stratagems; module on and off).`);
