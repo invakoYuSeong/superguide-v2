@@ -12,7 +12,7 @@ import { recoilSimBlock } from '../recoil-sim.js';
 import { strikeSimBlock } from '../strike-sim.js';
 import { modeIcon } from '../mode-icons.js';
 import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
-import { stratagemRanges } from '../../data/game-catalog.js';
+import { stratagemRanges, stratagemTurrets } from '../../data/game-catalog.js';
 import { supportProjectileRecords, propelledModes } from '../../data/support-records.js';
 // Emplacements' rounds for the detailed stats only (user request 2026-11-26), not for the combat range falloff: the
 // Grenadier Battlement fires the Grenade Launcher's round, the other two their game data sheet round (ballistics.js).
@@ -601,6 +601,15 @@ const statsWithEffects = (shown, cells, expanded = false) => statGrid(shown, cel
 // handling, unlock. A stat the item does not have at all (no blast, '—' on utility gear) is left out;
 // an unverified one stays as 미확인.
 const statCell = detailStatCell;
+// A sentry's or vehicle gun's turret (game files, user request 2026-12-03): turn speeds, aim angles, and its traverse
+// where it does not turn all the way round.
+const deg = v => `${num(v)}°`;
+const turretCells = item => {
+  const t = stratagemTurrets[item.id];
+  if (!t) return '';
+  const full = t.traverse[0] <= -180 && t.traverse[1] >= 180;
+  return html`${statCell({ label: L('포탑 회전 속도', 'Turret turn speed'), text: num(t.yaw), unit: '°/s', caption: t.pitch !== t.yaw ? L(`위아래 ${num(t.pitch)}°/s`, `up and down ${num(t.pitch)}°/s`) : L('좌우 · 위아래 같음', 'side to side and up and down alike') })}${statCell({ label: L('사격 각도', 'Aim angles'), text: `${deg(t.aim[0])} ~ ${deg(t.aim[1])}`, unit: '', caption: full ? L('위아래 · 좌우로는 한 바퀴', 'up and down · all the way round') : L(`위아래 · 좌우 ${deg(t.traverse[0])} ~ ${deg(t.traverse[1])}`, `up and down · side to side ${deg(t.traverse[0])} ~ ${deg(t.traverse[1])}`) })}`;
+};
 const statGrid = (item, effects = [], expanded = false) => {
   const [direct, blast, apStat, reach] = stats(item);
   const ap = { ...apStat, label: tipLabel(apStat.label, AP_NOTE) };
@@ -674,7 +683,7 @@ const statGrid = (item, effects = [], expanded = false) => {
   // A direct hit that practically never happens (a carrier shell bursting in the air) is flagged in orange.
   if (item.directWarn) direct.warn = item.directWarn;
   // Direct, durable, then blast damage (user request 2026-11-26).
-  return html`<dl class="detail-grid">${absent(direct) ? '' : statCell(direct)}${durable}${absent(blast) ? '' : statCell(blast)}${absent(ap) ? '' : statCell(ap)}${extra('damage')}${unverifiedArea || item.noReach ? '' : statCell(reach)}${extra('reach')}${ammo}${extra('ammo')}${rateCell(item)}${reloadCell(item)}${sentryCells.map(statCell)}${timeCells.map(statCell)}${bodyCells.map(statCell)}${handling.map(statCell)}${effects}</dl>`;
+  return html`<dl class="detail-grid">${absent(direct) ? '' : statCell(direct)}${durable}${absent(blast) ? '' : statCell(blast)}${absent(ap) ? '' : statCell(ap)}${extra('damage')}${unverifiedArea || item.noReach ? '' : statCell(reach)}${extra('reach')}${turretCells(item)}${ammo}${extra('ammo')}${rateCell(item)}${reloadCell(item)}${sentryCells.map(statCell)}${timeCells.map(statCell)}${bodyCells.map(statCell)}${handling.map(statCell)}${effects}</dl>`;
 };
 
 // Weapons whose shot grows with the charge rather than switching modes (user request 2026-11-25): no mode tabs; the

@@ -8,7 +8,7 @@
 // system.json (galactic effects with names and descriptions, planet region names, Freedom Party policies).
 // weapons.json also lists every attachment with its description and the values it changes.
 // Field meanings and what is still unverified: db/source/game_sheets/README.md (copied from the same folder).
-// Usage: node scripts/tools/import-game-sheets.mjs <path to 소스/자료/게임시트>
+// Usage: node scripts/tools/import-game-sheets.mjs <path to 소스/자료/게임시트> [--only <site file, e.g. hf_catalog.json>]
 // Then, for the 3D models: python scripts/tools/models-to-webp.py (their textures to 512 px WebP, the site's load) and
 // node scripts/build-blast-zones.mjs (only the enemy models in use, and their shape-only copies). The checks fail
 // until both have run.
@@ -51,12 +51,17 @@ const shapes = list => (list ?? []).map(m => { const s = shapeOf(m); return s &&
 const pick = (values, keep) => Object.fromEntries(Object.entries(values ?? {}).filter(([k]) => keep.test(k)));
 const HF_ENEMY = /^(순찰 속도_mps|전투 속도_mps|돌진 속도_mps|시야_m|status::(fire|stun)\.(min|sure)_buildup|elements::fire\.multiplier)$/;
 const HF_DIVER = /^(helldiver\.(speed|stamina|supply)\.|entity\.health$|entity\.explosive_damage_percentage$|\w+:zone\.(health|affects_main_health)$)/;
+// Also (user request 2026-12-03): throwables' farthest throw and arming delay, sentries' turn speeds and aim limits,
+// facilities' enemy spawning (the HellForge editor's field names).
+const HF_THROW = /^throwable\.(launch_distance_max|arming_delay)$/, HF_SPAWN = /(^|::)spawner\.(initial_release_delay|queue_limit|batch_size|refill_delay|release_delay|serialized_release_delay)$/;
 const COMPACT = {
   'hf_catalog.json': sheet => ({ game_build: sheet.game_build, hf_build: sheet.hf_build, 출처: sheet.출처,
     note: 'HF카탈로그_보강.json compacted by scripts/tools/import-game-sheets.mjs (the values scripts/build-game-catalog.mjs reads)',
     적: sheet.적.map(e => ({ 엔티티: e.엔티티, en: e.en, ko: e.ko, 값: pick(e.값, HF_ENEMY) })).filter(e => Object.keys(e.값).length),
     헬다이버: sheet.헬다이버.map(e => ({ 엔티티: e.엔티티, 값: pick(e.값, HF_DIVER) })),
-    스트라타젬: sheet.스트라타젬.filter(e => e.값?.['targeting.range'] != null).map(e => ({ 엔티티: e.엔티티, en: e.en, ko: e.ko, 분류: e.분류, 값: pick(e.값, /^targeting\./) })) }),
+    스트라타젬: sheet.스트라타젬.filter(e => e.값?.['targeting.range'] != null || e.값?.['turret.yaw_speed'] != null).map(e => ({ 엔티티: e.엔티티, en: e.en, ko: e.ko, 분류: e.분류, 값: pick(e.값, /^(targeting|turret)\./) })),
+    무기: sheet.무기.filter(e => e.값?.['throwable.launch_distance_max'] != null).map(e => ({ 엔티티: e.엔티티, HF_이름: e.HF_이름, 값: pick(e.값, HF_THROW) })),
+    구조물: sheet.구조물.map(e => ({ 엔티티: e.엔티티, 값: pick(e.값, HF_SPAWN) })).filter(e => Object.keys(e.값).length) }),
   'enemy_zones.json': sheet => ({ game_build: sheet.game_build, note: '적_부위위치.json compacted by scripts/tools/import-game-sheets.mjs (shapes only)',
     적: sheet.적.map(e => ({ 경로: e.경로, 부위: e.부위.map(z => ({ 이름: z.이름, 모양: shapes(z.모양) })),
       기본_부위: (Array.isArray(e.기본_부위) ? e.기본_부위 : [e.기본_부위]).filter(Boolean).flatMap(b => shapes(b.모양)) })) }),
@@ -65,15 +70,18 @@ const input = process.argv[2];
 if (!input) throw new Error('Usage: node scripts/tools/import-game-sheets.mjs <path to 소스/자료/게임시트>');
 const out = new URL('../../db/source/game_sheets/', import.meta.url);
 await mkdir(out, { recursive: true });
+// --only <site file>: that sheet alone (e.g. hf_catalog.json), no other sheet and no models.
+const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
 const builds = new Set();
-for (const [from, to] of FILES) {
+for (const [from, to] of FILES.filter(([, to]) => !only || to === only)) {
   let text = (await readFile(join(input, from), 'utf8')).replace(/\r\n/g, '\n');
   if (to.endsWith('.json')) builds.add(JSON.parse(text).game_build);
   if (COMPACT[to]) text = JSON.stringify(COMPACT[to](JSON.parse(text))) + '\n';
   await writeFile(new URL(to, out), text);
 }
 if (builds.size !== 1) throw new Error(`Sheets come from different game builds: ${[...builds].join(', ')}`);
-console.log(`Copied ${FILES.length} files from game build ${[...builds][0]} into db/source/game_sheets/`);
+console.log(`Copied ${only ? 1 : FILES.length} files from game build ${[...builds][0]} into db/source/game_sheets/`);
+if (only) process.exit(0);
 // 3D models made once from the game files by the HD2 project (user decision 2026-11-30: one-off assets, AGENTS.md):
 // enemies (사이트용/적_모델, enemy_models.py), the Helldiver for scale (캐릭터_모델, character_models.py: only the
 // default B-01 Helldiver, avatar_helldiver; the armor sets and the SEAF soldiers are left out, user requests 2026-12-01)
