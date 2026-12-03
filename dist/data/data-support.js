@@ -60,7 +60,7 @@ export const support = [
       { label: '자탄 수', value: '25', unit: '개', caption: '대공포탄·집속탄 두 모드 공통' },
     ],
     notes: ['두 모드 모두 자탄 25개를 뿌리고, 자탄이 터지는 방식만 다릅니다. 퍼지는 넓이는 터지는 높이에 따라 달라서 고정값이 없습니다.'],
-    source: '안전거리는 측정값 · 위키 패치 1.003.101 기준',
+    source: '안전거리',
   },
   // Detonation modes picked on the weapon (same sources as the spread notes above). The damage is the same in both.
   firingModes: [
@@ -71,7 +71,7 @@ export const support = [
     { id: 'flak', name: '대공포탄', rows: [
       { label: '주탄 기폭', value: '2', unit: 'm', caption: '적이나 장애물이 이 거리 안에 들어오면 터짐(근접 신관)' },
       { label: '자탄 기폭', value: '0.7', unit: '초', caption: '최대 이 시간 뒤 공중에서 터짐' },
-    ], note: '안전거리 30 m는 이 모드에서 측정한 값입니다.' },
+    ], note: '이 모드의 안전거리는 30 m입니다.' },
   ],
   firingModesNote: '피해 수치는 두 모드가 같습니다. 아래 주탄·자탄 수치를 보세요.',
   variantLabel: '주탄·자탄 수치', variantKind: 'parts', variants: [

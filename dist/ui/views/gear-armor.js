@@ -1,7 +1,7 @@
 // Armor tab of the gear view: body armor grouped by passive.
 //   #/gear?tab=armor&w=<light|medium|heavy>&p=<passive,passive>&a=<armor>&q=<text>   (p: show these passives; a: scroll to and mark one set; q: search all sets)
 // Loaded on demand by gear.js and by the warbond item pane (armorDetail).
-import { armors, armorPassives, armorWeights, armorCheckedAt } from '../../data/armor.js';
+import { armors, armorPassives, armorWeights } from '../../data/armor.js';
 import { armorImages } from '../../data/armor-images.js';
 import { warbonds } from '../../data/warbonds.js';
 import { num } from '../../core/explain.js';
@@ -102,7 +102,6 @@ export function armorDetail(armor, { header = null, titleId = 'sheet-title', inG
     ${passive ? html`<section class="block"><h3>${L('패시브', 'Passive')} · ${passive.name}</h3><ul class="armor-effects">${passive.effects.map(effectLine)}</ul>${passiveNote(passive)}</section>` : ''}
     ${inGear ? '' : html`<div class="links"><a class="button primary" href="#/gear?tab=armor&a=${armor.id}">${L('같은 패시브 방어구 보기', 'Armor with the same passive')}</a></div>`}
     <div class="sources">
-      <span>${L('자료 확인', 'Checked')} ${armorCheckedAt}</span>
       ${external(armor.wiki, L('위키 항목', 'Wiki page'))}
       ${armorImages[armor.image] ? external(`https://helldivers.wiki.gg/wiki/File:${encodeURIComponent(armor.image.replaceAll(' ', '_'))}`, L('이미지 원본', 'Image source')) : ''}
     </div>
@@ -128,17 +127,16 @@ const searchFields = armor => ({ names: [...personalNames(armor), passiveById.ge
 const BASE_WEIGHTS = [['light', L('경량', 'Light'), 50, 550, 125, 1.1, 0.75, 1.25], ['medium', L('일반', 'Medium'), 100, 500, 100, 1, 1, 1], ['heavy', L('중량', 'Heavy'), 150, 450, 50, 0.9, 1.5, 0.75]];
 let baseWeight = 'medium';
 function helldiverRows(weight) {
-  const [, name, rating, , , speedMul, staminaMul, taken] = BASE_WEIGHTS.find(([id]) => id === weight);
+  const [, , rating, , , speedMul, staminaMul, taken] = BASE_WEIGHTS.find(([id]) => id === weight);
   const d = helldiverStats, st = d.stamina, pc = v => `${num(Math.round(v * 10000) / 100)}%`, r2 = v => Math.round(v * 100) / 100;
   const sp = Object.fromEntries(Object.entries(d.speed).map(([k, v]) => [k, k === 'direction_factor' ? v : r2(v * speedMul)]));
   const rt = v => num(r2(v / staminaMul));
   // A part's share of a hit times the armor's damage taken; armor of 100 or less leaves the head at its share (wiki
   // Helldiver page, Full Armor Table: the head stays 150% at 50 and 100, 112.5% at 150).
   const [head, body, arm] = [d.parts.head, d.parts.body, d.parts.arm].map(([, share]) => share);
-  const note = L(`${name} 방어구 기준입니다.`, `For ${String(name).toLowerCase()} armor.`);
   const rows = [
     [L('받는 피해', 'Damage taken'), `×${num(taken)}`, '', L(`장갑 등급 ${rating}`, `armor rating ${rating}`)],
-    [L('부위별 받는 피해', 'Damage taken by part'), `${pc(head * Math.min(1, taken))} · ${pc(body * taken)} · ${pc(arm * taken)} · ${pc(d.explosive * taken)}`, '', L('머리 · 몸 · 팔다리 · 폭발. 엎드리거나 쓰러져 있으면 폭발 피해가 90% 줄어듭니다(위키)', 'head · body · arms and legs · explosions. Prone or ragdolled, explosive damage drops by 90% (wiki)')],
+    [L('부위별 받는 피해', 'Damage taken by part'), `${pc(head * Math.min(1, taken))} · ${pc(body * taken)} · ${pc(arm * taken)} · ${pc(d.explosive * taken)}`, '', L('머리 · 몸 · 팔다리 · 폭발. 엎드리거나 쓰러져 있으면 폭발 피해가 90% 줄어듭니다', 'head · body · arms and legs · explosions. Prone or ragdolled, explosive damage drops by 90%')],
     [L('질주', 'Sprint'), num(sp.sprint), 'm/s', L(`속도 배율 ×${num(speedMul)}`, `speed multiplier ×${num(speedMul)}`)],
     // Its own row (user request 2026-12-03), no longer a note under Sprint.
     [L('지쳤을 때 질주', 'Sprint when exhausted'), num(sp.sprint_exhausted), 'm/s', L('기력이 다한 뒤', 'once stamina runs out')],
@@ -146,14 +144,13 @@ function helldiverRows(weight) {
     [L('앉아서 · 엎드려 · 수영', 'Crouched · prone · swimming'), `${num(sp.crouch_walk)} · ${num(sp.prone)} · ${num(sp.swim)}`, 'm/s', L(`앉아서 질주 ${num(sp.crouch_sprint)}`, `crouched sprint ${num(sp.crouch_sprint)}`)],
     [L('기력(질주)', 'Stamina (sprint)'), rt(st.sprint_duration), L('초', 's'), L(`점프 ${pc(st.cost_jump)} · 다이브 ${pc(st.cost_dodge)} · 슬라이드 ${pc(st.cost_slide)}`, `jump ${pc(st.cost_jump)} · dive ${pc(st.cost_dodge)} · slide ${pc(st.cost_slide)}`)],
     [L('기력 회복', 'Stamina regen'), `${rt(st.recover_time_standing)} · ${rt(st.recover_time_crouching)} · ${rt(st.recover_time_prone)}`, L('초', 's'), L(`서서 · 앉아서 · 엎드려, 다 차는 시간(${num(st.recover_delay)}초 쉰 뒤부터). 기력이 닳는 속도와 차는 속도 ×${num(staminaMul)}`, `standing · crouched · prone, to full (after a ${num(st.recover_delay)} s pause). stamina drains and refills at ×${num(staminaMul)}`)],
-    [L('체력', 'Health'), num(d.health), '', L('화염 피해 50% · 가스 피해 130%(위키)', 'fire damage 50% · gas damage 130% (wiki)')],
-    [L('부위 체력', 'Part health'), `${num(d.parts.head[0])} · ${num(d.parts.body[0])} · ${num(d.parts.arm[0])} · ${num(d.parts.leg[0])}`, '', L('머리 · 몸 · 팔 · 다리. 서보 보조 방어구는 팔 52 · 다리 67(위키)', 'head · body · arm · leg. Servo-Assisted armor: arm 52 · leg 67 (wiki)')],
+    [L('체력', 'Health'), num(d.health), '', L('화염 피해 50% · 가스 피해 130%', 'fire damage 50% · gas damage 130%')],
+    [L('부위 체력', 'Part health'), `${num(d.parts.head[0])} · ${num(d.parts.body[0])} · ${num(d.parts.arm[0])} · ${num(d.parts.leg[0])}`, '', L('머리 · 몸 · 팔 · 다리. 서보 보조 방어구는 팔 52 · 다리 67', 'head · body · arm · leg. Servo-Assisted armor: arm 52 · leg 67')],
     // What breaking a part does (wiki Helldiver page, Tactical Information).
-    [L('부위가 부서지면', 'When a part breaks'), L('몸 출혈 초당 10', 'body bleeds 10/s'), '', L('머리는 사망합니다. 몸은 각성제를 쓸 때까지 피를 흘리고, 팔은 조준이 더 흔들리며(오른팔은 투척 거리도 줄어듦), 다리는 느려지고 기력이 0이 된 채 차지 않습니다(위키)', 'head: death; body: bleeds until a stim; arm: more sway (the right arm also throws shorter); leg: slower, stamina at 0 and not regenerating (wiki)')],
+    [L('부위가 부서지면', 'When a part breaks'), L('몸 출혈 초당 10', 'body bleeds 10/s'), '', L('머리는 사망합니다. 몸은 각성제를 쓸 때까지 피를 흘리고, 팔은 조준이 더 흔들리며(오른팔은 투척 거리도 줄어듦), 다리는 느려지고 기력이 0이 된 채 차지 않습니다', 'head: death; body: bleeds until a stim; arm: more sway (the right arm also throws shorter); leg: slower, stamina at 0 and not regenerating')],
     [L('보급품의 각성제', 'Stims per supply'), num(d.stimsFromSupply), L('개', ''), ''],
   ];
   return html`<div class="segmented" role="group" aria-label="${L('방어구 무게', 'Armor weight')}">${BASE_WEIGHTS.map(([id, label, a, s, r]) => html`<button type="button" data-base-weight="${id}" aria-pressed="${id === weight}">${label}(${a}/${s}/${r})</button>`)}</div>
-    <p class="faint">${note}</p>
     <dl class="detail-grid">${rows.map(([label, value, unit, caption]) => html`<div><dt>${label}</dt><dd>${value}${unit ? html`<small>${unit}</small>` : ''}</dd>${caption ? html`<div class="caption">${caption}</div>` : ''}</div>`)}</dl>`;
 }
 function helldiverBase() {
@@ -200,7 +197,7 @@ export function renderArmor(panel, { state, onChange, onOpen = null }) {
         ${armorWeights.map(weight => html`<button type="button" class="${countOf(weight.id) ? '' : 'is-empty'}" data-weight="${weight.id}" aria-pressed="${!q && state.weight === weight.id}"><span class="dot"></span>${weight.name} <span class="count">${countOf(weight.id)}</span></button>`)}
       </div>
       ${q ? '' : html`<div class="chips armor-passive-filter" role="group" aria-label="${L('패시브', 'Passive')}"><button class="chip" type="button" data-passive="" aria-pressed="${!picked.length}">${L('전체', 'All')} <span class="count">${shown.length}</span></button>${groups.map(([passive, list]) => html`<button class="chip" type="button" data-passive="${passive.id}" aria-pressed="${picked.includes(passive.id)}">${picture(passive.icon, 'chip-passive-icon')}${passive.name} <span class="count">${list.length}</span></button>`)}</div>`}`);
-  render($('#armor-results', panel), html`<div class="arsenal-meta"><span role="status">${q ? L(html`방어구 <b>${setCount}</b>종 표시 · 모든 방어구에서 검색`, html`Showing <b>${setCount}</b> armor sets · searching all armor`) : L(html`패시브 <b>${visible.length}</b>종 · 방어구 <b>${setCount}</b>종`, html`<b>${visible.length}</b> passives · <b>${setCount}</b> armor sets`)}</span><span>${L(`자료 확인 ${armorCheckedAt}`, `Checked ${armorCheckedAt}`)}</span></div>
+  render($('#armor-results', panel), html`<div class="arsenal-meta"><span role="status">${q ? L(html`방어구 <b>${setCount}</b>종 표시 · 모든 방어구에서 검색`, html`Showing <b>${setCount}</b> armor sets · searching all armor`) : L(html`패시브 <b>${visible.length}</b>종 · 방어구 <b>${setCount}</b>종`, html`<b>${visible.length}</b> passives · <b>${setCount}</b> armor sets`)}</span></div>
     ${visible.length ? html`<div class="armor-passives">${visible.map(([passive, list]) => passiveSection(passive, list))}</div>` : html`<div class="empty"><h3>${L('맞는 방어구가 없습니다', 'No matching armor')}</h3><p>${L('검색어를 줄이거나 바꿔 보세요.', 'Try a shorter or different search.')}</p></div>`}`);
   const marked = focus && $(`#armor-item-${focus}`, panel);
   if (marked) requestAnimationFrame(() => marked.scrollIntoView({ block: 'center' }));

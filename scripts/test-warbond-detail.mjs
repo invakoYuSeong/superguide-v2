@@ -105,7 +105,8 @@ for (const language of ['ko', 'en']) {
   const ref = resolveWarbondItem('scope-of-authority', 'gear/sightliner');
   for (const content of [String(weaponDetail(ref.target)), String(await itemDetailContent('scope-of-authority', 'gear/sightliner'))]) {
     const sources = content.match(/<div class="sources">([\s\S]*?)<\/div>/)?.[1];
-    ok(sources?.includes(language === 'en' ? 'Checked' : '자료 확인') && /\d{4}-\d{2}-\d{2}/.test(sources) && sources.includes(escape(ref.target.source)), `${language}: ordinary and embedded gear sources keep the checked date and wiki link`);
+    // No checked date on the site (user decision 2026-12-03); the wiki link stays (its license credit).
+    ok(sources?.includes(escape(ref.target.source)) && !/\d{4}-\d{2}-\d{2}/.test(sources), `${language}: ordinary and embedded gear sources keep the wiki link, no checked date`);
     ok(!/한국어 이름|나무위키|Korean name|Namuwiki/i.test(sources), `${language}: gear sources omit Korean-name attribution`);
   }
 }

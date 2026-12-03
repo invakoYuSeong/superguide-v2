@@ -88,7 +88,7 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
   // A sticky thermite charge (G-123 Thermite, P-34 Breacher) burns on after its blast: the wiki infobox gives '150/s over
   // 6.5s' and '150/s over 4s', and the Thermite page says the burn goes straight to main health. Each grenade or shot adds
   // that total to main health (mainDot; data audit, user request 2026-11-27).
-  const MAIN_DOT_NOTES = { thermite: '붙은 수류탄이 타는 피해(초당 150 × 6.5초 = 975)를 폭발 뒤 본체 체력에 더합니다(위키: 본체 체력에 직접 들어감).' };
+  const MAIN_DOT_NOTES = { thermite: '붙은 수류탄이 타는 피해(초당 150 × 6.5초 = 975)를 폭발 뒤 본체 체력에 더합니다.' };
   const withMainDot = (weapon, profile) => {
     const dot = weapon.dot;
     if (!['thermite', 'breacher'].includes(weapon.id)) return profile;

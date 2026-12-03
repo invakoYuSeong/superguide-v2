@@ -125,8 +125,8 @@ const lifeReach = b => { const d = dragOf(b), x = d ? Math.log(1 + d * b.velocit
 // hold) and the incendiary shotguns; shots whose lifetime ends them first (the Eruptor) gain nothing from an angle.
 const LOBBED = new Set(['GP-20_P', 'SG-8P_P', 'GL-21_P', 'GL-28_P', 'GL-15_P', 'GP-31_P']);
 const ARC_ANGLES = [5, 10, 15, 30, 45];
-const ARC_TIP = L(`서서 쏠 때 무기 높이(${num(MUZZLE_HEIGHT)}m)에서 총구를 위로 든 각도마다, 탄이 평평한 땅에 떨어질 때까지 날아간 거리입니다. 낙차 그래프처럼 항력과 중력을 넣어 계산했습니다. 무기 높이는 게임 자료의 헬다이버 무기 부착 관절 높이입니다. 지형과 달리면서 쏠 때의 속도는 반영하지 않았습니다.`,
-  `How far the shot flies, for each angle the muzzle is raised, from the standing weapon height (${num(MUZZLE_HEIGHT)} m) until it lands on level ground. Worked out with drag and gravity, as in the drop chart. The weapon height is the Helldiver's weapon attach joint in the game data. Terrain and the speed of firing on the move are left out.`);
+const ARC_TIP = L(`서서 쏠 때 무기 높이(${num(MUZZLE_HEIGHT)}m)에서 총구를 위로 든 각도마다, 탄이 평평한 땅에 떨어질 때까지 날아간 거리입니다. 낙차 그래프처럼 항력과 중력을 넣어 계산했습니다. 지형과 달리면서 쏠 때의 속도는 반영하지 않았습니다.`,
+  `How far the shot flies, for each angle the muzzle is raised, from the standing weapon height (${num(MUZZLE_HEIGHT)} m) until it lands on level ground. Worked out with drag and gravity, as in the drop chart. Terrain and the speed of firing on the move are left out.`);
 function arcTable(b) {
   const best = farthestArc(b, MUZZLE_HEIGHT);
   const rows = ARC_ANGLES.map(deg => ({ deg, ...arcAt(b, deg, MUZZLE_HEIGHT) })).filter(r => r.range != null);

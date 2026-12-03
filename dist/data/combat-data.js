@@ -283,7 +283,7 @@ const originalEnemies = [
     parts: [
       part('head', '머리 장갑', 250, 3, 35, 100, 75, false, 'bleed', '정면의 넓은 머리 장갑을 뚫으려면 AP 3 이상이 필요합니다.', { constitution: 200, sourcePart: 'Head' }),
       part('claw', '앞발 한쪽', 100, 1, 0, 100, 25, false, 'break', '머리 아래의 노출된 앞발을 맞히세요. 장갑판에 빗맞으면 관통 조건이 달라집니다.', { sourcePart: 'Claws (2)' }),
-      part('claw-both', '앞발 양쪽', 100, 1, 0, 100, 25, false, 'kill', '양쪽 앞발을 모두 부수면 처치됩니다(위키 2026-11-02 기준). 한쪽을 부순 뒤 다른 쪽을 새로 조준하는 횟수입니다.', { sourcePart: 'Claws (2)', copies: 2 }),
+      part('claw-both', '앞발 양쪽', 100, 1, 0, 100, 25, false, 'kill', '양쪽 앞발을 모두 부수면 처치됩니다. 한쪽을 부순 뒤 다른 쪽을 새로 조준하는 횟수입니다.', { sourcePart: 'Claws (2)', copies: 2 }),
       part('rear-leg', '뒷다리 한쪽', 125, 1, 0, 100, 35, false, 'break', '옆이나 뒤에서 장갑으로 가리지 않은 뒷다리를 노리세요.', { sourcePart: 'Rear Legs (2)' }),
       part('front-tarsal-plate', '앞다리 족판 한쪽', 125, 3, 0, 100, 45, false, 'break', '앞다리 앞을 덮은 두꺼운 족판입니다. 장갑 3이며 부숴도 죽지 않습니다.', { sourcePart: 'Frontal Tarsal Plate Armor (2)' }),
       part('front-leg', '앞다리 한쪽', 125, 1, 0, 100, 45, false, 'break', '족판에 가리지 않은 앞다리 부분입니다. 부숴도 죽지 않습니다.', { sourcePart: 'Front Legs (2)' }),
@@ -302,7 +302,7 @@ const originalEnemies = [
     parts: [
       part('head', '머리', 200, 2, 60, 100, 100, false, 'bleed', '머리가 떨어져도 즉시 멈추지 않습니다. 출혈이 끝날 때까지 접근을 피하세요.', { constitution: 300, sourcePart: 'Head' }),
       part('claw', '앞발 한쪽', 200, 2, 50, 100, 40, false, 'break', '몸 앞의 큰 앞발 하나에 집중하는 계산입니다.', { sourcePart: 'Claws (2)' }),
-      part('claw-both', '앞발 양쪽', 200, 2, 50, 100, 40, false, 'kill', '양쪽 앞발을 모두 부수면 처치됩니다(위키 2026-11-02 기준). 한쪽을 부순 뒤 다른 쪽을 새로 조준하는 횟수입니다.', { sourcePart: 'Claws (2)', copies: 2 }),
+      part('claw-both', '앞발 양쪽', 200, 2, 50, 100, 40, false, 'kill', '양쪽 앞발을 모두 부수면 처치됩니다. 한쪽을 부순 뒤 다른 쪽을 새로 조준하는 횟수입니다.', { sourcePart: 'Claws (2)', copies: 2 }),
       part('leg', '다리 한쪽', 170, 1, 40, 100, 60, false, 'break', '장갑이 얇은 옆 다리를 노려 이동과 돌진 속도를 낮추세요.', { sourcePart: 'Legs (4)' }),
     ],
   },
