@@ -9967,7 +9967,7 @@ export const enemyAnatomy = {
     "count": 2,
     "part": "vertical-fin",
     "hp": 100,
-    "armor": 0,
+    "armor": 1,
     "durability": 0,
     "exdr": 100,
     "toMain": 100,
@@ -9978,7 +9978,10 @@ export const enemyAnatomy = {
      "Obtruder Vertical Fins Front.png",
      "Obtruder Vertical Fins Side.png",
      "Obtruder Vertical Fins Rear.png"
-    ]
+    ],
+    "game": {
+     "armor": 0
+    }
    },
    {
     "name": "Lateral Fins",
