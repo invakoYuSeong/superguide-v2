@@ -4,6 +4,7 @@ import { pickerStructureImages } from '../../data/structure-images.js';
 import { structureObjectives } from '../../data/structure-objectives.js';
 import { structureRenders, structureThumbs } from '../../data/structure-renders.js';
 import { wikiIcons } from '../../data/wiki-icons.js';
+import { structureSpawns } from '../../data/game-catalog.js';
 import { stratagems, stratagemById, categories, categoryOf } from '../../core/catalog.js';
 import { solveDemolition, structureOverview, forceRange, hitCountOf } from '../../core/demolition.js';
 import { stratagemStats } from '../../data/stratagem-stats.js';
@@ -235,6 +236,20 @@ function switchPicture(button) {
   for (const figure of body.querySelectorAll('figure')) figure.hidden = figure.dataset.model !== body.dataset.model || figure.dataset.view !== body.dataset.view;
 }
 
+// How a facility sends out enemies (game files, the HellForge editor's spawner fields; user request 2026-12-03). The
+// field names are the editor's, put into words; how the game uses them together is not checked.
+function spawnBlock(structure) {
+  const s = structureSpawns[structure.id];
+  if (!s) return '';
+  const sec = v => L(`${num(v)}초`, `${num(v)} s`);
+  const items = [
+    [L('한 번에 나오는 수', 'Per batch'), num(s.batch)], [L('출격 간격', 'Release delay'), sec(s.every)], [L('하나씩 나오는 간격', 'Within a batch'), sec(s.apart)],
+    [L('다시 채우는 시간', 'Refill delay'), sec(s.refill)], [L('대기 최대', 'Queue limit'), num(s.queue)], [L('첫 출격까지', 'First release'), sec(s.first)],
+  ];
+  return html`<div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('적 생성', 'Enemy spawning')} <span class="faint" style="font-weight:500">· ${L('게임 파일 값 · 칸 이름을 옮긴 것으로, 실제 동작은 확인하지 않았습니다', "game files · the editor's field names in words; how they play out is not checked")}</span></div>
+    <p class="note">${items.map(([label, value], i) => html`${i ? ' · ' : ''}${label} <b style="color:var(--text)">${value}</b>`)}</p></div>`;
+}
+
 function structurePanel(structure) {
   const h = structure.health;
   return html`<section class="panel" style="padding:18px;display:grid;gap:14px" data-faction="${structure.faction}">
@@ -245,6 +260,7 @@ function structurePanel(structure) {
     <div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('필요한 철거력', 'Demolition force needed')} <span class="faint" style="font-weight:500">· ${L('한 번의 명중·폭발 기준, 합산 안 됨', 'per single hit or explosion; does not add up')}</span></div>${forceScale(structure)}</div>
     ${h ? html`<p class="note">${L(html`${structure.routes.every(route => route.healthOnly) ? '체력으로만' : '체력으로도'} 부술 수 있습니다: <b style="color:var(--text)">체력 ${num(h.hp)}</b> · 장갑 ${h.armor} · 내구도 ${h.durability}%${h.exdr < 0 ? ` · 폭발 피해 ×${num(1 - h.exdr / 100)}` : ''}`, html`It can ${structure.routes.every(route => route.healthOnly) ? 'only' : 'also'} be destroyed through health: <b style="color:var(--text)">health ${num(h.hp)}</b> · armor ${h.armor} · durability ${h.durability}%${h.exdr < 0 ? ` · explosion damage ×${num(1 - h.exdr / 100)}` : ''}`)}</p>` : ''}
     ${structure.note ? html`<p class="note">${structure.note}</p>` : ''}
+    ${spawnBlock(structure)}
     ${missionsBlock(structure)}
     <p class="sources">${external(structure.source, L('시설 철거 조건', 'Demolition requirements'))}${structure.healthSource ? external(structure.healthSource, L('시설 체력', 'Structure health')) : ''}${structure.tacticsRef ? external(`https://helldivers.wiki.gg/wiki/${structure.tacticsRef.page.replaceAll(' ', '_')}#Tactical_Information`, L('공략 요령', 'Tactics')) : ''}</p>
   </section>`;
