@@ -45,6 +45,8 @@ const byId = new Map(structures.map(item => [item.id, item]));
 ok(byId.size === structures.length, 'structure ids are unique');
 for (const [id, routes] of Object.entries(tableRows)) for (const [routeId, row] of Object.entries(routes)) {
   const route = byId.get(id)?.routes.find(item => item.id === routeId);
+  // A game threshold goes first; where the wiki table differs, say so without failing (user decision 2026-11-25).
+  if (route?.thresholdSource === 'game' && table.has(row) && route.threshold !== table.get(row)) { console.log(`CHECK ${id}/${routeId}: game threshold ${route.threshold}, wiki Demolition table "${row}" ${table.get(row)}`); continue; }
   ok(route && table.has(row) && route.threshold === table.get(row), `${id}/${routeId}: threshold ${route?.threshold} = Demolition table "${row}" ${table.get(row)}`);
 }
 
@@ -63,11 +65,12 @@ for (const structure of structures.filter(item => item.page)) {
   const forces = forcesOn(page.text);
   for (const route of structure.routes) {
     if (route.threshold == null) ok(!forces.size && !tableRows[structure.id], `${structure.id}/${route.id}: left unverified only while the wiki gives no threshold`);
-    // A threshold the user set stands only while the wiki still gives none.
+    // A threshold from the game's destruction settings stands on its own; one the user set only while the wiki gives none.
+    else if (route.thresholdSource === 'game') ok(Number.isFinite(route.threshold), `${structure.id}/${route.id}: game threshold is a number`);
     else if (route.thresholdSource === 'user') ok(!forces.size && !tableRows[structure.id], `${structure.id}/${route.id}: user threshold ${route.threshold} only while the wiki gives none`);
     else ok(forces.has(route.threshold) || tableRows[structure.id]?.[route.id], `${structure.id}/${route.id}: threshold ${route.threshold} is on the wiki page`);
   }
-  if (structure.health) {
+  if (structure.health && structure.healthFrom !== 'game') {
     const h = structure.health;
     ok(healthRows(page.text).some(row => row.hp === h.hp && row.armor === h.armor && row.durability === h.durability && row.exdr === h.exdr),
       `${structure.id}: health ${h.hp} / armor ${h.armor} / durability ${h.durability}% / ExDR ${h.exdr}% is an Anatomy row`);
@@ -76,15 +79,14 @@ for (const structure of structures.filter(item => item.page)) {
 for (const id of ['stalker-lair', 'infested-tower', 'spore-lung', 'bio-processor', 'megafactory-gate', 'terrorist-memorial',
   'transmission-network', 'cooling-tower', 'gazer', 'gazer-spire', 'warp-gate']) ok(byId.get(id)?.page, `${id}: added with its wiki page`);
 
-// --- User-specified thresholds ---------------------------------------------------------
-// Where the wiki gives no threshold, the user may set one (thresholdSource 'user').
-// The Transmission Network tower's 30 is the user's value (2026-11-26); its note
-// tells the reader that the number is not from the wiki.
+// --- Thresholds not from the wiki ---------------------------------------------------------
+// Where the wiki gives no threshold, the user may set one (thresholdSource 'user', its note tells the reader the number
+// is not from the wiki) or the game's destruction settings give it (thresholdSource 'game', HD2 project 2026-11-29).
 const userRoutes = structures.flatMap(structure => structure.routes.filter(route => route.thresholdSource !== undefined).map(route => [structure, route]));
-ok(userRoutes.every(([, route]) => route.thresholdSource === 'user' && Number.isFinite(route.threshold)), 'thresholdSource is only "user", on a number');
-assert.deepEqual(userRoutes.map(([structure, route]) => `${structure.id}/${route.id}=${route.threshold}`), ['transmission-network/tower=30'], 'user-specified thresholds');
+ok(userRoutes.every(([, route]) => ['user', 'game'].includes(route.thresholdSource) && Number.isFinite(route.threshold)), 'thresholdSource is "user" or "game", on a number');
+assert.deepEqual(userRoutes.map(([structure, route]) => `${structure.id}/${route.id}=${route.threshold}`), ['transmission-network/tower=30', 'lightning-spire/spire=30', 'dark-fluid-cell/cell=20', 'void-blossom/flower=20'], 'thresholds not from the wiki (game 30 for the Lightning Spire over 20 on the wiki, user decision 2026-12-01)');
 for (const [structure, route] of userRoutes) {
-  ok(structure.page && structure.note?.includes(`철거력 ${route.threshold}은 위키 수치가 아니라`), `${structure.id}: note says the threshold ${route.threshold} is not from the wiki`);
+  if (route.thresholdSource === 'user') ok(structure.page && structure.note?.includes(`철거력 ${route.threshold}은 위키 수치가 아니라`), `${structure.id}: note says the threshold ${route.threshold} is not from the wiki`);
   const passes = Object.values(demolitionProfiles).flatMap(profile => profile.modes.map(mode => solveDemolition(structure, profile, mode, { jammerDisabled: true })));
   ok(passes.some(result => result.method === 'force') && passes.every(result => result.reason !== 'threshold-unknown'), `${structure.id}: the user threshold gives verdicts`);
 }
@@ -162,10 +164,12 @@ for (const [id, title] of Object.entries(moved)) {
   // Every one of these pages says any anti-tank weapon destroys it in one shot.
   const { best } = solveMatchup(enemy, antiTank);
   ok(best?.hits === 1 && best.outcome === 'kill', `${id}: one anti-tank shot destroys it, as the wiki says`);
-  const image = pickerEnemyImages[id];
-  ok(image?.src === `./assets/pickers/enemy-${id}.svg` && new URL(image.source).hostname === 'helldivers.wiki.gg', `${id}: portrait is the wiki icon`);
+  // The emplacements show the HD2 project's render of their model instead of the wiki's map icon (user decision
+  // 2026-12-03, enemy-render-images.js); the parked dropship keeps its icon.
+  const image = pickerEnemyImages[id], render = image?.kind === 'render';
+  ok(render ? image.src === `./assets/pickers/enemy-${id}-render.webp` : image?.src === `./assets/pickers/enemy-${id}.svg` && new URL(image.source).hostname === 'helldivers.wiki.gg', `${id}: portrait is the wiki icon or the model render`);
   const bytes = await readFile(new URL(`../dist/${image.src.replace(/^\.\//, '')}`, import.meta.url));
-  ok(createHash('sha256').update(bytes).digest('hex') === image.sha256 && validateSvg(bytes), `${id}: portrait bytes match the recorded hash and the SVG is safe`);
+  ok(createHash('sha256').update(bytes).digest('hex') === image.sha256 && (render || validateSvg(bytes)), `${id}: portrait bytes match the recorded hash and an SVG is safe`);
 }
 // AP 3 gets through only the rear heatsink (armor 3), never the armor-4 body.
 for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
@@ -183,5 +187,22 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
   ok((css.match(/damage-explosion\.svg/g) || []).length === 1, 'one CSS rule loads the explosion icon');
   const view = await readFile(new URL('../dist/ui/views/demolition.js', import.meta.url), 'utf8');
   ok(view.includes('route.explosiveOnly ? blastIcon('), 'explosive-only thresholds carry the explosion marker');
+}
+// The demolition tab's pictures (data/structure-renders.js, the HD2 project's renders of the structures' models; user
+// decision 2026-12-03, in place of the 3D model): every structure but the stalker lair (no object of its own in the
+// game) has them and a thumbnail, every file exists, and the panel opens them from its thumbnail, without the 3D view.
+{
+  const { structureRenders, structureThumbs } = await import('../dist/data/structure-renders.js');
+  const { access } = await import('node:fs/promises');
+  for (const [id, models] of Object.entries(structureRenders)) {
+    ok(byId.has(id), `pictures for ${id}: a demolition structure`);
+    for (const [model, shots] of models) for (const [view, src] of shots) ok(await access(new URL(`../dist/${src.replace(/^\.\//, '')}`, import.meta.url)).then(() => true, () => false), `${id} ${model} ${view}: missing ${src}`);
+  }
+  const none = ['stalker-lair'];
+  ok(structures.every(item => none.includes(item.id) !== Boolean(structureRenders[item.id])), `every structure but ${none.join(', ')} has pictures`);
+  const view = await readFile(new URL('../dist/ui/views/demolition.js', import.meta.url), 'utf8');
+  ok(Object.keys(structureRenders).every(id => structureThumbs[id]), 'every structure with pictures has a thumbnail');
+  for (const [id, [src]] of Object.entries(structureThumbs)) ok(await access(new URL(`../dist/${src.replace(/^\.\//, '')}`, import.meta.url)).then(() => true, () => false), `${id}: missing thumbnail ${src}`);
+  ok(view.includes('data-structure-pictures') && !view.includes('model-3d'), 'the structure panel opens the pictures from its thumbnail, not the 3D model');
 }
 console.log(`PASS structures: ${checks} checks (${structures.length} structures, ${table.size} Demolition table rows, ${structures.filter(item => item.page).length} wiki pages, ${structures.filter(item => item.routes.some(route => route.threshold == null)).length} thresholds left 미확인, ${userRoutes.length} set by the user, ${Object.keys(moved).length} defences on the enemy page).`);

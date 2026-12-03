@@ -2,7 +2,9 @@
 import { structures, demolitionProfiles, demolitionCheckedAt, demolitionSource, structureDamageSource } from '../../data/demolition-data.js';
 import { pickerStructureImages } from '../../data/structure-images.js';
 import { structureObjectives } from '../../data/structure-objectives.js';
+import { structureRenders, structureThumbs } from '../../data/structure-renders.js';
 import { wikiIcons } from '../../data/wiki-icons.js';
+import { structureSpawns } from '../../data/game-catalog.js';
 import { stratagems, stratagemById, categories, categoryOf } from '../../core/catalog.js';
 import { solveDemolition, structureOverview, forceRange, hitCountOf } from '../../core/demolition.js';
 import { stratagemStats } from '../../data/stratagem-stats.js';
@@ -84,6 +86,8 @@ const gearProfiles = Object.fromEntries(personalWeapons.map(w => [w.id, {
   source: w.source, modes: [...shotModes(w).map(mode => gearMode(w, mode)), ...streamModes(w).map(mode => streamMode(w, mode))].concat(shotModes(w).length || streamModes(w).length ? [] : [unshot(w)]),
 }]));
 const gearById = new Map(personalWeapons.map(w => [w.id, w]));
+// The gear with a known demolition force, counted with the stratagems in the page head (user request 2026-12-03).
+const gearConfirmedCount = Object.values(gearProfiles).filter(profile => profile.modes.some(mode => !mode.forceUnknown)).length;
 const gearFields = w => ({ names: personalNames(w), text: [typeName(w.type), groupOf(w.category).name], keywords: collabKeywords(warbondSources[`gear/${w.id}`]?.id) });
 const gearIcon = (w, size = 40) => weaponImages[w.id]?.src ? html`<img src="${weaponImages[w.id].src}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" style="width:${size}px;height:${size}px;object-fit:contain">` : '';
 
@@ -167,7 +171,7 @@ const structureImage = (structure, size = 44) => {
 function forceScale(structure) {
   return html`<div class="force-scale">${structure.routes.map(route => html`<div class="force-row">
     <span>${route.name}${route.explosiveOnly ? html` <span class="faint">· ${blastIcon()}${L('내부 폭발만', 'explosions inside only')}</span>` : ''}</span>
-    <span class="force-bar" role="img" aria-label="${route.healthOnly ? L('철거력으로는 부서지지 않음', 'No demolition force destroys it') : route.threshold == null ? L('필요한 철거력 미확인', 'Demolition force needed is unverified') : L(`철거력 ${route.threshold} 필요`, `Needs demolition force ${route.threshold}`)}"><i style="width:${(route.threshold ?? 0) / MAX_FORCE * 100}%"></i></span>
+    <span class="force-bar" role="img" aria-label="${route.healthOnly ? L('철거력으로는 부서지지 않음', 'No demolition force destroys it') : route.threshold == null ? L('필요한 철거력 미확인', 'Demolition force needed is unverified') : L(`철거력 ${route.threshold} 필요`, `Needs demolition force ${route.threshold}`)}"><i style="width:${(route.threshold ?? 0) / MAX_FORCE * 100}%${route.threshold ? `;background-size:${MAX_FORCE / route.threshold * 100}% 100%` : ''}"></i></span>
     <b class="num">${thresholdText(route)}</b></div>`)}</div>`;
 }
 
@@ -190,16 +194,73 @@ function missionsBlock(structure) {
       <a href="${item.wiki}" target="_blank" rel="noopener noreferrer">${lang === 'en' ? titleCase(item.en) : item.name}<span aria-hidden="true"> ↗</span></a>${range(item) ? html` <span class="faint">· ${range(item)}${item.max != null && item.max < 10 ? L(' (난이도 10에는 없음)', ' (not at difficulty 10)') : ''}</span>` : ''}</li>`)}</ul></div>`;
 }
 
+// The structure's pictures, the HD2 project's 2D renders of the game models (user decisions 2026-12-03, in place of the
+// 3D model; laid out as on the enemy page): the panel shows the first model's quarter view as its thumbnail, and a small
+// button at its top left opens them all large in the side sheet, one model and one view at a time by tabs. Views:
+// quarter view (45 degrees round, from above), front, side, half side (45 degrees round, eye level).
+const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view') };
+function structureArt(structure) {
+  const thumb = structureThumbs[structure.id];
+  if (!thumb) return structureImage(structure, 56);
+  const [src, width, height] = thumb;
+  return html`<div class="demo-art"><button class="icon-button hero-zoom" type="button" data-structure-pictures aria-label="${L('썸네일 이미지 크게 보기', 'View the picture large')}" title="${L('썸네일 이미지 크게 보기', 'View the picture large')}">${icon('expand', 16)}</button><img src="${src}" alt="" width="${width}" height="${height}" decoding="async"></div>`;
+}
+function openPictures(structure) {
+  const models = structureRenders[structure.id];
+  if (!models?.length) return;
+  const views = Object.keys(VIEW_NAMES).filter(view => models.some(([, shots]) => shots.some(shot => shot[0] === view))), first = views[0];
+  ctx.openSheet(html`<div class="sheet-top"><span>${structure.name} · ${L('2D 이미지', '2D images')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
+    <div class="sheet-content image-viewer render-gallery"><h2 id="sheet-title" style="font-size:20px">${structure.name}</h2>
+      <div class="demo-images-body" data-model="0" data-view="${first}">
+        ${models.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${models.map((model, i) => html`<button type="button" data-render-model="${i}" aria-pressed="${i === 0}">${L(`모델 ${i + 1}`, `Model ${i + 1}`)}</button>`)}</div>` : ''}
+        <div class="segmented" role="group" aria-label="${L('구도', 'View')}">${views.map(view => html`<button type="button" data-render-view="${view}" aria-pressed="${view === first}">${VIEW_NAMES[view]}</button>`)}</div>
+        ${models.map(([, shots], i) => shots.map(([view, src, width, height]) => html`<figure data-model="${i}" data-view="${view}"${i === 0 && view === first ? '' : raw(' hidden')}><img src="${src}" alt="${structure.name} · ${VIEW_NAMES[view]}" width="${width}" height="${height}" decoding="async"></figure>`))}
+      </div></div>`, { wide: true, label: L(`${structure.name} 2D 이미지`, `${structure.name} 2D images`) });
+}
+// The pictures' tabs sit in the side sheet, outside the page: listen there once.
+let sheetTabsBound = false;
+function bindSheetTabs() {
+  if (sheetTabsBound) return;
+  sheetTabsBound = true;
+  document.getElementById('sheet')?.addEventListener('click', event => {
+    const tab = event.target.closest('[data-render-model], [data-render-view]');
+    if (tab && document.body.dataset.view === 'demolition') switchPicture(tab);
+  });
+}
+// A model or view tab of the pictures shows the picture of the chosen model from the chosen side.
+function switchPicture(button) {
+  const body = button.closest('.demo-images-body');
+  if (button.dataset.renderModel != null) body.dataset.model = button.dataset.renderModel;
+  else body.dataset.view = button.dataset.renderView;
+  for (const tab of button.parentElement.querySelectorAll('button')) tab.setAttribute('aria-pressed', String(tab === button));
+  for (const figure of body.querySelectorAll('figure')) figure.hidden = figure.dataset.model !== body.dataset.model || figure.dataset.view !== body.dataset.view;
+}
+
+// How a facility sends out enemies (game files, the game data editor's spawner fields; user request 2026-12-03). The
+// field names are the editor's, put into words; how the game uses them together is not checked.
+function spawnBlock(structure) {
+  const s = structureSpawns[structure.id];
+  if (!s) return '';
+  const sec = v => L(`${num(v)}초`, `${num(v)} s`);
+  const items = [
+    [L('한 번에 나오는 수', 'Per batch'), num(s.batch)], [L('출격 간격', 'Release delay'), sec(s.every)], [L('하나씩 나오는 간격', 'Within a batch'), sec(s.apart)],
+    [L('다시 채우는 시간', 'Refill delay'), sec(s.refill)], [L('최대 대기 수', 'Queue limit'), num(s.queue)], [L('첫 출격까지', 'First release'), sec(s.first)],
+  ];
+  return html`<div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('적 생성', 'Enemy spawning')} <span class="faint" style="font-weight:500">· ${L('게임 파일 값 · 칸 이름만 옮겼고 실제 동작은 확인하지 않았습니다', "game files · the editor's field names in words; how they play out is not checked")}</span></div>
+    <p class="note">${items.map(([label, value], i) => html`${i ? ' · ' : ''}${label} <b style="color:var(--text)">${value}</b>`)}</p></div>`;
+}
+
 function structurePanel(structure) {
   const h = structure.health;
   return html`<section class="panel" style="padding:18px;display:grid;gap:14px" data-faction="${structure.faction}">
-    <div style="display:flex;gap:14px;align-items:center">${structureImage(structure, 56)}<div><span class="faction-tag">${structure.faction}</span><h2 style="font-size:22px;font-weight:800">${structure.name}</h2></div></div>
+    <div style="display:flex;gap:14px;align-items:center">${structureArt(structure)}<div><span class="faction-tag">${structure.faction}</span><h2 style="font-size:22px;font-weight:800">${structure.name}</h2></div></div>
     <p class="muted">${structure.tip}</p>
     ${structure.tactics ? html`<details class="fold demo-tactics" data-demo-tactics ${state.tacticsOpen ? raw('open') : ''}><summary><span class="note" style="font-weight:650;color:var(--text)">${L('공략 요령', 'Tactics')}</span></summary><ul class="notes">${structure.tactics.map(line => html`<li>${line}</li>`)}</ul></details>` : ''}
     ${structure.tips ? html`<div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('실전 팁', 'Field tips')}</div><ul class="notes">${structure.tips.map(line => html`<li>${line}</li>`)}</ul></div>` : ''}
     <div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('필요한 철거력', 'Demolition force needed')} <span class="faint" style="font-weight:500">· ${L('한 번의 명중·폭발 기준, 합산 안 됨', 'per single hit or explosion; does not add up')}</span></div>${forceScale(structure)}</div>
     ${h ? html`<p class="note">${L(html`${structure.routes.every(route => route.healthOnly) ? '체력으로만' : '체력으로도'} 부술 수 있습니다: <b style="color:var(--text)">체력 ${num(h.hp)}</b> · 장갑 ${h.armor} · 내구도 ${h.durability}%${h.exdr < 0 ? ` · 폭발 피해 ×${num(1 - h.exdr / 100)}` : ''}`, html`It can ${structure.routes.every(route => route.healthOnly) ? 'only' : 'also'} be destroyed through health: <b style="color:var(--text)">health ${num(h.hp)}</b> · armor ${h.armor} · durability ${h.durability}%${h.exdr < 0 ? ` · explosion damage ×${num(1 - h.exdr / 100)}` : ''}`)}</p>` : ''}
     ${structure.note ? html`<p class="note">${structure.note}</p>` : ''}
+    ${spawnBlock(structure)}
     ${missionsBlock(structure)}
     <p class="sources">${external(structure.source, L('시설 철거 조건', 'Demolition requirements'))}${structure.healthSource ? external(structure.healthSource, L('시설 체력', 'Structure health')) : ''}${structure.tacticsRef ? external(`https://helldivers.wiki.gg/wiki/${structure.tacticsRef.page.replaceAll(' ', '_')}#Tactical_Information`, L('공략 요령', 'Tactics')) : ''}</p>
   </section>`;
@@ -361,7 +422,7 @@ function renderView() {
   if (state.by === 'structure') {
     const factions = [...new Set(structures.map(item => item.faction))];
     render(body, html`<div style="display:grid;gap:14px">
-      ${factions.map(faction => html`<div><div class="picker-group" data-faction="${faction}" style="padding:0 0 6px">${faction}</div><div class="tile-grid structure-tiles">${structures.filter(item => item.faction === faction).map(item => html`<button class="tile" type="button" data-structure="${item.id}" aria-current="${item.id === state.structure}">${structureImage(item)}<span><b>${item.name}</b><small class="faint">${item.routes.every(route => route.healthOnly) ? L('체력으로만', 'Health only') : html`${L('철거력', 'Force')} ${item.routes.map((route, i) => html`${i ? ' / ' : ''}${route.explosiveOnly ? blastIcon(L('폭발로만', 'Explosions only')) : ''}${thresholdText(route)}`)}${item.health ? L(' · 체력', ' · health') : ''}`}</small></span></button>`)}</div></div>`)}
+      ${factions.map(faction => html`<div><div class="picker-group" data-faction="${faction}" style="padding:0 0 6px">${faction}</div><div class="tile-grid structure-tiles">${structures.filter(item => item.faction === faction).map(item => html`<button class="tile" type="button" data-structure="${item.id}" aria-current="${item.id === state.structure}">${structureImage(item)}<span><b>${item.name}</b><small class="faint">${item.routes.every(route => route.healthOnly) ? L('체력', 'Health') : html`${L('철거력', 'Force')} ${item.routes.map((route, i) => html`${i ? ' / ' : ''}${route.explosiveOnly ? blastIcon(L('폭발로만', 'Explosions only')) : ''}${thresholdText(route)}`)}${item.health ? L(' · 체력', ' · health') : ''}`}</small></span></button>`)}</div></div>`)}
       <div id="demo-result" style="display:grid;gap:14px;margin-top:10px">${resultContent()}</div>
     </div>`);
   } else if (state.by === 'gear') {
@@ -390,10 +451,11 @@ const scrollToResult = () => requestAnimationFrame(() => $('#demo-result', root)
 
 export function mount(container, context) {
   root = container; ctx = context; renderedBy = null;
+  bindSheetTabs();
   bindTips();
   render(root, html`<div class="page-head"><div><div class="eyebrow">Demolition</div><h1>${L('철거', 'Demolition')}</h1><p>${L('시설마다 필요한 ‘철거력’이 있고, 한 번의 명중·폭발이 그 값을 넘어야 무너집니다. 일부 시설은 체력을 깎아서도 부술 수 있습니다.', 'Every structure needs a certain demolition force, and a single hit or explosion has to reach it. Some structures can also be destroyed by wearing down their health.')}
         ${tipLabel(L('자세히', 'Details'), L('주요·보조 임무 자리에 붙은 둥지와 기지는 다 부수지 않아도 임무가 완료됩니다. 다만 굴과 제조소에서 적이 계속 나오고 순찰대까지 오면 앞뒤로 끼이니, 여유가 있으면 부수는 것이 좋습니다. 따로 떨어진 둥지와 기지는 부수면 임무 평가에 들어갑니다.', 'Nests and bases attached to a main or side objective do not have to be destroyed to complete it. Their holes and Fabricators keep spawning enemies, though, and once patrols arrive you get caught from both sides, so destroy them if you have time. Separate nests and bases count toward the mission rating when destroyed.'))}</p></div>
-    <span class="badge outline">${L(`시설 ${structures.length}곳 · 철거력 확인 ${confirmedCount}종`, `${structures.length} structures · ${confirmedCount} stratagems with verified force`)}</span></div>
+    <span class="badge outline">${L(`시설 ${structures.length}곳 · 철거력 확인 스트라타젬 ${confirmedCount}종 · 장비 ${gearConfirmedCount}종`, `${structures.length} structures · verified force: ${confirmedCount} stratagems, ${gearConfirmedCount} gear`)}</span></div>
   <div class="segmented" role="group" aria-label="${L('찾는 방법', 'Look up by')}" style="margin-bottom:16px"><button type="button" data-by="structure">${icon('demolition', 16)} ${L('시설로 찾기', 'By structure')}</button><button type="button" data-by="weapon">${icon('arsenal', 16)} ${L('스트라타젬으로 찾기', 'By stratagem')}</button><button type="button" data-by="gear">${icon('gear', 16)} ${L('장비로 찾기', 'By gear')}</button></div>
   <div id="demo-body"></div>`);
   // <details> toggle does not bubble: listen in the capture phase.
@@ -408,6 +470,7 @@ export function mount(container, context) {
     else if (target.dataset.weapon) { state.weapon = target.dataset.weapon; state.mode = null; renderResult(); syncUrl(); scrollToResult(); }
     else if (target.dataset.gear) { state.gear = target.dataset.gear; state.mode = null; renderResult(); syncUrl(); scrollToResult(); }
     else if (target.dataset.modePick) { state.mode = target.dataset.modePick; renderResult(); syncUrl(); }
+    else if (target.hasAttribute('data-structure-pictures')) openPictures(structureById.get(state.structure));
   });
   root.addEventListener('change', event => {
     if (event.target.dataset.demoPct) { state.hitPct[event.target.dataset.demoPct] = Number(event.target.value); renderResult(); return; }

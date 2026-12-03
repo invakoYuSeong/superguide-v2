@@ -1,0 +1,131 @@
+"""The Demolition tab's pictures of each structure: the HD2 project's 2D renders of the game models (user decision
+2026-12-03: in place of the 3D model, sharper and lighter), from four sides.
+
+For every model dist/data/structure-models.js lists for a structure, each view is cut to the object and written as
+1024 px WebP to dist/assets/structure-renders/<model>-<view>.webp, from the 2048 px original (the HD2 project's
+작업공간/고화질모델_20261130/render2d/철거, git-ignored there) where it is, else the 512 px site render (2D_그림/철거).
+dist/data/structure-renders.js lists them.
+
+Usage: python -Xutf8 scripts/tools/structure-renders.py "C:/HD2/소스/자료/게임시트/사이트용/2D_그림"
+(requires Pillow with WebP)
+"""
+
+import io
+import json
+import pathlib
+import re
+import sys
+
+from PIL import Image
+
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+
+VIEWS = ["q34", "front", "side", "eye45"]
+MAX_SIDE = 1024
+QUALITY = 80
+ORIGINALS = "작업공간/고화질모델_20261130/render2d/철거"
+
+root = pathlib.Path(__file__).resolve().parents[2]
+source = pathlib.Path(sys.argv[1])
+hd2 = source.parents[4]
+out_dir = root / "dist" / "assets" / "structure-renders"
+out_dir.mkdir(exist_ok=True)
+models_js = (root / "dist" / "data" / "structure-models.js").read_text(encoding="utf-8")
+structures = json.loads(
+    re.search(r"structureModels = (\{.*\});", models_js, re.S).group(1)
+)
+
+
+def trimmed(image):
+    """Cut to the object (its opaque pixels) with a thin margin, so it fills and centres in its box."""
+    box = image.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox()
+    if not box:
+        return image
+    pad = round(max(box[2] - box[0], box[3] - box[1]) * 0.02)
+    return image.crop(
+        (
+            max(box[0] - pad, 0),
+            max(box[1] - pad, 0),
+            min(box[2] + pad, image.width),
+            min(box[3] + pad, image.height),
+        )
+    )
+
+
+THUMB_SIDE = 280
+# Effects on (user request 2026-12-03): the Lightning Spire's and the Gazer Spire's charged renders (_active), the
+# Monolith's with its effects (_fx), the Detector's with its search beam (_active); and as a second model the Warp
+# Gateway's with its portal lit (_fx) and the landed Warp Ship's with its shield glow (_active).
+RENDER_OF = {"il_teslatower": "il_teslatower_active", "il_laser_tower": "il_laser_tower_active", "il_monolith": "il_monolith_fx", "cy_detector_tower": "cy_detector_tower_active",
+             # The Cooling Tower with its effects off (user request 2026-12-03).
+             "cyborg_cooling_structure": "cyborg_cooling_structure_off"}
+# Models whose front is another side (user requests 2026-12-03): each view taken from the render named here (None: left
+# out). The Disruptor battery faces its far side (side_left), the views turning with it; the Terrorist Memorials face
+# their back, with no quarter or side-half view until the HD2 project renders them from behind.
+STATUE = {"front": "back", "side": "side_left", "q34": None, "eye45": None}
+VIEW_FROM = {"il_scrambler_battery": {"front": "side_left", "side": "front", "q34": "q34_left", "eye45": "eye45_left"},
+             "statue_01": STATUE, "statue_02": STATUE, "statue_03": STATUE}
+EXTRA_MODELS = {"warp-gate": ["il_spawner_fx.glb"], "warp-ship": ["il_encounter_ship_landed_active.glb"]}
+records, thumbs, missing, total = {}, {}, [], 0
+for structure, files in structures.items():
+    models = []
+    for glb in files + EXTRA_MODELS.get(structure, []):
+        name = RENDER_OF.get(glb.removesuffix(".glb"), glb.removesuffix(".glb"))
+        shots, turned = [], VIEW_FROM.get(glb.removesuffix(".glb"), {})
+        for view in VIEWS:
+            src = turned.get(view, view)
+            if src is None:
+                continue
+            original = hd2 / ORIGINALS / f"{name}_{src}.png"
+            site = source / "철거" / f"{name}_{src}.webp"
+            file = original if original.exists() else site if site.exists() else None
+            if not file:
+                missing.append(f"{name}_{view}")
+                continue
+            image = trimmed(Image.open(file).convert("RGBA"))
+            image.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)
+            out = io.BytesIO()
+            image.save(out, "WEBP", quality=QUALITY, method=4)
+            target = out_dir / f"{name}-{view}.webp"
+            target.write_bytes(out.getvalue())
+            total += len(out.getvalue())
+            shots.append(
+                [
+                    view,
+                    f"./assets/structure-renders/{target.name}",
+                    image.width,
+                    image.height,
+                ]
+            )
+            # The structure panel's thumbnail (user decision 2026-12-03, as on the enemy page): the first model's
+            # quarter view at 280 px.
+            if not models and view == ("q34" if turned.get("q34", "q34") else "front") and structure not in thumbs:
+                thumb = image.copy()
+                thumb.thumbnail((THUMB_SIDE, THUMB_SIDE), Image.LANCZOS)
+                small = io.BytesIO()
+                thumb.save(small, "WEBP", quality=88, method=6)
+                thumb_file = out_dir / f"{structure}-thumb.webp"
+                thumb_file.write_bytes(small.getvalue())
+                thumbs[structure] = [
+                    f"./assets/structure-renders/{thumb_file.name}",
+                    thumb.width,
+                    thumb.height,
+                ]
+        if shots:
+            models.append([name, shots])
+    if models:
+        records[structure] = models
+
+(root / "dist" / "data" / "structure-renders.js").write_text(
+    "// Generated by scripts/tools/structure-renders.py from the HD2 project's 2D renders of the game models. Do not edit.\n"
+    "// Per demolition structure, its models' pictures: [model, [[view, file, width, height], ...]], the views being the\n"
+    "// quarter view (45 degrees round, from above), front, side and three-quarter view (45 degrees round, eye level).\n"
+    f"export const structureRenders = {json.dumps(records, ensure_ascii=False)};\n"
+    "// The structure panel's thumbnail: [file, width, height].\n"
+    f"export const structureThumbs = {json.dumps(thumbs, ensure_ascii=False)};\n",
+    encoding="utf-8",
+    newline="\n",
+)
+print(
+    f"{len(records)} structures, {sum(len(m) for m in records.values())} models, {total // 1024} KB; missing: {', '.join(missing) or 'none'}"
+)
