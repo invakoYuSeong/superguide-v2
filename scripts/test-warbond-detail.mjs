@@ -125,7 +125,9 @@ const multiMode = Object.entries(personalProfiles).filter(([, profile]) => profi
 ok(multiMode.length > 0, 'some weapons have selectable firing modes');
 // One panel's text, so a check cannot pass on another mode's numbers.
 const panel = (content, id) => content.split(`data-variant-panel="${id}"`)[1]?.split('data-variant-panel=')[0] ?? '';
-const shows = (content, label, text) => content.includes(`<dt>${label}</dt><dd class="">${text}`) || content.includes(`<dt>${label}</dt><dd>${text}`);
+// A label may carry a tooltip (tips.js tipLabel); the check reads the label itself.
+const untip = content => content.replace(/<span class="col-tip"[^>]*>([\s\S]*?)<span class="sr-only">[^<]*<\/span><\/span>/g, '$1');
+const shows = (content, label, text) => untip(content).includes(`<dt>${label}</dt><dd class="">${text}`) || untip(content).includes(`<dt>${label}</dt><dd>${text}`);
 // The row may start with its damage icon (ico-fire, ico-gas, ico-arc).
 const DOT_ROW = /<dt>(?:<span class="ico-[a-z]+" aria-hidden="true"><\/span>)?(?:화상|가스|전기) 피해<\/dt>/;
 for (const [id, profile] of multiMode) {
@@ -189,11 +191,16 @@ ok(embeddedWeapon.includes('href="#/gear/arbitrator?m=underbarrel"'), 'full-page
 // Effect badges from the wiki infobox trait list: each traitTags entry shows once, burn never twice. Fire reads
 // '인화성', and secondaries (all one-handed) leave out '한손' (user request 2026-11-27).
 {
-  const LABELS = { fire: '인화성', guided: '유도', arc: '아크', stun: '기절', 'one-handed': '한손' };
+  const LABELS = { fire: '인화성', guided: '유도', arc: '아크', stun: '기절', 'charge-up': '차지업', 'one-handed': '한손' };
   for (const w of weaponById.values()) {
     const chips = String(weaponDetail(w)).match(/<div class="chips"[\s\S]*?<\/div>/)?.[0] ?? '';
     for (const tag of w.traitTags ?? []) ok(tag === 'one-handed' && w.category === 'secondary' ? !chips.includes('>한손</span>') : chips.includes(`>${LABELS[tag]}</span>`), `${w.id}: ${LABELS[tag]} badge ${tag === 'one-handed' && w.category === 'secondary' ? 'left out' : 'shown'}`);
     ok((chips.match(/>인화성<\/span>/g) || []).length <= 1, `${w.id}: one burn badge at most`);
+  }
+  // A range written as text ('0~1') shows as it is, not as an unverified number (user report 2026-11-30).
+  for (const [id, text] of [['purifier', '0~1'], ['loyalist', '0~0.75'], ['thermite', '9.2~9.8']]) {
+    const sheet = String(weaponDetail(weaponById.get(id)));
+    ok(sheet.includes(`>${text}<`) , `${id}: extra cell shows ${text}`);
   }
   const base = (await import('../db/weapons.js')).weapons.find(w => w.id === 'liberator');
   eq(playerDetails(base, { throwable_traits: 'Sticky {{*}} Stun' }).traitTags, ['stun'], 'trait list read from the infobox');
@@ -256,7 +263,7 @@ if (caltrops) {
 {
   const { stratagems } = await import('../dist/core/catalog.js');
   const { num } = await import('../dist/core/explain.js');
-  const shows = (content, label, text) => content.includes(`<dt>${label}</dt><dd>${text}`);
+  const shows = (content, label, text) => untip(content).includes(`<dt>${label}</dt><dd>${text}`);
   for (const item of stratagems.filter(s => s.category === 'support')) {
     // The stat grid, not a firing-mode panel's grid or the cooldown block above it.
     const statsHtml = String(stratagemDetail(item)).replace(/<div class="variant-panel" data-fire-mode-panel[\s\S]*?<\/dl>/g, '')
