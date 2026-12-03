@@ -43,9 +43,11 @@ const shieldOf = name => /^[^:]*shield[^:]*:/.test(name);
 // Highlight only: these never become zones of the matchup.
 const EQUIPMENT = [
   [/jumppack|jetpack/, ['Jetpack']], [/backpack_flamer/, ['Fuel Tanks']], [/backpack/, ['Backpack']],
-  [/^(lieutenant_(cannon|launcher|saw)|0x08886d27a6f6db8c|soldier_(machinegun|standard_rifle|chainsaw)|conscript_melee_claw|helmetguy_cleaver)/, ['Arms', 'Arm']],
+  // Not the Crusher's cleaver, a weapon it holds (user request 2026-12-03: the weapon was painted with its arms).
+  [/^(lieutenant_(cannon|launcher|saw)|0x08886d27a6f6db8c|soldier_(machinegun|standard_rifle|chainsaw)|conscript_melee_claw)/, ['Arms', 'Arm']],
   // A tank turret's back part is the game's turret zone 'back' (750/3), the wiki's Turret Heatsink (HD2 2026-12-03).
-  [/^cyborg_tank_turret_rocketlauncher/, ['Launch Tubes']], [/^cyborg_tank_turret[^:]*:back$/, ['Turret Heatsink']], [/^cyborg_tank_turret/, ['Turret Front', 'Turret Front and Sides']],
+  // The Annihilator's turret top and barrel (its turret's default part) are not the Turret Front (user request 2026-12-03).
+  [/^cyborg_tank_turret_rocketlauncher/, ['Launch Tubes']], [/^cyborg_tank_turret[^:]*:back$/, ['Turret Heatsink']], [/^cyborg_tank_turret_cannon:default$/, []], [/^cyborg_tank_turret/, ['Turret Front', 'Turret Front and Sides']],
   [/^cyborg_big_walker_turret_cannon/, ['Cannon Turret', 'Cannons']], [/^cyborg_top_turret_mg/, ['Fusion Gatling Guns', 'Miniguns']],
   [/^wep_scoutwalker_hmg/, ['HMG']], [/^wep_scoutwalker_rocket.*:rail/, ['Rocket Rails']], [/^wep_scoutwalker_rocket/, ['Rockets']],
   [/^illuminate_turret_wm_cannon/, ['Turrets']],
@@ -101,6 +103,9 @@ const PAINT = {
   // zone as the Thorax Innards, its main-health inner zone as the Abdomen Innards), the Gatekeeper's legs (the row the
   // matchup leaves out; they match its hips), and the Scout Strider's rider (its pilot rows).
   'alpha-warrior': { face: 'head', r_claw: 'claw', l_claw: 'claw', hitzone_l_rear_leg: 'leg', hitzone_r_rear_leg: 'leg', hitzone_r_front_leg: 'leg', hitzone_l_front_leg: 'leg' },
+  // The Rupture Warrior's rear legs, whose values differ from its front ones (user request 2026-12-03: its Legs row
+  // painted only two of the four).
+  'rupture-warrior': { hitzone_l_rear_leg: 'leg', hitzone_r_rear_leg: 'leg' },
   'factory-strider': { front_top_armor: 'front-top-armor' },
   dragonroach: { ...Object.fromEntries(['left_front_leg_armor', '285c6f3c', '6d6924fa', 'right_front_leg_armor', 'db99c998', '38f96f03', 'left_back_leg_armor', '67b95a64', 'd67bf0be', 'right_back_leg_armor', 'cd333e30', '56d79ff0'].map(zone => [zone, 'leg-armor'])),
     inner_body: 'thorax-innards', inner_torso: 'abdomen-innards' },

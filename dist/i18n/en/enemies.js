@@ -801,7 +801,6 @@ export default {
   "양옆의 로켓 발사대 하나입니다. 부숴도 기체는 살아 있고 본체에 피해가 가지 않습니다.": "One of the rocket launchers on its sides. Breaking it leaves the walker alive and does nothing to main health.",
   "화염방사기나 무기를 든 팔 하나입니다. 부숴도 죽지 않지만 초과 피해까지 80%가 본체로 들어갑니다.": "One of the arms holding its flamethrower or weapon. Breaking it doesn't kill, but 80% of the damage, excess included, goes to main.",
   "다리 하나를 부수면 쓰러뜨릴 수 있지만 죽지는 않습니다. 체력 500과 줄지 않는 추가 체력 500을 모두 소진해야 합니다.": "Breaking one leg knocks it down but doesn't kill it. You have to use up its 500 health and 500 extra health that never goes down.",
-  "전략 교란기": "Stratagem Scrambler",
   "등에 달린 전략 교란 장치입니다. 파괴하면 교란만 풀리고 본체는 살아 있습니다.": "The stratagem scrambler on its back. Destroying it only ends the jamming; the strider survives.",
   "목": "Neck",
   "머리 아래 목이 드러난 틈을 직접 맞히세요. 파괴하면 즉사합니다.": "Hit the exposed gap of the neck under the head directly. Destroying it kills outright.",

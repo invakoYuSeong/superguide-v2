@@ -176,14 +176,25 @@ export function photosSheet(enemy, targetId, backBtn) {
 // or the flesh under it once its armor is off) pick the model's zones (enemy-model-parts.js); flesh under armor is
 // shown through its armor, which turns see-through. Three.js and the model load only once the model scrolls into view
 // (ui/views/enemy.js lazyModels).
+// Only for the rows the user named (2026-12-03), the other rows keep their look: FILL_UNDER, armor parts whose row also
+// paints the flesh showing between its plates (the Chargers' leg armor had dark holes); FLESH_OVER, flesh rows that
+// also paint the armor over them see-through green, where the flesh is once it is off (the Bile Titans' leg flesh
+// barely shows on its own), by the row's part.
+const CHARGER_LEGS = ['front-leg', 'rear-leg'];
+const FILL_UNDER = { charger: CHARGER_LEGS, behemoth: CHARGER_LEGS, 'spore-charger': CHARGER_LEGS, 'rupture-charger': ['rear-leg'] };
+const TITAN_LEGS = { 'front-left-leg-flesh': 'front-left-leg', 'leg-flesh': 'leg' };
+const FLESH_OVER = { 'bile-titan': TITAN_LEGS, 'spore-burst-bile-titan': TITAN_LEGS };
 function modelZones(enemy, layers, row) {
   const [file, zones] = enemyModelParts[enemy.id], highlight = new Set(), cover = new Set();
   // A row the matchup leaves out (the Heavy Devastator's Shield, the Gatekeeper's Arms) paints the model's zones of that
   // name: by their site part, or a zone with no site part whose own name has the row's words.
+  // A heading row (the Scout Strider's Pilot) paints every part under it ('pilot-head', 'pilot-torso'...), and an Armor
+  // Broken row merged into a part (anatomyMerged: the Harvester's Damaged Chassis) paints that part (user request
+  // 2026-12-03: these rows had no green).
   if (row && !layers.length) {
     const words = name => String(name).toLowerCase().split(/[^a-z]+/).filter(w => w.length > 2 && !['left', 'right', 'zone'].includes(w)).map(w => w.replace(/s$/, ''));
-    const want = words(row.name);
-    zones.filter(([id, part]) => part === row.name.toLowerCase() || (!part && want.length && want.every(w => words(id).includes(w)))).forEach(([id]) => highlight.add(id));
+    const want = words(row.name), key = row.name.toLowerCase(), merged = enemy.anatomyMerged?.[row.name];
+    zones.filter(([id, part]) => part === key || part === merged || String(part).startsWith(`${key}-`) || (!part && want.length && want.every(w => words(id).includes(w)))).forEach(([id]) => highlight.add(id));
   }
   for (const layer of layers) {
     const owner = enemy.parts.find(part => part === layer || part.next === layer);
@@ -191,6 +202,9 @@ function modelZones(enemy, layers, row) {
     const own = zones.filter(([, part]) => part === owner.id).map(([id]) => id);
     const under = owner.next === layer ? zones.filter(([, , over]) => own.includes(over)).map(([id]) => id) : [];
     if (under.length) { under.forEach(id => highlight.add(id)); own.forEach(id => cover.add(id)); } else own.forEach(id => highlight.add(id));
+    if (owner.next !== layer && FILL_UNDER[enemy.id]?.includes(owner.id)) zones.filter(([, , over]) => own.includes(over)).forEach(([id]) => highlight.add(id));
+    const armor = FLESH_OVER[enemy.id]?.[layer.id];
+    if (armor) zones.filter(([, part]) => part === armor).forEach(([id]) => { highlight.add(id); cover.add(id); });
   }
   // glass: the zones that would hide a highlighted one (the armor over the Factory Strider's neck; enemy-model-parts.js
   // names them), drawn see-through as well.

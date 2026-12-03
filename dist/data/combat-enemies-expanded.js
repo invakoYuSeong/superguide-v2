@@ -3017,7 +3017,7 @@ export const expandedEnemies = [
       },
       {
         "id": "scrambler",
-        "name": "전략 교란기",
+        "name": "스트라타젬 교란기",
         "hp": 5000,
         "armor": 0,
         "durability": 0,

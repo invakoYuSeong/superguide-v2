@@ -172,6 +172,12 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   ok(JSON.stringify(attr(sheet('Head'), 'highlight')) === '["head"]', 'Charger Head: the head in green');
   ok(JSON.stringify(attr(sheet('Inner Flesh'), 'highlight')) === '["torso_inside"]' && attr(sheet('Inner Flesh'), 'cover').length === 2, 'Charger Inner Flesh: the flesh in green through its torso armor');
   ok(attr(sheet('Leg Flesh'), 'highlight').length === 4, 'Charger Leg Flesh: the flesh under all four leg armors');
+  // Only the rows the user named (2026-12-03): the Charger's leg armor also paints the flesh between its plates, the
+  // Bile Titan's leg flesh the armor over it, see-through.
+  ok(JSON.stringify(attr(sheet('Front Leg Armor'), 'highlight').sort()) === '["4070cbb1","adcadbfc","l_middle_leg","r_middle_leg"]', 'Charger Front Leg Armor: the armor and the flesh between its plates');
+  ok(JSON.stringify(attr(sheet('Torso Armor'), 'highlight').sort()) === '["left_side_armor","right_side_armor"]', 'Charger Torso Armor: the armor only, as before');
+  const titan = enemies.find(e => e.id === 'bile-titan'), titanSheet = name => String(anatomySheet(titan, enemyAnatomy['bile-titan'].rows.findIndex(r => r.name === name)).content);
+  ok(attr(titanSheet('Leg Flesh'), 'cover').length > 0 && attr(titanSheet('Leg Flesh'), 'cover').every(zone => attr(titanSheet('Leg Flesh'), 'highlight').includes(zone)), 'Bile Titan Leg Flesh: the leg armor see-through green');
   // The Devastators' shields (equipment, not a body zone) paint in their Shield rows, the Heavy Devastator's too (a row
   // the matchup leaves out).
   for (const id of ['heavy-devastator', 'conflagration-devastator', 'incendiary-mg-devastator']) {
