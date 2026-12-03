@@ -246,7 +246,7 @@ function spawnBlock(structure) {
     [L('한 번에 나오는 수', 'Per batch'), num(s.batch)], [L('출격 간격', 'Release delay'), sec(s.every)], [L('하나씩 나오는 간격', 'Within a batch'), sec(s.apart)],
     [L('다시 채우는 시간', 'Refill delay'), sec(s.refill)], [L('최대 대기 수', 'Queue limit'), num(s.queue)], [L('첫 출격까지', 'First release'), sec(s.first)],
   ];
-  return html`<div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('적 생성', 'Enemy spawning')} <span class="faint" style="font-weight:500">· ${L('게임 파일 값 · 칸 이름만 옮겼고 실제 동작은 확인하지 않았습니다', "game files · the editor's field names in words; how they play out is not checked")}</span></div>
+  return html`<div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('적 생성', 'Enemy spawning')}</div>
     <p class="note">${items.map(([label, value], i) => html`${i ? ' · ' : ''}${label} <b style="color:var(--text)">${value}</b>`)}</p></div>`;
 }
 
@@ -257,7 +257,7 @@ function structurePanel(structure) {
     <p class="muted">${structure.tip}</p>
     ${structure.tactics ? html`<details class="fold demo-tactics" data-demo-tactics ${state.tacticsOpen ? raw('open') : ''}><summary><span class="note" style="font-weight:650;color:var(--text)">${L('공략 요령', 'Tactics')}</span></summary><ul class="notes">${structure.tactics.map(line => html`<li>${line}</li>`)}</ul></details>` : ''}
     ${structure.tips ? html`<div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('실전 팁', 'Field tips')}</div><ul class="notes">${structure.tips.map(line => html`<li>${line}</li>`)}</ul></div>` : ''}
-    <div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('필요한 철거력', 'Demolition force needed')} <span class="faint" style="font-weight:500">· ${L('한 번의 명중·폭발 기준, 합산 안 됨', 'per single hit or explosion; does not add up')}</span></div>${forceScale(structure)}</div>
+    <div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('필요한 철거력', 'Demolition force needed')}</div>${forceScale(structure)}</div>
     ${h ? html`<p class="note">${L(html`${structure.routes.every(route => route.healthOnly) ? '체력으로만' : '체력으로도'} 부술 수 있습니다: <b style="color:var(--text)">체력 ${num(h.hp)}</b> · 장갑 ${h.armor} · 내구도 ${h.durability}%${h.exdr < 0 ? ` · 폭발 피해 ×${num(1 - h.exdr / 100)}` : ''}`, html`It can ${structure.routes.every(route => route.healthOnly) ? 'only' : 'also'} be destroyed through health: <b style="color:var(--text)">health ${num(h.hp)}</b> · armor ${h.armor} · durability ${h.durability}%${h.exdr < 0 ? ` · explosion damage ×${num(1 - h.exdr / 100)}` : ''}`)}</p>` : ''}
     ${structure.note ? html`<p class="note">${structure.note}</p>` : ''}
     ${spawnBlock(structure)}

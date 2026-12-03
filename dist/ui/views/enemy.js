@@ -274,7 +274,7 @@ function hero(enemy) {
     ...(m.constitution ? [[L('출혈 체력', 'Bleed-out health'), num(m.constitution)]] : []),
     // Fire resistance: the wiki infobox, or a game measurement where it has none (scripts/enemy-fire-measured.mjs).
     // Arc resistance only where the wiki infobox gives arc_mult (the Fleshmob, user request 2026-11-26).
-    ...(info?.fireMult != null ? [[L('화염 저항', 'Fire resistance'), info.fireMultFrom === 'measured' ? raw(`${fireText(info.fireMult)} <span class="faint">${L('게임 실측', 'game measurement')}</span>`) : fireText(info.fireMult)]] : []), ...(info?.arcMult != null ? [[L('아크 저항', 'Arc resistance'), fireText(info.arcMult)]] : []), ...(info?.staggerReq != null ? [[L('경직치', 'Stagger threshold'), num(info.staggerReq)]] : []),
+    ...(info?.fireMult != null ? [[L('화염 저항', 'Fire resistance'), fireText(info.fireMult)]] : []), ...(info?.arcMult != null ? [[L('아크 저항', 'Arc resistance'), fireText(info.arcMult)]] : []), ...(info?.staggerReq != null ? [[L('경직치', 'Stagger threshold'), num(info.staggerReq)]] : []),
     ...(game?.speed ? [[L('이동 속도', 'Speed'), speedText(game.speed)]] : []),
     ...(game?.sight ? [[L('시야', 'Sight'), `${num(game.sight)} m`]] : []),
     // Enemies that can call reinforcements (wiki Behavior): worth killing first.
