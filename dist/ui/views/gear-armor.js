@@ -117,16 +117,28 @@ const searchFields = armor => ({ names: [...personalNames(armor), passiveById.ge
  *  state.q searches every set (as the gear browser searches every group), still grouped by passive. */
 // The Helldiver's own numbers from the game files (data/game-catalog.js, user decision 2026-12-02), above the armor
 // list: what the armor's speed and stamina regen work on. Folded, under the search.
-function helldiverBase() {
-  const d = helldiverStats, sp = d.speed, st = d.stamina, pc = v => `${num(Math.round(v * 100))}%`;
+// The three weights' base armor rating, speed and stamina regen (wiki Armor page: speed 600 - rating; regen 150 -
+// rating / 2 under 100, 200 - rating from 100). The game values are light armor's (user decision 2026-12-03); medium and
+// heavy scale its speeds by speed / 550 and its regen times by 125 / regen (an estimate), and the damage taken follows
+// the wiki's 1.5 - rating / 200 (user request 2026-12-03: pick a weight to see its values).
+const BASE_WEIGHTS = [['light', L('경량', 'Light'), 50, 550, 125], ['medium', L('일반', 'Medium'), 100, 500, 100], ['heavy', L('중량', 'Heavy'), 150, 450, 50]];
+let baseWeight = 'light';
+function helldiverRows(weight) {
+  const [, name, rating, speed, regen] = BASE_WEIGHTS.find(([id]) => id === weight);
+  const d = helldiverStats, st = d.stamina, pc = v => `${num(Math.round(v * 100))}%`, r2 = v => Math.round(v * 100) / 100;
+  const sp = Object.fromEntries(Object.entries(d.speed).map(([k, v]) => [k, k === 'direction_factor' ? v : r2(v * speed / 550)]));
+  const rt = v => num(r2(v * 125 / regen));
+  const note = weight === 'light' ? L('경량 방어구 기준입니다.', 'For light armor.')
+    : L(`${name} 방어구 기준입니다. 속도와 기력 회복은 경량 값에 등급 비율을 곱한 추정입니다.`, `For ${String(name).toLowerCase()} armor. Speeds and stamina regen are light armor's scaled by the ratings (estimate).`);
   const rows = [
+    [L('받는 피해', 'Damage taken'), `×${num(r2(1.5 - rating / 200))}`, '', L(`장갑 등급 ${rating} · 위키 공식`, `armor rating ${rating} · wiki formula`)],
     [L('질주', 'Sprint'), num(sp.sprint), 'm/s', ''],
     // Its own row (user request 2026-12-03), no longer a note under Sprint.
     [L('지쳤을 때 질주', 'Sprint when exhausted'), num(sp.sprint_exhausted), 'm/s', L('기력이 다한 뒤', 'once stamina runs out')],
     [L('조깅 · 걷기', 'Jog · walk'), `${num(sp.jog)} · ${num(sp.walk)}`, 'm/s', L(`옆이나 뒤로는 ${num(sp.direction_factor)}배`, `x${num(sp.direction_factor)} sideways or back`)],
     [L('앉아서 · 엎드려 · 수영', 'Crouched · prone · swimming'), `${num(sp.crouch_walk)} · ${num(sp.prone)} · ${num(sp.swim)}`, 'm/s', L(`앉아서 질주 ${num(sp.crouch_sprint)}`, `crouched sprint ${num(sp.crouch_sprint)}`)],
     [L('기력(질주)', 'Stamina (sprint)'), num(st.sprint_duration), L('초', 's'), L(`점프 ${pc(st.cost_jump)} · 다이브 ${pc(st.cost_dodge)} · 슬라이드 ${pc(st.cost_slide)}`, `jump ${pc(st.cost_jump)} · dive ${pc(st.cost_dodge)} · slide ${pc(st.cost_slide)}`)],
-    [L('기력 회복', 'Stamina regen'), `${num(st.recover_time_standing)} · ${num(st.recover_time_crouching)} · ${num(st.recover_time_prone)}`, L('초', 's'), L(`서서 · 앉아서 · 엎드려, 다 차는 시간(${num(st.recover_delay)}초 쉰 뒤부터)`, `standing · crouched · prone, to full (after a ${num(st.recover_delay)} s pause)`)],
+    [L('기력 회복', 'Stamina regen'), `${rt(st.recover_time_standing)} · ${rt(st.recover_time_crouching)} · ${rt(st.recover_time_prone)}`, L('초', 's'), L(`서서 · 앉아서 · 엎드려, 다 차는 시간(${num(st.recover_delay)}초 쉰 뒤부터)`, `standing · crouched · prone, to full (after a ${num(st.recover_delay)} s pause)`)],
     [L('체력', 'Health'), num(d.health), '', L(`폭발 피해는 ${pc(d.explosive)}만 받음`, `takes ${pc(d.explosive)} of explosive damage`)],
     [L('부위 체력', 'Part health'), `${num(d.parts.head[0])} · ${num(d.parts.body[0])} · ${num(d.parts.arm[0])} · ${num(d.parts.leg[0])}`, '', L('머리 · 몸 · 팔 · 다리', 'head · body · arm · leg')],
     // The game's main health share per part, as a multiplier on its own row (user request 2026-12-03). The catalog's
@@ -134,9 +146,12 @@ function helldiverBase() {
     [L('부위 피해 배율', 'Part damage multiplier'), [d.parts.head, d.parts.body, d.parts.arm, d.parts.leg].map(([, share]) => `×${num(share)}`).join(' · '), '', L('머리 · 몸 · 팔 · 다리, 맞은 피해가 체력에 들어가는 배율', 'head · body · arm · leg, how much of a hit reaches health')],
     [L('보급품의 각성제', 'Stims per supply'), num(d.stimsFromSupply), L('개', ''), ''],
   ];
-  return html`<details class="disclosure armor-base"><summary>${L('헬다이버 기본 수치', 'Helldiver base stats')}</summary>
-    <p class="faint">${L('경량 방어구 기준입니다.', 'For light armor.')}</p>
-    <dl class="detail-grid">${rows.map(([label, value, unit, caption]) => html`<div><dt>${label}</dt><dd>${value}${unit ? html`<small>${unit}</small>` : ''}</dd>${caption ? html`<div class="caption">${caption}</div>` : ''}</div>`)}</dl></details>`;
+  return html`<div class="segmented" role="group" aria-label="${L('방어구 무게', 'Armor weight')}">${BASE_WEIGHTS.map(([id, label, a, s, r]) => html`<button type="button" data-base-weight="${id}" aria-pressed="${id === weight}">${label}(${a}/${s}/${r})</button>`)}</div>
+    <p class="faint">${note}</p>
+    <dl class="detail-grid">${rows.map(([label, value, unit, caption]) => html`<div><dt>${label}</dt><dd>${value}${unit ? html`<small>${unit}</small>` : ''}</dd>${caption ? html`<div class="caption">${caption}</div>` : ''}</div>`)}</dl>`;
+}
+function helldiverBase() {
+  return html`<details class="disclosure armor-base"><summary>${L('헬다이버 기본 수치', 'Helldiver base stats')}</summary><div class="armor-base-body">${helldiverRows(baseWeight)}</div></details>`;
 }
 
 export function renderArmor(panel, { state, onChange, onOpen = null }) {
@@ -150,6 +165,12 @@ export function renderArmor(panel, { state, onChange, onOpen = null }) {
       ${helldiverBase()}
       <div id="armor-results"></div>`);
     $('#armor-q', panel).addEventListener('input', event => { state.q = event.target.value; state.focus = ''; onChange(); });
+    $('.armor-base', panel).addEventListener('click', event => {
+      const button = event.target.closest('[data-base-weight]');
+      if (!button) return;
+      baseWeight = button.dataset.baseWeight;
+      render($('.armor-base-body', panel), helldiverRows(baseWeight));
+    });
   }
   const input = $('#armor-q', panel);
   if (input.value !== (state.q || '')) input.value = state.q || '';

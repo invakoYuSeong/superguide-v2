@@ -1190,6 +1190,8 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .group-tabs { margin: -4px 0 10px; }
 /* Armor tab: one clipped panel per passive, its effect lines, then the armor sets. */
 .armor-tools { display: grid; gap: 10px; }
+/* The weight buttons and the base stats' armor weight buttons only as wide as their labels, as the gear groups. */
+#armor-filters > .segmented, .armor-base-body > .segmented { justify-self: start; width: fit-content; max-width: 100%; }
 .armor-passive-filter { flex-wrap: wrap; }
 .armor-passive-filter .chip { height: 32px; padding: 0 12px; font-size: 13px; }
 .armor-passives { display: grid; gap: 16px; }
