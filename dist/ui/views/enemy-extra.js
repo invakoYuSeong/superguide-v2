@@ -5,6 +5,7 @@
 import { combatImages } from '../../data/combat-images.js';
 import { enemyWeapons, helldiverArmor } from '../../data/enemy-weapons.js';
 import { enemyAnatomy } from '../../data/enemy-anatomy.js';
+import { enemyModelParts, enemyRowModels } from '../../data/enemy-model-parts.js';
 import { rowPhoto } from '../../core/anatomy.js';
 import { num, pct, josa } from '../../core/explain.js';
 import { html, raw, icon, badge, external } from '../dom.js';
@@ -147,8 +148,26 @@ export function attacks(enemy, attacksOpen = false) {
   </details>`;
 }
 
+// A part's photos: the site's part photos, else the picture of its wiki Anatomy row (the row's wiki image, a render of the
+// game model, or this site's 3D view; user request 2026-12-03: the Crusher's, the Wretch's and the Stratagem
+// Scrambler's part calculation showed no photo though their rows had one).
+function partPhotos(enemy, target) {
+  const own = combatImages[enemy.id]?.[target.id];
+  if (own?.length) return own;
+  // The row named as the part's wiki source first (the Crusher's exposed head is the Head row, under its helmet's part).
+  const source = target.sourcePart?.replace(/\s*\(\d+\)$/, '');
+  const rows = (enemyAnatomy[enemy.id]?.rows ?? []).filter(row => (row.part === target.id || row.name === source) && row.role !== 'main')
+    .sort((a, b) => Number(b.name === source) - Number(a.name === source) || Number(/^Armor Broken/.test(a.name)) - Number(/^Armor Broken/.test(b.name)));
+  const photo = rows.map(row => rowPhoto(enemy.id, row)).find(Boolean);
+  return photo ? [{ ...photo, stage: 'initial' }] : [];
+}
+// The source line under a photo: the wiki image's link, or what a render or capture is.
+const photoSource = photo => photo.kind === 'capture' ? L('위키에 이 부위의 이미지가 없어 이 사이트의 3D 모델로 그렸습니다.', "The wiki has no image of this part: drawn from this site's 3D model.")
+  : photo.kind === 'render' ? L('위키에 이 부위의 이미지가 없어 게임 모델 그림을 보여 줍니다.', 'The wiki has no image of this part: a render of the game model.')
+  : external(photo.source, L('위키 원본 이미지', 'Original wiki image'));
+
 export function photoButton(enemy, target) {
-  const photo = combatImages[enemy.id]?.[target.id]?.find(item => item.stage === 'initial');
+  const photo = partPhotos(enemy, target).find(item => item.stage === 'initial');
   if (!photo) return html`<span class="part-photo" style="cursor:default;display:grid;place-items:center;font-size:11.5px;color:var(--text-3);text-align:center">${L(html`부위 사진<br>없음`, html`No part<br>photo`)}</span>`;
   const tw = photo.thumbnailWidth || 320, th = photo.thumbnailHeight || 213;
   const [x, y, w, h] = photo.thumbnailCrop || [0, 0, tw, th];
@@ -157,16 +176,97 @@ export function photoButton(enemy, target) {
     <img src="${photo.thumbnail}" alt="" width="${tw}" height="${th}" loading="lazy" decoding="async" style="${style}"><span class="zoom">${icon('expand', 14)}</span></button>`;
 }
 
+// The wiki picture and the 3D model one at a time, switched by tabs above them (user request 2026-12-03; the clicks are
+// handled in ui/views/enemy.js, data-view-tab). A view with nothing to show is left out, and a single view has no tabs.
+export function viewTabs(views) {
+  const shown = views.filter(([, , content]) => content && (!Array.isArray(content) || content.length));
+  if (shown.length < 2) return shown.map(([, , content]) => content);
+  // The 3D model's how-to sits on the tab row, shown while its tab is on (user request 2026-12-03).
+  return html`<div class="view-tabs-row"><div class="segmented view-tabs" role="group" aria-label="${L('보기', 'View')}">${shown.map(([key, label], i) => html`<button type="button" data-view-tab="${key}" aria-pressed="${i === 0}">${label}</button>`)}</div>${shown.some(([key]) => key === 'model') ? html`<span class="caption" data-view-hint="model"${shown[0][0] === 'model' ? '' : raw(' hidden')}>${L('좌클릭 드래그로 회전, 우클릭 드래그로 이동, 휠로 확대', 'Left-drag to rotate, right-drag to pan, wheel to zoom')}</span>` : ''}</div>
+    ${shown.map(([key, , content], i) => html`<div class="view-pane" data-view-pane="${key}"${i ? raw(' hidden') : ''}>${content}</div>`)}`;
+}
+
 export function photosSheet(enemy, targetId, backBtn) {
   const target = enemy.parts.find(part => part.id === targetId);
-  const photos = combatImages[enemy.id]?.[targetId] || [];
+  const photos = partPhotos(enemy, target);
   return {
     label: `${T(enemy.name)} ${T(target.name)} ${L('사진', 'photos')}`,
     content: html`<div class="sheet-top"><span>${L('부위 위치', 'Part location')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
       <div class="sheet-content image-viewer">${backBtn}<h2 id="sheet-title" style="font-size:20px">${enemy.name} · ${target.name}</h2><p class="muted">${target.tip}${enemy.id === 'harvester' ? L(' 좌우는 적의 몸 기준입니다.', ' Left and right are from the enemy\'s point of view.') : ''}</p>
-      ${photos.map(photo => { const caption = photo.caption || (target.next ? (photo.stage === 'initial' ? L('① 장갑이 남아 있는 상태', '① With the armor still on') : L('② 장갑을 벗긴 뒤 드러난 부위', '② Exposed once the armor is off')) : target.name);
-        return html`<figure><figcaption>${caption}</figcaption><img src="${photo.src}" alt="${L(`${enemy.name} ${caption} — 색칠된 영역이 조준 부위`, `${T(enemy.name)} ${T(caption)} — the colored area is where to aim`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${external(photo.source, L('위키 원본 이미지', 'Original wiki image'))}</span></figure>`; })}</div>`,
+      ${viewTabs([['photo', L('2D 사진', '2D photo'), photos.length ? photos.map(photo => { const caption = photo.caption || (target.next ? (photo.stage === 'initial' ? L('① 장갑이 남아 있는 상태', '① With the armor still on') : L('② 장갑을 벗긴 뒤 드러난 부위', '② Exposed once the armor is off')) : target.name);
+        return html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${caption} — 색칠된 영역이 조준 부위`, `${T(enemy.name)} ${T(caption)} — the colored area is where to aim`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${photoSource(photo)}</span></figure>`; }) : null],
+        ['model', L('3D 모델', '3D model'), photoModel(enemy, target)]])}</div>`,
   };
+}
+
+// The enemy's 3D model in a part's sheet (ui/model-3d.js, user request 2026-12-01): the game's colours for Main (and
+// rows with no part of their own), otherwise this row's part in green. The row's site parts (anatomyLayers: the part,
+// or the flesh under it once its armor is off) pick the model's zones (enemy-model-parts.js); flesh under armor is
+// shown through its armor, which turns see-through. Three.js and the model load only once the model scrolls into view
+// (ui/views/enemy.js lazyModels).
+// Only for the rows the user named (2026-12-03), the other rows keep their look: FILL_UNDER, armor parts whose row also
+// paints the flesh showing between its plates (the Chargers' leg armor had dark holes); FLESH_OVER, flesh rows that
+// also paint the armor over them see-through green, where the flesh is once it is off (the Bile Titans' leg flesh
+// barely shows on its own; the Agitator's exposed head, only a sliver of neck under its helmet), by the row's part.
+const CHARGER_LEGS = ['front-leg', 'rear-leg'];
+const FILL_UNDER = { charger: CHARGER_LEGS, behemoth: CHARGER_LEGS, 'spore-charger': CHARGER_LEGS, 'rupture-charger': ['rear-leg'] };
+const TITAN_LEGS = { 'front-left-leg-flesh': 'front-left-leg', 'leg-flesh': 'leg' };
+// The Overseers' arms and legs (the flesh under their limb armor) with that limb's armor pieces (HD2 2026-12-03).
+const OVERSEER_LIMBS = { 'right-arm': ['66738fc8', '36401148'], 'left-arm': ['b42e50a8', '4d089c12', '883a865d'], leg: ['964546a2', '4854702a', '886011e7', '9e3bffac'] };
+const FLESH_OVER = { 'bile-titan': TITAN_LEGS, 'spore-burst-bile-titan': TITAN_LEGS, agitator: { head: 'helmet' },
+  overseer: OVERSEER_LIMBS, 'elevated-overseer': OVERSEER_LIMBS, 'crescent-overseer': OVERSEER_LIMBS };
+function modelZones(enemy, layers, row) {
+  // A part carried only by another model of the enemy (the Factory Strider's Stratagem Scrambler, on the jammer Factory
+  // Strider: enemyRowModels) shows that model (user request 2026-12-03).
+  const other = layers.map(layer => enemyRowModels[enemy.id]?.[layer.id]).find(Boolean);
+  const [file, zones] = other ?? enemyModelParts[enemy.id], highlight = new Set(), cover = new Set();
+  // A row the matchup leaves out (the Heavy Devastator's Shield, the Gatekeeper's Arms) paints the model's zones of that
+  // name: by their site part, or a zone with no site part whose own name has the row's words.
+  // A heading row (the Scout Strider's Pilot) paints every part under it ('pilot-head', 'pilot-torso'...), and an Armor
+  // Broken row merged into a part (anatomyMerged: the Harvester's Damaged Chassis) paints that part (user request
+  // 2026-12-03: these rows had no green).
+  if (row && !layers.length) {
+    const words = name => String(name).toLowerCase().split(/[^a-z]+/).filter(w => w.length > 2 && !['left', 'right', 'zone'].includes(w)).map(w => w.replace(/s$/, ''));
+    const want = words(row.name), key = row.name.toLowerCase(), merged = enemy.anatomyMerged?.[row.name];
+    zones.filter(([id, part]) => part === key || part === merged || String(part).startsWith(`${key}-`) || (!part && want.length && want.every(w => words(id).includes(w)))).forEach(([id]) => highlight.add(id));
+  }
+  for (const layer of layers) {
+    const owner = enemy.parts.find(part => part === layer || part.next === layer);
+    if (!owner) continue;
+    const own = zones.filter(([, part]) => part === owner.id).map(([id]) => id);
+    const under = owner.next === layer ? zones.filter(([, , over]) => own.includes(over)).map(([id]) => id) : [];
+    if (under.length) { under.forEach(id => highlight.add(id)); own.forEach(id => cover.add(id)); } else own.forEach(id => highlight.add(id));
+    if (owner.next !== layer && FILL_UNDER[enemy.id]?.includes(owner.id)) zones.filter(([, , over]) => own.includes(over)).forEach(([id]) => highlight.add(id));
+    const armor = FLESH_OVER[enemy.id]?.[layer.id];
+    if (armor) zones.filter(([id, part]) => (Array.isArray(armor) ? armor.includes(id) : part === armor)).forEach(([id]) => { highlight.add(id); cover.add(id); });
+  }
+  // glass: the zones that would hide a highlighted one (the armor over the Factory Strider's neck; enemy-model-parts.js
+  // names them), drawn see-through as well.
+  const glass = new Set();
+  for (const [id, , , over] of zones) if (highlight.has(id)) for (const g of over ?? []) if (!highlight.has(g) && !cover.has(g)) glass.add(g);
+  return { file, highlight: [...highlight], cover: [...cover], glass: [...glass] };
+}
+
+// Main rows painted green where the model's zones only feed the main health (user request 2026-12-03: the Stingray's
+// Main row had no green; the wiki photo marks its hull and wings, all but the gun pods).
+const MAIN_ZONES = { stingray: ['back_body', 'l_wing', 'r_wing', 'default'] };
+function anatomyModel(enemy, row) {
+  if (!enemyModelParts[enemy.id]) return '';
+  if (row.role === 'main' && MAIN_ZONES[enemy.id]) {
+    const [file] = enemyModelParts[enemy.id];
+    return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${raw(` data-highlight='${JSON.stringify(MAIN_ZONES[enemy.id])}' data-cover='[]' data-glass='[]'`)}></model-3d>`;
+  }
+  const raw3d = row.role === 'main' || row.role === 'pool', { file, highlight, cover, glass } = modelZones(enemy, raw3d ? [] : anatomyLayers(enemy, row), raw3d ? null : row);
+  return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${raw3d ? '' : raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}' data-glass='${JSON.stringify(glass)}'`)}></model-3d>`;
+}
+
+// The same 3D model in a part's photo sheet, the part in green, with no button (user requests 2026-12-01; a click-to-load
+// button came first and was dropped). It loads once it scrolls into view, like the part details' one, whose file it is,
+// so the browser's cache serves it again.
+function photoModel(enemy, target) {
+  if (!enemyModelParts[enemy.id]) return '';
+  const { file, highlight, cover, glass } = modelZones(enemy, [target]);
+  return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}' data-glass='${JSON.stringify(glass)}'`)}></model-3d>`;
 }
 
 export function anatomySheet(enemy, index) {
@@ -180,8 +280,12 @@ export function anatomySheet(enemy, index) {
       <div class="sheet-content image-viewer"><h2 id="sheet-title" style="font-size:20px">${enemy.name} · ${name}</h2>
       ${lang === 'en' ? '' : html`<p class="faint">${L('위키 이름', 'Wiki name')}: ${row.name}${row.count ? ` (${row.count})` : ''}</p>`}
       ${tips.map(tip => html`<p class="muted">${tip}</p>`)}${notes.map(note => html`<p class="muted">${note}</p>`)}
-      ${photo ? html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${name} — 색칠된 영역이 이 부위`, `${T(enemy.name)} ${row.name} — the colored area is this part`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${external(photo.source, L('위키 원본 이미지', 'Original wiki image'))}</span></figure>`
-        : html`<p class="faint">${L('위키에 이 부위의 이미지가 없습니다.', 'The wiki has no image of this part.')}</p>`}
+      ${photo ? viewTabs([['photo', L('2D 사진', '2D photo'), photo.kind === 'capture'
+        ? html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${name} — 색칠된 영역이 이 부위`, `${T(enemy.name)} ${row.name} — the colored area is this part`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${L('위키에 이 부위의 이미지가 없어 이 사이트의 3D 모델로 그렸습니다.', "The wiki has no image of this part: drawn from this site's 3D model.")}</span></figure>`
+        : photo.kind === 'render'
+        ? html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} 게임 모델 · ${name}`, `${T(enemy.name)} game model · ${row.name}`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${L('위키에 이 부위의 이미지가 없어 게임 모델 그림을 보여 줍니다.', 'The wiki has no image of this part: a render of the game model.')}</span></figure>`
+        : html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${name} — 색칠된 영역이 이 부위`, `${T(enemy.name)} ${row.name} — the colored area is this part`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${external(photo.source, L('위키 원본 이미지', 'Original wiki image'))}</span></figure>`], ['model', L('3D 모델', '3D model'), anatomyModel(enemy, row)]])
+        : html`${html`<p class="faint">${L('위키에 이 부위의 이미지가 없습니다.', 'The wiki has no image of this part.')}</p>`}${anatomyModel(enemy, row)}`}
       <dl class="anatomy-facts">${ANATOMY_COLUMNS.slice(1).map(([key, label, tip]) => html`<div><dt>${label}</dt><dd><b>${cells[key]}</b><p>${tip}</p></dd></div>`)}</dl>
       <p class="sources" style="margin-top:12px">${external(`${enemy.source}#Anatomy`, L('위키 Anatomy', 'Wiki Anatomy'))}<span>${L(`위키 판 ${enemyAnatomy[enemy.id].revision}`, `wiki revision ${enemyAnatomy[enemy.id].revision}`)}</span></p></div>`,
   };

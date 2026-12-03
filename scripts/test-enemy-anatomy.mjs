@@ -71,7 +71,9 @@ for (const enemy of enemies) {
     }
     if (row.merged) ok(enemy.parts.some(part => part.id === row.merged || part.next?.id === row.merged), `${enemy.id}/${row.name}: merged into a part`);
     const photo = rowPhoto(enemy.id, row);
-    if (photo) { ok(row.images.includes(photo.title.replaceAll('_', ' ')), `${enemy.id}/${row.name}: photo is a wiki image of the row`); withPhoto++; }
+    // A game model render stands in only for a row the wiki gives no image (data/anatomy-render-rows.js).
+    if (photo?.kind === 'render' || photo?.kind === 'capture') { ok(!row.images.length && await access(new URL(photo.src.replace(/^\.\//, ''), dist)).then(() => true, () => false), `${enemy.id}/${row.name}: render only for a row with no wiki image, its file there`); withPhoto++; }
+    else if (photo) { ok(row.images.includes(photo.title.replaceAll('_', ' ')), `${enemy.id}/${row.name}: photo is a wiki image of the row`); withPhoto++; }
     else if (row.images.length) toCheck.push(`${enemy.id}/${row.name}: wiki image not downloaded yet (node scripts/fetch-anatomy-row-photos.mjs)`);
   }
 }
