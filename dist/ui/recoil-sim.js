@@ -53,27 +53,17 @@ const SWAY = 1.7, PEAK = UNIT / 0.5, RISE = 0.05, HOLD = 0.1, FADE = 0.34;
 const KEPT = { 'gear/punisher': 0.25, 'gear/slugger': 0.25, 'gear/breaker': -0.35, 'gear/breaker-spray-pray': -0.35, 'gear/breaker-incendiary': -0.35 };
 export const keptOf = key => KEPT[key] ?? 0.5;
 // Measured per weapon (HD2 HellForge range G1, older game build 25480438, 2026-12-01 and 12-02; third-person aim,
-// standing, default attachments; user request 2026-12-03): peak, one round's rise at its centre, and climb, what each
-// round adds in automatic fire (degrees). Each scales its weapon's vertical climb by measured / the model's own
-// standing value (climb x PEAK x 0.9 x the mean of (1 - random)): automatic fire by the climb (unchanged where only a
-// peak was measured), single shots by the peak, else the climb; stance, attachments and the random spread act as
-// before. The single-round peaks came out 4-6 times the model's while the automatic climbs are near it (Liberator
-// 0.024 against 0.022): the camera of the third-person aim may differ from the first-person recordings above, so a
-// peak is not carried over to automatic fire.
-const MEASURED = {
-  'gear/liberator': { climb: 0.024 }, 'gear/liberator-penetrator': { climb: 0.0265 }, 'gear/defender': { climb: 0.011 },
-  'gear/knight': { peak: 0.14, climb: 0.0195 }, 'gear/hyena': { peak: 1.45, climb: 0.144 }, 'gear/constitution': { peak: 0.755 },
-  'gear/diligence': { peak: 0.325 }, 'gear/diligence-counter-sniper': { peak: 0.68 }, 'gear/punisher': { peak: 2.23 },
-  'gear/slugger': { peak: 2.23 }, 'gear/sweeper': { peak: 1.46 }, 'gear/breaker': { peak: 0.245 },
-  'gear/breaker-spray-pray': { peak: 0.08 }, 'gear/scorcher': { peak: 0.17 }, 'gear/peacemaker': { peak: 0.085 }, 'gear/redeemer': { peak: 0.13 },
-};
-// The factors on a weapon's vertical climb, { auto, single }, from its fitted inputs (above).
+// standing, default attachments; user request 2026-12-03): what each round adds in automatic fire (degrees). It scales
+// the weapon's vertical climb in automatic fire by measured / the model's own value (climb x PEAK x 0.9 x the mean of
+// (1 - random) x KEPT); stance, attachments and the random spread act as before. The single-round peaks the range also
+// measured came out 4-6 times the model's (likely the third-person camera), so single shots keep the model (user
+// decision 2026-12-03).
+const MEASURED = { 'gear/liberator': 0.024, 'gear/liberator-penetrator': 0.0265, 'gear/defender': 0.011, 'gear/knight': 0.0195 };
+// The factor on a weapon's vertical climb in automatic fire, from its fitted inputs (above); null without a measurement.
 export function measuredScale(key, sim) {
-  const m = MEASURED[key];
-  if (!m || !sim?.climb?.[1]) return null;
-  const peak = sim.climb[1] * PEAK * 0.9 * (1 - sim.random[1][0] / 2), kept = keptOf(key);
-  const fromPeak = m.peak != null ? m.peak / peak : null, fromClimb = m.climb != null && kept > 0 ? m.climb / (peak * kept) : null;
-  return { auto: fromClimb ?? 1, single: fromPeak ?? fromClimb };
+  const climb = MEASURED[key], kept = keptOf(key);
+  if (climb == null || !sim?.climb?.[1] || kept <= 0) return null;
+  return climb / (sim.climb[1] * PEAK * 0.9 * (1 - sim.random[1][0] / 2) * kept);
 }
 // One round's climb t seconds after it fired, for a peak of k (above).
 const climbAt = (t, k, kept) => t <= 0 ? 0 : t < RISE ? k * t / RISE : t < HOLD ? k : k * (kept + (1 - kept) * Math.exp(-(t - HOLD) / FADE));
@@ -153,8 +143,8 @@ export function simulate(sim, scale) {
 // The inputs for one set of choices: { mode, rpm, slots } (slots: slot name -> index into that slot's options).
 export function configure(sim, { mode, rpm, slots = {} } = {}) {
   const out = { ...sim, mode: mode ?? sim.modes?.[0] ?? 'auto', rpm: rpm ?? sim.rpm };
-  // The measured climb factor for this fire mode (measuredScale, kept on the element's inputs).
-  if (sim.measured) out.vScale = out.mode === 'auto' ? sim.measured.auto : sim.measured.single;
+  // The measured climb factor in automatic fire (measuredScale, kept on the element's inputs).
+  if (sim.measured) out.vScale = out.mode === 'auto' ? sim.measured : 1;
   for (const { slot, options, fitted } of sim.slots ?? []) {
     const from = options[fitted], to = options[slots[slot] ?? fitted];
     for (const k of ['drift', 'climb', 'spread']) out[k] = out[k].map((v, a) => v * to[k][a] / from[k][a]);
