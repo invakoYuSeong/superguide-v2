@@ -55,7 +55,8 @@ const HF_DIVER = /^(helldiver\.(speed|stamina|supply)\.|entity\.health$|entity\.
 // facilities' enemy spawning (the game data editor's field names).
 const HF_THROW = /^throwable\.(launch_distance_max|arming_delay)$/, HF_SPAWN = /(^|::)spawner\.(initial_release_delay|queue_limit|batch_size|refill_delay|release_delay|serialized_release_delay)$/;
 const COMPACT = {
-  'hf_catalog.json': sheet => ({ game_build: sheet.game_build, hf_build: sheet.hf_build, 출처: sheet.출처,
+  // The source is named as the game data editor's catalog, not the tool (user decision 2026-12-03).
+  'hf_catalog.json': sheet => ({ game_build: sheet.game_build, hf_build: sheet.hf_build, 출처: `게임 데이터 편집기 카탈로그 (빌드 ${sheet.hf_build})`,
     note: 'HF카탈로그_보강.json compacted by scripts/tools/import-game-sheets.mjs (the values scripts/build-game-catalog.mjs reads)',
     적: sheet.적.map(e => ({ 엔티티: e.엔티티, en: e.en, ko: e.ko, 값: pick(e.값, HF_ENEMY) })).filter(e => Object.keys(e.값).length),
     헬다이버: sheet.헬다이버.map(e => ({ 엔티티: e.엔티티, 값: pick(e.값, HF_DIVER) })),
