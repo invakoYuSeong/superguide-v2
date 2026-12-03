@@ -164,10 +164,12 @@ for (const [id, title] of Object.entries(moved)) {
   // Every one of these pages says any anti-tank weapon destroys it in one shot.
   const { best } = solveMatchup(enemy, antiTank);
   ok(best?.hits === 1 && best.outcome === 'kill', `${id}: one anti-tank shot destroys it, as the wiki says`);
-  const image = pickerEnemyImages[id];
-  ok(image?.src === `./assets/pickers/enemy-${id}.svg` && new URL(image.source).hostname === 'helldivers.wiki.gg', `${id}: portrait is the wiki icon`);
+  // The emplacements show the HD2 project's render of their model instead of the wiki's map icon (user decision
+  // 2026-12-03, enemy-render-images.js); the parked dropship keeps its icon.
+  const image = pickerEnemyImages[id], render = image?.kind === 'render';
+  ok(render ? image.src === `./assets/pickers/enemy-${id}-render.webp` : image?.src === `./assets/pickers/enemy-${id}.svg` && new URL(image.source).hostname === 'helldivers.wiki.gg', `${id}: portrait is the wiki icon or the model render`);
   const bytes = await readFile(new URL(`../dist/${image.src.replace(/^\.\//, '')}`, import.meta.url));
-  ok(createHash('sha256').update(bytes).digest('hex') === image.sha256 && validateSvg(bytes), `${id}: portrait bytes match the recorded hash and the SVG is safe`);
+  ok(createHash('sha256').update(bytes).digest('hex') === image.sha256 && (render || validateSvg(bytes)), `${id}: portrait bytes match the recorded hash and an SVG is safe`);
 }
 // AP 3 gets through only the rear heatsink (armor 3), never the armor-4 body.
 for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
