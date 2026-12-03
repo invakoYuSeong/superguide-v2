@@ -921,9 +921,13 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .render-gallery img { object-fit: contain; max-height: 70vh; }
 .view-tabs { justify-self: start; }
 .view-pane[hidden] { display: none !important; }
-.demo-images-body { display: grid; gap: 10px; margin-top: 10px; justify-items: start; }
+.demo-images-body { display: grid; gap: 12px; justify-items: start; }
 .demo-images-body figure { margin: 0; width: 100%; }
-.demo-images-body img { width: 100%; height: auto; max-height: 60vh; object-fit: contain; border-radius: 8px; border: 1px solid var(--line); background: #1a1d1a; }
+.demo-images-body figure[hidden] { display: none; }
+.demo-images-body img { max-height: 70vh; object-fit: contain; }
+.demo-art { position: relative; flex: none; }
+.demo-art img { width: 140px; height: 110px; object-fit: contain; display: block; margin-left: 22px; }
+.demo-art .hero-zoom { position: absolute; top: -8px; left: -8px; width: 30px; height: 30px; }
 .enemy-hero img { width: 140px; height: 110px; object-fit: contain; }
 .enemy-hero h1 { font-size: 26px; font-weight: 800; margin: 2px 0 6px; }
 .enemy-hero .note { max-width: none; }

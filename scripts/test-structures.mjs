@@ -190,9 +190,9 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
 }
 // The demolition tab's pictures (data/structure-renders.js, the HD2 project's renders of the structures' models; user
 // decision 2026-12-03, in place of the 3D model): every structure but the stalker lair (no object of its own in the
-// game) has them, every file exists, and the panel offers them as a closed fold without the 3D view.
+// game) has them and a thumbnail, every file exists, and the panel opens them from its thumbnail, without the 3D view.
 {
-  const { structureRenders } = await import('../dist/data/structure-renders.js');
+  const { structureRenders, structureThumbs } = await import('../dist/data/structure-renders.js');
   const { access } = await import('node:fs/promises');
   for (const [id, models] of Object.entries(structureRenders)) {
     ok(byId.has(id), `pictures for ${id}: a demolition structure`);
@@ -201,6 +201,8 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
   const none = ['stalker-lair'];
   ok(structures.every(item => none.includes(item.id) !== Boolean(structureRenders[item.id])), `every structure but ${none.join(', ')} has pictures`);
   const view = await readFile(new URL('../dist/ui/views/demolition.js', import.meta.url), 'utf8');
-  ok(view.includes('data-demo-images') && !view.includes('model-3d'), 'the structure panel offers the pictures, not the 3D model');
+  ok(Object.keys(structureRenders).every(id => structureThumbs[id]), 'every structure with pictures has a thumbnail');
+  for (const [id, [src]] of Object.entries(structureThumbs)) ok(await access(new URL(`../dist/${src.replace(/^\.\//, '')}`, import.meta.url)).then(() => true, () => false), `${id}: missing thumbnail ${src}`);
+  ok(view.includes('data-structure-pictures') && !view.includes('model-3d'), 'the structure panel opens the pictures from its thumbnail, not the 3D model');
 }
 console.log(`PASS structures: ${checks} checks (${structures.length} structures, ${table.size} Demolition table rows, ${structures.filter(item => item.page).length} wiki pages, ${structures.filter(item => item.routes.some(route => route.threshold == null)).length} thresholds left 미확인, ${userRoutes.length} set by the user, ${Object.keys(moved).length} defences on the enemy page).`);
