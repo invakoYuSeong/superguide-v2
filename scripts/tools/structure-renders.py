@@ -56,17 +56,28 @@ THUMB_SIDE = 280
 # Effects on (user request 2026-12-03): the Lightning Spire's and the Gazer Spire's charged renders (_active), the
 # Monolith's with its effects (_fx), the Detector's with its search beam (_active); and as a second model the Warp
 # Gateway's with its portal lit (_fx) and the landed Warp Ship's with its shield glow (_active).
-RENDER_OF = {"il_teslatower": "il_teslatower_active", "il_laser_tower": "il_laser_tower_active", "il_monolith": "il_monolith_fx", "cy_detector_tower": "cy_detector_tower_active"}
+RENDER_OF = {"il_teslatower": "il_teslatower_active", "il_laser_tower": "il_laser_tower_active", "il_monolith": "il_monolith_fx", "cy_detector_tower": "cy_detector_tower_active",
+             # The Cooling Tower with its effects off (user request 2026-12-03).
+             "cyborg_cooling_structure": "cyborg_cooling_structure_off"}
+# Models whose front is another side (user requests 2026-12-03): each view taken from the render named here (None: left
+# out). The Disruptor battery faces its far side (side_left), the views turning with it; the Terrorist Memorials face
+# their back, with no quarter or side-half view until the HD2 project renders them from behind.
+STATUE = {"front": "back", "side": "side_left", "q34": None, "eye45": None}
+VIEW_FROM = {"il_scrambler_battery": {"front": "side_left", "side": "front", "q34": "q34_left", "eye45": "eye45_left"},
+             "statue_01": STATUE, "statue_02": STATUE, "statue_03": STATUE}
 EXTRA_MODELS = {"warp-gate": ["il_spawner_fx.glb"], "warp-ship": ["il_encounter_ship_landed_active.glb"]}
 records, thumbs, missing, total = {}, {}, [], 0
 for structure, files in structures.items():
     models = []
     for glb in files + EXTRA_MODELS.get(structure, []):
         name = RENDER_OF.get(glb.removesuffix(".glb"), glb.removesuffix(".glb"))
-        shots = []
+        shots, turned = [], VIEW_FROM.get(glb.removesuffix(".glb"), {})
         for view in VIEWS:
-            original = hd2 / ORIGINALS / f"{name}_{view}.png"
-            site = source / "철거" / f"{name}_{view}.webp"
+            src = turned.get(view, view)
+            if src is None:
+                continue
+            original = hd2 / ORIGINALS / f"{name}_{src}.png"
+            site = source / "철거" / f"{name}_{src}.webp"
             file = original if original.exists() else site if site.exists() else None
             if not file:
                 missing.append(f"{name}_{view}")
@@ -88,7 +99,7 @@ for structure, files in structures.items():
             )
             # The structure panel's thumbnail (user decision 2026-12-03, as on the enemy page): the first model's
             # quarter view at 280 px.
-            if not models and view == "q34" and structure not in thumbs:
+            if not models and view == ("q34" if turned.get("q34", "q34") else "front") and structure not in thumbs:
                 thumb = image.copy()
                 thumb.thumbnail((THUMB_SIDE, THUMB_SIDE), Image.LANCZOS)
                 small = io.BytesIO()
