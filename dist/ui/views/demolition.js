@@ -244,9 +244,9 @@ function spawnBlock(structure) {
   const sec = v => L(`${num(v)}초`, `${num(v)} s`);
   const items = [
     [L('한 번에 나오는 수', 'Per batch'), num(s.batch)], [L('출격 간격', 'Release delay'), sec(s.every)], [L('하나씩 나오는 간격', 'Within a batch'), sec(s.apart)],
-    [L('다시 채우는 시간', 'Refill delay'), sec(s.refill)], [L('대기 최대', 'Queue limit'), num(s.queue)], [L('첫 출격까지', 'First release'), sec(s.first)],
+    [L('다시 채우는 시간', 'Refill delay'), sec(s.refill)], [L('최대 대기 수', 'Queue limit'), num(s.queue)], [L('첫 출격까지', 'First release'), sec(s.first)],
   ];
-  return html`<div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('적 생성', 'Enemy spawning')} <span class="faint" style="font-weight:500">· ${L('게임 파일 값 · 칸 이름을 옮긴 것으로, 실제 동작은 확인하지 않았습니다', "game files · the editor's field names in words; how they play out is not checked")}</span></div>
+  return html`<div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('적 생성', 'Enemy spawning')} <span class="faint" style="font-weight:500">· ${L('게임 파일 값 · 칸 이름만 옮겼고 실제 동작은 확인하지 않았습니다', "game files · the editor's field names in words; how they play out is not checked")}</span></div>
     <p class="note">${items.map(([label, value], i) => html`${i ? ' · ' : ''}${label} <b style="color:var(--text)">${value}</b>`)}</p></div>`;
 }
 

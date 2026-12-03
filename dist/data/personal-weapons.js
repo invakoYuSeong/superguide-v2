@@ -7075,7 +7075,7 @@ export const personalWeapons = [
     playerNotes: ['위키 표기 피해는 아크 1개당 100(x10)입니다. 던지면 땅에 잠시 머문 뒤, 작은 범위에서 튕기며 아크를 모두 5번 내뿜습니다.'],
     traitTags: ['arc'],
     extraStats: [
-      { label: '아크 방출', value: 5, unit: '번', caption: '2초 간격 · 튈 때마다 3~8 m 옮겨 감', after: 'reach' },
+      { label: '아크 방출', value: 5, unit: '번', caption: '2초 간격 · 튈 때마다 3~8 m씩 자리를 옮김', after: 'reach' },
     ],
     image: 'G-31_ARC_Throwable_Render.png',
     sourceRevision: 140502,

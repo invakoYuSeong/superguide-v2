@@ -608,7 +608,7 @@ const turretCells = item => {
   const t = stratagemTurrets[item.id];
   if (!t) return '';
   const full = t.traverse[0] <= -180 && t.traverse[1] >= 180;
-  return html`${statCell({ label: L('포탑 회전 속도', 'Turret turn speed'), text: num(t.yaw), unit: '°/s', caption: t.pitch !== t.yaw ? L(`위아래 ${num(t.pitch)}°/s`, `up and down ${num(t.pitch)}°/s`) : L('좌우 · 위아래 같음', 'side to side and up and down alike') })}${statCell({ label: L('사격 각도', 'Aim angles'), text: `${deg(t.aim[0])} ~ ${deg(t.aim[1])}`, unit: '', caption: full ? L('위아래 · 좌우로는 한 바퀴', 'up and down · all the way round') : L(`위아래 · 좌우 ${deg(t.traverse[0])} ~ ${deg(t.traverse[1])}`, `up and down · side to side ${deg(t.traverse[0])} ~ ${deg(t.traverse[1])}`) })}`;
+  return html`${statCell({ label: L('포탑 회전 속도', 'Turret turn speed'), text: num(t.yaw), unit: '°/s', caption: t.pitch !== t.yaw ? L(`위아래 ${num(t.pitch)}°/s`, `up and down ${num(t.pitch)}°/s`) : L('좌우와 위아래가 같음', 'side to side and up and down alike') })}${statCell({ label: L('사격 각도', 'Aim angles'), text: `${deg(t.aim[0])} ~ ${deg(t.aim[1])}`, unit: '', caption: full ? L('위아래 각도 · 좌우로는 한 바퀴 돎', 'up and down · all the way round') : L(`위아래 각도 · 좌우 ${deg(t.traverse[0])} ~ ${deg(t.traverse[1])}`, `up and down · side to side ${deg(t.traverse[0])} ~ ${deg(t.traverse[1])}`) })}`;
 };
 const statGrid = (item, effects = [], expanded = false) => {
   const [direct, blast, apStat, reach] = stats(item);

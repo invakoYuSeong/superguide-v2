@@ -195,7 +195,7 @@ export const EXTRA_STATS = {
   breacher: [{ label: '지연 폭발', value: 6, unit: '초', caption: '쏜 뒤 붙은 탄이 터질 때까지', after: 'damage' }],
   // The meter, current build, 2026-11-28: five blasts exactly 2.00 s apart in all nine records, each 3-8 m from the
   // last (user request 2026-12-03). Its hits (50-318, rising by 53 a bounce on one target) are left out.
-  arc: [{ label: '아크 방출', value: 5, unit: '번', caption: '2초 간격 · 튈 때마다 3~8 m 옮겨 감', after: 'reach' }],
+  arc: [{ label: '아크 방출', value: 5, unit: '번', caption: '2초 간격 · 튈 때마다 3~8 m씩 자리를 옮김', after: 'reach' }],
   // The wiki fuse 2.9 s is kept: the meter timed release to the last blast, likely another thing (user decision 2026-11-29).
   thermite: [{ label: '마지막 폭발', value: '9.2~9.8', unit: '초', caption: '손에서 놓은 뒤', after: 'reach' }],
   gas: [{ label: '가스 지속 시간', value: '13~14', unit: '초', caption: '가스 구름이 보이는 시간', after: 'reach' }],

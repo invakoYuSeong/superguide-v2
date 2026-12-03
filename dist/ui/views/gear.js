@@ -332,7 +332,7 @@ function detailRows(w) {
   extra('reach');
   // A throwable's farthest throw and, where it has one, its arming delay (game files, user request 2026-12-03).
   const thrown = throwableStats[w.id];
-  if (thrown) add(L('최대 투척 거리', 'Farthest throw'), num(thrown.reach), 'm', L('조준해 던질 때 · 방어구 패시브 전', 'aimed throw · before armor passives'));
+  if (thrown) add(L('최대 투척 거리', 'Farthest throw'), num(thrown.reach), 'm', L('조준해 던질 때 · 방어구 패시브 적용 전', 'aimed throw · before armor passives'));
   if (thrown?.arming) add(L('무장 지연', 'Arming delay'), num(thrown.arming), L('초', 's'), L('던진 뒤 터질 수 있게 될 때까지', 'after the throw, before it can go off'));
   // The deployed shield of the Shield grenade (wiki datamine table).
   if (w.shield) {

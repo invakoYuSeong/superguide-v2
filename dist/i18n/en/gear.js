@@ -48,7 +48,7 @@ export default {
   "지연 폭발": "Delayed explosion",
   "아크 방출": "Arc releases",
   "번": "times",
-  "2초 간격 · 튈 때마다 3~8 m 옮겨 감": "2 s apart · moves 3–8 m with each bounce",
+  "2초 간격 · 튈 때마다 3~8 m씩 자리를 옮김": "2 s apart · moves 3–8 m with each bounce",
   "충전 단계 1 · P1": "Charge stage 1 · P1",
   "충전 단계 2 · P2": "Charge stage 2 · P2",
   "충전 단계 3 · P2": "Charge stage 3 · P2",
