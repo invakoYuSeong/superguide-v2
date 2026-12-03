@@ -37,7 +37,8 @@ RENDERS = {
     "veracitor": "적_자세/cha_exomech_melee_q34",
     "fleshmob": "적_자세/cha_meatglue_q34",
     "factory-strider": "조립/cyborg_spawner_q34",
-    "dropship": "적_자세/cyborg_dropship_q34",
+    # The Dropship with its effects on, its searchlight (user request 2026-12-03); not the parked Air Base one.
+    "dropship": "적/cyborg_dropship_active_q34",
     "dropship-base": "적_자세/cyborg_dropship_q34",
     "war-strider": "조립/cyborg_assault_walker_q34",
     # The Predator Stalker and the Alpha Warrior in their own skins, the HD2 renders of their units (cha_prowler,
