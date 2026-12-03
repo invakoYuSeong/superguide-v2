@@ -80,10 +80,11 @@ for (const section of upgrades.sections) for (const [key, what] of [[section.en,
   if (korean) out.strings.shipModuleUpgrades[key] = korean; else moduleWarnings.push(key ? `${what}: ${key}` : `no game text reads like the ${what}`);
 }
 if (moduleWarnings.length) console.log(`To check (ship modules, shown in English):\n  ${moduleWarnings.join('\n  ')}`);
-// Weapon attachments: every non-empty attachment name present in the game string table.
+// Weapon attachments: every attachment name present in the game string table, the empty choices too ('No Underbarrel'
+// = 총열 하부 없음; user request 2026-11-30, so the attachment table and the recoil simulation read alike).
 out.strings.attachments = {};
 const wikiAttachments = await source('wiki_attachments.json');
-for (const key of [...new Set(wikiAttachments.cargo.rows.map(row => row._pageName).filter(name => !/^No /.test(name)))].sort()) {
+for (const key of [...new Set(wikiAttachments.cargo.rows.map(row => row._pageName))].sort()) {
   const korean = exact.get(key) ?? folded.get(key.toLowerCase());
   if (korean) out.strings.attachments[key] = korean;
 }

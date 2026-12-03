@@ -1,0 +1,410 @@
+{
+ "설명": "도구/assembly_models.py 가 만듦. 조립 이름 -> glb(같은 모양 조립은 같은 glb)",
+ "조립": {
+  "cha_beamer_champion": {
+   "glb": "cha_beamer_champion.glb",
+   "몸": "cha_beamer_champion",
+   "부모_엔티티": "content/fac_illuminate/cha_beamer_champion/cha_beamer_champion"
+  },
+  "cha_berserker": {
+   "glb": "cha_berserker.glb",
+   "몸": "cha_berserker",
+   "부모_엔티티": "content/fac_cyborgs/cha_berserker/cha_berserker"
+  },
+  "cha_berserker_ivory_legion": {
+   "glb": "cha_berserker.glb",
+   "몸": "cha_berserker",
+   "부모_엔티티": null
+  },
+  "cha_berserker_jumppack": {
+   "glb": "cha_berserker_jumppack.glb",
+   "몸": "cha_berserker",
+   "부모_엔티티": "content/fac_cyborgs/cha_berserker/cha_berserker_jumppack"
+  },
+  "cha_bodyhorror_helmetguy": {
+   "glb": "cha_bodyhorror_helmetguy.glb",
+   "몸": "cha_bodyhorror_helmetguy",
+   "부모_엔티티": "content/fac_illuminate/cha_bodyhorror_helmetguy/cha_bodyhorror_helmetguy"
+  },
+  "cha_conscript_cannoneer": {
+   "glb": "cha_conscript_cannoneer.glb",
+   "몸": "cha_conscript",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_cannoneer"
+  },
+  "cha_conscript_rocketeer": {
+   "glb": "cha_conscript_cannoneer.glb",
+   "몸": "cha_conscript",
+   "부모_엔티티": null
+  },
+  "cha_conscript_commander": {
+   "glb": "cha_conscript_commander.glb",
+   "몸": "cha_conscript_commander",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript_commander/cha_conscript_commander"
+  },
+  "cha_conscript_commander_jump": {
+   "glb": "cha_conscript_commander_jump.glb",
+   "몸": "cha_conscript_iron_fleet",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript_commander/cha_conscript_commander_jump"
+  },
+  "cha_conscript_elite_machinegunner": {
+   "glb": "cha_conscript_elite_machinegunner.glb",
+   "몸": "cha_conscript_tier_2",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_elite_machinegunner"
+  },
+  "cha_conscript_flamer": {
+   "glb": "cha_conscript_flamer.glb",
+   "몸": "cha_conscript_ivory_legion",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_flamer"
+  },
+  "cha_conscript_ivory_legion__0x09dfb04b2e578bc3": {
+   "glb": "cha_conscript_ivory_legion__0x09dfb04b2e578bc3.glb",
+   "몸": "cha_conscript_ivory_legion",
+   "부모_엔티티": "0x09dfb04b2e578bc3"
+  },
+  "cha_conscript_ivory_legion_commander": {
+   "glb": "cha_conscript_ivory_legion_commander.glb",
+   "몸": "cha_conscript_ivory_legion",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript_commander/cha_conscript_ivory_legion_commander"
+  },
+  "cha_conscript_ivory_legion_machinegunner": {
+   "glb": "cha_conscript_ivory_legion_machinegunner.glb",
+   "몸": "cha_conscript_ivory_legion",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_ivory_legion_machinegunner"
+  },
+  "cha_conscript_ivory_legion_tier_2": {
+   "glb": "cha_conscript_ivory_legion_tier_2.glb",
+   "몸": "cha_conscript_ivory_legion",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_ivory_legion_tier_2"
+  },
+  "cha_conscript_ivory_legion": {
+   "glb": "cha_conscript_ivory_legion_tier_2.glb",
+   "몸": "cha_conscript_ivory_legion",
+   "부모_엔티티": null
+  },
+  "cha_conscript_jump": {
+   "glb": "cha_conscript_jump.glb",
+   "몸": "cha_conscript_iron_fleet",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_jump"
+  },
+  "cha_conscript_jump_melee": {
+   "glb": "cha_conscript_jump_melee.glb",
+   "몸": "cha_conscript_iron_fleet",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_jump_melee"
+  },
+  "cha_conscript_machinegunner": {
+   "glb": "cha_conscript_machinegunner.glb",
+   "몸": "cha_conscript_tier_2",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_machinegunner"
+  },
+  "cha_conscript_machinegunner_jump": {
+   "glb": "cha_conscript_machinegunner_jump.glb",
+   "몸": "cha_conscript_iron_fleet",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_machinegunner_jump"
+  },
+  "cha_conscript_melee": {
+   "glb": "cha_conscript_melee.glb",
+   "몸": "cha_conscript",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_melee"
+  },
+  "cha_conscript_scout_walker_rider": {
+   "glb": "cha_conscript_scout_walker_rider.glb",
+   "몸": "cha_conscript",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_scout_walker_rider"
+  },
+  "cha_conscript_jetpack_standard": {
+   "glb": "cha_conscript_scout_walker_rider.glb",
+   "몸": "cha_conscript",
+   "부모_엔티티": null
+  },
+  "cha_conscript_scout": {
+   "glb": "cha_conscript_scout_walker_rider.glb",
+   "몸": "cha_conscript",
+   "부모_엔티티": null
+  },
+  "cha_conscript_tier_2": {
+   "glb": "cha_conscript_scout_walker_rider.glb",
+   "몸": "cha_conscript",
+   "부모_엔티티": null
+  },
+  "cha_conscript_base": {
+   "glb": "cha_conscript_scout_walker_rider.glb",
+   "몸": "cha_conscript",
+   "부모_엔티티": null
+  },
+  "cha_conscript_tier_1": {
+   "glb": "cha_conscript_scout_walker_rider.glb",
+   "몸": "cha_conscript",
+   "부모_엔티티": null
+  },
+  "cha_conscript_shotgun": {
+   "glb": "cha_conscript_shotgun.glb",
+   "몸": "cha_conscript_tier_2",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_shotgun"
+  },
+  "cha_conscript_tier_3": {
+   "glb": "cha_conscript_tier_3.glb",
+   "몸": "cha_conscript_tier_2",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_tier_3"
+  },
+  "cha_conscript_elite": {
+   "glb": "cha_conscript_tier_3.glb",
+   "몸": "cha_conscript_tier_2",
+   "부모_엔티티": null
+  },
+  "cha_cyborg_elite_female": {
+   "glb": "cha_cyborg_elite_female.glb",
+   "몸": "cha_elite_female",
+   "부모_엔티티": "content/fac_cyborgs/cha_cyborg_elite/cha_cyborg_elite_female"
+  },
+  "cha_cyborg_elite": {
+   "glb": "cha_cyborg_elite.glb",
+   "몸": "cha_cyborg_elite_rusher",
+   "부모_엔티티": "content/fac_cyborgs/cha_cyborg_elite/cha_cyborg_elite"
+  },
+  "cha_cyborg_elite_rusher_female": {
+   "glb": "cha_cyborg_elite_rusher_female.glb",
+   "몸": "cha_elite_female",
+   "부모_엔티티": "content/fac_cyborgs/cha_cyborg_elite/cha_cyborg_elite_rusher_female"
+  },
+  "cha_cyborg_elite_rusher": {
+   "glb": "cha_cyborg_elite_rusher.glb",
+   "몸": "cha_cyborg_elite_rusher",
+   "부모_엔티티": "content/fac_cyborgs/cha_cyborg_elite/cha_cyborg_elite_rusher"
+  },
+  "cha_exomech_ranged": {
+   "glb": "cha_exomech_ranged.glb",
+   "몸": "cha_exomech_ranged",
+   "부모_엔티티": "content/fac_illuminate/cha_exomech_ranged/cha_exomech_ranged"
+  },
+  "cha_illuminate_guy_staff": {
+   "glb": "cha_illuminate_guy_staff.glb",
+   "몸": "cha_illuminate_guy_staff",
+   "부모_엔티티": "content/fac_illuminate/cha_illuminate_guy_staff/cha_illuminate_guy_staff"
+  },
+  "cha_illuminate_guy_staff_tier_2": {
+   "glb": "cha_illuminate_guy_staff.glb",
+   "몸": "cha_illuminate_guy_staff",
+   "부모_엔티티": null
+  },
+  "cha_illuminate_guy_staff_shield": {
+   "glb": "cha_illuminate_guy_staff_shield.glb",
+   "몸": "cha_illuminate_guy_staff",
+   "부모_엔티티": "content/fac_illuminate/cha_illuminate_guy_staff/cha_illuminate_guy_staff"
+  },
+  "cha_illuminate_guy_staff_tier_2_shield": {
+   "glb": "cha_illuminate_guy_staff_shield.glb",
+   "몸": "cha_illuminate_guy_staff",
+   "부모_엔티티": null
+  },
+  "cha_jet_champion": {
+   "glb": "cha_jet_champion.glb",
+   "몸": "cha_jet_champion",
+   "부모_엔티티": "content/fac_illuminate/cha_jet_champion/cha_jet_champion"
+  },
+  "cha_lieutenant_artillery": {
+   "glb": "cha_lieutenant_artillery.glb",
+   "몸": "cha_lieutenant",
+   "부모_엔티티": "content/fac_cyborgs/cha_lieutenant/cha_lieutenant_artillery"
+  },
+  "cha_lieutenant_assault": {
+   "glb": "cha_lieutenant_assault.glb",
+   "몸": "cha_lieutenant_assault",
+   "부모_엔티티": "content/fac_cyborgs/cha_lieutenant/cha_lieutenant_assault"
+  },
+  "cha_lieutenant_assault_jumppack": {
+   "glb": "cha_lieutenant_assault_jumppack.glb",
+   "몸": "cha_lieutenant_assault",
+   "부모_엔티티": "content/fac_cyborgs/cha_lieutenant/cha_lieutenant_assault_jumppack"
+  },
+  "cha_lieutenant_base": {
+   "glb": "cha_lieutenant_base.glb",
+   "몸": "cha_lieutenant",
+   "부모_엔티티": "content/fac_cyborgs/cha_lieutenant/cha_lieutenant_base"
+  },
+  "cha_lieutenant_ivory_legion_assault": {
+   "glb": "cha_lieutenant_ivory_legion_assault.glb",
+   "몸": "cha_lieutenant",
+   "부모_엔티티": "content/fac_cyborgs/cha_lieutenant/cha_lieutenant_ivory_legion_assault"
+  },
+  "cha_lieutenant_ivory_legion": {
+   "glb": "cha_lieutenant_ivory_legion.glb",
+   "몸": "cha_lieutenant",
+   "부모_엔티티": "content/fac_cyborgs/cha_lieutenant/cha_lieutenant_ivory_legion"
+  },
+  "cha_lieutenant_suppressor": {
+   "glb": "cha_lieutenant_suppressor.glb",
+   "몸": "cha_lieutenant",
+   "부모_엔티티": "content/fac_cyborgs/cha_lieutenant/cha_lieutenant_suppressor"
+  },
+  "cha_lieutenant_suppressor_jumppack": {
+   "glb": "cha_lieutenant_suppressor_jumppack.glb",
+   "몸": "cha_lieutenant",
+   "부모_엔티티": "content/fac_cyborgs/cha_lieutenant/cha_lieutenant_suppressor_jumppack"
+  },
+  "cha_observer": {
+   "glb": "cha_observer.glb",
+   "몸": "cha_observer",
+   "부모_엔티티": "content/fac_illuminate/cha_observer/cha_observer"
+  },
+  "cha_prowler": {
+   "glb": "cha_prowler.glb",
+   "몸": "cha_stalker",
+   "부모_엔티티": "content/fac_bugs/cha_prowler/cha_prowler"
+  },
+  "cha_soldier_heavy_weapon__0x91ebd77931110afc": {
+   "glb": "cha_soldier_heavy_weapon__0x91ebd77931110afc.glb",
+   "몸": "cha_soldier_heavy_weapon",
+   "부모_엔티티": "0x91ebd77931110afc"
+  },
+  "cha_soldier": {
+   "glb": "cha_soldier.glb",
+   "몸": "cha_soldier",
+   "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier"
+  },
+  "cha_soldier_jetpack_standard": {
+   "glb": "cha_soldier.glb",
+   "몸": "cha_soldier",
+   "부모_엔티티": null
+  },
+  "cha_soldier_ivory_legion": {
+   "glb": "cha_soldier_ivory_legion.glb",
+   "몸": "cha_soldier",
+   "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier_ivory_legion"
+  },
+  "cha_soldier_jumppack": {
+   "glb": "cha_soldier_jumppack.glb",
+   "몸": "cha_soldier",
+   "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier_jumppack"
+  },
+  "cha_soldier_mg": {
+   "glb": "cha_soldier_mg.glb",
+   "몸": "cha_soldier_heavy_weapon",
+   "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier_mg"
+  },
+  "cha_soldier_mg_assassinate": {
+   "glb": "cha_soldier_mg.glb",
+   "몸": "cha_soldier_heavy_weapon",
+   "부모_엔티티": null
+  },
+  "cha_soldier_mg_ivory_legion": {
+   "glb": "cha_soldier_mg_ivory_legion.glb",
+   "몸": "cha_soldier_heavy_weapon",
+   "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier_mg_ivory_legion"
+  },
+  "cha_soldier_rpg": {
+   "glb": "cha_soldier_rpg.glb",
+   "몸": "cha_soldier_rocket",
+   "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier_rpg"
+  },
+  "cha_soldier_rpg_assassinate": {
+   "glb": "cha_soldier_rpg.glb",
+   "몸": "cha_soldier_rocket",
+   "부모_엔티티": null
+  },
+  "cha_soldier_rpg_ivory_legion": {
+   "glb": "cha_soldier_rpg_ivory_legion.glb",
+   "몸": "cha_soldier_rocket",
+   "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier_rpg_ivory_legion"
+  },
+  "cha_soldier_shotgun_ivory_legion": {
+   "glb": "cha_soldier_shotgun_ivory_legion.glb",
+   "몸": "cha_soldier",
+   "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier_shotgun_ivory_legion"
+  },
+  "cha_tripod": {
+   "glb": "cha_tripod.glb",
+   "몸": "cha_tripod",
+   "부모_엔티티": "content/fac_illuminate/cha_tripod/cha_tripod"
+  },
+  "cha_tripod_tier_2": {
+   "glb": "cha_tripod.glb",
+   "몸": "cha_tripod",
+   "부모_엔티티": null
+  },
+  "cha_warrior_tier_2_guard": {
+   "glb": "cha_warrior_tier_2_guard.glb",
+   "몸": "cha_warrior",
+   "부모_엔티티": "content/fac_bugs/cha_warrior/cha_warrior_tier_2_guard"
+  },
+  "cyborg_assault_walker": {
+   "glb": "cyborg_assault_walker.glb",
+   "몸": "cyborg_assault_walker",
+   "부모_엔티티": "content/fac_cyborgs/vehicles/cyborg_assault_walker/cyborg_assault_walker"
+  },
+  "cyborg_gunship": {
+   "glb": "cyborg_gunship.glb",
+   "몸": "cyborg_gunship",
+   "부모_엔티티": "content/fac_cyborgs/vehicles/cyborg_gunship/cyborg_gunship"
+  },
+  "cyborg_siege_engine": {
+   "glb": "cyborg_siege_engine.glb",
+   "몸": "cyborg_siege_engine",
+   "부모_엔티티": "content/fac_cyborgs/vehicles/cyborg_siege_engine/cyborg_siege_engine"
+  },
+  "cyborg_spawner": {
+   "glb": "cyborg_spawner.glb",
+   "몸": "cyborg_spawner",
+   "부모_엔티티": "content/fac_cyborgs/vehicles/cyborg_spawner/cyborg_spawner"
+  },
+  "cyborg_spawner_jammer": {
+   "glb": "cyborg_spawner_jammer.glb",
+   "몸": "cyborg_spawner",
+   "부모_엔티티": "content/fac_cyborgs/vehicles/cyborg_spawner/cyborg_spawner_jammer"
+  },
+  "cyborg_tank_autocannons": {
+   "glb": "cyborg_tank_autocannons.glb",
+   "몸": "cyborg_tank",
+   "부모_엔티티": "content/fac_cyborgs/vehicles/cyborg_tank/cyborg_tank_autocannons"
+  },
+  "cyborg_tank_heavycannon": {
+   "glb": "cyborg_tank_heavycannon.glb",
+   "몸": "cyborg_tank",
+   "부모_엔티티": "content/fac_cyborgs/vehicles/cyborg_tank/cyborg_tank_heavycannon"
+  },
+  "cyborg_tank_rocketlauncher": {
+   "glb": "cyborg_tank_rocketlauncher.glb",
+   "몸": "cyborg_tank",
+   "부모_엔티티": "content/fac_cyborgs/vehicles/cyborg_tank/cyborg_tank_rocketlauncher"
+  },
+  "cyborg_tank_turret_heavycannon": {
+   "glb": "cyborg_tank_turret_heavycannon.glb",
+   "몸": "cyborg_tank_turret_cannon",
+   "부모_엔티티": "content/fac_cyborgs/turrets/cyborg_tank_turret_cannon/cyborg_tank_turret_heavycannon"
+  },
+  "cyborg_turret_autocannons": {
+   "glb": "cyborg_turret_autocannons.glb",
+   "몸": "cyborg_tank_turret_autocannons",
+   "부모_엔티티": "content/fac_cyborgs/turrets/cyborg_tank_turret_autocannons/cyborg_turret_autocannons"
+  },
+  "cyborg_turret_heavycannon": {
+   "glb": "cyborg_turret_heavycannon.glb",
+   "몸": "cyborg_tank_turret_cannon",
+   "부모_엔티티": "content/fac_cyborgs/turrets/cyborg_tank_turret_cannon/cyborg_turret_heavycannon"
+  },
+  "cyborg_turret_mortar": {
+   "glb": "cyborg_turret_mortar.glb",
+   "몸": "cyborg_tank_turret_mortar",
+   "부모_엔티티": "content/fac_cyborgs/turrets/cyborg_tank_turret_mortar/cyborg_turret_mortar"
+  },
+  "cyborg_turret_small_autocannon": {
+   "glb": "cyborg_turret_small_autocannon.glb",
+   "몸": "cyborg_turret_small_autocannon",
+   "부모_엔티티": "content/fac_cyborgs/turrets/cyborg_turret_small_autocannon/cyborg_turret_small_autocannon"
+  },
+  "cyborg_walker_scout": {
+   "glb": "cyborg_walker_scout.glb",
+   "몸": "cyborg_walker_scout",
+   "부모_엔티티": "content/fac_cyborgs/vehicles/cyborg_walker_scout/cyborg_walker_scout"
+  },
+  "cyborg_walker_scout_tier2": {
+   "glb": "cyborg_walker_scout_tier2.glb",
+   "몸": "cyborg_walker_scout",
+   "부모_엔티티": "content/fac_cyborgs/vehicles/cyborg_walker_scout/cyborg_walker_scout_tier2"
+  },
+  "illuminate_war_machine": {
+   "glb": "illuminate_war_machine.glb",
+   "몸": "illuminate_war_machine",
+   "부모_엔티티": "content/fac_illuminate/vehicles/illuminate_war_machine/illuminate_war_machine"
+  }
+ }
+}

@@ -1,0 +1,5586 @@
+{
+ "설명": "장비, 탈것 무기를 몸 모델에 붙이는 행렬(과제 A6, B5, 2026-11-30) -> 부모 모델 폴더의 장비_붙이기.json\n과제 보고서/게임조작/과제_3D모델_색과_고화질원본.md. 장비와 몸은 사이트용 glb(적_모델, 중립_모델, 철거_모델, 스트라타젬_모델, 무기_모델 어디든)를 그대로 쓰고,\n장비 glb 에 행렬을 곱해 몸 glb 와 같은 장면에 둔다.",
+ "좌표": "glTF(Y 위, 앞 -Z, m), 행렬 4x4 row-major: 장비 glb 좌표 -> 몸 glb 좌표. glb 경로는 사이트용 폴더 기준",
+ "몸": [
+  {
+   "조립": "0x91ebd77931110afc",
+   "부모_엔티티": "0x91ebd77931110afc",
+   "몸": "cha_soldier_heavy_weapon",
+   "glb": "적_모델/cha_soldier_heavy_weapon.glb",
+   "장비": [
+    {
+     "장비": "soldier_riotgun",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_riotgun/soldier_riotgun",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "gun",
+       "행렬": [
+        0.865662,
+        -0.22161,
+        -0.448908,
+        0.802177,
+        0.500548,
+        0.367021,
+        0.784058,
+        1.619473,
+        -0.008996,
+        -0.903429,
+        0.428642,
+        -0.003144,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "soldier_shield",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_shield/soldier_shield",
+     "glb": "적_모델/soldier_shield.glb",
+     "자리": [
+      {
+       "노드": "attach_l_hand",
+       "자리_이름": "shield",
+       "행렬": [
+        0.875737,
+        0.215725,
+        0.431911,
+        -0.933507,
+        -0.482754,
+        0.38068,
+        0.78869,
+        1.155188,
+        0.00572,
+        -0.899192,
+        0.437517,
+        -0.248242,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_boomer",
+   "부모_엔티티": "content/fac_bugs/cha_boomer/cha_boomer",
+   "몸": "cha_boomer",
+   "glb": "적_모델/cha_boomer.glb",
+   "장비": [
+    {
+     "장비": "0xd30eba409246af45",
+     "unit": "0xd30eba409246af45",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_acid_spray",
+       "자리_이름": "037436a3",
+       "행렬": [
+        1.0,
+        -0.0,
+        -0.0,
+        0.0,
+        0.0,
+        1.0,
+        -0.0,
+        0.973752,
+        0.0,
+        0.0,
+        1.0,
+        -1.219681,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "0xd697c8a5c45e1a0e",
+     "unit": "0xd697c8a5c45e1a0e",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "Bone_b0c4e389",
+       "자리_이름": "98100612",
+       "행렬": [
+        -0.0,
+        -0.0,
+        -1.0,
+        -0.0,
+        -0.412915,
+        0.91077,
+        -0.0,
+        1.114119,
+        0.910769,
+        0.412916,
+        -0.0,
+        3.610082,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_boomer_tier_2",
+   "부모_엔티티": "content/fac_bugs/cha_boomer/cha_boomer_tier_2",
+   "몸": "cha_boomer_tier_2",
+   "glb": "적_모델/cha_boomer_tier_2.glb",
+   "장비": [
+    {
+     "장비": "0xd30eba409246af45",
+     "unit": "0xd30eba409246af45",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_acid_spray",
+       "자리_이름": "037436a3",
+       "행렬": [
+        1.0,
+        -0.0,
+        -0.0,
+        0.0,
+        0.0,
+        1.0,
+        -0.0,
+        0.973752,
+        0.0,
+        0.0,
+        1.0,
+        -1.219681,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "0xd697c8a5c45e1a0e",
+     "unit": "0xd697c8a5c45e1a0e",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "Bone_b0c4e389",
+       "자리_이름": "98100612",
+       "행렬": [
+        -0.0,
+        -0.0,
+        -1.0,
+        -0.0,
+        -0.412915,
+        0.91077,
+        -0.0,
+        1.114119,
+        0.910769,
+        0.412916,
+        -0.0,
+        3.610082,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_boomer_burrower",
+   "부모_엔티티": "content/fac_bugs/cha_boomer_burrower/cha_boomer_burrower",
+   "몸": "cha_boomer_burrower",
+   "glb": "적_모델/cha_boomer_burrower.glb",
+   "장비": [
+    {
+     "장비": "0xd30eba409246af45",
+     "unit": "0xd30eba409246af45",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_acid_spray",
+       "자리_이름": "037436a3",
+       "행렬": [
+        1.0,
+        -0.0,
+        -0.0,
+        0.0,
+        0.0,
+        1.0,
+        -0.0,
+        0.973752,
+        0.0,
+        0.0,
+        1.0,
+        -1.219681,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "0xd697c8a5c45e1a0e",
+     "unit": "0xd697c8a5c45e1a0e",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "Bone_b0c4e389",
+       "자리_이름": "98100612",
+       "행렬": [
+        -0.0,
+        -0.0,
+        -1.0,
+        -0.0,
+        -0.412915,
+        0.91077,
+        -0.0,
+        1.114119,
+        0.910769,
+        0.412916,
+        -0.0,
+        3.610082,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_boomer_defiler",
+   "부모_엔티티": "content/fac_bugs/cha_boomer_defiler/cha_boomer_defiler",
+   "몸": "cha_boomer_defiler",
+   "glb": "적_모델/cha_boomer_defiler.glb",
+   "장비": [
+    {
+     "장비": "0xd697c8a5c45e1a0e",
+     "unit": "0xd697c8a5c45e1a0e",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_cobweb",
+       "자리_이름": "037436a3",
+       "행렬": [
+        0.0,
+        0.0,
+        1.0,
+        -0.0,
+        -0.0,
+        1.0,
+        -0.0,
+        2.439737,
+        -1.0,
+        -0.0,
+        0.0,
+        -0.256233,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "0xd697c8a5c45e1a0e",
+     "unit": "0xd697c8a5c45e1a0e",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "Bone_b0c4e389",
+       "자리_이름": "98100612",
+       "행렬": [
+        -0.0,
+        -0.0,
+        -1.0,
+        -0.0,
+        -0.412915,
+        0.91077,
+        -0.0,
+        1.114119,
+        0.910769,
+        0.412916,
+        -0.0,
+        3.610082,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_boomer_nurser",
+   "부모_엔티티": "content/fac_bugs/cha_boomer_nurser/cha_boomer_nurser",
+   "몸": "cha_boomer_nurser",
+   "glb": "적_모델/cha_boomer_nurser.glb",
+   "장비": [
+    {
+     "장비": "0xd30eba409246af45",
+     "unit": "0xd30eba409246af45",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_acid_spray",
+       "자리_이름": "037436a3",
+       "행렬": [
+        1.0,
+        -0.0,
+        -0.0,
+        0.0,
+        0.0,
+        1.0,
+        -0.0,
+        0.973752,
+        0.0,
+        0.0,
+        1.0,
+        -1.219681,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "0xd697c8a5c45e1a0e",
+     "unit": "0xd697c8a5c45e1a0e",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "Bone_b0c4e389",
+       "자리_이름": "98100612",
+       "행렬": [
+        -0.0,
+        -0.0,
+        -1.0,
+        -0.0,
+        -0.412915,
+        0.91077,
+        -0.0,
+        1.114119,
+        0.910769,
+        0.412916,
+        -0.0,
+        3.610082,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_boomer_nurser_mission",
+   "부모_엔티티": "content/fac_bugs/cha_boomer_nurser/cha_boomer_nurser_mission",
+   "몸": "cha_boomer_nurser",
+   "glb": "적_모델/cha_boomer_nurser.glb",
+   "장비": [
+    {
+     "장비": "0xd30eba409246af45",
+     "unit": "0xd30eba409246af45",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_acid_spray",
+       "자리_이름": "037436a3",
+       "행렬": [
+        1.0,
+        -0.0,
+        -0.0,
+        0.0,
+        0.0,
+        1.0,
+        -0.0,
+        0.973752,
+        0.0,
+        0.0,
+        1.0,
+        -1.219681,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "0xd697c8a5c45e1a0e",
+     "unit": "0xd697c8a5c45e1a0e",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "Bone_b0c4e389",
+       "자리_이름": "98100612",
+       "행렬": [
+        -0.0,
+        -0.0,
+        -1.0,
+        -0.0,
+        -0.412915,
+        0.91077,
+        -0.0,
+        1.114119,
+        0.910769,
+        0.412916,
+        -0.0,
+        3.610082,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_dragon",
+   "부모_엔티티": "content/fac_bugs/cha_dragon/cha_dragon",
+   "몸": "cha_dragon",
+   "glb": "적_모델/cha_dragon.glb",
+   "장비": [
+    {
+     "장비": "0xd30eba409246af45",
+     "unit": "0xd30eba409246af45",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "mouth_socket",
+       "자리_이름": "c182749a",
+       "행렬": [
+        1.0,
+        -0.0,
+        0.0,
+        -0.0,
+        -0.0,
+        0.867498,
+        0.49744,
+        5.217342,
+        -0.0,
+        -0.49744,
+        0.867498,
+        -3.560232,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_hive_lord",
+   "부모_엔티티": "content/fac_bugs/cha_hive_lord/cha_hive_lord",
+   "몸": "cha_hive_lord",
+   "glb": "적_모델/cha_hive_lord.glb",
+   "장비": [
+    {
+     "장비": "0xd697c8a5c45e1a0e",
+     "unit": "0xd697c8a5c45e1a0e",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "head",
+       "자리_이름": "36283d16",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -1.0,
+        81.420232,
+        0.0,
+        1.0,
+        0.0,
+        -7e-06,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "0xd697c8a5c45e1a0e",
+     "unit": "0xd697c8a5c45e1a0e",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "head",
+       "자리_이름": "b22d9715",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -1.0,
+        81.420232,
+        0.0,
+        1.0,
+        0.0,
+        -7e-06,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_hunter_tier_3",
+   "부모_엔티티": "content/fac_bugs/cha_hunter/cha_hunter_tier_3",
+   "몸": "cha_hunter_tier3",
+   "glb": "적_모델/cha_hunter_tier3.glb",
+   "장비": [
+    {
+     "장비": "0xd30eba409246af45",
+     "unit": "0xd30eba409246af45",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_acid_spray",
+       "자리_이름": "037436a3",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.095695,
+        0.995411,
+        1.150416,
+        0.0,
+        -0.995411,
+        0.095695,
+        -0.832704,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_berserker",
+   "부모_엔티티": "content/fac_cyborgs/cha_berserker/cha_berserker",
+   "몸": "cha_berserker",
+   "glb": "적_모델/cha_berserker.glb",
+   "장비": [
+    {
+     "장비": "soldier_chainsaw",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_chainsaw/soldier_chainsaw",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "efc6d6d9",
+       "행렬": [
+        0.865662,
+        -0.22161,
+        -0.448908,
+        0.802177,
+        0.500548,
+        0.367021,
+        0.784058,
+        1.619473,
+        -0.008996,
+        -0.903429,
+        0.428643,
+        -0.003144,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "soldier_chainsaw",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_chainsaw/soldier_chainsaw",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_l_hand",
+       "자리_이름": "c18c5285",
+       "행렬": [
+        0.865662,
+        0.22161,
+        0.448908,
+        -0.802177,
+        -0.500548,
+        0.367021,
+        0.784058,
+        1.61947,
+        0.008996,
+        -0.903429,
+        0.428643,
+        -0.003144,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_berserker_iron_fleet",
+   "부모_엔티티": "content/fac_cyborgs/cha_berserker/cha_berserker_iron_fleet",
+   "몸": "cha_berserker_iron_fleet",
+   "glb": "적_모델/cha_berserker_iron_fleet.glb",
+   "장비": [
+    {
+     "장비": "soldier_chainsaw",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_chainsaw/soldier_chainsaw",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "efc6d6d9",
+       "행렬": [
+        0.865662,
+        -0.22161,
+        -0.448908,
+        0.802177,
+        0.500548,
+        0.367021,
+        0.784058,
+        1.619473,
+        -0.008996,
+        -0.903429,
+        0.428643,
+        -0.003144,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "soldier_chainsaw",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_chainsaw/soldier_chainsaw",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_l_hand",
+       "자리_이름": "c18c5285",
+       "행렬": [
+        0.865662,
+        0.22161,
+        0.448908,
+        -0.802177,
+        -0.500548,
+        0.367021,
+        0.784058,
+        1.61947,
+        0.008996,
+        -0.903429,
+        0.428643,
+        -0.003144,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_berserker_ivory_legion",
+   "부모_엔티티": "content/fac_cyborgs/cha_berserker/cha_berserker_ivory_legion",
+   "몸": "cha_berserker",
+   "glb": "적_모델/cha_berserker.glb",
+   "장비": [
+    {
+     "장비": "soldier_chainsaw",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_chainsaw/soldier_chainsaw",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "efc6d6d9",
+       "행렬": [
+        0.865662,
+        -0.22161,
+        -0.448908,
+        0.802177,
+        0.500548,
+        0.367021,
+        0.784058,
+        1.619473,
+        -0.008996,
+        -0.903429,
+        0.428643,
+        -0.003144,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "soldier_chainsaw",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_chainsaw/soldier_chainsaw",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_l_hand",
+       "자리_이름": "c18c5285",
+       "행렬": [
+        0.865662,
+        0.22161,
+        0.448908,
+        -0.802177,
+        -0.500548,
+        0.367021,
+        0.784058,
+        1.61947,
+        0.008996,
+        -0.903429,
+        0.428643,
+        -0.003144,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_berserker_jumppack",
+   "부모_엔티티": "content/fac_cyborgs/cha_berserker/cha_berserker_jumppack",
+   "몸": "cha_berserker",
+   "glb": "적_모델/cha_berserker.glb",
+   "장비": [
+    {
+     "장비": "soldier_chainsaw",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_chainsaw/soldier_chainsaw",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "efc6d6d9",
+       "행렬": [
+        0.865662,
+        -0.22161,
+        -0.448908,
+        0.802177,
+        0.500548,
+        0.367021,
+        0.784058,
+        1.619473,
+        -0.008996,
+        -0.903429,
+        0.428643,
+        -0.003144,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "soldier_chainsaw",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_chainsaw/soldier_chainsaw",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_l_hand",
+       "자리_이름": "c18c5285",
+       "행렬": [
+        0.865662,
+        0.22161,
+        0.448908,
+        -0.802177,
+        -0.500548,
+        0.367021,
+        0.784058,
+        1.61947,
+        0.008996,
+        -0.903429,
+        0.428643,
+        -0.003144,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "conscript_jumppack",
+     "unit": "content/fac_cyborgs/equipment/backpacks/conscript_jumppack/conscript_jumppack",
+     "glb": "적_모델/conscript_jumppack.glb",
+     "자리": [
+      {
+       "노드": "attach_backpack_socket",
+       "자리_이름": "backpack",
+       "행렬": [
+        1.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        0.0,
+        1.0,
+        -0.0,
+        1.804114,
+        0.0,
+        -0.0,
+        1.0,
+        0.496805,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_flamer",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_flamer",
+   "몸": "cha_conscript_ivory_legion",
+   "glb": "적_모델/cha_conscript_ivory_legion.glb",
+   "장비": [
+    {
+     "장비": "conscript_backpack_flamer",
+     "unit": "content/fac_cyborgs/equipment/backpacks/conscript_backpack_flamer/conscript_backpack_flamer",
+     "glb": "적_모델/conscript_backpack_flamer.glb",
+     "자리": [
+      {
+       "노드": "backpack",
+       "자리_이름": "backpack",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        0.0,
+        -0.0,
+        1.0,
+        0.0,
+        1.603061,
+        0.0,
+        -0.0,
+        1.0,
+        0.21524,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "conscript_flamer",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_flamer/conscript_flamer",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.821324,
+        -0.253234,
+        -0.511174,
+        0.614645,
+        0.570443,
+        0.3574,
+        0.7395,
+        0.966821,
+        -0.004573,
+        -0.898965,
+        0.437997,
+        -0.119707,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_ivory_legion_machinegunner",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_ivory_legion_machinegunner",
+   "몸": "cha_conscript_ivory_legion",
+   "glb": "적_모델/cha_conscript_ivory_legion.glb",
+   "장비": [
+    {
+     "장비": "conscript_backpack_lmg",
+     "unit": "content/fac_cyborgs/equipment/backpacks/conscript_backpack_lmg/conscript_backpack_lmg",
+     "glb": "적_모델/conscript_backpack_lmg.glb",
+     "자리": [
+      {
+       "노드": "attach_backpack",
+       "자리_이름": "backpack",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        0.0,
+        -0.0,
+        0.996482,
+        0.083807,
+        1.393773,
+        0.0,
+        -0.083807,
+        0.996482,
+        0.303284,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "conscript_lmg",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_lmg/conscript_lmg",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.821324,
+        -0.253234,
+        -0.511174,
+        0.614645,
+        0.570443,
+        0.3574,
+        0.7395,
+        0.966821,
+        -0.004573,
+        -0.898965,
+        0.437997,
+        -0.119707,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_jump",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_jump",
+   "몸": "cha_conscript_iron_fleet",
+   "glb": "적_모델/cha_conscript_iron_fleet.glb",
+   "장비": [
+    {
+     "장비": "conscript_jumppack",
+     "unit": "content/fac_cyborgs/equipment/backpacks/conscript_jumppack/conscript_jumppack",
+     "glb": "적_모델/conscript_jumppack.glb",
+     "자리": [
+      {
+       "노드": "attach_backpack",
+       "자리_이름": "backpack",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        0.0,
+        -0.0,
+        0.996482,
+        0.083807,
+        1.393773,
+        0.0,
+        -0.083807,
+        0.996482,
+        0.303284,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "conscript_smg",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_smg/conscript_smg",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.821324,
+        -0.253234,
+        -0.511174,
+        0.614645,
+        0.570443,
+        0.3574,
+        0.7395,
+        0.966821,
+        -0.004573,
+        -0.898965,
+        0.437997,
+        -0.119707,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_jump_melee",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_jump_melee",
+   "몸": "cha_conscript_iron_fleet",
+   "glb": "적_모델/cha_conscript_iron_fleet.glb",
+   "장비": [
+    {
+     "장비": "conscript_melee_claw",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_melee_claw/conscript_melee_claw",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "l_elbow",
+       "자리_이름": "c248be41",
+       "행렬": [
+        0.511174,
+        -0.253234,
+        0.821324,
+        -0.472408,
+        0.7395,
+        -0.3574,
+        -0.570443,
+        1.2781,
+        0.437997,
+        0.898965,
+        0.004573,
+        0.044117,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "conscript_jumppack",
+     "unit": "content/fac_cyborgs/equipment/backpacks/conscript_jumppack/conscript_jumppack",
+     "glb": "적_모델/conscript_jumppack.glb",
+     "자리": [
+      {
+       "노드": "attach_backpack",
+       "자리_이름": "backpack",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        0.0,
+        -0.0,
+        0.996482,
+        0.083807,
+        1.393773,
+        0.0,
+        -0.083807,
+        0.996482,
+        0.303284,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "conscript_handgun",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_handgun/conscript_handgun",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.821324,
+        -0.253234,
+        -0.511174,
+        0.614645,
+        0.570443,
+        0.3574,
+        0.7395,
+        0.966821,
+        -0.004573,
+        -0.898965,
+        0.437997,
+        -0.119707,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_machinegunner",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_machinegunner",
+   "몸": "cha_conscript_tier_2",
+   "glb": "적_모델/cha_conscript_tier_2.glb",
+   "장비": [
+    {
+     "장비": "conscript_backpack_lmg",
+     "unit": "content/fac_cyborgs/equipment/backpacks/conscript_backpack_lmg/conscript_backpack_lmg",
+     "glb": "적_모델/conscript_backpack_lmg.glb",
+     "자리": [
+      {
+       "노드": "attach_backpack",
+       "자리_이름": "backpack",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        0.0,
+        -0.0,
+        0.996482,
+        0.083807,
+        1.393773,
+        0.0,
+        -0.083807,
+        0.996482,
+        0.303284,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "conscript_lmg",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_lmg/conscript_lmg",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.821324,
+        -0.253234,
+        -0.511174,
+        0.614645,
+        0.570443,
+        0.3574,
+        0.7395,
+        0.966821,
+        -0.004573,
+        -0.898965,
+        0.437997,
+        -0.119707,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_machinegunner_jump",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_machinegunner_jump",
+   "몸": "cha_conscript_iron_fleet",
+   "glb": "적_모델/cha_conscript_iron_fleet.glb",
+   "장비": [
+    {
+     "장비": "conscript_jumppack",
+     "unit": "content/fac_cyborgs/equipment/backpacks/conscript_jumppack/conscript_jumppack",
+     "glb": "적_모델/conscript_jumppack.glb",
+     "자리": [
+      {
+       "노드": "attach_backpack",
+       "자리_이름": "backpack",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        0.0,
+        -0.0,
+        0.996482,
+        0.083807,
+        1.393773,
+        0.0,
+        -0.083807,
+        0.996482,
+        0.303284,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "conscript_lmg",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_lmg/conscript_lmg",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.821324,
+        -0.253234,
+        -0.511174,
+        0.614645,
+        0.570443,
+        0.3574,
+        0.7395,
+        0.966821,
+        -0.004573,
+        -0.898965,
+        0.437997,
+        -0.119707,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_melee",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_melee",
+   "몸": "cha_conscript",
+   "glb": "적_모델/cha_conscript.glb",
+   "장비": [
+    {
+     "장비": "conscript_melee_claw",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_melee_claw/conscript_melee_claw",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "l_elbow",
+       "자리_이름": "c248be41",
+       "행렬": [
+        0.511174,
+        -0.253234,
+        0.821324,
+        -0.472408,
+        0.7395,
+        -0.3574,
+        -0.570443,
+        1.2781,
+        0.437997,
+        0.898965,
+        0.004573,
+        0.044117,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "conscript_melee_claw",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_melee_claw/conscript_melee_claw",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "r_elbow_attach",
+       "자리_이름": "b04d67e1",
+       "행렬": [
+        -0.511174,
+        -0.253234,
+        -0.821324,
+        0.472408,
+        0.7395,
+        0.3574,
+        -0.570443,
+        1.2781,
+        0.437996,
+        -0.898965,
+        0.004573,
+        0.044117,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_shotgun",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_shotgun",
+   "몸": "cha_conscript_tier_2",
+   "glb": "적_모델/cha_conscript_tier_2.glb",
+   "장비": [
+    {
+     "장비": "conscript_backpack_flamer",
+     "unit": "content/fac_cyborgs/equipment/backpacks/conscript_backpack_flamer/conscript_backpack_flamer",
+     "glb": "적_모델/conscript_backpack_flamer.glb",
+     "자리": [
+      {
+       "노드": "attach_backpack",
+       "자리_이름": "backpack",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        0.0,
+        -0.0,
+        0.996482,
+        0.083807,
+        1.393773,
+        0.0,
+        -0.083807,
+        0.996482,
+        0.303284,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "conscript_smg",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_smg/conscript_smg",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.821324,
+        -0.253234,
+        -0.511174,
+        0.614645,
+        0.570443,
+        0.3574,
+        0.7395,
+        0.966821,
+        -0.004573,
+        -0.898965,
+        0.437997,
+        -0.119707,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_commander",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript_commander/cha_conscript_commander",
+   "몸": "cha_conscript_commander",
+   "glb": "적_모델/cha_conscript_commander.glb",
+   "장비": [
+    {
+     "장비": "conscript_melee_claw",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_melee_claw/conscript_melee_claw",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "l_elbow",
+       "자리_이름": "c248be41",
+       "행렬": [
+        0.511174,
+        -0.253234,
+        0.821324,
+        -0.472408,
+        0.7395,
+        -0.3574,
+        -0.570443,
+        1.2781,
+        0.437997,
+        0.898965,
+        0.004573,
+        0.044117,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "conscript_handgun",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_handgun/conscript_handgun",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.821324,
+        -0.253234,
+        -0.511174,
+        0.614645,
+        0.570443,
+        0.3574,
+        0.7395,
+        0.966821,
+        -0.004573,
+        -0.898965,
+        0.437997,
+        -0.119707,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_commander_jump",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript_commander/cha_conscript_commander_jump",
+   "몸": "cha_conscript_iron_fleet",
+   "glb": "적_모델/cha_conscript_iron_fleet.glb",
+   "장비": [
+    {
+     "장비": "conscript_jumppack",
+     "unit": "content/fac_cyborgs/equipment/backpacks/conscript_jumppack/conscript_jumppack",
+     "glb": "적_모델/conscript_jumppack.glb",
+     "자리": [
+      {
+       "노드": "attach_backpack",
+       "자리_이름": "backpack",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        0.0,
+        -0.0,
+        0.996482,
+        0.083807,
+        1.393773,
+        0.0,
+        -0.083807,
+        0.996482,
+        0.303284,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "conscript_handgun",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_handgun/conscript_handgun",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.821324,
+        -0.253234,
+        -0.511174,
+        0.614645,
+        0.570443,
+        0.3574,
+        0.7395,
+        0.966821,
+        -0.004573,
+        -0.898965,
+        0.437997,
+        -0.119707,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_ivory_legion_commander",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript_commander/cha_conscript_ivory_legion_commander",
+   "몸": "cha_conscript_ivory_legion",
+   "glb": "적_모델/cha_conscript_ivory_legion.glb",
+   "장비": [
+    {
+     "장비": "conscript_melee_claw",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_melee_claw/conscript_melee_claw",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "l_elbow",
+       "자리_이름": "c248be41",
+       "행렬": [
+        0.511174,
+        -0.253234,
+        0.821324,
+        -0.472408,
+        0.7395,
+        -0.3574,
+        -0.570443,
+        1.2781,
+        0.437997,
+        0.898965,
+        0.004573,
+        0.044117,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "conscript_handgun",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_handgun/conscript_handgun",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.821324,
+        -0.253234,
+        -0.511174,
+        0.614645,
+        0.570443,
+        0.3574,
+        0.7395,
+        0.966821,
+        -0.004573,
+        -0.898965,
+        0.437997,
+        -0.119707,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_lieutenant_artillery",
+   "부모_엔티티": "content/fac_cyborgs/cha_lieutenant/cha_lieutenant_artillery",
+   "몸": "cha_lieutenant",
+   "glb": "적_모델/cha_lieutenant.glb",
+   "장비": [
+    {
+     "장비": "0x08886d27a6f6db8c",
+     "unit": "0x08886d27a6f6db8c",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "r_hand_attach",
+       "자리_이름": "e32d55e0",
+       "행렬": [
+        1.0,
+        -0.0,
+        0.0,
+        1.429404,
+        0.0,
+        1.0,
+        -0.0,
+        1.915416,
+        -0.0,
+        -0.0,
+        1.0,
+        -0.068731,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "0x08886d27a6f6db8c",
+     "unit": "0x08886d27a6f6db8c",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "l_hand_attach",
+       "자리_이름": "28d3cf7a",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        -1.429404,
+        -0.0,
+        1.0,
+        0.0,
+        1.915421,
+        -0.0,
+        0.0,
+        1.0,
+        -0.068731,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "lieutenant_flag",
+     "unit": "content/fac_cyborgs/equipment/attachment/lieutenant_flag/lieutenant_flag",
+     "glb": "적_모델/lieutenant_flag.glb",
+     "자리": [
+      {
+       "노드": "flag_attach",
+       "자리_이름": "69e2f82c",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        2.78569,
+        0.0,
+        0.0,
+        1.0,
+        0.587,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_lieutenant_assault",
+   "부모_엔티티": "content/fac_cyborgs/cha_lieutenant/cha_lieutenant_assault",
+   "몸": "cha_lieutenant_assault",
+   "glb": "적_모델/cha_lieutenant_assault.glb",
+   "장비": [
+    {
+     "장비": "lieutenant_saw",
+     "unit": "content/fac_cyborgs/equipment/weapons/lieutenant_saw/lieutenant_saw",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "r_hand_attach",
+       "자리_이름": "e32d55e0",
+       "행렬": [
+        1.0,
+        -0.0,
+        0.0,
+        1.429404,
+        0.0,
+        1.0,
+        -0.0,
+        1.915416,
+        -0.0,
+        -0.0,
+        1.0,
+        -0.068731,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "0x08886d27a6f6db8c",
+     "unit": "0x08886d27a6f6db8c",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "l_hand_attach",
+       "자리_이름": "28d3cf7a",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        -1.429404,
+        -0.0,
+        1.0,
+        0.0,
+        1.915421,
+        -0.0,
+        0.0,
+        1.0,
+        -0.068731,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_lieutenant_assault_jumppack",
+   "부모_엔티티": "content/fac_cyborgs/cha_lieutenant/cha_lieutenant_assault_jumppack",
+   "몸": "cha_lieutenant_assault",
+   "glb": "적_모델/cha_lieutenant_assault.glb",
+   "장비": [
+    {
+     "장비": "lieutenant_saw",
+     "unit": "content/fac_cyborgs/equipment/weapons/lieutenant_saw/lieutenant_saw",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "r_hand_attach",
+       "자리_이름": "e32d55e0",
+       "행렬": [
+        1.0,
+        -0.0,
+        0.0,
+        1.429404,
+        0.0,
+        1.0,
+        -0.0,
+        1.915416,
+        -0.0,
+        -0.0,
+        1.0,
+        -0.068731,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "0x08886d27a6f6db8c",
+     "unit": "0x08886d27a6f6db8c",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "l_hand_attach",
+       "자리_이름": "28d3cf7a",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        -1.429404,
+        -0.0,
+        1.0,
+        0.0,
+        1.915421,
+        -0.0,
+        0.0,
+        1.0,
+        -0.068731,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "lieutenant_jetpack",
+     "unit": "content/fac_cyborgs/equipment/backpacks/lieutenant_jetpack/lieutenant_jetpack",
+     "glb": "적_모델/lieutenant_jetpack.glb",
+     "자리": [
+      {
+       "노드": "attach_backpack_socket",
+       "자리_이름": "backpack",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        2.49069,
+        0.0,
+        0.0,
+        1.0,
+        0.9,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_lieutenant_base",
+   "부모_엔티티": "content/fac_cyborgs/cha_lieutenant/cha_lieutenant_base",
+   "몸": "cha_lieutenant",
+   "glb": "적_모델/cha_lieutenant.glb",
+   "장비": [
+    {
+     "장비": "lieutenant_cannon",
+     "unit": "content/fac_cyborgs/equipment/weapons/lieutenant_cannon/lieutenant_cannon",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "r_hand_attach",
+       "자리_이름": "e32d55e0",
+       "행렬": [
+        1.0,
+        -0.0,
+        0.0,
+        1.429404,
+        0.0,
+        1.0,
+        -0.0,
+        1.915416,
+        -0.0,
+        -0.0,
+        1.0,
+        -0.068731,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "lieutenant_cannon",
+     "unit": "content/fac_cyborgs/equipment/weapons/lieutenant_cannon/lieutenant_cannon",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "l_hand_attach",
+       "자리_이름": "28d3cf7a",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        -1.429404,
+        -0.0,
+        1.0,
+        0.0,
+        1.915421,
+        -0.0,
+        0.0,
+        1.0,
+        -0.068731,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_lieutenant_ivory_legion",
+   "부모_엔티티": "content/fac_cyborgs/cha_lieutenant/cha_lieutenant_ivory_legion",
+   "몸": "cha_lieutenant",
+   "glb": "적_모델/cha_lieutenant.glb",
+   "장비": [
+    {
+     "장비": "lieutenant_launcher",
+     "unit": "content/fac_cyborgs/equipment/weapons/lieutenant_launcher/lieutenant_launcher",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "r_hand_attach",
+       "자리_이름": "e32d55e0",
+       "행렬": [
+        1.0,
+        -0.0,
+        0.0,
+        1.429404,
+        0.0,
+        1.0,
+        -0.0,
+        1.915416,
+        -0.0,
+        -0.0,
+        1.0,
+        -0.068731,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "0x08886d27a6f6db8c",
+     "unit": "0x08886d27a6f6db8c",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "l_hand_attach",
+       "자리_이름": "28d3cf7a",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        -1.429404,
+        -0.0,
+        1.0,
+        0.0,
+        1.915421,
+        -0.0,
+        0.0,
+        1.0,
+        -0.068731,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "lieutenant_flag",
+     "unit": "content/fac_cyborgs/equipment/attachment/lieutenant_flag/lieutenant_flag",
+     "glb": "적_모델/lieutenant_flag.glb",
+     "자리": [
+      {
+       "노드": "flag_attach",
+       "자리_이름": "69e2f82c",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        2.78569,
+        0.0,
+        0.0,
+        1.0,
+        0.587,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_lieutenant_ivory_legion_assault",
+   "부모_엔티티": "content/fac_cyborgs/cha_lieutenant/cha_lieutenant_ivory_legion_assault",
+   "몸": "cha_lieutenant",
+   "glb": "적_모델/cha_lieutenant.glb",
+   "장비": [
+    {
+     "장비": "lieutenant_saw_ivory_legion",
+     "unit": "content/fac_cyborgs/equipment/weapons/lieutenant_saw/lieutenant_saw_ivory_legion",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "r_hand_attach",
+       "자리_이름": "e32d55e0",
+       "행렬": [
+        1.0,
+        -0.0,
+        0.0,
+        1.429404,
+        0.0,
+        1.0,
+        -0.0,
+        1.915416,
+        -0.0,
+        -0.0,
+        1.0,
+        -0.068731,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "0x08886d27a6f6db8c",
+     "unit": "0x08886d27a6f6db8c",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "l_hand_attach",
+       "자리_이름": "28d3cf7a",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        -1.429404,
+        -0.0,
+        1.0,
+        0.0,
+        1.915421,
+        -0.0,
+        0.0,
+        1.0,
+        -0.068731,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_lieutenant_suppressor",
+   "부모_엔티티": "content/fac_cyborgs/cha_lieutenant/cha_lieutenant_suppressor",
+   "몸": "cha_lieutenant",
+   "glb": "적_모델/cha_lieutenant.glb",
+   "장비": [
+    {
+     "장비": "lieutenant_cannon",
+     "unit": "content/fac_cyborgs/equipment/weapons/lieutenant_cannon/lieutenant_cannon",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "r_hand_attach",
+       "자리_이름": "e32d55e0",
+       "행렬": [
+        1.0,
+        -0.0,
+        0.0,
+        1.429404,
+        0.0,
+        1.0,
+        -0.0,
+        1.915416,
+        -0.0,
+        -0.0,
+        1.0,
+        -0.068731,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "0x08886d27a6f6db8c",
+     "unit": "0x08886d27a6f6db8c",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "l_hand_attach",
+       "자리_이름": "28d3cf7a",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        -1.429404,
+        -0.0,
+        1.0,
+        0.0,
+        1.915421,
+        -0.0,
+        0.0,
+        1.0,
+        -0.068731,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_lieutenant_suppressor_jumppack",
+   "부모_엔티티": "content/fac_cyborgs/cha_lieutenant/cha_lieutenant_suppressor_jumppack",
+   "몸": "cha_lieutenant",
+   "glb": "적_모델/cha_lieutenant.glb",
+   "장비": [
+    {
+     "장비": "lieutenant_cannon",
+     "unit": "content/fac_cyborgs/equipment/weapons/lieutenant_cannon/lieutenant_cannon",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "r_hand_attach",
+       "자리_이름": "e32d55e0",
+       "행렬": [
+        1.0,
+        -0.0,
+        0.0,
+        1.429404,
+        0.0,
+        1.0,
+        -0.0,
+        1.915416,
+        -0.0,
+        -0.0,
+        1.0,
+        -0.068731,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "0x08886d27a6f6db8c",
+     "unit": "0x08886d27a6f6db8c",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "l_hand_attach",
+       "자리_이름": "28d3cf7a",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        -1.429404,
+        -0.0,
+        1.0,
+        0.0,
+        1.915421,
+        -0.0,
+        0.0,
+        1.0,
+        -0.068731,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "lieutenant_jetpack",
+     "unit": "content/fac_cyborgs/equipment/backpacks/lieutenant_jetpack/lieutenant_jetpack",
+     "glb": "적_모델/lieutenant_jetpack.glb",
+     "자리": [
+      {
+       "노드": "attach_backpack_socket",
+       "자리_이름": "backpack",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        2.49069,
+        0.0,
+        0.0,
+        1.0,
+        0.9,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_soldier",
+   "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier",
+   "몸": "cha_soldier",
+   "glb": "적_모델/cha_soldier.glb",
+   "장비": [
+    {
+     "장비": "soldier_standard_rifle",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_standard_rifle/soldier_standard_rifle",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "gun",
+       "행렬": [
+        0.865662,
+        -0.22161,
+        -0.448908,
+        0.802177,
+        0.500548,
+        0.367021,
+        0.784058,
+        1.619473,
+        -0.008996,
+        -0.903429,
+        0.428643,
+        -0.003144,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_soldier_iron_fleet",
+   "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier_iron_fleet",
+   "몸": "cha_soldier_iron_fleet",
+   "glb": "적_모델/cha_soldier_iron_fleet.glb",
+   "장비": [
+    {
+     "장비": "soldier_standard_rifle",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_standard_rifle/soldier_standard_rifle",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "gun",
+       "행렬": [
+        0.865662,
+        -0.22161,
+        -0.448908,
+        0.802177,
+        0.500548,
+        0.367021,
+        0.784058,
+        1.619473,
+        -0.008996,
+        -0.903429,
+        0.428643,
+        -0.003144,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_soldier_ivory_legion",
+   "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier_ivory_legion",
+   "몸": "cha_soldier",
+   "glb": "적_모델/cha_soldier.glb",
+   "장비": [
+    {
+     "장비": "soldier_standard_rifle",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_standard_rifle/soldier_standard_rifle",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "gun",
+       "행렬": [
+        0.865662,
+        -0.22161,
+        -0.448908,
+        0.802177,
+        0.500548,
+        0.367021,
+        0.784058,
+        1.619473,
+        -0.008996,
+        -0.903429,
+        0.428643,
+        -0.003144,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_soldier_jetpack_standard",
+   "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier_jetpack_standard",
+   "몸": "cha_soldier",
+   "glb": "적_모델/cha_soldier.glb",
+   "장비": [
+    {
+     "장비": "soldier_standard_rifle",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_standard_rifle/soldier_standard_rifle",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "gun",
+       "행렬": [
+        0.865662,
+        -0.22161,
+        -0.448908,
+        0.802177,
+        0.500548,
+        0.367021,
+        0.784058,
+        1.619473,
+        -0.008996,
+        -0.903429,
+        0.428643,
+        -0.003144,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_soldier_jumppack",
+   "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier_jumppack",
+   "몸": "cha_soldier",
+   "glb": "적_모델/cha_soldier.glb",
+   "장비": [
+    {
+     "장비": "soldier_standard_rifle",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_standard_rifle/soldier_standard_rifle",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "gun",
+       "행렬": [
+        0.865662,
+        -0.22161,
+        -0.448908,
+        0.802177,
+        0.500548,
+        0.367021,
+        0.784058,
+        1.619473,
+        -0.008996,
+        -0.903429,
+        0.428643,
+        -0.003144,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "soldier_jumppack",
+     "unit": "content/fac_cyborgs/equipment/backpacks/soldier_jumppack/soldier_jumppack",
+     "glb": "적_모델/soldier_jumppack.glb",
+     "자리": [
+      {
+       "노드": "attach_backpack_socket",
+       "자리_이름": "backpack",
+       "행렬": [
+        1.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        0.0,
+        1.0,
+        -0.0,
+        1.825304,
+        0.0,
+        -0.0,
+        1.0,
+        0.468863,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_soldier_mg",
+   "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier_mg",
+   "몸": "cha_soldier_heavy_weapon",
+   "glb": "적_모델/cha_soldier_heavy_weapon.glb",
+   "장비": [
+    {
+     "장비": "soldier_machinegun",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_machinegun/soldier_machinegun",
+     "glb": "적_모델/soldier_machinegun.glb",
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "gun",
+       "행렬": [
+        0.865662,
+        -0.22161,
+        -0.448908,
+        0.802177,
+        0.500548,
+        0.367021,
+        0.784058,
+        1.619473,
+        -0.008996,
+        -0.903429,
+        0.428642,
+        -0.003144,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "soldier_shield",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_shield/soldier_shield",
+     "glb": "적_모델/soldier_shield.glb",
+     "자리": [
+      {
+       "노드": "attach_l_hand",
+       "자리_이름": "shield",
+       "행렬": [
+        0.875737,
+        0.215725,
+        0.431911,
+        -0.933507,
+        -0.482754,
+        0.38068,
+        0.78869,
+        1.155188,
+        0.00572,
+        -0.899192,
+        0.437517,
+        -0.248242,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_soldier_mg_assassinate",
+   "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier_mg_assassinate",
+   "몸": "cha_soldier_heavy_weapon",
+   "glb": "적_모델/cha_soldier_heavy_weapon.glb",
+   "장비": [
+    {
+     "장비": "soldier_machinegun",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_machinegun/soldier_machinegun",
+     "glb": "적_모델/soldier_machinegun.glb",
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "gun",
+       "행렬": [
+        0.865662,
+        -0.22161,
+        -0.448908,
+        0.802177,
+        0.500548,
+        0.367021,
+        0.784058,
+        1.619473,
+        -0.008996,
+        -0.903429,
+        0.428642,
+        -0.003144,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "soldier_shield",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_shield/soldier_shield",
+     "glb": "적_모델/soldier_shield.glb",
+     "자리": [
+      {
+       "노드": "attach_l_hand",
+       "자리_이름": "shield",
+       "행렬": [
+        0.875737,
+        0.215725,
+        0.431911,
+        -0.933507,
+        -0.482754,
+        0.38068,
+        0.78869,
+        1.155188,
+        0.00572,
+        -0.899192,
+        0.437517,
+        -0.248242,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_soldier_mg_ivory_legion",
+   "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier_mg_ivory_legion",
+   "몸": "cha_soldier_heavy_weapon",
+   "glb": "적_모델/cha_soldier_heavy_weapon.glb",
+   "장비": [
+    {
+     "장비": "soldier_machinegun",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_machinegun/soldier_machinegun",
+     "glb": "적_모델/soldier_machinegun.glb",
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "gun",
+       "행렬": [
+        0.865662,
+        -0.22161,
+        -0.448908,
+        0.802177,
+        0.500548,
+        0.367021,
+        0.784058,
+        1.619473,
+        -0.008996,
+        -0.903429,
+        0.428642,
+        -0.003144,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "soldier_shield_ivory_legion",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_shield/soldier_shield_ivory_legion",
+     "glb": "적_모델/soldier_shield_ivory_legion.glb",
+     "자리": [
+      {
+       "노드": "attach_l_hand",
+       "자리_이름": "shield",
+       "행렬": [
+        0.875737,
+        0.215725,
+        0.431911,
+        -0.933507,
+        -0.482754,
+        0.38068,
+        0.78869,
+        1.155188,
+        0.00572,
+        -0.899192,
+        0.437517,
+        -0.248242,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_soldier_rpg",
+   "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier_rpg",
+   "몸": "cha_soldier_rocket",
+   "glb": "적_모델/cha_soldier_rocket.glb",
+   "장비": [
+    {
+     "장비": "soldier_standard_rifle",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_standard_rifle/soldier_standard_rifle",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "gun",
+       "행렬": [
+        0.865662,
+        -0.22161,
+        -0.448908,
+        0.802177,
+        0.500548,
+        0.367021,
+        0.784058,
+        1.619473,
+        -0.008996,
+        -0.903429,
+        0.428642,
+        -0.003144,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_soldier_rpg_assassinate",
+   "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier_rpg_assassinate",
+   "몸": "cha_soldier_rocket",
+   "glb": "적_모델/cha_soldier_rocket.glb",
+   "장비": [
+    {
+     "장비": "soldier_standard_rifle",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_standard_rifle/soldier_standard_rifle",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "gun",
+       "행렬": [
+        0.865662,
+        -0.22161,
+        -0.448908,
+        0.802177,
+        0.500548,
+        0.367021,
+        0.784058,
+        1.619473,
+        -0.008996,
+        -0.903429,
+        0.428642,
+        -0.003144,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_soldier_rpg_ivory_legion",
+   "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier_rpg_ivory_legion",
+   "몸": "cha_soldier_rocket",
+   "glb": "적_모델/cha_soldier_rocket.glb",
+   "장비": [
+    {
+     "장비": "soldier_standard_rifle",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_standard_rifle/soldier_standard_rifle",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "gun",
+       "행렬": [
+        0.865662,
+        -0.22161,
+        -0.448908,
+        0.802177,
+        0.500548,
+        0.367021,
+        0.784058,
+        1.619473,
+        -0.008996,
+        -0.903429,
+        0.428642,
+        -0.003144,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_soldier_shotgun_ivory_legion",
+   "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier_shotgun_ivory_legion",
+   "몸": "cha_soldier",
+   "glb": "적_모델/cha_soldier.glb",
+   "장비": [
+    {
+     "장비": "soldier_standard_rifle",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_standard_rifle/soldier_standard_rifle",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "gun",
+       "행렬": [
+        0.865662,
+        -0.22161,
+        -0.448908,
+        0.802177,
+        0.500548,
+        0.367021,
+        0.784058,
+        1.619473,
+        -0.008996,
+        -0.903429,
+        0.428643,
+        -0.003144,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "soldier_shield_ivory_legion",
+     "unit": "content/fac_cyborgs/equipment/weapons/soldier_shield/soldier_shield_ivory_legion",
+     "glb": "적_모델/soldier_shield_ivory_legion.glb",
+     "자리": [
+      {
+       "노드": "attach_l_hand",
+       "자리_이름": "shield",
+       "행렬": [
+        0.865662,
+        0.22161,
+        0.448908,
+        -0.802177,
+        -0.500548,
+        0.367021,
+        0.784058,
+        1.61947,
+        0.008996,
+        -0.903429,
+        0.428643,
+        -0.003144,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cyborg_tank_turret_heavycannon",
+   "부모_엔티티": "content/fac_cyborgs/turrets/cyborg_tank_turret_cannon/cyborg_tank_turret_heavycannon",
+   "몸": "cyborg_tank_turret_cannon",
+   "glb": "적_모델/cyborg_tank_turret_cannon.glb",
+   "장비": [
+    {
+     "장비": "0xd778e7fdf9eca866",
+     "unit": "0xd778e7fdf9eca866",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_mg",
+       "자리_이름": "hmg",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        0.85,
+        0.0,
+        1.0,
+        0.0,
+        0.5,
+        0.0,
+        0.0,
+        1.0,
+        -2.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cyborg_assault_walker",
+   "부모_엔티티": "content/fac_cyborgs/vehicles/cyborg_assault_walker/cyborg_assault_walker",
+   "몸": "cyborg_assault_walker",
+   "glb": "적_모델/cyborg_assault_walker.glb",
+   "장비": [
+    {
+     "장비": "0x9ab036439f74c115",
+     "unit": "0x9ab036439f74c115",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_right_gun",
+       "자리_이름": "072ded50",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        1.075922,
+        0.0,
+        1.0,
+        0.0,
+        4.339942,
+        0.0,
+        0.0,
+        1.0,
+        -0.400364,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "0x8372619b2702d743",
+     "unit": "0x8372619b2702d743",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_left_gun",
+       "자리_이름": "dce783e9",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        -1.075922,
+        0.0,
+        1.0,
+        0.0,
+        4.339943,
+        0.0,
+        0.0,
+        1.0,
+        -0.400364,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cyborg_gunship",
+   "부모_엔티티": "content/fac_cyborgs/vehicles/cyborg_gunship/cyborg_gunship",
+   "몸": "cyborg_gunship",
+   "glb": "적_모델/cyborg_gunship.glb",
+   "장비": [
+    {
+     "장비": "0x9ff6afd33975861f",
+     "unit": "0x9ff6afd33975861f",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "Bone_dc4db724",
+       "자리_이름": "e58b470b",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        1.454366,
+        0.0,
+        0.0,
+        -1.0,
+        -0.644795,
+        0.0,
+        1.0,
+        0.0,
+        -2.374017,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "0x9ff6afd33975861f",
+     "unit": "0x9ff6afd33975861f",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "Bone_911c1639",
+       "자리_이름": "fd841208",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        -1.454,
+        0.0,
+        1.0,
+        0.0,
+        -0.645,
+        0.0,
+        0.0,
+        1.0,
+        -2.374,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "cyborg_gunship_turret",
+     "unit": "content/fac_cyborgs/vehicles/armaments/cyborg_gunship_turret/cyborg_gunship_turret",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "weapon_attach",
+       "자리_이름": "gun",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        -0.954936,
+        0.0,
+        0.0,
+        1.0,
+        -1.784595,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cyborg_siege_engine",
+   "부모_엔티티": "content/fac_cyborgs/vehicles/cyborg_siege_engine/cyborg_siege_engine",
+   "몸": "cyborg_siege_engine",
+   "glb": "적_모델/cyborg_siege_engine.glb",
+   "장비": [
+    {
+     "장비": "cyborg_top_turret_mg",
+     "unit": "content/fac_cyborgs/vehicles/armaments/cyborg_top_turret_mg/cyborg_top_turret_mg",
+     "glb": "적_모델/cyborg_top_turret_mg.glb",
+     "자리": [
+      {
+       "노드": "r_gattling_socket1",
+       "자리_이름": "01d54fae",
+       "행렬": [
+        -0.0,
+        -0.0,
+        -1.0,
+        5.163845,
+        -0.0,
+        -1.0,
+        0.0,
+        4.27447,
+        -1.0,
+        0.0,
+        0.0,
+        0.174964,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "cyborg_top_turret_mg",
+     "unit": "content/fac_cyborgs/vehicles/armaments/cyborg_top_turret_mg/cyborg_top_turret_mg",
+     "glb": "적_모델/cyborg_top_turret_mg.glb",
+     "자리": [
+      {
+       "노드": "l_gattling_socket1",
+       "자리_이름": "0e966e6e",
+       "행렬": [
+        -0.0,
+        0.0,
+        1.0,
+        -5.162613,
+        0.0,
+        -1.0,
+        0.0,
+        4.274472,
+        1.0,
+        0.0,
+        0.0,
+        0.174963,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "cyborg_big_walker_turret_cannon",
+     "unit": "content/fac_cyborgs/turrets/cyborg_big_walker_turret_cannon/cyborg_big_walker_turret_cannon",
+     "glb": "적_모델/cyborg_big_walker_turret_cannon.glb",
+     "자리": [
+      {
+       "노드": "r_cannon_socket",
+       "자리_이름": "61a87e36",
+       "행렬": [
+        0.0,
+        1.0,
+        -0.0,
+        2.589008,
+        -1.0,
+        0.0,
+        0.0,
+        8.57795,
+        0.0,
+        0.0,
+        1.0,
+        0.17496,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "cyborg_big_walker_turret_cannon",
+     "unit": "content/fac_cyborgs/turrets/cyborg_big_walker_turret_cannon/cyborg_big_walker_turret_cannon",
+     "glb": "적_모델/cyborg_big_walker_turret_cannon.glb",
+     "자리": [
+      {
+       "노드": "l_cannon_socket",
+       "자리_이름": "76781703",
+       "행렬": [
+        0.0,
+        -1.0,
+        0.0,
+        -2.587772,
+        1.0,
+        0.0,
+        0.0,
+        8.577951,
+        -0.0,
+        0.0,
+        1.0,
+        0.174959,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cyborg_spawner",
+   "부모_엔티티": "content/fac_cyborgs/vehicles/cyborg_spawner/cyborg_spawner",
+   "몸": "cyborg_spawner",
+   "glb": "적_모델/cyborg_spawner.glb",
+   "장비": [
+    {
+     "장비": "cyborg_top_turret_mg",
+     "unit": "content/fac_cyborgs/vehicles/armaments/cyborg_top_turret_mg/cyborg_top_turret_mg",
+     "glb": "적_모델/cyborg_top_turret_mg.glb",
+     "자리": [
+      {
+       "노드": "Bone_8289f414",
+       "자리_이름": "53d7828a",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        -0.777,
+        -0.0,
+        0.999998,
+        0.001998,
+        6.168459,
+        0.0,
+        -0.001998,
+        0.999998,
+        -7.090669,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "cyborg_top_turret_mg",
+     "unit": "content/fac_cyborgs/vehicles/armaments/cyborg_top_turret_mg/cyborg_top_turret_mg",
+     "glb": "적_모델/cyborg_top_turret_mg.glb",
+     "자리": [
+      {
+       "노드": "Bone_8ca4818f",
+       "자리_이름": "1a656945",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        0.777,
+        -0.0,
+        0.999998,
+        0.001998,
+        6.168459,
+        0.0,
+        -0.001998,
+        0.999998,
+        -7.090669,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "cyborg_big_walker_turret_cannon",
+     "unit": "content/fac_cyborgs/turrets/cyborg_big_walker_turret_cannon/cyborg_big_walker_turret_cannon",
+     "glb": "적_모델/cyborg_big_walker_turret_cannon.glb",
+     "자리": [
+      {
+       "노드": "attach_turret",
+       "자리_이름": "f3c4b3c0",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        0.0,
+        -0.0,
+        1.0,
+        0.0,
+        10.301969,
+        0.0,
+        0.0,
+        1.0,
+        -2.107934,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cyborg_spawner_jammer",
+   "부모_엔티티": "content/fac_cyborgs/vehicles/cyborg_spawner/cyborg_spawner_jammer",
+   "몸": "cyborg_spawner",
+   "glb": "적_모델/cyborg_spawner.glb",
+   "장비": [
+    {
+     "장비": "cyborg_spawner_jammer",
+     "unit": "content/fac_cyborgs/vehicles/armaments/cyborg_spawner_jammer/cyborg_spawner_jammer",
+     "glb": "적_모델/cyborg_spawner_jammer.glb",
+     "자리": [
+      {
+       "노드": "attach_turret",
+       "자리_이름": "jammer",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        0.0,
+        -0.0,
+        1.0,
+        0.0,
+        10.301969,
+        0.0,
+        0.0,
+        1.0,
+        -2.107934,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "cyborg_top_turret_mg",
+     "unit": "content/fac_cyborgs/vehicles/armaments/cyborg_top_turret_mg/cyborg_top_turret_mg",
+     "glb": "적_모델/cyborg_top_turret_mg.glb",
+     "자리": [
+      {
+       "노드": "Bone_8ca4818f",
+       "자리_이름": "1a656945",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        0.777,
+        -0.0,
+        0.999998,
+        0.001998,
+        6.168459,
+        0.0,
+        -0.001998,
+        0.999998,
+        -7.090669,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cyborg_tank_autocannons",
+   "부모_엔티티": "content/fac_cyborgs/vehicles/cyborg_tank/cyborg_tank_autocannons",
+   "몸": "cyborg_tank",
+   "glb": "적_모델/cyborg_tank.glb",
+   "장비": [
+    {
+     "장비": "cyborg_tank_turret_autocannons",
+     "unit": "content/fac_cyborgs/turrets/cyborg_tank_turret_autocannons/cyborg_tank_turret_autocannons",
+     "glb": "적_모델/cyborg_tank_turret_autocannons.glb",
+     "자리": [
+      {
+       "노드": "attach_turret",
+       "자리_이름": "turret",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        2.354828,
+        0.0,
+        0.0,
+        1.0,
+        0.655112,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cyborg_tank_base",
+   "부모_엔티티": "content/fac_cyborgs/vehicles/cyborg_tank/cyborg_tank_base",
+   "몸": "cyborg_tank",
+   "glb": "적_모델/cyborg_tank.glb",
+   "장비": [
+    {
+     "장비": "cyborg_tank_turret_cannon",
+     "unit": "content/fac_cyborgs/turrets/cyborg_tank_turret_cannon/cyborg_tank_turret_cannon",
+     "glb": "적_모델/cyborg_tank_turret_cannon.glb",
+     "자리": [
+      {
+       "노드": "attach_turret_socket",
+       "자리_이름": "turret",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        2.854827,
+        0.0,
+        0.0,
+        1.0,
+        0.655111,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cyborg_tank_heavycannon",
+   "부모_엔티티": "content/fac_cyborgs/vehicles/cyborg_tank/cyborg_tank_heavycannon",
+   "몸": "cyborg_tank",
+   "glb": "적_모델/cyborg_tank.glb",
+   "장비": [
+    {
+     "장비": "cyborg_tank_turret_cannon",
+     "unit": "content/fac_cyborgs/turrets/cyborg_tank_turret_cannon/cyborg_tank_turret_cannon",
+     "glb": "적_모델/cyborg_tank_turret_cannon.glb",
+     "자리": [
+      {
+       "노드": "attach_turret",
+       "자리_이름": "turret",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        2.354828,
+        0.0,
+        0.0,
+        1.0,
+        0.655112,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "cyborg_tank_hull_mg",
+     "unit": "content/fac_cyborgs/turrets/cyborg_tank_hull_hmg/cyborg_tank_hull_mg",
+     "glb": "적_모델/cyborg_tank_hull_mg.glb",
+     "자리": [
+      {
+       "노드": "attach_mg",
+       "자리_이름": "machinegun",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        0.673,
+        0.0,
+        1.0,
+        0.0,
+        1.253259,
+        0.0,
+        0.0,
+        1.0,
+        -2.5,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cyborg_tank_rocketlauncher",
+   "부모_엔티티": "content/fac_cyborgs/vehicles/cyborg_tank/cyborg_tank_rocketlauncher",
+   "몸": "cyborg_tank",
+   "glb": "적_모델/cyborg_tank.glb",
+   "장비": [
+    {
+     "장비": "cyborg_tank_turret_rocketlauncher",
+     "unit": "content/fac_cyborgs/turrets/cyborg_tank_turret_rocketlauncher/cyborg_tank_turret_rocketlauncher",
+     "glb": "적_모델/cyborg_tank_turret_rocketlauncher.glb",
+     "자리": [
+      {
+       "노드": "attach_turret",
+       "자리_이름": "turret",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        2.354828,
+        0.0,
+        0.0,
+        1.0,
+        0.655112,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cyborg_walker_scout",
+   "부모_엔티티": "content/fac_cyborgs/vehicles/cyborg_walker_scout/cyborg_walker_scout",
+   "몸": "cyborg_walker_scout",
+   "glb": "적_모델/cyborg_walker_scout.glb",
+   "장비": [
+    {
+     "장비": "wep_scoutwalker_hmg",
+     "unit": "content/fac_cyborgs/vehicles/armaments/wep_scoutwalker_hmg/wep_scoutwalker_hmg",
+     "glb": "적_모델/wep_scoutwalker_hmg.glb",
+     "자리": [
+      {
+       "노드": "gun_pitch",
+       "자리_이름": "cannon",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        -0.0,
+        0.0,
+        1.0,
+        0.0,
+        2.030761,
+        0.0,
+        0.0,
+        1.0,
+        -0.011981,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "0xee00bfe8ff769f70",
+     "unit": "0xee00bfe8ff769f70",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "turret",
+       "자리_이름": "363b74b6",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        -0.0,
+        0.0,
+        1.0,
+        0.0,
+        2.030761,
+        0.0,
+        0.0,
+        1.0,
+        -0.011981,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cyborg_walker_scout_tier2",
+   "부모_엔티티": "content/fac_cyborgs/vehicles/cyborg_walker_scout/cyborg_walker_scout_tier2",
+   "몸": "cyborg_walker_scout",
+   "glb": "적_모델/cyborg_walker_scout.glb",
+   "장비": [
+    {
+     "장비": "wep_scoutwalker_hmg",
+     "unit": "content/fac_cyborgs/vehicles/armaments/wep_scoutwalker_hmg/wep_scoutwalker_hmg",
+     "glb": "적_모델/wep_scoutwalker_hmg.glb",
+     "자리": [
+      {
+       "노드": "gun_pitch",
+       "자리_이름": "cannon",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        -0.0,
+        0.0,
+        1.0,
+        0.0,
+        2.030761,
+        0.0,
+        0.0,
+        1.0,
+        -0.011981,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "0xd3cd6f0ca83bb51e",
+     "unit": "0xd3cd6f0ca83bb51e",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "turret",
+       "자리_이름": "363b74b6",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        -0.0,
+        0.0,
+        1.0,
+        0.0,
+        2.030761,
+        0.0,
+        0.0,
+        1.0,
+        -0.011981,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "wep_scoutwalker_rocket",
+     "unit": "content/fac_cyborgs/vehicles/armaments/wep_scoutwalker_rocket/wep_scoutwalker_rocket",
+     "glb": "적_모델/wep_scoutwalker_rocket.glb",
+     "자리": [
+      {
+       "노드": "rockets_left",
+       "자리_이름": "left_rocket",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        -0.415062,
+        0.0,
+        1.0,
+        0.0,
+        2.433162,
+        0.0,
+        0.0,
+        1.0,
+        0.091973,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "wep_scoutwalker_rocket",
+     "unit": "content/fac_cyborgs/vehicles/armaments/wep_scoutwalker_rocket/wep_scoutwalker_rocket",
+     "glb": "적_모델/wep_scoutwalker_rocket.glb",
+     "자리": [
+      {
+       "노드": "rockets_right",
+       "자리_이름": "right_rocket",
+       "행렬": [
+        -1.0,
+        -0.0,
+        -0.0,
+        0.377534,
+        -0.0,
+        -1.0,
+        0.0,
+        2.383772,
+        -0.0,
+        0.0,
+        1.0,
+        0.167481,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_exomech_ranged",
+   "부모_엔티티": "content/fac_illuminate/cha_exomech_ranged/cha_exomech_ranged",
+   "몸": "cha_exomech_ranged",
+   "glb": "적_모델/cha_exomech_ranged.glb",
+   "장비": [
+    {
+     "장비": "tripod_beam",
+     "unit": "content/fac_illuminate/equipment/weapons/tripod_beam/tripod_beam",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "muzzle_right",
+       "자리_이름": "71724945",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        1.818459,
+        -0.0,
+        1.0,
+        0.0,
+        3.415319,
+        -0.0,
+        -0.0,
+        1.0,
+        -4.901839,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "tripod_beam",
+     "unit": "content/fac_illuminate/equipment/weapons/tripod_beam/tripod_beam",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "muzzle_right",
+       "자리_이름": "072ded50",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        1.818459,
+        -0.0,
+        1.0,
+        0.0,
+        3.415319,
+        -0.0,
+        -0.0,
+        1.0,
+        -4.901839,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "tripod_beam",
+     "unit": "content/fac_illuminate/equipment/weapons/tripod_beam/tripod_beam",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "muzzle_left",
+       "자리_이름": "1ec70577",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        -1.818459,
+        -0.0,
+        1.0,
+        0.0,
+        3.415322,
+        0.0,
+        -0.0,
+        1.0,
+        -4.901844,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "tripod_beam",
+     "unit": "content/fac_illuminate/equipment/weapons/tripod_beam/tripod_beam",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "muzzle_left",
+       "자리_이름": "dce783e9",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        -1.818459,
+        -0.0,
+        1.0,
+        0.0,
+        3.415322,
+        0.0,
+        -0.0,
+        1.0,
+        -4.901844,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_illuminate_guy_staff",
+   "부모_엔티티": "content/fac_illuminate/cha_illuminate_guy_staff/cha_illuminate_guy_staff",
+   "몸": "cha_illuminate_guy_staff",
+   "glb": "적_모델/cha_illuminate_guy_staff.glb",
+   "장비": [
+    {
+     "장비": "il_champion_shield",
+     "unit": "content/fac_illuminate/equipment/weapons/champion_shield/il_champion_shield",
+     "glb": "적_모델/il_champion_shield.glb",
+     "자리": [
+      {
+       "노드": "attach_l_shield",
+       "자리_이름": "shield",
+       "행렬": [
+        0.0,
+        0.642788,
+        0.766044,
+        -0.8303,
+        0.173648,
+        0.754406,
+        -0.633023,
+        1.563414,
+        -0.984808,
+        0.133022,
+        -0.111619,
+        0.278769,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "pathfinder_lightspear",
+     "unit": "content/fac_illuminate/equipment/weapons/pathfinder_lightspear/pathfinder_lightspear",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.699198,
+        -0.176729,
+        -0.69274,
+        0.889668,
+        0.704603,
+        0.006268,
+        0.709574,
+        1.187884,
+        -0.12106,
+        -0.98424,
+        0.128906,
+        0.025138,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_illuminate_guy_staff_tier_2",
+   "부모_엔티티": "content/fac_illuminate/cha_illuminate_guy_staff/cha_illuminate_guy_staff_tier_2",
+   "몸": "cha_illuminate_guy_staff",
+   "glb": "적_모델/cha_illuminate_guy_staff.glb",
+   "장비": [
+    {
+     "장비": "il_champion_shield",
+     "unit": "content/fac_illuminate/equipment/weapons/champion_shield/il_champion_shield",
+     "glb": "적_모델/il_champion_shield.glb",
+     "자리": [
+      {
+       "노드": "attach_l_shield",
+       "자리_이름": "shield",
+       "행렬": [
+        0.0,
+        0.642788,
+        0.766044,
+        -0.8303,
+        0.173648,
+        0.754406,
+        -0.633023,
+        1.563414,
+        -0.984808,
+        0.133022,
+        -0.111619,
+        0.278769,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "pathfinder_lightspear",
+     "unit": "content/fac_illuminate/equipment/weapons/pathfinder_lightspear/pathfinder_lightspear",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.699198,
+        -0.176729,
+        -0.69274,
+        0.889668,
+        0.704603,
+        0.006268,
+        0.709574,
+        1.187884,
+        -0.12106,
+        -0.98424,
+        0.128906,
+        0.025138,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_observer",
+   "부모_엔티티": "content/fac_illuminate/cha_observer/cha_observer",
+   "몸": "cha_observer",
+   "glb": "적_모델/cha_observer.glb",
+   "장비": [
+    {
+     "장비": "tripod_beam",
+     "unit": "content/fac_illuminate/equipment/weapons/tripod_beam/tripod_beam",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "eye",
+       "자리_이름": "lightning",
+       "행렬": [
+        0.000418,
+        1.0,
+        -0.0,
+        -4.3e-05,
+        1e-06,
+        -0.0,
+        -1.0,
+        -0.0,
+        -1.0,
+        0.000418,
+        -0.0,
+        -0.291401,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_tripod",
+   "부모_엔티티": "content/fac_illuminate/cha_tripod/cha_tripod",
+   "몸": "cha_tripod",
+   "glb": "적_모델/cha_tripod.glb",
+   "장비": [
+    {
+     "장비": "tripod_beam",
+     "unit": "content/fac_illuminate/equipment/weapons/tripod_beam/tripod_beam",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "muzzle_beam",
+       "자리_이름": "beam",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.939693,
+        0.34202,
+        9.358631,
+        0.0,
+        -0.34202,
+        0.939693,
+        -1.165642,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "tripod_beam",
+     "unit": "content/fac_illuminate/equipment/weapons/tripod_beam/tripod_beam",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "muzzle_beam",
+       "자리_이름": "eb54ccde",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.939693,
+        0.34202,
+        9.358631,
+        0.0,
+        -0.34202,
+        0.939693,
+        -1.165642,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "tripod_beam",
+     "unit": "content/fac_illuminate/equipment/weapons/tripod_beam/tripod_beam",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "muzzle",
+       "자리_이름": "lightning",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.939693,
+        0.34202,
+        9.427036,
+        0.0,
+        -0.34202,
+        0.939693,
+        -0.977704,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "tripod_beam",
+     "unit": "content/fac_illuminate/equipment/weapons/tripod_beam/tripod_beam",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "muzzle",
+       "자리_이름": "cannon",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.939693,
+        0.34202,
+        9.427036,
+        0.0,
+        -0.34202,
+        0.939693,
+        -0.977704,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_tripod_tier_2",
+   "부모_엔티티": "content/fac_illuminate/cha_tripod/cha_tripod_tier_2",
+   "몸": "cha_tripod",
+   "glb": "적_모델/cha_tripod.glb",
+   "장비": [
+    {
+     "장비": "tripod_beam",
+     "unit": "content/fac_illuminate/equipment/weapons/tripod_beam/tripod_beam",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "muzzle_beam",
+       "자리_이름": "beam",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.939693,
+        0.34202,
+        9.358631,
+        0.0,
+        -0.34202,
+        0.939693,
+        -1.165642,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "tripod_beam",
+     "unit": "content/fac_illuminate/equipment/weapons/tripod_beam/tripod_beam",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "muzzle_beam",
+       "자리_이름": "eb54ccde",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.939693,
+        0.34202,
+        9.358631,
+        0.0,
+        -0.34202,
+        0.939693,
+        -1.165642,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "tripod_beam",
+     "unit": "content/fac_illuminate/equipment/weapons/tripod_beam/tripod_beam",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "muzzle",
+       "자리_이름": "lightning",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.939693,
+        0.34202,
+        9.427036,
+        0.0,
+        -0.34202,
+        0.939693,
+        -0.977704,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "tripod_beam",
+     "unit": "content/fac_illuminate/equipment/weapons/tripod_beam/tripod_beam",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "muzzle",
+       "자리_이름": "cannon",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.939693,
+        0.34202,
+        9.427036,
+        0.0,
+        -0.34202,
+        0.939693,
+        -0.977704,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "illuminate_attack_ship",
+   "부모_엔티티": "content/fac_illuminate/vehicles/illuminate_attack_ship/illuminate_attack_ship",
+   "몸": "illuminate_attack_ship",
+   "glb": "적_모델/illuminate_attack_ship.glb",
+   "장비": [
+    {
+     "장비": "illuminate_attack_ship_turret",
+     "unit": "content/fac_illuminate/vehicles/armaments/illuminate_attack_ship_turret/illuminate_attack_ship_turret",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "l_weapon_attach",
+       "자리_이름": "weapon_l",
+       "행렬": [
+        0.911116,
+        -0.412151,
+        0.0,
+        -4.748023,
+        0.41215,
+        0.911116,
+        0.0,
+        -1.568828,
+        -0.0,
+        0.0,
+        1.0,
+        -5.49725,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "illuminate_attack_ship_turret",
+     "unit": "content/fac_illuminate/vehicles/armaments/illuminate_attack_ship_turret/illuminate_attack_ship_turret",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "r_weapon_attach",
+       "자리_이름": "weapon_r",
+       "행렬": [
+        0.911116,
+        0.412151,
+        -0.0,
+        4.74802,
+        -0.41215,
+        0.911116,
+        0.0,
+        -1.56883,
+        0.0,
+        0.0,
+        1.0,
+        -5.850719,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "illuminate_dropship",
+   "부모_엔티티": "content/fac_illuminate/vehicles/illuminate_dropship/illuminate_dropship",
+   "몸": "illuminate_dropship",
+   "glb": "적_모델/illuminate_dropship.glb",
+   "장비": [
+    {
+     "장비": "il_encounter_ship_landed_shield",
+     "unit": "content/objectives/obj_illuminate/il_encounter_ship/il_encounter_ship_landed_shield",
+     "glb": null,
+     "없음": "사이트 모델 없음",
+     "자리": [
+      {
+       "노드": "attach_shield",
+       "자리_이름": "shield",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        -4.821,
+        0.0,
+        0.0,
+        1.0,
+        -0.56,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "illuminate_war_machine",
+   "부모_엔티티": "content/fac_illuminate/vehicles/illuminate_war_machine/illuminate_war_machine",
+   "몸": "illuminate_war_machine",
+   "glb": "적_모델/illuminate_war_machine.glb",
+   "장비": [
+    {
+     "장비": "illuminate_turret_wm_cannon",
+     "unit": "content/fac_illuminate/vehicles/armaments/illuminate_turret_warmachine/illuminate_turret_wm_cannon",
+     "glb": "적_모델/illuminate_turret_wm_cannon.glb",
+     "자리": [
+      {
+       "노드": "attach_turret_seg0_lft_1",
+       "자리_이름": "745ced49",
+       "행렬": [
+        -0.0,
+        -0.006887,
+        -0.999976,
+        -8.250534,
+        0.0,
+        0.999976,
+        -0.006887,
+        -0.426665,
+        1.0,
+        -0.0,
+        -0.0,
+        -4.592333,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "illuminate_turret_wm_cannon",
+     "unit": "content/fac_illuminate/vehicles/armaments/illuminate_turret_warmachine/illuminate_turret_wm_cannon",
+     "glb": "적_모델/illuminate_turret_wm_cannon.glb",
+     "자리": [
+      {
+       "노드": "attach_turret_seg0_lft_2",
+       "자리_이름": "47d985a2",
+       "행렬": [
+        0.999976,
+        -0.006887,
+        0.0,
+        -14.338839,
+        0.006887,
+        0.999976,
+        0.0,
+        -0.426663,
+        -0.0,
+        0.0,
+        1.0,
+        3.080192,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "illuminate_turret_wm_cannon",
+     "unit": "content/fac_illuminate/vehicles/armaments/illuminate_turret_warmachine/illuminate_turret_wm_cannon",
+     "glb": "적_모델/illuminate_turret_wm_cannon.glb",
+     "자리": [
+      {
+       "노드": "attach_turret_seg0_rgt_1",
+       "자리_이름": "fd2c8997",
+       "행렬": [
+        0.999976,
+        -0.006887,
+        0.0,
+        8.255801,
+        0.006887,
+        0.999976,
+        0.0,
+        -0.426665,
+        -0.0,
+        0.0,
+        1.0,
+        -4.592333,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "장비": "illuminate_turret_wm_cannon",
+     "unit": "content/fac_illuminate/vehicles/armaments/illuminate_turret_warmachine/illuminate_turret_wm_cannon",
+     "glb": "적_모델/illuminate_turret_wm_cannon.glb",
+     "자리": [
+      {
+       "노드": "attach_turret_seg0_rgt_2",
+       "자리_이름": "dc697ac2",
+       "행렬": [
+        0.999976,
+        -0.006887,
+        0.0,
+        14.344105,
+        0.006887,
+        0.999976,
+        0.0,
+        -0.427108,
+        -0.0,
+        0.0,
+        1.0,
+        3.080192,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_scout_walker_rider",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_scout_walker_rider",
+   "몸": "cha_conscript",
+   "glb": "적_모델/cha_conscript.glb",
+   "장비": [
+    {
+     "장비": "conscript_smg",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_smg/conscript_smg",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.821324,
+        -0.253234,
+        -0.511174,
+        0.614645,
+        0.570443,
+        0.3574,
+        0.7395,
+        0.966821,
+        -0.004573,
+        -0.898965,
+        0.437997,
+        -0.119707,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_cyborg_elite_female",
+   "부모_엔티티": "content/fac_cyborgs/cha_cyborg_elite/cha_cyborg_elite_female",
+   "몸": "cha_elite_female",
+   "glb": "적_모델/cha_elite_female.glb",
+   "장비": [
+    {
+     "장비": "0x67381f685e9b69a8",
+     "unit": "0x67381f685e9b69a8",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "r_elbow_attach",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.323624,
+        0.533731,
+        -0.78128,
+        0.657458,
+        -0.106403,
+        0.841007,
+        0.530459,
+        1.88437,
+        0.940184,
+        -0.088538,
+        0.32896,
+        0.019289,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_illuminate_guy_staff_fake",
+   "부모_엔티티": "content/fac_illuminate/cha_illuminate_guy_staff/cha_illuminate_guy_staff_fake",
+   "몸": "cha_illuminate_guy_staff_fake",
+   "glb": "적_모델/cha_illuminate_guy_staff_fake.glb",
+   "장비": [
+    {
+     "장비": "pathfinder_lightspear",
+     "unit": "content/fac_illuminate/equipment/weapons/pathfinder_lightspear/pathfinder_lightspear",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.699198,
+        -0.176729,
+        -0.69274,
+        0.889668,
+        0.704603,
+        0.006268,
+        0.709574,
+        1.18955,
+        -0.12106,
+        -0.98424,
+        0.128906,
+        0.02519,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_cyborg_elite_rusher",
+   "부모_엔티티": "content/fac_cyborgs/cha_cyborg_elite/cha_cyborg_elite_rusher",
+   "몸": "cha_cyborg_elite_rusher",
+   "glb": "적_모델/cha_cyborg_elite_rusher.glb",
+   "장비": [
+    {
+     "장비": "0x1338b552afe68f0a",
+     "unit": "0x1338b552afe68f0a",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "r_elbow_attach",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.323623,
+        0.533731,
+        -0.78128,
+        0.657458,
+        -0.106403,
+        0.841007,
+        0.530458,
+        1.88437,
+        0.940184,
+        -0.088538,
+        0.32896,
+        0.019289,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_bodyhorror_helmetguy",
+   "부모_엔티티": "content/fac_illuminate/cha_bodyhorror_helmetguy/cha_bodyhorror_helmetguy",
+   "몸": "cha_bodyhorror_helmetguy",
+   "glb": "적_모델/cha_bodyhorror_helmetguy.glb",
+   "장비": [
+    {
+     "장비": "helmetguy_cleaver",
+     "unit": "content/fac_illuminate/equipment/weapons/helmetguy_cleaver/helmetguy_cleaver",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "r_hand_attach",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.984102,
+        -0.177044,
+        -0.014129,
+        1.29643,
+        0.055366,
+        0.230219,
+        0.971562,
+        1.65777,
+        -0.168756,
+        -0.956898,
+        0.236362,
+        -0.488075,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_jetpack_standard",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_jetpack_standard",
+   "몸": "cha_conscript",
+   "glb": "적_모델/cha_conscript.glb",
+   "장비": [
+    {
+     "장비": "conscript_smg",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_smg/conscript_smg",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.821324,
+        -0.253234,
+        -0.511174,
+        0.614645,
+        0.570443,
+        0.3574,
+        0.7395,
+        0.966821,
+        -0.004573,
+        -0.898965,
+        0.437997,
+        -0.119707,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_ivory_legion_tier_2",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_ivory_legion_tier_2",
+   "몸": "cha_conscript_ivory_legion",
+   "glb": "적_모델/cha_conscript_ivory_legion.glb",
+   "장비": [
+    {
+     "장비": "conscript_smg",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_smg/conscript_smg",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.821324,
+        -0.253234,
+        -0.511174,
+        0.614645,
+        0.570443,
+        0.3574,
+        0.7395,
+        0.966821,
+        -0.004573,
+        -0.898965,
+        0.437997,
+        -0.119707,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_cannoneer",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_cannoneer",
+   "몸": "cha_conscript",
+   "glb": "적_모델/cha_conscript.glb",
+   "장비": [
+    {
+     "장비": "conscript_cannon",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_cannon/conscript_cannon",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_shoulder",
+       "자리_이름": "주무기",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        0.266998,
+        -0.0,
+        1.0,
+        0.0,
+        1.749259,
+        0.0,
+        -0.0,
+        1.0,
+        0.047666,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_scout",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_scout",
+   "몸": "cha_conscript",
+   "glb": "적_모델/cha_conscript.glb",
+   "장비": [
+    {
+     "장비": "conscript_smg",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_smg/conscript_smg",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.821324,
+        -0.253234,
+        -0.511174,
+        0.614645,
+        0.570443,
+        0.3574,
+        0.7395,
+        0.966821,
+        -0.004573,
+        -0.898965,
+        0.437997,
+        -0.119707,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_ivory_legion",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_ivory_legion",
+   "몸": "cha_conscript_ivory_legion",
+   "glb": "적_모델/cha_conscript_ivory_legion.glb",
+   "장비": [
+    {
+     "장비": "conscript_smg",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_smg/conscript_smg",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.821324,
+        -0.253234,
+        -0.511174,
+        0.614645,
+        0.570443,
+        0.3574,
+        0.7395,
+        0.966821,
+        -0.004573,
+        -0.898965,
+        0.437997,
+        -0.119707,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "0x09dfb04b2e578bc3",
+   "부모_엔티티": "0x09dfb04b2e578bc3",
+   "몸": "cha_conscript_ivory_legion",
+   "glb": "적_모델/cha_conscript_ivory_legion.glb",
+   "장비": [
+    {
+     "장비": "conscript_cannon",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_cannon/conscript_cannon",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_shoulder",
+       "자리_이름": "주무기",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        0.266998,
+        -0.0,
+        1.0,
+        0.0,
+        1.749259,
+        0.0,
+        -0.0,
+        1.0,
+        0.047666,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_beamer_champion",
+   "부모_엔티티": "content/fac_illuminate/cha_beamer_champion/cha_beamer_champion",
+   "몸": "cha_beamer_champion",
+   "glb": "적_모델/cha_beamer_champion.glb",
+   "장비": [
+    {
+     "장비": "beamer_champion_gun",
+     "unit": "content/fac_illuminate/equipment/weapons/beamer_champion_gun/beamer_champion_gun",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_staff",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.699199,
+        -0.176729,
+        -0.69274,
+        0.889668,
+        0.704603,
+        0.006268,
+        0.709574,
+        1.187884,
+        -0.12106,
+        -0.98424,
+        0.128906,
+        0.025138,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_tier_3",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_tier_3",
+   "몸": "cha_conscript_tier_2",
+   "glb": "적_모델/cha_conscript_tier_2.glb",
+   "장비": [
+    {
+     "장비": "conscript_smg",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_smg/conscript_smg",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.821324,
+        -0.253234,
+        -0.511174,
+        0.614645,
+        0.570443,
+        0.3574,
+        0.7395,
+        0.966821,
+        -0.004573,
+        -0.898965,
+        0.437997,
+        -0.119707,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_tier_2",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_tier_2",
+   "몸": "cha_conscript",
+   "glb": "적_모델/cha_conscript.glb",
+   "장비": [
+    {
+     "장비": "conscript_smg",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_smg/conscript_smg",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.821324,
+        -0.253234,
+        -0.511174,
+        0.614645,
+        0.570443,
+        0.3574,
+        0.7395,
+        0.966821,
+        -0.004573,
+        -0.898965,
+        0.437997,
+        -0.119707,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_elite_machinegunner",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_elite_machinegunner",
+   "몸": "cha_conscript_tier_2",
+   "glb": "적_모델/cha_conscript_tier_2.glb",
+   "장비": [
+    {
+     "장비": "conscript_lmg",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_lmg/conscript_lmg",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.821324,
+        -0.253234,
+        -0.511174,
+        0.614645,
+        0.570443,
+        0.3574,
+        0.7395,
+        0.966821,
+        -0.004573,
+        -0.898965,
+        0.437997,
+        -0.119707,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_cyborg_elite_rusher_female",
+   "부모_엔티티": "content/fac_cyborgs/cha_cyborg_elite/cha_cyborg_elite_rusher_female",
+   "몸": "cha_elite_female",
+   "glb": "적_모델/cha_elite_female.glb",
+   "장비": [
+    {
+     "장비": "0x1338b552afe68f0a",
+     "unit": "0x1338b552afe68f0a",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "r_elbow_attach",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.323624,
+        0.533731,
+        -0.78128,
+        0.657458,
+        -0.106403,
+        0.841007,
+        0.530459,
+        1.88437,
+        0.940184,
+        -0.088538,
+        0.32896,
+        0.019289,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_cyborg_elite",
+   "부모_엔티티": "content/fac_cyborgs/cha_cyborg_elite/cha_cyborg_elite",
+   "몸": "cha_cyborg_elite_rusher",
+   "glb": "적_모델/cha_cyborg_elite_rusher.glb",
+   "장비": [
+    {
+     "장비": "0x67381f685e9b69a8",
+     "unit": "0x67381f685e9b69a8",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "r_elbow_attach",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.323623,
+        0.533731,
+        -0.78128,
+        0.657458,
+        -0.106403,
+        0.841007,
+        0.530458,
+        1.88437,
+        0.940184,
+        -0.088538,
+        0.32896,
+        0.019289,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_base",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_base",
+   "몸": "cha_conscript",
+   "glb": "적_모델/cha_conscript.glb",
+   "장비": [
+    {
+     "장비": "conscript_smg",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_smg/conscript_smg",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.821324,
+        -0.253234,
+        -0.511174,
+        0.614645,
+        0.570443,
+        0.3574,
+        0.7395,
+        0.966821,
+        -0.004573,
+        -0.898965,
+        0.437997,
+        -0.119707,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_jet_champion",
+   "부모_엔티티": "content/fac_illuminate/cha_jet_champion/cha_jet_champion",
+   "몸": "cha_jet_champion",
+   "glb": "적_모델/cha_jet_champion.glb",
+   "장비": [
+    {
+     "장비": "jet_champion_rifle",
+     "unit": "content/fac_illuminate/equipment/weapons/jet_champion_rifle/jet_champion_rifle",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.699198,
+        -0.176729,
+        -0.69274,
+        0.889668,
+        0.704603,
+        0.006268,
+        0.709574,
+        1.187884,
+        -0.12106,
+        -0.98424,
+        0.128906,
+        0.025138,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_tier_1",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_tier_1",
+   "몸": "cha_conscript",
+   "glb": "적_모델/cha_conscript.glb",
+   "장비": [
+    {
+     "장비": "conscript_smg",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_smg/conscript_smg",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.821324,
+        -0.253234,
+        -0.511174,
+        0.614645,
+        0.570443,
+        0.3574,
+        0.7395,
+        0.966821,
+        -0.004573,
+        -0.898965,
+        0.437997,
+        -0.119707,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_elite",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_elite",
+   "몸": "cha_conscript_tier_2",
+   "glb": "적_모델/cha_conscript_tier_2.glb",
+   "장비": [
+    {
+     "장비": "conscript_smg",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_smg/conscript_smg",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_hand",
+       "자리_이름": "주무기",
+       "행렬": [
+        0.821324,
+        -0.253234,
+        -0.511174,
+        0.614645,
+        0.570443,
+        0.3574,
+        0.7395,
+        0.966821,
+        -0.004573,
+        -0.898965,
+        0.437997,
+        -0.119707,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cha_conscript_rocketeer",
+   "부모_엔티티": "content/fac_cyborgs/cha_conscript/cha_conscript_rocketeer",
+   "몸": "cha_conscript",
+   "glb": "적_모델/cha_conscript.glb",
+   "장비": [
+    {
+     "장비": "conscript_cannon",
+     "unit": "content/fac_cyborgs/equipment/weapons/conscript_cannon/conscript_cannon",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "attach_r_shoulder",
+       "자리_이름": "주무기",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        0.266998,
+        -0.0,
+        1.0,
+        0.0,
+        1.749259,
+        0.0,
+        -0.0,
+        1.0,
+        0.047666,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "InventoryComponentData + EquipmentComponentData WieldNode"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cyborg_turret_small_autocannon",
+   "부모_엔티티": "content/fac_cyborgs/turrets/cyborg_turret_small_autocannon/cyborg_turret_small_autocannon",
+   "몸": "cyborg_turret_small_autocannon",
+   "glb": "적_모델/cyborg_turret_small_autocannon.glb",
+   "장비": [
+    {
+     "장비": "cyborg_turret_base",
+     "unit": "content/env_cyborg/cyborg_turret_base/cyborg_turret_base",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "",
+       "자리_이름": "받침(레벨 배치)",
+       "행렬": [
+        0.999902,
+        -0.0,
+        -0.014018,
+        -0.004043,
+        0.0,
+        1.0,
+        -0.0,
+        -2.2558,
+        0.014018,
+        -0.0,
+        0.999902,
+        -0.111101,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "레벨 배치(장착 표, 프리팹에 없음): 레벨 1908 개의 포탑 인스턴스 20 중 아래 받침 {'cyborg_turret_tall': 2, 'cyborg_turret_base': 9, 'cyborg_turret_aa_base': 9}. cyborg_turret_base 9 곳의 상대 자리 묶음 5 중 가장 흔한 4 곳(포탑 기준 받침 x 0.0, y 0.1, z -2.3 m, yaw 0 도, Stingray Z 위), 행렬은 레벨 0x09ad0cdab90639b0. 받침은 이 포탑 아래에 레벨이 가장 많이 놓은 것, 위키 아이콘 그림과 같은 꼴(12-02)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cyborg_turret_autocannons",
+   "부모_엔티티": "content/fac_cyborgs/turrets/cyborg_tank_turret_autocannons/cyborg_turret_autocannons",
+   "몸": "cyborg_tank_turret_autocannons",
+   "glb": "적_모델/cyborg_tank_turret_autocannons.glb",
+   "장비": [
+    {
+     "장비": "cyborg_turret_base",
+     "unit": "content/env_cyborg/cyborg_turret_base/cyborg_turret_base",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "",
+       "자리_이름": "받침(레벨 배치)",
+       "행렬": [
+        1.0,
+        0.0,
+        0.0,
+        0.022253,
+        0.0,
+        1.0,
+        -0.0,
+        -2.352679,
+        0.0,
+        -0.0,
+        1.0,
+        -0.431961,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "레벨 배치(장착 표, 프리팹에 없음): 레벨 1908 개의 포탑 인스턴스 62 중 아래 받침 {'cyborg_turret_tall': 9, 'cyborg_turret_base': 55, 'cyborg_turret_aa_base': 2}. cyborg_turret_base 55 곳의 상대 자리 묶음 15 중 가장 흔한 18 곳(포탑 기준 받침 x 0.0, y 0.4, z -2.4 m, yaw 0 도, Stingray Z 위), 행렬은 레벨 0x1aa04d288591f746. 받침은 이 포탑 아래에 레벨이 가장 많이 놓은 것, 위키 아이콘 그림과 같은 꼴(12-02)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cyborg_turret_mortar",
+   "부모_엔티티": "content/fac_cyborgs/turrets/cyborg_tank_turret_mortar/cyborg_turret_mortar",
+   "몸": "cyborg_tank_turret_mortar",
+   "glb": "적_모델/cyborg_tank_turret_mortar.glb",
+   "장비": [
+    {
+     "장비": "cyborg_turret_base",
+     "unit": "content/env_cyborg/cyborg_turret_base/cyborg_turret_base",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "",
+       "자리_이름": "받침(레벨 배치)",
+       "행렬": [
+        -0.051874,
+        -0.0,
+        -0.998654,
+        8e-06,
+        0.0,
+        1.0,
+        -0.0,
+        -2.291012,
+        0.998654,
+        -0.0,
+        -0.051874,
+        1e-06,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "레벨 배치(장착 표, 프리팹에 없음): 레벨 1908 개의 포탑 인스턴스 34 중 아래 받침 {'cyborg_turret_tall': 2, 'cyborg_turret_base': 32, 'cyborg_turret_aa_base': 0}. cyborg_turret_base 32 곳의 상대 자리 묶음 6 중 가장 흔한 15 곳(포탑 기준 받침 x 0.0, y 0.0, z -2.3 m, yaw 270 도, Stingray Z 위), 행렬은 레벨 0x111006f8f592e693. 받침은 이 포탑 아래에 레벨이 가장 많이 놓은 것, 위키 아이콘 그림과 같은 꼴(12-02)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "조립": "cyborg_turret_heavycannon",
+   "부모_엔티티": "content/fac_cyborgs/turrets/cyborg_tank_turret_cannon/cyborg_turret_heavycannon",
+   "몸": "cyborg_tank_turret_cannon",
+   "glb": "적_모델/cyborg_tank_turret_cannon.glb",
+   "장비": [
+    {
+     "장비": "cyborg_turret_tall",
+     "unit": "content/env_cyborg/cyborg_turret_tall/cyborg_turret_tall",
+     "glb": null,
+     "자리": [
+      {
+       "노드": "",
+       "자리_이름": "받침(레벨 배치)",
+       "행렬": [
+        1.0,
+        0.0,
+        -0.0,
+        0.0,
+        -0.0,
+        1.0,
+        0.0,
+        -7.45,
+        0.0,
+        -0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ],
+       "근거": "레벨 배치(장착 표, 프리팹에 없음): 레벨 1908 개의 포탑 인스턴스 11 중 아래 받침 {'cyborg_turret_tall': 7, 'cyborg_turret_base': 4, 'cyborg_turret_aa_base': 0}. cyborg_turret_tall 7 곳의 상대 자리 묶음 6 이 흩어져(가장 흔한 묶음 2 곳) 모든 자리의 축별 가운데 값에 가장 가까운 자리(포탑 기준 받침 x 0.0, y 0.0, z -7.45 m, yaw 0 도, Stingray Z 위), 행렬은 레벨 0x55a653b590117fef. 받침은 이 포탑 아래에 레벨이 가장 많이 놓은 것, 위키 아이콘 그림과 같은 꼴(12-02)"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

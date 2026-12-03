@@ -85,7 +85,8 @@
    "FREE COLONY": "식민지 해방하기",
    "DEMOCRATIZE THE VOID": "공허에 민주주의를 도입하기",
    "DESTROY GAZER SPIRE": "게이저 스파이어 파괴하기",
-   "INFILTRATE ILLUMINATE LAIR": "일루미닛 둥지 침투하기"
+   "INFILTRATE ILLUMINATE LAIR": "일루미닛 둥지 침투하기",
+   "DESTROY EXOSPIRE": "엑소스파이어 파괴하기"
   },
   "planets": {
    "Extreme Cold": "혹한",
@@ -564,6 +565,10 @@
    "Laser Sight Angled Foregrip": "레이저 조준기 앵글 전방 손잡이",
    "Laser Sight W/ Flashlight": "레이저 조준경 + 조명",
    "Muzzle Brake": "총구제동기",
+   "No Attachment": "부착물 없음",
+   "No Choke": "초크 없음",
+   "No Optics": "광학 장비 없음",
+   "No Underbarrel": "총열 하부 없음",
    "Reflex Sight": "반사식 조준경",
    "Reflex Sight Mk2": "반사식 조준경 MK2",
    "Short Magazine": "짧은 탄창",

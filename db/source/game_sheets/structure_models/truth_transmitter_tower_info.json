@@ -1,0 +1,522 @@
+{
+ "설명": "도구/demolition_models.py models 가 만듦(직접 고치지 않음). 형식은 같은 폴더 README.md",
+ "사이트_id": "broadcast",
+ "사이트_이름": "불법 방송탑",
+ "사이트_철거력": 30,
+ "짝": "맞음",
+ "메모": "위키 'Terminate Illegal Broadcast' 의 Illegal Broadcast Tower(그림, 철거력 30, 화면과 스피커 빼고 어디든)와 같은 unit. 따로 된 반체제 탑 unit 없음. 탑만이면 흰 철탑이라 중립 시설로 보였음(12-01 사용자) -> 레벨 배치대로 화면 6 + 스피커 12 + 단말기 조립",
+ "unit": "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower",
+ "unit_해시": "0x7d96c57604e61c3a",
+ "철거_등급": 3,
+ "철거력": 30,
+ "glb": "truth_transmitter_tower.glb",
+ "glb_바이트": 366244,
+ "삼각형": 7999,
+ "원본_보이는_삼각형": 23599,
+ "크기_m": {
+  "x": [
+   -2.88,
+   2.91
+  ],
+  "y": [
+   -0.0,
+   16.69
+  ],
+  "z": [
+   -2.92,
+   2.87
+  ]
+ },
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 기준 unit(조합 첫째) 원점, 바인드 자세. 조합_배치 행렬 = 조각 glb 좌표 -> 이 모델 좌표(4x4 row-major)",
+ "조합": [
+  "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower",
+  "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_screen_01",
+  "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_screen_02",
+  "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_screen_03",
+  "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_screen_04",
+  "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_screen_05",
+  "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_screen_06",
+  "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_speakers",
+  "content/objectives/obj_common/generic_objective_terminal/generic_objective_terminal_small_02"
+ ],
+ "조합_배치": [
+  {
+   "unit": "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower",
+   "행렬": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_screen_01",
+   "행렬": [
+    0.996774,
+    -0.0,
+    -0.080256,
+    -0.03127,
+    0.0,
+    1.0,
+    -0.0,
+    10.22062,
+    0.080256,
+    -0.0,
+    0.996774,
+    0.053255,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_screen_02",
+   "행렬": [
+    0.999993,
+    -0.0,
+    -0.003665,
+    0.072735,
+    0.0,
+    1.0,
+    -0.0,
+    10.220618,
+    0.003665,
+    -0.0,
+    0.999993,
+    0.000381,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_screen_03",
+   "행렬": [
+    0.01011,
+    0.0,
+    0.999949,
+    -0.018645,
+    -0.0,
+    1.0,
+    -0.0,
+    10.220616,
+    -0.999949,
+    -0.0,
+    0.01011,
+    -0.020775,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_screen_04",
+   "행렬": [
+    -0.023921,
+    -0.0,
+    -0.999714,
+    -0.000988,
+    0.0,
+    1.0,
+    -0.0,
+    10.220614,
+    0.999714,
+    -0.0,
+    -0.023921,
+    -0.083065,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_screen_05",
+   "행렬": [
+    0.999825,
+    0.0,
+    0.018684,
+    0.14826,
+    -0.0,
+    1.0,
+    -0.0,
+    7.461121,
+    -0.018684,
+    -0.0,
+    0.999825,
+    -0.030078,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_screen_06",
+   "행렬": [
+    0.997255,
+    0.0,
+    0.074046,
+    -0.0746,
+    -0.0,
+    1.0,
+    -0.0,
+    7.580666,
+    -0.074046,
+    -0.0,
+    0.997255,
+    -0.01353,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_speakers",
+   "행렬": [
+    0.999428,
+    0.0,
+    0.033808,
+    0.042821,
+    -0.0,
+    1.0,
+    -0.0,
+    4.010864,
+    -0.033808,
+    -0.0,
+    0.999428,
+    1.431458,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_speakers",
+   "행렬": [
+    -0.9935,
+    -0.0,
+    -0.11383,
+    -0.033872,
+    0.0,
+    1.0,
+    -0.0,
+    4.035707,
+    0.11383,
+    -0.0,
+    -0.9935,
+    -1.416961,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_speakers",
+   "행렬": [
+    -0.9935,
+    -0.0,
+    -0.11383,
+    -0.033872,
+    0.0,
+    1.0,
+    -0.0,
+    5.231089,
+    0.11383,
+    -0.0,
+    -0.9935,
+    -1.416961,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_speakers",
+   "행렬": [
+    0.998459,
+    0.0,
+    0.055488,
+    0.031831,
+    -0.0,
+    1.0,
+    -0.0,
+    5.237962,
+    -0.055488,
+    -0.0,
+    0.998459,
+    1.434397,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_speakers",
+   "행렬": [
+    -0.9935,
+    -0.0,
+    -0.11383,
+    -0.033872,
+    0.0,
+    1.0,
+    -0.0,
+    6.428591,
+    0.11383,
+    -0.0,
+    -0.9935,
+    -1.416961,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_speakers",
+   "행렬": [
+    0.999535,
+    0.0,
+    0.030483,
+    0.030873,
+    -0.0,
+    1.0,
+    -0.0,
+    6.473226,
+    -0.030483,
+    -0.0,
+    0.999535,
+    1.428337,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_speakers",
+   "행렬": [
+    -0.104154,
+    0.0,
+    0.994561,
+    0.042556,
+    -0.0,
+    1.0,
+    -0.0,
+    7.192633,
+    -0.994561,
+    -0.0,
+    -0.104154,
+    -0.353052,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_speakers",
+   "행렬": [
+    0.104154,
+    -0.0,
+    -0.994561,
+    -0.769117,
+    0.0,
+    1.0,
+    -0.0,
+    7.62056,
+    0.994561,
+    -0.0,
+    0.104154,
+    0.046678,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_speakers",
+   "행렬": [
+    -0.111951,
+    0.0,
+    0.993714,
+    0.698374,
+    -0.0,
+    1.0,
+    -0.0,
+    7.654399,
+    -0.993714,
+    -0.0,
+    -0.111951,
+    -0.899361,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_speakers",
+   "행렬": [
+    -0.999361,
+    0.0,
+    0.035731,
+    -0.050703,
+    -0.0,
+    1.0,
+    -0.0,
+    7.654399,
+    -0.035731,
+    -0.0,
+    -0.999361,
+    -1.452693,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_speakers",
+   "행렬": [
+    -0.104154,
+    0.0,
+    0.994561,
+    0.825955,
+    -0.0,
+    1.0,
+    -0.0,
+    7.673237,
+    -0.994561,
+    -0.0,
+    -0.104154,
+    0.57037,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_common/truth_transmitter/truth_transmitter_tower_speakers",
+   "행렬": [
+    0.994561,
+    0.0,
+    0.104153,
+    -0.077168,
+    -0.0,
+    1.0,
+    -0.0,
+    7.72127,
+    -0.104153,
+    -0.0,
+    0.994561,
+    1.421798,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_common/generic_objective_terminal/generic_objective_terminal_small_02",
+   "행렬": [
+    -0.999885,
+    -0.001293,
+    -0.015121,
+    -0.056561,
+    0.004386,
+    0.929224,
+    -0.369491,
+    -0.060414,
+    0.014529,
+    -0.369515,
+    -0.929111,
+    2.340948,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  }
+ ],
+ "배치_근거": {
+  "레벨": "0x56836b7426a7a028",
+  "기준_unit_uuid": "0xa7907212cc82ee4b",
+  "고른_법": "기준 unit 인스턴스 중 수평 4.0 m 안 조각이 가장 많은 것",
+  "조각_수": {
+   "truth_transmitter_tower": 1,
+   "truth_transmitter_tower_screen_01": 1,
+   "truth_transmitter_tower_screen_02": 1,
+   "truth_transmitter_tower_screen_03": 1,
+   "truth_transmitter_tower_screen_04": 1,
+   "truth_transmitter_tower_screen_05": 1,
+   "truth_transmitter_tower_screen_06": 1,
+   "truth_transmitter_tower_speakers": 12,
+   "generic_objective_terminal_small_02": 1
+  },
+  "출처": "filediver --level-format json(게임 .level 의 unit 위치, 회전 사원수 xyzw, 크기)"
+ },
+ "색": {
+  "방식": "filediver '정확한 HD2 셰이더' .blend 재질의 Bake_Color(셰이더 템플릿 출력, 없으면 바탕색)를 원본 UV 를 다시 배치한 텍스처에 구움(도구/model_color.py)",
+  "텍스처_px": 1024,
+  "텍스처_형식": "JPEG(glb 안 baseColorTexture, 모든 재질이 한 장을 같이 씀)",
+  "빠지는_것": "광택, 금속감, 발광, 투명 구멍 무늬(격자 등), 실시간 데칼. 색만",
+  "고화질_원본": {
+   "경로": "작업공간/고화질모델_20261130/glb/철거/truth_transmitter_tower.glb",
+   "바이트": 7389348,
+   "삼각형": 23599,
+   "텍스처_px": 4096,
+   "git": "밖(도구/local_sync.py 로 분석PC 에)"
+  },
+  "맞춤_확인": {
+   "자세": "바인드",
+   "원본_상자": [
+    [
+     -2.876,
+     -2.869,
+     -0.0
+    ],
+    [
+     3.027,
+     2.916,
+     16.688
+    ]
+   ],
+   "대상_상자": [
+    [
+     -2.876,
+     -2.869,
+     -0.0
+    ],
+    [
+     2.909,
+     2.916,
+     16.688
+    ]
+   ],
+   "상자_차이_m": 0.118
+  }
+ }
+}

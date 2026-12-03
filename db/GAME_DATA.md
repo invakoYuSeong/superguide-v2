@@ -6,8 +6,8 @@
 
 ## 순서 (게임 업데이트 뒤)
 
-1. hd2-modding 저장소에서 공식 문장표와 시트를 다시 뽑음(게임 있는 PC): `도구/game_names.py` → `도구/game_sheets.py`
-2. 이 저장소로 가져옴: `node scripts/tools/import-game-strings.mjs <official_strings_us_ko.tsv> --planets <행성.json>`(이름, 행성), `node scripts/tools/import-game-sheets.mjs <소스/자료/게임시트>`(수치)
+1. hd2-modding 저장소에서 공식 문장표와 시트를 다시 뽑음(게임 있는 PC): `도구/game_names.py` → `도구/game_sheets.py` → `도구/hf_catalog_merge.py`
+2. 이 저장소로 가져옴: `node scripts/tools/import-game-strings.mjs <official_strings_us_ko.tsv> --planets <행성.json>`(이름, 행성), `node scripts/tools/import-game-sheets.mjs <소스/자료/게임시트>`(수치) → `node scripts/build-game-catalog.mjs`(`hf_catalog.json` 에서 `dist/data/game-catalog.js`)
 3. 차이 보기: `node scripts/tools/compare-game-sheets.mjs` → `db/source/game_sheets/diff.md`
 4. 차이를 보고 사이트 값을 게임 값으로 바꿈 → `npm run check`
 
@@ -23,6 +23,7 @@
 | `enemies.json` | 적 149(이름 없는 변종 18 포함. 본체 체력, 체질, 부위마다 체력, 장갑, 내구, 본체 전달, 폭발 저항, 파괴 결과) |
 | `system.json` | 은하 효과 99(은하 지도의 행성 효과, 이름과 설명, 예: 메리디아 블랙홀, 데버스테이터 급증, DSS 물류 허브), 행성 지역 이름 361, 자유당 정책 9 |
 | (`weapons.json` 안) `부착물` | 부착물 234(이름, 설명, 부위, 바꾸는 값: 탄창 수, 탄 종류, 분당 발사, 재장전 시간, 조준 배율, 능력치 배율(인체공학, 흔들림, 반동, 탄퍼짐)) |
+| `hf_catalog.json` | 게임 데이터 편집기 카탈로그가 가리키는 칸 자리를 지금 빌드 게임 파일에서 읽은 값(`HF카탈로그_보강.json` 을 사이트가 쓰는 칸만 줄임): 적마다 화염(점화)과 기절 쌓임 문턱, 순찰/전투/돌진 속도, 앞 시야, 헬다이버 이동 속도, 기력, 부위 체력, 스트라타젬 표적 탐지 거리. 칸 이름과 자리만 카탈로그(옛 빌드 25480438)에서 오고 값은 지금 빌드 |
 | `README.md` | 칸 뜻, 확인 근거, 아직 미확인인 칸(hd2-modding 쪽 원본 그대로) |
 | `diff.md` | `compare-game-sheets.mjs` 결과 |
 
@@ -42,6 +43,10 @@
 | 탄 피해, 관통, 철거, 경직, 밀어냄 | 위키 datamine(`weapons_data.json`) | `투사체[].피해` | 짝 지은 150 모두 같음(위키 datamine 도 게임 표에서 나온 값) |
 | 탄 구경, 속도, 질량, 항력 | 위키 datamine | `투사체[]` | 156 중 152 같음 |
 | 폭발 반경 | 위키 datamine | `착탄_폭발` | 114 중 87 같음 |
+| 적 점화 기준치(`dist/data/enemy-ignition.js` `ignitionOf`) | 위키 패치 기록(28종) | `hf_catalog.json` `status::fire.min_buildup`/`sure_buildup`(71종, 확실히 붙는 값을 씀) | 위키 28종 모두 같음, 다르면 `test-units.mjs` 가 CHECK. 게임 값을 먼저 씀(2026-12-02) |
+| 적 기절 기준치, 이동 속도, 시야(적 화면 '기본 수치') | 없음 | `status::stun.sure_buildup`, `순찰/전투/돌진 속도_mps`, `시야_m` | 게임 값만(2026-12-02). 옆, 뒤 시야는 뜻 미확인이라 안 씀 |
+| 헬다이버 기본 수치(장비 > 방어구) | 없음 | `헬다이버[].값` | 게임 값만(2026-12-02). 방어구 보정 전 값으로 봄(추정) |
+| 센트리 표적 탐지 거리 | 위키 사거리(뜻이 다른 2종: 테슬라 탑 아크 20 m, 화염 센트리 분사 34 m) | `스트라타젬[].값.targeting.range` | 10종 중 8 같음, 다른 2종은 설명 줄에 탐지 거리를 덧붙임 |
 | 적 본체 `hp`, `armor`, `durability` | 위키 Anatomy | `enemies.json` `체력`, `기본_부위.장갑`, `기본_부위.내구` | 짝 지은 108 중 106 같음. 다른 2: 렛치 내구 사이트 0% → 게임 70% |
 | 적 부위 `hp`, `armor`, `durability`, `toMain`, `constitution` | 위키 Anatomy | `부위[].체력`, `장갑`, `내구`, `본체_전달`, `체질` | 654 중 561 같음(폭발 저항까지 보면 555). 예: 알파 커맨더 앞발 본체 전달 사이트 50% → 게임 40% |
 | 적 본체, 부위 `exdr` | 위키 Anatomy | `폭발_저항`(본체 (1 - 비율) x 100, 폭발을 안 받는 부위 100, 받는 부위 (1 - 비율) x 100) | 본체 108/108, 안 받는 부위 149/149, 받는 부위 46/52. 비교 스크립트가 부위 비교에 함께 봄 |

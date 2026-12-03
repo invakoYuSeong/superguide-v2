@@ -46,6 +46,6 @@
   "detector": { "game": "DETECTOR TOWER" },
   "orbital-cannon": { "game": "ORBITAL CANNONS" },
   "terrorist-memorial": { "game": "ERASE TERRORIST MEMORIALS", "part": true },
-  "disruptor-psu": { "game": "COGNITIVE DISRUPTOR", "suffix": " 전원 장치" }
+  "disruptor-psu": { "game": "COGNITIVE DISRUPTOR", "suffix": " 배터리" }
  }
 }

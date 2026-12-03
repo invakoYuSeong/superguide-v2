@@ -1,0 +1,490 @@
+{
+ "설명": "도구/model_color.py 가 만듦(직접 고치지 않음, 헬다이버는 character_models.py 가 아니라 이 도구가 갑옷 조각으로 만듦). 형식은 같은 폴더 README.md",
+ "unit": "content/fac_helldivers/cha_avatar/avatar_helldiver",
+ "game_build_filediver": "release/01.007.203",
+ "glb": "avatar_helldiver.glb",
+ "glb_바이트": 357264,
+ "삼각형": 19999,
+ "재질별_삼각형": {
+  "armor": 13195,
+  "cape": 987,
+  "weapon": 5817
+ },
+ "원본_보이는_삼각형": {
+  "armor": 50612,
+  "cape": 6518,
+  "weapon": 12627
+ },
+ "자세": {
+  "애니메이션": "0x2f665ea6f2c6e5eb",
+  "프레임": 0,
+  "고른_까닭": "상태 머신 층 2 상태 69(무기 쥔 자세 Blend, 변수 14 weapon_selected 로 고름)의 weapon_selected=10 칸(변수 기본값 10). 1 프레임짜리 자세"
+ },
+ "높이_m": {
+  "head_tip_관절_바인드": 1.871,
+  "head_tip_관절_이_자세": 1.8677,
+  "메시_꼭대기_이_자세(무기 뺌)": 1.8724,
+  "시트_head_tip": 1.871
+ },
+ "크기_m": {
+  "x": [
+   -0.407,
+   0.458
+  ],
+  "y": [
+   -0.02,
+   1.872
+  ],
+  "z": [
+   -0.546,
+   0.59
+  ]
+ },
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점(발 밑 땅)",
+ "무기": {
+  "unit": "content/fac_helldivers/equipment/primary_weapons/assault_rifle/assault_rifle",
+  "이름": "AR-23 Liberator 몸통(receiver)만",
+  "붙인_뼈": "attach_hand_r",
+  "손_거리_m": {
+   "attach_hand_r": {
+    "IK_right": 0.036,
+    "IK_left": 0.045
+   },
+   "attach_weapon": {
+    "IK_right": 0.6,
+    "IK_left": 0.464
+   }
+  }
+ },
+ "갑옷": {
+  "세트": "B-01 Tactical(B-01 전술), 중간, 시작 갑옷, 헬멧은 검정 바탕 노랑 줄 변형, 게임시트 방어구.json 대표 키트",
+  "키트": [
+   "61b31723",
+   "261c4a52"
+  ],
+  "몸_종류": [
+   0,
+   3
+  ],
+  "망토": {
+   "키트": "4657cfb3",
+   "설명": "Foesmasher(적을 때려잡는 자): B-01 과 같은 세트 묶음(37b36109)의 망토 키트, 표준 망토 모양(medium_cape, 키트 unit 칸 0). 사용자 지정(2026-12-02 '망토를 적을 때려잡는 자 로', 옛 값 a5a700cb Unblemished Allegiance)"
+  },
+  "색": "키트가 조각마다 지정한 그림(material_lut, pattern_lut, 망토는 cape_lut, cape_gradient, cape_scalar_fields, decal_sheet)을 조각 .blend 재질에 바꿔 넣고 구움",
+  "자세": "아바타 unit 의 애니메이션 첫 프레임, 같은 이름 뼈",
+  "조각": [
+   {
+    "kit": "61b31723",
+    "몸": 3,
+    "부위": 5,
+    "종류": 1,
+    "unit": "0xca672d99456b3ffe",
+    "그림": {
+     "material_lut": "f645a74066cfb65f",
+     "pattern_lut": "cf0cc31b981786c9"
+    },
+    "unit_이름": null,
+    "메시": [
+     "g_leg_undergarment_r"
+    ],
+    "삼각형": 1780,
+    "바꾼_그림": [
+     "material_lut",
+     "pattern_lut"
+    ],
+    "아바타에_없는_뼈": 8,
+    "바인드_뼈_차이_m": 0.0
+   },
+   {
+    "kit": "61b31723",
+    "몸": 3,
+    "부위": 5,
+    "종류": 0,
+    "unit": "0x01144a44b65471bd",
+    "그림": {
+     "material_lut": "c7bb2c83d13561fd",
+     "pattern_lut": "f18dfbb5346732c1"
+    },
+    "unit_이름": null,
+    "메시": [
+     "g_leg_r"
+    ],
+    "삼각형": 1776,
+    "바꾼_그림": [
+     "material_lut",
+     "pattern_lut"
+    ],
+    "아바타에_없는_뼈": 7,
+    "바인드_뼈_차이_m": 0.0
+   },
+   {
+    "kit": "61b31723",
+    "몸": 3,
+    "부위": 7,
+    "종류": 0,
+    "unit": "0x79740c9dbb23a2d8",
+    "그림": {
+     "material_lut": "de2269aaefc65aa2",
+     "pattern_lut": "f18dfbb5346732c1"
+    },
+    "unit_이름": null,
+    "메시": [
+     "g_arm_r"
+    ],
+    "삼각형": 1718,
+    "바꾼_그림": [
+     "material_lut",
+     "pattern_lut"
+    ],
+    "아바타에_없는_뼈": 7,
+    "바인드_뼈_차이_m": 0.0
+   },
+   {
+    "kit": "61b31723",
+    "몸": 3,
+    "부위": 4,
+    "종류": 0,
+    "unit": "0xf7f232ee26ec35fb",
+    "그림": {
+     "material_lut": "c7bb2c83d13561fd",
+     "pattern_lut": "f18dfbb5346732c1"
+    },
+    "unit_이름": null,
+    "메시": [
+     "g_leg_l"
+    ],
+    "삼각형": 1776,
+    "바꾼_그림": [
+     "material_lut",
+     "pattern_lut"
+    ],
+    "아바타에_없는_뼈": 7,
+    "바인드_뼈_차이_m": 0.0
+   },
+   {
+    "kit": "61b31723",
+    "몸": 3,
+    "부위": 6,
+    "종류": 0,
+    "unit": "0x9ef5adcfb96fdc57",
+    "그림": {
+     "material_lut": "de2269aaefc65aa2",
+     "pattern_lut": "f18dfbb5346732c1"
+    },
+    "unit_이름": null,
+    "메시": [
+     "g_arm_l"
+    ],
+    "삼각형": 2210,
+    "바꾼_그림": [
+     "material_lut",
+     "pattern_lut"
+    ],
+    "아바타에_없는_뼈": 7,
+    "바인드_뼈_차이_m": 0.0
+   },
+   {
+    "kit": "61b31723",
+    "몸": 3,
+    "부위": 4,
+    "종류": 1,
+    "unit": "0x620f7dcb7f6cd8f2",
+    "그림": {
+     "material_lut": "f645a74066cfb65f",
+     "pattern_lut": "cf0cc31b981786c9"
+    },
+    "unit_이름": null,
+    "메시": [
+     "g_leg_undergarment_l"
+    ],
+    "삼각형": 1635,
+    "바꾼_그림": [
+     "material_lut",
+     "pattern_lut"
+    ],
+    "아바타에_없는_뼈": 8,
+    "바인드_뼈_차이_m": 0.0
+   },
+   {
+    "kit": "61b31723",
+    "몸": 0,
+    "부위": 2,
+    "종류": 1,
+    "unit": "0xe57627fe6214bdd8",
+    "그림": {
+     "material_lut": "a0d85b3a43ec0caa",
+     "pattern_lut": "f18dfbb5346732c1"
+    },
+    "unit_이름": null,
+    "메시": [
+     "g_torso_undergarment_male"
+    ],
+    "삼각형": 5548,
+    "바꾼_그림": [
+     "material_lut",
+     "pattern_lut"
+    ],
+    "아바타에_없는_뼈": 8,
+    "바인드_뼈_차이_m": 0.0003
+   },
+   {
+    "kit": "61b31723",
+    "몸": 0,
+    "부위": 6,
+    "종류": 1,
+    "unit": "0xf6d665ef313b5a3c",
+    "그림": {
+     "material_lut": "a0d85b3a43ec0caa",
+     "pattern_lut": "cf0cc31b981786c9"
+    },
+    "unit_이름": null,
+    "메시": [
+     "g_torso_arm_l_male"
+    ],
+    "삼각형": 5082,
+    "바꾼_그림": [
+     "material_lut",
+     "pattern_lut"
+    ],
+    "아바타에_없는_뼈": 8,
+    "바인드_뼈_차이_m": 0.0
+   },
+   {
+    "kit": "61b31723",
+    "몸": 0,
+    "부위": 3,
+    "종류": 1,
+    "unit": "0x9f40a6bdb5e4707f",
+    "그림": {
+     "material_lut": "f645a74066cfb65f",
+     "pattern_lut": "cf0cc31b981786c9"
+    },
+    "unit_이름": null,
+    "메시": [
+     "g_legs_hips_undergarment_male"
+    ],
+    "삼각형": 1083,
+    "바꾼_그림": [
+     "material_lut",
+     "pattern_lut"
+    ],
+    "아바타에_없는_뼈": 7,
+    "바인드_뼈_차이_m": 0.0
+   },
+   {
+    "kit": "61b31723",
+    "몸": 0,
+    "부위": 7,
+    "종류": 1,
+    "unit": "0x3b2875408869343e",
+    "그림": {
+     "material_lut": "a0d85b3a43ec0caa",
+     "pattern_lut": "cf0cc31b981786c9"
+    },
+    "unit_이름": null,
+    "메시": [
+     "g_torso_arm_r_male"
+    ],
+    "삼각형": 4952,
+    "바꾼_그림": [
+     "material_lut",
+     "pattern_lut"
+    ],
+    "아바타에_없는_뼈": 8,
+    "바인드_뼈_차이_m": 0.0003
+   },
+   {
+    "kit": "61b31723",
+    "몸": 0,
+    "부위": 8,
+    "종류": 0,
+    "unit": "0x41cce3f64f2eaf3a",
+    "그림": {
+     "material_lut": "bf3ad583c16f25db",
+     "pattern_lut": "f18dfbb5346732c1"
+    },
+    "unit_이름": null,
+    "메시": [
+     "g_shoulder_l_male"
+    ],
+    "삼각형": 2526,
+    "바꾼_그림": [
+     "material_lut",
+     "pattern_lut"
+    ],
+    "아바타에_없는_뼈": 7,
+    "바인드_뼈_차이_m": 0.0
+   },
+   {
+    "kit": "61b31723",
+    "몸": 0,
+    "부위": 9,
+    "종류": 0,
+    "unit": "0x29b877b122acc704",
+    "그림": {
+     "material_lut": "bf3ad583c16f25db",
+     "pattern_lut": "f18dfbb5346732c1"
+    },
+    "unit_이름": null,
+    "메시": [
+     "g_shoulder_r_male"
+    ],
+    "삼각형": 2526,
+    "바꾼_그림": [
+     "material_lut",
+     "pattern_lut"
+    ],
+    "아바타에_없는_뼈": 7,
+    "바인드_뼈_차이_m": 0.0003
+   },
+   {
+    "kit": "61b31723",
+    "몸": 0,
+    "부위": 3,
+    "종류": 0,
+    "unit": "0x0387a158d04848f4",
+    "그림": {
+     "material_lut": "c7bb2c83d13561fd",
+     "pattern_lut": "cf0cc31b981786c9"
+    },
+    "unit_이름": null,
+    "메시": [
+     "g_legs_hips_male"
+    ],
+    "삼각형": 3006,
+    "바꾼_그림": [
+     "material_lut",
+     "pattern_lut"
+    ],
+    "아바타에_없는_뼈": 7,
+    "바인드_뼈_차이_m": 0.0
+   },
+   {
+    "kit": "61b31723",
+    "몸": 0,
+    "부위": 2,
+    "종류": 0,
+    "unit": "0x2d9ce590011788ac",
+    "그림": {
+     "material_lut": "7b8293c071bde8b9",
+     "pattern_lut": "f18dfbb5346732c1"
+    },
+    "unit_이름": null,
+    "메시": [
+     "g_torso_male"
+    ],
+    "삼각형": 8646,
+    "바꾼_그림": [
+     "material_lut",
+     "pattern_lut"
+    ],
+    "아바타에_없는_뼈": 7,
+    "바인드_뼈_차이_m": 0.0
+   },
+   {
+    "kit": "261c4a52",
+    "몸": 3,
+    "부위": 0,
+    "종류": 0,
+    "unit": "0xbc20d0b4efff128c",
+    "그림": {
+     "material_lut": "d3ce605892d5331b",
+     "pattern_lut": "f18dfbb5346732c1"
+    },
+    "unit_이름": null,
+    "메시": [
+     "g_helmet"
+    ],
+    "삼각형": 6348,
+    "바꾼_그림": [
+     "material_lut",
+     "pattern_lut"
+    ],
+    "아바타에_없는_뼈": 7,
+    "바인드_뼈_차이_m": 0.0
+   },
+   {
+    "kit": "4657cfb3",
+    "몸": 3,
+    "부위": 1,
+    "종류": 0,
+    "unit": "0x3c33cf10a26cbb3e",
+    "그림": {
+     "material_lut": "33039c545e8d0669",
+     "cape_lut": "7cacc17122bc7c57",
+     "cape_gradient": "8e1addc15b4f1071",
+     "cape_scalar_fields": "d1114c147542963a",
+     "decal_sheet": "e31836670db264a4"
+    },
+    "unit_이름": "content/fac_helldivers/capes/medium_cape",
+    "메시": [
+     "g_medium_cape"
+    ],
+    "삼각형": 6518,
+    "바꾼_그림": [
+     "cape_gradient",
+     "cape_lut",
+     "cape_scalar_fields",
+     "decal_sheet",
+     "material_lut"
+    ],
+    "아바타에_없는_뼈": 10,
+    "바인드_뼈_차이_m": 1.0
+   }
+  ]
+ },
+ "색": {
+  "방식": "filediver '정확한 HD2 셰이더' .blend 재질의 Bake_Color(셰이더 템플릿 출력, 없으면 바탕색)를 원본 UV 를 다시 배치한 텍스처에 구움(도구/model_color.py)",
+  "텍스처_px": 1024,
+  "텍스처_형식": "JPEG(glb 안 baseColorTexture, 모든 재질이 한 장을 같이 씀)",
+  "빠지는_것": "광택, 금속감, 투명 구멍 무늬(격자 등), 실시간 데칼(발광은 '발광' 칸)",
+  "고화질_원본": {
+   "경로": "작업공간/고화질모델_20261130/glb/캐릭터/avatar_helldiver.glb",
+   "바이트": 9374172,
+   "삼각형": 69757,
+   "텍스처_px": 4096,
+   "git": "밖(도구/local_sync.py 로 분석PC 에)"
+  },
+  "맞춤_확인": {
+   "자세": "바인드",
+   "원본_상자": [
+    [
+     -0.751,
+     -0.581,
+     -0.113
+    ],
+    [
+     3.058,
+     0.409,
+     1.877
+    ]
+   ],
+   "대상_상자": [
+    [
+     -0.751,
+     -0.581,
+     -0.113
+    ],
+    [
+     3.058,
+     0.409,
+     1.877
+    ]
+   ],
+   "상자_차이_m": 0.0
+  }
+ },
+ "발광": {
+  "방식": "원본 .blend 발광(템플릿 Bake_Emissive, filediver Principled 발광, 게임 머티리얼 변수)을 따로 구워 glb emissiveTexture 로(도구/model_glow.py)",
+  "glTF": "emissiveTexture(JPEG, baseColor 와 같은 UV, 모든 재질 같이 씀) x emissiveFactor 1 x KHR_materials_emissive_strength 2",
+  "대응_규칙": "그림 값 = 게임 발광 선형 색 / (최대 채널 + 2): 색상 그대로, 밝기는 넘침 없이 눌러 담음(사이트용, 게임 값이 아님)",
+  "블룸": "glb 에 없음. 빛 번짐은 사이트 후처리(UnrealBloomPass 등)에서",
+  "그림_px": 1024,
+  "사이트_구움": {
+   "원본_최대_밝기": 0.332,
+   "그림_최대": 0.332,
+   "발광_화소": 799,
+   "발광_화소_pct": 0.076
+  }
+ }
+}
