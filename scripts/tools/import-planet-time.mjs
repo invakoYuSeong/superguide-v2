@@ -1,7 +1,7 @@
 // Writes dist/data/planet-time.js from the HD2 project's final planet clock speed table (보고서/ClearSight/야간시야/
 // 행성별_시간배율_최종.tsv, one value per planet, made by its 도구/planet_time_final.py; user request 2026-12-02 to add
 // the planets measured beyond the 46 read live). Columns used: 영어 (galaxy map name), 최종 배율, 긴 간격(분),
-// 측정 ('라이브' or 'HellForge 빌드 25480438'), 날짜.
+// 측정 ('라이브' or the older build 25480438's label), 날짜.
 // Usage: node scripts/tools/import-planet-time.mjs "C:/HD2/보고서/ClearSight/야간시야/행성별_시간배율_최종.tsv"
 import { readFile, writeFile } from 'node:fs/promises';
 
@@ -11,7 +11,7 @@ const [head, ...lines] = (await readFile(input, 'utf8')).replace(/^\uFEFF/, '').
 const col = name => { const i = head.indexOf(name); if (i < 0) throw new Error(`no column ${name}`); return i; };
 const [en, rate, long, how, date] = ['영어', '최종 배율', '긴 간격(분)', '측정', '날짜'].map(col);
 const rows = lines.map(r => {
-  if (!['라이브', 'HellForge 빌드 25480438'].includes(r[how])) throw new Error(`${r[en]}: unknown measurement ${r[how]}`);
+  if (r[how] !== '라이브' && !/빌드 25480438$/.test(r[how])) throw new Error(`${r[en]}: unknown measurement ${r[how]}`);
   const value = Number(r[rate]);
   if (!Number.isFinite(value) || value === 0) throw new Error(`${r[en]}: rate ${r[rate]}`);
   return { en: r[en], rate: value, ...(r[long] && { averagedMinutes: Number(r[long]) }), live: r[how] === '라이브', date: r[date] };

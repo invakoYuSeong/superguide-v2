@@ -52,7 +52,7 @@ const SWAY = 1.7, PEAK = UNIT / 0.5, RISE = 0.05, HOLD = 0.1, FADE = 0.34;
 // The share of a round's climb left for good (measured weapons and the shotguns with the same body; 0.5 otherwise).
 const KEPT = { 'gear/punisher': 0.25, 'gear/slugger': 0.25, 'gear/breaker': -0.35, 'gear/breaker-spray-pray': -0.35, 'gear/breaker-incendiary': -0.35 };
 export const keptOf = key => KEPT[key] ?? 0.5;
-// Measured per weapon (HD2 HellForge range G1, older game build 25480438, 2026-12-01 and 12-02; third-person aim,
+// Measured per weapon (HD2 project in-game tests, older game build 25480438, 2026-12-01 and 12-02; third-person aim,
 // standing, default attachments; user request 2026-12-03): what each round adds in automatic fire (degrees). It scales
 // the weapon's vertical climb in automatic fire by measured / the model's own value (climb x PEAK x 0.9 x the mean of
 // (1 - random) x KEPT); stance, attachments and the random spread act as before. The single-round peaks the range also

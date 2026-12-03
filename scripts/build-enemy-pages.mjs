@@ -43,7 +43,7 @@ for (const enemy of enemies) {
   const subfaction = guideIds.has(SUBFACTIONS[page.faction]) ? SUBFACTIONS[page.faction] : null;
   for (const [key, value] of [['fire_mult', page.fireMult], ['arc_mult', page.arcMult], ['stagger_req', page.staggerReq]]) if (value != null && infoboxNumber(value) == null) notes.push(`${title}: ${key} "${value}" is not a number (shown as unverified)`);
   const lines = key => summary?.[key] ?? [];
-  // The fire multiplier of the game files first (game-catalog.js, the user's game-first rule; HD2 test range runs matched
+  // The fire multiplier of the game files first (game-catalog.js, the user's game-first rule; HD2 in-game tests matched
   // it on all 43 enemies tried, 2026-12-03), then the wiki's, then the game measurement, marked fireMultFrom 'measured'
   // (enemy-fire-measured.mjs).
   const gameFire = enemyGameStats[enemy.id]?.fire, wikiFire = gameFire ?? infoboxNumber(page.fireMult), measuredFire = wikiFire == null ? MEASURED_FIRE[enemy.id] : undefined;

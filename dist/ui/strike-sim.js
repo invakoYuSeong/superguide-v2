@@ -119,7 +119,7 @@ export function arrivalText(s, mod = true) {
   if (!s.arrival) return L('미확인', 'Unknown');
   const o = s.type === 'orbital' && !mod ? 1 : 0;
   // The Railcannon to one decimal: 1.8 s from activation to impact with ship modules (game recording and the
-  // hd2-modding meter, user decision 2026-11-28), +1 s without the Targeting Software Upgrade.
+  // in-game measurement, user decision 2026-11-28), +1 s without the Targeting Software Upgrade.
   if (s.rail) { const v = round1(s.arrival[0] + o); return L(`${v}초`, `${v} s`); }
   const a = Math.round(s.arrival[0] + o), b = Math.round(s.arrival[1] + o);
   if (a === 0 && b === 0) return L('즉시', 'Instant');

@@ -148,7 +148,7 @@ const CAUTIONS = {
     '일반 신관이 없어 던진 자리에 붙어 있다가 중형·대형 적이 밟으면 터집니다. 대부분의 표면에 붙고, 안전한 거리에서 쏘면 직접 터뜨릴 수 있습니다. 엑소슈트 같은 차량을 탄 아군이 밟아도 터지니 조심하세요.',
   ],
   'double-edge-sickle': [
-    // Measured in game by the HD2 project's meter with Vitality Enhancement on (user decision 2026-11-30, over the wiki's 25/50/90%).
+    // Measured in game by the HD2 project with Vitality Enhancement on (user decision 2026-11-30, over the wiki's 25/50/90%).
     "열이 오를수록 사용자도 화상 피해를 입습니다. 열(최대 200) 64 미만은 피해가 없고, 64~100은 초당 약 1, 100~190은 초당 약 4, 190~200은 초당 약 20입니다('생명력 증진' 부스터를 쓴 상태에서 잰 값).",
     '91% 이상에서는 엎드리면 불이 붙지 않습니다. 인화성 물질 패시브는 화상 피해를 4분의 1로 줄이고, 적응력은 50%, 사막 돌격대는 40% 줄입니다. 방열판을 교체하면 열이 초기화되지만 높은 열의 추가 피해도 사라집니다.',
   ],
@@ -188,15 +188,15 @@ export const EXTRA_STATS = {
   torcher: [{ label: '연속 분사', value: 12.4, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
   crisper: [{ label: '연속 분사', value: 6.1, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
   stoker: [{ label: '연속 분사', value: 6.1, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '하부 화염방사기 · 첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
-  // Measured in game by the HD2 project's meter (Data Hub, 2026-11-28 and 11-29; user decision 2026-11-29: numbers
+  // Measured in game by the HD2 project (2026-11-28 and 11-29; user decision 2026-11-29: numbers
   // the site has no field for go in the stats area). Sai: from 0 heat, firing nonstop, by heat sink.
   sai: [{ label: '고용량 방열판', value: 6.7, unit: '초', caption: '과열까지 · 90발', after: 'ammo' }, { label: '고효율 방열판', value: 5.4, unit: '초', caption: '과열까지 · 73발', after: 'ammo' }],
   'missile-pistol': [{ label: '최대 사거리', value: 200, unit: 'm', caption: '맞지 않으면 3초 뒤 폭발', after: 'reach' }],
   breacher: [{ label: '지연 폭발', value: 6, unit: '초', caption: '쏜 뒤 붙은 탄이 터질 때까지', after: 'damage' }],
-  // The meter, current build, 2026-11-28: five blasts exactly 2.00 s apart in all nine records, each 3-8 m from the
+  // In-game measurement, current build, 2026-11-28: five blasts exactly 2.00 s apart in all nine records, each 3-8 m from the
   // last (user request 2026-12-03). Its hits (50-318, rising by 53 a bounce on one target) are left out.
   arc: [{ label: '아크 방출', value: 5, unit: '번', caption: '2초 간격 · 튈 때마다 3~8 m씩 자리를 옮김', after: 'reach' }],
-  // The wiki fuse 2.9 s is kept: the meter timed release to the last blast, likely another thing (user decision 2026-11-29).
+  // The wiki fuse 2.9 s is kept: the in-game timing ran from release to the last blast, likely another thing (user decision 2026-11-29).
   thermite: [{ label: '마지막 폭발', value: '9.2~9.8', unit: '초', caption: '손에서 놓은 뒤', after: 'reach' }],
   gas: [{ label: '가스 지속 시간', value: '13~14', unit: '초', caption: '가스 구름이 보이는 시간', after: 'reach' }],
   // Health from the public raw game data Helldivers2_RawData HealthComponentData.json (game 1.007.200), the same as the in-game meter now (HD2 project 2026-11-29).
@@ -206,7 +206,7 @@ export const EXTRA_STATS = {
   shield: [{ label: '유지 시간', value: 20, unit: '초', caption: '던진 뒤 1.4~2.6초에 펼쳐짐', after: 'reach' }],
 };
 
-// Measured in game by the HD2 project's meter (Data Hub, 2026-11-28 and 11-29), replacing the wiki value where they
+// Measured in game by the HD2 project (2026-11-28 and 11-29), replacing the wiki value where they
 // differ (user decision 2026-11-29). Reloads end with the reload animation, as the wiki's reload_time. The heat of the
 // Trident and Sai counts the cooling between shots (the wiki's shot count leaves it out).
 export const MEASURED = {
@@ -225,7 +225,7 @@ export const MEASURED = {
   // Longer than the wiki's 3.3 s (= 1.45 + 1.85 s, the two loads of six) because it is timed to the end of the reload
   // animation, about 1 s after the last load.
   veto: { reload: 4.2 },
-  // HellForge range, older game build 25480438, 2026-12-01 and 12-02, each timed three or more times (user decision
+  // In-game tests, older game build 25480438, 2026-12-01 and 12-02, each timed three or more times (user decision
   // 2026-12-03). The Constitution's full reload is its five-round clip after emptying, the tactical one at half; the
   // Punisher's and the Sweeper's are longer than the wiki's for the reason given for the Slugger. The measured 3.00 s
   // for the Diligence, 1.95 s for the Constitution and 2.10 s for the Redeemer match the game files' reload times of
@@ -241,7 +241,7 @@ export const MEASURED = {
   'breaker-spray-pray': { reloadTactical: 2.1 },
   trident: { heatCapacity: { seconds: 2.8, shots: 14, raw: '2.8s (14)' } },
   sai: { heatCapacity: { seconds: 4.6, shots: 62, raw: '4.6s (62)' } },
-  // The frag grenade keeps the wiki fuse 2.4 s, the same as the game files; the meter's 2.5 s likely took in the throw
+  // The frag grenade keeps the wiki fuse 2.4 s, the same as the game files; the measured 2.5 s likely took in the throw
   // (user decision 2026-12-02).
 };
 

@@ -224,7 +224,7 @@ assert.deepEqual(versionFiles(files).files, files, 'versioning is idempotent'); 
 
 // A broken part that stays (staysWhenBroken, user decision 2026-11-30): shots into the Harvester's broken carapace
 // weakspot go on passing damage to main until it dies; a leg that comes off (the Rupture Warrior's) still stops at the
-// break, and so does the Harvester's eye, which passes nothing once broken (HD2 test range 2026-12-03).
+// break, and so does the Harvester's eye, which passes nothing once broken (HD2 in-game test 2026-12-03).
 {
   const { personalProfiles } = await import('../dist/core/personal-combat.js');
   const liberator = personalProfiles.liberator.modes[0];

@@ -153,7 +153,7 @@ const reloadParts = text => {
   // '1.2s {{*}} 1.35s (Base)' (Railgun): the labelled base wins over an unlabelled number.
   return { base: out.base ?? out.plain ?? null, upgraded: out.upgraded ?? null, assisted: out.assisted ?? null, assistedPerClip: out['assisted per clip'] ?? null };
 };
-// Reloads measured in game with every ship module (HD2 project's meter 2026-11-28, end of the reload animation), over
+// Reloads measured in game with every ship module (HD2 project 2026-11-28, end of the reload animation), over
 // the wiki's upgraded value (user decision 2026-11-30).
 const MEASURED_RELOAD = {
   // 1.13-1.14 s (8). Shorter than the wiki's 1.35 s, which has no upgraded value: likely the base time without the module.

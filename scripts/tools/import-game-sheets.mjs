@@ -31,7 +31,7 @@ const FILES = [
   // Enemy part shapes in the default pose (도구/enemy_zones.py), kept only as far as the blast part simulation
   // (scripts/build-blast-zones.mjs) reads them: compacted below, since the sheet is about 4 MB.
   ['적_부위위치.json', 'enemy_zones.json'],
-  // Values read from the current game build at the places the HellForge editor catalog names (도구/hf_catalog_merge.py),
+  // Values read from the current game build at the places the game data editor catalog names (도구/hf_catalog_merge.py),
   // kept only as far as scripts/build-game-catalog.mjs reads them (compacted below, the sheet is about 1.7 MB).
   ['HF카탈로그_보강.json', 'hf_catalog.json'],
 ];
@@ -46,13 +46,13 @@ const shapeOf = m => m.종류 === '구' ? { t: 's', c: m.중심.map(mm), r: mm(m
   : ['볼록', '상자', '메시_범위상자'].includes(m.종류) && m.꼭짓점?.length ? { t: 'h', v: m.꼭짓점.map(p => p.map(mm)), r: mm(m.반지름 ?? 0) } : null;
 const shapes = list => (list ?? []).map(m => { const s = shapeOf(m); return s && (m.추정 || m.종류 === '메시_범위상자' ? { ...s, est: true } : s); }).filter(Boolean);
 // HF카탈로그_보강.json: enemy ignition and stun build-up, movement speeds and sight, fire damage multiplier (HD2 test
-// range runs 2026-12-03 matched it on all 43 enemies tried); the Helldiver's speeds, stamina and part health;
+// in-game tests 2026-12-03 matched it on all 43 enemies tried); the Helldiver's speeds, stamina and part health;
 // stratagem targeting ranges (user decision 2026-12-02 on which of its values the site uses).
 const pick = (values, keep) => Object.fromEntries(Object.entries(values ?? {}).filter(([k]) => keep.test(k)));
 const HF_ENEMY = /^(순찰 속도_mps|전투 속도_mps|돌진 속도_mps|시야_m|status::(fire|stun)\.(min|sure)_buildup|elements::fire\.multiplier)$/;
 const HF_DIVER = /^(helldiver\.(speed|stamina|supply)\.|entity\.health$|entity\.explosive_damage_percentage$|\w+:zone\.(health|affects_main_health)$)/;
 // Also (user request 2026-12-03): throwables' farthest throw and arming delay, sentries' turn speeds and aim limits,
-// facilities' enemy spawning (the HellForge editor's field names).
+// facilities' enemy spawning (the game data editor's field names).
 const HF_THROW = /^throwable\.(launch_distance_max|arming_delay)$/, HF_SPAWN = /(^|::)spawner\.(initial_release_delay|queue_limit|batch_size|refill_delay|release_delay|serialized_release_delay)$/;
 const COMPACT = {
   'hf_catalog.json': sheet => ({ game_build: sheet.game_build, hf_build: sheet.hf_build, 출처: sheet.출처,

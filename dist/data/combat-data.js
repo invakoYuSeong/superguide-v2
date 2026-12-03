@@ -535,7 +535,7 @@ const enemyRank = new Map(enemyOrder.map((id, index) => [id, index]));
 // Parts that stay where they are once broken and let excess damage overflow: shooting the same spot keeps passing
 // damage to main (hd2-armor-inspector's rule, user decision 2026-11-30, only for parts that stay; limbs, claws, wings,
 // chunks and plates that expose something underneath come off or change, so they are left out). Not the Harvester's
-// eye: the HD2 project's test range showed shots into a broken eye pass nothing to main (game build 25480438,
+// eye: the HD2 project's in-game tests showed shots into a broken eye pass nothing to main (game build 25480438,
 // 2026-12-03, a correction the user asked for); the shot that breaks it passes all its damage.
 const STAYS_WHEN_BROKEN = { harvester: ['carapace-weakspot'], impaler: ['butt'], 'vox-engine': ['sarcophagus', 'undercarriage'], 'warp-ship': ['rear-fuselage'] };
 const countedEnemies = [...originalEnemies, ...expandedEnemies, ...additionalEnemies].map(enemy => ({

@@ -236,7 +236,7 @@ function switchPicture(button) {
   for (const figure of body.querySelectorAll('figure')) figure.hidden = figure.dataset.model !== body.dataset.model || figure.dataset.view !== body.dataset.view;
 }
 
-// How a facility sends out enemies (game files, the HellForge editor's spawner fields; user request 2026-12-03). The
+// How a facility sends out enemies (game files, the game data editor's spawner fields; user request 2026-12-03). The
 // field names are the editor's, put into words; how the game uses them together is not checked.
 function spawnBlock(structure) {
   const s = structureSpawns[structure.id];
