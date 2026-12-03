@@ -308,9 +308,16 @@ export async function blastZonesText() {
     // Which enemies have zone shapes, so the enemy page shows the block without loading the shapes.
     ids: `${head}export const blastZoneIds = ${JSON.stringify(Object.keys(out))};\n`,
     modelParts: `${head}export const enemyModelParts = ${JSON.stringify(Object.fromEntries(await Promise.all(Object.entries(out).filter(([, e]) => e.model)
-      .map(async ([id, e]) => [id, [e.model, [...e.zones.map(z => { const glass = glassOf(id, z); return [z.id, PAINT[id]?.[z.id] ?? z.part ?? 0, paintUnder(id, e.zones, z) || z.under || 0, ...(glass.length ? [glass] : [])]; }), ...(await materialsOf(e.model)).filter(name => !e.zones.some(z => z.id === name)).flatMap(name => { const part = PAINT[id]?.[name] ?? bare[id]?.find(([zone]) => zone === name)?.[1] ?? (shieldOf(name) ? 'shield' : equipmentPart(name, siteById.get(id), enemyAnatomy[id]?.rows ?? [])); return part ? [[name, part, 0]] : []; })]]]))))};\n`,
+      .map(async ([id, e]) => [id, [e.model, [...e.zones.map(z => { const glass = glassOf(id, z); return [z.id, PAINT[id]?.[z.id] ?? z.part ?? 0, paintUnder(id, e.zones, z) || z.under || 0, ...(glass.length ? [glass] : [])]; }), ...(await materialsOf(e.model)).filter(name => !e.zones.some(z => z.id === name)).flatMap(name => { const part = PAINT[id]?.[name] ?? bare[id]?.find(([zone]) => zone === name)?.[1] ?? onZone(id, e.zones, name) ?? (shieldOf(name) ? 'shield' : equipmentPart(name, siteById.get(id), enemyAnatomy[id]?.rows ?? [])); return part ? [[name, part, 0]] : []; })]]]))))};\n`,
     pieces: `${head}${await piecesText(out)}`,
   };
+}
+
+// Equipment on a body zone (material '<equipment>:<zone id>', the HD2 bake of 2026-12-03: the elite Automatons'
+// weapon forearms on 44e01906) paints as that zone.
+function onZone(id, zones, name) {
+  const zone = name.includes(':') ? zones.find(z => z.id === name.split(':').at(-1)) : null;
+  return zone ? PAINT[id]?.[zone.id] ?? zone.part ?? null : null;
 }
 
 // The zone a PAINT_UNDER zone lies under: the nearest, by its shapes' centre, of the zones painted as that part.

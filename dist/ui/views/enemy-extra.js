@@ -183,7 +183,10 @@ export function photosSheet(enemy, targetId, backBtn) {
 const CHARGER_LEGS = ['front-leg', 'rear-leg'];
 const FILL_UNDER = { charger: CHARGER_LEGS, behemoth: CHARGER_LEGS, 'spore-charger': CHARGER_LEGS, 'rupture-charger': ['rear-leg'] };
 const TITAN_LEGS = { 'front-left-leg-flesh': 'front-left-leg', 'leg-flesh': 'leg' };
-const FLESH_OVER = { 'bile-titan': TITAN_LEGS, 'spore-burst-bile-titan': TITAN_LEGS, agitator: { head: 'helmet' } };
+// The Overseers' arms and legs (the flesh under their limb armor) with that limb's armor pieces (HD2 2026-12-03).
+const OVERSEER_LIMBS = { 'right-arm': ['66738fc8', '36401148'], 'left-arm': ['b42e50a8', '4d089c12', '883a865d'], leg: ['964546a2', '4854702a', '886011e7', '9e3bffac'] };
+const FLESH_OVER = { 'bile-titan': TITAN_LEGS, 'spore-burst-bile-titan': TITAN_LEGS, agitator: { head: 'helmet' },
+  overseer: OVERSEER_LIMBS, 'elevated-overseer': OVERSEER_LIMBS, 'crescent-overseer': OVERSEER_LIMBS };
 function modelZones(enemy, layers, row) {
   const [file, zones] = enemyModelParts[enemy.id], highlight = new Set(), cover = new Set();
   // A row the matchup leaves out (the Heavy Devastator's Shield, the Gatekeeper's Arms) paints the model's zones of that
@@ -204,7 +207,7 @@ function modelZones(enemy, layers, row) {
     if (under.length) { under.forEach(id => highlight.add(id)); own.forEach(id => cover.add(id)); } else own.forEach(id => highlight.add(id));
     if (owner.next !== layer && FILL_UNDER[enemy.id]?.includes(owner.id)) zones.filter(([, , over]) => own.includes(over)).forEach(([id]) => highlight.add(id));
     const armor = FLESH_OVER[enemy.id]?.[layer.id];
-    if (armor) zones.filter(([, part]) => part === armor).forEach(([id]) => { highlight.add(id); cover.add(id); });
+    if (armor) zones.filter(([id, part]) => (Array.isArray(armor) ? armor.includes(id) : part === armor)).forEach(([id]) => { highlight.add(id); cover.add(id); });
   }
   // glass: the zones that would hide a highlighted one (the armor over the Factory Strider's neck; enemy-model-parts.js
   // names them), drawn see-through as well.
