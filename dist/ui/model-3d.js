@@ -20,16 +20,21 @@ const GREEN = '#3ddc68'; // a highlighted part, as the wiki's anatomy images mar
 // vertical (the battery three quarters, as the user picked), ground = sit the lowest point on the ground,
 // lift = raise by this many metres (the Warp Gate's foundation reaches 2.2 m down; 0.75 m sets its bottom step on the
 // ground, by eye), hang = lowest point this many metres up and the camera low, for a structure that hangs from a cave
-// ceiling (the Spore Lung: show its underside). The Void Blossom's stem reaches 0.17 m below the ground (user 2026-12-03).
-const FIX = { 'il_spawner.glb': { turn: 1, lift: 0.75 }, 'il_scrambler_battery.glb': { turn: 1.5, ground: true }, 'hive_world_spore_lung.glb': { hang: 6 }, 'rift_spores_obj.glb': { ground: true } };
+// ceiling (the Spore Lung: show its underside). Sat on the ground (user requests 2026-12-03): the Void Blossom (its stem
+// reached 0.17 m below), the Bunker Turret, Anti-Air and Mortar Emplacements (their pyramid bases about 2.3 m down), and
+// the Gunship and Dropship (sunk into the ground).
+const FIX = { 'il_spawner.glb': { turn: 1, lift: 0.75 }, 'il_scrambler_battery.glb': { turn: 1.5, ground: true }, 'hive_world_spore_lung.glb': { hang: 6 },
+  ...Object.fromEntries(['rift_spores_obj.glb', 'assembled/cyborg_turret_small_autocannon.glb', 'assembled/cyborg_turret_autocannons.glb', 'assembled/cyborg_turret_mortar.glb',
+    'assembled/cyborg_gunship.glb', 'cyborg_dropship.glb'].map(file => [file, { ground: true }])) };
 const ABOVE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02); // keeps what is above the ground
 
-// The box of a model's points (above the ground only, with `above`: the tunnels below would push the camera far away).
-function boxOf(object, above) {
+// The box of a model's points (above the ground only, with `above`: the tunnels below would push the camera far away;
+// shown pieces only, with `shown`: a hidden effect such as the Dropship's searchlight cone would lift it off the ground).
+function boxOf(object, above, shown = false) {
   const box = new THREE.Box3(), v = new THREE.Vector3();
   object.updateMatrixWorld(true);
   object.traverse(o => {
-    const pos = o.isMesh && o.geometry.attributes.position;
+    const pos = o.isMesh && (!shown || o.visible) && o.geometry.attributes.position;
     if (!pos) return;
     for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); if (!above || v.y >= 0) box.expandByPoint(v); }
   });
@@ -104,7 +109,7 @@ class Model3d extends Base {
       this.model = model;
       this.paint();
       if (fix.turn) model.rotation.y = Math.PI * fix.turn;
-      if (fix.ground) model.position.y = -new THREE.Box3().setFromObject(model).min.y;
+      if (fix.ground) model.position.y = -boxOf(model, false, true).min.y;
       if (fix.lift) model.position.y = fix.lift;
       if (fix.hang) model.position.y = fix.hang - new THREE.Box3().setFromObject(model).min.y;
       this.scene.add(model);
