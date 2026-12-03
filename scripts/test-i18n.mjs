@@ -12,6 +12,9 @@ const HANGUL = /[가-힣ㄱ-ㆎ]/;
 // count units that code turns into words ('발' shot, '개' item, '회' hit).
 const SKIP_KEYS = new Set(['aliases']);
 const LOGIC_WORDS = new Set(['발', '개', '회']);
+// Data files of identifiers never shown: the 3D models' material names (the Scout Strider's rider is named in Korean
+// in the model, 'cha_conscript_탑승자:head').
+const SKIP_FILES = new Set(['enemy-model-parts.js']);
 let checks = 0;
 const ok = (value, message) => { assert(value, message); checks++; };
 
@@ -28,7 +31,7 @@ function walk(value, key, where) {
   seen.add(value);
   for (const [k, item] of Object.entries(value)) walk(item, Array.isArray(value) ? key : k, `${where}.${value.id ? `${value.id}.` : ''}${k}`);
 }
-for (const file of (await readdir(data)).filter(name => name.endsWith('.js')).sort()) {
+for (const file of (await readdir(data)).filter(name => name.endsWith('.js') && !SKIP_FILES.has(name)).sort()) {
   const module = await import(new URL(file, data));
   for (const [name, value] of Object.entries(module)) walk(value, name, `${file}:${name}`);
 }

@@ -36,7 +36,9 @@ export const factionStratagems = {
       { items: ['autocannon'], best: true, tags: ['물량 처리', '중형 적', '대형 적'], note: '잘 쓰면 모든 적을 상대할 수 있습니다. 진정한 위용이나 이상적인 체형 패시브가 없으면 다루기가 조금 불편합니다.' },
       { items: ['machine-gun-sentry', 'gatling-sentry'], tags: ['물량 처리'], note: '몰려오는 보병을 정리합니다.' },
       { items: ['stalwart', 'machine-gun'], tags: ['물량 처리'], note: '연사로 보병 무리를 정리합니다.' },
-      { items: ['guard-dog', 'eagle-rockets'], tags: ['물량 처리', '대형 적'], note: '가드 독은 작은 적을, 이글 110mm 로켓 포드는 하베스터를 맡습니다.' },
+      // The Guard Dog or Rover and the Eagle 110mm Rocket Pods were one pick; each is its own (user request 2026-12-03).
+      { items: ['guard-dog', 'rover'], tags: ['물량 처리'], note: '등에 메면 드론이 주변의 작은 적을 알아서 쏩니다. 가드 독은 탄을 다 쓰면 배낭으로 돌아와 재장전하고, 로버는 레이저라 쉬지 않고 쏘지만 빔이 아군을 훑을 수 있습니다.' },
+      { items: ['eagle-rockets'], tags: ['대형 적'], note: '하베스터 같은 대형 적을 맡습니다.' },
       { items: [{ gear: 'breacher' }, { gear: 'thermite' }], tags: ['워프 함선 철거'], note: '어디를 맞혀도 1발로 워프 함선(게이트웨이)을 부숩니다.' },
     ],
     note: '나무가 적은 맵이면 W.A.S.P. 발사기도 좋습니다.',

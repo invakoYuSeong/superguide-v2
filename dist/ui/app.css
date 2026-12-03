@@ -370,7 +370,6 @@ main[aria-busy] { opacity: .5; transition: opacity .2s .15s; }
 .segmented button { border: 0; background: transparent; padding: 6px 12px; color: var(--text-2); font-weight: 650; font-size: 13.5px; display: inline-flex; align-items: center; gap: 7px; }
 .segmented button:hover { color: var(--text); background: var(--surface-2); }
 .segmented button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
-.segmented .seg-label { align-self: center; padding: 0 6px 0 8px; color: var(--text-3); font-size: 12.5px; font-weight: 650; }
 .button {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: var(--radius-sm);
   border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); font-weight: 650; font-size: 14px; text-decoration: none; white-space: nowrap;
@@ -539,6 +538,10 @@ html:has(dialog:modal), html:has(dialog:modal) body { overflow: hidden; }
 /* The mode tabs' copy in the top bar (item-detail.js stickyModes): compact, next to the close button. */
 .sheet-top .sheet-top-modes { margin-left: auto; padding: 2px; }
 .sheet-top .sheet-top-modes button { padding: 4px 9px; font-size: 12.5px; }
+.sheet-top .sheet-top-button { margin-left: auto; padding: 4px 10px; font-size: 12.5px; white-space: nowrap; }
+.sheet-top .sheet-top-modes + .sheet-top-button { margin-left: 0; }
+.sheet-top .sheet-top-back { padding: 4px 10px; font-size: 12.5px; white-space: nowrap; }
+.sheet-top .sheet-top-back:not([hidden]) + span { margin-right: auto; }
 @container page (max-width: 560px) { .sheet-top.has-modes > span { display: none; } }
 .sheet-content { padding: 20px 20px 40px; display: grid; gap: 20px; }
 .detail-id { display: flex; gap: 14px; align-items: center; }
@@ -703,6 +706,95 @@ html:has(dialog:modal), html:has(dialog:modal) body { overflow: hidden; }
 .ballistic-block[open] > summary { margin-bottom: 8px; }
 .ballistic { display: grid; gap: 14px; margin-bottom: 16px; }
 .ballistic h4 { font-size: 13.5px; font-weight: 750; color: var(--text); }
+/* Strike simulation (strike-sim.js): stats, a top-down impact map, a timeline and the playback controls. */
+.strike-sim-block { container-type: inline-size; }
+.strike-sim-block[open] > summary { margin-bottom: 8px; }
+.strike-sim { display: grid; gap: 12px; }
+/* The numbers are a .detail-grid table like the key stats; four or five across when there is room. */
+.strike-sim-stats dd { font-variant-numeric: tabular-nums; }
+@container (min-width: 520px) { .detail-grid.strike-sim-stats { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } .detail-grid.strike-sim-stats > div:last-child:nth-child(odd) { grid-column: auto; } }
+.strike-sim-field { position: relative; height: 300px; background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+.strike-sim-field > svg, .strike-sim-tl > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The timeline and the playback controls share one panel, so the ticks stand on a background (user request 2026-11-28). */
+.strike-sim-player { display: grid; gap: 4px; padding: 6px 12px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.strike-sim-tl { position: relative; height: 40px; }
+.strike-sim .lbl text { font-size: 11px; font-weight: 750; fill: var(--text-2); stroke: var(--field); stroke-width: 3px; stroke-linejoin: round; paint-order: stroke; }
+.strike-sim-ctl { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.strike-sim-ctl input[type=range] { flex: 1 1 140px; accent-color: var(--accent); }
+.strike-sim-ctl output { min-width: 5.5em; font: 700 15px/1 var(--cond); color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.strike-sim-option { display: flex; gap: 6px 8px; align-items: center; }
+.strike-sim-option > span { flex: none; font-size: 13px; font-weight: 650; color: var(--text-2); }
+.strike-sim-cap { font-size: 13.5px; color: var(--text-2); }
+.strike-sim-cap b { color: var(--text); }
+.strike-sim .caption { font-size: 12.5px; color: var(--text-3); }
+@container (max-width: 420px) { .strike-sim-field { height: 260px; } }
+/* 'At a glance' under a toggle (the arrow and heading come from .planet-effects): every simulated orbital and
+   Eagle, the open one marked. */
+.strike-sim-compare[open] { display: grid; gap: 8px; }
+.strike-sim-compare td { font-variant-numeric: tabular-nums; }
+.strike-sim-compare tr[aria-current="true"] { background: var(--accent-soft); }
+/* Blast placement simulation (blast-sim.js) in the enemy matchup: a top and a side view of the part shapes with the
+   blast's circles, the totals and a table by part. */
+.blast-sim-block { container-type: inline-size; }
+.blast-sim-block[open] > summary { margin-bottom: 8px; }
+blast-sim { display: grid; gap: 12px; }
+.blast-sim-ctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 12px; }
+.blast-sim-ctl label { display: grid; gap: 4px; font-size: 12.5px; font-weight: 650; color: var(--text-3); }
+.blast-sim-ctl select, .blast-sim-ctl input { font: 600 14px var(--font); color: var(--text); background: var(--bg-raise); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 7px 9px; width: 100%; min-width: 0; }
+.blast-sim-xyz { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+/* 3D view (blast-3d.js, three.js) above the three drawings, with a legend of part colours (user request 2026-11-30). */
+.blast-sim-3d { display: grid; gap: 8px; }
+.blast-sim-3d figure { margin: 0; display: grid; gap: 4px; }
+.blast-sim-3d figcaption { font-size: 12.5px; font-weight: 650; color: var(--text-2); display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: space-between; align-items: center; }
+.blast-sim-shapes { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; cursor: pointer; }
+.blast-sim-shapes[hidden] { display: none; }
+.blast-sim-issue { margin: 0; }
+.blast-sim-3d-host { background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; min-height: 260px; touch-action: none; cursor: grab; }
+.blast-sim-3d-host canvas { display: block; }
+.model-3d { display: grid; gap: 8px; margin-top: 8px; }
+.image-viewer .model-3d { margin: 12px 0; }
+model-3d:not(:defined), model-3d:empty { display: block; min-height: 300px; } /* its place until it scrolls into view and loads */
+.model-3d-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; }
+.model-3d-host { background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; min-height: 260px; touch-action: none; cursor: grab; }
+.model-3d-host canvas { display: block; }
+.blast-sim-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--text-2); }
+.blast-sim-legend li { display: flex; align-items: center; gap: 6px; }
+.blast-sim-legend i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line-strong); }
+.blast-sim-views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.blast-sim-views figure { margin: 0; display: grid; gap: 4px; }
+.blast-sim-views figcaption { font-size: 12.5px; font-weight: 650; color: var(--text-2); }
+.blast-sim-views svg { display: block; width: 100%; height: 300px; background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm); touch-action: none; cursor: crosshair; }
+.blast-sim-views .grid { stroke: var(--line); }
+.blast-sim-views .ground { stroke: var(--line-strong); stroke-width: 1.5; }
+.blast-sim-views .body { fill: var(--text-3); stroke: none; }
+.blast-sim-views .zone { fill: var(--text-3); stroke: var(--text-3); }
+.blast-sim-views .hit { fill: var(--bleed); stroke: var(--bleed); }
+/* A thin outline in the field colour keeps overlapping parts apart (capsules are drawn as strokes, so not them). */
+.blast-sim-views polygon.hit, .blast-sim-views circle.hit, .blast-sim-views polygon.zone, .blast-sim-views circle.zone { stroke: var(--field); stroke-width: .8; stroke-opacity: .9; }
+.blast-sim-views .cap { fill: none; stroke-linecap: round; }
+/* A part in range the blast cannot see (another part or the body is in the way). */
+.blast-sim-views .hidden { stroke-dasharray: 3 3; stroke-width: 1.2; fill-opacity: .08; }
+/* The part under the pointer, in every view and the table. */
+.blast-sim-views .focus > * { stroke: var(--accent); stroke-width: 2.5; stroke-opacity: 1; }
+.blast-sim-table tr.focus > * { background: var(--accent-soft); }
+.blast-sim-views .ray { stroke: var(--bleed); stroke-width: 1; stroke-opacity: .7; }
+.blast-sim-views .ray-end { fill: var(--bleed); }
+.blast-sim-views .outer { fill: var(--bleed); fill-opacity: .06; stroke: var(--bleed); stroke-dasharray: 4 4; }
+.blast-sim-views .inner { fill: var(--bleed); fill-opacity: .12; stroke: var(--bleed); }
+.blast-sim-views .centre { fill: var(--accent); stroke: var(--field); stroke-width: 2; }
+.blast-sim-views .scale { stroke: var(--text-2); stroke-width: 1.6; }
+.blast-sim-views text { font: 650 11px var(--font); fill: var(--text-2); stroke: var(--field); stroke-width: 3px; paint-order: stroke; }
+.blast-sim-stats dd { font-variant-numeric: tabular-nums; }
+@container (min-width: 520px) { .detail-grid.blast-sim-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } .detail-grid.blast-sim-stats > div:last-child:nth-child(odd) { grid-column: auto; } }
+.blast-sim-verdict { font-size: 14px; color: var(--text-2); }
+.blast-sim-air { color: var(--blocked); font-weight: 700; }
+.blast-sim-verdict b { color: var(--text); }
+.blast-sim-table td, .blast-sim-table th { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.blast-sim-table tr.off td, .blast-sim-table tr.off th { color: var(--text-3); }
+/* The round's direct hit, above the blast rows (user request 2026-11-30). */
+.blast-sim-table tr.strike > * { font-weight: 700; border-bottom: 2px solid var(--line-strong); }
+@container (max-width: 900px) { .blast-sim-views { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 560px) { .blast-sim-views { grid-template-columns: minmax(0, 1fr); } .blast-sim-views svg { height: 260px; } }
 /* Recoil simulation (recoil-sim.js). */
 .recoil-sim-block { container-type: inline-size; }
 .recoil-sim-block[open] > summary { margin-bottom: 8px; }
@@ -715,6 +807,9 @@ html:has(dialog:modal), html:has(dialog:modal) body { overflow: hidden; }
 .recoil-sim-option > span { flex: none; min-width: 56px; padding-top: 9px; font-size: 13px; font-weight: 650; color: var(--text-2); }
 .recoil-sim-option .segmented { min-width: 0; }
 .recoil-sim-option .segmented button { padding: 5px 6px; font-size: 12px; gap: 4px; }
+/* When the choices wrap to a second row, each row stretches across the box so no empty corner is left (Coyote
+   underbarrels, user request 2026-11-30). */
+.recoil-sim-option .segmented button { flex: 1 1 auto; justify-content: center; }
 .recoil-sim-option .button { flex: none; }
 .opt-default { font-size: 10.5px; opacity: .75; margin-left: 3px; }
 .recoil-sim-view { grid-area: view; width: 100%; max-width: 320px; aspect-ratio: 1; border-radius: 2px; }
@@ -755,6 +850,7 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
   section.ballistic-block .ballistic > .detail-grid > div:nth-child(4n) { border-right: 0; }
   section.ballistic-block .ballistic > .ballistic-charts { grid-column: 1; padding: 0 0 18px 18px; align-content: stretch; }
   section.ballistic-block .ballistic > .compare-scroll { grid-column: 2; margin: 0 18px 18px 0; align-self: start; }
+  section.ballistic-block .ballistic > .arc-scroll { grid-column: 1 / -1; margin: 0 18px 18px; }
 }
 .ballistic-chart { margin: 0; padding: 12px 12px 6px; border-radius: var(--radius); background: var(--bg-raise); border: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; }
 .ballistic-chart figcaption { font-size: 12.5px; font-weight: 700; color: var(--text-2); margin-bottom: 4px; }
@@ -769,6 +865,10 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .compare-table.ballistic-table td, .compare-table.ballistic-table th { white-space: nowrap; padding: 7px 10px; }
 .compare-table.ballistic-table thead th { font-size: 13px; }
 .compare-table.ballistic-table tbody th { width: auto; }
+/* Range by angle (user request 2026-11-30): the farthest angle stands out. */
+.ballistic-table caption { caption-side: top; text-align: left; padding: 0 0 6px; font-size: 12.5px; font-weight: 700; color: var(--text-2); }
+.ballistic-table tr[data-best] :is(th, td) { color: var(--accent-text); font-weight: 750; }
+.ballistic-table tr[data-best] small { font-weight: 650; }
 @container page (max-width: 480px) {
   section.ballistic-block .ballistic-table :is(th, td) { padding: 6px; white-space: normal; }
 }
@@ -816,6 +916,24 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .picker-toggle { display: none; }
 
 .enemy-hero { display: grid; grid-template-columns: 140px 1fr; gap: 20px; padding: 18px; align-items: center; }
+.enemy-hero { position: relative; }
+.enemy-hero .hero-zoom { position: absolute; top: 8px; left: 8px; width: 30px; height: 30px; }
+.render-gallery img { object-fit: contain; max-height: 70vh; }
+.view-tabs { justify-self: start; }
+.view-tabs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.view-tabs-row .caption[hidden] { display: none; }
+/* In a tab, the 3D model sits as close as the picture does; its how-to is on the tab row. */
+.view-pane .model-3d { margin: 0; }
+.view-pane .model-3d-head:not(:has(.segmented)) { display: none; }
+.view-pane .model-3d-head .caption { display: none; }
+.view-pane[hidden] { display: none !important; }
+.demo-images-body { display: grid; gap: 12px; justify-items: start; }
+.demo-images-body figure { margin: 0; width: 100%; }
+.demo-images-body figure[hidden] { display: none; }
+.demo-images-body img { max-height: 70vh; object-fit: contain; }
+.demo-art { position: relative; flex: none; }
+.demo-art img { width: 140px; height: 110px; object-fit: contain; display: block; margin-left: 22px; }
+.demo-art .hero-zoom { position: absolute; top: -8px; left: -8px; width: 30px; height: 30px; }
 .enemy-hero img { width: 140px; height: 110px; object-fit: contain; }
 .enemy-hero h1 { font-size: 26px; font-weight: 800; margin: 2px 0 6px; }
 .enemy-hero .note { max-width: none; }
@@ -908,7 +1026,8 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .part-photo img { position: absolute; max-width: none; }
 .part-photo:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .part-photo .zoom { position: absolute; right: 4px; bottom: 4px; width: 22px; height: 22px; border-radius: 5px; background: rgba(0, 0, 0, .6); color: #fff; display: grid; place-items: center; }
-.part-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border-radius: 7px; overflow: hidden; border: 1px solid var(--line); }
+/* Six cells (health, armor, durability, explosive resistance, % to main, transfer cap) in 3 x 2 (user request 2026-11-30). */
+.part-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border-radius: 7px; overflow: hidden; border: 1px solid var(--line); }
 .part-stats div { background: var(--surface-2); padding: 6px 8px; }
 .part-stats dt { font-size: 10.5px; color: var(--text-3); font-weight: 650; }
 .part-stats dd { margin: 0; font-size: 13.5px; font-weight: 750; white-space: nowrap; }
@@ -941,10 +1060,16 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .tile b { font-size: 14px; line-height: 1.3; display: block; }
 .tile small { font-size: 11.5px; }
 .force-scale { display: grid; gap: 8px; }
-.force-row { display: grid; grid-template-columns: minmax(110px, 180px) 1fr 56px; gap: 12px; align-items: center; font-size: 13.5px; }
-.force-bar { height: 10px; border-radius: 99px; background: var(--surface-3); position: relative; overflow: hidden; }
-.force-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 40%, transparent), var(--accent)); }
-.force-row b { text-align: right; }
+/* The number sits right after its bar (user request 2026-12-03). */
+.force-row { display: grid; grid-template-columns: minmax(110px, 180px) minmax(0, 300px) 1fr; gap: 12px; align-items: center; font-size: 13.5px; }
+/* Six blocks of 10 demolition force each (MAX_FORCE 60; user request 2026-12-03). */
+.force-bar { width: 100%; height: 10px; background: var(--surface-3); position: relative; overflow: hidden;
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(100% / 6 - 3px), transparent calc(100% / 6 - 3px) calc(100% / 6));
+  mask: repeating-linear-gradient(90deg, #000 0 calc(100% / 6 - 3px), transparent calc(100% / 6 - 3px) calc(100% / 6)); }
+/* One colour scale over the whole bar (the fill's background-size is set to the full 60): a brighter start than the
+   old 40% mix, about what 20 used to show, to an orange-leaning yellow at 60 (user request 2026-12-03). */
+.force-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 65%, transparent), var(--accent) 60%, color-mix(in srgb, var(--accent) 55%, #f08c00)) left / auto 100% no-repeat; }
+.force-row b { text-align: left; }
 .result-groups { display: grid; gap: 22px; }
 .result-group h3 { font-size: 15px; font-weight: 800; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
 .result-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
@@ -1071,6 +1196,8 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .group-tabs { margin: -4px 0 10px; }
 /* Armor tab: one clipped panel per passive, its effect lines, then the armor sets. */
 .armor-tools { display: grid; gap: 10px; }
+/* The weight buttons and the base stats' armor weight buttons only as wide as their labels, as the gear groups. */
+#armor-filters > .segmented, .armor-base-body > .segmented { justify-self: start; width: fit-content; max-width: 100%; }
 .armor-passive-filter { flex-wrap: wrap; }
 .armor-passive-filter .chip { height: 32px; padding: 0 12px; font-size: 13px; }
 .armor-passives { display: grid; gap: 16px; }
@@ -1462,7 +1589,7 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
   .part-photo { width: 100%; }
   .part-stats { grid-template-columns: repeat(2, 1fr); }
   .force-row { grid-template-columns: 1fr 48px; }
-  .force-row .force-bar { grid-column: 1 / -1; grid-row: 2; }
+  .force-row .force-bar { grid-column: 1 / -1; grid-row: 2; width: 50%; }
   .brand-text { font-size: 15px; }
   /* Room for the language button: phones have no "/" key to hint at, and the
      footer keeps the link to "how the numbers work". */
