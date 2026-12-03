@@ -18,13 +18,13 @@ import { L, T, lang } from '../../core/i18n.js';
 // a row's photo opens every value with those notes (openAnatomy). Folded by default; stays open across
 // enemies once opened.
 const ANATOMY_COLUMNS = [
-  ['name', L('부위', 'Part'), L('개수(×2 등)가 붙은 부위는 하나하나 체력이 따로 있습니다. 개수가 없는 부위들은 체력을 함께 씁니다(위키 표 안내).', 'Each part with a count has its own health. Parts without a count share health pools (wiki table note).')],
+  ['name', L('부위', 'Part'), L('개수(×2 등)가 붙은 부위는 하나하나 체력이 따로 있습니다. 개수가 없는 부위들은 체력을 함께 씁니다.', 'Each part with a count has its own health. Parts without a count share health pools (wiki table note).')],
   ['hp', L('체력', 'Health'), L('부위의 체력입니다. ‘본체’로 적힌 부위는 체력이 따로 없고, 받은 피해가 모두 본체 체력으로 갑니다. 난이도에 따라 달라지면 가장 높은 난이도의 값입니다.', 'The part\'s health. Parts listed as "Main" have no health of their own: all damage dealt to them goes to the Main health pool. Where it changes with difficulty, the highest difficulty\'s value.')],
   ['armor', L('장갑', 'Armor'), L('공격의 관통(AP)이 장갑보다 낮으면 피해가 들어가지 않고, 같으면 65%, 높으면 100%가 들어갑니다.', 'An attack with armor penetration (AP) below the armor deals no damage; equal AP deals 65%, higher AP 100%.')],
   ['durability', L('내구도', 'Durability'), L('무기의 일반 피해와 내구 피해가 섞이는 비율입니다. 내구도 X%인 부위에는 일반 피해 × (100 − X)% + 내구 피해 × X%가 들어갑니다. 높을수록 내구 피해가 큰 무기가 유리합니다.', 'How a weapon\'s normal and durable damage blend. A part with X% durability takes normal damage × (100 − X)% + durable damage × X%. The higher it is, the more weapons with high durable damage pay off.')],
   ['toMain', L('본체 전달', 'To main'), L('부위에 준 피해 중 본체 체력에도 함께 들어가는 비율입니다. 0%면 넘어가지 않습니다. ‘-’는 본체 자신이거나 해당하지 않는 줄입니다.', 'The share of damage dealt to the part that also goes to Main health. At 0% nothing passes on. "-" is Main itself or does not apply.')],
   ['cap', L('전달 상한', 'Overflow cap'), L('‘예’면 본체로 넘어가는 피해가 이 부위의 체력과 출혈 체력을 합한 만큼으로 제한됩니다. ‘아니오’면 제한이 없습니다.', 'If "Yes", damage passed to Main is capped by the combined health and constitution of the part. "No" means no cap.')],
-  ['fatal', L('치명', 'Fatal'), L('‘예’면 이 부위를 부수면 적이 죽습니다. ‘쓰러뜨림’은 부술 때 적이 쓰러지거나 떨어지는 부위입니다. 아래 줄은 출혈 체력(위키 Constitution)으로, 체력이 바닥난 뒤에 쓰이는 두 번째 체력입니다. 총량, 초당 감소량, 그대로 두었을 때 다 줄어드는 시간(총량 ÷ 초당 감소량)이며, 본체나 치명 부위라면 그때 죽습니다. 초당 0이면 줄지 않아 추가 체력처럼 작동합니다.', 'If "Yes", destroying this part kills the enemy. "Downs" marks a part that knocks the enemy down or out of the sky. The lines below are the constitution: a second health pool used once Main or limb health is depleted, given as its total, its decay a second and how long it takes to run out when left alone (total / decay); for Main or a fatal part the enemy dies then. At 0/s it never decays and works as extra health.')],
+  ['fatal', L('치명', 'Fatal'), L('‘예’면 이 부위를 부수면 적이 죽습니다. ‘쓰러뜨림’은 부술 때 적이 쓰러지거나 떨어지는 부위입니다. 아래 줄은 출혈 체력으로, 체력이 바닥난 뒤에 쓰이는 두 번째 체력입니다. 총량, 초당 감소량, 그대로 두었을 때 다 줄어드는 시간(총량 ÷ 초당 감소량)이며, 본체나 치명 부위라면 그때 죽습니다. 초당 0이면 줄지 않아 추가 체력처럼 작동합니다.', 'If "Yes", destroying this part kills the enemy. "Downs" marks a part that knocks the enemy down or out of the sky. The lines below are the constitution: a second health pool used once Main or limb health is depleted, given as its total, its decay a second and how long it takes to run out when left alone (total / decay); for Main or a fatal part the enemy dies then. At 0/s it never decays and works as extra health.')],
   ['exdr', L('폭발 저항', 'ExDR'), L('폭발 피해를 줄이는 비율(0~100%)입니다. 100%면 이 부위는 폭발 피해를 받지 않고 그 폭발이 본체를 노립니다. 이때 폭발 관통이 본체 장갑 이상이어야 하고, 폭발 하나당 한 번만, 그 폭발이 아직 본체에 피해를 주지 않았을 때만 일어납니다.', 'Explosion damage resistance, 0 to 100%. At 100% the part takes no explosion damage and the explosion targets Main instead. That needs explosion AP at or above Main\'s armor, happens once per explosion, and not if the same explosion already damaged Main.')],
 ];
 // Wiki rows with no site part of their own.
@@ -133,7 +133,7 @@ export function attacks(enemy, attacksOpen = false) {
     const parts = [];
     if (attack.damage != null) parts.push(html`${num(attack.damage)}<small>${DAMAGE_TYPES[attack.damageType] ?? ''}${attack.ap != null ? L(`, 관통 ${attack.ap}`, `, AP ${attack.ap}`) : ''}</small>`);
     if (attack.explosion != null) parts.push(html`${L('폭발 피해', 'Blast damage')} ${num(attack.explosion)}<small>${attack.explosionAp != null ? L(`폭발 관통 ${attack.explosionAp}`, `blast AP ${attack.explosionAp}`) : ''}</small>`);
-    return parts.length ? parts : html`<span class="faint">${L('위키 참조', 'See the wiki')}</span>`;
+    return parts.length ? parts : '-';
   };
   const wiki = `https://helldivers.wiki.gg/wiki/${encodeURIComponent(info.page.replaceAll(' ', '_'))}#Weapons_Loadout`;
   return html`<details class="panel fold enemy-details enemy-attacks" data-attacks ${attacksOpen ? raw('open') : ''}><summary><h2>${L('공격 패턴', 'Attacks')}</h2><span class="count">${info.attacks.length}</span></summary>
@@ -281,9 +281,9 @@ export function anatomySheet(enemy, index) {
       ${lang === 'en' ? '' : html`<p class="faint">${L('위키 이름', 'Wiki name')}: ${row.name}${row.count ? ` (${row.count})` : ''}</p>`}
       ${tips.map(tip => html`<p class="muted">${tip}</p>`)}${notes.map(note => html`<p class="muted">${note}</p>`)}
       ${photo ? viewTabs([['photo', L('2D 사진', '2D photo'), photo.kind === 'capture'
-        ? html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${name} — 색칠된 영역이 이 부위`, `${T(enemy.name)} ${row.name} — the colored area is this part`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${L('위키에 이 부위의 이미지가 없어 이 사이트의 3D 모델로 그렸습니다.', "The wiki has no image of this part: drawn from this site's 3D model.")}</span></figure>`
+        ? html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${name} — 색칠된 영역이 이 부위`, `${T(enemy.name)} ${row.name} — the colored area is this part`)}" width="${photo.width}" height="${photo.height}" decoding="async"></figure>`
         : photo.kind === 'render'
-        ? html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} 게임 모델 · ${name}`, `${T(enemy.name)} game model · ${row.name}`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${L('위키에 이 부위의 이미지가 없어 게임 모델 그림을 보여 줍니다.', 'The wiki has no image of this part: a render of the game model.')}</span></figure>`
+        ? html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} 게임 모델 · ${name}`, `${T(enemy.name)} game model · ${row.name}`)}" width="${photo.width}" height="${photo.height}" decoding="async"></figure>`
         : html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${name} — 색칠된 영역이 이 부위`, `${T(enemy.name)} ${row.name} — the colored area is this part`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${external(photo.source, L('위키 원본 이미지', 'Original wiki image'))}</span></figure>`], ['model', L('3D 모델', '3D model'), anatomyModel(enemy, row)]])
         : html`${html`<p class="faint">${L('위키에 이 부위의 이미지가 없습니다.', 'The wiki has no image of this part.')}</p>`}${anatomyModel(enemy, row)}`}
       <dl class="anatomy-facts">${ANATOMY_COLUMNS.slice(1).map(([key, label, tip]) => html`<div><dt>${label}</dt><dd><b>${cells[key]}</b><p>${tip}</p></dd></div>`)}</dl>

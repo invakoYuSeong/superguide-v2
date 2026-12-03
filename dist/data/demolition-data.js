@@ -73,8 +73,8 @@ export const demolitionProfiles = {
   'anti-materiel': profile(shot(20, null, { damage: combatDamage('anti-materiel', 'standard') })),
   // Not yet in the wiki Demolition summary (revision 138005); the force is the
   // datamine's demo value, which matches that summary for the Anti-Materiel Rifle (20).
-  'apex': profile(shot(30, null, { damage: combatDamage('apex', 'standard') }), { source: wiki('Module:Decodedata-Attacks/weapons_data.json'), note: '철거력 30은 위키 데이터마이닝 값입니다(패치 1.007.202에서 15→30). 위키 철거 문서의 종합표에는 아직 이 무기가 없습니다.' }),
-  'nova': profile(shot(17, null, { damage: combatDamage('nova', 'standard') }), { source: wiki('Module:Decodedata-Attacks/weapons_data.json'), note: '철거력 17은 위키 데이터마이닝 값입니다. 위키 철거 문서의 종합표에는 아직 이 무기가 없습니다.' }),
+  'apex': profile(shot(30, null, { damage: combatDamage('apex', 'standard') }), { source: wiki('Module:Decodedata-Attacks/weapons_data.json') }),
+  'nova': profile(shot(17, null, { damage: combatDamage('nova', 'standard') }), { source: wiki('Module:Decodedata-Attacks/weapons_data.json') }),
   'spear': profile(shot(40, 30, { damage: damage(4000, 4000, 7, 200, 3) }), { source: wiki('FAF-14_Spear'), conditionalAim: true, note: indirect }),
   'laser-cannon': profile(shot(20, null, { directLabel: '광선', note: '광선이 실제로 닿아야 합니다.' })),
   'arc-thrower': profile(shot(20, null, { directLabel: '아크', damage: combatDamage('arc-thrower', 'first-target') }), { conditionalAim: true, note: indirect }),
@@ -122,7 +122,7 @@ export const demolitionProfiles = {
   'eagle-smoke': callIn(shot(40, null, { name: '연막탄 탄체 직격', note: '연막에는 철거력이 없습니다. 탄체를 시설에 직접 맞히는 조건입니다.' })),
   // Direct 50 and blasts 40 / 50 from the attack datamine (S_P, S_P_IE, S_P_E); the Demolition summary table's 40 is the
   // impact blast's (user request 2026-11-26: the 40 belongs to the blasts, not the hit).
-  'eagle-500kg': callIn(shot(50, 50, { name: '폭탄 · 주 폭발', shieldBypass: true, damage: damage(2000, 2000, 7, 1500, 6), note: '공격 datamine 기준으로 폭탄 직격 50, 착탄 폭발(반경 3 m) 40, 주 폭발 50입니다. 위키 종합표의 40은 착탄 폭발의 값입니다. 체력 계산은 착탄 폭발 피해 100을 제외한 보수적인 값입니다.' }), { source: wiki('Eagle_500Kg_Bomb'), conflictingSource: demolitionSource }),
+  'eagle-500kg': callIn(shot(50, 50, { name: '폭탄 · 주 폭발', shieldBypass: true, damage: damage(2000, 2000, 7, 1500, 6), note: '폭탄 직격 50, 착탄 폭발(반경 3 m) 40, 주 폭발 50입니다. 체력 계산에는 착탄 폭발 피해 100을 넣지 않습니다.' }), { source: wiki('Eagle_500Kg_Bomb'), conflictingSource: demolitionSource }),
   'hmg-emplacement': profile(shot(20, null)),
   'at-emplacement': profile(shot(30, 30)),
   'grenadier-battlement': profile(shot(null, 30)),

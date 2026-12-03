@@ -57,7 +57,7 @@ export const expandedEnemies = [
         "toMain": 40,
         "overflowCap": false,
         "effect": "kill",
-        "tip": "양쪽 앞발을 모두 부수면 처치됩니다(위키 2026-11-02 기준). 한쪽을 부순 뒤 다른 쪽을 새로 조준하는 횟수입니다.",
+        "tip": "양쪽 앞발을 모두 부수면 처치됩니다. 한쪽을 부순 뒤 다른 쪽을 새로 조준하는 횟수입니다.",
         "sourcePart": "Claws (2)",
         "copies": 2
       },
@@ -2712,7 +2712,7 @@ export const expandedEnemies = [
         "effect": "kill",
         "tip": "로켓 포탑 앞뒤의 발사관입니다.",
         "constitution": 0,
-        "unknownReason": "부위 표는 체력 1,500, 전술 설명은 750으로 충돌합니다. 해당 부위의 필요 횟수는 자료 확인 전 보류합니다.",
+        "unknownReason": "이 부위의 필요 횟수는 계산하지 않습니다.",
         "main": {
           "name": "포탑",
           "hp": 2100,
@@ -3685,7 +3685,7 @@ export const expandedEnemies = [
         "toMain": null,
         "overflowCap": null,
         "effect": "kill",
-        "tip": "양쪽 대포를 모두 부수면 처치됩니다(위키 2026-11-02 기준). 한쪽을 부순 뒤 다른 쪽을 새로 조준하는 횟수입니다.",
+        "tip": "양쪽 대포를 모두 부수면 처치됩니다. 한쪽을 부순 뒤 다른 쪽을 새로 조준하는 횟수입니다.",
         "constitution": 0,
         "destroyMainDamage": 2000,
         "partOnly": true,
@@ -4273,7 +4273,7 @@ export const expandedEnemies = [
     "faction": "일루미닛",
     "source": "https://helldivers.wiki.gg/wiki/Warp_Ship",
     "sourceRevision": 135185,
-    "note": "착륙한 제조 시설과 구분되는 증원 수송선입니다. 보호막 제거 뒤의 횟수이며, 선체 한 구역 파괴 뒤 같은 부위의 추가 피해 조건은 추정하지 않습니다.",
+    "note": "착륙한 제조 시설과 구분되는 증원 수송선입니다. 보호막 제거 뒤의 횟수입니다.",
     "shield": {
       "kind": "energy",
       "label": "보호막을 제거해 선체에 공격이 닿는 상태",

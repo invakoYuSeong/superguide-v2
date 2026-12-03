@@ -1,7 +1,7 @@
 // Planet tab: environmental conditions, operation modifiers, biomes and status effects.
 //   #/planets?tab=<dss|conditions|hazards|modifiers|biomes|time|status>&b=<id>   (no tab: the first, dss)   (b: scroll to and mark one card of that tab, e.g. a biome)
-import { conditions, gloomLevels, specialEffects, operationModifiers, eventEffects, eventKinds, biomes, statusEffects, hazards, planetsCheckedAt, playablePlanetCount } from '../../data/planets.js';
-import { planetTimeScales, planetTimeMeasuredAt } from '../../data/planet-time.js';
+import { conditions, gloomLevels, specialEffects, operationModifiers, eventEffects, eventKinds, biomes, statusEffects, hazards, playablePlanetCount } from '../../data/planets.js';
+import { planetTimeScales } from '../../data/planet-time.js';
 import { biomeImages } from '../../data/biome-images.js';
 import { hazardImages } from '../../data/hazard-images.js';
 import { html, render, $, $$, badge, external, icon } from '../dom.js';
@@ -175,7 +175,7 @@ const BODIES = { dss: dssTab, conditions: conditionsTab, hazards: hazardsTab, mo
 
 function renderTab() {
   for (const button of $$('[data-planet-tab]', root)) button.setAttribute('aria-pressed', String(button.dataset.planetTab === state.tab));
-  $('.planet-checked', root).textContent = state.tab === 'time' ? L(`행성 ${playablePlanetCount}개 중 ${planetTimeScales.length}개 · ${planetTimeMeasuredAt}`, `${planetTimeScales.length} of ${playablePlanetCount} planets · ${planetTimeMeasuredAt}`) : L(`자료 확인 ${planetsCheckedAt}`, `Checked ${planetsCheckedAt}`);
+  $('.planet-checked', root).textContent = state.tab === 'time' ? L(`행성 ${playablePlanetCount}개 중 ${planetTimeScales.length}개`, `${planetTimeScales.length} of ${playablePlanetCount} planets`) : '';
   render($('#planet-body', root), BODIES[state.tab]());
   const marked = state.biome && ($(`#biome-${state.biome}`, root) || $(`#planet-${state.biome}`, root));
   if (marked) requestAnimationFrame(() => marked.scrollIntoView({ block: 'center' }));
@@ -188,7 +188,7 @@ export function mount(container, context) {
   render(root, html`<div class="page-head"><div><div class="eyebrow">Planets</div><h1>${L('행성', 'Planets')}</h1>
     <p>${L('출격할 행성의 민주주의 우주 정거장, 환경 조건, 환경 위험 요소, 작전 제한 조건, 생물군계, 시간 배율, 상태 이상을 정리했습니다.', 'The Democracy Space Station, environmental conditions, hazards, operation modifiers, biomes, clock speeds and status effects of the planets you drop on.')}</p></div></div>
     <div class="planet-head"><div class="segmented planet-tabs" role="group" aria-label="${L('행성 정보', 'Planet info')}">${TABS.map(tab => html`<button type="button" data-planet-tab="${tab.id}">${icon(tab.icon, 16)} ${tab.name}</button>`)}</div>
-      <span class="planet-checked">${L(`자료 확인 ${planetsCheckedAt}`, `Checked ${planetsCheckedAt}`)}</span></div>
+      <span class="planet-checked"></span></div>
     <div id="planet-body"></div>`);
   root.addEventListener('click', event => {
     if (event.target.closest('[data-time-sort]')) {

@@ -1,7 +1,7 @@
 // Boosters tab of the gear view.
 //   #/gear?tab=boosters&b=<booster>   (b: scroll to and mark one booster)
 // Loaded on demand by gear.js.
-import { boosters, boostersCheckedAt } from '../../data/boosters.js';
+import { boosters } from '../../data/boosters.js';
 import { warbonds } from '../../data/warbonds.js';
 import { html, render, $, external } from '../dom.js';
 import { L, lang } from '../../core/i18n.js';
@@ -29,7 +29,7 @@ function boosterCard(booster, focus) {
 /** Renders the boosters tab into panel. state.focus marks one booster. */
 export function renderBoosters(panel, { state }) {
   const focus = boosters.some(item => item.id === state.focus) ? state.focus : '';
-  render(panel, html`<div class="arsenal-meta"><span role="status">${L('분대 전원에게 적용', 'Each applies to the whole squad')}</span><span>${L(`자료 확인 ${boostersCheckedAt}`, `Checked ${boostersCheckedAt}`)}</span></div>
+  render(panel, html`<div class="arsenal-meta"><span role="status">${L('분대 전원에게 적용', 'Each applies to the whole squad')}</span></div>
     <ul class="info-list">${boosters.map(booster => boosterCard(booster, focus))}</ul>`);
   const marked = focus && $(`#booster-${focus}`, panel);
   if (marked) requestAnimationFrame(() => marked.scrollIntoView({ block: 'center' }));

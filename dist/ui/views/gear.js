@@ -5,7 +5,7 @@
 //   #/gear?tab=armor&w=<light|medium|heavy>&a=<armor>&d=<armor>&q=<text>   (body armor grouped by passive, gear-armor.js; d: open its details; q: search)
 //   #/gear?tab=boosters&b=<booster>   (boosters, gear-boosters.js)
 //   #/gear?tab=modules&u=<module>   now opens the stratagem view's ship module tab (#/arsenal?tab=modules, user request 2026-11-26)
-import { personalWeapons, personalWeaponsCheckedAt } from '../../data/personal-weapons.js';
+import { personalWeapons } from '../../data/personal-weapons.js';
 import { throwableStats } from '../../data/game-catalog.js';
 import { structures } from '../../data/structures.js';
 import { personalProfiles } from '../../data/personal-profiles.js';
@@ -93,8 +93,6 @@ const apText = w => {
   return w.ap != null && w.splashAp != null && w.splashAp !== w.ap ? `AP ${w.ap}/${w.splashAp}` : `AP ${ap}`;
 };
 // How a throwable goes off: timer, impact, proximity or a choice of timers.
-// Names of the fields a wiki-difference callout can mention (infoboxConflicts), instead of the raw field name.
-const CONFLICT_FIELDS = { spareMags: ['예비 탄창', 'Spare magazines'], radius: ['폭발 반경', 'Blast radius'] };
 export const fuseText = w => w.fuseType === 'impact' ? L('충격식', 'Impact') : w.fuseType === 'proximity' ? L('근접 감지', 'Proximity') : w.fuseType === 'selectable' && w.fuseOptions?.length ? L(`${w.fuseOptions.map(num).join('/')}초 선택`, `${w.fuseOptions.map(num).join('/')}s selectable`) : w.fuse != null ? `${num(w.fuse)}${L('초', 's')}` : null;
 const isUtility = w => w.direct == null && w.splash == null && w.dot?.perSecond == null;
 // What the main hit is, for its labels (user request 2026-11-26): an arc, a laser beam, a flame spray or a direct hit.
@@ -292,7 +290,7 @@ function detailRows(w) {
   const kind = hitKind(w);
   // A flame spray: the wiki's damage per second while the flames touch, then one particle (user request 2026-11-26).
   if (kind === 'spray' && w.dot?.perSecond != null) {
-    add(L('화염 피해', 'Fire damage'), num(w.dot.perSecond), perSecond, L('불길이 닿는 동안 · 위키 표기', 'While the flames touch · wiki value'));
+    add(L('화염 피해', 'Fire damage'), num(w.dot.perSecond), perSecond, L('불길이 닿는 동안', 'While the flames touch · wiki value'));
     rows.at(-1).icon = 'fire';
   }
   if (w.direct != null && w.damageKind === 'dps') add(L('광선 피해', 'Beam damage'), num(w.direct), perSecond, L('광선이 닿는 동안', 'While the beam is on target'));
@@ -623,7 +621,6 @@ function apBadge(w) {
 
 export function weaponDetail(w, { header = null, titleId = 'sheet-title', variant = state.variant, expandable = false, expanded = false } = {}) {
   const group = groupOf(w.category);
-  const conflicts = w.infoboxConflicts || [];
   const image = weaponImages[w.id];
   const modes = personalProfiles[w.id]?.modes || [];
   const current = modes.find(m => m.id === variant) || modes[0];
@@ -662,14 +659,12 @@ export function weaponDetail(w, { header = null, titleId = 'sheet-title', varian
     ${ballistics}
     ${recoilSimBlock(`gear/${w.id}`, expanded, expanded ? {} : { hideFor: modes.filter(m => NO_RECOIL_SIM.includes(m.id)).map(m => m.id), current: current?.id })}
     ${attachmentTable(w, expanded)}
-    ${conflicts.length ? html`<div class="callout warn"><h3>${L('위키 페이지 표시값과 다름', 'Differs from the wiki page')}</h3><p>${conflicts.map(c => L(`${c.label || CONFLICT_FIELDS[c.field]?.[0] || c.field}: 데이터 ${Array.isArray(c.db) ? c.db.join('~') : c.db} / 페이지 ${c.raw ?? c.infobox}`, `${T(c.label) || CONFLICT_FIELDS[c.field]?.[1] || c.field}: data ${Array.isArray(c.db) ? c.db.join('~') : c.db} / page ${c.raw ?? c.infobox}`)).join(' · ')}. ${L('더 최신인 게임 데이터 값을 표시합니다.', 'The newer game data value is shown.')}</p></div>` : ''}
     ${w.playerNotes?.length ? html`<section class="block"><h3>${L('알아 둘 점', 'Good to know')}</h3><ul class="notes">${w.playerNotes.map(note => html`<li>${note}</li>`)}</ul></section>` : ''}
     <div class="links">
       ${w.category !== 'throwable' || w.splash != null ? html`<a class="button primary" href="#/enemy?w=${w.id}">${icon('enemy', 18)} ${L('적 대응 계산', 'Shots to kill')}</a>` : ''}
       <a class="button" href="${raw(loadoutHref({ [slotOf(w)]: w.id }))}">${icon('gear', 18)} ${L('로드아웃에 넣기', 'Add to loadout')}</a>
     </div>
     <div class="sources">
-      <span>${L('자료 확인', 'Checked')} ${personalWeaponsCheckedAt}</span>
       ${external(w.source, L('위키 항목', 'Wiki page'))}
       ${image ? external(image.source, L('이미지 원본', 'Image source')) : ''}
     </div>

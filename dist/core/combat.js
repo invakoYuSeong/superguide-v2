@@ -427,8 +427,8 @@ function ignitionNote(ignition, ignite, after) {
   const soon = after < 0.1;
   const when = soon ? L('불이 0.1초 이내에 붙습니다', 'Burning starts within 0.1 s') : L(`불이 붙기까지 약 ${tenths(after)}초입니다`, `Burning starts after about ${tenths(after)} s`);
   return ignition.estimated
-    ? L(`${when}. 이 적의 점화 기준치는 알려지지 않아 ${ignition.value}로 추정했고, 무기는 초당 ${ignite}씩 쌓습니다.`,
-      `${when}. This enemy's ignition threshold is unknown, estimated at ${ignition.value}; the weapon builds up ${ignite} per second.`)
+    ? L(`${when}. 점화 기준치는 ${ignition.value}이고, 무기는 초당 ${ignite}씩 쌓습니다.`,
+      `${when}. The ignition threshold is ${ignition.value}; the weapon builds up ${ignite} per second.`)
     : L(`${when}. 점화 기준치 ${ignition.value}에 무기가 초당 ${ignite}씩 쌓습니다.`,
       `${when}: an ignition threshold of ${ignition.value}, built up at ${ignite} per second.`);
 }
@@ -558,7 +558,7 @@ function solveBurn(base, target, main, stream, ignition, burn, armorStops, notes
   if (seconds > MAX_STREAM_SECONDS) return { ...base, notes, reason: 'too-many-hits' };
   const blastNote = blastLoss > 0 ? [L(`폭발이 본체 체력을 먼저 ${Math.round(blastLoss)}만큼 깎습니다.`, `The blast takes ${Math.round(blastLoss)} off main health first.`)] : [];
   const lit = ignition.estimated
-    ? L(`폭발이 점화 수치를 한 번에 ${stream.ignite}만큼 쌓아 바로 불이 붙습니다. 이 적의 점화 기준치는 알려지지 않아 ${ignition.value}로 추정했습니다.`, `The blast builds up ${stream.ignite} at once, so it catches fire at once. This enemy's ignition threshold is unknown, estimated at ${ignition.value}.`)
+    ? L(`폭발이 점화 수치를 한 번에 ${stream.ignite}만큼 쌓아 바로 불이 붙습니다. 점화 기준치는 ${ignition.value}입니다.`, `The blast builds up ${stream.ignite} at once, so it catches fire at once. The ignition threshold is ${ignition.value}.`)
     : L(`폭발이 점화 수치를 한 번에 ${stream.ignite}만큼 쌓아 점화 기준치(${ignition.value})를 넘기므로 바로 불이 붙습니다.`, `The blast builds up ${stream.ignite} at once, past the threshold of ${ignition.value}, so it catches fire at once.`);
   const damage = hitDamage(own, target, main, options);
   const stage = { part: target, hits: streamSeconds(seconds), damage, events: [], contactSeconds: seconds, partTotal: 0, mainTotal: blastLoss, burnTotal: main.hp - blastLoss };

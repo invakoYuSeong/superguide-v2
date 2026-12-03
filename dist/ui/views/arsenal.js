@@ -1,5 +1,5 @@
 // Stratagem catalogue: filter, sort, detail sheet and side-by-side comparison.
-import { stratagems, stratagemById, categories, categoryOf, apBands, apBandOf, withVariant, variantOf, CHECKED_AT } from '../../core/catalog.js';
+import { stratagems, stratagemById, categories, categoryOf, apBands, apBandOf, withVariant, variantOf } from '../../core/catalog.js';
 import { search, stratagemFields, collabKeywords } from '../../core/search.js';
 import { warbondSources } from '../../data/warbond-sources.js';
 import { num, strongest } from '../../core/explain.js';
@@ -328,11 +328,10 @@ function ammoCells(item) {
     : item.noReload === 'expendable' ? L('재장전 없음 · 다 쓰면 버림', 'No reload · thrown away when empty') : '';
   // An emplacement's own line (data-equipment.js ammoNote): its guns and that it never reloads.
   const ownNote = item.ammoNote ? T(item.ammoNote) : '';
-  const wikiNote = item.magazineWiki != null ? L(`게임 데이터 기준 · 위키 표기 ${num(item.magazineWiki)}`, `Game data · wiki says ${num(item.magazineWiki)}`) : '';
   return [
     // durableText: a range in place of one number (Railgun Unsafe Mode).
     item.durable != null ? cell(tipLabel(L('내구 피해', 'Durable damage'), item.durableText ? durableNote() : durableNote(item.direct, item.durable)), item.durableText ?? num(item.durable), item.damageKind === 'dps' ? '/s' : '', L('단단한 부위에 들어가는 피해', 'Damage against durable parts')) : '',
-    item.magazine != null ? cell(item.fuel ? L('연료', 'Fuel') : item.gas ? L('가스', 'Gas') : L('용량', 'Capacity'), num(item.magazine), item.fuel || item.gas ? '' : item.countUnit ? L('개', '') : L('발', ''), [ownNote, spare, wikiNote].filter(Boolean).join(' · ')) : '',
+    item.magazine != null ? cell(item.fuel ? L('연료', 'Fuel') : item.gas ? L('가스', 'Gas') : L('용량', 'Capacity'), num(item.magazine), item.fuel || item.gas ? '' : item.countUnit ? L('개', '') : L('발', ''), [ownNote, spare].filter(Boolean).join(' · ')) : '',
     item.magazine == null && item.spareMags != null ? cell(item.fuel ? L('예비 연료통', 'Spare tanks') : L('예비 탄창', 'Spare magazines'), num(item.spareMags), L('개', ''), L('최대 보유', 'Maximum carried')) : '',
     item.magazine == null && item.spareRounds != null ? cell(L('예비탄', 'Spare rounds'), num(item.spareRounds), L('발', ''), L('최대 보유', 'Maximum carried')) : '',
     // Beam weapons that heat up (datamine heatdata, stratagem-stats.js): how long they fire in a row before
@@ -769,7 +768,6 @@ export function stratagemDetail(item, { demolition = false, force = null, header
       ${compare ? html`<button class="button ghost" type="button" data-compare="${item.id}" aria-pressed="${inCompare}">${icon(inCompare ? 'check' : 'plus', 18)} ${inCompare ? L('비교에 담김', 'Added to compare') : L('비교에 담기', 'Add to compare')}</button>` : ''}
     </div>
     <div class="sources">
-      <span>${L('자료 확인', 'Checked')} ${item.defense?.checkedAt || CHECKED_AT}${item.patch ? L(` · 위키 갱신 패치 ${item.patch}`, ` · wiki updated for patch ${item.patch}`) : ''}</span>
       ${external(item.source, L('위키 항목', 'Wiki page'))}
       ${wikiIcons[item.id] ? external(wikiIcons[item.id].source, L('아이콘 원본', 'Icon source')) : ''}
       ${item.extraSource ? external(item.extraSource, L('추가 수치 근거', 'Extra source')) : ''}

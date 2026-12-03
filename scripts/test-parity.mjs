@@ -33,12 +33,22 @@ const legacyReason = {
   'beam-blocked': '광선이 해당 부위 장갑을 관통하지 못하거나 직접 닿지 않습니다.',
   'beam-armor-only': '장갑 파괴까지의 탄수입니다. 남은 광선이 노출된 살점에 이어서 닿는 조건은 자료 미확인이므로 최종 처치 탄수는 계산 보류합니다.',
 };
+// Sentences reworded since the snapshot (user decision 2026-12-03: no source notes on the site), compared as they were.
+const LEGACY_TEXT = {
+  '이 부위의 필요 횟수는 계산하지 않습니다.': '부위 표는 체력 1,500, 전술 설명은 750으로 충돌합니다. 해당 부위의 필요 횟수는 자료 확인 전 보류합니다.',
+  '착륙한 제조 시설과 구분되는 증원 수송선입니다. 보호막 제거 뒤의 횟수입니다.': '착륙한 제조 시설과 구분되는 증원 수송선입니다. 보호막 제거 뒤의 횟수이며, 선체 한 구역 파괴 뒤 같은 부위의 추가 피해 조건은 추정하지 않습니다.',
+};
+const legacyText = text => {
+  let out = text;
+  for (const [now, then] of Object.entries(LEGACY_TEXT)) out = out.replaceAll(now, then);
+  return out.replace(/양쪽 (앞발|대포)을 모두 부수면 처치됩니다\./g, '양쪽 $1을 모두 부수면 처치됩니다(위키 2026-11-02 기준).').replace(/(?<!위키 기준 )대전차 무기는/g, '위키 기준 대전차 무기는');
+};
 const reasonText = row => row.reason === 'unsupported' ? row.detail || '정밀 피해 자료를 아직 확인하지 않았습니다.'
-  : ['shield', 'part-unknown'].includes(row.reason) ? row.detail : row.reason ? legacyReason[row.reason] : null;
+  : ['shield', 'part-unknown'].includes(row.reason) ? legacyText(row.detail) : row.reason ? legacyReason[row.reason] : null;
 
 const view = row => ({
   t: row.target.id, h: row.hits, o: row.outcome, v: row.via ?? null, lb: Boolean(row.lowerBound), c: Boolean(row.conditional),
-  r: reasonText(row), n: row.notes.length ? row.notes.join(' ') : null,
+  r: reasonText(row), n: row.notes.length ? legacyText(row.notes.join(' ')) : null,
   s: row.stages.map(stage => [stage.part.name, stage.hits, stage.damage.direct, stage.damage.explosion, stage.damage.mainExplosion, stage.contactSeconds ?? null]),
 });
 

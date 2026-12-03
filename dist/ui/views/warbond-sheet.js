@@ -1,7 +1,7 @@
 // Warbond detail sheet and item pane (loaded on demand when a warbond is opened,
 // keeping the main warbond grid free of weapon, armor, stratagem and tile-image data).
 import { currencyIcons } from '../../data/currency-icons.js';
-import { warbonds, warbondTiers, warbondBoard, warbondsCheckedAt, warbondDiscrepancies } from '../../data/warbonds.js';
+import { warbonds, warbondTiers, warbondBoard } from '../../data/warbonds.js';
 import { armors } from '../../data/armor.js';
 import { warbondImages } from '../../data/warbond-images.js';
 import { warbondItemImages } from '../../data/warbond-item-images.js';
@@ -45,23 +45,6 @@ const KIND = {
 const WEIGHT = { light: ['경량', 'Light'], medium: ['중간', 'Medium'], heavy: ['중량', 'Heavy'] };
 const kindLabel = item => item.kind === 'armor' && WEIGHT[item.weight]
   ? `${L(...KIND.armor)} · ${L(...WEIGHT[item.weight])}` : L(...(KIND[item.kind] || KIND.other));
-
-// What each wiki discrepancy code means, for the per-warbond notes.
-function discrepancyText(d) {
-  const v = value => value == null ? '—' : typeof value === 'object' ? L(`${value.page}페이지 · ${value.cost}메달`, `page ${value.page} · ${value.cost} medals`) : String(value);
-  const item = d.item ? `${d.item}: ` : '';
-  const page = d.page ? L(`${d.page}페이지 `, `Page ${d.page} `) : '';
-  switch (d.code) {
-    case 'cost-differs': return L(`${page}${item}획득 템플릿은 ${v(d.template)}메달, 접힌 표는 ${v(d.table)}메달로 서로 달라 비용을 미확인으로 둡니다.`, `${page}${item}the acquisitions template says ${v(d.template)} medals but the collapsed table says ${v(d.table)}, so the cost is left unconfirmed.`);
-    case 'page-differs': return L(`${item}템플릿은 ${v(d.template)}, 표는 ${v(d.table)}로 페이지와 비용이 서로 달라 미확인으로 둡니다.`, `${item}the template puts it on ${v(d.template)}, the table on ${v(d.table)}, so its page and cost are left unconfirmed.`);
-    case 'name-differs': return L(`${page}${item}템플릿과 표의 이름 표기가 다릅니다(표: ${v(d.table)}).`, `${page}${item}the template and the table spell the name differently (table: ${v(d.table)}).`);
-    case 'unlock-missing': return L(`${page}해금에 필요한 메달 수가 위키에 없습니다(미확인).`, `${page}the wiki does not give the medals needed to unlock it (unconfirmed).`);
-    case 'unlock-vs-all-pages': return L(`${page}해금 메달이 템플릿은 ${v(d.template)}, 인포박스(모든 페이지 해금)는 ${v(d.infobox)}로 달라 미확인으로 둡니다.`, `${page}unlock medals: the template says ${v(d.template)}, the infobox (all pages) says ${v(d.infobox)}, so both are left unconfirmed.`);
-    case 'all-items-differs': return L(`항목 비용 합계 ${v(d.template)}와 인포박스 합계 ${v(d.infobox)}가 다릅니다.`, `The item costs add up to ${v(d.template)} but the infobox total is ${v(d.infobox)}.`);
-    case 'credit-claim-differs': case 'credit-claim-none': return L(`슈퍼 크레딧 보상 합계(${v(d.table)})와 인포박스 값(${v(d.infobox)})이 다릅니다.`, `Super Credits rewards add up to ${v(d.table)} but the infobox says ${v(d.infobox)}.`);
-    default: return L(`${page}${item}위키 자료가 서로 맞지 않습니다 (${d.code}).`, `${page}${item}the wiki sources disagree (${d.code}).`);
-  }
-}
 
 function cover(warbond, className = 'wb-cover') {
   const image = warbondImages[warbond.id];
@@ -143,7 +126,6 @@ export function pageBlock(page, warbond, tier = '') {
 }
 
 export function detailContent(warbond, tier = '') {
-  const notes = warbondDiscrepancies.filter(d => d.warbondId === warbond.id);
   const image = warbondImages[warbond.id];
   const fact = (label, value, caption = '') => html`<div><dt>${label}</dt><dd class="${typeof value === 'string' ? 'dim' : ''}">${value}</dd>${caption ? html`<div class="caption">${caption}</div>` : ''}</div>`;
   return html`<div class="sheet-top"><span>${tierName(warbond.tier)} · ${L('전쟁 채권', 'Warbond')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
@@ -159,9 +141,7 @@ export function detailContent(warbond, tier = '') {
       ${fact(L('무기 · 스트라타젬', 'Weapons · stratagems'), html`${count(warbond.counts.weapons)}<small> · </small>${count(warbond.counts.stratagems)}`, L('누르면 이 창에서 상세 보기', 'Tap one to view its details here'))}
     </dl>
     ${warbond.pages.map(page => pageBlock(page, warbond, tier))}
-    ${notes.length ? html`<div class="callout warn"><h3>${L('위키 자료 불일치', 'Wiki sources disagree')}</h3><ul class="notes">${notes.map(d => html`<li>${discrepancyText(d)}</li>`)}</ul></div>` : ''}
     <div class="sources">
-      <span>${L('위키 확인', 'Checked')} ${warbondsCheckedAt} · revision ${warbond.revision} (${String(warbond.revisionTimestamp).slice(0, 10)})</span>
       ${external(warbond.source, L('위키 항목', 'Wiki page'))}
       ${image ? external(image.source, L('표지 원본', 'Cover source')) : ''}
     </div>

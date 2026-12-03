@@ -1,9 +1,7 @@
 // Faction loadout guide: editorial picks per sub-faction unit, each backed by
 // the combat engine's count for the editor's aim point.
-import { factionGuides, factionSides, factionCheckedAt } from '../../data/faction-data.js';
-// Guides added later carry their own check date; the rest share factionCheckedAt.
-const guideCheckedAt = id => factionGuides.find(item => item.id === id)?.checkedAt || factionCheckedAt;
-import { enemies, combatCheckedAt } from '../../data/combat-data.js';
+import { factionGuides, factionSides } from '../../data/faction-data.js';
+import { enemies } from '../../data/combat-data.js';
 import { pickerEnemyImages } from '../../data/selector-images.js';
 import { wikiIcons } from '../../data/wiki-icons.js';
 import { subfactionIcons } from '../../data/subfaction-icons.js';
@@ -61,7 +59,7 @@ function pickRow(unit, choice, index) {
       <span><b>${weapon.name}</b><small>${pick.pick.label}</small></span>
       <span class="pick-result">${pick.streamRoute ? html`<b>${num(pick.streamRoute.hits)}<small style="display:inline;font-size:12px;color:var(--text-3)">${unitOf(pick.streamMode, pick.streamRoute.hits).unit}</small></b><small>${badge(L('참고', 'Reference'), 'outline')}</small>` : pick.pick.shownHits ? html`<b>${num(pick.pick.shownHits)}<small style="display:inline;font-size:12px;color:var(--text-3)">${L('발', pick.pick.shownHits === 1 ? ' shot' : ' shots')}</small></b><small>${badge(outcomeOf({ outcome: 'kill', target: {} }).label, outcomeOf({ outcome: 'kill', target: {} }).tone)}</small>` : html`${badge(L('전술 안내', 'Tactic'), 'accent')}<small class="faint">${L('횟수 미표시', 'No count shown')}</small>`}</span></summary>
       <div class="pick-body"><p class="how">${pick.pick.note}</p><p class="note">${pick.pick.limitation}</p>${pick.streamRoute ? streamReference(pick) : ''}
-        <p class="sources">${external(pick.pick.source, L('적 특성·전술', 'Enemy traits and tactics'))}${external(weapon.source, L('장비', 'Weapon'))}<span>${L('확인', 'Checked')} ${guideCheckedAt(state.guide)}</span></p></div></details>`;
+        <p class="sources">${external(pick.pick.source, L('적 특성·전술', 'Enemy traits and tactics'))}${external(weapon.source, L('장비', 'Weapon'))}</p></div></details>`;
   }
   const { route, mode, reference, tactic, enemy, alternatives, profile } = pick;
   // The headline count: a wiki tactic's own count (tactic.hits, or a wiki reference below the single-part count) comes
@@ -71,7 +69,7 @@ function pickRow(unit, choice, index) {
   const outcome = route ? outcomeOf(tactic?.hits != null || shownHits !== route.hits ? { ...route, outcome: reference?.outcome ?? route.outcome } : route) : null;
   const shield = enemy.shield?.partial ? L('조종사 보호막과 기체를 구분하세요. 아래 기체 부위는 보호막 밖 경로입니다.', 'Tell the pilot\'s shield apart from the machine. The machine parts below are routes outside the shield.')
     : enemy.shield ? L(`${enemy.shield.kind === 'energy' ? '보호막을' : '방패를'} 제거·우회한 상태 기준입니다. 그 공격은 횟수에 넣지 않습니다.`, `Assumes the shield has been removed or bypassed; those attacks are not counted.`) : '';
-  const advice = tactic || (reference ? { title: L(`${reference.target} 명중 시 ${num(reference.hits)}${unitWord} ${outcomeOf({ outcome: reference.outcome, target: {} }).label} (위키 전술)`, `${num(reference.hits)}${unitOf(mode, reference.hits).unit} on ${T(reference.target)} · ${outcomeOf({ outcome: reference.outcome, target: {} }).label} (wiki tactic)`), body: reference.note, source: reference.source } : null);
+  const advice = tactic || (reference ? { title: L(`${reference.target} 명중 시 ${num(reference.hits)}${unitWord} ${outcomeOf({ outcome: reference.outcome, target: {} }).label}`, `${num(reference.hits)}${unitOf(mode, reference.hits).unit} on ${T(reference.target)} · ${outcomeOf({ outcome: reference.outcome, target: {} }).label}`), body: reference.note, source: reference.source } : null);
   return html`<details class="pick"><summary><span class="rank-num">${index + 1}</span>${weaponIcon(weapon.id)}
     <span><b>${weapon.name}</b><small>${profile.modes.length > 1 ? html`${mode.name} · ` : ''}${pick.pick?.label || ''}</small></span>
     <span class="pick-result">${route ? html`<b>${num(shownHits)}<small style="display:inline;font-size:12px;color:var(--text-3)">${unitWord}${route.lowerBound ? '+' : ''}</small></b><small>${badge(outcome.label, outcome.tone)}</small>` : badge(mode.unsupported ? L('계산 미지원', 'Not supported') : L('계산 보류', 'Not calculated'), 'unknown')}</span></summary>
@@ -83,7 +81,7 @@ function pickRow(unit, choice, index) {
       ${!advice && alternatives.length ? html`<details class="disclosure"><summary>${L(`다른 조준 위치 ${alternatives.length}곳`, `${alternatives.length} other aim ${alternatives.length === 1 ? 'point' : 'points'}`)}</summary><div>${alternatives.map(other => routeBlock({ ...pick, route: other, approach: null }))}</div></details>` : ''}
       <div class="links"><a class="button small" href="#/enemy/${enemy.id}?w=${weapon.id}&m=${mode.id}" aria-label="${L(`적 대응에서 자세히 · ${enemy.name} · ${weapon.name}`, `Full details in Enemies · ${T(enemy.name)} · ${T(weapon.name)}`)}">${L('적 대응에서 자세히 →', 'Full details in Enemies →')}</a></div>
       ${pick.approach ? html`<p class="faint" style="font-size:12.5px">${L('적 대응 화면은 선택 부위에 직접 맞히는 기준이라, 위의 정면 폭발 계산(제트팩 직격 제외)과 다를 수 있습니다.', 'The Enemies screen counts direct hits on the chosen part, so it can differ from the frontal-blast math above (which leaves out direct hits on the jetpack).')}</p>` : ''}
-      <p class="sources">${external(profile.source, L('무기 수치', 'Weapon stats'), `${T(weapon.name)} · ${T(enemy.name)}`)}${external(enemy.source, L('적 수치', 'Enemy stats'), `${T(enemy.name)} · ${T(weapon.name)}`)}<span>${L('확인', 'Checked')} ${profile.checkedAt || combatCheckedAt}</span></p>
+      <p class="sources">${external(profile.source, L('무기 수치', 'Weapon stats'), `${T(weapon.name)} · ${T(enemy.name)}`)}${external(enemy.source, L('적 수치', 'Enemy stats'), `${T(enemy.name)} · ${T(weapon.name)}`)}</p>
     </div></details>`;
 }
 
@@ -133,7 +131,7 @@ function renderView() {
     <div class="chips" role="group" aria-label="${L('세력', 'Enemy force')}">${factionGuides.filter(item => item.side === side.id).map(item => html`<button class="chip subfaction-chip" type="button" data-guide="${item.id}" aria-pressed="${item.id === guide.id}">${guideLabel(item)}</button>`)}</div>
     <section class="panel guide-intro" data-side="${side.id}">${lang === 'en' ? '' : html`<span class="en">${guide.en}</span>`}<h2>${guideLabel(guide, true)}</h2><p>${guide.intro}</p>
       ${guide.coverage ? html`<p class="note">${guide.coverage}</p>` : ''}
-      <p class="sources">${external(guide.source, L('세력 구성 출처', 'Force roster source'))}<span>${L(`확인 ${guideCheckedAt(guide.id)} · 주요 유닛 ${guide.units.length}종`, `Checked ${guideCheckedAt(guide.id)} · ${guide.units.length} key units`)}</span></p></section>
+      <p class="sources">${external(guide.source, L('세력 구성 출처', 'Force roster source'))}<span>${L(`주요 유닛 ${guide.units.length}종`, `${guide.units.length} key units`)}</span></p></section>
     <div class="units">${guide.units.map(unitCard)}</div>`);
 }
 
