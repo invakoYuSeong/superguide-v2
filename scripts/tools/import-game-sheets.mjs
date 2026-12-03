@@ -113,11 +113,13 @@ for (const [folder, site, notes, what] of [['적_모델', 'enemy-models', 'enemy
   // colony_bug_spawner_01).
   if (folder === '철거_모델') {
     const MOVED = { 'bug_spawner_large_01.glb': 'bug-hole' };
+    // LEFT_OUT: structures the site does not list (user decision 2026-12-03: the Exospire tower cannot be demolished).
+    const LEFT_OUT = new Set(['exospire']);
     const byStructure = {}, moved = [];
     for (const file of modelFiles.filter(f => f.endsWith('_info.json')).sort()) {
       const info = JSON.parse(await readFile(join(models, file), 'utf8'));
       // An open-state copy (smuggler_cache_open, the container with its door broken) names no site structure: not used.
-      if (!info.사이트_id) continue;
+      if (!info.사이트_id || LEFT_OUT.has(info.사이트_id)) continue;
       if (MOVED[info.glb]) moved.push(info.glb);
       else (byStructure[info.사이트_id] ??= []).push(info.glb);
     }

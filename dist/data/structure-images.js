@@ -442,21 +442,6 @@ export const pickerStructureImages = {
     "kind": "map",
     "note": "임무 표식"
   },
-  "exospire": {
-    "src": "./assets/pickers/structure-exospire.svg",
-    "title": "Destroy Exospire Mission Icon.svg",
-    "source": "https://helldivers.wiki.gg/wiki/File:Destroy_Exospire_Mission_Icon.svg",
-    "originalUrl": "https://helldivers.wiki.gg/images/Destroy_Exospire_Mission_Icon.svg?877c3a",
-    "assetUrl": "https://helldivers.wiki.gg/images/Destroy_Exospire_Mission_Icon.svg?877c3a",
-    "width": 512,
-    "height": 512,
-    "sha256": "5cb861831013bdc0f94053d087ca39358544a4147eb76b55610e3d3ebcc483a3",
-    "retrievedAt": "2026-12-03",
-    "uploader": "Dogo314",
-    "license": "",
-    "kind": "map",
-    "note": "임무 표식"
-  },
   "exospire-core": {
     "src": "./assets/pickers/structure-exospire.svg",
     "title": "Destroy Exospire Mission Icon.svg",

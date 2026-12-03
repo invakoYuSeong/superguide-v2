@@ -296,5 +296,27 @@ export const structureObjectives = {
    "wiki": "https://helldivers.wiki.gg/wiki/Infiltrate_Illuminate_Lair",
    "revision": 139247
   }
+ ],
+ "access-node": [
+  {
+   "name": "엑소스파이어 파괴하기",
+   "en": "DESTROY EXOSPIRE",
+   "kind": "main",
+   "min": 3,
+   "max": 10,
+   "wiki": "https://helldivers.wiki.gg/wiki/Destroy_Exospire",
+   "revision": 142853
+  }
+ ],
+ "dark-fluid-cell": [
+  {
+   "name": "엑소스파이어 파괴하기",
+   "en": "DESTROY EXOSPIRE",
+   "kind": "main",
+   "min": 3,
+   "max": 10,
+   "wiki": "https://helldivers.wiki.gg/wiki/Destroy_Exospire",
+   "revision": 142853
+  }
  ]
 };
