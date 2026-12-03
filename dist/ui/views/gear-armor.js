@@ -121,14 +121,17 @@ const searchFields = armor => ({ names: [...personalNames(armor), passiveById.ge
 // game code's constants for them (HD2 project 게임코드표.json 방어구_무게등급, game build 26568081): speed multiplier
 // 1.1 / 1.0 / 0.9 and stamina multiplier 0.75 / 1.0 / 1.5 (regen shown = 100 x (2 - it)), damage taken 1.25 / 1.00 /
 // 0.75 (its armor damage curve, the same as the wiki's 1.5 - rating / 200). The game's Helldiver values are medium
-// armor's (multiplier 1.0). The stamina multiplier is taken on the regen times (an interpretation of the constant).
+// armor's (multiplier 1.0). The stamina multiplier drains stamina faster: sprint time and the time to refill are the
+// base divided by it. A test video (HellLab, 'Extra Padding vs Oxygenator', 2026-05-20, user request 2026-12-03) bears
+// both out: medium armor sprints 126 m in about 23 s (5.47 m/s) and refills in 7 s; heavy sprints about 79 m in 16 s
+// (4.9 m/s) and refills in about 5.1 s (here 15.3 s and 4.7 s). Light armor is not in the video.
 const BASE_WEIGHTS = [['light', L('경량', 'Light'), 50, 550, 125, 1.1, 0.75, 1.25], ['medium', L('일반', 'Medium'), 100, 500, 100, 1, 1, 1], ['heavy', L('중량', 'Heavy'), 150, 450, 50, 0.9, 1.5, 0.75]];
 let baseWeight = 'medium';
 function helldiverRows(weight) {
   const [, name, rating, , , speedMul, staminaMul, taken] = BASE_WEIGHTS.find(([id]) => id === weight);
   const d = helldiverStats, st = d.stamina, pc = v => `${num(Math.round(v * 10000) / 100)}%`, r2 = v => Math.round(v * 100) / 100;
   const sp = Object.fromEntries(Object.entries(d.speed).map(([k, v]) => [k, k === 'direction_factor' ? v : r2(v * speedMul)]));
-  const rt = v => num(r2(v * staminaMul));
+  const rt = v => num(r2(v / staminaMul));
   // A part's share of a hit times the armor's damage taken; armor of 100 or less leaves the head at its share (wiki
   // Helldiver page, Full Armor Table: the head stays 150% at 50 and 100, 112.5% at 150).
   const [head, body, arm] = [d.parts.head, d.parts.body, d.parts.arm].map(([, share]) => share);
@@ -141,8 +144,8 @@ function helldiverRows(weight) {
     [L('지쳤을 때 질주', 'Sprint when exhausted'), num(sp.sprint_exhausted), 'm/s', L('기력이 다한 뒤', 'once stamina runs out')],
     [L('조깅 · 걷기', 'Jog · walk'), `${num(sp.jog)} · ${num(sp.walk)}`, 'm/s', L(`옆이나 뒤로는 ${num(sp.direction_factor)}배`, `x${num(sp.direction_factor)} sideways or back`)],
     [L('앉아서 · 엎드려 · 수영', 'Crouched · prone · swimming'), `${num(sp.crouch_walk)} · ${num(sp.prone)} · ${num(sp.swim)}`, 'm/s', L(`앉아서 질주 ${num(sp.crouch_sprint)}`, `crouched sprint ${num(sp.crouch_sprint)}`)],
-    [L('기력(질주)', 'Stamina (sprint)'), num(st.sprint_duration), L('초', 's'), L(`점프 ${pc(st.cost_jump)} · 다이브 ${pc(st.cost_dodge)} · 슬라이드 ${pc(st.cost_slide)}`, `jump ${pc(st.cost_jump)} · dive ${pc(st.cost_dodge)} · slide ${pc(st.cost_slide)}`)],
-    [L('기력 회복', 'Stamina regen'), `${rt(st.recover_time_standing)} · ${rt(st.recover_time_crouching)} · ${rt(st.recover_time_prone)}`, L('초', 's'), L(`서서 · 앉아서 · 엎드려, 다 차는 시간(${num(st.recover_delay)}초 쉰 뒤부터) · 기력 배율 ×${num(staminaMul)}`, `standing · crouched · prone, to full (after a ${num(st.recover_delay)} s pause) · stamina multiplier ×${num(staminaMul)}`)],
+    [L('기력(질주)', 'Stamina (sprint)'), rt(st.sprint_duration), L('초', 's'), L(`점프 ${pc(st.cost_jump)} · 다이브 ${pc(st.cost_dodge)} · 슬라이드 ${pc(st.cost_slide)}`, `jump ${pc(st.cost_jump)} · dive ${pc(st.cost_dodge)} · slide ${pc(st.cost_slide)}`)],
+    [L('기력 회복', 'Stamina regen'), `${rt(st.recover_time_standing)} · ${rt(st.recover_time_crouching)} · ${rt(st.recover_time_prone)}`, L('초', 's'), L(`서서 · 앉아서 · 엎드려, 다 차는 시간(${num(st.recover_delay)}초 쉰 뒤부터). 기력이 닳고 차는 빠르기 ×${num(staminaMul)}`, `standing · crouched · prone, to full (after a ${num(st.recover_delay)} s pause). stamina drains and refills at ×${num(staminaMul)}`)],
     [L('체력', 'Health'), num(d.health), '', L('화염 피해 50% · 가스 피해 130%(위키)', 'fire damage 50% · gas damage 130% (wiki)')],
     [L('부위 체력', 'Part health'), `${num(d.parts.head[0])} · ${num(d.parts.body[0])} · ${num(d.parts.arm[0])} · ${num(d.parts.leg[0])}`, '', L('머리 · 몸 · 팔 · 다리. 서보 보조면 팔 52 · 다리 67(위키)', 'head · body · arm · leg. With Servo-Assisted, arm 52 · leg 67 (wiki)')],
     // What breaking a part does (wiki Helldiver page, Tactical Information).
