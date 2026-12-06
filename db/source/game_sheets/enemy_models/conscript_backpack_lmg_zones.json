@@ -99,7 +99,7 @@
   },
   "게임_변수_발광": [
    "emissive textures/bot_emissive_yellow(게임 변수 basecoloremissive_intensity 4.411 x contrast 2.896, 색은 데버스테이터 눈 재질 placeholder_red_emissive 값(게임))",
-   "emissive textures/bot_emissive_yellow(발광 색 -> 빨강 (1.0, 0.0196, 0.0922), 사격장 스크린샷)"
+   "emissive textures/bot_emissive_yellow(발광 색 -> 빨강 (1.0, 0.0196, 0.0922), 게임 스크린샷)"
   ]
  }
 }
