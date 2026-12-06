@@ -56,8 +56,9 @@ const EQUIPMENT = [
   [/jumppack|jetpack/, ['Jetpack']], [/backpack_flamer/, ['Fuel Tanks']], [/backpack/, ['Backpack']],
   // Not the Crusher's cleaver, a weapon it holds (user request 2026-12-03: the weapon was painted with its arms).
   [/^(lieutenant_(cannon|launcher|saw)|0x08886d27a6f6db8c|soldier_(machinegun|standard_rifle|chainsaw)|conscript_melee_claw)/, ['Arms', 'Arm']],
-  // Held weapons left unpainted, now baked on the arm zone (HD2 2026-12-06): the Crusher's cleaver, the MG Raider's gun.
-  [/^(helmetguy_cleaver|conscript_lmg)/, []],
+  // Held weapons left unpainted, now baked on the arm zone (HD2 2026-12-06, 12-07): the Crusher's cleaver, the Raiders' and
+  // Troopers' guns and flamethrower.
+  [/^(helmetguy_cleaver|conscript_(lmg|smg|flamer)(:|$))/, []],
   // A tank turret's back part is the game's turret zone 'back' (750/3), the wiki's Turret Heatsink (HD2 2026-12-03).
   // The Annihilator's turret top and barrel (its turret's default part) are not the Turret Front (user request 2026-12-03).
   [/^cyborg_tank_turret_rocketlauncher/, ['Launch Tubes']], [/^cyborg_tank_turret[^:]*:back$/, ['Turret Heatsink']], [/^cyborg_tank_turret_cannon:default$/, []], [/^cyborg_tank_turret/, ['Turret Front', 'Turret Front and Sides']],
