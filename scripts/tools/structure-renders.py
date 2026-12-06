@@ -61,8 +61,8 @@ RENDER_OF = {"il_teslatower": "il_teslatower_active", "il_laser_tower": "il_lase
              "cyborg_cooling_structure": "cyborg_cooling_structure_off"}
 # Models whose front is another side (user requests 2026-12-03): each view taken from the render named here (None: left
 # out). The Disruptor battery faces its far side (side_left), the views turning with it; the Terrorist Memorials face
-# their back, with no quarter or side-half view until the HD2 project renders them from behind.
-STATUE = {"front": "back", "side": "side_left", "q34": None, "eye45": None}
+# their back, the quarter and three-quarter views rendered from behind by the HD2 project (2026-12-03).
+STATUE = {"front": "back", "side": "side_left", "q34": "back_q34", "eye45": "back_eye45"}
 VIEW_FROM = {"il_scrambler_battery": {"front": "side_left", "side": "front", "q34": "q34_left", "eye45": "eye45_left"},
              "statue_01": STATUE, "statue_02": STATUE, "statue_03": STATUE}
 EXTRA_MODELS = {"warp-gate": ["il_spawner_fx.glb"], "warp-ship": ["il_encounter_ship_landed_active.glb"]}
