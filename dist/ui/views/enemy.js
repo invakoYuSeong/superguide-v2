@@ -9,7 +9,7 @@ import { personalWeapons } from '../../data/personal-weapons.js';
 import { weaponImages } from '../../data/weapon-images.js';
 import { pickerEnemyImages } from '../../data/selector-images.js';
 import { renderGallery } from '../../data/enemy-render-images.js';
-import { wikiIcons } from '../../data/wiki-icons.js';
+import { stratagemIcons } from '../../data/stratagem-icons.js';
 import { enemyPages, difficultyNames } from '../../data/enemy-pages.js';
 import { ignitionOf } from '../../data/enemy-ignition.js';
 import { enemyGameStats, helldiverStats } from '../../data/game-catalog.js';
@@ -188,7 +188,7 @@ const portrait = (enemy, cls = '', eager = false) => {
 const thumbShape = image => image.height > image.width * 4 ? ' tall' : image.width > image.height * 4 ? ' long' : '';
 const weaponIcon = (id, size = 34) => weaponImages[id]
   ? html`<span class="w-thumb${thumbShape(weaponImages[id])}" style="width:${size}px;height:${size}px"><img src="${weaponImages[id].src}" alt="" loading="lazy" decoding="async"${thumbShape(weaponImages[id]) === ' tall' ? raw(` style="height:${Math.round(size * 1.25)}px"`) : ''}></span>`
-  : html`<img class="strat-icon" style="width:${size}px;height:${size}px" src="${wikiIcons[id]?.src}" alt="" width="${size}" height="${size}" loading="lazy">`;
+  : html`<img class="strat-icon" style="width:${size}px;height:${size}px" src="${stratagemIcons[id]?.src}" alt="" width="${size}" height="${size}" loading="lazy">`;
 
 function renderPicker() {
   const q = state.q;

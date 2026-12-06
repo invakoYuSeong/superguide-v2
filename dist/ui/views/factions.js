@@ -3,7 +3,7 @@
 import { factionGuides, factionSides } from '../../data/faction-data.js';
 import { enemies } from '../../data/combat-data.js';
 import { pickerEnemyImages } from '../../data/selector-images.js';
-import { wikiIcons } from '../../data/wiki-icons.js';
+import { stratagemIcons } from '../../data/stratagem-icons.js';
 import { subfactionIcons } from '../../data/subfaction-icons.js';
 import { factionStratagems, factionStratagemsCheckedAt } from '../../data/faction-stratagems.js';
 import { personalWeapons } from '../../data/personal-weapons.js';
@@ -25,7 +25,7 @@ import { L, T, lang } from '../../core/i18n.js';
 let root, ctx;
 const state = { guide: factionGuides[0].id, recsOpen: false };
 
-const weaponIcon = id => html`<img class="strat-icon" style="width:34px;height:34px" src="${wikiIcons[id]?.src}" alt="" loading="lazy">`;
+const weaponIcon = id => html`<img class="strat-icon" style="width:34px;height:34px" src="${stratagemIcons[id]?.src}" alt="" loading="lazy">`;
 
 function routeBlock(pick) {
   const { route, mode, approach } = pick;

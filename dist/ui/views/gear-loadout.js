@@ -3,7 +3,7 @@
 // answers (and with what), which it does not, and what could fill the gap.
 import { personalWeapons } from '../../data/personal-weapons.js';
 import { weaponImages } from '../../data/weapon-images.js';
-import { wikiIcons } from '../../data/wiki-icons.js';
+import { stratagemIcons } from '../../data/stratagem-icons.js';
 import { pickerEnemyImages } from '../../data/selector-images.js';
 import { SIZE_NAMES } from '../../core/enemy-size.js';
 import { stratagems, stratagemById, categories, categoryOf } from '../../core/catalog.js';
@@ -32,7 +32,7 @@ const slotValue = slot => slot.stratagem != null ? env.loadout.st[slot.stratagem
 export function thumb(id, size = 40) {
   const image = weaponImages[id];
   if (image) return html`<span class="lo-thumb" style="width:${size}px;height:${size}px"><img src="${image.src}" alt="" loading="lazy" decoding="async"></span>`;
-  const iconSrc = wikiIcons[id]?.src;
+  const iconSrc = stratagemIcons[id]?.src;
   return iconSrc ? html`<img class="strat-icon" src="${iconSrc}" alt="" width="${size}" height="${size}" style="width:${size}px;height:${size}px" loading="lazy">` : html`<span class="lo-thumb empty" style="width:${size}px;height:${size}px">${icon('plus', 16)}</span>`;
 }
 

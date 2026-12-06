@@ -4,7 +4,7 @@ import { search, stratagemFields, collabKeywords } from '../../core/search.js';
 import { warbondSources } from '../../data/warbond-sources.js';
 import { num, strongest } from '../../core/explain.js';
 import { shieldRecovery } from '../../core/defense.js';
-import { wikiIcons } from '../../data/wiki-icons.js';
+import { stratagemIcons } from '../../data/stratagem-icons.js';
 import { html, raw, render, $, $$, icon, keycaps, badge, external } from '../dom.js';
 import { blastFigure, blastCaption } from '../blast.js';
 import { ballisticsBlock } from '../ballistics-view.js';
@@ -65,7 +65,7 @@ const AP_FILTERS = apBands.filter(band => band.id !== 'unknown');
 const state = { c: [], ap: '', p: '', q: '', sort: '', mod: true, compare: new Set(), detail: null, variant: '', expanded: false };
 
 const subtitle = item => lang === 'en' ? (item.code && !item.en.startsWith(item.code) ? item.code : '') : item.en;
-export const iconOf = item => html`<img class="strat-icon" src="${wikiIcons[item.id]?.src}" alt="" width="44" height="44" loading="lazy" decoding="async">`;
+export const iconOf = item => html`<img class="strat-icon" src="${stratagemIcons[item.id]?.src}" alt="" width="44" height="44" loading="lazy" decoding="async">`;
 
 // --- Stats ---------------------------------------------------------------------
 function stats(item) {
@@ -749,7 +749,7 @@ export function stratagemDetail(item, { demolition = false, force = null, header
     ? html`${timing}${variantStats || !blasts ? base : detailColumns(base, blasts)}
       ${strikeSim}${firing}${ballistics}${recoilSim}${changes}${detailColumns(spread, defense)}${durability}`
     : html`${timing}${firing}${base}${blasts}${strikeSim}${spread}${durability}${defense}${ballistics}${recoilSim}${changes}`;
-  const heroHead = html`<div class="detail-id${expandable && !item.input ? ' item-detail-actions' : ''}"><img class="strat-icon large" src="${wikiIcons[item.id]?.src}" alt="" width="64" height="64">
+  const heroHead = html`<div class="detail-id${expandable && !item.input ? ' item-detail-actions' : ''}"><img class="strat-icon large" src="${stratagemIcons[item.id]?.src}" alt="" width="64" height="64">
       <div><h2 id="${titleId}">${item.name}</h2><p>${subtitle(item)}</p>
       <div class="chips" style="margin-top:6px">${badge(cat.name, 'outline')}${warbondChip('arsenal', item.id)}${charge ? badge(`AP ${charge[0].ap}~${charge[1].ap} · ${apBandOf(charge[0]).name}~${apBandOf(charge[1]).name}`, 'accent') : item.ap != null ? badge(`AP ${item.ap} · ${apBandOf(item).name}`, 'accent') : ''}${item.tags.map(tag => badge(tag))}${stratagemStats[item.id]?.oneHanded ? badge(L('한손', 'One-handed')) : ''}${stratagemStats[item.id]?.chargeUp ? badge(L('차지업', 'Charge-up')) : ''}${holeTag(item)}${reloadTags(item)}</div>${holeNote(item)}</div>
       ${expandable && !item.input ? itemDetailToggle(expanded) : ''}</div>
@@ -769,7 +769,7 @@ export function stratagemDetail(item, { demolition = false, force = null, header
     </div>
     <div class="sources">
       ${external(item.source, L('위키 항목', 'Wiki page'))}
-      ${wikiIcons[item.id] ? external(wikiIcons[item.id].source, L('아이콘 원본', 'Icon source')) : ''}
+      ${stratagemIcons[item.id]?.source ? external(stratagemIcons[item.id].source, L('아이콘 원본', 'Icon source')) : ''}
       ${item.extraSource ? external(item.extraSource, L('추가 수치 근거', 'Extra source')) : ''}
     </div>
     <p class="faint" style="font-size:12.5px">${L('피해 수치는 함선 모듈·행성 효과를 뺀 기본값입니다. 실제 피해는 맞은 부위의 장갑·내구도와 거리, 각도에 따라 달라집니다.', 'Damage figures are base values without ship modules or planetary effects. Real damage depends on the armor and durability of the part you hit, range and angle.')}</p>

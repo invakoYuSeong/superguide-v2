@@ -3,7 +3,7 @@ import { structures, demolitionProfiles, demolitionSource, structureDamageSource
 import { pickerStructureImages } from '../../data/structure-images.js';
 import { structureObjectives } from '../../data/structure-objectives.js';
 import { structureRenders, structureThumbs } from '../../data/structure-renders.js';
-import { wikiIcons } from '../../data/wiki-icons.js';
+import { stratagemIcons } from '../../data/stratagem-icons.js';
 import { structureSpawns } from '../../data/game-catalog.js';
 import { stratagems, stratagemById, categories, categoryOf } from '../../core/catalog.js';
 import { solveDemolition, structureOverview, forceRange, hitCountOf } from '../../core/demolition.js';
@@ -161,7 +161,7 @@ function howText(result) {
   return REASON[result.reason] || '';
 }
 
-const weaponIcon = (id, size = 36) => html`<img class="strat-icon" style="width:${size}px;height:${size}px" src="${wikiIcons[id]?.src}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async">`;
+const weaponIcon = (id, size = 36) => html`<img class="strat-icon" style="width:${size}px;height:${size}px" src="${stratagemIcons[id]?.src}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async">`;
 const structureImage = (structure, size = 44) => {
   const image = pickerStructureImages[structure.id];
   return image?.src ? html`<img src="${image.src}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" style="width:${size}px;height:${size}px;object-fit:contain">` : '';

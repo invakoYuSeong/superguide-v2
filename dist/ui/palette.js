@@ -9,13 +9,13 @@ const LIMIT = 8;
 
 export async function createPalette(ctx) {
   const [
-    { enemies }, { structures }, { factionGuides, factionSides }, { pickerEnemyImages, pickerStructureImages }, { wikiIcons },
+    { enemies }, { structures }, { factionGuides, factionSides }, { pickerEnemyImages, pickerStructureImages }, { stratagemIcons },
     { personalWeapons }, { weaponImages }, { displayName }, { warbonds, warbondTiers }, { warbondImages },
     { armors, armorPassives, armorWeights }, { armorImages }, { boosters }, { shipModuleSections },
     planetData, { biomeImages }, { hazardImages }, { superstorePages }, { warbondItemImages },
   ] = await Promise.all([
     import('../data/combat-data.js'), import('../data/structures.js'), import('../data/faction-data.js'),
-    import('../data/selector-images.js'), import('../data/wiki-icons.js'),
+    import('../data/selector-images.js'), import('../data/stratagem-icons.js'),
     import('../data/personal-weapons.js'), import('../data/weapon-images.js'), import('./gear-shared.js'),
     import('../data/warbonds.js'), import('../data/warbond-images.js'),
     import('../data/armor.js'), import('../data/armor-images.js'), import('../data/boosters.js'), import('../data/ship-module-upgrades.js'),
@@ -45,7 +45,7 @@ export async function createPalette(ctx) {
     ['status', L('상태 이상', 'Status effects'), [statusEffects]],
   ];
   const groups = [
-    { id: 'stratagems', name: L('스트라타젬', 'Stratagems'), items: stratagems.map(item => ({ fields: stratagemFields(item), label: T(item.name), sub: withEn(categoryOf(item.category).name, item.en), image: wikiIcons[item.id]?.src, route: { view: 'arsenal', id: item.id } })) },
+    { id: 'stratagems', name: L('스트라타젬', 'Stratagems'), items: stratagems.map(item => ({ fields: stratagemFields(item), label: T(item.name), sub: withEn(categoryOf(item.category).name, item.en), image: stratagemIcons[item.id]?.src, route: { view: 'arsenal', id: item.id } })) },
     { id: 'gear', name: L('장비', 'Gear'), items: personalWeapons.map(item => ({ fields: { names: personalNames(item), text: [GEAR_GROUP[item.category]] }, label: displayName(item), sub: withEn(GEAR_GROUP[item.category], item.en), image: weaponImages[item.id]?.src, route: { view: 'gear', id: item.id } })) },
     // Armor passives: the armor tab showing that passive's sets (#/gear?tab=armor&p=<passive>).
     { id: 'passives', name: L('방어구 패시브', 'Armor passives'), items: armorPassives.map(item => {
