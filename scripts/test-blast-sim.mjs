@@ -141,7 +141,7 @@ for (const [id, enemy] of Object.entries(blastZones)) {
 // shows it raw, a part paints its zones green (the Charger's inner flesh through its see-through torso armor), and the
 // matchup simulation keeps its part colours (no game colour switch).
 {
-  const { enemyModelParts, enemyRowModels } = await import('../dist/data/enemy-model-parts.js');
+  const { enemyModelParts, enemyRowModels, enemyModelVariants } = await import('../dist/data/enemy-model-parts.js');
   const enemyModels = Object.fromEntries(Object.entries(enemyModelParts).map(([id, [file]]) => [id, file]));
   ok(Object.keys(enemyModels).length === Object.values(blastZones).filter(e => e.model).length, `${Object.keys(enemyModels).length} enemies list a 3D model`);
   for (const [id, file] of Object.entries(enemyModels)) ok(blastZones[id]?.model === file && (await readFile(new URL(`../dist/assets/enemy-models/${file}`, import.meta.url)).catch(() => null))?.toString('latin1', 0, 4) === 'glTF', `${id}: ${file} is a glTF file`);
@@ -151,7 +151,10 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   const files = (await Promise.all(['', 'assembled/'].map(async sub => (await readdir(new URL(`../dist/assets/enemy-models/${sub}`, import.meta.url))).filter(f => f.endsWith('.glb')).map(f => sub + f)))).flat();
   // With the models only some part rows show (enemyRowModels: the jammer Factory Strider's Stratagem Scrambler).
   const used = new Set([...Object.values(enemyModels), ...Object.values(enemyRowModels).flatMap(rows => Object.values(rows).map(([file]) => file))]);
-  ok(files.length === used.size && files.every(f => used.has(f)), `only the ${used.size} enemy models in use ship`);
+  // And the other looks shown beside an enemy's model (enemyModelVariants), shown only: no shape-only copy.
+  const looks = new Set(Object.values(enemyModelVariants).flat());
+  ok(files.length === used.size + looks.size && files.every(f => used.has(f) || looks.has(f)), `only the ${used.size + looks.size} enemy models in use ship`);
+  for (const file of looks) ok(!(await readFile(new URL(`../dist/assets/enemy-models/shape/${file}`, import.meta.url)).catch(() => null)), `${file}: shown only, no shape-only copy`);
   for (const file of used) {
     const glb = await readFile(new URL(`../dist/assets/enemy-models/${file}`, import.meta.url)), shape = await readFile(new URL(`../dist/assets/enemy-models/shape/${file}`, import.meta.url)).catch(() => null);
     const json = shape && JSON.parse(shape.toString('utf8', 20, 20 + shape.readUInt32LE(12)));

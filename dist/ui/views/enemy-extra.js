@@ -5,7 +5,7 @@
 import { combatImages } from '../../data/combat-images.js';
 import { enemyWeapons, helldiverArmor } from '../../data/enemy-weapons.js';
 import { enemyAnatomy } from '../../data/enemy-anatomy.js';
-import { enemyModelParts, enemyRowModels } from '../../data/enemy-model-parts.js';
+import { enemyModelParts, enemyRowModels, enemyModelVariants } from '../../data/enemy-model-parts.js';
 import { rowPhoto } from '../../core/anatomy.js';
 import { num, pct, josa } from '../../core/explain.js';
 import { html, raw, icon, badge, external } from '../dom.js';
@@ -247,6 +247,13 @@ function modelZones(enemy, layers, row) {
   return { file, highlight: [...highlight], cover: [...cover], glass: [...glass] };
 }
 
+// The enemy's own model and its other looks (enemyModelVariants: the Stalker cloaked...) as model 1, model 2 (user
+// decision 2026-12-07); a part carried by another model shows that one alone.
+function filesAttr(enemy, file) {
+  const looks = file === enemyModelParts[enemy.id]?.[0] ? enemyModelVariants[enemy.id] ?? [] : [];
+  return raw(` data-files='${JSON.stringify([file, ...looks])}'`);
+}
+
 // Main rows painted green where the model's zones only feed the main health (user request 2026-12-03: the Stingray's
 // Main row had no green; the wiki photo marks its hull and wings, all but the gun pods).
 const MAIN_ZONES = { stingray: ['back_body', 'l_wing', 'r_wing', 'default'] };
@@ -254,10 +261,10 @@ function anatomyModel(enemy, row) {
   if (!enemyModelParts[enemy.id]) return '';
   if (row.role === 'main' && MAIN_ZONES[enemy.id]) {
     const [file] = enemyModelParts[enemy.id];
-    return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${raw(` data-highlight='${JSON.stringify(MAIN_ZONES[enemy.id])}' data-cover='[]' data-glass='[]'`)}></model-3d>`;
+    return html`<model-3d class="model-3d" data-folder="enemy-models" ${filesAttr(enemy, file)}${raw(` data-highlight='${JSON.stringify(MAIN_ZONES[enemy.id])}' data-cover='[]' data-glass='[]'`)}></model-3d>`;
   }
   const raw3d = row.role === 'main' || row.role === 'pool', { file, highlight, cover, glass } = modelZones(enemy, raw3d ? [] : anatomyLayers(enemy, row), raw3d ? null : row);
-  return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${raw3d ? '' : raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}' data-glass='${JSON.stringify(glass)}'`)}></model-3d>`;
+  return html`<model-3d class="model-3d" data-folder="enemy-models" ${filesAttr(enemy, file)}${raw3d ? '' : raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}' data-glass='${JSON.stringify(glass)}'`)}></model-3d>`;
 }
 
 // The same 3D model in a part's photo sheet, the part in green, with no button (user requests 2026-12-01; a click-to-load
@@ -266,7 +273,7 @@ function anatomyModel(enemy, row) {
 function photoModel(enemy, target) {
   if (!enemyModelParts[enemy.id]) return '';
   const { file, highlight, cover, glass } = modelZones(enemy, [target]);
-  return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}' data-glass='${JSON.stringify(glass)}'`)}></model-3d>`;
+  return html`<model-3d class="model-3d" data-folder="enemy-models" ${filesAttr(enemy, file)}${raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}' data-glass='${JSON.stringify(glass)}'`)}></model-3d>`;
 }
 
 export function anatomySheet(enemy, index) {

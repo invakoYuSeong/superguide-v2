@@ -25,7 +25,7 @@ const GREEN = '#3ddc68'; // a highlighted part, as the wiki's anatomy images mar
 const FIX = {
   ...Object.fromEntries(['assembled/cyborg_turret_small_autocannon.glb', 'assembled/cyborg_turret_autocannons.glb', 'assembled/cyborg_turret_mortar.glb',
     'assembled/cyborg_gunship.glb', 'cyborg_dropship.glb', 'illuminate_dropship.glb', 'illuminate_attack_ship.glb', 'assembled/illuminate_war_machine.glb'].map(file => [file, { ground: true }])),
-  'assembled/cha_observer.glb': { hang: 1 },
+  'assembled/cha_observer.glb': { hang: 1 }, 'cha_observer_alert.glb': { hang: 1 },
   '0x34dfd23365472e9e.glb': { hang: 1 } };
 const ABOVE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02); // keeps what is above the ground
 

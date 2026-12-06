@@ -36,6 +36,14 @@ export const HOLD = new Set();
 // A part shown on another assembled model of the same body: the Factory Strider's Stratagem Scrambler on the jammer
 // Factory Strider, which carries it in place of the cannon turret (user request 2026-12-03).
 const ROW_MODELS = { 'factory-strider': { scrambler: 'assembled/cyborg_spawner_jammer.glb' } };
+// Other looks of an enemy, beside its own model in the Part info sheets' 3D view (user decision 2026-12-07): the Stalker
+// cloaked, the Watcher having spotted you, the Agitator and the Crusher with their helmets broken.
+const VARIANTS = {
+  stalker: ['cha_stalker_cloak.glb'],
+  watcher: ['cha_observer_alert.glb'],
+  agitator: ['assembled/cha_cyborg_elite_helmet_broken.glb'],
+  crusher: ['assembled/cha_bodyhorror_helmetguy_helmet_broken.glb'],
+};
 // A shield an assembled model carries (material '<shield unit>:<part>'): the site's Shield part, though the shield is not
 // one of the body's zones (user request 2026-12-01: the Devastators' shields were never painted in the part info).
 const shieldOf = name => /^[^:]*shield[^:]*:/.test(name);
@@ -319,7 +327,7 @@ export async function blastZonesText() {
       .map(async ([id, e]) => [id, await partsOf(id, e, e.model)]))))};
 // Parts shown on another model of the enemy (ROW_MODELS): enemy id -> site part -> [file, zones] as above.
 export const enemyRowModels = ${JSON.stringify(Object.fromEntries(await Promise.all(Object.entries(ROW_MODELS).filter(([id]) => out[id])
-      .map(async ([id, rows]) => [id, Object.fromEntries(await Promise.all(Object.entries(rows).map(async ([part, file]) => [part, await partsOf(id, out[id], file)])))]))))};\n`,
+      .map(async ([id, rows]) => [id, Object.fromEntries(await Promise.all(Object.entries(rows).map(async ([part, file]) => [part, await partsOf(id, out[id], file)])))]))))};\n// Other looks of an enemy (VARIANTS): enemy id -> [file...], painted as its own model.\nexport const enemyModelVariants = ${JSON.stringify(Object.fromEntries(Object.entries(VARIANTS).filter(([id]) => out[id]?.model)))};\n`,
     pieces: `${head}${await piecesText(out)}`,
   };
 
@@ -462,15 +470,15 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const all = Object.values(blastZones), zones = all.flatMap(e => e.zones);
   console.log(`Wrote dist/data/blast-zones.js: ${all.length} enemies, ${zones.length} zones (${zones.filter(z => z.name).length} named after a site part, ${zones.filter(z => z.est).length} estimates), ${Math.round(text.zones.length / 1024)} KB`);
   // The enemy models: only those used, and their shape-only copies (above).
-  const dir = new URL('dist/assets/enemy-models/', root), shapeDir = new URL('shape/', dir), used = new Set([...all.map(e => e.model), ...Object.values(ROW_MODELS).flatMap(Object.values)].filter(Boolean));
+  const dir = new URL('dist/assets/enemy-models/', root), shapeDir = new URL('shape/', dir), looks = new Set(Object.values(VARIANTS).flat()), used = new Set([...all.map(e => e.model), ...Object.values(ROW_MODELS).flatMap(Object.values), ...looks].filter(Boolean));
   // (The coloured files serve the Part info sheets' 3D model, the shape copies the matchup simulation.)
   let removed = 0, saved = 0;
   for (const sub of ['', 'assembled/']) {
     await mkdir(new URL(sub, dir), { recursive: true }); await mkdir(new URL(sub, shapeDir), { recursive: true });
     for (const file of await readdir(new URL(sub, dir))) if (file.endsWith('.glb') && !used.has(sub + file)) { await rm(new URL(sub + file, dir)); removed++; }
-    for (const file of await readdir(new URL(sub, shapeDir))) if (file.endsWith('.glb') && !used.has(sub + file)) await rm(new URL(sub + file, shapeDir));
+    for (const file of await readdir(new URL(sub, shapeDir))) if (file.endsWith('.glb') && (!used.has(sub + file) || looks.has(sub + file))) await rm(new URL(sub + file, shapeDir));
   }
-  for (const file of used) {
+  for (const file of [...used].filter(file => !looks.has(file))) { // the other looks are only shown, never simulated
     const glb = await readFile(new URL(file, dir)), shape = shapeOnly(glb);
     await writeFile(new URL(file, shapeDir), shape); saved += glb.length - shape.length;
   }
