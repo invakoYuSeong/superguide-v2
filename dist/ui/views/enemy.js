@@ -8,7 +8,7 @@ import { personalProfiles, personalUnsupported } from '../../core/personal-comba
 import { personalWeapons } from '../../data/personal-weapons.js';
 import { weaponImages } from '../../data/weapon-images.js';
 import { pickerEnemyImages } from '../../data/selector-images.js';
-import { renderGallery } from '../../data/enemy-render-images.js';
+import { renderGallery, renderMoreModels } from '../../data/enemy-render-images.js';
 import { stratagemIcons } from '../../data/stratagem-icons.js';
 import { enemyPages, difficultyNames } from '../../data/enemy-pages.js';
 import { ignitionOf } from '../../data/enemy-ignition.js';
@@ -736,11 +736,24 @@ function showMatchupSheet(keepScroll = false) {
 // the three-quarter view from above (the thumbnail's) first (user request 2026-12-03).
 // q34: 45 degrees round from the front, 29 degrees above; eye45: 45 degrees round at eye level (the renders' cameras).
 const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view') };
-const galleryTabs = (enemy, shots) => {
-  const ordered = Object.keys(VIEW_NAMES).map(view => shots.find(shot => shot[0] === view)).filter(Boolean);
-  return html`<div class="segmented view-tabs" role="group" aria-label="${L('구도', 'View')}">${ordered.map(([view], i) => html`<button type="button" data-view-tab="${view}" aria-pressed="${i === 0}">${VIEW_NAMES[view]}</button>`)}</div>
-    ${ordered.map(([view, src, width, height], i) => html`<figure class="view-pane" data-view-pane="${view}"${i ? raw(' hidden') : ''}><img src="${src}" alt="${enemy.name} · ${VIEW_NAMES[view]}" width="${width}" height="${height}" decoding="async"></figure>`)}`;
+// Further models (renderMoreModels: the Stalker cloaked, the Harvester shielded...) by model tabs above the views, laid
+// out as the Demolition tab's pictures (user requests 2026-12-07).
+const galleryTabs = (enemy, models) => {
+  const views = Object.keys(VIEW_NAMES).filter(view => models.some(shots => shots.some(shot => shot[0] === view))), first = views[0];
+  return html`<div class="demo-images-body" data-model="0" data-view="${first}">
+    ${models.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${models.map((_, i) => html`<button type="button" data-gallery-model="${i}" aria-pressed="${i === 0}">${L(`모델 ${i + 1}`, `Model ${i + 1}`)}</button>`)}</div>` : ''}
+    <div class="segmented" role="group" aria-label="${L('구도', 'View')}">${views.map(view => html`<button type="button" data-gallery-view="${view}" aria-pressed="${view === first}">${VIEW_NAMES[view]}</button>`)}</div>
+    ${models.map((shots, i) => shots.map(([view, src, width, height]) => html`<figure data-model="${i}" data-view="${view}"${i === 0 && view === first ? '' : raw(' hidden')}><img src="${src}" alt="${enemy.name} · ${VIEW_NAMES[view]}" width="${width}" height="${height}" decoding="async"></figure>`))}
+  </div>`;
 };
+// A model or view tab of the large view shows that model from that side.
+function switchGallery(button) {
+  const box = button.closest('.demo-images-body');
+  if (button.dataset.galleryModel != null) box.dataset.model = button.dataset.galleryModel;
+  else box.dataset.view = button.dataset.galleryView;
+  for (const tab of button.parentElement.querySelectorAll('button')) tab.setAttribute('aria-pressed', String(tab === button));
+  for (const figure of box.querySelectorAll('figure')) figure.hidden = figure.dataset.model !== box.dataset.model || figure.dataset.view !== box.dataset.view;
+}
 // A tab of a sheet's views (data-view-tab, here and in ui/views/enemy-extra.js viewTabs) shows its pane.
 function switchView(button) {
   const box = button.closest('.sheet-content') ?? button.parentElement.parentElement, key = button.dataset.viewTab;
@@ -752,7 +765,7 @@ function openGallery() {
   const enemy = enemyById.get(state.enemy), shots = renderGallery[enemy.id] ?? [];
   ctx.openSheet(html`<div class="sheet-top"><span>${enemy.name} · ${L('2D 이미지', '2D images')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
     <div class="sheet-content image-viewer render-gallery"><h2 id="sheet-title" style="font-size:20px">${enemy.name}</h2>
-      ${galleryTabs(enemy, shots)}
+      ${galleryTabs(enemy, [shots, ...(renderMoreModels[enemy.id] ?? [])])}
     </div>`, { wide: true, label: L(`${enemy.name} 2D 이미지`, `${T(enemy.name)} 2D images`) });
 }
 
@@ -933,6 +946,7 @@ function onClick(event) {
     state.weapon ||= selectedWeaponId(); state.mode = target.dataset.modePick; resetAssumption(); renderMain(); syncUrl();
   } else if (target.hasAttribute('data-render-gallery')) openGallery();
   else if (target.dataset.viewTab) switchView(target);
+  else if (target.dataset.galleryModel != null || target.dataset.galleryView) switchGallery(target);
   else if (target.dataset.photo) openPhotos(target.dataset.photo);
   else if (target.dataset.anatomy) openAnatomy(Number(target.dataset.anatomy));
   else if (target.dataset.compareAdd) togglePick(target.dataset.compareAdd, target.dataset.compareMode);

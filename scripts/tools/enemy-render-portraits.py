@@ -50,14 +50,15 @@ RENDERS = {
     "hulk-bruiser": "조립/cha_lieutenant_suppressor_q34",
     "annihilator-tank": "조립/cyborg_tank_heavycannon_q34",
     "spore-charger": "적/cha_charger_acid_q34",
-    "radical": "조립/cha_cyborg_elite_rusher_front",
+    # The Automatons' foot soldiers in quarter view too (user request 2026-12-07).
+    "radical": "조립/cha_cyborg_elite_rusher_q34",
     "crescent-overseer": "조립/cha_beamer_champion_front",
     "crusher": "조립/cha_bodyhorror_helmetguy_front",
-    "trooper": "조립/cha_conscript_scout_walker_rider_front",
-    "rocket-raider": "조립/cha_conscript_cannoneer_front",
-    "devastator": "조립/cha_soldier_front",
-    "rocket-devastator": "조립/cha_soldier_rpg_front",
-    "berserker": "조립/cha_berserker_front",
+    "trooper": "조립/cha_conscript_scout_walker_rider_q34",
+    "rocket-raider": "조립/cha_conscript_cannoneer_q34",
+    "devastator": "조립/cha_soldier_q34",
+    "rocket-devastator": "조립/cha_soldier_rpg_q34",
+    "berserker": "조립/cha_berserker_q34",
     # The rest in three-quarter view (user decision 2026-12-03). Renders in 적 where the HD2 project dropped the same
     # picture from 적_자세 (2026-12-06); the Wretch lying low on all fours (user decision 2026-12-07). The Obtruder's model came 2026-12-03 (a nameless unit in the game files). The Impaler and the Hive Lord in poses the user picked (the Hive
     # Lord's straight body was a thin line); the Warp Ship without its shield (the plain body render).
@@ -119,7 +120,7 @@ RENDERS = {
     "watcher": "조립/cha_observer_q34",
     "obtruder": "적/0x34dfd23365472e9e_q34",
     "harvester": "조립/cha_tripod_q34",
-    "stingray": "조립/illuminate_attack_ship_q34",
+    "stingray": "적/illuminate_attack_ship_q34",  # its body lit (user request 2026-12-07)
     "warp-ship": "적/illuminate_dropship_q34",
     "leviathan": "조립/illuminate_war_machine_q34",
 }
@@ -165,9 +166,56 @@ def trimmed(image):
     )
 
 
+# Renders whose 2048 px original predates the HD2 project's 12-04..12-06 updates of the site renders (the Elevated
+# Overseer's hover pack jets, glows, poses, effects: user request 2026-12-07, its large view lacked the jets): the site
+# render instead, until the originals are made again. Listed once, from the build PC's file times (site render made
+# 12-04 or later, original before).
+OLD_ORIGINALS = {
+    "적/0x34dfd23365472e9e",
+    "적/cha_corrupted_v2",
+    "적/cha_corrupted_v3",
+    "적/cha_exomech_melee",
+    "적/cha_observer_active",
+    "적/cha_observer_alert",
+    "적/cha_scavenger_defiler",
+    "적/cha_scavenger_gloom",
+    "적/cha_tripod_active",
+    "적/cyborg_dropship_active",
+    "적/illuminate_attack_ship",
+    "적/illuminate_dropship",
+    "조립/cha_beamer_champion",
+    "조립/cha_bodyhorror_helmetguy",
+    "조립/cha_conscript_cannoneer",
+    "조립/cha_conscript_commander",
+    "조립/cha_conscript_commander_jump",
+    "조립/cha_conscript_flamer",
+    "조립/cha_conscript_ivory_legion__0x09dfb04b2e578bc3",
+    "조립/cha_conscript_jump",
+    "조립/cha_conscript_jump_melee",
+    "조립/cha_conscript_machinegunner_jump",
+    "조립/cha_conscript_melee",
+    "조립/cha_conscript_scout_walker_rider",
+    "조립/cha_exomech_ranged",
+    "조립/cha_illuminate_guy_staff",
+    "조립/cha_illuminate_guy_staff_shield_active",
+    "조립/cha_jet_champion",
+    "조립/cha_lieutenant_artillery",
+    "조립/cha_lieutenant_ivory_legion",
+    "조립/cha_lieutenant_suppressor",
+    "조립/cha_lieutenant_suppressor_jumppack",
+    "조립/cha_observer",
+    "조립/cha_tripod",
+    "조립/cyborg_assault_walker",
+    "조립/cyborg_tank_autocannons",
+    "조립/cyborg_walker_scout",
+    "조립/cyborg_walker_scout_tier2",
+    "조립/illuminate_war_machine",
+}
+
+
 def original(render):
     """The 2048 px original PNG of a render (the same folder and name under ORIGINALS), else the render itself."""
-    if "." not in pathlib.Path(render).name:
+    if "." not in pathlib.Path(render).name and re.sub(r"_(front|side|q34|eye45)$", "", render) not in OLD_ORIGINALS:
         png = source.parents[4] / ORIGINALS / f"{render}.png"
         if png.exists():
             return png
@@ -182,11 +230,29 @@ def render_file(render):
     return source / f"{render}.webp"
 
 
-gallery = {}
-for enemy, render in RENDERS.items():
-    views = GALLERY.get(enemy) or {
-        v: re.sub(r"_(front|side|q34|eye45)$", f"_{v}", render) for v in VIEWS
-    }
+# The large view's models (user requests 2026-12-07), as on the Demolition tab: model 1 another render than the
+# portrait's where set in MODEL_1 (the Watcher searching, its blue cone on; its portrait stays), and the further models
+# in MORE_MODELS (the Stalker cloaked, the Watcher having spotted you, the Agitator and the Crusher with their helmets
+# broken, the Overseer with its shield up, the Harvester shielded, the Veracitor and the Gatekeeper without their
+# shields (lights on: the 2048 px originals' _default renders), the Warp Ship with its shield up, the Wretch standing).
+MODEL_1 = {"watcher": "적/cha_observer_active_q34"}
+MORE_MODELS = {
+    "stalker": ["적/cha_stalker_cloak_q34"],
+    "watcher": ["적/cha_observer_alert_q34"],
+    "agitator": ["조립/cha_cyborg_elite_helmet_broken_q34"],
+    "crusher": ["조립/cha_bodyhorror_helmetguy_helmet_broken_front"],
+    "overseer": ["조립/cha_illuminate_guy_staff_shield_active_q34"],
+    "harvester": ["적/cha_tripod_active_q34"],
+    "veracitor": ["적/cha_exomech_melee_default_q34"],
+    "gatekeeper": ["조립/cha_exomech_ranged_default_q34"],
+    "warp-ship": ["조립/illuminate_dropship_q34"],
+    "wretch": ["적/cha_bodyhorror_bladed_q34"],  # standing, its picture before the low pose
+}
+
+
+def gallery_shots(name, render, views=None):
+    """The four sides of a render as 1024 px WebP in dist/assets/enemy-renders/<name>-<view>.webp."""
+    views = views or {v: re.sub(r"_(front|side|q34|eye45)$", f"_{v}", render) for v in VIEWS}
     shots = []
     for view in VIEWS:
         file = original(views[view])
@@ -196,12 +262,22 @@ for enemy, render in RENDERS.items():
         image.thumbnail((GALLERY_MAX, GALLERY_MAX), Image.LANCZOS)
         out = io.BytesIO()
         image.save(out, "WEBP", quality=GALLERY_QUALITY, method=4)
-        target = renders / f"{enemy}-{view}.webp"
+        target = renders / f"{name}-{view}.webp"
         target.write_bytes(out.getvalue())
         shots.append(
             [view, f"./assets/enemy-renders/{target.name}", image.width, image.height]
         )
-    gallery[enemy] = shots
+    return shots
+
+
+gallery = {
+    enemy: gallery_shots(enemy, MODEL_1.get(enemy, render), GALLERY.get(enemy))
+    for enemy, render in RENDERS.items()
+}
+more_models = {
+    enemy: [gallery_shots(f"{enemy}-model{i + 2}", render) for i, render in enumerate(renders_)]
+    for enemy, renders_ in MORE_MODELS.items()
+}
 
 records = {}
 for enemy, render in RENDERS.items():
@@ -322,7 +398,9 @@ for enemy, parts in ROW_CAPTURES.items():
     "// Enemy list portraits that replace a wiki portrait missing, shared or hard to see (user decision 2026-12-03).\n"
     f"export const renderPickerImages = {json.dumps(records, ensure_ascii=False, indent=2)};\n"
     "// The enemy page's large view: [view, file, width, height] from the front, three-quarter, side and above.\n"
-    f"export const renderGallery = {json.dumps(gallery, ensure_ascii=False)};\n",
+    f"export const renderGallery = {json.dumps(gallery, ensure_ascii=False)};\n"
+    "// The large view's further models (model 2...), each [[view, file, width, height], ...] as above.\n"
+    f"export const renderMoreModels = {json.dumps(more_models, ensure_ascii=False)};\n",
     encoding="utf-8",
     newline="\n",
 )
