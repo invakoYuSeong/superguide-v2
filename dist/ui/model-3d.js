@@ -26,9 +26,7 @@ const FIX = {
   ...Object.fromEntries(['assembled/cyborg_turret_small_autocannon.glb', 'assembled/cyborg_turret_autocannons.glb', 'assembled/cyborg_turret_mortar.glb',
     'assembled/cyborg_gunship.glb', 'cyborg_dropship.glb', 'illuminate_dropship.glb', 'illuminate_attack_ship.glb', 'assembled/illuminate_war_machine.glb'].map(file => [file, { ground: true }])),
   'assembled/cha_observer.glb': { hang: 1 },
-  // pieces: zones by the model's mesh pieces in place of its materials. The Obtruder's bake matched no face to the game
-  // and put most of it on the eye (HD2 2026-12-03, rebake asked); its pieces are its body, four wings and eye.
-  '0x34dfd23365472e9e.glb': { hang: 1, pieces: { base: 'body', wing_right_whole: 'right_wing', wing_left_whole: 'left_wing', wing_top_whole: 'top_wing', wing_bottom_whole: 'bottom_wing', eye_whole: 'eye' } } };
+  '0x34dfd23365472e9e.glb': { hang: 1 } };
 const ABOVE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02); // keeps what is above the ground
 
 // The box of a model's points (above the ground only, with `above`: the tunnels below would push the camera far away;
@@ -106,7 +104,7 @@ class Model3d extends Base {
       const model = gltf.scene, fix = FIX[file] ?? {};
       // see: a see-through piece keeps its own colour and opacity (the Gatekeeper's and Veracitor's cockpit shield, shown
       // by default since the user's decision of 2026-12-03, a dark blue glass).
-      model.traverse(o => { if (o.isMesh) { o.userData.zone = fix.pieces?.[o.name] ?? fix.pieces?.[o.parent?.name] ?? o.material.name; o.userData.map = o.material.map ?? null; o.userData.later = !shownByDefault(o);
+      model.traverse(o => { if (o.isMesh) { o.userData.zone = o.material.name; o.userData.map = o.material.map ?? null; o.userData.later = !shownByDefault(o);
         o.userData.see = o.material.transparent ? { color: o.material.color.clone(), emissive: o.material.emissive?.clone() ?? new THREE.Color(0), opacity: o.material.opacity } : null; } });
       if (this.model) { this.scene.remove(this.model); disposeScene(this.model); } // the previous model's GPU memory
       this.model = model;

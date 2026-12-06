@@ -48,6 +48,8 @@ const EQUIPMENT = [
   [/jumppack|jetpack/, ['Jetpack']], [/backpack_flamer/, ['Fuel Tanks']], [/backpack/, ['Backpack']],
   // Not the Crusher's cleaver, a weapon it holds (user request 2026-12-03: the weapon was painted with its arms).
   [/^(lieutenant_(cannon|launcher|saw)|0x08886d27a6f6db8c|soldier_(machinegun|standard_rifle|chainsaw)|conscript_melee_claw)/, ['Arms', 'Arm']],
+  // Held weapons left unpainted, now baked on the arm zone (HD2 2026-12-06): the Crusher's cleaver, the MG Raider's gun.
+  [/^(helmetguy_cleaver|conscript_lmg)/, []],
   // A tank turret's back part is the game's turret zone 'back' (750/3), the wiki's Turret Heatsink (HD2 2026-12-03).
   // The Annihilator's turret top and barrel (its turret's default part) are not the Turret Front (user request 2026-12-03).
   [/^cyborg_tank_turret_rocketlauncher/, ['Launch Tubes']], [/^cyborg_tank_turret[^:]*:back$/, ['Turret Heatsink']], [/^cyborg_tank_turret_cannon:default$/, []], [/^cyborg_tank_turret/, ['Turret Front', 'Turret Front and Sides']],
@@ -138,6 +140,8 @@ const PAINT_GLASS = {
   veracitor: { pilot: ['pilot_seat', 'pilot_seat_weakspot', 'left_lower_arm', 'left_arm_weakspot', 'shield'] },
   leviathan: { rotator: ['seg0_center'] },
   'hive-lord': { body_head: [] },
+  // The Obtruder's body, only on the hidden damage pieces inside its wings and eye (HD2 rebake 2026-12-03).
+  obtruder: { body: ['right_wing', 'left_wing', 'bottom_wing', 'top_wing', 'eye'] },
 };
 const glassOf = (id, z) => PAINT_GLASS[id]?.[z.id] ?? (z.part && z.under ? [z.under] : []);
 // Exposed zones that match a part's inner layer as well as a part of their own: not hidden under the nearest zone of
@@ -153,6 +157,7 @@ const EXPOSED = { harvester: /^(e5abc38d|daec5c1a|1169970e|7f762a37)$/ };
 function equipmentPart(name, site, rows) {
   const names = EQUIPMENT.find(([test]) => test.test(name))?.[1];
   if (!names) return null;
+  if (!names.length) return false; // left unpainted, even on a body zone ('<equipment>:<zone id>')
   const key = text => String(text).replace(/\s*\(\d+\)$/, '').toLowerCase();
   const part = site.parts.find(p => p.sourcePart && names.some(n => key(p.sourcePart) === n.toLowerCase()));
   if (part) return part.id;
@@ -321,7 +326,7 @@ export const enemyRowModels = ${JSON.stringify(Object.fromEntries(await Promise.
   // A model's zones and materials with the site part each paints: [file, [[zone or material, part or 0, the zone it
   // lies under or 0, the zones hiding it]...]].
   async function partsOf(id, e, file) {
-    return [file, [...e.zones.map(z => { const glass = glassOf(id, z); return [z.id, PAINT[id]?.[z.id] ?? z.part ?? 0, paintUnder(id, e.zones, z) || z.under || 0, ...(glass.length ? [glass] : [])]; }), ...(await materialsOf(file)).filter(name => !e.zones.some(z => z.id === name)).flatMap(name => { const part = PAINT[id]?.[name] ?? bare[id]?.find(([zone]) => zone === name)?.[1] ?? onZone(id, e.zones, name) ?? (shieldOf(name) ? 'shield' : equipmentPart(name, siteById.get(id), enemyAnatomy[id]?.rows ?? [])); return part ? [[name, part, 0]] : []; })]];
+    return [file, [...e.zones.map(z => { const glass = glassOf(id, z); return [z.id, PAINT[id]?.[z.id] ?? z.part ?? 0, paintUnder(id, e.zones, z) || z.under || 0, ...(glass.length ? [glass] : [])]; }), ...(await materialsOf(file)).filter(name => !e.zones.some(z => z.id === name)).flatMap(name => { const part = PAINT[id]?.[name] ?? bare[id]?.find(([zone]) => zone === name)?.[1] ?? (shieldOf(name) ? 'shield' : equipmentPart(name, siteById.get(id), enemyAnatomy[id]?.rows ?? [])) ?? onZone(id, e.zones, name); return part ? [[name, part, 0]] : []; })]];
   }
 }
 
