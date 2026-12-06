@@ -136,7 +136,8 @@ ok(hit(875) === 0 && hit(500) === 0 && hit(1000) === 1000 && hit(1100) === 1800,
 // --- Picker icons ------------------------------------------------------------------------
 for (const structure of structures) {
   const image = pickerStructureImages[structure.id];
-  ok(image?.src && new URL(image.source).hostname === 'helldivers.wiki.gg', `${structure.id}: icon from the wiki`);
+  // Or the game's own UI texture, traced (scripts/tools/structure-icons.py, user decision 2026-12-07).
+  ok(image?.src && (image.kind === 'game' ? image.src.endsWith('.svg') : new URL(image.source).hostname === 'helldivers.wiki.gg'), `${structure.id}: icon from the wiki or the game`);
   const bytes = await readFile(new URL(`../dist/${image.src.replace(/^\.\//, '')}`, import.meta.url));
   ok(createHash('sha256').update(bytes).digest('hex') === image.sha256, `${structure.id}: icon bytes match the recorded hash`);
   if (image.src.endsWith('.svg')) ok(validateSvg(bytes), `${structure.id}: icon SVG is safe`);
