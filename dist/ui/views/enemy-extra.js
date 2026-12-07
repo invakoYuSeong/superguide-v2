@@ -126,6 +126,33 @@ const RATINGS = [[50, L('경량', 'Light')], [100, L('일반', 'Medium')], [150,
 const hitsTip = () => L(`횟수 칸은 몸통 기준입니다. 헬다이버 체력(${helldiverArmor.health})을 공격 한 번의 피해와 방어구 배율(50은 ${helldiverArmor.factors[50]}배, 100은 ${helldiverArmor.factors[100]}배, 150은 ${helldiverArmor.factors[150]}배)을 곱한 값으로 나눠 올렸습니다. 머리는 ${helldiverArmor.head}배, 팔다리는 ${num(Math.round(helldiverArmor.arm * 100) / 100)}배로 맞습니다. ‘최대’는 정확히 직격했을 때의 횟수입니다. 폭발은 한가운데에서 직격 피해와 함께 맞고, 산탄·아크는 모두 맞고, 피해가 여러 값이면 가장 센 공격으로 셉니다. 화염·부식·거미줄·광선처럼 계속 피해를 주는 공격은 맞고 있는 ‘초’로 세며, 불길·산이 남아 주는 피해는 넣지 않았습니다.`,
   `The hit counts are for torso hits: Helldiver health ${helldiverArmor.health} divided by one hit's damage times the armor factor (50: x${helldiverArmor.factors[50]}, 100: x${helldiverArmor.factors[100]}, 150: x${helldiverArmor.factors[150]}), rounded up. Head hits take x${helldiverArmor.head}, limbs x${num(Math.round(helldiverArmor.arm * 100) / 100)}. "max" is the count for an exact direct hit: an explosion at its center together with the direct hit, every pellet or arc, or the strongest of several values. Attacks that keep hitting, like fire, acid, webs and beams, are counted in seconds in the stream, without the burn or acid left afterwards.`);
 
+// Stagger and push (user request 2026-12-07), with the wiki's Helldiver thresholds (Status Effects page): stagger 10 or more
+// staggers, 25 or more ragdolls; Rock Solid and Blunt-Force Mitigation cut incoming stagger by 30%, so attacks under 36 no
+// longer ragdoll the wearer.
+const STAGGER_AT = 10, RAGDOLL_AT = 25, PASSIVE_HOLDS_BELOW = 36;
+const effectsTip = () => L(`저지력 ${STAGGER_AT} 이상이면 휘청이며 치료제 주사 같은 동작이 끊기고, ${RAGDOLL_AT} 이상이면 넘어져 날아갑니다(랙돌). 넘어져 있는 동안에는 폭발 피해를 90% 덜 받습니다. 넉백은 밀어내는 힘이며 클수록 멀리 밀려납니다. 굳건한 바위·둔기 충격 완화 패시브는 받는 저지력을 30% 줄여, 저지력 ${PASSIVE_HOLDS_BELOW} 미만인 공격에는 넘어지지 않습니다.`,
+  `Stagger ${STAGGER_AT} or more staggers you and interrupts actions such as stimming; ${RAGDOLL_AT} or more knocks you down and throws you (ragdoll). While down you take 90% less explosion damage. Push is the force that shoves you: the higher, the farther. The Rock Solid and Blunt-Force Mitigation passives cut incoming stagger by 30%, so attacks with stagger under ${PASSIVE_HOLDS_BELOW} no longer knock you down.`);
+const FORCE_PARTS = { Warhead: L('탄두', 'warhead'), Blast: L('폭발', 'blast'), Impact: L('직격', 'impact'), Concuss: L('진탕', 'concussion'), AoE: L('범위', 'area'), Splash: L('튀김', 'splash'), Bolt: L('탄', 'bolt'),
+  'Initial Charge': L('첫 돌진', 'first charge'), 'Extra Hits': L('추가 타격', 'extra hits'), 'Rocket + Cannon Arm': L('로켓·대포 팔', 'rocket and cannon arm'), 'Cannon Arms': L('대포 팔', 'cannon arms'), 'Vertical Slam': L('내려찍기', 'vertical slam') };
+const forcePart = part => FORCE_PARTS[part] ?? part;
+const staggerOutcome = value => value >= PASSIVE_HOLDS_BELOW ? 'always' : value >= RAGDOLL_AT ? 'passive' : value >= STAGGER_AT ? 'stagger' : null;
+const OUTCOMES = {
+  always: () => L('넘어짐 · 굳건한 바위·둔기 충격 완화 방어구로도 못 막음', 'Ragdolls · Rock Solid or Blunt-Force Mitigation armor does not stop it'),
+  passive: () => L('넘어짐 · 굳건한 바위·둔기 충격 완화 방어구로 막을 수 있음', 'Ragdolls · Rock Solid or Blunt-Force Mitigation armor stops it'),
+  stagger: () => L('휘청임', 'Staggers'),
+};
+// What the stagger does, once for the attack or per part where the parts differ (an impact that ragdolls, a blast that
+// only staggers).
+function staggerNotes(stagger) {
+  const parts = (stagger ?? []).map(item => ({ ...item, outcome: staggerOutcome(item.value) })).filter(item => item.outcome);
+  const kinds = new Set(parts.map(item => item.outcome));
+  if (kinds.size <= 1) return [...kinds].map(kind => OUTCOMES[kind]());
+  return parts.map(item => `${item.part ? `${forcePart(item.part)}: ` : ''}${OUTCOMES[item.outcome]()}`);
+}
+const forceLine = (label, list) => list ? html`<span class="force-line">${label} ${list.map((item, i) => html`${i ? ' · ' : ''}<b>${num(item.value)}</b>${item.part ? html`<small>${forcePart(item.part)}</small>` : ''}`)}</span>` : '';
+const effectsCell = attack => !attack.stagger && !attack.push ? html`<td class="effects none">-</td>`
+  : html`<td class="effects">${forceLine(L('저지력', 'Stagger'), attack.stagger)}${forceLine(L('넉백', 'Push'), attack.push)}${staggerNotes(attack.stagger).map(note => html`<small class="effect-note">${note}</small>`)}</td>`;
+
 export function attacks(enemy, attacksOpen = false) {
   const info = enemyWeapons[enemy.id];
   if (!info?.attacks.length) return '';
@@ -139,10 +166,10 @@ export function attacks(enemy, attacksOpen = false) {
   const wiki = `https://helldivers.wiki.gg/wiki/${encodeURIComponent(info.page.replaceAll(' ', '_'))}#Weapons_Loadout`;
   return html`<details class="panel fold enemy-details enemy-attacks" data-attacks ${attacksOpen ? raw('open') : ''}><summary><h2>${L('공격 패턴', 'Attacks')}</h2><span class="count">${info.attacks.length}</span></summary>
     <div class="compare-scroll" role="region" aria-label="${L('적 공격표', 'Enemy attacks')}" tabindex="0"><table class="compare-table enemy-attack-table">
-      <colgroup><col class="col-attack"><col class="col-damage">${RATINGS.map(() => html`<col class="col-hits">`)}</colgroup>
-      <thead><tr><th scope="col" rowspan="2">${L('공격', 'Attack')}</th><th scope="col" rowspan="2">${L('피해', 'Damage')}</th><th scope="colgroup" colspan="${RATINGS.length}" class="hits-head">${tipLabel(L('쓰러질 때까지 맞는 횟수', 'Hits until downed'), hitsTip())}</th></tr>
+      <colgroup><col class="col-attack"><col class="col-damage"><col class="col-effects">${RATINGS.map(() => html`<col class="col-hits">`)}</colgroup>
+      <thead><tr><th scope="col" rowspan="2">${L('공격', 'Attack')}</th><th scope="col" rowspan="2">${L('피해', 'Damage')}</th><th scope="col" rowspan="2">${tipLabel(L('특수 효과', 'Effects'), effectsTip())}</th><th scope="colgroup" colspan="${RATINGS.length}" class="hits-head">${tipLabel(L('쓰러질 때까지 맞는 횟수', 'Hits until downed'), hitsTip())}</th></tr>
         <tr>${RATINGS.map(([rating, label]) => html`<th scope="col" class="hits">${label} <small>${L(`장갑 ${rating}`, `armor ${rating}`)}</small></th>`)}</tr></thead>
-      <tbody>${info.attacks.map(attack => html`<tr><th scope="row">${L(attack.name, attack.en)}${lang === 'en' || attack.name === attack.en ? '' : html`<small>${attack.en}</small>`}</th><td>${damageCell(attack)}</td>
+      <tbody>${info.attacks.map(attack => html`<tr><th scope="row">${L(attack.name, attack.en)}${lang === 'en' || attack.name === attack.en ? '' : html`<small>${attack.en}</small>`}</th><td>${damageCell(attack)}</td>${effectsCell(attack)}
         ${attack.noDamage ? html`<td class="hits none" colspan="${RATINGS.length}">${L('피해 없음', 'No damage')}</td>` : RATINGS.map(([rating]) => attack.hitsKind === 'seconds' ? html`<td class="hits"><b>${num(attack.hits[rating])}</b>${L('초', ' s')}</td>`
           : html`<td class="hits"><b>${attack.hits[rating]}</b>${L('회', '')}${attack.hitsKind === 'max' ? html` <small>${L('최대', 'max')}</small>` : ''}</td>`)}</tr>`)}</tbody>
     </table></div>

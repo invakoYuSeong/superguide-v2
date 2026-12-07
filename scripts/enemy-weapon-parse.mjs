@@ -70,6 +70,18 @@ function directValues(value) {
     ...[...text.matchAll(/(\d[\d,]*)\s*Beam DPS/g)].map(m => ({ value: Number(m[1].replace(/,/g, '')), type: 'beam' }))].filter(item => item.value > 0);
   return { values, pellets: null };
 }
+// A stagger or push field as its values (user request 2026-12-07): "40 ({{damage|stagger|Ragdolls|notext}})" -> [{ value: 40 }],
+// "35 (Warhead), 30 (Blast) <br> (...)" -> [{ value: 35, part: 'Warhead' }, { value: 30, part: 'Blast' }]. The wiki's own
+// ragdoll notes are dropped (the site judges ragdolls by the stagger value); a part that names every hit (Both, All,
+// Impact + Blast) is no part. "N/A" or nothing -> null.
+const WHOLE = /^(both|all|both impact and aoe|impact \+ blast)$/i;
+export function forces(value) {
+  const text = String(value ?? '').replace(/\{\{[^{}]*\}\}/g, '').replace(/\([^()]*ragdoll[^()]*\)/gi, '').replace(/\((?:both|all)\s*\(\s*\)?\)?/gi, '');
+  const found = text.split(/<br\s*\/?>|,|\.\s/i).map(piece => /^\s*(\d+)\s*(?:\(([^()]*)\))?/.exec(piece)).filter(Boolean)
+    .map(m => ({ value: Number(m[1]), part: m[2]?.trim() || null }));
+  if (!found.length) return null;
+  return found.map(item => (item.part && !WHOLE.test(item.part) ? item : { value: item.value }));
+}
 const counts = (ratings, perHit) => Object.fromEntries(ARMOR_RATINGS.map(rating => [rating, Math.ceil(ratings.health / (perHit * ratings.chest * ratings.factors[rating]) - 1e-9)]));
 const seconds = (ratings, perSecond) => Object.fromEntries(ARMOR_RATINGS.map(rating => [rating, Math.ceil(ratings.health / (perSecond * ratings.chest * ratings.factors[rating]) * 10 - 1e-9) / 10]));
 
@@ -101,5 +113,6 @@ export function enemyAttack(box, ratings) {
     ...(several ? { damageMin: Math.min(...values.map(item => item.value)) } : {}), ...(pellets ? { pellets } : {}),
     explosion, explosionAp: explosion ? directAp(box.aoe_ap) : null, hits,
     ...(kind === 'max' || kind === 'seconds' ? { hitsKind: kind } : {}), ...(kind ? {} : { noDamage: true }),
+    stagger: forces(box.stagger), push: forces(box.push),
   };
 }

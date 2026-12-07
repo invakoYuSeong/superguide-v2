@@ -1631,15 +1631,22 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 :is(.enemy-attacks, .fold)[open] > summary { margin-bottom: 10px; }
 :is(.enemy-attacks, .fold) > summary h2 { font-size: 15px; font-weight: 800; margin: 0; }
 .enemy-details > summary .count { font: 700 13px/1 var(--cond); color: var(--text-3); }
-.enemy-attack-table { min-width: 560px; table-layout: fixed; }
-.enemy-attack-table .col-attack { width: 34%; }
-.enemy-attack-table .col-damage { width: 20%; }
+.enemy-attack-table { min-width: 680px; table-layout: fixed; }
+.enemy-attack-table .col-attack { width: 26%; }
+.enemy-attack-table .col-damage { width: 16%; }
+.enemy-attack-table .col-effects { width: 22%; }
 .enemy-attack-table thead th { vertical-align: bottom; padding: 8px 12px; font-size: 14px; }
 .enemy-attack-table thead .hits-head { text-align: center; font-size: 13px; font-weight: 700; color: var(--text-2); border-bottom-width: 1px; }
 .enemy-attack-table thead small { font-size: 12px; font-weight: 500; color: var(--text-3); white-space: nowrap; }
 /* Column lines in the header, and the line before the hit counts carried down the body. */
 .enemy-attack-table thead th + th, .enemy-attack-table thead tr + tr th { border-left: 1px solid var(--line); }
-.enemy-attack-table tbody td.hits:nth-child(3) { border-left: 1px solid var(--line); }
+.enemy-attack-table tbody td.hits:nth-child(4) { border-left: 1px solid var(--line); }
+/* Stagger and push, and what the stagger does (user request 2026-12-07). */
+.enemy-attack-table td.effects .force-line { display: block; }
+.enemy-attack-table td.effects .force-line b { font-weight: 700; }
+.enemy-attack-table td.effects .force-line small { display: inline; margin-left: 2px; color: var(--text-3); font-size: 12px; }
+.enemy-attack-table td.effects .effect-note { display: block; margin-top: 3px; color: var(--text-2); font-size: 12px; line-height: 1.35; }
+.enemy-attack-table td.effects.none { color: var(--text-3); }
 .enemy-attack-table tbody th, .enemy-attack-table tbody td { vertical-align: middle; }
 .enemy-attack-table tbody th { width: auto; white-space: normal; color: var(--text); font-weight: 700; font-size: 14px; }
 .enemy-attack-table tbody th small { display: block; color: var(--text-3); font-size: 12px; font-weight: 500; }
@@ -1685,8 +1692,10 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 @container page (max-width: 600px) {
   .enemy-details { padding: 14px 12px; }
   .enemy-attack-table { min-width: 0; font-size: 13px; }
-  .enemy-attack-table .col-attack { width: 34%; }
-  .enemy-attack-table .col-damage { width: 21%; }
+  .enemy-attack-table .col-attack { width: 24%; }
+  .enemy-attack-table .col-damage { width: 17%; }
+  .enemy-attack-table .col-effects { width: 23%; }
+  .enemy-attack-table td.effects .force-line small, .enemy-attack-table td.effects .effect-note { font-size: 11px; }
   .enemy-attack-table th, .enemy-attack-table td { padding: 8px 5px; }
   .enemy-attack-table thead th { font-size: 13px; }
   .enemy-attack-table thead .hits-head { font-size: 12px; }

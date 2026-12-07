@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { enemyWeapons, helldiverArmor } from '../dist/data/enemy-weapons.js';
 import { enemies } from '../dist/data/combat-data.js';
 import { buildEnemyWeapons } from './build-enemy-weapons.mjs';
-import { ARMOR_RATINGS, enemyAttack } from './enemy-weapon-parse.mjs';
+import { ARMOR_RATINGS, enemyAttack, forces } from './enemy-weapon-parse.mjs';
 
 let checks = 0;
 const ok = (value, message) => { assert(value, message); checks++; };
@@ -41,5 +41,11 @@ eq(pick(enemyAttack({ title: 'Blast', damage: '{{damage|30 Ballistic Damage}}', 
 eq(pick(enemyAttack({ title: 'Flamer', damage: '{{Damage|Fire|60 Fire Damage|notext}}' }, sampleArmor)), [{ 50: 1.7, 100: 2.1, 150: 2.8 }, 'seconds'], 'a flame stream in seconds, one decimal rounded up');
 eq(pick(enemyAttack({ title: 'Scatter', damage: '{{Damage|10/100 Ballistic Damage}} <br> (1x Pellet/ 10x Pellets)' }, sampleArmor)), [{ 50: 1, 100: 2, 150: 2 }, 'max'], 'every pellet');
 eq(enemyAttack({ title: 'Smoke', damage: '0 (Smoke)', aoe_damage: '0 (Smoke)' }, sampleArmor).noDamage, true, 'no damage, no count');
+// Stagger and push (user request 2026-12-07): the values and their parts, without the wiki's own ragdoll notes.
+eq(forces('40 ({{damage|stagger|Ragdolls|notext}})'), [{ value: 40 }], 'a stagger with a ragdoll note');
+eq(forces('35 (Warhead), 30 (Blast) <br> ({{damage|stagger|Both Ragdoll|notext}})'), [{ value: 35, part: 'Warhead' }, { value: 30, part: 'Blast' }], 'a stagger in parts');
+eq(forces('20 (Impact + Blast)'), [{ value: 20 }], 'one value for every hit is no part');
+eq(forces('N/A'), null, 'no value');
+ok(attacks.filter(attack => attack.stagger).length > 200, 'most attacks have a stagger value');
 const toCheck = [built.missing.length && `${built.missing.length} attacks without a Korean name (English shown)`, built.unused.length && `${built.unused.length} unused Korean names`].filter(Boolean);
 console.log(`PASS enemy attacks: ${checks} checks (${Object.keys(enemyWeapons).length} enemies, ${attacks.length} attacks, ${attacks.filter(a => a.hits).length} with a hit count)${toCheck.length ? `; to check: ${toCheck.join(', ')} (node scripts/build-enemy-weapons.mjs lists them)` : ''}.`);
