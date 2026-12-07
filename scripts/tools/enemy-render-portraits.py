@@ -167,56 +167,23 @@ def trimmed(image):
     )
 
 
-# Renders whose 2048 px original predates the HD2 project's 12-04..12-06 updates of the site renders (the Elevated
-# Overseer's hover pack jets, glows, poses, effects: user request 2026-12-07, its large view lacked the jets): the site
-# render instead, until the originals are made again. Listed once, from the build PC's file times (site render made
-# 12-04 or later, original before).
-OLD_ORIGINALS = {
-    "적/0x34dfd23365472e9e",
-    "적/cha_corrupted_v2",
-    "적/cha_corrupted_v3",
-    "적/cha_exomech_melee",
-    "적/cha_observer_active",
-    "적/cha_observer_alert",
-    "적/cha_scavenger_defiler",
-    "적/cha_scavenger_gloom",
-    "적/cha_tripod_active",
-    "적/cyborg_dropship_active",
-    "적/illuminate_attack_ship",
-    "적/illuminate_dropship",
-    "조립/cha_beamer_champion",
-    "조립/cha_bodyhorror_helmetguy",
-    "조립/cha_conscript_cannoneer",
-    "조립/cha_conscript_commander",
-    "조립/cha_conscript_commander_jump",
-    "조립/cha_conscript_ivory_legion__0x09dfb04b2e578bc3",
-    "조립/cha_conscript_jump_melee",
-    "조립/cha_conscript_melee",
-    "조립/cha_exomech_ranged",
-    "조립/cha_illuminate_guy_staff",
-    "조립/cha_illuminate_guy_staff_shield_active",
-    "조립/cha_jet_champion",
-    "조립/cha_lieutenant_artillery",
-    "조립/cha_lieutenant_ivory_legion",
-    "조립/cha_lieutenant_suppressor",
-    "조립/cha_lieutenant_suppressor_jumppack",
-    "조립/cha_observer",
-    "조립/cha_tripod",
-    "조립/cyborg_assault_walker",
-    "조립/cyborg_tank_autocannons",
-    "조립/cyborg_walker_scout",
-    "조립/cyborg_walker_scout_tier2",
-    "조립/illuminate_war_machine",
-}
-
-
 def original(render):
-    """The 2048 px original PNG of a render (the same folder and name under ORIGINALS), else the render itself."""
-    if "." not in pathlib.Path(render).name and re.sub(r"_(front|side|q34|eye45)$", "", render) not in OLD_ORIGINALS:
-        png = source.parents[4] / ORIGINALS / f"{render}.png"
-        if png.exists():
-            return png
-    return render_file(render)
+    """The 2048 px original PNG of a render, else the render itself. The original is picked from the render's .json
+    beside it (the HD2 project's own rule, 2026-12-07): a model with three effect states draws its site render
+    from 효과_세벌.기본 (<name>_default_<view>.png: the Elevated Overseer's hover pack jets), others from 방향; a name
+    with no .json of its own (the Watcher's _active renders) is the PNG of the same name."""
+    if "." in pathlib.Path(render).name:
+        return render_file(render)
+    match = re.search(r"_(front|side|q34|eye45)$", render)
+    base, view = render[: match.start()], match.group(1)
+    meta = source.parents[4] / ORIGINALS / f"{base}.json"
+    if meta.exists():
+        info = json.loads(meta.read_text(encoding="utf-8"))
+        name = (info.get("효과_세벌", {}).get("기본", {}).get(view) or info.get("방향", {}).get(view) or {}).get("파일")
+        if name and (meta.parent / name).exists():
+            return meta.parent / name
+    png = source.parents[4] / ORIGINALS / f"{render}.png"
+    return png if png.exists() else render_file(render)
 
 
 def render_file(render):
