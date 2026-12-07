@@ -17,7 +17,7 @@ import { assumptionSummary, assumptionTag, assumptionText, unitOf, countText, ai
 import { fuseDetails } from './personal-display.mjs';
 import { enemySize, isLargeEnemy, SIZE_NAMES } from '../dist/core/enemy-size.js';
 import { enemySizes, enemySizeEvidence, unmappedEnemySizes, enemySizesCheckedAt } from '../dist/data/enemy-sizes.js';
-import { buildEnemySizes } from './build-enemy-sizes.mjs';
+import { buildEnemySizes, gameSizesOf } from './build-enemy-sizes.mjs';
 import { solveAccumulation, noFatalPart } from '../dist/core/accumulate.js';
 
 const root = new URL('../', import.meta.url);
@@ -151,27 +151,32 @@ const sizePages = Object.entries(sizeSnapshot.categories).flatMap(([size, catego
 eq(enemySizesCheckedAt, sizeSnapshot.retrievedAt);
 eq(Object.keys(enemySizes).sort(), enemies.map(e => e.id).sort(), 'every roster entry has a size decision');
 eq(Object.keys(enemySizeEvidence).sort(), Object.keys(enemySizes).sort(), 'every size decision has provenance');
-eq(Object.keys(unmappedEnemySizes).sort(), ['aa-emplacement', 'bunker-turret', 'dropship-base', 'gatekeeper', 'mortar-emplacement', 'obtruder', 'veracitor']);
+// Enemies the wiki leaves out take the game data's size class (user decision 2026-12-07); only those neither has stay unmapped.
+const gameSizes = gameSizesOf(JSON.parse(await readFile(new URL('db/source/game_sheets/enemies.json', root), 'utf8')));
+eq(Object.keys(unmappedEnemySizes).sort(), ['aa-emplacement', 'dropship-base', 'mortar-emplacement']);
 eq(SIZE_NAMES, { small: '소형', medium: '중형', large: '대형', massive: '초대형' });
 for (const e of enemies) {
   const title = decodeURIComponent(new URL(e.source).pathname.slice('/wiki/'.length)).replaceAll('_', ' ');
   const matches = sizePages.filter(page => page.title === title);
   ok(matches.length <= 1, 'size source has no ambiguous membership');
   const page = matches[0];
-  eq(enemySize(e), page?.size ?? null, `${e.id}: size follows source category`);
+  const game = page ? null : gameSizes.get(title) ?? gameSizes.get(e.en) ?? null;
+  eq(enemySize(e), page?.size ?? game, `${e.id}: size follows source category, else the game data`);
   eq(enemySize(e.id), enemySize(e), 'ID/object overload');
-  eq(enemySizeEvidence[e.id], { title, source: e.source, category: page?.category ?? null, pageid: page?.pageid ?? null, revision: page?.revision ?? null }, 'source title and revision retained');
-  eq(isLargeEnemy(e), Boolean(page && ['large', 'massive'].includes(page.size)));
-  ok(page ? !Object.hasOwn(unmappedEnemySizes, e.id) : typeof unmappedEnemySizes[e.id] === 'string' && /[가-힣]/.test(unmappedEnemySizes[e.id]), 'exactly mapped or explicitly explained');
+  eq(enemySizeEvidence[e.id], { title, source: e.source, category: page?.category ?? null, pageid: page?.pageid ?? null, revision: page?.revision ?? null, ...(game ? { gameSize: game } : {}) }, 'source title and revision retained');
+  eq(isLargeEnemy(e), ['large', 'massive'].includes(page?.size ?? game));
+  ok(page || game ? !Object.hasOwn(unmappedEnemySizes, e.id) : typeof unmappedEnemySizes[e.id] === 'string' && /[가-힣]/.test(unmappedEnemySizes[e.id]), 'mapped or explicitly explained');
 }
 eq(enemySize('bile-titan'), 'massive');
 eq(enemySize('hulk'), 'large');
-eq(enemySize('obtruder'), null);
-eq(isLargeEnemy('obtruder'), false, 'unmapped is never inferred large');
+eq([enemySize('veracitor'), enemySize('gatekeeper'), enemySize('obtruder')], ['large', 'large', 'medium'], 'game data sizes where the wiki has none');
+eq(enemySize('vox-engine'), 'massive', 'the wiki category wins over the game data');
+eq(enemySize('aa-emplacement'), null);
+eq(isLargeEnemy('aa-emplacement'), false, 'unmapped is never inferred large');
 for (const value of [null, undefined, {}, '__proto__', 'toString', 'unknown']) eq(enemySize(value), null, 'unknown input stays null');
 const shuffledSizeSnapshot = structuredClone(sizeSnapshot);
 for (const category of Object.values(shuffledSizeSnapshot.categories)) category.members.reverse();
-eq(buildEnemySizes(shuffledSizeSnapshot, [...enemies].reverse()), { enemySizes, enemySizeEvidence, unmappedEnemySizes }, 'size projection independent of input order');
+eq(buildEnemySizes(shuffledSizeSnapshot, [...enemies].reverse(), gameSizes), { enemySizes, enemySizeEvidence, unmappedEnemySizes }, 'size projection independent of input order');
 const ambiguousSizeSnapshot = structuredClone(sizeSnapshot);
 ambiguousSizeSnapshot.categories.large.members.push(ambiguousSizeSnapshot.categories.small.members[0]);
 assert.throws(() => buildEnemySizes(ambiguousSizeSnapshot, enemies), /Duplicate or ambiguous/);
@@ -588,7 +593,7 @@ eq(loadoutCoverage(partial, 'terminid', { prioritizeLarge: false }).rows.map(r =
 eq(loadoutView(partial, 'terminid', { prioritizeLarge: true, limit: 0 }).rows.map(r => r.enemyId), prioritized.rows.map(r => r.enemyId), 'view forwards priority option');
 const emptyPrioritized = loadoutCoverage({}, 'illuminate', { prioritizeLarge: true });
 ok(emptyPrioritized.rows[0].isLarge && !emptyPrioritized.rows[0].oneShot, 'large gaps are also prioritized');
-eq(emptyPrioritized.rows.find(r => r.enemyId === 'gatekeeper').size, null, 'unmapped size retained in coverage');
+eq(emptyPrioritized.rows.find(r => r.enemyId === 'gatekeeper').size, 'large', 'game data size used in coverage');
 ok(emptyPrioritized.rows.every(r => r.oneShot === false), 'empty loadout has no one-shot answers');
 eq(loadoutCoverage({}, 'automaton').gaps.length, loadoutFactions.find(f => f.id === 'automaton').enemyIds.length, 'empty loadout gaps');
 eq(loadoutCoverage({ primary: 'breaker' }, 'terminid', { assume: { hitCount: 1 } }).gaps.length, loadoutFactions.find(f => f.id === 'terminid').enemyIds.length, 'lower explicit hit assumption retains existing gap policy');

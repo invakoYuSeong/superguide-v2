@@ -478,7 +478,7 @@ export default {
   "어떤 적을 유도할 수 있고 어느 부위에 맞는지 확인되지 않아 실제 유도 사격의 처치 횟수는 계산하지 않습니다.": "Which enemies it can track and which parts it hits are unverified, so kill counts for actual guided fire are not calculated.",
   "유도한 미사일이 이 부위에 바로 맞는다고 보고 계산합니다.": "Assumes the guided missile lands right on this part.",
   "모드마다 충전 정도가 다릅니다. 덜 충전하면 피해가 줄고, 과충전으로 터지는 자폭은 빼고 계산합니다.": "Each mode is a different charge level. Less charge means less damage, and the self-destruct from overcharging is left out.",
-  "수집한 소형·중형·대형·초대형 분류에 이 적의 페이지가 없어 크기를 확인하지 못했습니다.": "This enemy's page is not in the collected small/medium/large/massive size lists, so its size could not be confirmed.",
+  "수집한 소형·중형·대형·초대형 분류와 게임 자료에 이 적이 없어 크기를 확인하지 못했습니다.": "This enemy is in neither the collected small/medium/large/massive size lists nor the game data, so its size is unconfirmed.",
   "몸통 중앙을 따라가며 사격하세요. 개별 부위가 아닌 본체 체력을 소진하는 경로입니다.": "Keep your fire on the center of the body. This path drains main health rather than destroying a single part.",
   "정면 머리를 직접 맞히세요.": "Hit the head directly from the front.",
   "같은 다리 한쪽을 맞히는 조건입니다. 여러 다리에 나눠 맞힌 피해는 합치지 않습니다.": "Assumes hits on the same leg. Damage split across several legs doesn't add up.",

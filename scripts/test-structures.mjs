@@ -8,7 +8,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { structures, demolitionProfiles, WIDE_BLASTS } from '../dist/data/demolition-data.js';
 import { enemies, weaponProfiles } from '../dist/data/combat-data.js';
-import { enemySizes, unmappedEnemySizes } from '../dist/data/enemy-sizes.js';
+import { enemySizes, enemySizeEvidence, unmappedEnemySizes } from '../dist/data/enemy-sizes.js';
 import { pickerStructureImages, pickerEnemyImages } from '../dist/data/selector-images.js';
 import { solveDemolition, healthDamage } from '../dist/core/demolition.js';
 import { solveMatchup } from '../dist/core/combat.js';
@@ -161,7 +161,7 @@ for (const [id, title] of Object.entries(moved)) {
   // Either snapshot may hold the page (an enemy Anatomy refetch can pick it up); test-anatomy.mjs compares the rows.
   const saved = anatomy.pages[title];
   ok(saved?.rows.length && enemy.anatomyRevision === saved.revision, `${id}: Anatomy rows of "${title}" revision ${saved?.revision}`);
-  ok(enemySizes[id] === null && typeof unmappedEnemySizes[id] === 'string', `${id}: no wiki size category, so explicitly unmapped`);
+  ok((enemySizes[id] === null && typeof unmappedEnemySizes[id] === 'string') || (enemySizes[id] && enemySizeEvidence[id]?.gameSize === enemySizes[id]), `${id}: no wiki size category, so the game data's size or explicitly unmapped`);
   // Every one of these pages says any anti-tank weapon destroys it in one shot.
   const { best } = solveMatchup(enemy, antiTank);
   ok(best?.hits === 1 && best.outcome === 'kill', `${id}: one anti-tank shot destroys it, as the wiki says`);
