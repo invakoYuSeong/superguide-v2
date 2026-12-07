@@ -1,6 +1,7 @@
 {
  "file": "assembled/cyborg_spawner.glb",
  "size": 2048,
+ "uv": "uv1",
  "zones": [
   "73f87eb3",
   "7f3d3406",

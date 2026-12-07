@@ -1,6 +1,7 @@
 {
  "file": "assembled/cyborg_assault_walker.glb",
  "size": 2048,
+ "uv": "uv1",
  "zones": [
   "0x8372619b2702d743",
   "0x9ab036439f74c115",

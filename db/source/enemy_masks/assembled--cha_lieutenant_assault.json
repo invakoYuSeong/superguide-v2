@@ -1,6 +1,7 @@
 {
  "file": "assembled/cha_lieutenant_assault.glb",
  "size": 2048,
+ "uv": "uv1",
  "zones": [
   "0x08886d27a6f6db8c:left_arm",
   "c_back_weakspot",

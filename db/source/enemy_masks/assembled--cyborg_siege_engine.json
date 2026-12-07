@@ -1,6 +1,7 @@
 {
  "file": "assembled/cyborg_siege_engine.glb",
  "size": 2048,
+ "uv": "uv1",
  "zones": [
   "138b0aaa",
   "329da32c",

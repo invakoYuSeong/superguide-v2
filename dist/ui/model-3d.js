@@ -31,25 +31,30 @@ function maskTexture(src) {
   return maskTextures.get(src);
 }
 // The material reads the mask at its texture coordinates and paints the texels of a highlighted zone (lookup: 256
-// texels, 255 where that zone value is highlighted) green, as a highlighted piece is drawn.
-// The mask lies in the model's paint UV ('uv1', unfolded) or its colour UV ('uv').
-function paintByMask(material, mask, lookup, uv1) {
+// texels, 255 where that zone value is highlighted) green, as a highlighted piece is drawn. The four mask texels around
+// the point are blended and cut at half, so a border is drawn as a smooth line finer than a texel, not as its stairs.
+// The mask lies in the model's paint UV ('uv1', unfolded; three.js declares that attribute itself when the model has it) or its colour UV ('uv').
+function paintByMask(material, mask, lookup, uv1, size) {
   material.onBeforeCompile = shader => {
     shader.uniforms.partMask = { value: mask };
     shader.uniforms.partOn = { value: lookup };
+    shader.uniforms.partSize = { value: size };
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
-        ${uv1 ? 'attribute vec2 uv1;' : ''} varying vec2 vMaskUv;`)
+        varying vec2 vMaskUv;`)
       .replace('#include <uv_vertex>', `#include <uv_vertex>
         vMaskUv = ${uv1 ? 'uv1' : 'uv'};`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
         uniform sampler2D partMask;
         uniform sampler2D partOn;
-        varying vec2 vMaskUv;`)
+        uniform float partSize;
+        varying vec2 vMaskUv;
+        float partAt(vec2 uv) { return texture2D(partOn, vec2((floor(texture2D(partMask, uv).r * 255.0 + 0.5) + 0.5) / 256.0, 0.5)).r; }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
-        float partZone = floor(texture2D(partMask, vMaskUv).r * 255.0 + 0.5);
-        float partLit = texture2D(partOn, vec2((partZone + 0.5) / 256.0, 0.5)).r;
+        vec2 partT = vMaskUv * partSize - 0.5, partF = fract(partT), partB = (floor(partT) + 0.5) / partSize, partD = vec2(1.0 / partSize, 0.0);
+        float partMix = mix(mix(partAt(partB), partAt(partB + partD.xy), partF.x), mix(partAt(partB + partD.yx), partAt(partB + partD.xx), partF.x), partF.y);
+        float partLit = smoothstep(0.4, 0.6, partMix);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${GREEN_LINEAR}), partLit);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += vec3(${GREEN_LINEAR}) * 0.25 * partLit;`);
@@ -223,7 +228,7 @@ class Model3d extends Base {
       const veil = on && EFFECT.test(name) && o.userData.later;
       o.material = new THREE.MeshStandardMaterial({ map: on ? null : map, color: on ? GREEN : own ? own.color : map ? '#ffffff' : MODEL, emissive: on ? GREEN : own ? own.emissive : '#000000', emissiveIntensity: on ? 0.25 : own ? 1 : 0,
         roughness: 0.75, metalness: 0, side: THREE.DoubleSide, clippingPlanes: this.ground ? [ABOVE] : [], transparent: see || !!own || veil, opacity: veil ? 0.3 : see ? 0.25 : own ? own.opacity : 1, depthWrite: !see && !own && !veil });
-      if (masked) paintByMask(o.material, mask.texture, lookup, maskUv === 'uv1');
+      if (masked) paintByMask(o.material, mask.texture, lookup, maskUv === 'uv1', mask.size);
     });
     const note = this.querySelector('.model-3d-note');
     note.hidden = !this.highlight || lit > 0;
