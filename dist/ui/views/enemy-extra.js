@@ -259,16 +259,20 @@ const FLESH_OVER = { 'bile-titan': TITAN_LEGS, 'spore-burst-bile-titan': TITAN_L
 // apart): the Elevated Overseer's torso flesh, whose values differ from its Torso part's (user request 2026-12-07, so
 // its Torso row looks as the other Overseers').
 const FLESH_ALSO = { 'elevated-overseer': { torso: ['torso'] } };
-// Wiki rows with no site part painted on the enemy's own model (user request 2026-12-07): the Warp Ship's Shield, its
-// bubble an effect piece of the model, hidden by default.
-const ROW_PAINT = { 'warp-ship': { Shield: ['효과:보호막'] } };
+// Wiki rows painted with zones of their own (user requests 2026-12-07), in place of their site part's: the Warp Ship's
+// Shield, its bubble an effect piece of the model, hidden by default; the Harvester's lower leg internals, its shins and
+// feet as the wiki's picture shows them (the site part is the lower thigh armor's flesh).
+const ROW_PAINT = { 'warp-ship': { Shield: ['효과:보호막'] },
+  harvester: { 'Armor Broken: Lower Leg Internals': ['39241507', 'ff9a5522', 'e3f951e2', 'left_lower_leg', 'right_lower_leg', 'back_lower_leg'] } };
 function modelZones(enemy, layers, row) {
   // A part carried only by another model of the enemy (the Factory Strider's Stratagem Scrambler, on the jammer Factory
   // Strider: enemyRowModels) shows that model (user request 2026-12-03).
   // A wiki row with no site part may have one too, with what to paint on it (the Harvester's Shield, its bubble on the
   // bare model: user request 2026-12-07).
   const other = layers.map(layer => enemyRowModels[enemy.id]?.[layer.id]).find(Boolean) ?? (row && !layers.length ? enemyRowModels[enemy.id]?.[row.name] : null);
-  const [file, zones, paint] = other ?? enemyModelParts[enemy.id], highlight = new Set(paint ?? (row && !layers.length ? ROW_PAINT[enemy.id]?.[row.name] : null) ?? []), cover = new Set();
+  const [file, zones, paint] = other ?? enemyModelParts[enemy.id], rowZones = row && ROW_PAINT[enemy.id]?.[row.name];
+  if (rowZones && !paint) return { file, highlight: rowZones, cover: [], glass: [] };
+  const highlight = new Set(paint ?? []), cover = new Set();
   // A row the matchup leaves out (the Heavy Devastator's Shield, the Gatekeeper's Arms) paints the model's zones of that
   // name: by their site part, or a zone with no site part whose own name has the row's words.
   // A heading row (the Scout Strider's Pilot) paints every part under it ('pilot-head', 'pilot-torso'...), and an Armor
