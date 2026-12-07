@@ -4389,7 +4389,6 @@ export const expandedEnemies = [
       "kind": "energy",
       "partial": true,
       "label": "조종사 앞의 보호막을 제거한 상태",
-      "note": "조종석 앞만 보호막이 가려, 몸통·다리처럼 보호막 밖 부위는 보호막과 상관없이 계산합니다.",
       "hp": 1300,
       "armor": 2
     },
@@ -4633,7 +4632,6 @@ export const expandedEnemies = [
       "kind": "energy",
       "partial": true,
       "label": "조종사 앞의 보호막을 제거한 상태",
-      "note": "조종석 앞만 보호막이 가려, 몸통·다리처럼 보호막 밖 부위는 보호막과 상관없이 계산합니다.",
       "hp": 1300,
       "armor": 2
     },

@@ -429,7 +429,6 @@ export default {
   "보호막은 강한 한 발도 흡수하고 다시 생성될 수 있습니다.": "The shield can absorb even one strong round and can come back.",
   "다리와 몸통을 잇는 가로 관절이 치명 부위입니다. 눈은 파괴해도 생존하며 빔 공격이 강해질 수 있습니다.": "The horizontal joints connecting the legs to the body are fatal parts. It survives when its eye is destroyed, and its beam attack can get stronger.",
   "조종석 보호막은 조종사 경로에만 적용합니다. 몸통·다리 등 보호막 밖 부위는 그대로 계산하며, 조종사 처치는 기체 처치로 이어집니다.": "The cockpit shield applies only to the pilot route. Parts outside the shield, such as the body and legs, are calculated as is, and killing the pilot kills the machine.",
-  "조종석 앞만 보호막이 가려, 몸통·다리처럼 보호막 밖 부위는 보호막과 상관없이 계산합니다.": "The shield covers only the cockpit, so parts outside it such as the body and legs are counted regardless of the shield.",
   "외피 제거에 쓴 공격과 이전 본체 피해는 제외한 조건입니다.": "Excludes attacks spent removing the carapace and any earlier main damage.",
   "기총소사를 하는 비행체입니다. 사격구는 별도 부위 체력이 아니라 본체 체력을 공유합니다.": "A flyer that makes strafing runs. The gun ports share main health instead of having their own part health.",
   "착륙한 제조 시설과 구분되는 증원 수송선입니다. 보호막 제거 뒤의 횟수입니다.": "A reinforcement transport, distinct from the grounded fabrication structure. Counts assume the shield is down.",
