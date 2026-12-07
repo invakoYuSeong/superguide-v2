@@ -3,8 +3,8 @@
  "size": 2048,
  "uv": "uv1",
  "zones": [
-  "0x8372619b2702d743",
-  "0x9ab036439f74c115",
+  "0x8372619b2702d743:turret",
+  "0x9ab036439f74c115:turret",
   "default",
   "eye",
   "eye_top",
