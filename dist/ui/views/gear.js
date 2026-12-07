@@ -701,7 +701,7 @@ async function renderLoadout() {
       import('./gear-loadout.js'),
       import('../../core/blast-data.js').then(m => m.loadBlastData()),
       lang === 'en' ? import('../../i18n/en-loader.js').then(m => m.loadEnglishFor('gear-loadout')) : null,
-    ]).then(([m]) => m);
+    ]).then(([m]) => m, error => { loadoutUi = null; throw error; });
   }
   const module = await loadoutUi;
   if (state.tab !== 'loadout') return;
@@ -722,7 +722,7 @@ async function renderArmor() {
     armorUi = Promise.all([
       import('./gear-armor.js'),
       lang === 'en' ? import('../../i18n/en-loader.js').then(m => m.loadEnglishFor('gear-armor')) : null,
-    ]).then(([m]) => m);
+    ]).then(([m]) => m, error => { armorUi = null; throw error; });
   }
   const module = await armorUi;
   if (!armorShown()) return;
@@ -756,7 +756,7 @@ async function renderBoosters() {
     boostersUi = Promise.all([
       import('./gear-boosters.js'),
       lang === 'en' ? import('../../i18n/en-loader.js').then(m => m.loadEnglishFor('gear-boosters')) : null,
-    ]).then(([m]) => m);
+    ]).then(([m]) => m, error => { boostersUi = null; throw error; });
   }
   const module = await boostersUi;
   if (state.tab !== 'boosters') return;
@@ -778,6 +778,12 @@ const LEDES = {
   armor: L('몸통 방어구를 패시브별로 묶었습니다. 장갑 등급이 높을수록 덜 다치는 대신 속도와 스태미나 회복이 낮아집니다.', 'Body armor grouped by passive. A higher armor rating means less damage taken, at the cost of speed and stamina regen.'),
   boosters: L('출격 전에 한 명당 하나씩 고르는 부스터입니다. 효과는 분대 전원에게 적용되고, 같은 부스터는 겹쳐 쓸 수 없습니다.', 'Each Helldiver picks one booster before the drop. Its effect applies to the whole squad, and the same booster does not stack.'),
 };
+// A tab whose module could not load: says so in place of 'Loading…' (the module is fetched again when the tab is picked
+// again).
+const tabFailed = (tab, text) => error => {
+  console.error(error); ctx.toast(text);
+  if (state.tab === tab && document.body.dataset.view === 'gear') render($(`#gear-${tab}`, root), html`<p class="faint" style="padding:24px 0">${L('불러오지 못했습니다. 연결을 확인한 뒤 탭을 다시 눌러 주세요.', 'This could not be loaded. Check your connection and pick the tab again.')}</p>`);
+};
 function showTab() {
   for (const button of $$('[data-tab-pick]', root)) button.setAttribute('aria-pressed', String(button.dataset.tabPick === state.tab));
   $('#gear-lede', root).textContent = LEDES[state.tab];
@@ -787,9 +793,9 @@ function showTab() {
   $('#gear-armor', root).hidden = state.tab !== 'armor';
   $('#gear-boosters', root).hidden = state.tab !== 'boosters';
   if (state.tab === 'browse') renderBrowse();
-  else if (state.tab === 'armor') renderArmor().catch(error => { console.error(error); ctx.toast(L('방어구 목록을 불러오지 못했습니다.', 'The armor list could not be loaded.')); });
-  else if (state.tab === 'boosters') renderBoosters().catch(error => { console.error(error); ctx.toast(L('부스터 목록을 불러오지 못했습니다.', 'The booster list could not be loaded.')); });
-  else renderLoadout().catch(error => { console.error(error); ctx.toast(L('로드아웃 점검 도구를 불러오지 못했습니다.', 'The loadout check could not be loaded.')); });
+  else if (state.tab === 'armor') renderArmor().catch(tabFailed('armor', L('방어구 목록을 불러오지 못했습니다.', 'The armor list could not be loaded.')));
+  else if (state.tab === 'boosters') renderBoosters().catch(tabFailed('boosters', L('부스터 목록을 불러오지 못했습니다.', 'The booster list could not be loaded.')));
+  else renderLoadout().catch(tabFailed('loadout', L('로드아웃 점검 도구를 불러오지 못했습니다.', 'The loadout check could not be loaded.')));
 }
 
 export function mount(container, context) {

@@ -47,7 +47,7 @@ const track = initAnalytics();
 const LANG_KEY = 'hd2-lang';
 let enLoader = null;
 const loadEnglish = view => lang !== 'en' ? null
-  : (enLoader ||= import('../i18n/en-loader.js')).then(mod => (view === 'all' ? mod.loadAllEnglish() : mod.loadEnglishFor(view))).catch(console.error);
+  : (enLoader ||= import('../i18n/en-loader.js').catch(error => { enLoader = null; throw error; })).then(mod => (view === 'all' ? mod.loadAllEnglish() : mod.loadEnglishFor(view))).catch(console.error);
 if (lang === 'en') {
   for (const node of $$('[data-en]')) node.innerHTML = node.dataset.en;
   const attributes = { enLabel: 'aria-label', enTitle: 'title', enPlaceholder: 'placeholder', enContent: 'content', enHref: 'href', enLang: 'lang' };
@@ -158,6 +158,10 @@ async function handle() {
     try { [module] = await Promise.all([VIEW_MODULES[route.view](), enTask, blastTask]); } catch (error) {
       root.removeAttribute('aria-busy');
       render(root, html`<div class="empty"><h2>${L('화면을 불러오지 못했습니다', 'This screen could not be loaded')}</h2><p>${L('연결을 확인한 뒤 새로 고침해 주세요.', 'Check your connection and reload the page.')}</p></div>`);
+      // The English edition hides the page until its dictionary is in: show the message now. The message replaced the
+      // last view's container, so going back to that view mounts it afresh.
+      document.documentElement.setAttribute('data-i18n-ready', '');
+      current = { view: null, module: null, route: null };
       throw error;
     }
     loaded.set(route.view, module);

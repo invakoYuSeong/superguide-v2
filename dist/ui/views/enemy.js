@@ -262,7 +262,12 @@ function renderExtraPanels(enemy) {
   loadExtra().then(mod => {
     if (gen !== extraGen || ctx.route.view !== 'enemy' || state.enemy !== enemy.id) return;
     render(box, html`${mod.partInfo(enemy, state.partsOpen)}${mod.attacks(enemy, state.attacksOpen)}`);
-  }).catch(console.error);
+  }).catch(error => {
+    // The shells say so in place of 'Loading…'; another enemy fetches the module again.
+    console.error(error);
+    if (gen !== extraGen || ctx.route.view !== 'enemy' || state.enemy !== enemy.id) return;
+    for (const note of $$('p.faint', box)) note.textContent = L('불러오지 못했습니다. 연결을 확인한 뒤 새로 고침해 주세요.', 'This could not be loaded. Check your connection and reload the page.');
+  });
 }
 
 function hero(enemy) {

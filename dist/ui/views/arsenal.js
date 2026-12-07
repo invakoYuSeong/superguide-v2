@@ -215,7 +215,7 @@ async function renderModules() {
   const panel = $('#arsenal-modules', root);
   if (!modulesUi) {
     render(panel, html`<p class="faint" style="padding:24px 0">${L('함선 모듈 목록을 불러오는 중…', 'Loading the ship modules...')}</p>`);
-    modulesUi = import('./ship-modules.js');
+    modulesUi = import('./ship-modules.js').catch(error => { modulesUi = null; throw error; });
   }
   const module = await modulesUi;
   if (state.tab !== 'modules') return;
@@ -230,7 +230,11 @@ function showTab() {
     : L(`스트라타젬 ${stratagems.length}종`, `${stratagems.length} stratagems`);
   $('#arsenal-browse', root).hidden = state.tab !== 'browse';
   $('#arsenal-modules', root).hidden = state.tab !== 'modules';
-  if (state.tab === 'modules') renderModules().catch(error => { console.error(error); ctx.toast(L('함선 모듈 목록을 불러오지 못했습니다.', 'The ship modules could not be loaded.')); });
+  // On failure the panel says so in place of 'Loading…'; picking the tab again fetches the module again.
+  if (state.tab === 'modules') renderModules().catch(error => {
+    console.error(error); ctx.toast(L('함선 모듈 목록을 불러오지 못했습니다.', 'The ship modules could not be loaded.'));
+    if (state.tab === 'modules' && document.body.dataset.view === 'arsenal') render($('#arsenal-modules', root), html`<p class="faint" style="padding:24px 0">${L('불러오지 못했습니다. 연결을 확인한 뒤 탭을 다시 눌러 주세요.', 'This could not be loaded. Check your connection and pick the tab again.')}</p>`);
+  });
   else renderList();
 }
 
