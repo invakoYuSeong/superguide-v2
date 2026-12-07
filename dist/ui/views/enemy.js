@@ -568,7 +568,7 @@ function matchupSection(enemy, entries) {
     ${wikiReferenceBlock(reference, unitOf(mode, reference?.hits).unit)}
     ${mode && !mode.unsupported ? html`<div class="parts">${matchup.rows.map(row => partCard(row, enemy, mode, row === matchup.best))}</div>` : ''}
     ${blastSimBlock(enemy, mode)}
-    <p class="sources">${external(enemy.source, L('적 부위 수치', 'Enemy part stats'))} ${external(profile?.source || weapon.source, L('무기 수치', 'Weapon stats'))} ${profile?.extraSource ? external(profile.extraSource, L('광선 세부 수치', 'Beam details')) : ''} ${external(damageSource, L('피해 계산 규칙', 'Damage rules'))}</p>
+    <p class="sources">${external(enemy.source, L(`${enemy.name} 위키 항목`, `${T(enemy.name)} wiki page`))} ${external(profile?.source || weapon.source, L(`${weapon.name} 위키 항목`, `${T(weapon.name)} wiki page`))} ${profile?.extraSource ? external(profile.extraSource, L('광선 세부 수치', 'Beam details')) : ''} ${external(damageSource, L('피해 계산 규칙', 'Damage rules'))}</p>
   </section>`;
 }
 

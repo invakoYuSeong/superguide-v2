@@ -79,6 +79,15 @@ const streamMode = (w, mode) => ({ ...gearMode(w, null), id: mode.id, name: mode
   damage: { standard: mode.standard, durable: mode.durable, ap: mode.ap, explosion: 0, explosionAp: 0, perSecond: true, ...(mode.stream.warmUp && { warmUp: mode.stream.warmUp }) } });
 // Gear that deals no damage (personal-profiles.js personalUnsupported says so), and why the others have no health path.
 const NO_DAMAGE = new Set(['stun', 'urchin', 'smoke', 'smokescreen', 'shield', 'stim-pistol']);
+// A structure's wiki links (user requests 2026-12-07): its own page once, as '위키 항목' (its source, else the page its
+// tactics come from, else its health's), and the wiki's shared Demolition and Damage pages under their own names. The
+// tactics link went: it led to the same page.
+const GENERIC_PAGES = new Set([demolitionSource, structureDamageSource]);
+function sourceLinks(structure) {
+  const tactics = structure.tacticsRef && `https://helldivers.wiki.gg/wiki/${structure.tacticsRef.page.replaceAll(' ', '_')}`;
+  const own = [structure.source, tactics, structure.healthSource].find(url => url && !GENERIC_PAGES.has(url));
+  return html`${structure.source === demolitionSource ? external(structure.source, L('시설 철거 조건', 'Demolition requirements')) : ''}${own ? external(own, L('위키 항목', 'Wiki page')) : ''}${structure.healthSource === structureDamageSource ? external(structure.healthSource, L('피해 계산 규칙', 'Damage rules')) : ''}`;
+}
 const POOL_NOTE = L('불 웅덩이는 시설 체력 계산을 하지 않습니다.', 'The fire pool is left out of the structure health math.');
 const unshot = w => ({ ...gearMode(w, null), ...(NO_DAMAGE.has(w.id) ? { damage: { none: true } }
   : { healthNote: personalProfiles[w.id]?.modes.some(mode => mode.stream?.burnOnly) ? POOL_NOTE : personalUnsupported[w.id] }) });
@@ -262,7 +271,7 @@ function structurePanel(structure) {
     ${structure.note ? html`<p class="note">${structure.note}</p>` : ''}
     ${spawnBlock(structure)}
     ${missionsBlock(structure)}
-    <p class="sources">${external(structure.source, L('시설 철거 조건', 'Demolition requirements'))}${structure.healthSource ? external(structure.healthSource, L('위키 항목', 'Wiki page')) : ''}${structure.tacticsRef ? external(`https://helldivers.wiki.gg/wiki/${structure.tacticsRef.page.replaceAll(' ', '_')}#Tactical_Information`, L('공략 요령', 'Tactics')) : ''}</p>
+    <p class="sources">${sourceLinks(structure)}</p>
   </section>`;
 }
 
@@ -336,7 +345,7 @@ function weaponResults(head, profile) {
       <h3>${L(html`<span class="big">${possible}</span>곳 바로 가능 · 조건부 ${conditional}곳`, html`<span class="big">${possible}</span> right away · ${conditional} conditional`)}</h3><p>${L(`자료 미확인 ${rows.filter(row => row.outcome === 'unknown').length}곳, 불가 ${blocked.length}곳.`, `${rows.filter(row => row.outcome === 'unknown').length} unverified, ${blocked.length} not possible.`)}</p></div>
     <div class="result-list">${shown.map(row => resultCard(row, profile, mode))}</div>
     ${blocked.length ? html`<details class="disclosure"><summary>${L(`이 공격으로 부술 수 없는 시설 ${blocked.length}곳`, `${blocked.length} structures it cannot destroy`)}</summary><div class="result-list">${blocked.map(row => resultCard(row, profile, mode))}</div></details>` : ''}
-    <p class="sources">${external(demolitionSource, L('철거력·시설 기준', 'Demolition force and structures'))}${external(profile.source || head.source, L('공격 수치', 'Attack stats'))}${external(structureDamageSource, L('시설 피해 규칙', 'Structure damage rules'))}${profile.damageSource ? external(profile.damageSource, L('탄종 피해', 'Shell damage')) : ''}</p>`;
+    <p class="sources">${external(demolitionSource, L('철거력·시설 기준', 'Demolition force and structures'))}${external(profile.source || head.source, L('위키 항목', 'Wiki page'))}${external(structureDamageSource, L('시설 피해 규칙', 'Structure damage rules'))}${profile.damageSource ? external(profile.damageSource, L('탄종 피해', 'Shell damage')) : ''}</p>`;
 }
 
 // How many pellets, arcs, bomblets or fragments land on the structure each shot (user request 2026-11-27).
