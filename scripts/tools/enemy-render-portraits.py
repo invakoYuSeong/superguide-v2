@@ -186,6 +186,30 @@ def original(render):
     return png if png.exists() else render_file(render)
 
 
+# How far (mean of 0..255 per pixel, the two cut to the unit and shrunk to 128 px) an original may be from its site
+# render: resampling leaves about 1 to 5; a different pose or effect 30 or more.
+STALE_AT = 8
+
+
+def current(render, file):
+    """The original, unless it is older than the site render (user request 2026-12-07: the Pyro Trooper, Marauder and MG
+    Raider originals kept their guns hanging after the site renders had them held ready): then the site render."""
+    site = render_file(render)
+    if file == site or not site.exists():
+        return file
+
+    def look(path):
+        image = trimmed(Image.open(path).convert("RGBA")).resize((128, 128))
+        a = np.asarray(image, float)
+        return a[..., :3] * a[..., 3:4] / 255
+
+    gap = float(np.abs(look(site) - look(file)).mean())
+    if gap <= STALE_AT:
+        return file
+    print(f"To check: the original {file.name} differs from its site render ({gap:.0f}); the site render is used")
+    return site
+
+
 def render_file(render):
     """A render name with its extension is an original under the HD2 project root (its 작업공간 renders, git-ignored
     there); otherwise a WebP under 2D_그림."""
@@ -298,6 +322,7 @@ def gallery_shots(name, render, views=None):
         file = original(views[view])
         if not file.exists():
             continue
+        file = current(views[view], file)
         image = trimmed(ground_cut(Image.open(file).convert("RGBA"), views[view]))
         image.thumbnail((GALLERY_MAX, GALLERY_MAX), Image.LANCZOS)
         out = io.BytesIO()
