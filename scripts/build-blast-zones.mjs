@@ -61,8 +61,8 @@ const EQUIPMENT = [
   // Not the Crusher's cleaver, a weapon it holds (user request 2026-12-03: the weapon was painted with its arms).
   [/^(lieutenant_(cannon|launcher|saw)|0x08886d27a6f6db8c|soldier_(machinegun|standard_rifle|chainsaw)|conscript_melee_claw)/, ['Arms', 'Arm']],
   // Held weapons left unpainted, now baked on the arm zone (HD2 2026-12-06, 12-07): the Crusher's cleaver, the Raiders' and
-  // Troopers' guns and flamethrower.
-  [/^(helmetguy_cleaver|conscript_(lmg|smg|flamer)(:|$))/, []],
+  // Troopers' guns and flamethrower, and the Rocket Raider's rocket launcher (on its chest, HD2 2026-12-07).
+  [/^(helmetguy_cleaver|conscript_(lmg|smg|flamer|cannon)(:|$))/, []],
   // A tank turret's back part is the game's turret zone 'back' (750/3), the wiki's Turret Heatsink (HD2 2026-12-03).
   // The Annihilator's turret top and barrel (its turret's default part) are not the Turret Front (user request 2026-12-03).
   [/^cyborg_tank_turret_rocketlauncher/, ['Launch Tubes']], [/^cyborg_tank_turret[^:]*:back$/, ['Turret Heatsink']], [/^cyborg_tank_turret_cannon:default$/, []], [/^cyborg_tank_turret/, ['Turret Front', 'Turret Front and Sides']],
@@ -118,9 +118,10 @@ const PAINT = {
   // The Impaler's belly under its torso (no site part of its own) is the wiki's Underside, with the zone that bears the
   // name (user request 2026-12-07: its Underside row barely showed).
   impaler: { torso_underside: 'underside' },
-  // The Hulks' Heatsink is the glowing vent grid on their back, as the wiki's pictures show it (the vent effect piece),
-  // not the back plate with its fins and the two prongs above them (user request 2026-12-07).
-  ...Object.fromEntries(['hulk', 'hulk-bruiser', 'hulk-obliterator', 'hulk-firebomber'].map(id => [id, { c_back_weakspot: 0, '효과:hulk_vent': 'heatsink' }])),
+  // The Hulks' Heatsink is the vent grid on their back, as the wiki's pictures show it (user request 2026-12-07): the
+  // glowing vent effect piece covered only its lower half, the back weak spot zone the whole 3 x 3 grid (HD2 2026-12-07),
+  // so both.
+  ...Object.fromEntries(['hulk', 'hulk-bruiser', 'hulk-obliterator', 'hulk-firebomber'].map(id => [id, { c_back_weakspot: 'heatsink', '효과:hulk_vent': 'heatsink' }])),
   // Model zones the game unit's sheet does not list (its assembled body brings them): the Brawler's head, the Assault
   // Raider's right leg (its left is leg_left).
   brawler: { head: 'head' }, 'assault-raider': { leg_right: 'leg' },
