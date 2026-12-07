@@ -75,6 +75,9 @@ const EQUIPMENT = [
   [/^0x(9ab036439f74c115|8372619b2702d743)/, ['Fusion Cannons']],
   // The Scout Strider's front plate (350/4) and the Reinforced Strider's faceplate (400/4): plates of their own, entities
   // with their own health named only by hash (HD2 2026-12-03, from their health tables).
+  // The Reinforced Strider's faceplate is the whole cockpit unit in the game; only its front face is painted, as the wiki's
+  // Faceplate picture shows it (its sides, back and top split off as ':rest', HD2 2026-12-07, user decision 2026-12-07).
+  [/^0xd3cd6f0ca83bb51e:rest$/, []],
   [/^0xee00bfe8ff769f70/, ['Front Plate']], [/^0xd3cd6f0ca83bb51e/, ['Faceplate']],
 ];
 // Zones the name match gives to the wrong one of several site parts with the same values, set by where they sit on
