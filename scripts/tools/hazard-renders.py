@@ -46,9 +46,10 @@ MODELS = {
 
 # The Lava Pits: only the quarter view, zoomed in on the pit and its rim rocks so the cut edge of the ground round it does
 # not show (user request 2026-12-07; the other views look at the cut side). Centre and share of the picture, by eye,
-# wholly on the ground (no transparent pixel).
+# wholly on the ground (no transparent pixel); the picture with its smoke is 55 px taller, the ground drawn at the same
+# place.
 ONLY_VIEWS = {"lava_pit": ["q34"]}
-ZOOM = {"lava_pit": (0.43, 0.56, 0.5)}
+ZOOM = {"lava_pit": (0.43, 0.537, 0.5)}
 
 root = pathlib.Path(__file__).resolve().parents[2]
 source = pathlib.Path(sys.argv[1])
@@ -85,10 +86,12 @@ def zoomed(image, cx, cy, share):
 
 def picture(name, view):
     """The 2048 px original, unless the 512 px site render is over an hour newer (some fixes were made at 512 only; the
-    HD2 project writes the site render a minute or two after the original)."""
-    found = [hd2 / ORIGINALS / folder / f"{name}_{view}.png" for folder in FOLDERS] + [
-        source / folder / f"{name}_{view}.webp" for folder in FOLDERS
-    ]
+    HD2 project writes the site render a minute or two after the original). With the model's effects on where the HD2
+    project drew them as a third set (<model>_default: the Lava Pits' smoke, the Volcano Plant's gas; user requests
+    2026-12-07), as the site renders show them."""
+    shown = [hd2 / ORIGINALS / folder / f"{name}_default_{view}.png" for folder in FOLDERS]
+    found = [file for file in shown if file.exists()] or [hd2 / ORIGINALS / folder / f"{name}_{view}.png" for folder in FOLDERS]
+    found += [source / folder / f"{name}_{view}.webp" for folder in FOLDERS]
     found = [file for file in found if file.exists()]
     def newest(suffix):
         return max((file for file in found if file.suffix == suffix), key=lambda file: file.stat().st_mtime, default=None)
