@@ -44,4 +44,15 @@ for (const booster of boosters) {
   ok(!tile.ko || tile.ko === booster.name, `${booster.id}: warbond tile is named ${tile.ko}, the game says ${booster.name}`);
   ok(facts.page === booster.page, `${booster.id}: page parse`);
 }
+// The game's own icons (scripts/tools/import-ui-icons.mjs), shown in place of the wiki's: one per booster, each file its
+// record and safe.
+{
+  const { boosterGameIcons } = await import('../dist/data/game-ui-icons.js');
+  for (const [id, icon] of Object.entries(boosterGameIcons)) {
+    ok(boosters.some(booster => booster.id === id), `game icon for an unknown booster ${id}`);
+    const bytes = await readFile(new URL(`../dist/${icon.src.slice(2)}`, import.meta.url));
+    ok(createHash('sha256').update(bytes).digest('hex') === icon.sha256, `${id}: game icon matches its record`);
+    validateSvg(bytes, { name: icon.src }); checks++;
+  }
+}
 console.log(`PASS boosters: ${checks} checks (${boosters.length} boosters, game build ${boostersGameBuild}).`);

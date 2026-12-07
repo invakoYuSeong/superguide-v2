@@ -3,6 +3,7 @@
 // Loaded on demand by gear.js and by the warbond item pane (armorDetail).
 import { armors, armorPassives, armorWeights } from '../../data/armor.js';
 import { armorImages } from '../../data/armor-images.js';
+import { passiveGameIcons } from '../../data/game-ui-icons.js';
 import { warbonds } from '../../data/warbonds.js';
 import { num } from '../../core/explain.js';
 import { helldiverStats } from '../../data/game-catalog.js';
@@ -37,6 +38,12 @@ const effectLine = effect => html`<li>${effect.name}${effect.exact ? html` <b cl
 function picture(file, cls, alt = '') {
   const image = armorImages[file];
   return image ? html`<img class="${cls}" src="${image.src}" alt="${alt}" width="${image.width}" height="${image.height}" loading="lazy" decoding="async">` : '';
+}
+
+// A passive's icon: the game's own (game-ui-icons.js, user request 2026-12-07), else the wiki's.
+function passiveIcon(passive, cls) {
+  const game = passiveGameIcons[passive.id];
+  return game ? html`<img class="${cls}" src="${game.src}" alt="" width="${game.width}" height="${game.height}" loading="lazy" decoding="async">` : picture(passive.icon, cls);
 }
 
 function cost(armor) {
@@ -75,7 +82,7 @@ function armorCard(armor) {
 function passiveSection(passive, list) {
   return html`<section class="armor-passive" id="armor-${passive.id}" aria-labelledby="armor-${passive.id}-title">
     <header class="armor-passive-head">
-      <span class="armor-passive-icon">${picture(passive.icon, '')}</span>
+      <span class="armor-passive-icon">${passiveIcon(passive, '')}</span>
       <div><h3 id="armor-${passive.id}-title" tabindex="-1">${passive.name}</h3>${lang === 'en' || passive.name === passive.en ? '' : html`<p class="en">${passive.en}</p>`}</div>
       <span class="armor-passive-count">${L(`${list.length}종`, `${list.length} ${list.length === 1 ? 'set' : 'sets'}`)}</span>
     </header>
@@ -196,7 +203,7 @@ export function renderArmor(panel, { state, onChange, onOpen = null }) {
         <button type="button" data-weight="" aria-pressed="${!q && !state.weight}">${L('전체', 'All')} <span class="count">${countOf('')}</span></button>
         ${armorWeights.map(weight => html`<button type="button" class="${countOf(weight.id) ? '' : 'is-empty'}" data-weight="${weight.id}" aria-pressed="${!q && state.weight === weight.id}"><span class="dot"></span>${weight.name} <span class="count">${countOf(weight.id)}</span></button>`)}
       </div>
-      ${q ? '' : html`<div class="chips armor-passive-filter" role="group" aria-label="${L('패시브', 'Passive')}"><button class="chip" type="button" data-passive="" aria-pressed="${!picked.length}">${L('전체', 'All')} <span class="count">${shown.length}</span></button>${groups.map(([passive, list]) => html`<button class="chip" type="button" data-passive="${passive.id}" aria-pressed="${picked.includes(passive.id)}">${picture(passive.icon, 'chip-passive-icon')}${passive.name} <span class="count">${list.length}</span></button>`)}</div>`}`);
+      ${q ? '' : html`<div class="chips armor-passive-filter" role="group" aria-label="${L('패시브', 'Passive')}"><button class="chip" type="button" data-passive="" aria-pressed="${!picked.length}">${L('전체', 'All')} <span class="count">${shown.length}</span></button>${groups.map(([passive, list]) => html`<button class="chip" type="button" data-passive="${passive.id}" aria-pressed="${picked.includes(passive.id)}">${passiveIcon(passive, 'chip-passive-icon')}${passive.name} <span class="count">${list.length}</span></button>`)}</div>`}`);
   render($('#armor-results', panel), html`<div class="arsenal-meta"><span role="status">${q ? L(html`방어구 <b>${setCount}</b>종 표시 · 모든 방어구에서 검색`, html`Showing <b>${setCount}</b> armor sets · searching all armor`) : L(html`패시브 <b>${visible.length}</b>종 · 방어구 <b>${setCount}</b>종`, html`<b>${visible.length}</b> passives · <b>${setCount}</b> armor sets`)}</span></div>
     ${visible.length ? html`<div class="armor-passives">${visible.map(([passive, list]) => passiveSection(passive, list))}</div>` : html`<div class="empty"><h3>${L('맞는 방어구가 없습니다', 'No matching armor')}</h3><p>${L('검색어를 줄이거나 바꿔 보세요.', 'Try a shorter or different search.')}</p></div>`}`);
   const marked = focus && $(`#armor-item-${focus}`, panel);

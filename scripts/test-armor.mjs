@@ -128,6 +128,18 @@ for (const [file, image] of Object.entries(armorImages)) {
 ok(bytes <= 4_000_000, `armor images total ${bytes} bytes (budget 4,000,000)`);
 ok(!(await readFile(new URL('dist/data/armor-images.js', root), 'utf8')).includes('\r'), 'image mapping uses LF');
 
+// The game's own passive icons (scripts/tools/import-ui-icons.mjs), shown in place of the wiki's: one per passive, each
+// file its record and safe.
+{
+  const { passiveGameIcons } = await import('../dist/data/game-ui-icons.js');
+  for (const [id, icon] of Object.entries(passiveGameIcons)) {
+    ok(armorPassives.some(passive => passive.id === id), `game icon for an unknown passive ${id}`);
+    const data = await readFile(new URL(`dist/${icon.src.slice(2)}`, root));
+    eq(createHash('sha256').update(data).digest('hex'), icon.sha256, `${id}: game icon matches its record`);
+    validateSvg(data, { name: icon.src }); checks++;
+  }
+}
+
 // --- Route ------------------------------------------------------------------------------------
 eq(parseRoute('#/gear?tab=armor&w=heavy'), { view: 'gear', id: null, query: { tab: 'armor', w: 'heavy' } }, 'armor tab route');
 
