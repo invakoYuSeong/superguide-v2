@@ -124,6 +124,13 @@ const PAINT = {
   // Model zones the game unit's sheet does not list (its assembled body brings them): the Brawler's head, the Assault
   // Raider's right leg (its left is leg_left).
   brawler: { head: 'head' }, 'assault-raider': { leg_right: 'leg' },
+  // Pieces the HD2 project split off by the wiki pictures (2026-12-07 rebake, user principle 2026-12-07): the
+  // Berserker's shoulder lumps, the Scavengers' left hind leg, the Vox Engine's undercarriage and back hatch, and the
+  // Barrager Tank's turret body (its launch tubes are the turret's default material, the box's front and back).
+  berserker: { right_shoulder: 'shoulder', left_shoulder: 'shoulder' },
+  ...Object.fromEntries(['scavenger', 'spore-burst-scavenger', 'noxious-scavenger', 'bile-spitter', 'pouncer'].map(id => [id, { 'hitzone_limbs_left#2': 'leg' }])),
+  'vox-engine': { undercarriage: 'undercarriage', hatch: 'hatch' },
+  'barrager-tank': { 'cyborg_tank_turret_rocketlauncher:turret': 'turret' },
   // Rows that had no green, whose zones differ from the site part in a value (user request 2026-12-02): the Alpha
   // Warrior's head, claws and legs (the wiki's 50% to main against the game's 100% and 40%), the Factory Strider's
   // front top plate (explosive resistance), the Dragonroach's leg plates (durability) and innards (the body's inner
@@ -165,8 +172,6 @@ const PAINT_GLASS = {
   dragonroach: { inner_body: ['torso_left', 'torso_right', '568a1dbe'], inner_torso: ['butt_lower', '01479078', 'torso_left', 'torso_right'] },
   leviathan: { rotator: ['seg0_center'] },
   'hive-lord': { body_head: [] },
-  // The Obtruder's body, only on the hidden damage pieces inside its wings and eye (HD2 rebake 2026-12-03).
-  obtruder: { body: ['right_wing', 'left_wing', 'bottom_wing', 'top_wing', 'eye'] },
 };
 const glassOf = (id, z) => PAINT_GLASS[id]?.[z.id] ?? (z.part && z.under ? [z.under] : []);
 // Exposed zones that match a part's inner layer as well as a part of their own: not hidden under the nearest zone of
