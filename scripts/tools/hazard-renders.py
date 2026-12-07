@@ -1,0 +1,139 @@
+"""The Planets tab's hazard pictures: the HD2 project's 2D renders of the game models of the environmental hazards (user
+request 2026-12-07, laid out as on the Demolition tab), from four sides.
+
+For every model listed below, each view is cut to the object and written as 1024 px WebP to
+dist/assets/hazard-renders/<model>-<view>.webp, from the 2048 px original (the HD2 project's
+작업공간/고화질모델_20261130/render2d, git-ignored there) where it is not older than the 512 px site render
+(2D_그림), else from the site render. Each hazard's card shows its first model's quarter view as a small picture
+(<hazard>-thumb.webp). dist/data/hazard-renders.js lists them.
+
+Usage: python -Xutf8 scripts/tools/hazard-renders.py "C:/HD2/소스/자료/게임시트/사이트용/2D_그림"
+(requires Pillow with WebP)
+"""
+
+import io
+import json
+import pathlib
+import sys
+
+from PIL import Image
+
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+
+VIEWS = ["q34", "front", "side", "eye45"]
+FOLDERS = ["중립", "조립"]
+MAX_SIDE = 1024
+THUMB_SIDE = 128
+QUALITY = 80
+ORIGINALS = "작업공간/고화질모델_20261130/render2d"
+# Site hazard id: its game models (the HD2 project's model list, 분류 '행성 위험물', and the Damaged Hellbomb).
+# Left out until re-rendered: the Explosive Barrel (habs_barrel_fuel, drawn lying on its side) and the Lava Pits
+# (lava_pit, drawn on a yellow ground plate with the lava column below ground showing); they keep their wiki photo.
+MODELS = {
+    "contact-mine": ["cy_mine_01"],
+    "barbed-wire": ["barbwire_01"],
+    "bug-mine": ["bug_cluster_01", "bug_cluster_02"],
+    "automaton-barrel": ["cy_explosive_battery_01", "explosive_battery_stacked_01"],
+    "illuminate-barrel": ["il_canister"],
+    "damaged-hellbomb": ["hellbomb_defunct"],
+    "forklift": ["habs_forklift_01"],
+    "cars": [f"city_car_0{n}" for n in range(1, 9)],
+    "ice-plant": ["hazard_freezing_plant_01"],
+    "moor-mushroom": ["moor_hazard_puffy_mushroom_01", "moor_hazard_puffy_mushroom_02"],
+    "spike-plant": ["hazard_spiky_cluster_01"],
+    "volcano-plant": ["chimney_01"],
+}
+
+root = pathlib.Path(__file__).resolve().parents[2]
+source = pathlib.Path(sys.argv[1])
+hd2 = source.parents[4]
+out_dir = root / "dist" / "assets" / "hazard-renders"
+out_dir.mkdir(exist_ok=True)
+
+
+def trimmed(image):
+    """Cut to the object (its opaque pixels) with a thin margin, so it fills and centres in its box."""
+    box = image.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox()
+    if not box:
+        return image
+    pad = round(max(box[2] - box[0], box[3] - box[1]) * 0.02)
+    return image.crop(
+        (
+            max(box[0] - pad, 0),
+            max(box[1] - pad, 0),
+            min(box[2] + pad, image.width),
+            min(box[3] + pad, image.height),
+        )
+    )
+
+
+def picture(name, view):
+    """The newest of the 2048 px original and the 512 px site render (the originals can be older)."""
+    found = [hd2 / ORIGINALS / folder / f"{name}_{view}.png" for folder in FOLDERS] + [
+        source / folder / f"{name}_{view}.webp" for folder in FOLDERS
+    ]
+    found = [file for file in found if file.exists()]
+    original = next((file for file in found if file.suffix == ".png"), None)
+    site = next((file for file in found if file.suffix == ".webp"), None)
+    if original and site and original.stat().st_mtime < site.stat().st_mtime:
+        return site
+    return original or site
+
+
+def webp(image, quality, method):
+    out = io.BytesIO()
+    image.save(out, "WEBP", quality=quality, method=method)
+    return out.getvalue()
+
+
+records, thumbs, missing, total = {}, {}, [], 0
+for hazard, names in MODELS.items():
+    models = []
+    for name in names:
+        shots = []
+        for view in VIEWS:
+            file = picture(name, view)
+            if not file:
+                missing.append(f"{name}_{view}")
+                continue
+            image = trimmed(Image.open(file).convert("RGBA"))
+            image.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)
+            target = out_dir / f"{name}-{view}.webp"
+            target.write_bytes(data := webp(image, QUALITY, 4))
+            total += len(data)
+            shots.append(
+                [
+                    view,
+                    f"./assets/hazard-renders/{target.name}",
+                    image.width,
+                    image.height,
+                ]
+            )
+            if not models and view == "q34":
+                thumb = image.copy()
+                thumb.thumbnail((THUMB_SIDE, THUMB_SIDE), Image.LANCZOS)
+                thumb_file = out_dir / f"{hazard}-thumb.webp"
+                thumb_file.write_bytes(webp(thumb, 88, 6))
+                thumbs[hazard] = [
+                    f"./assets/hazard-renders/{thumb_file.name}",
+                    thumb.width,
+                    thumb.height,
+                ]
+        if shots:
+            models.append([name, shots])
+    if models:
+        records[hazard] = models
+
+(root / "dist" / "data" / "hazard-renders.js").write_text(
+    "// Generated by scripts/tools/hazard-renders.py from the HD2 project's 2D renders of the game models. Do not edit.\n"
+    "// Per environmental hazard, its models' pictures: [model, [[view, file, width, height], ...]], the views being the\n"
+    "// quarter view (45 degrees round, from above), front, side and three-quarter view (45 degrees round, eye level).\n"
+    f"export const hazardRenders = {json.dumps(records, ensure_ascii=False)};\n"
+    "// The hazard card's small picture: [file, width, height].\n"
+    f"export const hazardThumbs = {json.dumps(thumbs, ensure_ascii=False)};\n",
+    encoding="utf-8",
+    newline="\n",
+)
+print(
+    f"{len(records)} hazards, {sum(len(m) for m in records.values())} models, {total // 1024} KB; missing: {', '.join(missing) or 'none'}"
+)

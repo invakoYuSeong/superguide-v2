@@ -4,7 +4,8 @@ import { conditions, gloomLevels, specialEffects, operationModifiers, eventEffec
 import { planetTimeScales } from '../../data/planet-time.js';
 import { biomeImages } from '../../data/biome-images.js';
 import { hazardImages } from '../../data/hazard-images.js';
-import { html, render, $, $$, badge, external, icon } from '../dom.js';
+import { hazardRenders, hazardThumbs } from '../../data/hazard-renders.js';
+import { html, render, raw, $, $$, badge, external, icon } from '../dom.js';
 import { L, T, lang } from '../../core/i18n.js';
 
 const TABS = [
@@ -40,8 +41,11 @@ const ICON_OF = {
   'orbital-fluctuations-event': 'mod-cooldown', 'medical-supply-strain': 'ev-stims', 'pilot-shortage': 'ev-extraction', 'slower-eagle-rearm': 'ev-eagle',
   'light-gloom-cover': 'gloom', 'moderate-gloom-blanket': 'gloom', 'heavy-gloom-shroud': 'gloom', 'gloom-source': 'gloom',
 };
-// Environmental hazards show a square photo from their wiki page (hazard-images.js) in the icon slot.
-const effectIcon = item => hazardImages[item.id] ? html`<span class="info-icon photo"><img src="${hazardImages[item.id].src}" alt="" width="64" height="64" loading="lazy" decoding="async"></span>`
+// Environmental hazards show their game model's quarter view (hazard-renders.js, user request 2026-12-07), which opens
+// all the model's pictures large, or else a square photo from their wiki page (hazard-images.js), in the icon slot.
+const hazardZoom = item => L(`${title(item)} 이미지 크게 보기`, `View ${title(item)} large`);
+const effectIcon = item => hazardThumbs[item.id] ? html`<button class="info-icon render" type="button" data-hazard-pictures="${item.id}" aria-label="${hazardZoom(item)}" title="${hazardZoom(item)}"><img src="${hazardThumbs[item.id][0]}" alt="" width="${hazardThumbs[item.id][1]}" height="${hazardThumbs[item.id][2]}" loading="lazy" decoding="async"><span class="zoom-mark" aria-hidden="true">${icon('expand', 12)}</span></button>`
+  : hazardImages[item.id] ? html`<span class="info-icon photo"><img src="${hazardImages[item.id].src}" alt="" width="64" height="64" loading="lazy" decoding="async"></span>`
   : item.icon ? html`<span class="info-icon"><img src="${item.icon.src}" alt="" width="56" height="56" loading="lazy" decoding="async"></span>`
   : ICON_OF[item.id] ? html`<span class="info-icon drawn" aria-hidden="true">${icon(ICON_OF[item.id], 30)}</span>` : html`<span class="info-icon" aria-hidden="true"></span>`;
 
@@ -171,6 +175,36 @@ function statusTab() {
     </li>`)}</ul>`;
 }
 
+// A hazard's pictures in the side sheet, as on the Demolition tab: one model and one view at a time by tabs. Views:
+// quarter view (45 degrees round, from above), front, side, half side (45 degrees round, eye level).
+const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view') };
+function openPictures(item) {
+  const models = hazardRenders[item.id], name = title(item);
+  const views = Object.keys(VIEW_NAMES).filter(view => models.some(([, shots]) => shots.some(shot => shot[0] === view))), first = views[0];
+  ctx.openSheet(html`<div class="sheet-top"><span>${name} · ${L('2D 이미지', '2D images')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
+    <div class="sheet-content image-viewer render-gallery"><h2 id="sheet-title" style="font-size:20px">${name}</h2>
+      <div class="demo-images-body" data-model="0" data-view="${first}">
+        ${models.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${models.map((model, i) => html`<button type="button" data-render-model="${i}" aria-pressed="${i === 0}">${L(`모델 ${i + 1}`, `Model ${i + 1}`)}</button>`)}</div>` : ''}
+        <div class="segmented" role="group" aria-label="${L('구도', 'View')}">${views.map(view => html`<button type="button" data-render-view="${view}" aria-pressed="${view === first}">${VIEW_NAMES[view]}</button>`)}</div>
+        ${models.map(([, shots], i) => shots.map(([view, src, width, height]) => html`<figure data-model="${i}" data-view="${view}"${i === 0 && view === first ? '' : raw(' hidden')}><img src="${src}" alt="${name} · ${VIEW_NAMES[view]}" width="${width}" height="${height}" decoding="async"></figure>`))}
+      </div></div>`, { wide: true, label: L(`${name} 2D 이미지`, `${name} 2D images`) });
+}
+// The pictures' tabs sit in the side sheet, outside the page: listen there once.
+let sheetTabsBound = false;
+function bindSheetTabs() {
+  if (sheetTabsBound) return;
+  sheetTabsBound = true;
+  document.getElementById('sheet')?.addEventListener('click', event => {
+    const tab = event.target.closest('[data-render-model], [data-render-view]');
+    if (!tab || document.body.dataset.view !== 'planets') return;
+    const body = tab.closest('.demo-images-body');
+    if (tab.dataset.renderModel != null) body.dataset.model = tab.dataset.renderModel;
+    else body.dataset.view = tab.dataset.renderView;
+    for (const button of tab.parentElement.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button === tab));
+    for (const figure of body.querySelectorAll('figure')) figure.hidden = figure.dataset.model !== body.dataset.model || figure.dataset.view !== body.dataset.view;
+  });
+}
+
 const BODIES = { dss: dssTab, conditions: conditionsTab, hazards: hazardsTab, modifiers: modifiersTab, biomes: biomesTab, time: timeTab, status: statusTab };
 
 function renderTab() {
@@ -190,7 +224,13 @@ export function mount(container, context) {
     <div class="planet-head"><div class="segmented planet-tabs" role="group" aria-label="${L('행성 정보', 'Planet info')}">${TABS.map(tab => html`<button type="button" data-planet-tab="${tab.id}">${icon(tab.icon, 16)} ${tab.name}</button>`)}</div>
       <span class="planet-checked"></span></div>
     <div id="planet-body"></div>`);
+  bindSheetTabs();
   root.addEventListener('click', event => {
+    const pictures = event.target.closest('[data-hazard-pictures]');
+    if (pictures) {
+      openPictures(hazards.find(item => item.id === pictures.dataset.hazardPictures));
+      return;
+    }
     if (event.target.closest('[data-time-sort]')) {
       state.timeSort = state.timeSort === 'asc' ? 'desc' : 'asc';
       render($('#planet-body', root), timeTab());
