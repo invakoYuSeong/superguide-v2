@@ -85,6 +85,16 @@ def filled(image, aspect=16 / 10):
     return image.crop((left + inset, top + inset, left + width - inset, top + height - inset))
 
 
+def zoomed(image, cx, cy, share):
+    """The part of the picture round (cx, cy) (fractions of its width and height), share of its width and height across,
+    kept inside the picture."""
+    w, h = image.size
+    cw, ch = round(w * share), round(h * share)
+    left = min(max(round(cx * w - cw / 2), 0), w - cw)
+    top = min(max(round(cy * h - ch / 2), 0), h - ch)
+    return image.crop((left, top, left + cw, top + ch))
+
+
 THUMB_SIDE = 280
 # Effects on (user request 2026-12-03): the Lightning Spire's and the Gazer Spire's charged renders (_active), the
 # Monolith's with its effects (_fx), the Detector's with its search beam (_active); and as a second model the Warp
@@ -102,6 +112,9 @@ EXTRA_MODELS = {"warp-gate": ["il_spawner_fx.glb"], "warp-ship": ["il_encounter_
 # The Stalker Lair's mounds: only the close view into the burrow, from its entrance side (hole), the quarter view turned
 # and zoomed in on the bug hole (user request 2026-12-07).
 ONLY_VIEWS = {f"bug_tac_stalkerlair_0{n}": ["hole"] for n in (1, 2, 3)}
+# Zoomed in on the mounds and their bug holes (user request 2026-12-07): centre and share of the 2048 px picture, set by
+# eye (the third has two mounds).
+ZOOM = {"bug_tac_stalkerlair_01": (0.515, 0.55, 0.55), "bug_tac_stalkerlair_02": (0.51, 0.52, 0.5), "bug_tac_stalkerlair_03": (0.49, 0.57, 0.75)}
 records, thumbs, missing, total = {}, {}, [], 0
 for structure, files in structures.items():
     models = []
@@ -120,6 +133,8 @@ for structure, files in structures.items():
                 missing.append(f"{name}_{view}")
                 continue
             image = (filled if only else trimmed)(Image.open(file).convert("RGBA"))
+            if name in ZOOM:
+                image = zoomed(image, *ZOOM[name])
             image.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)
             out = io.BytesIO()
             image.save(out, "WEBP", quality=QUALITY, method=4)
