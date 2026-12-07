@@ -156,8 +156,9 @@ class Model3d extends Base {
       if (on && o.visible) lit++;
       o.material.dispose();
       const own = !on && !see && o.userData.see;
-      // A painted effect (a shield bubble round the body) is see-through green, so the body inside shows.
-      const veil = on && EFFECT.test(name);
+      // A painted effect hidden by default (a shield bubble round the body) is see-through green, so the body inside
+      // shows; one always shown (the Hulks' vent grid) is plain green.
+      const veil = on && EFFECT.test(name) && o.userData.later;
       o.material = new THREE.MeshStandardMaterial({ map: on ? null : map, color: on ? GREEN : own ? own.color : map ? '#ffffff' : MODEL, emissive: on ? GREEN : own ? own.emissive : '#000000', emissiveIntensity: on ? 0.25 : own ? 1 : 0,
         roughness: 0.75, metalness: 0, side: THREE.DoubleSide, clippingPlanes: this.ground ? [ABOVE] : [], transparent: see || !!own || veil, opacity: veil ? 0.3 : see ? 0.25 : own ? own.opacity : 1, depthWrite: !see && !own && !veil });
     });

@@ -118,6 +118,9 @@ const PAINT = {
   // The Impaler's belly under its torso (no site part of its own) is the wiki's Underside, with the zone that bears the
   // name (user request 2026-12-07: its Underside row barely showed).
   impaler: { torso_underside: 'underside' },
+  // The Hulks' Heatsink is the glowing vent grid on their back, as the wiki's pictures show it (the vent effect piece),
+  // not the back plate with its fins and the two prongs above them (user request 2026-12-07).
+  ...Object.fromEntries(['hulk', 'hulk-bruiser', 'hulk-obliterator', 'hulk-firebomber'].map(id => [id, { c_back_weakspot: 0, '효과:hulk_vent': 'heatsink' }])),
   // Model zones the game unit's sheet does not list (its assembled body brings them): the Brawler's head, the Assault
   // Raider's right leg (its left is leg_left).
   brawler: { head: 'head' }, 'assault-raider': { leg_right: 'leg' },
