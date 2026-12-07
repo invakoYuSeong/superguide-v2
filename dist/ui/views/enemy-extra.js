@@ -94,7 +94,8 @@ function anatomyNotes(enemy, row) {
   const notes = [exposedBy(enemy, row)];
   if (row.merged) { const part = enemy.parts.flatMap(item => [item, ...(item.next ? [item.next] : [])]).find(item => item.id === row.merged); notes.push(L(`횟수 계산에서는 ‘${siteName(part)}’${josa(siteName(part), ['과', '와']).slice(siteName(part).length)} 같은 값으로 합쳐 씀`, `Counted together with ${T(part.name).replace(/ → .*$/, '')} (same values)`)); }
   if (row.name === 'Shield' && SHIELD_REGEN[enemy.id]) notes.push(SHIELD_REGEN[enemy.id]());
-  if (row.omitted && row.name === 'Shield') notes.push(energyShield(enemy) ? L('횟수 계산은 보호막을 걷어 낸 뒤 기준', 'Shot counts start once the shield is down') : L('횟수 계산은 방패를 피해서 맞히는 기준', 'Shot counts assume hits that get past the shield'));
+  // An energy shield's row says nothing more (user request 2026-12-07); a carried shield's says the counts go round it.
+  if (row.omitted && row.name === 'Shield') { if (!energyShield(enemy)) notes.push(L('횟수 계산은 방패를 피해서 맞히는 기준', 'Shot counts assume hits that get past the shield')); }
   else if (row.omitted && row.name === 'Pilot') notes.push(L('횟수 계산은 아래 조종사 부위별로 함', 'Shot counts use the pilot parts below'));
   else if (row.omitted && row.name === 'Rockets') notes.push(L('위키에 기폭 즉사 버그가 있다고 적혀 있어 횟수 계산에서 뺌', 'Left out of the shot counts: the wiki notes a bug in the detonation kill'));
   else if (row.omitted) notes.push(L('횟수 계산에서 뺀 부위', 'Left out of the shot counts'));
