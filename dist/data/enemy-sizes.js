@@ -98,7 +98,7 @@ export const enemySizes = {
   "voteless-heavy": "small",
   "voteless-light": "small",
   "voteless-medium": "small",
-  "vox-engine": "massive",
+  "vox-engine": "large",
   "war-strider": "large",
   "warp-ship": "massive",
   "warrior-hardened": "medium",
@@ -119,98 +119,112 @@ export const enemySizeEvidence = {
     "source": "https://helldivers.wiki.gg/wiki/Agitator",
     "category": "Medium Enemies",
     "pageid": 16317,
-    "revision": 141658
+    "revision": 141658,
+    "gameSize": "medium"
   },
   "alpha-commander": {
     "title": "Alpha Commander",
     "source": "https://helldivers.wiki.gg/wiki/Alpha_Commander",
     "category": "Large Enemies",
     "pageid": 7186,
-    "revision": 141214
+    "revision": 141214,
+    "gameSize": "large"
   },
   "alpha-warrior": {
     "title": "Alpha Warrior",
     "source": "https://helldivers.wiki.gg/wiki/Alpha_Warrior",
     "category": "Medium Enemies",
     "pageid": 8625,
-    "revision": 141592
+    "revision": 141592,
+    "gameSize": "medium"
   },
   "annihilator-tank": {
     "title": "Annihilator Tank",
     "source": "https://helldivers.wiki.gg/wiki/Annihilator_Tank",
     "category": "Large Enemies",
     "pageid": 656,
-    "revision": 139864
+    "revision": 139864,
+    "gameSize": "large"
   },
   "assault-raider": {
     "title": "Assault Raider",
     "source": "https://helldivers.wiki.gg/wiki/Assault_Raider",
     "category": "Small Enemies",
     "pageid": 7999,
-    "revision": 138971
+    "revision": 138971,
+    "gameSize": "small"
   },
   "barrager-tank": {
     "title": "Barrager Tank",
     "source": "https://helldivers.wiki.gg/wiki/Barrager_Tank",
     "category": "Large Enemies",
     "pageid": 7185,
-    "revision": 139879
+    "revision": 139879,
+    "gameSize": "large"
   },
   "behemoth": {
     "title": "Charger Behemoth",
     "source": "https://helldivers.wiki.gg/wiki/Charger_Behemoth",
     "category": "Large Enemies",
     "pageid": 6744,
-    "revision": 141504
+    "revision": 141504,
+    "gameSize": "large"
   },
   "berserker": {
     "title": "Berserker",
     "source": "https://helldivers.wiki.gg/wiki/Berserker",
     "category": "Medium Enemies",
     "pageid": 1431,
-    "revision": 138975
+    "revision": 138975,
+    "gameSize": "medium"
   },
   "bile-spewer-armored": {
     "title": "Caustic Spewer",
     "source": "https://helldivers.wiki.gg/wiki/Caustic_Spewer",
     "category": "Medium Enemies",
     "pageid": 1057,
-    "revision": 141791
+    "revision": 141791,
+    "gameSize": "medium"
   },
   "bile-spitter": {
     "title": "Caustic Spitter",
     "source": "https://helldivers.wiki.gg/wiki/Caustic_Spitter",
     "category": "Small Enemies",
     "pageid": 3396,
-    "revision": 141793
+    "revision": 141793,
+    "gameSize": "small"
   },
   "bile-titan": {
     "title": "Bile Titan",
     "source": "https://helldivers.wiki.gg/wiki/Bile_Titan",
     "category": "Massive Enemies",
     "pageid": 1384,
-    "revision": 141861
+    "revision": 141861,
+    "gameSize": "massive"
   },
   "bile-warrior": {
     "title": "Caustic Warrior",
     "source": "https://helldivers.wiki.gg/wiki/Caustic_Warrior",
     "category": "Medium Enemies",
     "pageid": 5473,
-    "revision": 141792
+    "revision": 141792,
+    "gameSize": "medium"
   },
   "brawler": {
     "title": "Brawler",
     "source": "https://helldivers.wiki.gg/wiki/Brawler",
     "category": "Small Enemies",
     "pageid": 7932,
-    "revision": 138833
+    "revision": 138833,
+    "gameSize": "small"
   },
   "brood-commander": {
     "title": "Brood Commander",
     "source": "https://helldivers.wiki.gg/wiki/Brood_Commander",
     "category": "Large Enemies",
     "pageid": 570,
-    "revision": 141213
+    "revision": 141213,
+    "gameSize": "large"
   },
   "bunker-turret": {
     "title": "Bunker Turret",
@@ -225,56 +239,64 @@ export const enemySizeEvidence = {
     "source": "https://helldivers.wiki.gg/wiki/Charger",
     "category": "Large Enemies",
     "pageid": 273,
-    "revision": 141505
+    "revision": 141505,
+    "gameSize": "large"
   },
   "commissar": {
     "title": "Commissar",
     "source": "https://helldivers.wiki.gg/wiki/Commissar",
     "category": "Small Enemies",
     "pageid": 1602,
-    "revision": 138835
+    "revision": 138835,
+    "gameSize": "small"
   },
   "conflagration-devastator": {
     "title": "Conflagration Devastator",
     "source": "https://helldivers.wiki.gg/wiki/Conflagration_Devastator",
     "category": "Medium Enemies",
     "pageid": 10938,
-    "revision": 140049
+    "revision": 140049,
+    "gameSize": "medium"
   },
   "crescent-overseer": {
     "title": "Crescent Overseer",
     "source": "https://helldivers.wiki.gg/wiki/Crescent_Overseer",
     "category": "Medium Enemies",
     "pageid": 11930,
-    "revision": 141571
+    "revision": 141571,
+    "gameSize": "medium"
   },
   "crusher": {
     "title": "Crusher",
     "source": "https://helldivers.wiki.gg/wiki/Crusher",
     "category": "Large Enemies",
     "pageid": 20217,
-    "revision": 141041
+    "revision": 141041,
+    "gameSize": "large"
   },
   "devastator": {
     "title": "Devastator",
     "source": "https://helldivers.wiki.gg/wiki/Devastator",
     "category": "Medium Enemies",
     "pageid": 1119,
-    "revision": 138977
+    "revision": 138977,
+    "gameSize": "medium"
   },
   "dragonroach": {
     "title": "Dragonroach",
     "source": "https://helldivers.wiki.gg/wiki/Dragonroach",
     "category": "Massive Enemies",
     "pageid": 13890,
-    "revision": 141512
+    "revision": 141512,
+    "gameSize": "massive"
   },
   "dropship": {
     "title": "Dropship",
     "source": "https://helldivers.wiki.gg/wiki/Dropship",
     "category": "Massive Enemies",
     "pageid": 837,
-    "revision": 139884
+    "revision": 139884,
+    "gameSize": "massive"
   },
   "dropship-base": {
     "title": "Sabotage Air Base",
@@ -288,7 +310,8 @@ export const enemySizeEvidence = {
     "source": "https://helldivers.wiki.gg/wiki/Elevated_Overseer",
     "category": "Medium Enemies",
     "pageid": 9062,
-    "revision": 140086
+    "revision": 140086,
+    "gameSize": "medium"
   },
   "factory-strider": {
     "title": "Factory Strider",
@@ -302,7 +325,8 @@ export const enemySizeEvidence = {
     "source": "https://helldivers.wiki.gg/wiki/Fleshmob",
     "category": "Large Enemies",
     "pageid": 11925,
-    "revision": 140060
+    "revision": 140060,
+    "gameSize": "large"
   },
   "gatekeeper": {
     "title": "Gatekeeper",
@@ -317,70 +341,80 @@ export const enemySizeEvidence = {
     "source": "https://helldivers.wiki.gg/wiki/Gunship",
     "category": "Large Enemies",
     "pageid": 4431,
-    "revision": 139881
+    "revision": 139881,
+    "gameSize": "large"
   },
   "harvester": {
     "title": "Harvester",
     "source": "https://helldivers.wiki.gg/wiki/Harvester",
     "category": "Large Enemies",
     "pageid": 9063,
-    "revision": 140061
+    "revision": 140061,
+    "gameSize": "large"
   },
   "heavy-devastator": {
     "title": "Heavy Devastator",
     "source": "https://helldivers.wiki.gg/wiki/Heavy_Devastator",
     "category": "Medium Enemies",
     "pageid": 8283,
-    "revision": 139373
+    "revision": 139373,
+    "gameSize": "medium"
   },
   "hive-guard": {
     "title": "Hive Guard",
     "source": "https://helldivers.wiki.gg/wiki/Hive_Guard",
     "category": "Medium Enemies",
     "pageid": 5472,
-    "revision": 141215
+    "revision": 141215,
+    "gameSize": "medium"
   },
   "hive-lord": {
     "title": "Hive Lord",
     "source": "https://helldivers.wiki.gg/wiki/Hive_Lord",
     "category": "Massive Enemies",
     "pageid": 13914,
-    "revision": 139241
+    "revision": 139241,
+    "gameSize": "massive"
   },
   "hulk": {
     "title": "Hulk Scorcher",
     "source": "https://helldivers.wiki.gg/wiki/Hulk_Scorcher",
     "category": "Large Enemies",
     "pageid": 8396,
-    "revision": 141866
+    "revision": 141866,
+    "gameSize": "large"
   },
   "hulk-bruiser": {
     "title": "Hulk Bruiser",
     "source": "https://helldivers.wiki.gg/wiki/Hulk_Bruiser",
     "category": "Large Enemies",
     "pageid": 8380,
-    "revision": 141870
+    "revision": 141870,
+    "gameSize": "large"
   },
   "hulk-firebomber": {
     "title": "Hulk Firebomber",
     "source": "https://helldivers.wiki.gg/wiki/Hulk_Firebomber",
     "category": "Large Enemies",
     "pageid": 10901,
-    "revision": 141867
+    "revision": 141867,
+    "gameSize": "large"
   },
   "hulk-obliterator": {
     "title": "Hulk Obliterator",
     "source": "https://helldivers.wiki.gg/wiki/Hulk_Obliterator",
     "category": "Large Enemies",
     "pageid": 8415,
-    "revision": 141862
+    "revision": 141862,
+    "gameSize": "large"
   },
   "hunter-hardened": {
     "title": "Hunter",
     "source": "https://helldivers.wiki.gg/wiki/Hunter",
     "category": "Small Enemies",
     "pageid": 1457,
-    "revision": 136565
+    "revision": 136565,
+    "gameSize": "small"
   },
   "impaler": {
     "title": "Impaler",
@@ -394,7 +428,8 @@ export const enemySizeEvidence = {
     "source": "https://helldivers.wiki.gg/wiki/Incendiary_MG_Devastator",
     "category": "Medium Enemies",
     "pageid": 10905,
-    "revision": 140048
+    "revision": 140048,
+    "gameSize": "medium"
   },
   "incendiary-rocket-raider": {
     "title": "Incendiary Rocket Raider",
@@ -450,21 +485,24 @@ export const enemySizeEvidence = {
     "source": "https://helldivers.wiki.gg/wiki/Leviathan",
     "category": "Massive Enemies",
     "pageid": 12237,
-    "revision": 140064
+    "revision": 140064,
+    "gameSize": "massive"
   },
   "marauder": {
     "title": "Marauder",
     "source": "https://helldivers.wiki.gg/wiki/Marauder",
     "category": "Small Enemies",
     "pageid": 7978,
-    "revision": 138973
+    "revision": 138973,
+    "gameSize": "small"
   },
   "mg-raider": {
     "title": "MG Raider",
     "source": "https://helldivers.wiki.gg/wiki/MG_Raider",
     "category": "Small Enemies",
     "pageid": 7935,
-    "revision": 138978
+    "revision": 138978,
+    "gameSize": "small"
   },
   "mortar-emplacement": {
     "title": "Mortar Emplacement",
@@ -478,21 +516,24 @@ export const enemySizeEvidence = {
     "source": "https://helldivers.wiki.gg/wiki/Noxious_Scavenger",
     "category": "Small Enemies",
     "pageid": 23018,
-    "revision": 142101
+    "revision": 142101,
+    "gameSize": "small"
   },
   "noxious-spewer": {
     "title": "Noxious Spewer",
     "source": "https://helldivers.wiki.gg/wiki/Noxious_Spewer",
     "category": "Medium Enemies",
     "pageid": 23016,
-    "revision": 142006
+    "revision": 142006,
+    "gameSize": "medium"
   },
   "nursing-spewer": {
     "title": "Nursing Spewer",
     "source": "https://helldivers.wiki.gg/wiki/Nursing_Spewer",
     "category": "Medium Enemies",
     "pageid": 3676,
-    "revision": 141638
+    "revision": 141638,
+    "gameSize": "medium"
   },
   "obtruder": {
     "title": "Obtruder",
@@ -507,98 +548,112 @@ export const enemySizeEvidence = {
     "source": "https://helldivers.wiki.gg/wiki/Overseer",
     "category": "Medium Enemies",
     "pageid": 9051,
-    "revision": 140056
+    "revision": 140056,
+    "gameSize": "medium"
   },
   "pouncer": {
     "title": "Pouncer",
     "source": "https://helldivers.wiki.gg/wiki/Pouncer",
     "category": "Small Enemies",
     "pageid": 3397,
-    "revision": 141525
+    "revision": 141525,
+    "gameSize": "small"
   },
   "predator-hunter": {
     "title": "Predator Hunter",
     "source": "https://helldivers.wiki.gg/wiki/Predator_Hunter",
     "category": "Small Enemies",
     "pageid": 10404,
-    "revision": 141544
+    "revision": 141544,
+    "gameSize": "small"
   },
   "predator-stalker": {
     "title": "Predator Stalker",
     "source": "https://helldivers.wiki.gg/wiki/Predator_Stalker",
     "category": "Large Enemies",
     "pageid": 10405,
-    "revision": 137847
+    "revision": 137847,
+    "gameSize": "large"
   },
   "pyro-trooper": {
     "title": "Pyro Trooper",
     "source": "https://helldivers.wiki.gg/wiki/Pyro_Trooper",
     "category": "Small Enemies",
     "pageid": 10939,
-    "revision": 139895
+    "revision": 139895,
+    "gameSize": "small"
   },
   "radical": {
     "title": "Radical",
     "source": "https://helldivers.wiki.gg/wiki/Radical",
     "category": "Medium Enemies",
     "pageid": 16316,
-    "revision": 141659
+    "revision": 141659,
+    "gameSize": "medium"
   },
   "reinforced-strider": {
     "title": "Reinforced Scout Strider",
     "source": "https://helldivers.wiki.gg/wiki/Reinforced_Scout_Strider",
     "category": "Large Enemies",
     "pageid": 7187,
-    "revision": 139395
+    "revision": 139395,
+    "gameSize": "large"
   },
   "rocket-devastator": {
     "title": "Rocket Devastator",
     "source": "https://helldivers.wiki.gg/wiki/Rocket_Devastator",
     "category": "Medium Enemies",
     "pageid": 8282,
-    "revision": 138979
+    "revision": 138979,
+    "gameSize": "medium"
   },
   "rocket-raider": {
     "title": "Rocket Raider",
     "source": "https://helldivers.wiki.gg/wiki/Rocket_Raider",
     "category": "Small Enemies",
     "pageid": 7936,
-    "revision": 138836
+    "revision": 138836,
+    "gameSize": "small"
   },
   "rupture-charger": {
     "title": "Rupture Charger",
     "source": "https://helldivers.wiki.gg/wiki/Rupture_Charger",
     "category": "Large Enemies",
     "pageid": 13912,
-    "revision": 141506
+    "revision": 141506,
+    "gameSize": "large"
   },
   "rupture-spewer": {
     "title": "Rupture Spewer",
     "source": "https://helldivers.wiki.gg/wiki/Rupture_Spewer",
     "category": "Medium Enemies",
     "pageid": 13910,
-    "revision": 141639
+    "revision": 141639,
+    "gameSize": "medium"
   },
   "rupture-warrior": {
     "title": "Rupture Warrior",
     "source": "https://helldivers.wiki.gg/wiki/Rupture_Warrior",
     "category": "Medium Enemies",
     "pageid": 13911,
-    "revision": 141596
+    "revision": 141596,
+    "gameSize": "medium"
   },
   "scavenger": {
     "title": "Scavenger",
     "source": "https://helldivers.wiki.gg/wiki/Scavenger",
     "category": "Small Enemies",
     "pageid": 1004,
-    "revision": 136260
+    "revision": 136260,
+    "gameSize": "small"
   },
   "scout-strider": {
     "title": "Scout Strider",
     "source": "https://helldivers.wiki.gg/wiki/Scout_Strider",
     "category": "Large Enemies",
     "pageid": 1433,
-    "revision": 139387
+    "revision": 139387,
+    "gameSize": "large"
   },
   "shredder-tank": {
     "title": "Shredder Tank",
@@ -612,7 +667,8 @@ export const enemySizeEvidence = {
     "source": "https://helldivers.wiki.gg/wiki/Shrieker",
     "category": "Small Enemies",
     "pageid": 3564,
-    "revision": 136531
+    "revision": 136531,
+    "gameSize": "small"
   },
   "spore-burst-bile-titan": {
     "title": "Spore Burst Bile Titan",
@@ -626,49 +682,56 @@ export const enemySizeEvidence = {
     "source": "https://helldivers.wiki.gg/wiki/Spore_Burst_Hunter",
     "category": "Small Enemies",
     "pageid": 10464,
-    "revision": 137849
+    "revision": 137849,
+    "gameSize": "small"
   },
   "spore-burst-scavenger": {
     "title": "Spore Burst Scavenger",
     "source": "https://helldivers.wiki.gg/wiki/Spore_Burst_Scavenger",
     "category": "Small Enemies",
     "pageid": 10460,
-    "revision": 141796
+    "revision": 141796,
+    "gameSize": "small"
   },
   "spore-burst-warrior": {
     "title": "Spore Burst Warrior",
     "source": "https://helldivers.wiki.gg/wiki/Spore_Burst_Warrior",
     "category": "Medium Enemies",
     "pageid": 10459,
-    "revision": 141595
+    "revision": 141595,
+    "gameSize": "medium"
   },
   "spore-charger": {
     "title": "Caustic Charger",
     "source": "https://helldivers.wiki.gg/wiki/Caustic_Charger",
     "category": "Large Enemies",
     "pageid": 7188,
-    "revision": 141980
+    "revision": 141980,
+    "gameSize": "large"
   },
   "stalker": {
     "title": "Stalker",
     "source": "https://helldivers.wiki.gg/wiki/Stalker",
     "category": "Large Enemies",
     "pageid": 1401,
-    "revision": 136802
+    "revision": 136802,
+    "gameSize": "large"
   },
   "stingray": {
     "title": "Stingray",
     "source": "https://helldivers.wiki.gg/wiki/Stingray",
     "category": "Large Enemies",
     "pageid": 11931,
-    "revision": 140063
+    "revision": 140063,
+    "gameSize": "large"
   },
   "trooper": {
     "title": "Trooper",
     "source": "https://helldivers.wiki.gg/wiki/Trooper",
     "category": "Small Enemies",
     "pageid": 629,
-    "revision": 139995
+    "revision": 139995,
+    "gameSize": "small"
   },
   "veracitor": {
     "title": "Veracitor",
@@ -683,63 +746,72 @@ export const enemySizeEvidence = {
     "source": "https://helldivers.wiki.gg/wiki/Voteless",
     "category": "Small Enemies",
     "pageid": 9004,
-    "revision": 141977
+    "revision": 141977,
+    "gameSize": "small"
   },
   "voteless-light": {
     "title": "Voteless",
     "source": "https://helldivers.wiki.gg/wiki/Voteless",
     "category": "Small Enemies",
     "pageid": 9004,
-    "revision": 141977
+    "revision": 141977,
+    "gameSize": "small"
   },
   "voteless-medium": {
     "title": "Voteless",
     "source": "https://helldivers.wiki.gg/wiki/Voteless",
     "category": "Small Enemies",
     "pageid": 9004,
-    "revision": 141977
+    "revision": 141977,
+    "gameSize": "small"
   },
   "vox-engine": {
     "title": "Vox Engine",
     "source": "https://helldivers.wiki.gg/wiki/Vox_Engine",
     "category": "Massive Enemies",
     "pageid": 16318,
-    "revision": 142149
+    "revision": 142149,
+    "gameSize": "large"
   },
   "war-strider": {
     "title": "War Strider",
     "source": "https://helldivers.wiki.gg/wiki/War_Strider",
     "category": "Large Enemies",
     "pageid": 13370,
-    "revision": 139410
+    "revision": 139410,
+    "gameSize": "large"
   },
   "warp-ship": {
     "title": "Warp Ship",
     "source": "https://helldivers.wiki.gg/wiki/Warp_Ship",
     "category": "Massive Enemies",
     "pageid": 9010,
-    "revision": 141833
+    "revision": 141833,
+    "gameSize": "massive"
   },
   "warrior-hardened": {
     "title": "Warrior",
     "source": "https://helldivers.wiki.gg/wiki/Warrior",
     "category": "Medium Enemies",
     "pageid": 713,
-    "revision": 141593
+    "revision": 141593,
+    "gameSize": "medium"
   },
   "watcher": {
     "title": "Watcher",
     "source": "https://helldivers.wiki.gg/wiki/Watcher",
     "category": "Medium Enemies",
     "pageid": 9011,
-    "revision": 140766
+    "revision": 140766,
+    "gameSize": "medium"
   },
   "wretch": {
     "title": "Wretch",
     "source": "https://helldivers.wiki.gg/wiki/Wretch",
     "category": "Medium Enemies",
     "pageid": 20216,
-    "revision": 140071
+    "revision": 140071,
+    "gameSize": "medium"
   }
 };
 

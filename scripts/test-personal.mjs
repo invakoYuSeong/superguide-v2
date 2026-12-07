@@ -151,7 +151,8 @@ const sizePages = Object.entries(sizeSnapshot.categories).flatMap(([size, catego
 eq(enemySizesCheckedAt, sizeSnapshot.retrievedAt);
 eq(Object.keys(enemySizes).sort(), enemies.map(e => e.id).sort(), 'every roster entry has a size decision');
 eq(Object.keys(enemySizeEvidence).sort(), Object.keys(enemySizes).sort(), 'every size decision has provenance');
-// Enemies the wiki leaves out take the game data's size class (user decision 2026-12-07); only those neither has stay unmapped.
+// Sizes follow the game data's class, the wiki's category where the game data has none (user decisions 2026-12-07);
+// only those neither has stay unmapped.
 const gameSizes = gameSizesOf(JSON.parse(await readFile(new URL('db/source/game_sheets/enemies.json', root), 'utf8')));
 eq(Object.keys(unmappedEnemySizes).sort(), ['aa-emplacement', 'dropship-base', 'mortar-emplacement']);
 eq(SIZE_NAMES, { small: '소형', medium: '중형', large: '대형', massive: '초대형' });
@@ -160,17 +161,17 @@ for (const e of enemies) {
   const matches = sizePages.filter(page => page.title === title);
   ok(matches.length <= 1, 'size source has no ambiguous membership');
   const page = matches[0];
-  const game = page ? null : gameSizes.get(title) ?? gameSizes.get(e.en) ?? null;
-  eq(enemySize(e), page?.size ?? game, `${e.id}: size follows source category, else the game data`);
+  const game = gameSizes.get(title) ?? gameSizes.get(e.en) ?? null;
+  eq(enemySize(e), game ?? page?.size ?? null, `${e.id}: size follows the game data, else the source category`);
   eq(enemySize(e.id), enemySize(e), 'ID/object overload');
   eq(enemySizeEvidence[e.id], { title, source: e.source, category: page?.category ?? null, pageid: page?.pageid ?? null, revision: page?.revision ?? null, ...(game ? { gameSize: game } : {}) }, 'source title and revision retained');
-  eq(isLargeEnemy(e), ['large', 'massive'].includes(page?.size ?? game));
+  eq(isLargeEnemy(e), ['large', 'massive'].includes(game ?? page?.size));
   ok(page || game ? !Object.hasOwn(unmappedEnemySizes, e.id) : typeof unmappedEnemySizes[e.id] === 'string' && /[가-힣]/.test(unmappedEnemySizes[e.id]), 'mapped or explicitly explained');
 }
 eq(enemySize('bile-titan'), 'massive');
 eq(enemySize('hulk'), 'large');
 eq([enemySize('veracitor'), enemySize('gatekeeper'), enemySize('obtruder')], ['large', 'large', 'medium'], 'game data sizes where the wiki has none');
-eq(enemySize('vox-engine'), 'massive', 'the wiki category wins over the game data');
+eq(enemySize('vox-engine'), 'large', 'the game data wins over the wiki category (massive)');
 eq(enemySize('aa-emplacement'), null);
 eq(isLargeEnemy('aa-emplacement'), false, 'unmapped is never inferred large');
 for (const value of [null, undefined, {}, '__proto__', 'toString', 'unknown']) eq(enemySize(value), null, 'unknown input stays null');

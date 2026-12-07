@@ -19,8 +19,9 @@ export function gameSizesOf(sheet) {
   }
   return byName;
 }
-// An enemy the wiki's size categories leave out takes the game data's size class (user decision 2026-12-07: the
-// Veracitor and the Gatekeeper are large there); the wiki's category wins where it has one.
+// Every enemy takes the game data's size class (user decisions 2026-12-07: the Veracitor and the Gatekeeper are large
+// there, the Vox Engine large, not the wiki's massive); the wiki's category only where the game data has no unit of that
+// name. Enemies neither has stay unsized (the Air Base Dropship, named after its mission page).
 export function buildEnemySizes(snapshot, roster, gameSizes = new Map()) {
   const byTitle = new Map();
   for (const [size, expectedName] of Object.entries(categories)) {
@@ -39,8 +40,8 @@ export function buildEnemySizes(snapshot, roster, gameSizes = new Map()) {
     const url = new URL(enemy.source);
     if (url.hostname !== 'helldivers.wiki.gg' || !url.pathname.startsWith('/wiki/')) throw new Error(`Unexpected enemy source: ${enemy.id}`);
     const title = decodeURIComponent(url.pathname.slice('/wiki/'.length)).replaceAll('_', ' ');
-    const match = byTitle.get(title), game = match ? null : gameSizes.get(title) ?? gameSizes.get(enemy.en) ?? null;
-    enemySizes[enemy.id] = match?.size ?? game;
+    const match = byTitle.get(title), game = gameSizes.get(title) ?? gameSizes.get(enemy.en) ?? null;
+    enemySizes[enemy.id] = game ?? match?.size ?? null;
     enemySizeEvidence[enemy.id] = {
       title, source: enemy.source, category: match?.category ?? null,
       pageid: match?.pageid ?? null, revision: match?.revision ?? null, ...(game ? { gameSize: game } : {}),
