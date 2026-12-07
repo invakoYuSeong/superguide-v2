@@ -16,6 +16,7 @@ import pathlib
 import re
 import sys
 
+import numpy
 from PIL import Image
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
@@ -52,6 +53,39 @@ def trimmed(image):
     )
 
 
+def filled(image, aspect=16 / 10):
+    """The largest rectangle of the given aspect that lies wholly on the object (opaque pixels), so the ground fills the
+    box with no background showing (the Stalker Lair's burrow views, user request 2026-12-07)."""
+    step = max(image.width, image.height) // 400 or 1
+    mask = numpy.asarray(image.getchannel("A"))[::step, ::step] > 250
+    rows, cols = mask.shape
+    table = numpy.zeros((rows + 1, cols + 1), dtype=numpy.int64)
+    table[1:, 1:] = mask.cumsum(0).cumsum(1)
+    best, largest = None, None
+    for height in range(rows, 0, -1):
+        width = round(height * aspect)
+        if width > cols:
+            continue
+        full = height * width
+        sums = table[height:, width:] - table[:-height, width:] - table[height:, :-width] + table[:-height, :-width]
+        found = numpy.argwhere(sums == full)
+        if not len(found):
+            continue
+        # The burrow is at the picture's centre: a little smaller than the largest that fits (85 %), at the place nearest
+        # the centre, keeps it in view.
+        largest = largest or height
+        centre = numpy.array([(rows - height) / 2, (cols - width) / 2])
+        top, left = found[numpy.argmin(((found - centre) ** 2).sum(1))]
+        best = (left, top, width, height)
+        if height <= largest * 0.85:
+            break
+    if not best:
+        return trimmed(image)
+    left, top, width, height = (v * step for v in best)
+    inset = round(width * 0.01)
+    return image.crop((left + inset, top + inset, left + width - inset, top + height - inset))
+
+
 THUMB_SIDE = 280
 # Effects on (user request 2026-12-03): the Lightning Spire's and the Gazer Spire's charged renders (_active), the
 # Monolith's with its effects (_fx), the Detector's with its search beam (_active); and as a second model the Warp
@@ -86,7 +120,7 @@ for structure, files in structures.items():
             if not file:
                 missing.append(f"{name}_{view}")
                 continue
-            image = trimmed(Image.open(file).convert("RGBA"))
+            image = (filled if only else trimmed)(Image.open(file).convert("RGBA"))
             image.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)
             out = io.BytesIO()
             image.save(out, "WEBP", quality=QUALITY, method=4)
