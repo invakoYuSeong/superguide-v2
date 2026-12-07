@@ -248,10 +248,17 @@ export function photosSheet(enemy, targetId, backBtn) {
 const CHARGER_LEGS = ['front-leg', 'rear-leg'];
 const FILL_UNDER = { charger: CHARGER_LEGS, behemoth: CHARGER_LEGS, 'spore-charger': CHARGER_LEGS, 'rupture-charger': ['rear-leg'] };
 const TITAN_LEGS = { 'front-left-leg-flesh': 'front-left-leg', 'leg-flesh': 'leg' };
-// The Overseers' arms and legs (the flesh under their limb armor) with that limb's armor pieces (HD2 2026-12-03).
-const OVERSEER_LIMBS = { 'right-arm': ['66738fc8', '36401148'], 'left-arm': ['b42e50a8', '4d089c12', '883a865d'], leg: ['964546a2', '4854702a', '886011e7', '9e3bffac'] };
+// The Overseers' arms and legs (the flesh under their limb armor) with that limb's armor pieces (HD2 2026-12-03), and
+// their torso with its chest and crotch armor (user request 2026-12-07: the Overseer's and the Crescent Overseer's
+// Torso row showed only a sliver of flesh at the waist, their chest being the armor's surface).
+const OVERSEER_LIMBS = { 'right-arm': ['66738fc8', '36401148'], 'left-arm': ['b42e50a8', '4d089c12', '883a865d'], leg: ['964546a2', '4854702a', '886011e7', '9e3bffac'],
+  torso: ['torso_armor', 'hips_armor'] };
 const FLESH_OVER = { 'bile-titan': TITAN_LEGS, 'spore-burst-bile-titan': TITAN_LEGS, agitator: { head: 'helmet' },
   overseer: OVERSEER_LIMBS, 'elevated-overseer': OVERSEER_LIMBS, 'crescent-overseer': OVERSEER_LIMBS };
+// Flesh zones a flesh row paints though the zones do not lie under its part (paint only, the calculation keeps them
+// apart): the Elevated Overseer's torso flesh, whose values differ from its Torso part's (user request 2026-12-07, so
+// its Torso row looks as the other Overseers').
+const FLESH_ALSO = { 'elevated-overseer': { torso: ['torso'] } };
 // Wiki rows with no site part painted on the enemy's own model (user request 2026-12-07): the Warp Ship's Shield, its
 // bubble an effect piece of the model, hidden by default.
 const ROW_PAINT = { 'warp-ship': { Shield: ['효과:보호막'] } };
@@ -281,6 +288,7 @@ function modelZones(enemy, layers, row) {
     if (owner.next !== layer && FILL_UNDER[enemy.id]?.includes(owner.id)) zones.filter(([, , over]) => own.includes(over)).forEach(([id]) => highlight.add(id));
     const armor = FLESH_OVER[enemy.id]?.[layer.id];
     if (armor) zones.filter(([id, part]) => (Array.isArray(armor) ? armor.includes(id) : part === armor)).forEach(([id]) => { highlight.add(id); cover.add(id); });
+    FLESH_ALSO[enemy.id]?.[layer.id]?.forEach(id => highlight.add(id));
   }
   // glass: the zones that would hide a highlighted one (the armor over the Factory Strider's neck; enemy-model-parts.js
   // names them), drawn see-through as well.
