@@ -17,14 +17,18 @@ import { L } from '../core/i18n.js';
 const MODEL = '#a9b1b9'; // a model with no texture
 const GREEN = '#3ddc68'; // a highlighted part, as the wiki's anatomy images mark it
 // Models that come out of the game files turned or sunk: turn = half turns about the vertical, ground = sit the lowest
-// point on the ground, lift = raise by this many metres, hang = lowest point this many metres up and the camera low.
+// point on the ground, lift = raise by this many metres, hang = lowest point this many metres up and the camera low,
+// fly = as hang, the lowest shown point (not a hidden effect such as the Dropship's searchlight cone).
 // Sat on the ground (user requests 2026-12-03): the Bunker Turret, Anti-Air and Mortar Emplacements (their pyramid
 // bases about 2.3 m down), and the Gunship, Dropship, Warp Ship, Stingray and Leviathan (sunk into the ground). The
 // demolition structures' fixes went with their 3D models (user decision 2026-12-03). The Watcher and the Obtruder fly:
-// held 1 m above the ground, out of it (user request 2026-12-03).
+// held 1 m above the ground, out of it (user request 2026-12-03). The Gunship and the Dropship (4.5 and 5.5 m tall) fly
+// 3 m up, the Warp Ship and the Leviathan (about 8 m tall) 5 m (user request 2026-12-07).
 const FIX = {
   ...Object.fromEntries(['assembled/cyborg_turret_small_autocannon.glb', 'assembled/cyborg_turret_autocannons.glb', 'assembled/cyborg_turret_mortar.glb',
-    'assembled/cyborg_gunship.glb', 'cyborg_dropship.glb', 'illuminate_dropship.glb', 'illuminate_attack_ship.glb', 'assembled/illuminate_war_machine.glb'].map(file => [file, { ground: true }])),
+    'illuminate_attack_ship.glb'].map(file => [file, { ground: true }])),
+  'assembled/cyborg_gunship.glb': { fly: 3 }, 'cyborg_dropship.glb': { fly: 3 },
+  'illuminate_dropship.glb': { fly: 5 }, 'assembled/illuminate_war_machine.glb': { fly: 5 },
   'assembled/cha_observer.glb': { hang: 1 }, 'cha_observer_alert.glb': { hang: 1 },
   '0x34dfd23365472e9e.glb': { hang: 1 } };
 const ABOVE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02); // keeps what is above the ground
@@ -113,6 +117,7 @@ class Model3d extends Base {
       if (fix.ground) model.position.y = -boxOf(model, false, true).min.y;
       if (fix.lift) model.position.y = fix.lift;
       if (fix.hang) model.position.y = fix.hang - new THREE.Box3().setFromObject(model).min.y;
+      if (fix.fly) model.position.y = fix.fly - boxOf(model, false, true).min.y;
       this.scene.add(model);
       const box = boxOf(model, this.ground), at = box.getCenter(new THREE.Vector3());
       const diver = await this.diver;
@@ -126,7 +131,7 @@ class Model3d extends Base {
       this.grid = new THREE.GridHelper(span, span, line, line);
       this.grid.material.transparent = true; this.grid.material.opacity = 0.6; this.scene.add(this.grid);
       this.sun.position.set(mid.x + reach, reach * 2, mid.z - reach * 1.2); this.sun.target.position.copy(mid);
-      if (fix.hang) this.camera.position.set(mid.x - reach * 0.6, 1, mid.z - reach * 0.95);
+      if (fix.hang || fix.fly) this.camera.position.set(mid.x - reach * 0.6, 1, mid.z - reach * 0.95);
       else this.camera.position.set(mid.x - reach * 0.9, mid.y + reach * 0.6, mid.z - reach * 1.4);
       this.controls.target.copy(mid); this.controls.minDistance = 1; this.controls.maxDistance = reach * 6;
       this.controls.update(); this.render();
