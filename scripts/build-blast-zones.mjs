@@ -115,6 +115,9 @@ const PAINT = {
   // The Harvester's Chassis is the face plates round its eye (the model's default, the game's c_head_face), not the
   // whole head shell (body_default), as the wiki's Chassis pictures show it (HD2 2026-12-07, user decision 2026-12-07).
   harvester: { default: 'chassis', body_default: 0 },
+  // The Impaler's belly under its torso (no site part of its own) is the wiki's Underside, with the zone that bears the
+  // name (user request 2026-12-07: its Underside row barely showed).
+  impaler: { torso_underside: 'underside' },
   // Model zones the game unit's sheet does not list (its assembled body brings them): the Brawler's head, the Assault
   // Raider's right leg (its left is leg_left).
   brawler: { head: 'head' }, 'assault-raider': { leg_right: 'leg' },
@@ -150,10 +153,13 @@ const PAINT_UNDER = { 'hive-lord': [/^body_spine\d$/, 'dorsal-armor'] };
 // them): by default the zone a part's zone lies under (the Factory Strider's neck under its neck armor), and these,
 // set by where the zones sit on the model (an empty list: none, the Hive Lord's mouth, which is not under a plate).
 const PAINT_GLASS = {
-  gatekeeper: { boss_weakspot_left: ['boss_armor_left', '6c40f976'], boss_weakspot_right: ['boss_armor_right', '6c40f976'], left_arm: ['left_collar_armor'], right_arm: ['right_collar_armor'] },
   'factory-strider': { engine_rear_weakspot: ['engine_rear', 'back_body', 'left_body', 'right_body'] },
   'bile-titan': { inner_body: ['torso_left', 'torso_right', 'butt_lower'] }, 'spore-burst-bile-titan': { inner_body: ['torso_left', 'torso_right', 'butt_lower'] },
   veracitor: { pilot: ['pilot_seat', 'pilot_seat_weakspot', 'left_lower_arm', 'left_arm_weakspot', 'shield'] },
+  // The Gatekeeper's pilot inside its cockpit and shield, and the Dragonroach's innards under its carapace, abdomen
+  // armor and sacs (user request 2026-12-07: their rows showed no green).
+  gatekeeper: { boss_weakspot_left: ['boss_armor_left', '6c40f976'], boss_weakspot_right: ['boss_armor_right', '6c40f976'], left_arm: ['left_collar_armor'], right_arm: ['right_collar_armor'], pilot: ['pilot_seat', 'pilot_seat_weakspot', 'shield'] },
+  dragonroach: { inner_body: ['torso_left', 'torso_right', '568a1dbe'], inner_torso: ['butt_lower', '01479078', 'torso_left', 'torso_right'] },
   leviathan: { rotator: ['seg0_center'] },
   'hive-lord': { body_head: [] },
   // The Obtruder's body, only on the hidden damage pieces inside its wings and eye (HD2 rebake 2026-12-03).
