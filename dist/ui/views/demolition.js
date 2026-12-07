@@ -79,13 +79,13 @@ const streamMode = (w, mode) => ({ ...gearMode(w, null), id: mode.id, name: mode
   damage: { standard: mode.standard, durable: mode.durable, ap: mode.ap, explosion: 0, explosionAp: 0, perSecond: true, ...(mode.stream.warmUp && { warmUp: mode.stream.warmUp }) } });
 // Gear that deals no damage (personal-profiles.js personalUnsupported says so), and why the others have no health path.
 const NO_DAMAGE = new Set(['stun', 'urchin', 'smoke', 'smokescreen', 'shield', 'stim-pistol']);
-// A structure's wiki links (user requests 2026-12-07): its own page once, as '위키 항목' (its source, else the page its
-// tactics come from, else its health's), and the wiki's shared Demolition and Damage pages under their own names. The
+// A structure's wiki links (user requests 2026-12-07): its own page once, as '위키 항목' (its wikiPage, else its source,
+// else the page its tactics come from, else its health's), and the wiki's shared Demolition and Damage pages under their own names. The
 // tactics link went: it led to the same page.
 const GENERIC_PAGES = new Set([demolitionSource, structureDamageSource]);
 function sourceLinks(structure) {
   const tactics = structure.tacticsRef && `https://helldivers.wiki.gg/wiki/${structure.tacticsRef.page.replaceAll(' ', '_')}`;
-  const own = [structure.source, tactics, structure.healthSource].find(url => url && !GENERIC_PAGES.has(url));
+  const own = [structure.wikiPage, structure.source, tactics, structure.healthSource].find(url => url && !GENERIC_PAGES.has(url));
   return html`${structure.source === demolitionSource ? external(structure.source, L('시설 철거 조건', 'Demolition requirements')) : ''}${own ? external(own, L('위키 항목', 'Wiki page')) : ''}${structure.healthSource === structureDamageSource ? external(structure.healthSource, L('피해 계산 규칙', 'Damage rules')) : ''}`;
 }
 const POOL_NOTE = L('불 웅덩이는 시설 체력 계산을 하지 않습니다.', 'The fire pool is left out of the structure health math.');
