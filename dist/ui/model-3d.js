@@ -23,12 +23,12 @@ const GREEN = '#3ddc68'; // a highlighted part, as the wiki's anatomy images mar
 // bases about 2.3 m down), and the Gunship, Dropship, Warp Ship, Stingray and Leviathan (sunk into the ground). The
 // demolition structures' fixes went with their 3D models (user decision 2026-12-03). The Watcher and the Obtruder fly:
 // held 1 m above the ground, out of it (user request 2026-12-03). The Gunship and the Dropship (4.5 and 5.5 m tall) fly
-// 3 m up, the Warp Ship and the Leviathan (about 8 m tall) 5 m (user request 2026-12-07).
+// 3 m up, the Warp Ship and the Leviathan (about 8 m tall) 5 m, the Dragonroach 8 m (user requests 2026-12-07).
 const FIX = {
   ...Object.fromEntries(['assembled/cyborg_turret_small_autocannon.glb', 'assembled/cyborg_turret_autocannons.glb', 'assembled/cyborg_turret_mortar.glb',
     'illuminate_attack_ship.glb'].map(file => [file, { ground: true }])),
   'assembled/cyborg_gunship.glb': { fly: 3 }, 'cyborg_dropship.glb': { fly: 3 },
-  'illuminate_dropship.glb': { fly: 5 }, 'assembled/illuminate_war_machine.glb': { fly: 5 },
+  'illuminate_dropship.glb': { fly: 5 }, 'assembled/illuminate_war_machine.glb': { fly: 5 }, 'cha_dragon.glb': { fly: 8 },
   'assembled/cha_observer.glb': { hang: 1 }, 'cha_observer_alert.glb': { hang: 1 },
   '0x34dfd23365472e9e.glb': { hang: 1 } };
 const ABOVE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02); // keeps what is above the ground
