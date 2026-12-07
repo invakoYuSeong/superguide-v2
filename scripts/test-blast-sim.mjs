@@ -94,14 +94,15 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   ok(blastZones.fleshmob.zones.every(z => z.los === 'o') && !blastZones.charger.zones.find(z => z.id === 'head').los, 'line-of-sight modes from the game data');
   ok(pieceCounts(blastZones.fleshmob, weaponProfiles['grenade-launcher'].modes[0])['head-chunk'] === 2, 'a grenade inside the inner radius counts two head chunks (the two-part cap)');
   // The game measurement (2026-12-02, GL-21 behind a Fleshmob's head): each grenade took two head chunks 300 each and
-  // the main body 1,300 (400 direct + 450 passed on by each chunk); 4, 4 and 5 grenades killed.
+  // the main body 1,300 (400 direct + 450 passed on by each chunk); 4, 4 and 5 grenades killed, so 4 or 5 passes (the
+  // new part shapes, 2026-12-07, take 5 from behind the head).
   const { blastAt } = await import('../dist/core/blast-zones.js');
   const mob = blastZones.fleshmob, gl = weaponProfiles['grenade-launcher'].modes[0];
   for (const id of ['head_zone', 'back_face_zone']) {
     const res = blastAt(mob, gl, impactPoint(mob, mob.zones.find(z => z.id === id)));
     const worn = res.rows.filter(row => row.toPart > 0);
-    ok(worn.length === 2 && worn.every(row => row.toPart === 300) && res.mainTotal === 1300 && res.kill?.hits === 4 && res.rows.some(row => row.capped),
-      `grenade at the Fleshmob ${id}: two parts 300, main 1,300, 4 to kill (measured 4 to 5)`);
+    ok(worn.length === 2 && worn.every(row => row.toPart === 300) && res.mainTotal === 1300 && [4, 5].includes(res.kill?.hits) && res.rows.some(row => row.capped),
+      `grenade at the Fleshmob ${id}: two parts 300, main 1,300, 4 or 5 to kill (measured 4 to 5)`);
   }
   // A G-12 on the ground 1.5 m left of a Charger's middle (game measurement 2026-12-02): two left legs 800 -> 410 and
   // the main body 820, its own 390 plus 195 + 235 passed on by the legs (combat.js passOn, rounded up in single precision).

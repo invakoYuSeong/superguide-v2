@@ -37,14 +37,15 @@ const FILES = [
 ];
 // 적_부위위치.json: each part's shapes as a sphere (centre, radius), a capsule (two end points, radius) or a convex hull
 // (its vertices as the sheet gives them, in centimetres, and its convex radius): a convex shape, an oriented box (8
-// corners) or a mesh (its 8-corner bounding box, larger than the mesh). `est` marks a shape that is only an estimate:
-// a ragdoll body (`추정`) or a mesh's bounding box. The movement collision (`이동_충돌`) is not a hit part and is left
+// corners), a mesh's bounding box (8 corners, larger than the mesh) or a mesh (its vertices and triangles: kept as the
+// convex hull of its vertices, as the blast sim works on convex shapes; user decision 2026-12-07). `est` marks a shape
+// that is only an estimate: a ragdoll body (`추정`), a mesh's bounding box or a mesh's hull. The movement collision (`이동_충돌`) is not a hit part and is left
 // out, as the sheet says.
 const mm = value => Math.round(value * 1000) / 1000;
 const shapeOf = m => m.종류 === '구' ? { t: 's', c: m.중심.map(mm), r: mm(m.반지름) }
   : m.종류 === '캡슐' ? { t: 'c', a: m.끝점[0].map(mm), b: m.끝점[1].map(mm), r: mm(m.반지름) }
-  : ['볼록', '상자', '메시_범위상자'].includes(m.종류) && m.꼭짓점?.length ? { t: 'h', v: m.꼭짓점.map(p => p.map(mm)), r: mm(m.반지름 ?? 0) } : null;
-const shapes = list => (list ?? []).map(m => { const s = shapeOf(m); return s && (m.추정 || m.종류 === '메시_범위상자' ? { ...s, est: true } : s); }).filter(Boolean);
+  : ['볼록', '상자', '메시_범위상자', '메시'].includes(m.종류) && m.꼭짓점?.length ? { t: 'h', v: m.꼭짓점.map(p => p.map(mm)), r: mm(m.반지름 ?? 0) } : null;
+const shapes = list => (list ?? []).map(m => { const s = shapeOf(m); return s && (m.추정 || m.종류 === '메시_범위상자' || m.종류 === '메시' ? { ...s, est: true } : s); }).filter(Boolean);
 // HF카탈로그_보강.json: enemy ignition and stun build-up, movement speeds and sight, fire damage multiplier (HD2 test
 // in-game tests 2026-12-03 matched it on all 43 enemies tried); the Helldiver's speeds, stamina and part health;
 // stratagem targeting ranges (user decision 2026-12-02 on which of its values the site uses).
