@@ -53,16 +53,18 @@ const VARIANTS = {
 const shieldOf = name => /^[^:]*shield[^:]*:/.test(name);
 // The other equipment an assembled model carries, by the material's name, to the wiki part rows that include it (user
 // request 2026-12-01: the Jetpack, Fuel Tanks and Backpack rows were empty, the Arms rows stopped short of the weapon):
-// packs to their row, arm-mounted weapons and blades (a Hulk's, a Devastator's gun arm, a Raider's claw) to the arms,
-// turrets and guns to their row. Held rifles and pistols stay out (the wiki's Arms rows do not include them).
+// packs to their row, arm-mounted weapons (a Hulk's, a Devastator's gun arm, a Berserker's chainsaws, as the wiki's
+// Arms pictures show them) to the arms, turrets and guns to their row. Held rifles, pistols and blades stay out (the
+// wiki's Arms rows do not include them, and the game's hit shapes are the body's, not the weapon's: HD2 2026-12-07).
 // Highlight only: these never become zones of the matchup.
 const EQUIPMENT = [
   [/jumppack|jetpack/, ['Jetpack']], [/backpack_flamer/, ['Fuel Tanks']], [/backpack/, ['Backpack']],
   // Not the Crusher's cleaver, a weapon it holds (user request 2026-12-03: the weapon was painted with its arms).
-  [/^(lieutenant_(cannon|launcher|saw)|0x08886d27a6f6db8c|soldier_(machinegun|standard_rifle|chainsaw)|conscript_melee_claw)/, ['Arms', 'Arm']],
+  [/^(lieutenant_(cannon|launcher|saw)|0x08886d27a6f6db8c|soldier_(machinegun|standard_rifle|chainsaw))/, ['Arms', 'Arm']],
   // Held weapons left unpainted, now baked on the arm zone (HD2 2026-12-06, 12-07): the Crusher's cleaver, the Raiders' and
-  // Troopers' guns and flamethrower, and the Rocket Raider's rocket launcher (on its chest, HD2 2026-12-07).
-  [/^(helmetguy_cleaver|conscript_(lmg|smg|flamer|cannon)(:|$))/, []],
+  // Troopers' guns and flamethrower, the Rocket Raider's rocket launcher (on its chest), and the Commissar's sword and
+  // pistol, the Assault Raider's blade and the Brawler's claws (user decision 2026-12-07).
+  [/^(helmetguy_cleaver|conscript_(lmg|smg|flamer|cannon|handgun|melee_claw)(_\d+)?(:|$))/, []],
   // A tank turret's back part is the game's turret zone 'back' (750/3), the wiki's Turret Heatsink (HD2 2026-12-03).
   // The Annihilator's turret top and barrel (its turret's default part) are not the Turret Front (user request 2026-12-03).
   [/^cyborg_tank_turret_rocketlauncher/, ['Launch Tubes']], [/^cyborg_tank_turret[^:]*:back$/, ['Turret Heatsink']], [/^cyborg_tank_turret_cannon:default$/, []], [/^cyborg_tank_turret/, ['Turret Front', 'Turret Front and Sides']],
@@ -165,7 +167,9 @@ const PAINT_UNDER = { 'hive-lord': [/^body_spine\d$/, 'dorsal-armor'] };
 // set by where the zones sit on the model (an empty list: none, the Hive Lord's mouth, which is not under a plate).
 const PAINT_GLASS = {
   'factory-strider': { engine_rear_weakspot: ['engine_rear', 'back_body', 'left_body', 'right_body'] },
-  'bile-titan': { inner_body: ['torso_left', 'torso_right', 'butt_lower'] }, 'spore-burst-bile-titan': { inner_body: ['torso_left', 'torso_right', 'butt_lower'] },
+  // The Bile Titans' innards also under their sacs, which hide them from below (user request 2026-12-07: the 3D view now
+  // turns below the ground, and the Underside row showed a speck).
+  'bile-titan': { inner_body: ['torso_left', 'torso_right', 'butt_lower', '568a1dbe', '01479078'] }, 'spore-burst-bile-titan': { inner_body: ['torso_left', 'torso_right', 'butt_lower', '568a1dbe', '01479078'] },
   veracitor: { pilot: ['pilot_seat', 'pilot_seat_weakspot', 'left_lower_arm', 'left_arm_weakspot', 'shield'] },
   // The Gatekeeper's pilot inside its cockpit and shield, and the Dragonroach's innards under its carapace, abdomen
   // armor and sacs (user request 2026-12-07: their rows showed no green).
