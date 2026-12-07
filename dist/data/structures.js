@@ -20,7 +20,7 @@ const building = (id, name, faction, routes, tip, extra = {}) => ({ id, name, fa
 // db/source/wiki_structures.json; thresholds named in the Demolition summary
 // table (db/source/wiki_names.json, revision 141088) are taken from it.
 export const structures = [
-  building('container', '화물 컨테이너', '공용 시설', [route('shell', '컨테이너 본체', 20)], '잠긴 화물 컨테이너에 공격을 맞히세요. 두 명이 버튼을 눌러 여는 벙커와는 다릅니다.', { source: wiki('Points_of_Interest') }),
+  building('container', '화물 컨테이너', '공용 시설', [route('shell', '컨테이너 본체', 20)], '잠긴 화물 컨테이너에 공격을 맞히세요. 두 명이 버튼을 눌러 여는 벙커와는 다릅니다.', { source: wiki('Points_of_Interest'), wikiPage: wiki('Minor_Places_of_Interest#Special_Loot') }),
   building('broadcast', '불법 방송탑', '공용 시설', [route('tower', '방송탑', 30)], '안테나가 달린 방송탑 본체를 노리세요.', { wikiPage: wiki('Terminate_Illegal_Broadcast') }),
   building('research', '불법 연구소', '공용 시설', [route('building', '목표 연구 시설', 50)], '임무에서 지정한 연구 시설 가까이에 폭발 중심을 맞추세요.', { wikiPage: wiki('Destroy_Rogue_Research_Station') }),
   building('bug-hole', '버그 구멍', '테르미니드', [route('outer', '굴 외곽', 40), route('inner', '굴 안쪽', 20, true, { opening: true })], '철거력이 낮은 폭발물은 굴 안쪽으로 넣어야 합니다. 굴 앞 지면에서 터지는 것과 구분하세요.', { tactics: ['연막·기절 수류탄과 투척 나이프는 철거력이 모자라 굴을 닫지 못합니다.', '유탄 발사기, 유탄 권총, 이럽터, 오토캐넌, 익스플로딩 크로스보우, 무반동포는 굴 안으로 쏘아 넣으면 굴이 닫혀, 떨어진 굴도 멀리서 처리할 수 있습니다.', '보급이나 지원 무기 헬포드가 굴 위에 떨어져도 닫힙니다. 다만 그 헬포드에 든 보급품이나 무기를 못 쓰게 될 수 있습니다.'], tacticsRef: { page: 'Bug Hole', revision: 141543 }, tips: ['뭉쳐 있는 굴은 이글 500kg 폭탄이나 이글 공중타격으로 한 번에 부수세요.', '굴을 가장 잘 닫는 지원 무기는 오토캐넌, 작살총, 유탄 발사기입니다. 오토캐넌은 대공 모드로도 닫히지만 굴에서 적이 나오면 밖에서 터질 수 있어 멀리서는 APHET 모드가 편합니다.', '이글 500kg 폭탄은 중심에서 약 17 m까지 철거력 40이 남아, 중급 둥지까지는 한가운데에 떨구면 한 발로 굴을 모두 부술 수 있습니다. 둥지를 지키는 차저나 바일 타이탄까지 함께 잡히기도 합니다.', '헬포드는 판정이 넓어 굴 입구에 불러도 굴이 닫힙니다.'] }),
