@@ -124,11 +124,15 @@ for (const [folder, site, notes, what] of [['적_모델', 'enemy-models', 'enemy
   // colony_bug_spawner_01).
   if (folder === '철거_모델') {
     // smuggler_cache_open (the container with its door broken, no site structure of its own) is the container's second
-    // model (user request 2026-12-03).
-    const MOVED = { 'bug_spawner_large_01.glb': 'bug-hole', 'smuggler_cache_open.glb': 'container' };
+    // model (user request 2026-12-03). The Stalker Lair's three mound layouts (the HD2 notes name them stalker-lair-a to c)
+    // are the one Stalker Lair's models (2026-12-07).
+    const MOVED = { 'bug_spawner_large_01.glb': 'bug-hole', 'smuggler_cache_open.glb': 'container',
+      ...Object.fromEntries([1, 2, 3].map(n => [`bug_tac_stalkerlair_0${n}.glb`, 'stalker-lair'])) };
     // LEFT_OUT: structures the site does not list (user decisions 2026-12-03: the Exospire tower and its core cannot be
-    // demolished; 2026-12-07: the Access Node left the list too).
-    const LEFT_OUT = new Set(['exospire', 'exospire-core', 'access-node']);
+    // demolished; 2026-12-07: the Access Node left the list too), and the Shrieker Nest's and the Infested Tower's layout
+    // variants (user decision 2026-12-03).
+    const LEFT_OUT = new Set(['exospire', 'exospire-core', 'access-node', 'infested-tower-74m', 'infested-tower-108m',
+      ...'abcde'.split('').map(c => `shrieker-nest-${c}`)]);
     const byStructure = {}, moved = [];
     for (const file of modelFiles.filter(f => f.endsWith('_info.json')).sort()) {
       const info = JSON.parse(await readFile(join(models, file), 'utf8'));

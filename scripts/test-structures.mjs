@@ -190,8 +190,8 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
   ok(view.includes('route.explosiveOnly ? blastIcon('), 'explosive-only thresholds carry the explosion marker');
 }
 // The demolition tab's pictures (data/structure-renders.js, the HD2 project's renders of the structures' models; user
-// decision 2026-12-03, in place of the 3D model): every structure but the stalker lair (no object of its own in the
-// game) has them and a thumbnail, every file exists, and the panel opens them from its thumbnail, without the 3D view.
+// decision 2026-12-03, in place of the 3D model): every structure has them (the stalker lair its mounds, 2026-12-07)
+// and a thumbnail, every file exists, and the panel opens them from its thumbnail, without the 3D view.
 {
   const { structureRenders, structureThumbs } = await import('../dist/data/structure-renders.js');
   const { access } = await import('node:fs/promises');
@@ -199,8 +199,7 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
     ok(byId.has(id), `pictures for ${id}: a demolition structure`);
     for (const [model, shots] of models) for (const [view, src] of shots) ok(await access(new URL(`../dist/${src.replace(/^\.\//, '')}`, import.meta.url)).then(() => true, () => false), `${id} ${model} ${view}: missing ${src}`);
   }
-  const none = ['stalker-lair'];
-  ok(structures.every(item => none.includes(item.id) !== Boolean(structureRenders[item.id])), `every structure but ${none.join(', ')} has pictures`);
+  ok(structures.every(item => structureRenders[item.id]), 'every structure has pictures');
   const view = await readFile(new URL('../dist/ui/views/demolition.js', import.meta.url), 'utf8');
   ok(Object.keys(structureRenders).every(id => structureThumbs[id]), 'every structure with pictures has a thumbnail');
   for (const [id, [src]] of Object.entries(structureThumbs)) ok(await access(new URL(`../dist/${src.replace(/^\.\//, '')}`, import.meta.url)).then(() => true, () => false), `${id}: missing thumbnail ${src}`);

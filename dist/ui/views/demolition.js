@@ -206,8 +206,9 @@ function missionsBlock(structure) {
 // The structure's pictures, the HD2 project's 2D renders of the game models (user decisions 2026-12-03, in place of the
 // 3D model; laid out as on the enemy page): the panel shows the first model's quarter view as its thumbnail, and a small
 // button at its top left opens them all large in the side sheet, one model and one view at a time by tabs. Views:
-// quarter view (45 degrees round, from above), front, side, half side (45 degrees round, eye level).
-const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view') };
+// quarter view (45 degrees round, from above), front, side, half side (45 degrees round, eye level); the Stalker Lair
+// has only its burrow entrance view, and no view tabs (user request 2026-12-07).
+const VIEW_NAMES = { hole: L('굴 입구', 'Burrow entrance'), q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view') };
 function structureArt(structure) {
   const thumb = structureThumbs[structure.id];
   if (!thumb) return structureImage(structure, 56);
@@ -222,7 +223,7 @@ function openPictures(structure) {
     <div class="sheet-content image-viewer render-gallery"><h2 id="sheet-title" style="font-size:20px">${structure.name}</h2>
       <div class="demo-images-body" data-model="0" data-view="${first}">
         ${models.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${models.map((model, i) => html`<button type="button" data-render-model="${i}" aria-pressed="${i === 0}">${L(`모델 ${i + 1}`, `Model ${i + 1}`)}</button>`)}</div>` : ''}
-        <div class="segmented" role="group" aria-label="${L('구도', 'View')}">${views.map(view => html`<button type="button" data-render-view="${view}" aria-pressed="${view === first}">${VIEW_NAMES[view]}</button>`)}</div>
+        ${views.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('구도', 'View')}">${views.map(view => html`<button type="button" data-render-view="${view}" aria-pressed="${view === first}">${VIEW_NAMES[view]}</button>`)}</div>` : ''}
         ${models.map(([, shots], i) => shots.map(([view, src, width, height]) => html`<figure data-model="${i}" data-view="${view}"${i === 0 && view === first ? '' : raw(' hidden')}><img src="${src}" alt="${structure.name} · ${VIEW_NAMES[view]}" width="${width}" height="${height}" decoding="async"></figure>`))}
       </div></div>`, { wide: true, label: L(`${structure.name} 2D 이미지`, `${structure.name} 2D images`) });
 }
