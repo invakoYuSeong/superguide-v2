@@ -87,8 +87,11 @@ class Model3d extends Base {
     this.sun = new THREE.DirectionalLight('#ffffff', 1.4);
     scene.add(this.sun, this.sun.target);
     this.controls = new OrbitControls(camera, renderer.domElement);
-    this.controls.enableDamping = false; this.controls.maxPolarAngle = Math.PI * 0.495;
-    this.render = () => { cancelAnimationFrame(this.frame); this.frame = requestAnimationFrame(() => renderer.render(scene, camera)); };
+    // An enemy can be turned to look up from below the ground, at its belly and sacs (user request 2026-12-07); a model cut
+    // at the ground (data-ground) stays above it.
+    this.controls.enableDamping = false; this.controls.maxPolarAngle = this.ground ? Math.PI * 0.495 : Math.PI;
+    // Seen from below the ground the grid would lie between the camera and the enemy: hidden there.
+    this.render = () => { cancelAnimationFrame(this.frame); this.frame = requestAnimationFrame(() => { if (this.grid) this.grid.visible = camera.position.y >= 0; renderer.render(scene, camera); }); };
     this.controls.addEventListener('change', this.render);
     const resize = () => {
       const w = host.clientWidth, h = Math.max(260, Math.min(480, Math.round(w * 0.6)));
