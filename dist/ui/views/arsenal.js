@@ -11,7 +11,7 @@ import { ballisticsBlock } from '../ballistics-view.js';
 import { recoilSimBlock } from '../recoil-sim.js';
 import { strikeSimBlock } from '../strike-sim.js';
 import { modeIcon } from '../mode-icons.js';
-import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
+import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { stratagemRanges, stratagemTurrets } from '../../data/game-catalog.js';
 import { supportProjectileRecords, propelledModes } from '../../data/support-records.js';
 // Emplacements' rounds for the detailed stats only (user request 2026-11-26), not for the combat range falloff: the
@@ -600,6 +600,8 @@ const statsWithEffects = (shown, cells, expanded = false) => statGrid(shown, cel
 // handling, unlock. A stat the item does not have at all (no blast, '—' on utility gear) is left out;
 // an unverified one stays as 미확인.
 const statCell = detailStatCell;
+// Hits that frighten for 1 s and slow for 0.5 s, a note on the particle or beam damage label (user request 2026-12-07).
+const FEAR_SLOW = new Set(['flamethrower', 'cremator', 'flame-sentry', 'meltagun', 'incinerator-frv']);
 // A sentry's or vehicle gun's turret (game files, user request 2026-12-03): turn speeds, aim angles, and its traverse
 // where it does not turn all the way round.
 const deg = v => `${num(v)}°`;
@@ -675,12 +677,15 @@ const statGrid = (item, effects = [], expanded = false) => {
   const UNIT_EN = { '발': '', '회': '', '개': '', '초': 's' };
   const withModules = cell => cell.modules != null && modulesOn();
   const extra = after => (item.extraStats ?? []).filter(cell => (cell.after ?? 'damage') === after)
-    .map(cell => statCell({ label: cell.label, icon: cell.icon, text: withModules(cell) ? num(cell.modules) : typeof cell.value === 'number' ? num(cell.value) : cell.value, unit: lang === 'en' ? UNIT_EN[cell.unit] ?? cell.unit : cell.unit,
+    .map(cell => statCell({ label: FEAR_SLOW.has(item.id) && cell.label === '입자 피해' ? tipLabel(cell.label, FEAR_SLOW_NOTE()) : cell.label, icon: cell.icon, text: withModules(cell) ? num(cell.modules) : typeof cell.value === 'number' ? num(cell.value) : cell.value, unit: lang === 'en' ? UNIT_EN[cell.unit] ?? cell.unit : cell.unit,
       // A warning part (the overcharge) shows in the overcharge blast note's colour (user request 2026-11-26).
       caption: cell.warn ? html`${cell.caption ? html`${cell.caption} · ` : ''}<span class="force-note">${cell.warn}</span>`
         : withModules(cell) ? (cell.caption === '기본' ? L('함선 모듈 적용', 'With ship modules') : html`${cell.caption} · ${L('함선 모듈 적용', 'with ship modules')}`) : cell.caption }));
   // A direct hit that practically never happens (a carrier shell bursting in the air) is flagged in orange.
   if (item.directWarn) direct.warn = item.directWarn;
+  // The Flame Sentry's particles and the Meltagun's beam frighten and slow (the Flamethrower's, Cremator's and
+  // Incinerator FRV's particle cell is an extra stat, above).
+  if (FEAR_SLOW.has(item.id) && !item.extraStats?.some(cell => cell.label === '입자 피해')) direct.label = tipLabel(direct.label, FEAR_SLOW_NOTE());
   // Direct, durable, then blast damage (user request 2026-11-26).
   return html`<dl class="detail-grid">${absent(direct) ? '' : statCell(direct)}${durable}${absent(blast) ? '' : statCell(blast)}${absent(ap) ? '' : statCell(ap)}${extra('damage')}${unverifiedArea || item.noReach ? '' : statCell(reach)}${extra('reach')}${turretCells(item)}${ammo}${extra('ammo')}${rateCell(item)}${reloadCell(item)}${sentryCells.map(statCell)}${timeCells.map(statCell)}${bodyCells.map(statCell)}${handling.map(statCell)}${effects}</dl>`;
 };
