@@ -13,9 +13,49 @@ import * as THREE from '../vendor/three/three.module.min.js';
 import { OrbitControls } from '../vendor/three/OrbitControls.js';
 import { loadModel, loadHelldiver, PIXEL_RATIO, disposeScene, shownByDefault } from './blast-3d.js';
 import { L } from '../core/i18n.js';
+import { enemyMasks } from '../data/enemy-masks.js';
 
 const MODEL = '#a9b1b9'; // a model with no texture
 const GREEN = '#3ddc68'; // a highlighted part, as the wiki's anatomy images mark it
+// Part masks (data/enemy-masks.js, user decision 2026-12-07): an enemy model with one is painted by the picture in its
+// texture space, texel by texel, not by whole triangles (whose edges made the borders jagged). It covers the pieces
+// shown by default with a texture; the flesh under armor, hidden pieces and effect pieces keep their own zone.
+const GREEN_LINEAR = '0.0467, 0.7157, 0.1384'; // GREEN in the shader's linear colour space
+const maskTextures = new Map();
+function maskTexture(src) {
+  if (!maskTextures.has(src)) maskTextures.set(src, new THREE.TextureLoader().loadAsync(new URL(`../${src.slice(2)}`, import.meta.url).href).then(tex => {
+    Object.assign(tex, { flipY: false, magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter, generateMipmaps: false, colorSpace: THREE.NoColorSpace });
+    tex.needsUpdate = true;
+    return tex;
+  }));
+  return maskTextures.get(src);
+}
+// The material reads the mask at its texture coordinates and paints the texels of a highlighted zone (lookup: 256
+// texels, 255 where that zone value is highlighted) green, as a highlighted piece is drawn.
+// The mask lies in the model's paint UV ('uv1', unfolded) or its colour UV ('uv').
+function paintByMask(material, mask, lookup, uv1) {
+  material.onBeforeCompile = shader => {
+    shader.uniforms.partMask = { value: mask };
+    shader.uniforms.partOn = { value: lookup };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>
+        ${uv1 ? 'attribute vec2 uv1;' : ''} varying vec2 vMaskUv;`)
+      .replace('#include <uv_vertex>', `#include <uv_vertex>
+        vMaskUv = ${uv1 ? 'uv1' : 'uv'};`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+        uniform sampler2D partMask;
+        uniform sampler2D partOn;
+        varying vec2 vMaskUv;`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        float partZone = floor(texture2D(partMask, vMaskUv).r * 255.0 + 0.5);
+        float partLit = texture2D(partOn, vec2((partZone + 0.5) / 256.0, 0.5)).r;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${GREEN_LINEAR}), partLit);`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        totalEmissiveRadiance += vec3(${GREEN_LINEAR}) * 0.25 * partLit;`);
+  };
+  material.customProgramCacheKey = () => (uv1 ? 'part-mask-uv1' : 'part-mask');
+}
 // Models that come out of the game files turned or sunk: turn = half turns about the vertical, ground = sit the lowest
 // point on the ground, lift = raise by this many metres, hang = lowest point this many metres up and the camera low,
 // fly = as hang, the lowest shown point (not a hidden effect such as the Dropship's searchlight cone); hide = zones
@@ -112,6 +152,8 @@ class Model3d extends Base {
   show(file) {
     const token = this.token = {};
     loadModel(new URL(`../assets/${this.folder}/${file}`, import.meta.url).href).then(async gltf => {
+      const mask = this.folder === 'enemy-models' ? enemyMasks[file] : null;
+      this.mask = mask ? { ...mask, texture: await maskTexture(mask.src).catch(() => null) } : null;
       if (token !== this.token || !this.renderer) return;
       const model = gltf.scene, fix = FIX[file] ?? {};
       this.hiddenZones = new Set(fix.hide ?? []);
@@ -155,11 +197,23 @@ class Model3d extends Base {
   paint() {
     if (!this.model) return;
     let lit = 0;
+    // With a part mask: the zone values the row highlights.
+    const mask = this.highlight && this.mask?.texture ? this.mask : null;
+    let lookup = null;
+    if (mask) {
+      const on = new Uint8Array(256);
+      mask.zones.forEach((zone, i) => { if (this.highlight.has(zone)) { on[i + 1] = 255; lit++; } });
+      this.lookup?.dispose();
+      lookup = this.lookup = new THREE.DataTexture(on, 256, 1, THREE.RedFormat);
+      lookup.needsUpdate = true;
+    }
     this.model.traverse(o => {
       if (!o.isMesh) return;
       // An effect piece hidden by default (the Harvester's shield bubble) shows when its row paints it.
       const name = o.userData.zone, flesh = o.userData.later && ((this.cover.size > 0 && (this.highlight.has(name) || this.cover.has(name))) || (this.glass.size > 0 && this.highlight.has(name)) || (EFFECT.test(name) && this.highlight?.has(name)));
-      const on = this.highlight?.has(name) || flesh, see = this.highlight && (this.cover.has(name) || this.glass.has(name)) && !flesh, map = o.userData.map;
+      const maskUv = mask?.uv === 'uv1' ? 'uv1' : 'uv';
+      const map = o.userData.map, masked = Boolean(mask && map && !o.userData.later && o.geometry.attributes[maskUv] && !EFFECT.test(name));
+      const on = !masked && (this.highlight?.has(name) || flesh), see = this.highlight && (this.cover.has(name) || this.glass.has(name)) && !flesh;
       o.visible = (!o.userData.later || flesh) && !this.hiddenZones?.has(name);
       if (on && o.visible) lit++;
       o.material.dispose();
@@ -169,6 +223,7 @@ class Model3d extends Base {
       const veil = on && EFFECT.test(name) && o.userData.later;
       o.material = new THREE.MeshStandardMaterial({ map: on ? null : map, color: on ? GREEN : own ? own.color : map ? '#ffffff' : MODEL, emissive: on ? GREEN : own ? own.emissive : '#000000', emissiveIntensity: on ? 0.25 : own ? 1 : 0,
         roughness: 0.75, metalness: 0, side: THREE.DoubleSide, clippingPlanes: this.ground ? [ABOVE] : [], transparent: see || !!own || veil, opacity: veil ? 0.3 : see ? 0.25 : own ? own.opacity : 1, depthWrite: !see && !own && !veil });
+      if (masked) paintByMask(o.material, mask.texture, lookup, maskUv === 'uv1');
     });
     const note = this.querySelector('.model-3d-note');
     note.hidden = !this.highlight || lit > 0;
@@ -176,6 +231,7 @@ class Model3d extends Base {
   }
 
   disconnectedCallback() {
+    this.lookup?.dispose(); this.lookup = null;
     this.seen?.disconnect(); this.seen = null;
     cancelAnimationFrame(this.frame); this.resizer?.disconnect(); this.controls?.dispose();
     if (this.scene) disposeScene(this.scene);

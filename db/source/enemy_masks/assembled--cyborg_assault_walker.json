@@ -1,0 +1,22 @@
+{
+ "file": "assembled/cyborg_assault_walker.glb",
+ "size": 2048,
+ "zones": [
+  "0x8372619b2702d743",
+  "0x9ab036439f74c115",
+  "default",
+  "eye",
+  "eye_top",
+  "l_rocketpod",
+  "leg_left",
+  "leg_left_armor",
+  "leg_left_hip",
+  "leg_right",
+  "leg_right_armor",
+  "leg_right_hip",
+  "r_rocketpod",
+  "torso",
+  "turret",
+  "vents"
+ ]
+}

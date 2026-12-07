@@ -1,0 +1,49 @@
+{
+ "cha_observer_alert.glb": [
+  "효과:탐조등",
+  "효과:탐조등_눈빛",
+  "효과:탐조등_빛무리"
+ ],
+ "cha_tripod.glb": [
+  "효과:보호막"
+ ],
+ "cyborg_dropship.glb": [
+  "효과:드롭십_서치라이트.001",
+  "효과:드롭십_엔진빛.001"
+ ],
+ "illuminate_dropship.glb": [
+  "효과:밑면_추진기",
+  "효과:밑면_추진기.001",
+  "효과:보호막",
+  "효과:엔진_분사",
+  "효과:엔진_빛",
+  "효과:엔진_심"
+ ],
+ "assembled/cha_jet_champion.glb": [
+  "효과:overseer_jet_l",
+  "효과:overseer_jet_r",
+  "효과:overseer_jetcore_l",
+  "효과:overseer_jetcore_r"
+ ],
+ "assembled/cha_lieutenant_artillery.glb": [
+  "효과:hulk_vent"
+ ],
+ "assembled/cha_lieutenant_assault.glb": [
+  "효과:hulk_vent"
+ ],
+ "assembled/cha_lieutenant_assault_jumppack.glb": [
+  "효과:hulk_vent"
+ ],
+ "assembled/cha_lieutenant_ivory_legion.glb": [
+  "효과:hulk_vent"
+ ],
+ "assembled/cha_lieutenant_suppressor.glb": [
+  "효과:hulk_vent"
+ ],
+ "assembled/cha_lieutenant_suppressor_jumppack.glb": [
+  "효과:hulk_vent"
+ ],
+ "assembled/cyborg_tank_autocannons.glb": [
+  "효과:tank_vent"
+ ]
+}
