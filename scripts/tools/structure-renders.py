@@ -57,7 +57,7 @@ def filled(image, aspect=16 / 10):
     """The whole picture when it has no background; else the largest rectangle of the given aspect that lies wholly on
     the object (opaque pixels), nearest the centre, so the ground fills the box with no background showing (the Stalker
     Lair's burrow views, user request 2026-12-07)."""
-    if image.getchannel("A").getextrema()[0] == 255:
+    if image.getchannel("A").getextrema()[0] > 250:
         return image
     step = max(image.width, image.height) // 400 or 1
     mask = numpy.asarray(image.getchannel("A"))[::step, ::step] > 250
