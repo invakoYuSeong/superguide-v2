@@ -31,6 +31,7 @@ const FIX = {
   'illuminate_dropship.glb': { fly: 5 }, 'assembled/illuminate_war_machine.glb': { fly: 5 }, 'cha_dragon.glb': { fly: 8 },
   'assembled/cha_observer.glb': { hang: 1 }, 'cha_observer_alert.glb': { hang: 1 },
   '0x34dfd23365472e9e.glb': { hang: 1 } };
+const EFFECT = /^효과:/; // the HD2 project's effect pieces (a shield bubble, engine glow)
 const ABOVE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02); // keeps what is above the ground
 
 // The box of a model's points (above the ground only, with `above`: the tunnels below would push the camera far away;
@@ -148,14 +149,17 @@ class Model3d extends Base {
     let lit = 0;
     this.model.traverse(o => {
       if (!o.isMesh) return;
-      const name = o.userData.zone, flesh = o.userData.later && ((this.cover.size > 0 && (this.highlight.has(name) || this.cover.has(name))) || (this.glass.size > 0 && this.highlight.has(name)));
+      // An effect piece hidden by default (the Harvester's shield bubble) shows when its row paints it.
+      const name = o.userData.zone, flesh = o.userData.later && ((this.cover.size > 0 && (this.highlight.has(name) || this.cover.has(name))) || (this.glass.size > 0 && this.highlight.has(name)) || (EFFECT.test(name) && this.highlight?.has(name)));
       const on = this.highlight?.has(name) || flesh, see = this.highlight && (this.cover.has(name) || this.glass.has(name)) && !flesh, map = o.userData.map;
       o.visible = !o.userData.later || flesh;
       if (on && o.visible) lit++;
       o.material.dispose();
       const own = !on && !see && o.userData.see;
+      // A painted effect (a shield bubble round the body) is see-through green, so the body inside shows.
+      const veil = on && EFFECT.test(name);
       o.material = new THREE.MeshStandardMaterial({ map: on ? null : map, color: on ? GREEN : own ? own.color : map ? '#ffffff' : MODEL, emissive: on ? GREEN : own ? own.emissive : '#000000', emissiveIntensity: on ? 0.25 : own ? 1 : 0,
-        roughness: 0.75, metalness: 0, side: THREE.DoubleSide, clippingPlanes: this.ground ? [ABOVE] : [], transparent: see || !!own, opacity: see ? 0.25 : own ? own.opacity : 1, depthWrite: !see && !own });
+        roughness: 0.75, metalness: 0, side: THREE.DoubleSide, clippingPlanes: this.ground ? [ABOVE] : [], transparent: see || !!own || veil, opacity: veil ? 0.3 : see ? 0.25 : own ? own.opacity : 1, depthWrite: !see && !own && !veil });
     });
     const note = this.querySelector('.model-3d-note');
     note.hidden = !this.highlight || lit > 0;

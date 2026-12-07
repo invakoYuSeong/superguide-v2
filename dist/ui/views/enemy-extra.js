@@ -247,8 +247,10 @@ const FLESH_OVER = { 'bile-titan': TITAN_LEGS, 'spore-burst-bile-titan': TITAN_L
 function modelZones(enemy, layers, row) {
   // A part carried only by another model of the enemy (the Factory Strider's Stratagem Scrambler, on the jammer Factory
   // Strider: enemyRowModels) shows that model (user request 2026-12-03).
-  const other = layers.map(layer => enemyRowModels[enemy.id]?.[layer.id]).find(Boolean);
-  const [file, zones] = other ?? enemyModelParts[enemy.id], highlight = new Set(), cover = new Set();
+  // A wiki row with no site part may have one too, with what to paint on it (the Harvester's Shield, its bubble on the
+  // bare model: user request 2026-12-07).
+  const other = layers.map(layer => enemyRowModels[enemy.id]?.[layer.id]).find(Boolean) ?? (row && !layers.length ? enemyRowModels[enemy.id]?.[row.name] : null);
+  const [file, zones, paint] = other ?? enemyModelParts[enemy.id], highlight = new Set(paint ?? []), cover = new Set();
   // A row the matchup leaves out (the Heavy Devastator's Shield, the Gatekeeper's Arms) paints the model's zones of that
   // name: by their site part, or a zone with no site part whose own name has the row's words.
   // A heading row (the Scout Strider's Pilot) paints every part under it ('pilot-head', 'pilot-torso'...), and an Armor

@@ -150,9 +150,11 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   const { shapeOnly } = await import('./build-blast-zones.mjs');
   const files = (await Promise.all(['', 'assembled/'].map(async sub => (await readdir(new URL(`../dist/assets/enemy-models/${sub}`, import.meta.url))).filter(f => f.endsWith('.glb')).map(f => sub + f)))).flat();
   // With the models only some part rows show (enemyRowModels: the jammer Factory Strider's Stratagem Scrambler).
-  const used = new Set([...Object.values(enemyModels), ...Object.values(enemyRowModels).flatMap(rows => Object.values(rows).map(([file]) => file))]);
+  // A row model with its own paint (the Harvester's Shield on its bare model) is shown only, as the other looks are.
+  const rowModels = Object.values(enemyRowModels).flatMap(rows => Object.values(rows));
+  const used = new Set([...Object.values(enemyModels), ...rowModels.filter(([, , paint]) => !paint).map(([file]) => file)]);
   // And the other looks shown beside an enemy's model (enemyModelVariants), shown only: no shape-only copy.
-  const looks = new Set(Object.values(enemyModelVariants).flat());
+  const looks = new Set([...Object.values(enemyModelVariants).flat(), ...rowModels.filter(([, , paint]) => paint).map(([file]) => file)]);
   ok(files.length === used.size + looks.size && files.every(f => used.has(f) || looks.has(f)), `only the ${used.size + looks.size} enemy models in use ship`);
   for (const file of looks) ok(!(await readFile(new URL(`../dist/assets/enemy-models/shape/${file}`, import.meta.url)).catch(() => null)), `${file}: shown only, no shape-only copy`);
   for (const file of used) {
