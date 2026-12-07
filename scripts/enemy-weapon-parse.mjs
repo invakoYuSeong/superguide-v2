@@ -53,10 +53,13 @@ export function armorRatings(text) {
   return { health, factors, head: part('head'), chest: part('chest'), arm: part('arm'), leg: part('leg'), fortified: part('fortified'), vitality: part('vitality') };
 }
 
-// Damage types whose number is one hit (bullet, punch, claw, impact). Fire, acid, splash, webs and
-// beams keep hitting while the Helldiver stays in them, so their number is counted per second.
+// Damage types whose number is one hit (bullet, punch, claw, impact). Beams keep hitting while the
+// Helldiver stays in them and the wiki gives their damage per second (Beam DPS), so they count in seconds.
+// Fire, acid, splash and webs keep hitting too, but the wiki does not say what their number is per (a
+// second, a particle, a glob): no count (user decision 2026-12-07).
 const HIT_TYPES = new Set(['ballistic', 'melee', 'slash', 'strike', 'eviscerate', 'eviserate', 'impact']);
-const STREAM_TYPES = new Set(['fire', 'corrosive', 'splash', 'web', 'beam']);
+const STREAM_TYPES = new Set(['beam']);
+const UNCOUNTED_TYPES = new Set(['fire', 'corrosive', 'splash', 'web']);
 export const ARMOR_RATINGS = [50, 100, 150];
 // "400 Blast", "400 Fire Blast Damage", "350 Shockwave Damage", "15 Web" -> { value, type }.
 const blast = value => { const m = /(\d[\d,]*)\s*(?:Fire\s+)?(Blast|Shockwave|Web)\b/i.exec(String(value ?? '')); return m ? { value: Number(m[1].replace(/,/g, '')), type: m[2].toLowerCase() === 'web' ? 'web' : null } : null; };
@@ -91,8 +94,9 @@ const seconds = (ratings, perSecond) => Object.fromEntries(ARMOR_RATINGS.map(rat
  * - one plain hit: its damage (no `hitsKind`);
  * - an explosion, pellets or arcs, or several values: an exact direct hit at its most, the strongest
  *   direct value plus the whole explosion at its center (`hitsKind: 'max'`);
- * - fire, acid, splash, webs and beams with no explosion: the seconds in the stream, its number taken per
- *   second (`hitsKind: 'seconds'`, one decimal, rounded up); the burn after it is not counted.
+ * - beams: the seconds in the beam (`hitsKind: 'seconds'`, one decimal, rounded up);
+ * - fire, acid, splash and webs with no explosion: no count (`hits` null), the wiki's number being per
+ *   something unconfirmed.
  * Enemy AP against Helldiver armor is left out: the wiki gives no rule for it.
  */
 export function enemyAttack(box, ratings) {
@@ -104,7 +108,8 @@ export function enemyAttack(box, ratings) {
   const explosion = aoe?.value || null;
   const kind = !strongest && !explosion ? null
     : !explosion && !several && !pellets && HIT_TYPES.has(strongest.type) ? 'hit'
-    : !explosion && !several && !pellets && STREAM_TYPES.has(strongest.type) ? 'seconds' : 'max';
+    : !explosion && !several && !pellets && STREAM_TYPES.has(strongest.type) ? 'seconds'
+    : !explosion && !several && !pellets && UNCOUNTED_TYPES.has(strongest.type) ? 'uncounted' : 'max';
   const hits = kind === 'hit' ? counts(ratings, strongest.value)
     : kind === 'seconds' ? seconds(ratings, strongest.value)
     : kind === 'max' ? counts(ratings, (strongest?.value ?? 0) + (explosion ?? 0)) : null;

@@ -20,8 +20,9 @@ const ids = new Set(enemies.map(enemy => enemy.id));
 const attacks = Object.entries(enemyWeapons).flatMap(([id, item]) => { ok(ids.has(id), `${id} is an enemy on the enemy view`); return item.attacks; });
 for (const attack of attacks) {
   ok(attack.name === attack.en || /[가-힣]/.test(attack.name), `${attack.en}: a Korean name or the English one`);
-  // Every attack has a count except one that does no damage (user request 2026-12-07).
-  if (!attack.hits) { ok(attack.noDamage && attack.damage == null && attack.explosion == null, `${attack.en}: a count, or no damage at all`); continue; }
+  // Every attack has a count except one that does no damage, and fire, acid, splash and webs with no explosion,
+  // whose number the wiki does not say is per what (user decisions 2026-12-07).
+  if (!attack.hits) { ok((attack.noDamage && attack.damage == null && attack.explosion == null) || (['fire', 'corrosive', 'splash', 'web'].includes(attack.damageType) && attack.explosion == null && !attack.damageMin && !attack.pellets), `${attack.en}: a count, or no damage, or an uncounted stream`); continue; }
   const perHit = attack.hitsKind === 'max' ? (attack.damage ?? 0) + (attack.explosion ?? 0) : attack.damage;
   ok(perHit > 0 && (attack.hitsKind === 'max') === (attack.explosion != null || attack.damageMin != null || attack.pellets != null || attack.damage == null), `${attack.en}: 'max' exactly when an explosion, pellets or several values`);
   for (const rating of ARMOR_RATINGS) {
@@ -38,7 +39,8 @@ eq([sample.en, sample.damage, sample.ap, sample.hits], ['Sample Gun', 35, 2, { 5
 const sampleArmor = { health: 125, chest: 1, factors: { 50: 1.25, 100: 1, 150: 0.75 } };
 const pick = attack => [attack.hits, attack.hitsKind];
 eq(pick(enemyAttack({ title: 'Blast', damage: '{{damage|30 Ballistic Damage}}', aoe_damage: '{{damage|explosion|70 Blast Damage|notext}}', aoe_ap: '4/3/4' }, sampleArmor)), [{ 50: 1, 100: 2, 150: 2 }, 'max'], 'a direct hit with its explosion at the center: 100 a hit');
-eq(pick(enemyAttack({ title: 'Flamer', damage: '{{Damage|Fire|60 Fire Damage|notext}}' }, sampleArmor)), [{ 50: 1.7, 100: 2.1, 150: 2.8 }, 'seconds'], 'a flame stream in seconds, one decimal rounded up');
+eq(pick(enemyAttack({ title: 'Flamer', damage: '{{Damage|Fire|60 Fire Damage|notext}}' }, sampleArmor)), [null, undefined], 'a flame stream: no count');
+eq(pick(enemyAttack({ title: 'Beam', damage: '60 Beam DPS' }, sampleArmor)), [{ 50: 1.7, 100: 2.1, 150: 2.8 }, 'seconds'], 'a beam in seconds, one decimal rounded up');
 eq(pick(enemyAttack({ title: 'Scatter', damage: '{{Damage|10/100 Ballistic Damage}} <br> (1x Pellet/ 10x Pellets)' }, sampleArmor)), [{ 50: 1, 100: 2, 150: 2 }, 'max'], 'every pellet');
 eq(enemyAttack({ title: 'Smoke', damage: '0 (Smoke)', aoe_damage: '0 (Smoke)' }, sampleArmor).noDamage, true, 'no damage, no count');
 // Stagger and push (user request 2026-12-07): the values and their parts, without the wiki's own ragdoll notes.

@@ -180,12 +180,7 @@ export const enemyWeapons = {
     "ap": 4,
     "explosion": null,
     "explosionAp": null,
-    "hits": {
-     "50": 6.7,
-     "100": 8.4,
-     "150": 11.2
-    },
-    "hitsKind": "seconds",
+    "hits": null,
     "stagger": [
      {
       "value": 0
@@ -416,12 +411,7 @@ export const enemyWeapons = {
     "ap": 5,
     "explosion": null,
     "explosionAp": null,
-    "hits": {
-     "50": 2,
-     "100": 2.5,
-     "150": 3.4
-    },
-    "hitsKind": "seconds",
+    "hits": null,
     "stagger": [
      {
       "value": 20
@@ -908,12 +898,7 @@ export const enemyWeapons = {
     "ap": 5,
     "explosion": null,
     "explosionAp": null,
-    "hits": {
-     "50": 2,
-     "100": 2.5,
-     "150": 3.4
-    },
-    "hitsKind": "seconds",
+    "hits": null,
     "stagger": [
      {
       "value": 20
@@ -988,12 +973,7 @@ export const enemyWeapons = {
     "ap": 5,
     "explosion": null,
     "explosionAp": null,
-    "hits": {
-     "50": 2,
-     "100": 2.5,
-     "150": 3.4
-    },
-    "hitsKind": "seconds",
+    "hits": null,
     "stagger": [
      {
       "value": 20
@@ -1103,12 +1083,7 @@ export const enemyWeapons = {
     "ap": 5,
     "explosion": null,
     "explosionAp": null,
-    "hits": {
-     "50": 2,
-     "100": 2.5,
-     "150": 3.4
-    },
-    "hitsKind": "seconds",
+    "hits": null,
     "stagger": [
      {
       "value": 20
@@ -1315,12 +1290,7 @@ export const enemyWeapons = {
     "ap": 5,
     "explosion": null,
     "explosionAp": null,
-    "hits": {
-     "50": 10,
-     "100": 12.5,
-     "150": 16.7
-    },
-    "hitsKind": "seconds",
+    "hits": null,
     "stagger": [
      {
       "value": 20
@@ -1856,12 +1826,7 @@ export const enemyWeapons = {
     "ap": 4,
     "explosion": null,
     "explosionAp": null,
-    "hits": {
-     "50": 1.7,
-     "100": 2.1,
-     "150": 2.8
-    },
-    "hitsKind": "seconds",
+    "hits": null,
     "stagger": [
      {
       "value": 5
@@ -2245,12 +2210,7 @@ export const enemyWeapons = {
     "ap": 4,
     "explosion": null,
     "explosionAp": null,
-    "hits": {
-     "50": 1.7,
-     "100": 2.1,
-     "150": 2.8
-    },
-    "hitsKind": "seconds",
+    "hits": null,
     "stagger": [
      {
       "value": 5
@@ -4141,12 +4101,7 @@ export const enemyWeapons = {
     "ap": 4,
     "explosion": null,
     "explosionAp": null,
-    "hits": {
-     "50": 1.7,
-     "100": 2.1,
-     "150": 2.8
-    },
-    "hitsKind": "seconds",
+    "hits": null,
     "stagger": [
      {
       "value": 5
@@ -4621,12 +4576,7 @@ export const enemyWeapons = {
     "ap": 3,
     "explosion": null,
     "explosionAp": null,
-    "hits": {
-     "50": 1.7,
-     "100": 2.1,
-     "150": 2.8
-    },
-    "hitsKind": "seconds",
+    "hits": null,
     "stagger": [
      {
       "value": 5
@@ -4757,12 +4707,7 @@ export const enemyWeapons = {
     "ap": 4,
     "explosion": null,
     "explosionAp": null,
-    "hits": {
-     "50": 1.7,
-     "100": 2.1,
-     "150": 2.8
-    },
-    "hitsKind": "seconds",
+    "hits": null,
     "stagger": [
      {
       "value": 5
