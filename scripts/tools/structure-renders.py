@@ -54,14 +54,17 @@ def trimmed(image):
 
 
 def filled(image, aspect=16 / 10):
-    """The largest rectangle of the given aspect that lies wholly on the object (opaque pixels), so the ground fills the
-    box with no background showing (the Stalker Lair's burrow views, user request 2026-12-07)."""
+    """The whole picture when it has no background; else the largest rectangle of the given aspect that lies wholly on
+    the object (opaque pixels), nearest the centre, so the ground fills the box with no background showing (the Stalker
+    Lair's burrow views, user request 2026-12-07)."""
+    if image.getchannel("A").getextrema()[0] == 255:
+        return image
     step = max(image.width, image.height) // 400 or 1
     mask = numpy.asarray(image.getchannel("A"))[::step, ::step] > 250
     rows, cols = mask.shape
     table = numpy.zeros((rows + 1, cols + 1), dtype=numpy.int64)
     table[1:, 1:] = mask.cumsum(0).cumsum(1)
-    best, largest = None, None
+    best = None
     for height in range(rows, 0, -1):
         width = round(height * aspect)
         if width > cols:
@@ -71,14 +74,10 @@ def filled(image, aspect=16 / 10):
         found = numpy.argwhere(sums == full)
         if not len(found):
             continue
-        # The burrow is at the picture's centre: a little smaller than the largest that fits (85 %), at the place nearest
-        # the centre, keeps it in view.
-        largest = largest or height
         centre = numpy.array([(rows - height) / 2, (cols - width) / 2])
         top, left = found[numpy.argmin(((found - centre) ** 2).sum(1))]
         best = (left, top, width, height)
-        if height <= largest * 0.85:
-            break
+        break
     if not best:
         return trimmed(image)
     left, top, width, height = (v * step for v in best)
