@@ -120,18 +120,19 @@ export function partInfo(enemy, partsOpen = false) {
 
 const DAMAGE_TYPES = {
   ballistic: L('탄도', 'ballistic'), melee: L('근접', 'melee'), slash: L('베기', 'slash'), strike: L('타격', 'strike'), eviscerate: L('절단', 'eviscerate'), eviserate: L('절단', 'eviscerate'),
-  fire: L('화염', 'fire'), corrosive: L('부식', 'corrosive'), web: L('거미줄', 'web'), splash: L('튀김', 'splash'),
+  fire: L('화염', 'fire'), corrosive: L('부식', 'corrosive'), web: L('거미줄', 'web'), splash: L('튀김', 'splash'), impact: L('충격', 'impact'), beam: L('초당 광선', 'beam per second'),
 };
 const RATINGS = [[50, L('경량', 'Light')], [100, L('일반', 'Medium')], [150, L('중량', 'Heavy')]];
-const hitsTip = () => L(`횟수 칸은 몸통 기준입니다. 헬다이버 체력(${helldiverArmor.health})을 공격 한 번의 피해와 방어구 배율(50은 ${helldiverArmor.factors[50]}배, 100은 ${helldiverArmor.factors[100]}배, 150은 ${helldiverArmor.factors[150]}배)을 곱한 값으로 나눠 올렸습니다. 머리는 ${helldiverArmor.head}배, 팔다리는 ${num(Math.round(helldiverArmor.arm * 100) / 100)}배로 맞습니다. ‘-’는 횟수를 세지 않은 공격입니다. 폭발이 섞인 공격(거리와 맞는 부위에 따라 피해가 달라짐), 화염·부식·거미줄처럼 계속 피해를 주는 공격, 피해가 여러 값으로 적힌 공격이 해당합니다.`,
-  `The hit counts are for torso hits: Helldiver health ${helldiverArmor.health} divided by one hit's damage times the armor factor (50: x${helldiverArmor.factors[50]}, 100: x${helldiverArmor.factors[100]}, 150: x${helldiverArmor.factors[150]}), rounded up. Head hits take x${helldiverArmor.head}, limbs x${num(Math.round(helldiverArmor.arm * 100) / 100)}. A "-" is an attack that is not counted: one with an explosion (its damage depends on distance and which parts it hits), one that keeps burning like fire, acid or webs, or one listed with several damage values.`);
+const hitsTip = () => L(`횟수 칸은 몸통 기준입니다. 헬다이버 체력(${helldiverArmor.health})을 공격 한 번의 피해와 방어구 배율(50은 ${helldiverArmor.factors[50]}배, 100은 ${helldiverArmor.factors[100]}배, 150은 ${helldiverArmor.factors[150]}배)을 곱한 값으로 나눠 올렸습니다. 머리는 ${helldiverArmor.head}배, 팔다리는 ${num(Math.round(helldiverArmor.arm * 100) / 100)}배로 맞습니다. ‘최대’는 정확히 직격했을 때의 횟수입니다. 폭발은 한가운데에서 직격 피해와 함께 맞고, 산탄·아크는 모두 맞고, 피해가 여러 값이면 가장 센 공격으로 셉니다. 화염·부식·거미줄·광선처럼 계속 피해를 주는 공격은 맞고 있는 ‘초’로 세며, 불길·산이 남아 주는 피해는 넣지 않았습니다.`,
+  `The hit counts are for torso hits: Helldiver health ${helldiverArmor.health} divided by one hit's damage times the armor factor (50: x${helldiverArmor.factors[50]}, 100: x${helldiverArmor.factors[100]}, 150: x${helldiverArmor.factors[150]}), rounded up. Head hits take x${helldiverArmor.head}, limbs x${num(Math.round(helldiverArmor.arm * 100) / 100)}. "max" is the count for an exact direct hit: an explosion at its center together with the direct hit, every pellet or arc, or the strongest of several values. Attacks that keep hitting, like fire, acid, webs and beams, are counted in seconds in the stream, without the burn or acid left afterwards.`);
 
 export function attacks(enemy, attacksOpen = false) {
   const info = enemyWeapons[enemy.id];
   if (!info?.attacks.length) return '';
   const damageCell = attack => {
     const parts = [];
-    if (attack.damage != null) parts.push(html`${num(attack.damage)}<small>${DAMAGE_TYPES[attack.damageType] ?? ''}${attack.ap != null ? L(`, 관통 ${attack.ap}`, `, AP ${attack.ap}`) : ''}</small>`);
+    const pellets = attack.pellets ? (attack.pellets.arc ? L(`, 아크 ${attack.pellets.count}개 합`, `, ${attack.pellets.count} arcs`) : L(`, ${attack.pellets.count}발 합`, `, ${attack.pellets.count} pellets`)) : '';
+    if (attack.damage != null) parts.push(html`${attack.damageMin != null ? `${num(attack.damageMin)}~` : ''}${num(attack.damage)}<small>${DAMAGE_TYPES[attack.damageType] ?? ''}${pellets}${attack.ap != null ? L(`, 관통 ${attack.ap}`, `, AP ${attack.ap}`) : ''}</small>`);
     if (attack.explosion != null) parts.push(html`${L('폭발 피해', 'Blast damage')} ${num(attack.explosion)}<small>${attack.explosionAp != null ? L(`폭발 관통 ${attack.explosionAp}`, `blast AP ${attack.explosionAp}`) : ''}</small>`);
     return parts.length ? parts : '-';
   };
@@ -142,7 +143,8 @@ export function attacks(enemy, attacksOpen = false) {
       <thead><tr><th scope="col" rowspan="2">${L('공격', 'Attack')}</th><th scope="col" rowspan="2">${L('피해', 'Damage')}</th><th scope="colgroup" colspan="${RATINGS.length}" class="hits-head">${tipLabel(L('쓰러질 때까지 맞는 횟수', 'Hits until downed'), hitsTip())}</th></tr>
         <tr>${RATINGS.map(([rating, label]) => html`<th scope="col" class="hits">${label} <small>${L(`장갑 ${rating}`, `armor ${rating}`)}</small></th>`)}</tr></thead>
       <tbody>${info.attacks.map(attack => html`<tr><th scope="row">${L(attack.name, attack.en)}${lang === 'en' || attack.name === attack.en ? '' : html`<small>${attack.en}</small>`}</th><td>${damageCell(attack)}</td>
-        ${RATINGS.map(([rating]) => attack.hits ? html`<td class="hits"><b>${attack.hits[rating]}</b>${L('회', '')}</td>` : html`<td class="hits none">-</td>`)}</tr>`)}</tbody>
+        ${attack.noDamage ? html`<td class="hits none" colspan="${RATINGS.length}">${L('피해 없음', 'No damage')}</td>` : RATINGS.map(([rating]) => attack.hitsKind === 'seconds' ? html`<td class="hits"><b>${num(attack.hits[rating])}</b>${L('초', ' s')}</td>`
+          : html`<td class="hits"><b>${attack.hits[rating]}</b>${L('회', '')}${attack.hitsKind === 'max' ? html` <small>${L('최대', 'max')}</small>` : ''}</td>`)}</tr>`)}</tbody>
     </table></div>
     <p class="sources">${external(wiki, L('위키 Weapons Loadout', 'Wiki Weapons Loadout'))}${external(helldiverArmor.source.page, L('위키 방어구 배율표', 'Wiki armor rating table'))}</p>
   </details>`;

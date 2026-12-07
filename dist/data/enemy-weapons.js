@@ -50,7 +50,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 25,
     "explosionAp": 6,
-    "hits": null
+    "hits": {
+     "50": 4,
+     "100": 5,
+     "150": 7
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -114,7 +119,12 @@ export const enemyWeapons = {
     "ap": 4,
     "explosion": null,
     "explosionAp": null,
-    "hits": null
+    "hits": {
+     "50": 6.7,
+     "100": 8.4,
+     "150": 11.2
+    },
+    "hitsKind": "seconds"
    },
    {
     "name": "산성 파열",
@@ -124,7 +134,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 85,
     "explosionAp": 6,
-    "hits": null
+    "hits": {
+     "50": 2,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -250,7 +265,12 @@ export const enemyWeapons = {
     "ap": 5,
     "explosion": null,
     "explosionAp": null,
-    "hits": null
+    "hits": {
+     "50": 2,
+     "100": 2.5,
+     "150": 3.4
+    },
+    "hitsKind": "seconds"
    }
   ]
  },
@@ -308,7 +328,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 35,
     "explosionAp": 6,
-    "hits": null
+    "hits": {
+     "50": 3,
+     "100": 4,
+     "150": 5
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -378,7 +403,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 85,
     "explosionAp": 6,
-    "hits": null
+    "hits": {
+     "50": 2,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -428,7 +458,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 50,
     "explosionAp": 6,
-    "hits": null
+    "hits": {
+     "50": 2,
+     "100": 3,
+     "150": 4
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -532,7 +567,12 @@ export const enemyWeapons = {
     "ap": 5,
     "explosion": null,
     "explosionAp": null,
-    "hits": null
+    "hits": {
+     "50": 2,
+     "100": 2.5,
+     "150": 3.4
+    },
+    "hitsKind": "seconds"
    },
    {
     "name": "육중한 휘두르기",
@@ -556,7 +596,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 300,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -572,7 +617,12 @@ export const enemyWeapons = {
     "ap": 5,
     "explosion": null,
     "explosionAp": null,
-    "hits": null
+    "hits": {
+     "50": 2,
+     "100": 2.5,
+     "150": 3.4
+    },
+    "hitsKind": "seconds"
    },
    {
     "name": "담즙 포격",
@@ -582,7 +632,12 @@ export const enemyWeapons = {
     "ap": 8,
     "explosion": 200,
     "explosionAp": 5,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "육중한 휘두르기",
@@ -606,7 +661,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 300,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -622,7 +682,12 @@ export const enemyWeapons = {
     "ap": 5,
     "explosion": null,
     "explosionAp": null,
-    "hits": null
+    "hits": {
+     "50": 2,
+     "100": 2.5,
+     "150": 3.4
+    },
+    "hitsKind": "seconds"
    },
    {
     "name": "담즙 연사",
@@ -632,7 +697,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 35,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 3,
+     "100": 4,
+     "150": 5
+    },
+    "hitsKind": "max"
    },
    {
     "name": "담즙 포격",
@@ -642,7 +712,12 @@ export const enemyWeapons = {
     "ap": 8,
     "explosion": 200,
     "explosionAp": 5,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "육중한 휘두르기",
@@ -666,7 +741,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 300,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -724,17 +804,27 @@ export const enemyWeapons = {
     "ap": 5,
     "explosion": null,
     "explosionAp": null,
-    "hits": null
+    "hits": {
+     "50": 10,
+     "100": 12.5,
+     "150": 16.7
+    },
+    "hitsKind": "seconds"
    },
    {
     "name": "거미줄 폭발",
     "en": "Web Explosion",
     "damage": null,
-    "damageType": null,
+    "damageType": "web",
     "ap": null,
-    "explosion": null,
-    "explosionAp": null,
-    "hits": null
+    "explosion": 15,
+    "explosionAp": 4,
+    "hits": {
+     "50": 7,
+     "100": 9,
+     "150": 12
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -900,7 +990,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 300,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -944,7 +1039,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 350,
     "explosionAp": 7,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -960,7 +1060,12 @@ export const enemyWeapons = {
     "ap": 3,
     "explosion": 150,
     "explosionAp": 10,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "거대한 강타",
@@ -1010,7 +1115,12 @@ export const enemyWeapons = {
     "ap": 4,
     "explosion": null,
     "explosionAp": null,
-    "hits": null
+    "hits": {
+     "50": 1.7,
+     "100": 2.1,
+     "150": 2.8
+    },
+    "hitsKind": "seconds"
    }
   ]
  },
@@ -1026,7 +1136,12 @@ export const enemyWeapons = {
     "ap": 5,
     "explosion": 85,
     "explosionAp": 6,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 2
+    },
+    "hitsKind": "max"
    },
    {
     "name": "파멸의 강타",
@@ -1056,7 +1171,12 @@ export const enemyWeapons = {
     "ap": 5,
     "explosion": 15,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 2,
+     "100": 3,
+     "150": 4
+    },
+    "hitsKind": "max"
    },
    {
     "name": "파멸의 강타",
@@ -1080,7 +1200,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 70,
     "explosionAp": 6,
-    "hits": null
+    "hits": {
+     "50": 2,
+     "100": 2,
+     "150": 3
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -1124,7 +1249,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 200,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -1168,7 +1298,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 200,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "점프 팩 폭발",
@@ -1178,7 +1313,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 130,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 2
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -1194,7 +1334,12 @@ export const enemyWeapons = {
     "ap": 4,
     "explosion": null,
     "explosionAp": null,
-    "hits": null
+    "hits": {
+     "50": 1.7,
+     "100": 2.1,
+     "150": 2.8
+    },
+    "hitsKind": "seconds"
    },
    {
     "name": "강철 주먹",
@@ -1218,7 +1363,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 200,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "연료 탱크 파열",
@@ -1226,9 +1376,14 @@ export const enemyWeapons = {
     "damage": null,
     "damageType": null,
     "ap": null,
-    "explosion": null,
-    "explosionAp": null,
-    "hits": null
+    "explosion": 400,
+    "explosionAp": 3,
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -1258,7 +1413,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 200,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -1302,7 +1462,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 200,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -1346,7 +1511,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 200,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "점프 팩 폭발",
@@ -1356,7 +1526,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 130,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 2
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -1372,7 +1547,12 @@ export const enemyWeapons = {
     "ap": 6,
     "explosion": 70,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    },
    {
     "name": "강철 주먹",
@@ -1396,7 +1576,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 200,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -1412,7 +1597,12 @@ export const enemyWeapons = {
     "ap": 5,
     "explosion": 65,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 2
+    },
+    "hitsKind": "max"
    },
    {
     "name": "강철 주먹",
@@ -1436,7 +1626,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 200,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -1480,7 +1675,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 200,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "점프 팩 폭발",
@@ -1490,7 +1690,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 130,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 2
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -1534,7 +1739,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 200,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -1578,7 +1788,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 200,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "배낭 과부하",
@@ -1588,7 +1803,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 130,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 2
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -1632,7 +1852,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 200,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "점프 팩 폭발",
@@ -1642,7 +1867,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 130,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 2
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -1687,12 +1917,21 @@ export const enemyWeapons = {
    {
     "name": "플라스마 산탄포",
     "en": "Plasma Scattergun",
-    "damage": null,
-    "damageType": null,
-    "ap": null,
+    "damage": 100,
+    "damageType": "ballistic",
+    "ap": 3,
+    "pellets": {
+     "count": 10,
+     "arc": false
+    },
     "explosion": null,
     "explosionAp": null,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    },
    {
     "name": "사이보그 연막 수류탄",
@@ -1702,7 +1941,8 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": null,
     "explosionAp": null,
-    "hits": null
+    "hits": null,
+    "noDamage": true
    },
    {
     "name": "강화 주먹",
@@ -1760,7 +2000,12 @@ export const enemyWeapons = {
     "ap": 4,
     "explosion": 30,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 2,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    },
    {
     "name": "고폭 수류탄",
@@ -1770,7 +2015,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 200,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "강화 주먹",
@@ -1876,7 +2126,12 @@ export const enemyWeapons = {
     "ap": 6,
     "explosion": 70,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    },
    {
     "name": "강화 강철 주먹",
@@ -1963,12 +2218,21 @@ export const enemyWeapons = {
    {
     "name": "화염 산탄포",
     "en": "Conflagration Scattergun",
-    "damage": null,
-    "damageType": null,
-    "ap": null,
+    "damage": 300,
+    "damageType": "ballistic",
+    "ap": 3,
+    "pellets": {
+     "count": 25,
+     "arc": false
+    },
     "explosion": null,
     "explosionAp": null,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "강화 강철 주먹",
@@ -2102,7 +2366,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 130,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 2
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -2166,7 +2435,12 @@ export const enemyWeapons = {
     "ap": 6,
     "explosion": 400,
     "explosionAp": 5,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "탄두 폭발",
@@ -2176,7 +2450,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 400,
     "explosionAp": 5,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "묵직한 짓밟기",
@@ -2206,7 +2485,12 @@ export const enemyWeapons = {
     "ap": 4,
     "explosion": null,
     "explosionAp": null,
-    "hits": null
+    "hits": {
+     "50": 1.7,
+     "100": 2.1,
+     "150": 2.8
+    },
+    "hitsKind": "seconds"
    },
    {
     "name": "대형 회전 톱",
@@ -2244,7 +2528,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 150,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 2
+    },
+    "hitsKind": "max"
    },
    {
     "name": "원자로 노심 융해",
@@ -2254,7 +2543,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 100,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -2284,17 +2578,28 @@ export const enemyWeapons = {
     "ap": 6,
     "explosion": 70,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    },
    {
     "name": "내려치기와 강타",
     "en": "Bludgeon and Slam",
-    "damage": null,
-    "damageType": null,
-    "ap": null,
+    "damage": 200,
+    "damageType": "impact",
+    "ap": 3,
+    "damageMin": 65,
     "explosion": null,
     "explosionAp": null,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "육중한 짓밟기",
@@ -2318,7 +2623,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 150,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 2
+    },
+    "hitsKind": "max"
    },
    {
     "name": "원자로 노심 융해",
@@ -2328,7 +2638,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 100,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -2344,17 +2659,28 @@ export const enemyWeapons = {
     "ap": 6,
     "explosion": 70,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    },
    {
     "name": "내려치기와 강타",
     "en": "Bludgeon and Slam",
-    "damage": null,
-    "damageType": null,
-    "ap": null,
+    "damage": 200,
+    "damageType": "impact",
+    "ap": 5,
+    "damageMin": 200,
     "explosion": null,
     "explosionAp": null,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "육중한 짓밟기",
@@ -2378,7 +2704,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 150,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 2
+    },
+    "hitsKind": "max"
    },
    {
     "name": "원자로 노심 융해",
@@ -2388,7 +2719,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 100,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -2404,7 +2740,12 @@ export const enemyWeapons = {
     "ap": 0,
     "explosion": 300,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "산업용 중화염방사기",
@@ -2414,17 +2755,28 @@ export const enemyWeapons = {
     "ap": 3,
     "explosion": null,
     "explosionAp": null,
-    "hits": null
+    "hits": {
+     "50": 1.7,
+     "100": 2.1,
+     "150": 2.8
+    },
+    "hitsKind": "seconds"
    },
    {
     "name": "내려치기와 강타",
     "en": "Bludgeon and Slam",
-    "damage": null,
-    "damageType": null,
-    "ap": null,
+    "damage": 200,
+    "damageType": "impact",
+    "ap": 3,
+    "damageMin": 65,
     "explosion": null,
     "explosionAp": null,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "육중한 짓밟기",
@@ -2448,7 +2800,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 150,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 2
+    },
+    "hitsKind": "max"
    },
    {
     "name": "원자로 노심 융해",
@@ -2458,7 +2815,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 100,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -2474,7 +2836,12 @@ export const enemyWeapons = {
     "ap": 4,
     "explosion": null,
     "explosionAp": null,
-    "hits": null
+    "hits": {
+     "50": 1.7,
+     "100": 2.1,
+     "150": 2.8
+    },
+    "hitsKind": "seconds"
    },
    {
     "name": "대형 회전 톱",
@@ -2512,7 +2879,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 500,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "원자로 노심 융해",
@@ -2522,7 +2894,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 100,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -2552,17 +2929,28 @@ export const enemyWeapons = {
     "ap": 6,
     "explosion": 70,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    },
    {
     "name": "내려치기와 강타",
     "en": "Bludgeon and Slam",
-    "damage": null,
-    "damageType": null,
-    "ap": null,
+    "damage": 200,
+    "damageType": "impact",
+    "ap": 3,
+    "damageMin": 65,
     "explosion": null,
     "explosionAp": null,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "육중한 짓밟기",
@@ -2586,7 +2974,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 500,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "원자로 노심 융해",
@@ -2596,7 +2989,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 100,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -2612,7 +3010,12 @@ export const enemyWeapons = {
     "ap": 6,
     "explosion": 100,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "동축 융합 사이클러",
@@ -2650,7 +3053,12 @@ export const enemyWeapons = {
     "ap": 10,
     "explosion": 100,
     "explosionAp": 10,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -2680,7 +3088,12 @@ export const enemyWeapons = {
     "ap": 10,
     "explosion": 100,
     "explosionAp": 10,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -2696,7 +3109,12 @@ export const enemyWeapons = {
     "ap": 6,
     "explosion": 400,
     "explosionAp": 5,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "다연장 로켓 발사대 폭발",
@@ -2706,7 +3124,12 @@ export const enemyWeapons = {
     "ap": 10,
     "explosion": 100,
     "explosionAp": 10,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -2722,7 +3145,12 @@ export const enemyWeapons = {
     "ap": 5,
     "explosion": 65,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 2
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -2758,7 +3186,12 @@ export const enemyWeapons = {
     "ap": 0,
     "explosion": 200,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -2788,7 +3221,12 @@ export const enemyWeapons = {
     "ap": 6,
     "explosion": 70,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    },
    {
     "name": "추락 폭발 (동체)",
@@ -2798,7 +3236,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 100,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    },
    {
     "name": "추락 폭발 (엔진)",
@@ -2808,7 +3251,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 100,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    },
    {
     "name": "연료 폭발",
@@ -2818,7 +3266,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 300,
     "explosionAp": 6,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -2834,7 +3287,12 @@ export const enemyWeapons = {
     "ap": 5,
     "explosion": 65,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 2
+    },
+    "hitsKind": "max"
    },
    {
     "name": "무기 고장 (융합 컬버린)",
@@ -2844,7 +3302,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 130,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 2
+    },
+    "hitsKind": "max"
    },
    {
     "name": "유탄 발사 포드",
@@ -2854,7 +3317,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 200,
     "explosionAp": 5,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "초중량 짓밟기",
@@ -2862,9 +3330,14 @@ export const enemyWeapons = {
     "damage": null,
     "damageType": null,
     "ap": null,
-    "explosion": null,
-    "explosionAp": null,
-    "hits": null
+    "explosion": 350,
+    "explosionAp": 3,
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -2880,7 +3353,12 @@ export const enemyWeapons = {
     "ap": 6,
     "explosion": 100,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "융합 개틀링",
@@ -2904,7 +3382,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 100,
     "explosionAp": 6,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -2920,7 +3403,12 @@ export const enemyWeapons = {
     "ap": 6,
     "explosion": 50,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 2
+    },
+    "hitsKind": "max"
    },
    {
     "name": "플라스마 더스터 미니건",
@@ -2944,7 +3432,12 @@ export const enemyWeapons = {
     "ap": 6,
     "explosion": 250,
     "explosionAp": 5,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "원자로 치명적 고장",
@@ -2954,7 +3447,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 2000,
     "explosionAp": 6,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "추락하는 석관",
@@ -2964,7 +3462,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 80,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 2,
+     "100": 2,
+     "150": 3
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -3074,7 +3577,12 @@ export const enemyWeapons = {
     "ap": 5,
     "explosion": 30,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 2,
+     "100": 2,
+     "150": 3
+    },
+    "hitsKind": "max"
    },
    {
     "name": "빛의 창 (내려치기)",
@@ -3118,7 +3626,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 200,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "제트팩 파열",
@@ -3128,7 +3641,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 150,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 2
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -3206,7 +3724,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 300,
     "explosionAp": 10,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "기폭",
@@ -3216,7 +3739,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 80,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 2,
+     "100": 2,
+     "150": 3
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -3246,7 +3774,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 300,
     "explosionAp": 10,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "기폭",
@@ -3256,7 +3789,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 80,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 2,
+     "100": 2,
+     "150": 3
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -3281,12 +3819,18 @@ export const enemyWeapons = {
    {
     "name": "난동",
     "en": "Rampage",
-    "damage": null,
-    "damageType": null,
-    "ap": null,
+    "damage": 30,
+    "damageType": "impact",
+    "ap": 3,
+    "damageMin": 5,
     "explosion": null,
     "explosionAp": null,
-    "hits": null
+    "hits": {
+     "50": 4,
+     "100": 5,
+     "150": 6
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -3302,7 +3846,12 @@ export const enemyWeapons = {
     "ap": 5,
     "explosion": 50,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "지면 진동",
@@ -3312,7 +3861,12 @@ export const enemyWeapons = {
     "ap": 4,
     "explosion": 50,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -3323,32 +3877,51 @@ export const enemyWeapons = {
    {
     "name": "분해 광선 (기본)",
     "en": "Disintegration Beamer (Standard)",
-    "damage": null,
-    "damageType": null,
-    "ap": null,
+    "damage": 1400,
+    "damageType": "beam",
+    "ap": 7,
     "explosion": null,
     "explosionAp": null,
-    "hits": null
+    "hits": {
+     "50": 0.1,
+     "100": 0.1,
+     "150": 0.2
+    },
+    "hitsKind": "seconds"
    },
    {
     "name": "분해 광선 (손상 시)",
     "en": "Disintegration Beamer (Damaged)",
-    "damage": null,
-    "damageType": null,
-    "ap": null,
+    "damage": 1800,
+    "damageType": "beam",
+    "ap": 7,
     "explosion": null,
     "explosionAp": null,
-    "hits": null
+    "hits": {
+     "50": 0.1,
+     "100": 0.1,
+     "150": 0.1
+    },
+    "hitsKind": "seconds"
    },
    {
     "name": "테슬라 리퍼",
     "en": "Tesla Ripper",
-    "damage": null,
-    "damageType": null,
-    "ap": null,
+    "damage": 180,
+    "damageType": "strike",
+    "ap": 5,
+    "pellets": {
+     "count": 3,
+     "arc": true
+    },
     "explosion": null,
     "explosionAp": null,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -3412,7 +3985,12 @@ export const enemyWeapons = {
     "ap": 6,
     "explosion": 60,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "플라스마 스타캐넌 (일제 사격)",
@@ -3422,7 +4000,12 @@ export const enemyWeapons = {
     "ap": 5,
     "explosion": 20,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 2,
+     "100": 3,
+     "150": 4
+    },
+    "hitsKind": "max"
    },
    {
     "name": "플라스마 스타캐넌 (내려치기)",
@@ -3452,7 +4035,12 @@ export const enemyWeapons = {
     "ap": 5,
     "explosion": 125,
     "explosionAp": 5,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    },
    {
     "name": "추락 폭발",
@@ -3462,7 +4050,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 100,
     "explosionAp": 3,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 2,
+     "150": 2
+    },
+    "hitsKind": "max"
    },
    {
     "name": "폭발하는 최후",
@@ -3472,7 +4065,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 300,
     "explosionAp": 6,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    }
   ]
  },
@@ -3483,12 +4081,17 @@ export const enemyWeapons = {
    {
     "name": "분해 컬버린",
     "en": "Disintegration Culverin",
-    "damage": null,
-    "damageType": null,
-    "ap": null,
+    "damage": 400,
+    "damageType": "beam",
+    "ap": 7,
     "explosion": null,
     "explosionAp": null,
-    "hits": null
+    "hits": {
+     "50": 0.3,
+     "100": 0.4,
+     "150": 0.5
+    },
+    "hitsKind": "seconds"
    },
    {
     "name": "플라스마 폭탄 발생기",
@@ -3498,7 +4101,12 @@ export const enemyWeapons = {
     "ap": null,
     "explosion": 250,
     "explosionAp": 4,
-    "hits": null
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max"
    }
   ]
  }
