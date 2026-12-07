@@ -712,6 +712,9 @@ async function renderLoadout() {
 const armor = { weight: '', passive: '', focus: '', detail: '', q: '' };
 const ARMOR_WEIGHTS = ['light', 'medium', 'heavy'];
 let armorUi = null;
+// Still on the armor tab of this view: its list and details load lazily, and the user may have moved on meanwhile (to
+// another tab, or another view, whose tab state stays 'armor').
+const armorShown = () => document.body.dataset.view === 'gear' && state.tab === 'armor';
 async function renderArmor() {
   const panel = $('#gear-armor', root);
   if (!armorUi) {
@@ -722,8 +725,9 @@ async function renderArmor() {
     ]).then(([m]) => m);
   }
   const module = await armorUi;
-  if (state.tab !== 'armor') return;
+  if (!armorShown()) return;
   const { armors, armorPassives } = await import('../../data/armor.js');
+  if (!armorShown()) return;
   setTally(L(`방어구 ${armors.length}종 · 패시브 ${armorPassives.length}종`, `${armors.length} armor sets · ${armorPassives.length} passives`));
   // The address is saved after the render, which lets go of passives the new weight lacks.
   module.renderArmor(panel, { state: armor, onChange: () => renderArmor().then(syncUrl), onOpen: id => { armor.detail = id; syncUrl(); openArmor(); } });
@@ -733,7 +737,8 @@ async function renderArmor() {
 async function openArmor() {
   const module = await armorUi;
   const item = module.armorById(armor.detail);
-  if (!item || state.tab !== 'armor') { armor.detail = ''; return; }
+  if (!armorShown()) return;
+  if (!item) { armor.detail = ''; return; }
   const header = html`<div class="sheet-top"><span>${L('방어구', 'Armor')} · ${L('상세', 'Details')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>`;
   ctx.openSheet(module.armorDetail(item, { header, inGear: true }), {
     label: `${T(item.name)} ${L('상세', 'details')}`,
