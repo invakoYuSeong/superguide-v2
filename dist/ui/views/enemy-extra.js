@@ -137,7 +137,7 @@ const FORCE_PARTS = { Warhead: L('탄두', 'warhead'), Blast: L('폭발', 'blast
 const forcePart = part => FORCE_PARTS[part] ?? part;
 const staggerOutcome = value => value >= PASSIVE_HOLDS_BELOW ? 'always' : value >= RAGDOLL_AT ? 'passive' : value >= STAGGER_AT ? 'stagger' : null;
 const OUTCOMES = {
-  always: () => L('넘어짐 · 저항력 패시브로도 못 막음', 'Ragdolls · a resistance passive does not stop it'),
+  always: () => L('넘어짐', 'Ragdolls'),  // not 'a resistance passive does not stop it' (user request 2026-12-07)
   passive: () => L('넘어짐 · 저항력 패시브로 막을 수 있음', 'Ragdolls · a resistance passive stops it'),
   stagger: () => L('휘청임', 'Staggers'),
 };
