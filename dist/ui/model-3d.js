@@ -18,7 +18,8 @@ const MODEL = '#a9b1b9'; // a model with no texture
 const GREEN = '#3ddc68'; // a highlighted part, as the wiki's anatomy images mark it
 // Models that come out of the game files turned or sunk: turn = half turns about the vertical, ground = sit the lowest
 // point on the ground, lift = raise by this many metres, hang = lowest point this many metres up and the camera low,
-// fly = as hang, the lowest shown point (not a hidden effect such as the Dropship's searchlight cone).
+// fly = as hang, the lowest shown point (not a hidden effect such as the Dropship's searchlight cone); hide = zones
+// (material names) not drawn at all.
 // Sat on the ground (user requests 2026-12-03): the Bunker Turret, Anti-Air and Mortar Emplacements (their pyramid
 // bases about 2.3 m down), and the Gunship, Dropship, Warp Ship, Stingray and Leviathan (sunk into the ground). The
 // demolition structures' fixes went with their 3D models (user decision 2026-12-03). The Watcher and the Obtruder fly:
@@ -30,7 +31,10 @@ const FIX = {
   'assembled/cyborg_gunship.glb': { fly: 3 }, 'cyborg_dropship.glb': { fly: 3 },
   'illuminate_dropship.glb': { fly: 5 }, 'assembled/illuminate_war_machine.glb': { fly: 5 }, 'cha_dragon.glb': { fly: 8 },
   'assembled/cha_observer.glb': { hang: 1 }, 'cha_observer_alert.glb': { hang: 1 },
-  '0x34dfd23365472e9e.glb': { hang: 1 } };
+  '0x34dfd23365472e9e.glb': { hang: 1 },
+  // The Jet Brigade Hulks' models keep the plain Hulk's heatsink (its back plate, vent glow and prongs), which pokes
+  // through their jetpack: hidden (user request 2026-12-07).
+  ...Object.fromEntries(['assembled/cha_lieutenant_assault_jumppack.glb', 'assembled/cha_lieutenant_suppressor_jumppack.glb'].map(file => [file, { hide: ['c_back_weakspot', '효과:hulk_vent'] }])) };
 const EFFECT = /^효과:/; // the HD2 project's effect pieces (a shield bubble, engine glow)
 const ABOVE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02); // keeps what is above the ground
 
@@ -107,6 +111,7 @@ class Model3d extends Base {
     loadModel(new URL(`../assets/${this.folder}/${file}`, import.meta.url).href).then(async gltf => {
       if (token !== this.token || !this.renderer) return;
       const model = gltf.scene, fix = FIX[file] ?? {};
+      this.hiddenZones = new Set(fix.hide ?? []);
       // see: a see-through piece keeps its own colour and opacity (the Gatekeeper's and Veracitor's cockpit shield, shown
       // by default since the user's decision of 2026-12-03, a dark blue glass).
       model.traverse(o => { if (o.isMesh) { o.userData.zone = o.material.name; o.userData.map = o.material.map ?? null; o.userData.later = !shownByDefault(o);
@@ -152,7 +157,7 @@ class Model3d extends Base {
       // An effect piece hidden by default (the Harvester's shield bubble) shows when its row paints it.
       const name = o.userData.zone, flesh = o.userData.later && ((this.cover.size > 0 && (this.highlight.has(name) || this.cover.has(name))) || (this.glass.size > 0 && this.highlight.has(name)) || (EFFECT.test(name) && this.highlight?.has(name)));
       const on = this.highlight?.has(name) || flesh, see = this.highlight && (this.cover.has(name) || this.glass.has(name)) && !flesh, map = o.userData.map;
-      o.visible = !o.userData.later || flesh;
+      o.visible = (!o.userData.later || flesh) && !this.hiddenZones?.has(name);
       if (on && o.visible) lit++;
       o.material.dispose();
       const own = !on && !see && o.userData.see;
