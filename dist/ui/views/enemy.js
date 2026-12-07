@@ -202,6 +202,7 @@ function renderPicker() {
     : html`<p class="empty" style="padding:24px 8px">${L('찾는 적이 없습니다.', 'No enemy found.')}</p>`);
   for (const button of $$('[data-faction-filter]', root)) button.setAttribute('aria-pressed', String(button.dataset.factionFilter === state.faction));
   $('.picker', root).classList.toggle('collapsed', !state.pickerOpen);
+  $('[data-picker-toggle]', root).setAttribute('aria-expanded', String(state.pickerOpen));
   $('#picker-current', root).textContent = T(enemyById.get(state.enemy).name);
 }
 
@@ -676,6 +677,7 @@ function syncPickerSelection() {
     else button.removeAttribute('aria-current');
   }
   $('.picker', root)?.classList.toggle('collapsed', !state.pickerOpen);
+  $('[data-picker-toggle]', root)?.setAttribute('aria-expanded', String(state.pickerOpen));
   const current = $('#picker-current', root);
   if (current) current.textContent = T(enemyById.get(state.enemy).name);
 }
@@ -962,7 +964,7 @@ function onClick(event) {
     if (weaponById.get(state.weapon)?.group !== state.group) { state.weapon = null; state.mode = null; resetAssumption(); }
     renderMain(); syncUrl();
   } else if (target.dataset.factionFilter != null) { state.faction = target.dataset.factionFilter; renderPicker(); }
-  else if (target.hasAttribute('data-picker-toggle')) { state.pickerOpen = !state.pickerOpen; target.setAttribute('aria-expanded', String(state.pickerOpen)); renderPicker(); if (state.pickerOpen) $('#enemy-q', root).focus(); }
+  else if (target.hasAttribute('data-picker-toggle')) { state.pickerOpen = !state.pickerOpen; renderPicker(); if (state.pickerOpen) $('#enemy-q', root).focus(); }
   else if (target.dataset.weapon) {
     // A new history entry, so Back closes the sheet (update opens it from the URL).
     state.pushedMatchup = true;
