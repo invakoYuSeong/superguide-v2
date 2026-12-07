@@ -3,8 +3,8 @@ request 2026-12-07, laid out as on the Demolition tab), from four sides.
 
 For every model listed below, each view is cut to the object and written as 1024 px WebP to
 dist/assets/hazard-renders/<model>-<view>.webp, from the 2048 px original (the HD2 project's
-작업공간/고화질모델_20261130/render2d, git-ignored there) where it is not older than the 512 px site render
-(2D_그림), else from the site render. Each hazard's card shows its first model's quarter view as a small picture
+작업공간/고화질모델_20261130/render2d, git-ignored there), or from the 512 px site render (2D_그림) where that is over an
+hour newer. Each hazard's card shows its first model's quarter view as a small picture
 (<hazard>-thumb.webp). dist/data/hazard-renders.js lists them.
 
 Usage: python -Xutf8 scripts/tools/hazard-renders.py "C:/HD2/소스/자료/게임시트/사이트용/2D_그림"
@@ -44,6 +44,12 @@ MODELS = {
     "volcano-plant": ["chimney_01"],
 }
 
+# The Lava Pits: only the quarter view, zoomed in on the pit and its rim rocks so the cut edge of the ground round it does
+# not show (user request 2026-12-07; the other views look at the cut side). Centre and share of the picture, by eye,
+# wholly on the ground (no transparent pixel).
+ONLY_VIEWS = {"lava_pit": ["q34"]}
+ZOOM = {"lava_pit": (0.43, 0.56, 0.5)}
+
 root = pathlib.Path(__file__).resolve().parents[2]
 source = pathlib.Path(sys.argv[1])
 hd2 = source.parents[4]
@@ -67,15 +73,28 @@ def trimmed(image):
     )
 
 
+def zoomed(image, cx, cy, share):
+    """The part of the picture round (cx, cy) (fractions of its width and height), share of its width and height across,
+    kept inside the picture."""
+    w, h = image.size
+    cw, ch = round(w * share), round(h * share)
+    left = min(max(round(cx * w - cw / 2), 0), w - cw)
+    top = min(max(round(cy * h - ch / 2), 0), h - ch)
+    return image.crop((left, top, left + cw, top + ch))
+
+
 def picture(name, view):
-    """The newest of the 2048 px original and the 512 px site render (the originals can be older)."""
+    """The 2048 px original, unless the 512 px site render is over an hour newer (some fixes were made at 512 only; the
+    HD2 project writes the site render a minute or two after the original)."""
     found = [hd2 / ORIGINALS / folder / f"{name}_{view}.png" for folder in FOLDERS] + [
         source / folder / f"{name}_{view}.webp" for folder in FOLDERS
     ]
     found = [file for file in found if file.exists()]
-    original = next((file for file in found if file.suffix == ".png"), None)
-    site = next((file for file in found if file.suffix == ".webp"), None)
-    if original and site and original.stat().st_mtime < site.stat().st_mtime:
+    def newest(suffix):
+        return max((file for file in found if file.suffix == suffix), key=lambda file: file.stat().st_mtime, default=None)
+
+    original, site = newest(".png"), newest(".webp")
+    if original and site and original.stat().st_mtime < site.stat().st_mtime - 3600:
         return site
     return original or site
 
@@ -91,12 +110,13 @@ for hazard, names in MODELS.items():
     models = []
     for name in names:
         shots = []
-        for view in VIEWS:
+        for view in ONLY_VIEWS.get(name, VIEWS):
             file = picture(name, view)
             if not file:
                 missing.append(f"{name}_{view}")
                 continue
-            image = trimmed(Image.open(file).convert("RGBA"))
+            image = Image.open(file).convert("RGBA")
+            image = zoomed(image, *ZOOM[name]) if name in ZOOM else trimmed(image)
             image.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)
             target = out_dir / f"{name}-{view}.webp"
             target.write_bytes(data := webp(image, QUALITY, 4))

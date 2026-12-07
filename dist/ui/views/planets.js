@@ -176,7 +176,8 @@ function statusTab() {
 }
 
 // A hazard's pictures in the side sheet, as on the Demolition tab: one model and one view at a time by tabs. Views:
-// quarter view (45 degrees round, from above), front, side, half side (45 degrees round, eye level).
+// quarter view (45 degrees round, from above), front, side, half side (45 degrees round, eye level); the Lava Pits
+// have only the quarter view, and no view tabs.
 const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view') };
 function openPictures(item) {
   const models = hazardRenders[item.id], name = title(item);
@@ -185,7 +186,7 @@ function openPictures(item) {
     <div class="sheet-content image-viewer render-gallery"><h2 id="sheet-title" style="font-size:20px">${name}</h2>
       <div class="demo-images-body" data-model="0" data-view="${first}">
         ${models.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${models.map((model, i) => html`<button type="button" data-render-model="${i}" aria-pressed="${i === 0}">${L(`모델 ${i + 1}`, `Model ${i + 1}`)}</button>`)}</div>` : ''}
-        <div class="segmented" role="group" aria-label="${L('구도', 'View')}">${views.map(view => html`<button type="button" data-render-view="${view}" aria-pressed="${view === first}">${VIEW_NAMES[view]}</button>`)}</div>
+        ${views.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('구도', 'View')}">${views.map(view => html`<button type="button" data-render-view="${view}" aria-pressed="${view === first}">${VIEW_NAMES[view]}</button>`)}</div>` : ''}
         ${models.map(([, shots], i) => shots.map(([view, src, width, height]) => html`<figure data-model="${i}" data-view="${view}"${i === 0 && view === first ? '' : raw(' hidden')}><img src="${src}" alt="${name} · ${VIEW_NAMES[view]}" width="${width}" height="${height}" decoding="async"></figure>`))}
       </div></div>`, { wide: true, label: L(`${name} 2D 이미지`, `${name} 2D images`) });
 }
