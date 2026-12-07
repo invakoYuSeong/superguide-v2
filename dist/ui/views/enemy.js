@@ -450,7 +450,7 @@ function wikiReferenceBlock(reference, unit) {
       <tfoot><tr><th colspan="2">${L('가정 합계', 'Assumed total')}</th><td>${num(x.total)}</td></tr></tfoot></table>
       <ul class="notes">${x.notes.map(item => html`<li>${item}</li>`)}</ul>
       <p class="sources">${x.sources.map(source => external(source.url, source.label))}</p></div></details>` : ''}
-    <p class="sources" style="margin-top:6px">${external(reference.source, L('위키 전술 설명', 'Wiki tactic'))} · ${L('확인', 'checked')} ${reference.checkedAt}</p>
+    <p class="sources" style="margin-top:6px">${external(reference.source, L('위키 전술 설명', 'Wiki tactic'))}</p>
   </div>`;
 }
 
@@ -568,7 +568,7 @@ function matchupSection(enemy, entries) {
     ${wikiReferenceBlock(reference, unitOf(mode, reference?.hits).unit)}
     ${mode && !mode.unsupported ? html`<div class="parts">${matchup.rows.map(row => partCard(row, enemy, mode, row === matchup.best))}</div>` : ''}
     ${blastSimBlock(enemy, mode)}
-    <p class="sources">${external(enemy.source, L(`${enemy.name} 위키 항목`, `${T(enemy.name)} wiki page`))} ${external(profile?.source || weapon.source, L(`${weapon.name} 위키 항목`, `${T(weapon.name)} wiki page`))} ${profile?.extraSource ? external(profile.extraSource, L('광선 세부 수치', 'Beam details')) : ''} ${external(damageSource, L('피해 계산 규칙', 'Damage rules'))}</p>
+    <p class="sources">${profile?.extraSource ? external(profile.extraSource, L('광선 세부 수치', 'Beam details')) : ''} ${external(damageSource, L('피해 계산 규칙', 'Damage rules'))}</p>
   </section>`;
 }
 

@@ -58,8 +58,7 @@ function pickRow(unit, choice, index) {
     return html`<details class="pick"><summary><span class="rank-num">${index + 1}</span>${weaponIcon(weapon.id)}
       <span><b>${weapon.name}</b><small>${pick.pick.label}</small></span>
       <span class="pick-result">${pick.streamRoute ? html`<b>${num(pick.streamRoute.hits)}<small style="display:inline;font-size:12px;color:var(--text-3)">${unitOf(pick.streamMode, pick.streamRoute.hits).unit}</small></b><small>${badge(L('참고', 'Reference'), 'outline')}</small>` : pick.pick.shownHits ? html`<b>${num(pick.pick.shownHits)}<small style="display:inline;font-size:12px;color:var(--text-3)">${L('발', pick.pick.shownHits === 1 ? ' shot' : ' shots')}</small></b><small>${badge(outcomeOf({ outcome: 'kill', target: {} }).label, outcomeOf({ outcome: 'kill', target: {} }).tone)}</small>` : html`${badge(L('전술 안내', 'Tactic'), 'accent')}<small class="faint">${L('횟수 미표시', 'No count shown')}</small>`}</span></summary>
-      <div class="pick-body"><p class="how">${pick.pick.note}</p><p class="note">${pick.pick.limitation}</p>${pick.streamRoute ? streamReference(pick) : ''}
-        <p class="sources">${external(pick.pick.source, L(`${pick.enemy.name} 위키 항목`, `${T(pick.enemy.name)} wiki page`))}${external(weapon.source, L(`${weapon.name} 위키 항목`, `${T(weapon.name)} wiki page`))}</p></div></details>`;
+      <div class="pick-body"><p class="how">${pick.pick.note}</p><p class="note">${pick.pick.limitation}</p>${pick.streamRoute ? streamReference(pick) : ''}</div></details>`;
   }
   const { route, mode, reference, tactic, enemy, alternatives, profile } = pick;
   // The headline count: a wiki tactic's own count (tactic.hits, or a wiki reference below the single-part count) comes
@@ -81,7 +80,6 @@ function pickRow(unit, choice, index) {
       ${!advice && alternatives.length ? html`<details class="disclosure"><summary>${L(`다른 조준 위치 ${alternatives.length}곳`, `${alternatives.length} other aim ${alternatives.length === 1 ? 'point' : 'points'}`)}</summary><div>${alternatives.map(other => routeBlock({ ...pick, route: other, approach: null }))}</div></details>` : ''}
       <div class="links"><a class="button small" href="#/enemy/${enemy.id}?w=${weapon.id}&m=${mode.id}" aria-label="${L(`적 대응에서 자세히 · ${enemy.name} · ${weapon.name}`, `Full details in Enemies · ${T(enemy.name)} · ${T(weapon.name)}`)}">${L('적 대응에서 자세히 →', 'Full details in Enemies →')}</a></div>
       ${pick.approach ? html`<p class="faint" style="font-size:12.5px">${L('적 대응 화면은 선택 부위에 직접 맞히는 기준이라, 위의 정면 폭발 계산(제트팩 직격 제외)과 다를 수 있습니다.', 'The Enemies screen counts direct hits on the chosen part, so it can differ from the frontal-blast math above (which leaves out direct hits on the jetpack).')}</p>` : ''}
-      <p class="sources">${external(profile.source, L(`${weapon.name} 위키 항목`, `${T(weapon.name)} wiki page`), T(enemy.name))}${external(enemy.source, L(`${enemy.name} 위키 항목`, `${T(enemy.name)} wiki page`), T(weapon.name))}</p>
     </div></details>`;
 }
 
