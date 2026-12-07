@@ -28,6 +28,7 @@ import { num, pct, unitOf, outcomeOf, countText, attackStats, assumptionText, ai
 import { html, raw, render, $, $$, icon, badge, external } from '../dom.js';
 import { L, T, lang } from '../../core/i18n.js';
 import { displayName } from '../gear-shared.js';
+import { modeIcon } from '../mode-icons.js';
 
 const FACTIONS = ['테르미니드', '오토마톤', '일루미닛'];
 const DEFAULT_ENEMY = 'charger';
@@ -493,7 +494,7 @@ function assumptionControls(mode) {
 
 function verdict(enemy, weapon, mode, matchup, reference) {
   const unitFor = count => unitOf(mode, count).unit;
-  const label = html`<span class="label">${enemy.name} × ${weapon.name}${mode ? html` · ${mode.name}` : ''}</span>`;
+  const label = html`<span class="label">${enemy.name} × ${weapon.name}${mode ? html` · ${modeName(weapon, mode)}` : ''}</span>`;
   if (!mode || mode.unsupported) {
     return html`<div class="verdict">${label}<h3>${L(`이 ${mode ? '모드' : '무기'}는 정밀 계산을 지원하지 않습니다`, `This ${mode ? 'mode' : 'weapon'} is not supported by the calculator`)}</h3><p>${mode?.unsupported || unsupportedOf(weapon.id) || L('이 무기의 부위별 피해 조건을 아직 검증하지 않았습니다.', 'Its per-part damage has not been verified yet.')} ${L('처치할 수 없다는 뜻은 아닙니다.', 'That does not mean it cannot kill.')}</p></div>`;
   }
@@ -528,6 +529,15 @@ function verdict(enemy, weapon, mode, matchup, reference) {
     <p>${matchup.rows.some(row => row.conditional && row.outcome === 'kill') ? L('아래에서 선행 조건이 붙은 경로를 확인하세요.', 'See the routes with prerequisites below.') : L('아래에서 관통 가능한 부위와 부위 파괴 결과를 확인하세요.', 'See which parts it can penetrate and break below.')} ${L('이 결과만으로 처치 불가능하다고 단정하지는 않습니다.', 'This alone does not mean it cannot be killed.')}</p></div>`;
 }
 
+// A mode tab as the weapon's own detail names it, with its weapon wheel icon (user request 2026-12-07): a stratagem's
+// variant or firing mode of the same id ('APHET', '대공포탄'), else the calculation's own name (the W.A.S.P.'s hit
+// assumptions, the Meltagun's ranges).
+function modeName(weapon, mode) {
+  const item = stratagemById.get(weapon.id), same = [...(item?.variants ?? []), ...(item?.firingModes ?? [])].find(v => v.id === mode.id);
+  return same ? same.tab || same.name : mode.name;
+}
+const modeLabel = (weapon, mode) => html`${modeIcon(`${stratagemById.has(weapon.id) ? 'arsenal' : 'gear'}/${weapon.id}`, mode.id)}${modeName(weapon, mode)}`;
+
 function matchupSection(enemy, entries) {
   const weapon = weaponById.get(state.weapon) || entries[0].weapon;
   const profile = profileOf(weapon.id);
@@ -549,7 +559,7 @@ function matchupSection(enemy, entries) {
     <div class="panel" style="padding:16px;display:grid;gap:12px">
       <div class="matchup-head">${weaponIcon(weapon.id, 44)}<div><h2>${weapon.name}</h2><a class="ext" href="${group.link(weapon.id)}">${group.linkLabel}</a></div>
         ${compareToggle(weapon, rawMode)}
-        ${profile?.modes.length > 1 ? html`<div class="segmented" role="group" aria-label="${profile.modes.some(item => item.beam) ? L('거리', 'Range') : L('발사 모드', 'Firing mode')}">${profile.modes.map(item => html`<button type="button" data-mode-pick="${item.id}" aria-pressed="${item.id === rawMode?.id}">${item.name}</button>`)}</div>` : ''}</div>
+        ${profile?.modes.length > 1 ? html`<div class="segmented" role="group" aria-label="${profile.modes.some(item => item.beam) ? L('거리', 'Range') : L('발사 모드', 'Firing mode')}">${profile.modes.map(item => html`<button type="button" data-mode-pick="${item.id}" aria-pressed="${item.id === rawMode?.id}">${modeLabel(weapon, item)}</button>`)}</div>` : ''}</div>
       ${stats.length ? html`<div class="stat-chips">${stats.map(stat => html`<div class="stat-chip"><span>${stat.icon ? html`<span class="ico-${stat.icon}" aria-hidden="true"></span>` : ''}${stat.label}</span><b>${stat.value}</b>${stat.note ? html`<small>${stat.note}</small>` : ''}</div>`)}</div>` : ''}
       ${notes.length ? html`<ul class="notes">${notes.map(note => html`<li>${note}</li>`)}</ul>` : ''}
     </div>
