@@ -27,18 +27,18 @@ THUMB_SIDE = 128
 QUALITY = 80
 ORIGINALS = "작업공간/고화질모델_20261130/render2d"
 # Site hazard id: its game models (the HD2 project's model list, 분류 '행성 위험물', and the Damaged Hellbomb).
-# Left out until re-rendered: the Explosive Barrel (habs_barrel_fuel, drawn lying on its side) and the Lava Pits
-# (lava_pit, drawn on a yellow ground plate with the lava column below ground showing); they keep their wiki photo.
 MODELS = {
     "contact-mine": ["cy_mine_01"],
     "barbed-wire": ["barbwire_01"],
     "bug-mine": ["bug_cluster_01", "bug_cluster_02"],
+    "explosive-barrel": ["habs_barrel_fuel"],
     "automaton-barrel": ["cy_explosive_battery_01", "explosive_battery_stacked_01"],
     "illuminate-barrel": ["il_canister"],
     "damaged-hellbomb": ["hellbomb_defunct"],
     "forklift": ["habs_forklift_01"],
     "cars": [f"city_car_0{n}" for n in range(1, 9)],
     "ice-plant": ["hazard_freezing_plant_01"],
+    "lava-pits": ["lava_pit"],
     "moor-mushroom": ["moor_hazard_puffy_mushroom_01", "moor_hazard_puffy_mushroom_02"],
     "spike-plant": ["hazard_spiky_cluster_01"],
     "volcano-plant": ["chimney_01"],
