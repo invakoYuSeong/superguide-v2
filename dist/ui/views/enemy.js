@@ -821,6 +821,17 @@ function lazyModels() {
 }
 
 // --- Lifecycle ----------------------------------------------------------------------------------
+// The enemy list fits the window below where it starts (user request 2026-12-07: on a 1920x1080 screen its foot sat
+// below the fold until the page scrolled): the room from its top to the window's foot, at most its sticky height (CSS).
+let pickerFitBound = false;
+function fitPicker() {
+  const picker = document.querySelector('.enemy-layout > .picker');
+  if (!picker) return;
+  if (getComputedStyle(picker).position !== 'sticky') { picker.style.maxHeight = ''; return; }
+  const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--zoom')) || 1;
+  picker.style.maxHeight = `${Math.max(240, (innerHeight - picker.getBoundingClientRect().top) / zoom - 16)}px`;
+}
+
 export function mount(container, context) {
   root = container; ctx = context;
   // Leaving the page closes the sheet without its handler: start clean.
@@ -845,6 +856,12 @@ export function mount(container, context) {
 
   renderPicker();
   listenToSheet();
+  if (!pickerFitBound) {
+    pickerFitBound = true;
+    addEventListener('scroll', fitPicker, { passive: true });
+    addEventListener('resize', fitPicker);
+  }
+  requestAnimationFrame(fitPicker);
   const input = $('#enemy-q', root);
   input.addEventListener('input', () => { state.q = input.value; renderPicker(); });
   input.addEventListener('keydown', event => {
