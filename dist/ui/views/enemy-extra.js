@@ -83,9 +83,17 @@ function exposedBy(enemy, row) {
   }
   return /^(Armor Broken|Broken):|^Exposed\b/.test(row.name) ? L('장갑이 부서진 뒤 드러나는 부위', 'Exposed once its armor breaks') : '';
 }
+// How an energy shield comes back (game values, user decision 2026-12-07): the Harvester's (radius 8 m, back in full 12 s
+// after the last hit or after it breaks, 2,000 a second) and the Warp Ship's (1 s after a hit, 200 a second; 15 s after
+// it breaks).
+const SHIELD_REGEN = {
+  harvester: () => L('반지름 8 m · 맞거나 깨진 뒤 12초가 지나면 곧바로 다시 가득 참', 'Radius 8 m · full again 12 s after the last hit or after it breaks'),
+  'warp-ship': () => L('맞고 1초가 지나면 초당 200씩 회복 · 깨지면 15초 뒤 다시 켜짐', 'Recovers 200 a second from 1 s after a hit · back on 15 s after it breaks'),
+};
 function anatomyNotes(enemy, row) {
   const notes = [exposedBy(enemy, row)];
   if (row.merged) { const part = enemy.parts.flatMap(item => [item, ...(item.next ? [item.next] : [])]).find(item => item.id === row.merged); notes.push(L(`횟수 계산에서는 ‘${siteName(part)}’${josa(siteName(part), ['과', '와']).slice(siteName(part).length)} 같은 값으로 합쳐 씀`, `Counted together with ${T(part.name).replace(/ → .*$/, '')} (same values)`)); }
+  if (row.name === 'Shield' && SHIELD_REGEN[enemy.id]) notes.push(SHIELD_REGEN[enemy.id]());
   if (row.omitted && row.name === 'Shield') notes.push(energyShield(enemy) ? L('횟수 계산은 보호막을 걷어 낸 뒤 기준', 'Shot counts start once the shield is down') : L('횟수 계산은 방패를 피해서 맞히는 기준', 'Shot counts assume hits that get past the shield'));
   else if (row.omitted && row.name === 'Pilot') notes.push(L('횟수 계산은 아래 조종사 부위별로 함', 'Shot counts use the pilot parts below'));
   else if (row.omitted && row.name === 'Rockets') notes.push(L('위키에 기폭 즉사 버그가 있다고 적혀 있어 횟수 계산에서 뺌', 'Left out of the shot counts: the wiki notes a bug in the detonation kill'));

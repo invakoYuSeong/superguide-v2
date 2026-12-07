@@ -112,6 +112,9 @@ const PAINT = {
   'rocket-devastator': { right_hip: 'pelvis', 'right_hip#9': 'pelvis' },
   // The Warp Ship's default material is almost all its rear engine (the game's c_back_engine, HD2 2026-12-03).
   'warp-ship': { default: 'engine' },
+  // The Harvester's Chassis is the face plates round its eye (the model's default, the game's c_head_face), not the
+  // whole head shell (body_default), as the wiki's Chassis pictures show it (HD2 2026-12-07, user decision 2026-12-07).
+  harvester: { default: 'chassis', body_default: 0 },
   // Model zones the game unit's sheet does not list (its assembled body brings them): the Brawler's head, the Assault
   // Raider's right leg (its left is leg_left).
   brawler: { head: 'head' }, 'assault-raider': { leg_right: 'leg' },
