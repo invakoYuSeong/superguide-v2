@@ -127,8 +127,8 @@ for (const [folder, site, notes, what] of [['적_모델', 'enemy-models', 'enemy
     // model (user request 2026-12-03).
     const MOVED = { 'bug_spawner_large_01.glb': 'bug-hole', 'smuggler_cache_open.glb': 'container' };
     // LEFT_OUT: structures the site does not list (user decisions 2026-12-03: the Exospire tower and its core cannot be
-    // demolished).
-    const LEFT_OUT = new Set(['exospire', 'exospire-core']);
+    // demolished; 2026-12-07: the Access Node left the list too).
+    const LEFT_OUT = new Set(['exospire', 'exospire-core', 'access-node']);
     const byStructure = {}, moved = [];
     for (const file of modelFiles.filter(f => f.endsWith('_info.json')).sort()) {
       const info = JSON.parse(await readFile(join(models, file), 'utf8'));

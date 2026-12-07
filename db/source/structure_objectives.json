@@ -22,7 +22,6 @@
   "disruptor-psu": [{ "page": "Cognitive Disruptor", "game": "COGNITIVE DISRUPTOR", "kind": "tactical", "keyword": "Cognitive Disruptor PSU" }],
   "monolith": [{ "page": "Free Colony", "game": "FREE COLONY", "kind": "main" }, { "page": "Democratize the Void", "game": "DEMOCRATIZE THE VOID", "kind": "main" }],
   "gazer-spire": [{ "page": "Destroy Gazer Spire", "game": "DESTROY GAZER SPIRE", "kind": "main" }, { "page": "Infiltrate Illuminate Lair", "game": "INFILTRATE ILLUMINATE LAIR", "kind": "main" }],
-  "access-node": [{ "page": "Destroy Exospire", "game": "DESTROY EXOSPIRE", "kind": "main" }],
   "dark-fluid-cell": [{ "page": "Destroy Exospire", "game": "DESTROY EXOSPIRE", "kind": "main", "keyword": "Dark Fluid cells" }]
  }
 }
