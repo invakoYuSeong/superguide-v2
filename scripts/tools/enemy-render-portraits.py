@@ -15,6 +15,7 @@ import pathlib
 import re
 import sys
 
+import numpy as np
 from PIL import Image
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
@@ -243,7 +244,83 @@ MORE_MODELS = {
     "gatekeeper": ["조립/cha_exomech_ranged_default_q34"],
     "warp-ship": ["조립/illuminate_dropship_q34"],
     "wretch": ["적/cha_bodyhorror_bladed_q34"],  # standing, its picture before the low pose
+    # Attacking, its tentacles in the ground (user request 2026-12-07): GROUND_CUT hides them below the ground.
+    "impaler": ["적_자세/cha_impaler__attack_q34"],
 }
+
+# Poses whose render shows what the game hides under the ground (user request 2026-12-07: the Impaler's attack, its
+# tentacles below its feet): the ground's height z (m, Blender: Z up), where its feet end in the render, and the holes
+# (x, y, radius in m) where the parts go into it, found where the tentacles cross the ground in the front, side and
+# eye45 renders (they agree to a few centimetres).
+GROUND_CUT = {
+    "적_자세/cha_impaler__attack": {
+        "z": -0.80,
+        "holes": [(1.32, 4.10, 0.53), (-0.18, 4.10, 0.47), (-1.55, 4.10, 0.48)],
+    },
+}
+
+
+def ground_cut(image, render, spread=0.8):
+    """The render with what lies below its GROUND_CUT ground made transparent. The renders are orthographic, centred
+    on the model's box (the render's .json beside the 2048 px original: box, metres per pixel, camera direction). A
+    level camera cuts at the ground's row; a camera from above cuts each hole along the near half of its rim (the
+    parts' own edge where they go in), and between and just outside the holes (spread m: the parts fan out as they go
+    down) at the nearest rim's row, and everything below the lowest row the box's ground can reach."""
+    cut_at = GROUND_CUT.get(re.sub(r"_(front|side|q34|eye45)$", "", render))
+    if not cut_at:
+        return image
+    view = re.search(r"_(front|side|q34|eye45)$", render).group(1)
+    name = re.sub(r"_(front|side|q34|eye45)$", "", pathlib.Path(render).name)
+    meta = json.loads(
+        (
+            source.parents[4] / ORIGINALS / pathlib.Path(render).parent / f"{name}.json"
+        ).read_text(encoding="utf-8")
+    )
+    info = meta["방향"][view]
+    w, h = image.size
+    # Metres per pixel of this image (the 512 px site render when there is no original).
+    mpp = info["픽셀당_m"] * info["픽셀"][0] / w
+    d = np.array(info["카메라_방향"], float)
+    d /= np.linalg.norm(d)
+    up = np.array([0, 0, 1.0]) - d[2] * d
+    up /= np.linalg.norm(up)
+    right = np.cross(up, d)
+    box = meta["상자_m"]
+    centre = np.array([sum(box[k]) / 2 for k in "xyz"])
+
+    def project(p):
+        q = np.asarray(p) - centre
+        return w / 2 + q @ right / mpp, h / 2 - q @ up / mpp
+
+    z = cut_at["z"]
+    cut = np.full(w, max(project((x, y, z))[1] for x in box["x"] for y in box["y"]))
+    if abs(d[2]) > 1e-6:
+        side = np.array([right[0], right[1], 0])
+        side /= np.linalg.norm(side)
+        near = np.array([d[0], d[1], 0])
+        near /= np.linalg.norm(near)
+        rims = np.full(w, np.inf)
+        for x, y, r in cut_at["holes"]:
+            for t in np.linspace(0, np.pi, 400):
+                u, v = project(
+                    np.array([x, y, z]) + r * (np.cos(t) * side + np.sin(t) * near)
+                )
+                if 0 <= round(u) < w:
+                    rims[round(u)] = min(rims[round(u)], v)
+        known = np.where(np.isfinite(rims))[0]
+        reach = int(spread / mpp)
+        for i in range(max(known.min() - reach, 0), min(known.max() + reach + 1, w)):
+            if not np.isfinite(rims[i]):
+                rims[i] = rims[known[np.abs(known - i).argmin()]]
+        cut = np.minimum(cut, rims)
+    keep = np.clip(cut[None, :] - np.arange(h)[:, None] + 0.5, 0, 1)
+    out = image.copy()
+    out.putalpha(
+        Image.fromarray(
+            (np.asarray(image.getchannel("A"), float) * keep).astype(np.uint8)
+        )
+    )
+    return out
 
 
 def gallery_shots(name, render, views=None):
@@ -254,7 +331,7 @@ def gallery_shots(name, render, views=None):
         file = original(views[view])
         if not file.exists():
             continue
-        image = trimmed(Image.open(file).convert("RGBA"))
+        image = trimmed(ground_cut(Image.open(file).convert("RGBA"), views[view]))
         image.thumbnail((GALLERY_MAX, GALLERY_MAX), Image.LANCZOS)
         out = io.BytesIO()
         image.save(out, "WEBP", quality=GALLERY_QUALITY, method=4)
