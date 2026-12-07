@@ -33,8 +33,8 @@ export const factionTactics = {
   // hits: the count the card headline shows, the wiki tactic's (user request 2026-11-27).
   'fleshmob:grenade-launcher': {
     hits: 4,
-    title: '유탄 발사기 4발 처치 안내 · 위키 전술 기준',
-    body: '여러 부위가 폭발에 맞는 실전 대응 안내입니다. 위키는 정확한 명중 위치·겹쳐 맞는 부위 수를 제시하지 않으므로, 어느 부위든 4발 처치를 보장하거나 단일 부위 계산으로 검증된 값으로 표시하지 않습니다.',
+    title: '유탄 발사기 4발 처치',
+    body: '위쪽 머리 덩어리에 터뜨리면 폭발 한 번에 머리 덩어리 2개가 함께 맞습니다. 머리 덩어리는 본체에 150% 피해를 넘기므로 4발에 쓰러집니다.',
     source: wiki('Fleshmob#Tactical_Information'),
   },
   'fleshmob:autocannon:flak': {

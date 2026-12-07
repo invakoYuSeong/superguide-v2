@@ -113,7 +113,7 @@ export const factionLoadouts = {
     pick('machine-gun', 'head', '다른 중형 적도 겸용 · 정지 재장전', '무권자와 장갑 있는 보병을 함께 상대할 때 고릅니다. 스털워트와 달리 재장전 시 멈춥니다.'),
   ],
   'fleshmob': [
-    pick('grenade-launcher', 'arm', '범위 폭발 · 여러 부위 활용', '큰 덩치에 폭발을 활용하는 위키 전술 추천입니다. 한 부위 이론값과 실전 전술 안내는 아래에서 구분합니다.'),
+    pick('grenade-launcher', 'head-chunk', '범위 폭발 · 여러 부위 활용', '머리 덩어리 여러 개에 폭발을 함께 맞혀 빠르게 쓰러뜨립니다.'),
     pick('autocannon:flak', 'head-chunk', '대공포탄 폭발·파편 · 배낭 필요', '작은 약점 한 점보다 폭발·파편을 활용합니다. 파편은 기본 20%가 맞는다고 계산하며, 정지 재장전 부담이 있습니다.'),
   ],
   'harvester': harvester,

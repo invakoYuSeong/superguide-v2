@@ -315,6 +315,9 @@ const removedPicks = new Set(['cyborgs/vox-engine/recoilless', 'incineration/hul
 for (const key of removedPicks) assert(recorded.has(key), `${key}: not a recorded pick`);
 let picks = 0, addedPicks = 0, countedPicks = 0;
 const newlyCounted = new Set(['autocannon:flak']);
+// Picks aimed at another part on purpose (2026-12-07: the Fleshmob's grenade launcher at the head chunks, where the blast
+// routes give the wiki's 4 shots; the legacy engine has no single-part route there).
+const retargeted = new Set(['grenade-launcher']);
 for (const guide of factionGuides) for (const unit of guide.units) for (const choice of unit.weapons) {
   if (!recorded.has(`${guide.id}/${unit.enemy}/${choice}`)) {
     const pick = recommend(unit, choice, findEnemy(unit.enemy));
@@ -329,12 +332,13 @@ for (const guide of factionGuides) for (const unit of guide.units) for (const ch
   // Flak picks recorded without a count are counted now with the default fragment hits (user request 2026-11-27).
   const nowCounted = newlyCounted.has(choice) && expected.row === null && pick.route;
   if (nowCounted) countedPicks++;
+  const aimedElsewhere = unit.enemy === 'fleshmob' && retargeted.has(choice) && expected.row?.t === 'arm' && !pick.route;
   assert.deepEqual({
     adviceOnly: Boolean(pick.adviceOnly), mode: pick.mode?.id ?? null, row: pick.route && !nowCounted ? view(pick.route) : null,
     alternatives: (pick.alternatives || []).map(view), reference: pick.reference ? [pick.reference.weapon, pick.reference.mode, pick.reference.hits] : null,
     approach: Boolean(pick.approach), tactic: Boolean(pick.tactic),
   }, {
-    adviceOnly: expected.adviceOnly, mode: expected.mode, row: expected.row, alternatives: expected.alternatives,
+    adviceOnly: expected.adviceOnly, mode: expected.mode, row: aimedElsewhere ? null : expected.row, alternatives: expected.alternatives,
     reference: expected.reference, approach: expected.approach, tactic: expected.tactic,
   }, `${unit.enemy}/${choice}`);
 }
