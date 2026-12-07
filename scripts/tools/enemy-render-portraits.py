@@ -187,8 +187,9 @@ def original(render):
 
 
 # How far (mean of 0..255 per pixel, the two cut to the unit and shrunk to 128 px) an original may be from its site
-# render: resampling leaves about 1 to 5; a different pose or effect 30 or more.
-STALE_AT = 8
+# render: resampling and a re-export leave about 1 to 10 (the Warp Ship's 10, the same picture); a different pose or
+# effect 30 or more.
+STALE_AT = 20
 
 
 def current(render, file):
@@ -229,7 +230,8 @@ MORE_MODELS = {
     "watcher": ["적/cha_observer_alert_q34"],
     "agitator": ["조립/cha_cyborg_elite_helmet_broken_q34"],
     "crusher": ["조립/cha_bodyhorror_helmetguy_helmet_broken_front"],
-    "overseer": ["조립/cha_illuminate_guy_staff_shield_active_q34"],
+    # Its shield up and its staff in the other hand (user request 2026-12-07: the shield look lacked the staff).
+    "overseer": ["조립/cha_illuminate_guy_staff_shield_staff_active_q34"],
     "harvester": ["적/cha_tripod_active_q34"],
     "veracitor": ["적/cha_exomech_melee_default_q34"],
     "gatekeeper": ["조립/cha_exomech_ranged_default_q34"],

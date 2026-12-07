@@ -167,9 +167,9 @@
    "부모_엔티티": "content/fac_cyborgs/cha_cyborg_elite/cha_cyborg_elite_female"
   },
   "cha_cyborg_elite_helmet_broken": {
-   "glb": "cha_cyborg_elite.glb",
+   "glb": "cha_cyborg_elite_helmet_broken.glb",
    "몸": "cha_cyborg_elite_rusher",
-   "부모_엔티티": null
+   "부모_엔티티": "content/fac_cyborgs/cha_cyborg_elite/cha_cyborg_elite"
   },
   "cha_cyborg_elite": {
    "glb": "cha_cyborg_elite.glb",
@@ -208,6 +208,16 @@
   },
   "cha_illuminate_guy_staff_tier_2_shield": {
    "glb": "cha_illuminate_guy_staff_shield.glb",
+   "몸": "cha_illuminate_guy_staff",
+   "부모_엔티티": null
+  },
+  "cha_illuminate_guy_staff_shield_staff": {
+   "glb": "cha_illuminate_guy_staff_shield_staff.glb",
+   "몸": "cha_illuminate_guy_staff",
+   "부모_엔티티": "content/fac_illuminate/cha_illuminate_guy_staff/cha_illuminate_guy_staff"
+  },
+  "cha_illuminate_guy_staff_tier_2_shield_staff": {
+   "glb": "cha_illuminate_guy_staff_shield_staff.glb",
    "몸": "cha_illuminate_guy_staff",
    "부모_엔티티": null
   },

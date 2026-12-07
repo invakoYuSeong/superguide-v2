@@ -130,15 +130,15 @@ const hitsTip = () => L(`횟수 칸은 몸통 기준입니다. 헬다이버 체�
 // staggers, 25 or more ragdolls; Rock Solid and Blunt-Force Mitigation cut incoming stagger by 30%, so attacks under 36 no
 // longer ragdoll the wearer.
 const STAGGER_AT = 10, RAGDOLL_AT = 25, PASSIVE_HOLDS_BELOW = 36;
-const effectsTip = () => L(`저지력 ${STAGGER_AT} 이상이면 휘청이며 치료제 주사 같은 동작이 끊기고, ${RAGDOLL_AT} 이상이면 넘어져 날아갑니다(랙돌). 넘어져 있는 동안에는 폭발 피해를 90% 덜 받습니다. 넉백은 밀어내는 힘이며 클수록 멀리 밀려납니다. 저항력 패시브(굳건한 바위, 둔기 충격 완화)는 받는 저지력을 30% 줄여, 저지력 ${PASSIVE_HOLDS_BELOW} 미만인 공격에는 넘어지지 않습니다.`,
-  `Stagger ${STAGGER_AT} or more staggers you and interrupts actions such as stimming; ${RAGDOLL_AT} or more knocks you down and throws you (ragdoll). While down you take 90% less explosion damage. Push is the force that shoves you: the higher, the farther. The resistance passives (Rock Solid, Blunt-Force Mitigation) cut incoming stagger by 30%, so attacks with stagger under ${PASSIVE_HOLDS_BELOW} no longer knock you down.`);
+const effectsTip = () => L(`저지력 ${STAGGER_AT} 이상이면 휘청이며 치료제 주사 같은 동작이 끊기고, ${RAGDOLL_AT} 이상이면 넘어져 날아갑니다(랙돌). 넘어져 있는 동안에는 폭발 피해를 90% 덜 받습니다. 넉백은 밀어내는 힘이며 클수록 멀리 밀려납니다. 방어구 패시브(굳건한 바위, 둔기 충격 완화)는 받는 저지력을 30% 줄여, 저지력 ${PASSIVE_HOLDS_BELOW} 미만인 공격에는 넘어지지 않습니다.`,
+  `Stagger ${STAGGER_AT} or more staggers you and interrupts actions such as stimming; ${RAGDOLL_AT} or more knocks you down and throws you (ragdoll). While down you take 90% less explosion damage. Push is the force that shoves you: the higher, the farther. The armor passives (Rock Solid, Blunt-Force Mitigation) cut incoming stagger by 30%, so attacks with stagger under ${PASSIVE_HOLDS_BELOW} no longer knock you down.`);
 const FORCE_PARTS = { Warhead: L('탄두', 'warhead'), Blast: L('폭발', 'blast'), Impact: L('직격', 'impact'), Concuss: L('진탕', 'concussion'), AoE: L('범위', 'area'), Splash: L('튀김', 'splash'), Bolt: L('탄', 'bolt'),
   'Initial Charge': L('첫 돌진', 'first charge'), 'Extra Hits': L('추가 타격', 'extra hits'), 'Rocket + Cannon Arm': L('로켓·대포 팔', 'rocket and cannon arm'), 'Cannon Arms': L('대포 팔', 'cannon arms'), 'Vertical Slam': L('내려찍기', 'vertical slam') };
 const forcePart = part => FORCE_PARTS[part] ?? part;
 const staggerOutcome = value => value >= PASSIVE_HOLDS_BELOW ? 'always' : value >= RAGDOLL_AT ? 'passive' : value >= STAGGER_AT ? 'stagger' : null;
 const OUTCOMES = {
-  always: () => L('넘어짐', 'Ragdolls'),  // not 'a resistance passive does not stop it' (user request 2026-12-07)
-  passive: () => L('넘어짐 · 저항력 패시브로 막을 수 있음', 'Ragdolls · a resistance passive stops it'),
+  always: () => L('넘어짐', 'Ragdolls'),  // not 'an armor passive does not stop it' (user request 2026-12-07)
+  passive: () => L('넘어짐 · 방어구 패시브로 막을 수 있음', 'Ragdolls · an armor passive stops it'),
   stagger: () => L('휘청임', 'Staggers'),
 };
 // What the stagger does, once for the attack or per part where the parts differ (an impact that ragdolls, a blast that
@@ -244,13 +244,16 @@ const TITAN_LEGS = { 'front-left-leg-flesh': 'front-left-leg', 'leg-flesh': 'leg
 const OVERSEER_LIMBS = { 'right-arm': ['66738fc8', '36401148'], 'left-arm': ['b42e50a8', '4d089c12', '883a865d'], leg: ['964546a2', '4854702a', '886011e7', '9e3bffac'] };
 const FLESH_OVER = { 'bile-titan': TITAN_LEGS, 'spore-burst-bile-titan': TITAN_LEGS, agitator: { head: 'helmet' },
   overseer: OVERSEER_LIMBS, 'elevated-overseer': OVERSEER_LIMBS, 'crescent-overseer': OVERSEER_LIMBS };
+// Wiki rows with no site part painted on the enemy's own model (user request 2026-12-07): the Warp Ship's Shield, its
+// bubble an effect piece of the model, hidden by default.
+const ROW_PAINT = { 'warp-ship': { Shield: ['효과:보호막'] } };
 function modelZones(enemy, layers, row) {
   // A part carried only by another model of the enemy (the Factory Strider's Stratagem Scrambler, on the jammer Factory
   // Strider: enemyRowModels) shows that model (user request 2026-12-03).
   // A wiki row with no site part may have one too, with what to paint on it (the Harvester's Shield, its bubble on the
   // bare model: user request 2026-12-07).
   const other = layers.map(layer => enemyRowModels[enemy.id]?.[layer.id]).find(Boolean) ?? (row && !layers.length ? enemyRowModels[enemy.id]?.[row.name] : null);
-  const [file, zones, paint] = other ?? enemyModelParts[enemy.id], highlight = new Set(paint ?? []), cover = new Set();
+  const [file, zones, paint] = other ?? enemyModelParts[enemy.id], highlight = new Set(paint ?? (row && !layers.length ? ROW_PAINT[enemy.id]?.[row.name] : null) ?? []), cover = new Set();
   // A row the matchup leaves out (the Heavy Devastator's Shield, the Gatekeeper's Arms) paints the model's zones of that
   // name: by their site part, or a zone with no site part whose own name has the row's words.
   // A heading row (the Scout Strider's Pilot) paints every part under it ('pilot-head', 'pilot-torso'...), and an Armor
