@@ -130,15 +130,15 @@ const hitsTip = () => L(`횟수 칸은 몸통 기준입니다. 헬다이버 체�
 // staggers, 25 or more ragdolls; Rock Solid and Blunt-Force Mitigation cut incoming stagger by 30%, so attacks under 36 no
 // longer ragdoll the wearer.
 const STAGGER_AT = 10, RAGDOLL_AT = 25, PASSIVE_HOLDS_BELOW = 36;
-const effectsTip = () => L(`저지력 ${STAGGER_AT} 이상이면 휘청이며 치료제 주사 같은 동작이 끊기고, ${RAGDOLL_AT} 이상이면 넘어져 날아갑니다(랙돌). 넘어져 있는 동안에는 폭발 피해를 90% 덜 받습니다. 넉백은 밀어내는 힘이며 클수록 멀리 밀려납니다. 굳건한 바위·둔기 충격 완화 패시브는 받는 저지력을 30% 줄여, 저지력 ${PASSIVE_HOLDS_BELOW} 미만인 공격에는 넘어지지 않습니다.`,
-  `Stagger ${STAGGER_AT} or more staggers you and interrupts actions such as stimming; ${RAGDOLL_AT} or more knocks you down and throws you (ragdoll). While down you take 90% less explosion damage. Push is the force that shoves you: the higher, the farther. The Rock Solid and Blunt-Force Mitigation passives cut incoming stagger by 30%, so attacks with stagger under ${PASSIVE_HOLDS_BELOW} no longer knock you down.`);
+const effectsTip = () => L(`저지력 ${STAGGER_AT} 이상이면 휘청이며 치료제 주사 같은 동작이 끊기고, ${RAGDOLL_AT} 이상이면 넘어져 날아갑니다(랙돌). 넘어져 있는 동안에는 폭발 피해를 90% 덜 받습니다. 넉백은 밀어내는 힘이며 클수록 멀리 밀려납니다. 저항력 패시브(굳건한 바위, 둔기 충격 완화)는 받는 저지력을 30% 줄여, 저지력 ${PASSIVE_HOLDS_BELOW} 미만인 공격에는 넘어지지 않습니다.`,
+  `Stagger ${STAGGER_AT} or more staggers you and interrupts actions such as stimming; ${RAGDOLL_AT} or more knocks you down and throws you (ragdoll). While down you take 90% less explosion damage. Push is the force that shoves you: the higher, the farther. The resistance passives (Rock Solid, Blunt-Force Mitigation) cut incoming stagger by 30%, so attacks with stagger under ${PASSIVE_HOLDS_BELOW} no longer knock you down.`);
 const FORCE_PARTS = { Warhead: L('탄두', 'warhead'), Blast: L('폭발', 'blast'), Impact: L('직격', 'impact'), Concuss: L('진탕', 'concussion'), AoE: L('범위', 'area'), Splash: L('튀김', 'splash'), Bolt: L('탄', 'bolt'),
   'Initial Charge': L('첫 돌진', 'first charge'), 'Extra Hits': L('추가 타격', 'extra hits'), 'Rocket + Cannon Arm': L('로켓·대포 팔', 'rocket and cannon arm'), 'Cannon Arms': L('대포 팔', 'cannon arms'), 'Vertical Slam': L('내려찍기', 'vertical slam') };
 const forcePart = part => FORCE_PARTS[part] ?? part;
 const staggerOutcome = value => value >= PASSIVE_HOLDS_BELOW ? 'always' : value >= RAGDOLL_AT ? 'passive' : value >= STAGGER_AT ? 'stagger' : null;
 const OUTCOMES = {
-  always: () => L('넘어짐 · 굳건한 바위·둔기 충격 완화 방어구로도 못 막음', 'Ragdolls · Rock Solid or Blunt-Force Mitigation armor does not stop it'),
-  passive: () => L('넘어짐 · 굳건한 바위·둔기 충격 완화 방어구로 막을 수 있음', 'Ragdolls · Rock Solid or Blunt-Force Mitigation armor stops it'),
+  always: () => L('넘어짐 · 저항력 패시브로도 못 막음', 'Ragdolls · a resistance passive does not stop it'),
+  passive: () => L('넘어짐 · 저항력 패시브로 막을 수 있음', 'Ragdolls · a resistance passive stops it'),
   stagger: () => L('휘청임', 'Staggers'),
 };
 // What the stagger does, once for the attack or per part where the parts differ (an impact that ragdolls, a blast that
