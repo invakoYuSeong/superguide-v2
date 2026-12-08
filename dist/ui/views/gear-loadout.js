@@ -604,7 +604,9 @@ async function saveImage(faction, result) {
   if (!blob) { env.ctx.toast(L('그림을 만들지 못했습니다.', 'Could not make the picture.')); return; }
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = `loadout-${faction.id}.png`;
+  // The save time in the name, so a second picture does not come out as '(1)' (user request 2026-12-08).
+  const now = new Date(), two = n => String(n).padStart(2, '0');
+  link.download = `loadout-${faction.id}-${now.getFullYear()}${two(now.getMonth() + 1)}${two(now.getDate())}-${two(now.getHours())}${two(now.getMinutes())}${two(now.getSeconds())}.png`;
   document.body.append(link); link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
@@ -651,7 +653,7 @@ function coverageSection(result, faction) {
       <div class="lo-rows">${gaps.map(row => gapCard(row))}</div>` : ''}
     ${callOnly.length ? html`<div class="section-title"><h2>${L('스트라타젬으로만 처치', 'Stratagems only')}</h2><p>${L('들고 쏘는 무기로는 처치 경로가 없고, 재사용 대기시간이 있는 폭격·센트리·지뢰·탈것으로만 처치할 수 있는 적입니다.', 'No carried weapon has a kill route; only strikes, sentries, mines or vehicles, all on a cooldown, do.')}</p></div>
       <div class="lo-rows">${callOnly.map(row => html`<article class="panel lo-row call-only">${enemyHead(row)}<div class="lo-row-body">${answerLine(row.best)}${alsoLine(row)}</div></article>`)}</div>` : ''}
-    <div class="section-title"><h2>${L('적별 대응', 'By enemy')}</h2><p>${L('각 적을 가장 적은 횟수로 처치하는 로드아웃 속 무기입니다. 폭격·센트리 같은 스트라타젬은 따로 적습니다. 연사력·재장전·조준 난도는 반영하지 않습니다.', 'The weapon in your loadout that kills each enemy in the fewest shots; strikes, sentries and the like are listed apart. Fire rate, reloads and aiming difficulty are not included.')}</p></div>
+    <div class="section-title"><h2>${L('적 대응', 'By enemy')}</h2><p>${L('각 적을 가장 적은 횟수로 처치하는 로드아웃 속 무기입니다. 폭격·센트리 같은 스트라타젬은 따로 적습니다. 연사력·재장전·조준 난도는 반영하지 않습니다.', 'The weapon in your loadout that kills each enemy in the fewest shots; strikes, sentries and the like are listed apart. Fire rate, reloads and aiming difficulty are not included.')}</p></div>
     <div class="lo-rows">${covered.map(row => coveredCard(row))}</div>
     ${structureSection(faction)}
     ${result.notComputable?.length ? html`<p class="faint" style="font-size:13px;margin-top:12px">${L('계산하지 않은 로드아웃 항목:', 'Loadout items not calculated:')} ${result.notComputable.map(item => `${T(nameOf(item.id))}${item.reason ? ` (${T(item.reason)})` : ''}`).join(' · ')}</p>` : ''}`;
