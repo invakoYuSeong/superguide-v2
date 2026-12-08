@@ -439,13 +439,31 @@ async function saveImage(faction, result) {
   const color = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
   const font = getComputedStyle(document.body).fontFamily;
   const needs = warbondNeeds();
-  const W = 1200, PAD = 32, GAP = 12, HEAD = 92, BOX_H = 220, FOOT = 64, BONDS = needs.length ? 40 : 0;
+  const W = 1200, PAD = 32, GAP = 12, HEAD = 92, BOX_H = 220, FOOT = 28, BONDS = needs.length ? 40 : 0;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = HEAD + BOX_H * 2 + GAP + BONDS + FOOT;
   const c = canvas.getContext('2d');
   c.fillStyle = color('--bg', '#f1efe8'); c.fillRect(0, 0, canvas.width, canvas.height);
+  // The title: 'Loadout · ' then the faction's icon and name in the faction's colour, as the page's theme shows it
+  // (user request 2026-12-08); the site's name at the top right.
   c.fillStyle = color('--text', '#1d1d1b'); c.font = `700 30px ${font}`; c.textBaseline = 'alphabetic';
-  c.fillText(L(`로드아웃 · ${faction.name}`, `Loadout · ${T(faction.name)}`), PAD, 50);
+  const lead = L('로드아웃 · ', 'Loadout · ');
+  c.fillText(lead, PAD, 50);
+  const tint = color(`--${faction.id}`, '#1d1d1b'), iconX = PAD + c.measureText(lead).width + 2;
+  const factionImage = subfactionIcons[faction.id] ? await loadImage(subfactionIcons[faction.id].src) : null;
+  if (factionImage) {
+    const size = 30, layer = document.createElement('canvas');
+    layer.width = size * 2; layer.height = size * 2;
+    const lc = layer.getContext('2d');
+    lc.drawImage(factionImage, 0, 0, layer.width, layer.height);
+    lc.globalCompositeOperation = 'source-in'; lc.fillStyle = tint; lc.fillRect(0, 0, layer.width, layer.height);
+    c.drawImage(layer, iconX, 50 - size + 4, size, size);
+  }
+  c.fillStyle = tint;
+  c.fillText(T(faction.name), iconX + (factionImage ? 36 : 0), 50);
+  c.fillStyle = color('--text-3', '#77766f'); c.font = `600 14px ${font}`; c.textAlign = 'right';
+  c.fillText(`${L('HD2 필드 가이드', 'HD2 Field Guide')} · ${location.host}${location.pathname}`, W - PAD, 44);
+  c.textAlign = 'left';
   if (result) {
     const covered = result.rows.filter(row => row.status === 'route').length;
     c.font = `600 17px ${font}`; c.fillStyle = color('--text-2', '#4a4a45');
@@ -482,8 +500,6 @@ async function saveImage(faction, result) {
     const names = needs.map(({ source }) => `${warbondName(source)}${source.id === FREE_WARBOND ? L(' (무료)', ' (free)') : ''}`).join(' · ');
     c.fillText(fitText(c, `${L('필요한 채권', 'Warbonds needed')}: ${names}`, W - PAD * 2), PAD, HEAD + BOX_H * 2 + GAP + 30);
   }
-  c.fillStyle = color('--text-3', '#77766f'); c.font = `600 14px ${font}`;
-  c.fillText(`${L('HD2 필드 가이드', 'HD2 Field Guide')} · ${location.host}${location.pathname}`, PAD, canvas.height - 26);
   const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
   if (!blob) { env.ctx.toast(L('그림을 만들지 못했습니다.', 'Could not make the picture.')); return; }
   const link = document.createElement('a');
