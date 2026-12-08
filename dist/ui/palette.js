@@ -138,10 +138,11 @@ export async function createPalette(ctx) {
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
 
   return {
+    // Opened already while it loaded (main.js): keep what was typed meanwhile.
     open() {
-      input.value = '';
+      if (!dialog.open) input.value = '';
       run();
-      dialog.showModal();
+      if (!dialog.open) dialog.showModal();
       input.focus();
     },
   };

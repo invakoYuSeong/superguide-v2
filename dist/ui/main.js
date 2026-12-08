@@ -286,11 +286,33 @@ document.addEventListener('keydown', event => {
 // Browsers with the WebMCP API get the same catalogue filter the old site offered agents.
 if (document.modelContext?.registerTool) import('./agent-tool.js').then(module => module.registerCatalogTool(ctx)).catch(console.warn);
 
-let palette;
+// The search loads its data (about 20 files) on first use. On a phone that took about two seconds with nothing on
+// screen (user report 2026-12-08): the box now opens at once with a loading line, typing already allowed, and the
+// download starts when a finger or pointer reaches a search button, a moment before the tap.
+let palette, paletteReady = false;
+const loadPalette = () => palette ||= Promise.all([import('./palette.js'), loadEnglish('all')]).then(([module]) => module.createPalette(ctx));
+const warmPalette = event => {
+  if (!event.target.closest?.('[data-action="palette"]')) return;
+  loadPalette().catch(() => { palette = null; });
+};
+for (const type of ['pointerover', 'touchstart', 'focusin']) document.addEventListener(type, warmPalette, { passive: true });
 async function openPalette() {
-  palette ||= Promise.all([import('./palette.js'), loadEnglish('all')]).then(([module]) => module.createPalette(ctx));
-  try { (await palette).open(); } catch (error) {
+  const dialog = $('#palette');
+  const waiting = !paletteReady;
+  if (waiting && !dialog.open) {
+    $('#palette-input').value = '';
+    render($('#palette-results'), html`<li class="none">${L('검색을 불러오는 중…', 'Loading search…')}</li>`);
+    dialog.showModal();
+    $('#palette-input').focus();
+  }
+  try {
+    const ready = await loadPalette();
+    paletteReady = true;
+    // Closed while it loaded: leave it closed.
+    if (!waiting || dialog.open) ready.open();
+  } catch (error) {
     palette = null;
+    dialog.close();
     toast(L('검색을 불러오지 못했습니다. 연결을 확인해 주세요.', 'Search could not be loaded. Check your connection.'));
     throw error;
   }
