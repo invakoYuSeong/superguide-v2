@@ -5,13 +5,13 @@ import { warbondSources } from '../../data/warbond-sources.js';
 import { num, strongest } from '../../core/explain.js';
 import { shieldRecovery } from '../../core/defense.js';
 import { stratagemIcons } from '../../data/stratagem-icons.js';
-import { html, raw, render, $, $$, icon, keycaps, badge, external } from '../dom.js';
+import { html, raw, render, $, $$, icon, keycaps, external } from '../dom.js';
 import { blastFigure, blastCaption } from '../blast.js';
 import { ballisticsBlock } from '../ballistics-view.js';
 import { recoilSimBlock } from '../recoil-sim.js';
 import { strikeSimBlock } from '../strike-sim.js';
 import { modeIcon } from '../mode-icons.js';
-import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, lowErgonomicsBadge, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
+import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { stratagemRanges, stratagemTurrets } from '../../data/game-catalog.js';
 import { supportProjectileRecords, propelledModes } from '../../data/support-records.js';
 // Emplacements' rounds for the detailed stats only (user request 2026-11-26), not for the combat range falloff: the
@@ -20,6 +20,7 @@ const DETAIL_RECORDS = { 'hmg-emplacement': { standard: 'E/MG-101_P' }, 'at-empl
 import { warbondChip } from '../warbond-chip.js';
 import { bindTips, tipLabel } from '../tips.js';
 import { recoilStats, gameErgonomics } from '../recoil-shared.js';
+import { chip, placed, chipRow, lowErgonomicsChip } from '../chips.js';
 import { L, T, lang } from '../../core/i18n.js';
 import { timingOf, modulesOn, setModulesOn, sentryLoadOf } from '../../core/modules.js';
 import { stratagemEffects } from '../../data/planet-stratagem-effects.js';
@@ -349,11 +350,6 @@ function ammoCells(item) {
 }
 
 // Reload tags beside the hole tag (user request 2026-11-24): the Stationary Reload trait, and a teammate's assisted reload.
-const reloadTags = item => {
-  const r = stratagemStats[item.id]?.reload;
-  return html`${r?.stationary ? badge(L('정지 재장전', 'Stationary reload')) : ''}${r?.assisted != null || r?.assistedPerClip != null ? badge(L('장전 지원', 'Assisted reload')) : ''}`;
-};
-
 // Support weapon reload from the wiki infobox (stratagem-stats.js reload): from empty, with rounds left, by a teammate
 // from the backpack, a clip-fed weapon's clips, and the Stationary Reload trait (user request 2026-11-24).
 function reloadCell(item) {
@@ -760,7 +756,7 @@ export function stratagemDetail(item, { demolition = false, force = null, header
     : html`${timing}${firing}${base}${blasts}${strikeSim}${spread}${durability}${defense}${ballistics}${recoilSim}${changes}`;
   const heroHead = html`<div class="detail-id${expandable && !item.input ? ' item-detail-actions' : ''}"><img class="strat-icon large" src="${stratagemIcons[item.id]?.src}" alt="" width="64" height="64">
       <div><h2 id="${titleId}">${item.name}</h2><p>${subtitle(item)}</p>
-      <div class="chips" style="margin-top:6px">${badge(cat.name, 'outline')}${warbondChip('arsenal', item.id)}${charge ? badge(`AP ${charge[0].ap}~${charge[1].ap} · ${apBandOf(charge[0]).name}~${apBandOf(charge[1]).name}`, 'accent') : item.ap != null ? badge(`AP ${item.ap} · ${apBandOf(item).name}`, 'accent') : ''}${item.tags.map(tag => badge(tag))}${stratagemStats[item.id]?.oneHanded ? badge(L('한손', 'One-handed')) : ''}${lowErgonomicsBadge(gameErgonomics(`arsenal/${item.id}`) ?? stratagemStats[item.id]?.ergonomics)}${stratagemStats[item.id]?.chargeUp ? badge(L('차지업', 'Charge-up')) : ''}${holeTag(item)}${reloadTags(item)}</div>${holeNote(item)}</div>
+      <div class="chips" style="margin-top:6px">${chipRow(stratagemChips(item, charge))}</div>${holeNote(item)}</div>
       ${expandable && !item.input ? itemDetailToggle(expanded) : ''}</div>
     ${item.input ? html`<div class="item-detail-actions item-detail-strat-bar"><div class="block"><h3>${L('호출 코드', 'Stratagem code')}</h3>${keycaps(item.input, 'large')}</div>${expandable ? itemDetailToggle(expanded) : ''}</div>` : ''}
     <p class="item-detail-summary" style="font-size:16px">${item.summary}</p>`;
@@ -829,8 +825,23 @@ export async function loadDemolition() {
 }
 const holeTag = item => {
   const tier = bugHoleTier(item.id);
-  return tier ? html`<span class="badge outline hole-tag" title="${tier === 'conditional' ? HOLE_CONDITIONS[item.id] : HOLE_TAGS[tier][1]}">${HOLE_TAGS[tier][0]}</span>` : '';
+  return tier ? chip('ability', HOLE_TAGS[tier][0], { title: tier === 'conditional' ? HOLE_CONDITIONS[item.id] : HOLE_TAGS[tier][1] }) : null;
 };
+// The stratagem's chips by role (chips.js orders them): its tags' elements as elements ('폭발' reads '폭발성', as on the
+// gear), '한손무기' as the one-handed trait, the other tags as traits (user decision 2026-12-08).
+const TAG_ELEMENTS = new Set(['아크', '화염', '가스']);
+function stratagemChips(item, charge) {
+  const stats = stratagemStats[item.id] ?? {};
+  const ap = charge ? `AP ${charge[0].ap}~${charge[1].ap} · ${apBandOf(charge[0]).name}~${apBandOf(charge[1]).name}` : item.ap != null ? `AP ${item.ap} · ${apBandOf(item).name}` : null;
+  const r = stats.reload;
+  return [
+    chip('class', categoryOf(item.category).name), placed('source', warbondChip('arsenal', item.id)), ap && chip('pen', ap),
+    ...item.tags.map(tag => tag === '폭발' ? chip('element', L('폭발성', 'Explosive'), { tone: '' }) : TAG_ELEMENTS.has(tag) ? chip('element', tag) : tag === '한손무기' ? chip('trait', L('한손', 'One-handed')) : chip('trait', tag)),
+    stats.oneHanded && chip('trait', L('한손', 'One-handed')), stats.chargeUp && chip('trait', L('차지업', 'Charge-up')),
+    r?.stationary && chip('trait', L('정지 재장전', 'Stationary reload')), (r?.assisted != null || r?.assistedPerClip != null) && chip('trait', L('장전 지원', 'Assisted reload')),
+    holeTag(item), lowErgonomicsChip(gameErgonomics(`arsenal/${item.id}`) ?? stats.ergonomics),
+  ];
+}
 const holeNote = item => bugHoleTier(item.id) === 'conditional' ? html`<p class="note" style="margin-top:6px">${HOLE_CONDITIONS[item.id]}</p>` : '';
 
 function openDetail(id, keepScroll = false) {

@@ -404,6 +404,9 @@ main[aria-busy] { opacity: .5; transition: opacity .2s .15s; }
 .badge.unknown { background: var(--unknown-soft); color: var(--unknown); }
 .badge.accent { background: var(--accent-soft); color: var(--accent-text); }
 .badge.outline { background: transparent; border: 1px solid var(--line-strong); }
+/* Chip roles (chips.js, user decision 2026-12-08): what an item can destroy, and what makes it awkward. */
+.badge.ability { background: var(--kill-soft); color: var(--kill); }
+.badge.caution { background: transparent; border: 1px dashed var(--blocked); color: var(--blocked); }
 /* Explosion marker: the Helldivers Wiki 'Damage Explosion Icon' (Dogo314, CC BY-NC-SA 4.0), one 830-byte file, cached once. */
 .ico-blast { display: inline-block; width: 1.1em; height: .95em; margin-right: 3px; vertical-align: -.12em; background: url('../assets/icons/damage-explosion.svg') center / contain no-repeat; }
 /* Arc and gas markers: the wiki's 'Damage Arc Icon' and 'Damage Gas Icon' (Dogo314, CC BY-NC-SA 4.0), same size as the blast marker. */
