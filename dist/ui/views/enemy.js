@@ -3,13 +3,14 @@
 // any weapon for part-by-part detail.
 import { enemies, weaponProfiles, unsupportedWeapons, damageSource } from '../../data/combat-data.js';
 import { bindTips, tipLabel } from '../tips.js';
-import { stickyInTop } from '../sheet-top.js';
+import { stickyInTop, topBarButton } from '../sheet-top.js';
 import { personalProfiles, personalUnsupported } from '../../core/personal-combat.js';
 import { personalWeapons } from '../../data/personal-weapons.js';
 import { weaponImages } from '../../data/weapon-images.js';
 import { pickerEnemyImages } from '../../data/selector-images.js';
-import { renderGallery } from '../../data/enemy-render-images.js';
-import { wikiIcons } from '../../data/wiki-icons.js';
+import { renderGallery, renderMoreModels } from '../../data/enemy-render-images.js';
+import { modelTabName } from './enemy-model-names.js';
+import { stratagemIcons } from '../../data/stratagem-icons.js';
 import { enemyPages, difficultyNames } from '../../data/enemy-pages.js';
 import { ignitionOf } from '../../data/enemy-ignition.js';
 import { enemyGameStats, helldiverStats } from '../../data/game-catalog.js';
@@ -28,6 +29,7 @@ import { num, pct, unitOf, outcomeOf, countText, attackStats, assumptionText, ai
 import { html, raw, render, $, $$, icon, badge, external } from '../dom.js';
 import { L, T, lang } from '../../core/i18n.js';
 import { displayName } from '../gear-shared.js';
+import { modeIcon } from '../mode-icons.js';
 
 const FACTIONS = ['테르미니드', '오토마톤', '일루미닛'];
 const DEFAULT_ENEMY = 'charger';
@@ -88,7 +90,7 @@ const rangeFor = mode => (fallsWithRange(mode) && hitsDirect(mode) ? state.dista
 // request 2026-11-26), scattering bomblets and fragments at 20 %; the data's own default wins when present.
 const HIT_KINDS = {
   pellets: { noun: L('펠릿', 'pellets'), unit: L('개', ''), per: L('한 발에', 'per shot'), pct: 50, why: L('펠릿은 퍼지므로 기본은 절반(반올림)이 맞는다고 계산합니다. 가까이서 큰 부위를 쏘면 더 맞고, 멀거나 작은 부위면 덜 맞으니 명중률을 바꿔 다시 볼 수 있습니다.', 'Pellets spread, so by default half of them (rounded) hit. Close up on a big part more land, at range or on a small part fewer, so you can change the hit rate to check again.') },
-  arcs: { noun: L('아크', 'arcs'), unit: L('회', ''), per: L('한 발에', 'per shot'), pct: 100, why: L('기본은 아크가 모두 이 적에게 닿는다고 계산합니다(위키 피해 수치와 같은 기준). 주변 적에게 튀면 일부만 맞습니다.', 'By default every arc reaches this enemy (the same basis as the wiki damage numbers). Arcs that jump to nearby enemies mean fewer hits.') },
+  arcs: { noun: L('아크', 'arcs'), unit: L('회', ''), per: L('한 발에', 'per shot'), pct: 100, why: L('기본은 아크가 모두 이 적에게 닿는다고 계산합니다. 주변 적에게 튀면 일부만 맞습니다.', 'By default every arc reaches this enemy (the same basis as the wiki damage numbers). Arcs that jump to nearby enemies mean fewer hits.') },
   bomblets: { noun: L('자탄', 'bomblets'), unit: L('개', ''), per: L('한 발에', 'per shot'), pct: 20, why: L('자탄은 넓게 흩어져 한 부위에 다 맞는 일이 드물어 기본은 20%로 계산합니다. 0%는 주탄만 계산합니다.', 'Bomblets scatter widely and rarely all hit one part, so the default is 20%. 0% counts the main projectile only.') },
   shrapnel: { noun: L('파편', 'fragments'), unit: L('개', ''), per: L('폭발 1회에', 'per explosion'), pct: 20, why: L('파편은 사방으로 흩어져 기본은 20%로 계산합니다. 0%로 두면 파편을 빼고 직격·폭발만 계산합니다.', 'Fragments fly in every direction, so the default is 20%. At 0% only the impact and explosion are counted.') },
 };
@@ -188,7 +190,7 @@ const portrait = (enemy, cls = '', eager = false) => {
 const thumbShape = image => image.height > image.width * 4 ? ' tall' : image.width > image.height * 4 ? ' long' : '';
 const weaponIcon = (id, size = 34) => weaponImages[id]
   ? html`<span class="w-thumb${thumbShape(weaponImages[id])}" style="width:${size}px;height:${size}px"><img src="${weaponImages[id].src}" alt="" loading="lazy" decoding="async"${thumbShape(weaponImages[id]) === ' tall' ? raw(` style="height:${Math.round(size * 1.25)}px"`) : ''}></span>`
-  : html`<img class="strat-icon" style="width:${size}px;height:${size}px" src="${wikiIcons[id]?.src}" alt="" width="${size}" height="${size}" loading="lazy">`;
+  : html`<img class="strat-icon" style="width:${size}px;height:${size}px" src="${stratagemIcons[id]?.src}" alt="" width="${size}" height="${size}" loading="lazy">`;
 
 function renderPicker() {
   const q = state.q;
@@ -201,6 +203,7 @@ function renderPicker() {
     : html`<p class="empty" style="padding:24px 8px">${L('찾는 적이 없습니다.', 'No enemy found.')}</p>`);
   for (const button of $$('[data-faction-filter]', root)) button.setAttribute('aria-pressed', String(button.dataset.factionFilter === state.faction));
   $('.picker', root).classList.toggle('collapsed', !state.pickerOpen);
+  $('[data-picker-toggle]', root).setAttribute('aria-expanded', String(state.pickerOpen));
   $('#picker-current', root).textContent = T(enemyById.get(state.enemy).name);
 }
 
@@ -260,7 +263,12 @@ function renderExtraPanels(enemy) {
   loadExtra().then(mod => {
     if (gen !== extraGen || ctx.route.view !== 'enemy' || state.enemy !== enemy.id) return;
     render(box, html`${mod.partInfo(enemy, state.partsOpen)}${mod.attacks(enemy, state.attacksOpen)}`);
-  }).catch(console.error);
+  }).catch(error => {
+    // The shells say so in place of 'Loading…'; another enemy fetches the module again.
+    console.error(error);
+    if (gen !== extraGen || ctx.route.view !== 'enemy' || state.enemy !== enemy.id) return;
+    for (const note of $$('p.faint', box)) note.textContent = L('불러오지 못했습니다. 연결을 확인한 뒤 새로 고침해 주세요.', 'This could not be loaded. Check your connection and reload the page.');
+  });
 }
 
 function hero(enemy) {
@@ -292,7 +300,7 @@ function hero(enemy) {
   </section>
   ${enemy.shield ? html`<label class="toggle" style="margin-top:12px"><input type="checkbox" data-shield ${state.shield ? raw('checked') : ''}>
     <div><b>${icon('shield', 16)} ${enemy.shield.label || (enemy.shield.kind === 'energy' ? L('보호막을 제거한 상태로 계산', 'Calculate with the shield down') : L('방패를 피해 부위에 닿는 상태로 계산', 'Calculate hits that get past the shield'))}</b>
-    <span>${enemy.shield.kind === 'energy' ? L('보호막', 'Shield') : L('방패', 'Shield')} ${enemy.shield.infiniteHealth ? L('파괴 불가', 'indestructible') : L(`체력 ${num(enemy.shield.hp)}`, `health ${num(enemy.shield.hp)}`)}${Number.isFinite(enemy.shield.armor) ? L(` · 장갑 ${enemy.shield.armor}`, ` · armor ${enemy.shield.armor}`) : ''}. ${enemy.shield.note}</span></div></label>` : ''}`;
+    <span>${enemy.shield.kind === 'energy' ? L('보호막', 'Shield') : L('방패', 'Shield')} ${enemy.shield.infiniteHealth ? L('파괴 불가', 'indestructible') : L(`체력 ${num(enemy.shield.hp)}`, `health ${num(enemy.shield.hp)}`)}${Number.isFinite(enemy.shield.armor) ? L(` · 장갑 ${enemy.shield.armor}`, ` · armor ${enemy.shield.armor}`) : ''}.${enemy.shield.note ? ` ${enemy.shield.note}` : ''}</span></div></label>` : ''}`;
 }
 
 // The quickest kill that needs a prerequisite first (e.g. the Impaler's face
@@ -317,7 +325,7 @@ function rankRow(entry, selected, large = false, noFatal = false) {
   let part = '', hits = html`<span class="hits dim">—</span>`, tag = '';
   if (status === 'route') {
     const outcome = outcomeOf(entry.best);
-    const aside = entry.reference ? L(`위키 전술: ${entry.reference.target} ${entry.reference.hits}${unit}`, `Wiki tactic: ${T(entry.reference.target)} ${entry.reference.hits}${unitOf(entry.mode, entry.reference.hits).unit}`)
+    const aside = entry.reference ? L(`전술: ${entry.reference.target} ${entry.reference.hits}${unit}`, `Tactic: ${T(entry.reference.target)} ${entry.reference.hits}${unitOf(entry.mode, entry.reference.hits).unit}`)
       : entry.spear ? L('직접 락온 불가 · 참고값', 'No direct lock-on · reference only')
       : entry.best.accumulated ? L('누적 처치 · 덩어리를 차례로 터뜨림', 'Cumulative kill · pop the lumps in turn')
       : entry.best.blastRoute ? L('폭발이 주변 부위에도 닿는 것까지 합산', 'Counts the parts around it the blast also hits')
@@ -441,7 +449,7 @@ function partCard(row, enemy, mode, isBest) {
 function wikiReferenceBlock(reference, unit) {
   if (!reference) return '';
   const x = reference.explanation;
-  return html`<div class="callout info wiki-ref"><h3>${L(`위키 전술: ${reference.target} 명중 시 ${num(reference.hits)}${unit} ${outcomeOf({ outcome: reference.outcome, target: {} }).label}`, `Wiki tactic: ${num(reference.hits)}${unit} on ${T(reference.target)} · ${outcomeOf({ outcome: reference.outcome, target: {} }).label}`)}</h3>
+  return html`<div class="callout info wiki-ref"><h3>${L(`전술: ${reference.target} 명중 시 ${num(reference.hits)}${unit} ${outcomeOf({ outcome: reference.outcome, target: {} }).label}`, `Tactic: ${num(reference.hits)}${unit} on ${T(reference.target)} · ${outcomeOf({ outcome: reference.outcome, target: {} }).label}`)}</h3>
     <p>${reference.note}</p>
     ${x ? html`<details class="disclosure" style="margin-top:8px"><summary>${L('왜 가능한가 — 여러 부위 동시 피격 가정', 'Why it works — assumes several parts are hit at once')}</summary><div>
       <p>${x.intro}</p><ul class="notes">${x.attacks.map(item => html`<li>${item}</li>`)}</ul>
@@ -449,7 +457,7 @@ function wikiReferenceBlock(reference, unit) {
       <tfoot><tr><th colspan="2">${L('가정 합계', 'Assumed total')}</th><td>${num(x.total)}</td></tr></tfoot></table>
       <ul class="notes">${x.notes.map(item => html`<li>${item}</li>`)}</ul>
       <p class="sources">${x.sources.map(source => external(source.url, source.label))}</p></div></details>` : ''}
-    <p class="sources" style="margin-top:6px">${external(reference.source, L('위키 전술 설명', 'Wiki tactic'))} · ${L('확인', 'checked')} ${reference.checkedAt}</p>
+    <p class="sources" style="margin-top:6px">${external(reference.source, L('위키 전술 설명', 'Wiki tactic'))}</p>
   </div>`;
 }
 
@@ -493,7 +501,7 @@ function assumptionControls(mode) {
 
 function verdict(enemy, weapon, mode, matchup, reference) {
   const unitFor = count => unitOf(mode, count).unit;
-  const label = html`<span class="label">${enemy.name} × ${weapon.name}${mode ? html` · ${mode.name}` : ''}</span>`;
+  const label = html`<span class="label">${enemy.name} × ${weapon.name}${mode ? html` · ${modeName(weapon, mode)}` : ''}</span>`;
   if (!mode || mode.unsupported) {
     return html`<div class="verdict">${label}<h3>${L(`이 ${mode ? '모드' : '무기'}는 정밀 계산을 지원하지 않습니다`, `This ${mode ? 'mode' : 'weapon'} is not supported by the calculator`)}</h3><p>${mode?.unsupported || unsupportedOf(weapon.id) || L('이 무기의 부위별 피해 조건을 아직 검증하지 않았습니다.', 'Its per-part damage has not been verified yet.')} ${L('처치할 수 없다는 뜻은 아닙니다.', 'That does not mean it cannot kill.')}</p></div>`;
   }
@@ -510,7 +518,7 @@ function verdict(enemy, weapon, mode, matchup, reference) {
     </div>`;
   }
   const allShield = matchup.rows.every(row => row.outcome === 'shield');
-  if (allShield) return html`<div class="verdict">${label}<h3>${L('보호막(방패)을 먼저 처리해야 합니다', 'Deal with the shield first')}</h3><p>${enemy.shield.note} ${L('위의 체크를 켜면 제거한 뒤의 횟수를 보여 줍니다.', 'Tick the box above to see the count once it is out of the way.')}</p></div>`;
+  if (allShield) return html`<div class="verdict">${label}<h3>${L('보호막(방패)을 먼저 처리해야 합니다', 'Deal with the shield first')}</h3><p>${enemy.shield.note ? `${enemy.shield.note} ` : ''}${L('위의 체크를 켜면 제거한 뒤의 횟수를 보여 줍니다.', 'Tick the box above to see the count once it is out of the way.')}</p></div>`;
   const pending = matchup.rows.some(row => row.outcome === 'unknown');
   const acc = !pending && noFatalPart(enemy) ? solveAccumulation(enemy, mode, { shieldCleared: state.shield, distance: rangeFor(mode) }) : null;
   if (acc) {
@@ -527,6 +535,15 @@ function verdict(enemy, weapon, mode, matchup, reference) {
   return html`<div class="verdict">${label}<h3>${pending ? L('일부 부위는 자료가 없어 계산을 보류했습니다', 'Some parts lack data, so they were not calculated') : reference ? L('단일 부위로는 처치 경로가 없습니다', 'No kill route through a single part') : L('확인된 부위에서 바로 처치하는 경로가 없습니다', 'No direct kill route through a verified part')}</h3>
     <p>${matchup.rows.some(row => row.conditional && row.outcome === 'kill') ? L('아래에서 선행 조건이 붙은 경로를 확인하세요.', 'See the routes with prerequisites below.') : L('아래에서 관통 가능한 부위와 부위 파괴 결과를 확인하세요.', 'See which parts it can penetrate and break below.')} ${L('이 결과만으로 처치 불가능하다고 단정하지는 않습니다.', 'This alone does not mean it cannot be killed.')}</p></div>`;
 }
+
+// A mode tab as the weapon's own detail names it, with its weapon wheel icon (user request 2026-12-07): a stratagem's
+// variant or firing mode of the same id ('APHET', '대공포탄'), else the calculation's own name (the W.A.S.P.'s hit
+// assumptions, the Meltagun's ranges).
+function modeName(weapon, mode) {
+  const item = stratagemById.get(weapon.id), same = [...(item?.variants ?? []), ...(item?.firingModes ?? [])].find(v => v.id === mode.id);
+  return same ? same.tab || same.name : mode.name;
+}
+const modeLabel = (weapon, mode) => html`${modeIcon(`${stratagemById.has(weapon.id) ? 'arsenal' : 'gear'}/${weapon.id}`, mode.id)}${modeName(weapon, mode)}`;
 
 function matchupSection(enemy, entries) {
   const weapon = weaponById.get(state.weapon) || entries[0].weapon;
@@ -549,7 +566,7 @@ function matchupSection(enemy, entries) {
     <div class="panel" style="padding:16px;display:grid;gap:12px">
       <div class="matchup-head">${weaponIcon(weapon.id, 44)}<div><h2>${weapon.name}</h2><a class="ext" href="${group.link(weapon.id)}">${group.linkLabel}</a></div>
         ${compareToggle(weapon, rawMode)}
-        ${profile?.modes.length > 1 ? html`<div class="segmented" role="group" aria-label="${profile.modes.some(item => item.beam) ? L('거리', 'Range') : L('발사 모드', 'Firing mode')}">${profile.modes.map(item => html`<button type="button" data-mode-pick="${item.id}" aria-pressed="${item.id === rawMode?.id}">${item.name}</button>`)}</div>` : ''}</div>
+        ${profile?.modes.length > 1 ? html`<div class="segmented" role="group" aria-label="${profile.modes.some(item => item.beam) ? L('거리', 'Range') : L('발사 모드', 'Firing mode')}">${profile.modes.map(item => html`<button type="button" data-mode-pick="${item.id}" aria-pressed="${item.id === rawMode?.id}">${modeLabel(weapon, item)}</button>`)}</div>` : ''}</div>
       ${stats.length ? html`<div class="stat-chips">${stats.map(stat => html`<div class="stat-chip"><span>${stat.icon ? html`<span class="ico-${stat.icon}" aria-hidden="true"></span>` : ''}${stat.label}</span><b>${stat.value}</b>${stat.note ? html`<small>${stat.note}</small>` : ''}</div>`)}</div>` : ''}
       ${notes.length ? html`<ul class="notes">${notes.map(note => html`<li>${note}</li>`)}</ul>` : ''}
     </div>
@@ -557,9 +574,43 @@ function matchupSection(enemy, entries) {
     ${verdict(enemy, weapon, mode, matchup, reference)}
     ${wikiReferenceBlock(reference, unitOf(mode, reference?.hits).unit)}
     ${mode && !mode.unsupported ? html`<div class="parts">${matchup.rows.map(row => partCard(row, enemy, mode, row === matchup.best))}</div>` : ''}
+    ${rangeTableBlock(enemy, mode)}
     ${blastSimBlock(enemy, mode)}
-    <p class="sources">${external(enemy.source, L('적 부위 수치', 'Enemy part stats'))} ${external(profile?.source || weapon.source, L('무기 수치', 'Weapon stats'))} ${profile?.extraSource ? external(profile.extraSource, L('광선 세부 수치', 'Beam details')) : ''} ${external(damageSource, L('피해 계산 규칙', 'Damage rules'))}</p>
+    <p class="sources">${profile?.extraSource ? external(profile.extraSource, L('광선 세부 수치', 'Beam details')) : ''} ${external(damageSource, L('피해 계산 규칙', 'Damage rules'))}</p>
   </section>`;
+}
+
+// --- Kill count by shooting distance (user request 2026-12-08): every metre from 0 to the farthest distance button,
+// rows merged while the count and the part stay the same. Counted only while the panel is open (about 200 solves).
+const RANGE_MAX = DISTANCES[DISTANCES.length - 1];
+function killAt(enemy, mode, distance) {
+  const matchup = solveMatchup(enemy, mode, { shieldCleared: state.shield, distance, ...fireOptions(enemy) });
+  const best = matchup.best;
+  if (best) return { hits: best.blastKill ? 1 : best.hits, lowerBound: best.lowerBound, part: best.target.name };
+  if (noFatalPart(enemy) && !matchup.rows.some(row => row.outcome === 'unknown')) {
+    const acc = solveAccumulation(enemy, mode, { shieldCleared: state.shield, distance });
+    if (acc) return { hits: acc.hits, part: L('누적 처치', 'Cumulative kill') };
+  }
+  return null;
+}
+function rangeTableBlock(enemy, mode) {
+  if (!mode || mode.unsupported || (mode.hitCondition && !mode.assumption) || !(fallsWithRange(mode) && hitsDirect(mode))) return '';
+  const rows = [];
+  if (state.rangeTableOpen) {
+    for (let d = 0; d <= RANGE_MAX; d++) {
+      const kill = killAt(enemy, mode, d);
+      const key = kill ? `${kill.hits}|${kill.lowerBound}|${kill.part}` : '';
+      if (rows.length && rows[rows.length - 1].key === key) rows[rows.length - 1].to = d;
+      else rows.push({ key, kill, from: d, to: d });
+    }
+  }
+  const count = kill => { const unit = unitOf(mode, kill.hits).unit; return `${num(kill.hits)}${kill.lowerBound ? L('', '+') : ''}${unit}${kill.lowerBound ? L(' 이상', '') : ''}`; };
+  return html`<details class="block disclosure" data-range-table ${state.rangeTableOpen ? raw('open') : ''}><summary><h3>${L('거리별 처치 횟수', 'Kill count by distance')}</h3></summary>
+    ${rows.length ? html`<div class="compare-scroll" role="region" aria-label="${L('거리별 처치 횟수', 'Kill count by distance')}" tabindex="0"><table class="compare-table ballistic-table">
+      <thead><tr><th scope="col">${L('사격 거리', 'Distance')}</th><th scope="col">${L('처치 횟수', 'To kill')}</th><th scope="col">${L('부위', 'Part')}</th></tr></thead>
+      <tbody>${rows.map(row => html`<tr><th scope="row">${row.from === row.to ? `${row.from}m` : `${row.from}~${row.to}m`}</th><td>${row.kill ? count(row.kill) : L('경로 없음', 'No route')}</td><td>${row.kill?.part ?? ''}</td></tr>`)}</tbody>
+    </table></div>` : ''}
+  </details>`;
 }
 
 // --- Blast part simulation (ui/blast-sim.js, loaded when opened): one blast of this mode placed next to the enemy's
@@ -654,8 +705,7 @@ function openCompare(keepScroll = false) {
   if (compare.picks.length < 2) return;
   const label = L('같은 적 기준 무기 비교', 'Weapon comparison against one enemy');
   if (sheetView) { sheetView = 'compare'; showSheet(compareContent(), label, keepScroll); }
-  else ctx.openSheet(compareContent(), { wide: true, label, keepScroll });
-  stickyBack();
+  else { ctx.openSheet(compareContent(), { wide: true, label, keepScroll }); stickySheet(); }
 }
 let sheetListener = null;
 
@@ -666,6 +716,7 @@ function syncPickerSelection() {
     else button.removeAttribute('aria-current');
   }
   $('.picker', root)?.classList.toggle('collapsed', !state.pickerOpen);
+  $('[data-picker-toggle]', root)?.setAttribute('aria-expanded', String(state.pickerOpen));
   const current = $('#picker-current', root);
   if (current) current.textContent = T(enemyById.get(state.enemy).name);
 }
@@ -697,10 +748,24 @@ function syncUrl() {
 // shows: the calculation, a part's photos or the comparison opened from it (both with a way back).
 // Closing it (or Back) drops the pick.
 let sheetView = null;
+// Full screen for these sheets (user request 2026-12-08), kept while one moves between the math, a part and the
+// comparison; Esc or the button returns to the panel.
+let sheetExpanded = false;
 function showSheet(content, label, keepScroll = false) {
-  ctx.openSheet(content, { wide: true, label, keepScroll, onClose: matchupClosed });
+  ctx.openSheet(content, { wide: true, expanded: sheetExpanded, label, keepScroll, onClose: matchupClosed, onCollapse: () => setSheetExpanded(false) });
+  stickySheet();
 }
+function setSheetExpanded(on) {
+  sheetExpanded = on;
+  $('#sheet').classList.toggle('expanded', on);
+  for (const button of $$('#sheet [data-sheet-expand]')) button.setAttribute('aria-expanded', String(on));
+}
+const expandButton = () => html`<button class="button ghost item-detail-toggle" type="button" data-sheet-expand aria-expanded="${String(sheetExpanded)}">
+    <span class="item-detail-expand">${icon('expand', 16)} ${L('전체 화면', 'Full screen')}</span>
+    <span class="item-detail-collapse">${icon('collapse', 16)} ${L('패널로 돌아가기', 'Back to panel')}</span>
+  </button>`;
 function matchupClosed() {
+  sheetExpanded = false;
   if (!sheetView) return;
   sheetView = null;
   state.weapon = null; state.mode = null; resetAssumption();
@@ -736,15 +801,31 @@ function showMatchupSheet(keepScroll = false) {
 // the three-quarter view from above (the thumbnail's) first (user request 2026-12-03).
 // q34: 45 degrees round from the front, 29 degrees above; eye45: 45 degrees round at eye level (the renders' cameras).
 const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view') };
-const galleryTabs = (enemy, shots) => {
-  const ordered = Object.keys(VIEW_NAMES).map(view => shots.find(shot => shot[0] === view)).filter(Boolean);
-  return html`<div class="segmented view-tabs" role="group" aria-label="${L('구도', 'View')}">${ordered.map(([view], i) => html`<button type="button" data-view-tab="${view}" aria-pressed="${i === 0}">${VIEW_NAMES[view]}</button>`)}</div>
-    ${ordered.map(([view, src, width, height], i) => html`<figure class="view-pane" data-view-pane="${view}"${i ? raw(' hidden') : ''}><img src="${src}" alt="${enemy.name} · ${VIEW_NAMES[view]}" width="${width}" height="${height}" decoding="async"></figure>`)}`;
+// Further models (renderMoreModels: the Stalker cloaked, the Harvester shielded...) by model tabs above the views, laid
+// out as the Demolition tab's pictures (user requests 2026-12-07).
+const galleryTabs = (enemy, models) => {
+  const views = Object.keys(VIEW_NAMES).filter(view => models.some(shots => shots.some(shot => shot[0] === view))), first = views[0];
+  return html`<div class="demo-images-body" data-model="0" data-view="${first}">
+    ${models.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${models.map((_, i) => html`<button type="button" data-gallery-model="${i}" aria-pressed="${i === 0}">${modelTabName(enemy.id, i)}</button>`)}</div>` : ''}
+    <div class="segmented" role="group" aria-label="${L('구도', 'View')}">${views.map(view => html`<button type="button" data-gallery-view="${view}" aria-pressed="${view === first}">${VIEW_NAMES[view]}</button>`)}</div>
+    ${models.map((shots, i) => shots.map(([view, src, width, height]) => html`<figure data-model="${i}" data-view="${view}"${i === 0 && view === first ? '' : raw(' hidden')}><img src="${src}" alt="${enemy.name} · ${VIEW_NAMES[view]}" width="${width}" height="${height}" decoding="async"></figure>`))}
+  </div>`;
 };
+// A model or view tab of the large view shows that model from that side.
+function switchGallery(button) {
+  const box = button.closest('.demo-images-body');
+  if (button.dataset.galleryModel != null) box.dataset.model = button.dataset.galleryModel;
+  else box.dataset.view = button.dataset.galleryView;
+  for (const tab of button.parentElement.querySelectorAll('button')) tab.setAttribute('aria-pressed', String(tab === button));
+  for (const figure of box.querySelectorAll('figure')) figure.hidden = figure.dataset.model !== box.dataset.model || figure.dataset.view !== box.dataset.view;
+}
 // A tab of a sheet's views (data-view-tab, here and in ui/views/enemy-extra.js viewTabs) shows its pane.
 function switchView(button) {
-  const box = button.closest('.sheet-content') ?? button.parentElement.parentElement, key = button.dataset.viewTab;
-  for (const tab of button.parentElement.querySelectorAll('[data-view-tab]')) tab.setAttribute('aria-pressed', String(tab === button));
+  // The tabs' copy in the sheet's top bar works the panes below it and keeps both sets of tabs pressed alike.
+  const inTop = button.closest('.sheet-top');
+  const box = inTop ? $('#sheet-body .sheet-content') : button.closest('.sheet-content') ?? button.parentElement.parentElement, key = button.dataset.viewTab;
+  const tabs = inTop || button.closest('#sheet') ? $$('#sheet [data-view-tab]') : button.parentElement.querySelectorAll('[data-view-tab]');
+  for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.viewTab === key));
   for (const pane of box.querySelectorAll('[data-view-pane]')) pane.hidden = pane.dataset.viewPane !== key;
   for (const hint of box.querySelectorAll('[data-view-hint]')) hint.hidden = hint.dataset.viewHint !== key;
 }
@@ -752,7 +833,7 @@ function openGallery() {
   const enemy = enemyById.get(state.enemy), shots = renderGallery[enemy.id] ?? [];
   ctx.openSheet(html`<div class="sheet-top"><span>${enemy.name} · ${L('2D 이미지', '2D images')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
     <div class="sheet-content image-viewer render-gallery"><h2 id="sheet-title" style="font-size:20px">${enemy.name}</h2>
-      ${galleryTabs(enemy, shots)}
+      ${galleryTabs(enemy, [shots, ...(renderMoreModels[enemy.id] ?? [])])}
     </div>`, { wide: true, label: L(`${enemy.name} 2D 이미지`, `${T(enemy.name)} 2D images`) });
 }
 
@@ -764,7 +845,6 @@ async function openPhotos(targetId) {
   sheetView = 'photo';
   showSheet(content, label);
   lazyModels();
-  stickyBack();
 }
 
 // A part info row in the side sheet: the wiki image large, then every value with the column's note.
@@ -781,10 +861,18 @@ async function openAnatomy(index) {
 // The sheets' 3D models (<model-3d>, ui/views/enemy-extra.js) stay undefined, so nothing loads, until one scrolls into
 // view: then three.js and the model (a few hundred KB) load (user request 2026-12-01: most open a sheet for the photos).
 // Its 'back to the part-by-part math' button, once scrolled away, shows at the left of the sheet's top bar (user requests
-// 2026-12-01).
-function stickyBack() {
+// 2026-12-01), and so do the math's distance buttons and a part's 2D / 3D tabs, left of the full-screen button (user
+// requests 2026-12-08), which sits by the close button from the start.
+function stickySheet() {
   const body = $('#sheet-body');
-  stickyInTop(body, [{ el: $('[data-matchup-back]', body), className: 'sheet-top-back', start: true }]);
+  stickyInTop(body, [
+    { el: $('[data-matchup-back]', body), className: 'sheet-top-back', start: true },
+    { el: $('.matchup-sheet .range-tabs', body), className: 'sheet-top-modes' },
+    { el: $('.view-tabs', body), className: 'sheet-top-modes' },
+  ]);
+  const holder = document.createElement('template');
+  render(holder, expandButton());
+  topBarButton(body, holder.content.firstElementChild ?? holder.firstElementChild);
 }
 function lazyModels() {
   const models = [...$('#sheet').querySelectorAll('model-3d')];
@@ -798,6 +886,17 @@ function lazyModels() {
 }
 
 // --- Lifecycle ----------------------------------------------------------------------------------
+// The enemy list fits the window below where it starts (user request 2026-12-07: on a 1920x1080 screen its foot sat
+// below the fold until the page scrolled): the room from its top to the window's foot, at most its sticky height (CSS).
+let pickerFitBound = false;
+function fitPicker() {
+  const picker = document.querySelector('.enemy-layout > .picker');
+  if (!picker) return;
+  if (getComputedStyle(picker).position !== 'sticky') { picker.style.maxHeight = ''; return; }
+  const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--zoom')) || 1;
+  picker.style.maxHeight = `${Math.max(240, (innerHeight - picker.getBoundingClientRect().top) / zoom - 16)}px`;
+}
+
 export function mount(container, context) {
   root = container; ctx = context;
   // Leaving the page closes the sheet without its handler: start clean.
@@ -822,6 +921,12 @@ export function mount(container, context) {
 
   renderPicker();
   listenToSheet();
+  if (!pickerFitBound) {
+    pickerFitBound = true;
+    addEventListener('scroll', fitPicker, { passive: true });
+    addEventListener('resize', fitPicker);
+  }
+  requestAnimationFrame(fitPicker);
   const input = $('#enemy-q', root);
   input.addEventListener('input', () => { state.q = input.value; renderPicker(); });
   input.addEventListener('keydown', event => {
@@ -840,6 +945,11 @@ export function mount(container, context) {
   if (!blastToggleBound) {
     blastToggleBound = true;
     document.addEventListener('toggle', event => {
+      // The distance table is counted only while open: count it on opening.
+      if (event.target.matches?.('[data-range-table]')) {
+        if (state.rangeTableOpen !== event.target.open) { state.rangeTableOpen = event.target.open; renderMain(); }
+        return;
+      }
       if (!event.target.matches?.('[data-blast-sim]')) return;
       state.blastSimOpen = event.target.open;
       if (state.blastSimOpen) loadBlastSim();
@@ -922,7 +1032,7 @@ function onClick(event) {
     if (weaponById.get(state.weapon)?.group !== state.group) { state.weapon = null; state.mode = null; resetAssumption(); }
     renderMain(); syncUrl();
   } else if (target.dataset.factionFilter != null) { state.faction = target.dataset.factionFilter; renderPicker(); }
-  else if (target.hasAttribute('data-picker-toggle')) { state.pickerOpen = !state.pickerOpen; target.setAttribute('aria-expanded', String(state.pickerOpen)); renderPicker(); if (state.pickerOpen) $('#enemy-q', root).focus(); }
+  else if (target.hasAttribute('data-picker-toggle')) { state.pickerOpen = !state.pickerOpen; renderPicker(); if (state.pickerOpen) $('#enemy-q', root).focus(); }
   else if (target.dataset.weapon) {
     // A new history entry, so Back closes the sheet (update opens it from the URL).
     state.pushedMatchup = true;
@@ -933,12 +1043,14 @@ function onClick(event) {
     state.weapon ||= selectedWeaponId(); state.mode = target.dataset.modePick; resetAssumption(); renderMain(); syncUrl();
   } else if (target.hasAttribute('data-render-gallery')) openGallery();
   else if (target.dataset.viewTab) switchView(target);
+  else if (target.dataset.galleryModel != null || target.dataset.galleryView) switchGallery(target);
   else if (target.dataset.photo) openPhotos(target.dataset.photo);
   else if (target.dataset.anatomy) openAnatomy(Number(target.dataset.anatomy));
   else if (target.dataset.compareAdd) togglePick(target.dataset.compareAdd, target.dataset.compareMode);
   else if (target.hasAttribute('data-compare-clear')) { compare.picks = []; compare.part = ''; renderMain(); }
   else if (target.hasAttribute('data-compare-open')) { compare.part = ''; openCompare(); }
   else if (target.hasAttribute('data-matchup-back')) showMatchupSheet();
+  else if (target.hasAttribute('data-sheet-expand')) setSheetExpanded(!sheetExpanded);
 }
 const resetAssumption = () => { state.assume = { ...DEFAULT_ASSUME }; };
 // The sheet lives outside the page: its buttons and inputs reach the same handlers from here.

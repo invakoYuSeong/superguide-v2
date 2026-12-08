@@ -1,12 +1,12 @@
 // Enemy attacks: dist/data/enemy-weapons.js is what build-enemy-weapons.mjs makes from the wiki
-// loadout boxes, and the rough hit counts follow the wiki armor table (health / (damage x chest x
-// armor factor), rounded up) only for plain single hits. Attacks without a Korean name yet (shown in
+// loadout boxes, and the hit counts follow the wiki armor table (health / (damage x chest x armor
+// factor), rounded up; an exact direct hit for explosions and pellets, seconds for streams). Attacks without a Korean name yet (shown in
 // English) and unused names are only counted as 'to check' (user decision 2026-11-19: do not block deploys).
 import assert from 'node:assert/strict';
 import { enemyWeapons, helldiverArmor } from '../dist/data/enemy-weapons.js';
 import { enemies } from '../dist/data/combat-data.js';
 import { buildEnemyWeapons } from './build-enemy-weapons.mjs';
-import { ARMOR_RATINGS, enemyAttack } from './enemy-weapon-parse.mjs';
+import { ARMOR_RATINGS, enemyAttack, forces } from './enemy-weapon-parse.mjs';
 
 let checks = 0;
 const ok = (value, message) => { assert(value, message); checks++; };
@@ -20,18 +20,34 @@ const ids = new Set(enemies.map(enemy => enemy.id));
 const attacks = Object.entries(enemyWeapons).flatMap(([id, item]) => { ok(ids.has(id), `${id} is an enemy on the enemy view`); return item.attacks; });
 for (const attack of attacks) {
   ok(attack.name === attack.en || /[가-힣]/.test(attack.name), `${attack.en}: a Korean name or the English one`);
-  if (!attack.hits) continue;
-  ok(attack.damage > 0 && attack.explosion == null, `${attack.en}: hit counts only for a plain single hit`);
+  // Every attack has a count except one that does no damage, and fire, acid, splash and webs with no explosion,
+  // whose number the wiki does not say is per what (user decisions 2026-12-07).
+  if (!attack.hits) { ok((attack.noDamage && attack.damage == null && attack.explosion == null) || (['fire', 'corrosive', 'splash', 'web'].includes(attack.damageType) && attack.explosion == null && !attack.damageMin && !attack.pellets), `${attack.en}: a count, or no damage, or an uncounted stream`); continue; }
+  const perHit = attack.hitsKind === 'max' ? (attack.damage ?? 0) + (attack.explosion ?? 0) : attack.damage;
+  ok(perHit > 0 && (attack.hitsKind === 'max') === (attack.explosion != null || attack.damageMin != null || attack.pellets != null || attack.damage == null), `${attack.en}: 'max' exactly when an explosion, pellets or several values`);
   for (const rating of ARMOR_RATINGS) {
-    const taken = attack.damage * helldiverArmor.chest * helldiverArmor.factors[rating];
+    const taken = perHit * helldiverArmor.chest * helldiverArmor.factors[rating];
     const n = attack.hits[rating];
-    ok(n >= 1 && taken * n >= helldiverArmor.health - 1e-9 && taken * (n - 1) < helldiverArmor.health - 1e-9, `${attack.en}: ${n} torso hits at armor ${rating}`);
+    if (attack.hitsKind === 'seconds') ok(n > 0 && taken * n >= helldiverArmor.health - 1e-9 && taken * (n - 0.1) < helldiverArmor.health - 1e-9, `${attack.en}: ${n} s at armor ${rating}`);
+    else ok(n >= 1 && taken * n >= helldiverArmor.health - 1e-9 && taken * (n - 1) < helldiverArmor.health - 1e-9, `${attack.en}: ${n} torso hits at armor ${rating}`);
   }
 }
 // The parser on a fixed sample (not the live wiki values, so a balance patch never stops deploys):
 // 35 ballistic damage against health 125 at armor factors 1.25 / 1 / 0.75 takes 3 / 4 / 5 torso hits.
 const sample = enemyAttack({ title: 'Sample<br>Gun', damage: '{{damage|35 Ballistic Damage}}', ap: '2/2/1/0' }, { health: 125, chest: 1, factors: { 50: 1.25, 100: 1, 150: 0.75 } });
 eq([sample.en, sample.damage, sample.ap, sample.hits], ['Sample Gun', 35, 2, { 50: 3, 100: 4, 150: 5 }], 'attack parser and hit count on a sample box');
-eq(enemyAttack({ title: 'Blast', damage: 'N/A', aoe_damage: '{{damage|explosion|200 Blast Damage|notext}}', aoe_ap: '4/3/4' }, { health: 125, chest: 1, factors: { 50: 1.25, 100: 1, 150: 0.75 } }).hits, null, 'explosions get no hit count');
+const sampleArmor = { health: 125, chest: 1, factors: { 50: 1.25, 100: 1, 150: 0.75 } };
+const pick = attack => [attack.hits, attack.hitsKind];
+eq(pick(enemyAttack({ title: 'Blast', damage: '{{damage|30 Ballistic Damage}}', aoe_damage: '{{damage|explosion|70 Blast Damage|notext}}', aoe_ap: '4/3/4' }, sampleArmor)), [{ 50: 1, 100: 2, 150: 2 }, 'max'], 'a direct hit with its explosion at the center: 100 a hit');
+eq(pick(enemyAttack({ title: 'Flamer', damage: '{{Damage|Fire|60 Fire Damage|notext}}' }, sampleArmor)), [null, undefined], 'a flame stream: no count');
+eq(pick(enemyAttack({ title: 'Beam', damage: '60 Beam DPS' }, sampleArmor)), [{ 50: 1.7, 100: 2.1, 150: 2.8 }, 'seconds'], 'a beam in seconds, one decimal rounded up');
+eq(pick(enemyAttack({ title: 'Scatter', damage: '{{Damage|10/100 Ballistic Damage}} <br> (1x Pellet/ 10x Pellets)' }, sampleArmor)), [{ 50: 1, 100: 2, 150: 2 }, 'max'], 'every pellet');
+eq(enemyAttack({ title: 'Smoke', damage: '0 (Smoke)', aoe_damage: '0 (Smoke)' }, sampleArmor).noDamage, true, 'no damage, no count');
+// Stagger and push (user request 2026-12-07): the values and their parts, without the wiki's own ragdoll notes.
+eq(forces('40 ({{damage|stagger|Ragdolls|notext}})'), [{ value: 40 }], 'a stagger with a ragdoll note');
+eq(forces('35 (Warhead), 30 (Blast) <br> ({{damage|stagger|Both Ragdoll|notext}})'), [{ value: 35, part: 'Warhead' }, { value: 30, part: 'Blast' }], 'a stagger in parts');
+eq(forces('20 (Impact + Blast)'), [{ value: 20 }], 'one value for every hit is no part');
+eq(forces('N/A'), null, 'no value');
+ok(attacks.filter(attack => attack.stagger).length > 200, 'most attacks have a stagger value');
 const toCheck = [built.missing.length && `${built.missing.length} attacks without a Korean name (English shown)`, built.unused.length && `${built.unused.length} unused Korean names`].filter(Boolean);
-console.log(`PASS enemy attacks: ${checks} checks (${Object.keys(enemyWeapons).length} enemies, ${attacks.length} attacks, ${attacks.filter(a => a.hits).length} with a rough hit count)${toCheck.length ? `; to check: ${toCheck.join(', ')} (node scripts/build-enemy-weapons.mjs lists them)` : ''}.`);
+console.log(`PASS enemy attacks: ${checks} checks (${Object.keys(enemyWeapons).length} enemies, ${attacks.length} attacks, ${attacks.filter(a => a.hits).length} with a hit count)${toCheck.length ? `; to check: ${toCheck.join(', ')} (node scripts/build-enemy-weapons.mjs lists them)` : ''}.`);
