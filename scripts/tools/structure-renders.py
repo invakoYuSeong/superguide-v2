@@ -101,7 +101,9 @@ THUMB_SIDE = 280
 # Gateway's with its portal lit (_fx) and the landed Warp Ship's with its shield glow (_active).
 RENDER_OF = {"il_teslatower": "il_teslatower_active", "il_laser_tower": "il_laser_tower_active", "il_monolith": "il_monolith_fx", "cy_detector_tower": "cy_detector_tower_active",
              # The Cooling Tower with its effects off (user request 2026-12-03).
-             "cyborg_cooling_structure": "cyborg_cooling_structure_off"}
+             "cyborg_cooling_structure": "cyborg_cooling_structure_off",
+             # The Fabricators with their effects on, as the HD2 project's viewer shows them first (user request 2026-12-08).
+             "cyborg_spawner_factory": "cyborg_spawner_factory_active", "colony_cyborg_spawner": "colony_cyborg_spawner_active"}
 # Models whose front is another side (user requests 2026-12-03): each view taken from the render named here (None: left
 # out). The Disruptor battery faces its far side (side_left), the views turning with it; the Terrorist Memorials face
 # their back, the quarter and three-quarter views rendered from behind by the HD2 project (2026-12-03).
