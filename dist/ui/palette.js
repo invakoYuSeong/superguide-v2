@@ -8,19 +8,22 @@ import { L, T, lang } from '../core/i18n.js';
 const LIMIT = 8;
 
 export async function createPalette(ctx) {
+  // The weapons, armor, warbonds, superstore, enemies, structures and faction guides come as one slim file of the
+  // fields used here (search-data.js,
+  // scripts/build-search-data.mjs; user request 2026-12-08), not their full data.
   const [
-    { enemies }, { structures }, { factionGuides, factionSides }, { pickerEnemyImages, pickerStructureImages }, { stratagemIcons },
-    { personalWeapons }, { weaponImages }, { displayName }, { warbonds, warbondTiers }, { warbondImages },
-    { armors, armorPassives, armorWeights }, { armorImages }, { boosters }, { shipModuleSections },
-    planetData, { biomeImages }, { hazardImages }, { superstorePages }, { warbondItemImages },
+    { stratagemIcons }, { searchData }, { warbondImages }, { boosters }, { shipModuleSections },
+    planetData, { biomeImages }, { hazardImages },
   ] = await Promise.all([
-    import('../data/combat-data.js'), import('../data/structures.js'), import('../data/faction-data.js'),
-    import('../data/selector-images.js'), import('../data/stratagem-icons.js'),
-    import('../data/personal-weapons.js'), import('../data/weapon-images.js'), import('./gear-shared.js'),
-    import('../data/warbonds.js'), import('../data/warbond-images.js'),
-    import('../data/armor.js'), import('../data/armor-images.js'), import('../data/boosters.js'), import('../data/ship-module-upgrades.js'),
-    import('../data/planets.js'), import('../data/biome-images.js'), import('../data/hazard-images.js'), import('../data/superstore.js'), import('../data/warbond-item-images.js'),
+    import('../data/stratagem-icons.js'),
+    import('../data/search-data.js'), import('../data/warbond-images.js'), import('../data/boosters.js'), import('../data/ship-module-upgrades.js'),
+    import('../data/planets.js'), import('../data/biome-images.js'), import('../data/hazard-images.js'),
   ]);
+  const { gear: personalWeapons, passives: armorPassives, armor: armors, weights: armorWeights, tiers: warbondTiers, warbonds, warbondItems, storeItems,
+    enemies, structures, factionGuides, factionSides } = searchData;
+  // As gear-shared.js displayName (that module loads the full weapon data).
+  const displayName = w => L(w.name || w.en, w.en || w.name);
+  const bondById = new Map(warbonds.map(bond => [bond.id, bond]));
   const tierById = new Map(warbondTiers.map(tier => [tier.id, tier.name]));
   const tierName = id => T(tierById.get(id) || id);
   const passiveById = new Map(armorPassives.map(p => [p.id, p]));
@@ -46,21 +49,21 @@ export async function createPalette(ctx) {
   ];
   const groups = [
     { id: 'stratagems', name: L('스트라타젬', 'Stratagems'), items: stratagems.map(item => ({ fields: stratagemFields(item), label: T(item.name), sub: withEn(categoryOf(item.category).name, item.en), image: stratagemIcons[item.id]?.src, route: { view: 'arsenal', id: item.id } })) },
-    { id: 'gear', name: L('장비', 'Gear'), items: personalWeapons.map(item => ({ fields: { names: personalNames(item), text: [GEAR_GROUP[item.category]] }, label: displayName(item), sub: withEn(GEAR_GROUP[item.category], item.en), image: weaponImages[item.id]?.src, route: { view: 'gear', id: item.id } })) },
+    { id: 'gear', name: L('장비', 'Gear'), items: personalWeapons.map(item => ({ fields: { names: personalNames(item), text: [GEAR_GROUP[item.category]] }, label: displayName(item), sub: withEn(GEAR_GROUP[item.category], item.en), image: item.image, route: { view: 'gear', id: item.id } })) },
     // Armor passives: the armor tab showing that passive's sets (#/gear?tab=armor&p=<passive>).
     { id: 'passives', name: L('방어구 패시브', 'Armor passives'), items: armorPassives.map(item => {
       const count = armorCountByPassive.get(item.id) || 0;
-      return { fields: { names: [item.name, item.en], text: item.effects.flatMap(effect => [effect.name, effect.en]) }, label: T(item.name), sub: withEn(L(`방어구 패시브 · ${count}종`, `Armor passive · ${count} ${count === 1 ? 'set' : 'sets'}`), item.en), image: armorImages[item.icon]?.src, route: { view: 'gear', query: { tab: 'armor', p: item.id } } };
+      return { fields: { names: [item.name, item.en], text: item.effects.flatMap(effect => [effect.name, effect.en]) }, label: T(item.name), sub: withEn(L(`방어구 패시브 · ${count}종`, `Armor passive · ${count} ${count === 1 ? 'set' : 'sets'}`), item.en), image: item.image, route: { view: 'gear', query: { tab: 'armor', p: item.id } } };
     }) },
     { id: 'armor', name: L('방어구', 'Armor'), items: armors.map(item => {
       const passive = passiveById.get(item.passive);
       const weight = weightById.get(item.weight);
-      return { fields: { names: [item.name, item.en, item.code].filter(Boolean), text: [passive?.name, passive?.en, weight?.name] }, label: T(item.name), sub: withEn(`${T(weight?.name ?? '')} · ${T(passive?.name ?? '')}`, item.en), image: armorImages[item.image]?.src, route: { view: 'gear', query: { tab: 'armor', a: item.id } } };
+      return { fields: { names: [item.name, item.en, item.code].filter(Boolean), text: [passive?.name, passive?.en, weight?.name] }, label: T(item.name), sub: withEn(`${T(weight?.name ?? '')} · ${T(passive?.name ?? '')}`, item.en), image: item.image, route: { view: 'gear', query: { tab: 'armor', a: item.id } } };
     }) },
     { id: 'boosters', name: L('부스터', 'Boosters'), items: boosters.map(item => ({ fields: { names: [item.name, item.en], text: [item.description, item.descriptionEn, item.detail].filter(Boolean) }, label: T(item.name), sub: withEn(L('부스터', 'Booster'), item.en), image: item.icon.src, route: { view: 'gear', query: { tab: 'boosters', b: item.id } } })) },
     { id: 'modules', name: L('함선 모듈', 'Ship modules'), items: shipModuleSections.flatMap(section => section.modules.map(item => ({ fields: { names: [item.name, item.en], text: [section.name, section.en, item.effect, item.effectEn] }, label: L(item.name, item.en), sub: withEn(L(`${section.name} ${item.tier}단계`, `${section.en}, tier ${item.tier}`), item.en), image: section.icon?.src, route: { view: 'arsenal', query: { tab: 'modules', u: item.id } } }))) },
-    { id: 'enemies', name: L('적', 'Enemies'), items: enemies.map(item => ({ fields: { names: [item.name, T(item.name), item.id.replaceAll('-', ' ')], text: [item.faction, T(item.faction)] }, label: T(item.name), sub: `${T(item.faction)} · ${L('무기별 탄수 비교', 'shots to kill by weapon')}`, image: pickerEnemyImages[item.id]?.src, route: { view: 'enemy', id: item.id } })) },
-    { id: 'structures', name: L('시설', 'Structures'), items: structures.map(item => ({ fields: { names: [item.name, T(item.name)], text: [item.faction, T(item.faction), item.tip, T(item.tip)] }, label: T(item.name), sub: `${T(item.faction)} · ${L('철거 방법', 'how to demolish')}`, image: pickerStructureImages[item.id]?.src, route: { view: 'demolition', query: { s: item.id } } })) },
+    { id: 'enemies', name: L('적', 'Enemies'), items: enemies.map(item => ({ fields: { names: [item.name, T(item.name), item.id.replaceAll('-', ' ')], text: [item.faction, T(item.faction)] }, label: T(item.name), sub: `${T(item.faction)} · ${L('무기별 탄수 비교', 'shots to kill by weapon')}`, image: item.image, route: { view: 'enemy', id: item.id } })) },
+    { id: 'structures', name: L('시설', 'Structures'), items: structures.map(item => ({ fields: { names: [item.name, T(item.name)], text: [item.faction, T(item.faction), item.tip, T(item.tip)] }, label: T(item.name), sub: `${T(item.faction)} · ${L('철거 방법', 'how to demolish')}`, image: item.image, route: { view: 'demolition', query: { s: item.id } } })) },
     { id: 'factions', name: L('팩션', 'Factions'), items: factionGuides.map(item => {
       const side = sideById.get(item.side);
       return { fields: { names: [item.name, item.en], text: [item.intro, T(item.intro)] }, label: L(item.name, item.en || T(item.name)), sub: `${T(side.name)} · ${L('추천 장비', 'recommended loadout')}`, image: side.icon, route: { view: 'factions', id: item.id } };
@@ -68,15 +71,14 @@ export async function createPalette(ctx) {
     { id: 'warbonds', name: L('전쟁 채권', 'Warbonds'), items: warbonds.map(item => ({ fields: { names: [item.name, item.en, ...collabKeywords(item.id)], text: [tierName(item.tier)], keywords: collabKeywords(item.id) }, label: T(item.name), sub: withEn(`${tierName(item.tier)} · ${item.date}`, item.en), image: warbondImages[item.id]?.src, route: { view: 'warbonds', id: item.id } })) },
     // Warbond tiles that have no page of their own elsewhere (cosmetics, helmets, boosters...): open their
     // warbond and mark the tile (f=<page>-<n>, the n-th tile of that page).
-    { id: 'warbond-items', name: L('전쟁 채권 항목', 'Warbond items'), items: warbonds.flatMap(bond => bond.pages.flatMap(page => page.items
-      .map((item, i) => [item, `${page.number}-${i + 1}`]).filter(([item]) => !item.ref && item.kind !== 'super-credits')
-      .map(([item, cell]) => ({ fields: { names: [item.ko, item.name].filter(Boolean), text: [kindName(item.kind), bond.name, bond.en] }, label: item.ko ? L(item.ko, item.name) : item.name,
-        sub: `${kindName(item.kind)} · ${T(bond.name)}`, image: warbondItemImages[item.image]?.src, route: { view: 'warbonds', id: bond.id, query: { f: cell } } })))) },
+    { id: 'warbond-items', name: L('전쟁 채권 항목', 'Warbond items'), items: warbondItems.map(item => {
+      const bond = bondById.get(item.bond);
+      return { fields: { names: [item.ko, item.name].filter(Boolean), text: [kindName(item.kind), bond.name, bond.en] }, label: item.ko ? L(item.ko, item.name) : item.name,
+        sub: `${kindName(item.kind)} · ${T(bond.name)}`, image: item.image, route: { view: 'warbonds', id: bond.id, query: { f: item.cell } } };
+    }) },
     // Superstore cosmetics (its weapons and armor are found under Gear and Armor), tile marked the same way.
-    { id: 'superstore', name: L('슈퍼 스토어', 'Superstore'), items: superstorePages.flatMap(page => page.items
-      .map((item, i) => [item, `${page.number}-${i + 1}`]).filter(([item]) => !item.ref && item.kind !== 'weapon')
-      .map(([item, cell]) => ({ fields: { names: [item.ko, item.base, item.name].filter(Boolean), text: [kindName(item.kind)] }, label: item.ko ? L(item.ko, item.base) : item.base,
-        sub: `${kindName(item.kind)} · ${item.cost} SC`, image: warbondItemImages[item.image]?.src, route: { view: 'superstore', query: { f: cell } } }))) },
+    { id: 'superstore', name: L('슈퍼 스토어', 'Superstore'), items: storeItems.map(item => ({ fields: { names: [item.ko, item.base, item.name].filter(Boolean), text: [kindName(item.kind)] }, label: item.ko ? L(item.ko, item.base) : item.base,
+        sub: `${kindName(item.kind)} · ${item.cost} SC`, image: item.image, route: { view: 'superstore', query: { f: item.cell } } })) },
     // Planet tab cards: open the tab and mark the card (b=).
     { id: 'planet-info', name: L('행성 정보', 'Planet info'), items: PLANET_TABS.flatMap(([tab, tabName, lists]) => lists.flat().map(item => ({
       fields: { names: [item.name, item.en].filter(Boolean), text: [tabName, item.description, item.descriptionEn, ...(item.detail ?? [])].filter(Boolean) },

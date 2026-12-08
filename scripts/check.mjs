@@ -29,3 +29,4 @@ await import('./test-planets.mjs');
 await import('./test-enemy-pages.mjs');
 await import('./test-game-names.mjs');
 await import('./test-i18n.mjs');
+await import('./test-search-data.mjs');
