@@ -34,6 +34,8 @@
   --terminid: #ffc100;
   --automaton: #fe6d72;
   --illuminate: #da9fff;
+  /* The Hellbomb mark: the game icon's corner colour; the light theme takes it darker, 3:1 on white (user decision 2026-12-08). */
+  --hellbomb: #c9b269;
   /* Stratagem categories in the hues of their in-game permit (offensive vermilion, defensive green, supply sky
      blue, mission yellow), shades apart within a family (user decision 2026-11-23). */
   --c-support: #5ab4ff; --c-orbital: #f0604a; --c-eagle: #ff9a7a; --c-defense: #8fd16a;
@@ -65,7 +67,7 @@
     --break: #1f6fc2; --break-soft: rgba(31, 111, 194, .1);
     --blocked: #c93434; --blocked-soft: rgba(201, 52, 52, .09);
     --unknown: #66717b; --unknown-soft: rgba(102, 113, 123, .1);
-    --terminid: #8a6800; --automaton: #dd0209; --illuminate: #a310ff;
+    --terminid: #8a6800; --automaton: #dd0209; --illuminate: #a310ff; --hellbomb: #ac923e;
     --c-support: #1f7fcf; --c-orbital: #c8402a; --c-eagle: #e0734f; --c-defense: #4b8f2a;
     --c-backpack: #2fa0c8; --c-vehicle: #3a5cc0; --c-mission: #b88a00;
     --w-light: #1a86c2; --w-medium: #4b8f2a; --w-heavy: #d4492a;
@@ -85,7 +87,7 @@
   --break: #1f6fc2; --break-soft: rgba(31, 111, 194, .1);
   --blocked: #c93434; --blocked-soft: rgba(201, 52, 52, .09);
   --unknown: #66717b; --unknown-soft: rgba(102, 113, 123, .1);
-  --terminid: #8a6800; --automaton: #dd0209; --illuminate: #a310ff;
+  --terminid: #8a6800; --automaton: #dd0209; --illuminate: #a310ff; --hellbomb: #ac923e;
   --c-support: #1f7fcf; --c-orbital: #c8402a; --c-eagle: #e0734f; --c-defense: #4b8f2a;
   --c-backpack: #2fa0c8; --c-vehicle: #3a5cc0; --c-mission: #b88a00;
   --w-light: #1a86c2; --w-medium: #4b8f2a; --w-heavy: #d4492a;
@@ -1065,7 +1067,7 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 /* The mission's Hellbomb, small at the tile's right (user request 2026-12-08). */
 /* At the bottom line, beside the short force line, so a long name above never runs into it. */
 .structure-tiles .tile:has(.tile-hellbomb) { grid-template-columns: 48px minmax(0, 1fr) 18px; }
-.tile-hellbomb { width: 18px; height: 18px; align-self: end; margin-bottom: 1px; background: var(--text-2);
+.tile-hellbomb { width: 18px; height: 18px; align-self: end; margin-bottom: 1px; background: var(--hellbomb);
   -webkit-mask: url('../assets/icons/hellbomb-line.png') center / contain no-repeat; mask: url('../assets/icons/hellbomb-line.png') center / contain no-repeat; }
 .tile { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; padding: 10px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
 .tile:hover { border-color: var(--line-strong); }
