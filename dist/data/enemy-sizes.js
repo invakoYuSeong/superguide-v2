@@ -660,7 +660,8 @@ export const enemySizeEvidence = {
     "source": "https://helldivers.wiki.gg/wiki/Shredder_Tank",
     "category": "Large Enemies",
     "pageid": 6515,
-    "revision": 139871
+    "revision": 139871,
+    "gameSize": "large"
   },
   "shrieker": {
     "title": "Shrieker",

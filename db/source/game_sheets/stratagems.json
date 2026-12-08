@@ -1,10 +1,10 @@
 {
  "설명": "도구/game_sheets.py 가 게임 데이터 표에서 만듦(직접 고치지 않음). 칸 뜻은 소스/자료/게임시트/README.md",
- "game_build": "26568081",
+ "game_build": "26926980",
  "스트라타젬": [
   {
    "표": 0,
-   "종류_번호": 104,
+   "종류_번호": 111,
    "en": "Supply Pack",
    "ko": "보급 팩",
    "설명_en": "Supply boxes containing ammunition, with a backpack that allows the user to distribute boxes to fellow Helldivers.",
@@ -31,12 +31,19 @@
    "내려오는_것": [
     "보급 팩"
    ],
+   "배낭_값": {
+    "보급": {
+     "용량": 4,
+     "시작_수": 4,
+     "보충_수": 1
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
    "표": 0,
-   "종류_번호": 99,
+   "종류_번호": 105,
    "en": "Ballistic Shield Backpack",
    "ko": "탄도 방패 배낭",
    "설명_en": "A backpack which can be wielded as a one-handed ballistic shield, protecting against small arms fire.",
@@ -68,7 +75,7 @@
   },
   {
    "표": 0,
-   "종류_번호": 70,
+   "종류_번호": 74,
    "en": "Directional Shield",
    "ko": "방향 방패",
    "설명_en": "A one-handed device that deploys a wide energy barrier in front of the user. The barrier is semipermeable and blocks high-speed projectiles from the outside only, leaving the user free to shoot through it.",
@@ -100,7 +107,7 @@
   },
   {
    "표": 0,
-   "종류_번호": 44,
+   "종류_번호": 47,
    "en": "Shield Generator Pack",
    "ko": "방어막 생성 팩",
    "설명_en": "Encloses the wearer in a spherical shield which blocks high-speed projectiles.",
@@ -127,12 +134,21 @@
    "내려오는_것": [
     "방어막 생성 팩"
    ],
+   "배낭_값": {
+    "방패": {
+     "반경_m": 1.3,
+     "내구": 150.0,
+     "맞은_뒤_충전_지연_초": 60.0,
+     "깨진_뒤_충전_지연_초": 12.0,
+     "충전_속도_초당": 150.0
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
    "표": 0,
-   "종류_번호": 137,
+   "종류_번호": 149,
    "en": "Jump Pack",
    "ko": "점프 팩",
    "설명_en": "Enables the user to jump higher than 'gravity' and 'safety' would normally allow. Must be charged before use.",
@@ -158,12 +174,19 @@
     "점프 팩"
    ],
    "배낭_쿨다운_초": 15.0,
+   "배낭_값": {
+    "점프": {
+     "수직_도약_속도_mps": 40.0,
+     "칸4": 20.0,
+     "떠_있기_초": -1.0
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
    "표": 0,
-   "종류_번호": 57,
+   "종류_번호": 60,
    "en": "HOVER PACK",
    "ko": "호버 팩",
    "설명_en": "Offers its user brief fixed-height flight, stable enough for pinpoint marksmanship.",
@@ -189,12 +212,19 @@
    "사용_횟수": null,
    "내려오는_것": [],
    "배낭_쿨다운_초": 11.5,
+   "배낭_값": {
+    "점프": {
+     "수직_도약_속도_mps": 40.0,
+     "칸4": 20.0,
+     "떠_있기_초": 6.0
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
    "표": 0,
-   "종류_번호": 76,
+   "종류_번호": 82,
    "en": "Guard Dog",
    "ko": "가드 독",
    "설명_en": "An autonomous drone equipped with a Liberator assault rifle, providing 360° cover. Returns to backpack to rearm.",
@@ -221,12 +251,19 @@
    "내려오는_것": [
     "가드 독"
    ],
+   "배낭_값": {
+    "보급": {
+     "용량": 8,
+     "시작_수": 8,
+     "보충_수": 8
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
    "표": 0,
-   "종류_번호": 118,
+   "종류_번호": 127,
    "en": "Rover",
    "ko": "로버",
    "설명_en": "An autonomous drone equipped with a laser rifle, providing 360° cover. Returns to backpack to cool down.",
@@ -253,12 +290,19 @@
    "내려오는_것": [
     "로버"
    ],
+   "배낭_값": {
+    "보급": {
+     "용량": 4,
+     "시작_수": 4,
+     "보충_수": 2
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
    "표": 0,
-   "종류_번호": 146,
+   "종류_번호": 160,
    "en": "Dog Breath",
    "ko": "독 브레스",
    "설명_en": "A drone that defends its user by firing caustic gas at nearby enemies, blinding and slowing them temporarily. Returns to backpack to refill.",
@@ -285,12 +329,19 @@
    "내려오는_것": [
     "독 브레스"
    ],
+   "배낭_값": {
+    "보급": {
+     "용량": 6,
+     "시작_수": 6,
+     "보충_수": 6
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
    "표": 0,
-   "종류_번호": 59,
+   "종류_번호": 62,
    "en": "Hot Dog",
    "ko": "핫도그",
    "설명_en": "An autonomous drone equipped with a flamethrower. Returns to backpack to refill fuel canisters.",
@@ -317,12 +368,19 @@
    "내려오는_것": [
     "핫도그"
    ],
+   "배낭_값": {
+    "보급": {
+     "용량": 6,
+     "시작_수": 6,
+     "보충_수": 6
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
    "표": 0,
-   "종류_번호": 123,
+   "종류_번호": 132,
    "en": "Portable Hellbomb",
    "ko": "휴대용 지옥폭탄",
    "설명_en": "A backpack-mounted Hellbomb that can be armed by the wearer or an ally, starting a countdown. Users are recommended to remove the backpack before the countdown reaches zero.",
@@ -347,12 +405,19 @@
    "내려오는_것": [
     "휴대용 지옥폭탄"
    ],
+   "배낭_값": {
+    "보급": {
+     "용량": 1,
+     "시작_수": 1,
+     "보충_수": 0
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
    "표": 0,
-   "종류_번호": 24,
+   "종류_번호": 26,
    "en": "Warp Pack",
    "ko": "워프 팩",
    "설명_en": "A Dark Fluid-powered backpack that generates a portable micro-wormhole. This safe and well-understood technology allows the wearer to warp short distances. Warning: do not use while pack is overloaded.",
@@ -379,6 +444,24 @@
    "내려오는_것": [
     "워프 팩"
    ],
+   "배낭_값": {
+    "워프": {
+     "거리_m": 10.0,
+     "위_보정": 1.4,
+     "아래_보정": 4.0,
+     "안전_열": 15.0,
+     "위험_열": 45.0,
+     "사용당_열": 33.0,
+     "초당_식음": 6.0,
+     "부위_부상_피해": {
+      "머리": 10.0,
+      "왼팔": 35.0,
+      "오른팔": 35.0,
+      "왼다리": 45.0,
+      "오른다리": 45.0
+     }
+    }
+   },
    "포격": null,
    "이글": null
   },
@@ -411,12 +494,383 @@
    "내려오는_것": [
     "K-9"
    ],
+   "배낭_값": {
+    "보급": {
+     "용량": 6,
+     "시작_수": 6,
+     "보충_수": 6
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
    "표": 1,
-   "종류_번호": 34,
+   "종류_번호": 46,
+   "en": "Buzzard Napalm Barrage",
+   "ko": "버저드 네이팜 폭격",
+   "설명_en": "The Buzzard will drop napalm bombs, creating a massive carpet of fire to halt the enemy.",
+   "설명_ko": "버저드가 네이팜 폭탄을 투하하여 넓은 지역에 걸쳐 적을 저지하는 융단폭격을 일으킵니다.",
+   "코드": [
+    "위",
+    "왼쪽",
+    "왼쪽",
+    "오른쪽",
+    "아래",
+    "아래"
+   ],
+   "코드_en": [
+    "up",
+    "left",
+    "left",
+    "right",
+    "down",
+    "down"
+   ],
+   "재사용_대기_초": 45.0,
+   "발동_지연_초": 0.0,
+   "사용_횟수": 2,
+   "내려오는_것": [],
+   "포격": null,
+   "이글": {
+    "투하_종류_번호": 6,
+    "공습_패턴_번호": 0,
+    "투사체": {
+     "종류_번호": 296,
+     "en": "100kg Bomb",
+     "ko": "100kg 폭탄"
+    }
+   }
+  },
+  {
+   "표": 1,
+   "종류_번호": 79,
+   "en": "Buzzard 200kg Bombing Run",
+   "ko": "버저드 200kg 폭격",
+   "설명_en": "The Buzzard will drop multiple 200kg bombs, creating a wide carpet of explosions.",
+   "설명_ko": "버저드가 200kg 폭탄을 여러 발 투하하여 넓은 지역에 걸쳐 융단폭격을 일으킵니다.",
+   "코드": [
+    "위",
+    "왼쪽",
+    "오른쪽",
+    "오른쪽",
+    "위",
+    "아래"
+   ],
+   "코드_en": [
+    "up",
+    "left",
+    "right",
+    "right",
+    "up",
+    "down"
+   ],
+   "재사용_대기_초": 45.0,
+   "발동_지연_초": 0.0,
+   "사용_횟수": 2,
+   "내려오는_것": [],
+   "포격": null,
+   "이글": {
+    "투하_종류_번호": 6,
+    "공습_패턴_번호": 0,
+    "투사체": {
+     "종류_번호": 137,
+     "en": "200kg Bomb",
+     "ko": "200kg 폭탄"
+    }
+   }
+  },
+  {
+   "표": 1,
+   "종류_번호": 156,
+   "en": "Buzzard Mini-Nuke Strike",
+   "ko": "버저드 미니 핵 타격",
+   "설명_en": "The Buzzard will drop a single mini-nuke, obliterating almost any target close to impact. Extremely effective.",
+   "설명_ko": "버저드가 미니 핵 한 발을 투하하여 충격 지점 근방의 거의 모든 표적을 파괴합니다. 매우 효과적인 공격입니다.",
+   "코드": [
+    "위",
+    "왼쪽",
+    "아래",
+    "아래",
+    "위",
+    "위"
+   ],
+   "코드_en": [
+    "up",
+    "left",
+    "down",
+    "down",
+    "up",
+    "up"
+   ],
+   "재사용_대기_초": 45.0,
+   "발동_지연_초": 0.0,
+   "사용_횟수": 1,
+   "내려오는_것": [],
+   "포격": null,
+   "이글": {
+    "투하_종류_번호": 5,
+    "공습_패턴_번호": 6,
+    "투사체": {
+     "종류_번호": 105,
+     "en": "SEAF Artillery: Mini Nuke",
+     "ko": "SEAF 야포: 소형 핵탄두"
+    }
+   }
+  },
+  {
+   "표": 1,
+   "종류_번호": 109,
+   "en": "Buzzard Heavy Strafing Run",
+   "ko": "버저드 강력 기총소사",
+   "설명_en": "The Buzzard will perform a heavy strafing run, sweeping the target area with high-caliber autocannon fire.",
+   "설명_ko": "버자드가 강력한 기총소사를 수행하여 대구경 오토캐넌으로 목표 지역을 휩쓸어 버립니다.",
+   "코드": [
+    "위",
+    "왼쪽",
+    "아래",
+    "아래",
+    "왼쪽",
+    "오른쪽"
+   ],
+   "코드_en": [
+    "up",
+    "left",
+    "down",
+    "down",
+    "left",
+    "right"
+   ],
+   "재사용_대기_초": 45.0,
+   "발동_지연_초": 0.0,
+   "사용_횟수": 3,
+   "내려오는_것": [],
+   "포격": null,
+   "이글": {
+    "투하_종류_번호": 1,
+    "공습_패턴_번호": 0,
+    "투사체": {
+     "종류_번호": 180,
+     "en": "40mm APHE Cannon",
+     "ko": "40mm 철갑고폭 캐넌"
+    }
+   }
+  },
+  {
+   "표": 1,
+   "종류_번호": 140,
+   "en": "",
+   "ko": "",
+   "설명_en": "",
+   "설명_ko": "",
+   "코드": [
+    "위",
+    "왼쪽",
+    "아래",
+    "위",
+    "오른쪽",
+    "아래"
+   ],
+   "코드_en": [
+    "up",
+    "left",
+    "down",
+    "up",
+    "right",
+    "down"
+   ],
+   "재사용_대기_초": 45.0,
+   "발동_지연_초": 0.0,
+   "사용_횟수": 3,
+   "내려오는_것": [],
+   "포격": null,
+   "이글": {
+    "투하_종류_번호": 6,
+    "공습_패턴_번호": 0,
+    "투사체": {
+     "종류_번호": 331,
+     "en": "200kg Bomb",
+     "ko": "200kg 폭탄"
+    }
+   }
+  },
+  {
+   "표": 1,
+   "종류_번호": 20,
+   "en": "",
+   "ko": "",
+   "설명_en": "",
+   "설명_ko": "",
+   "코드": [
+    "위",
+    "왼쪽",
+    "아래",
+    "아래",
+    "오른쪽",
+    "위"
+   ],
+   "코드_en": [
+    "up",
+    "left",
+    "down",
+    "down",
+    "right",
+    "up"
+   ],
+   "재사용_대기_초": 45.0,
+   "발동_지연_초": 0.0,
+   "사용_횟수": 2,
+   "내려오는_것": [],
+   "포격": null,
+   "이글": {
+    "투하_종류_번호": 6,
+    "공습_패턴_번호": 0,
+    "투사체": {
+     "종류_번호": 171,
+     "en": "200kg Bomb",
+     "ko": "200kg 폭탄"
+    }
+   }
+  },
+  {
+   "표": 1,
+   "종류_번호": 125,
+   "en": "Buzzard Pursuit Missile Strike",
+   "ko": "버저드 추적 미사일 타격",
+   "설명_en": "The Buzzard will drop a barrage of pursuit missiles that automatically disperse and home in on individual targets near the beacon.",
+   "설명_ko": "버저드가 신호기 근처의 개별 목표물을 자동으로 추적하는 추적 미사일 폭격을 수행합니다.",
+   "코드": [
+    "위",
+    "왼쪽",
+    "아래",
+    "오른쪽",
+    "왼쪽",
+    "아래"
+   ],
+   "코드_en": [
+    "up",
+    "left",
+    "down",
+    "right",
+    "left",
+    "down"
+   ],
+   "재사용_대기_초": 45.0,
+   "발동_지연_초": 0.0,
+   "사용_횟수": 2,
+   "내려오는_것": [],
+   "포격": null,
+   "이글": {
+    "투하_종류_번호": 6,
+    "공습_패턴_번호": 0,
+    "투사체": {
+     "종류_번호": 34,
+     "en": "",
+     "ko": ""
+    }
+   }
+  },
+  {
+   "표": 1,
+   "종류_번호": 115,
+   "en": "",
+   "ko": "",
+   "설명_en": "",
+   "설명_ko": "",
+   "코드": [
+    "위",
+    "왼쪽",
+    "아래",
+    "오른쪽",
+    "왼쪽",
+    "오른쪽"
+   ],
+   "코드_en": [
+    "up",
+    "left",
+    "down",
+    "right",
+    "left",
+    "right"
+   ],
+   "재사용_대기_초": 45.0,
+   "발동_지연_초": 0.0,
+   "사용_횟수": 1,
+   "내려오는_것": [],
+   "포격": null,
+   "이글": {
+    "투하_종류_번호": 6,
+    "공습_패턴_번호": 0,
+    "투사체": {
+     "종류_번호": 335,
+     "en": "200kg Bomb",
+     "ko": "200kg 폭탄"
+    }
+   }
+  },
+  {
+   "표": 1,
+   "종류_번호": 155,
+   "en": "Buzzard Rearm",
+   "ko": "버저드 재무장",
+   "설명_en": "Order the Buzzard Bomber to return to the ship, where it can restock its armaments.",
+   "설명_ko": "버저드 폭격기에게 함선으로 귀환하여 무장을 재보급하도록 명령합니다.",
+   "코드": [
+    "위",
+    "왼쪽",
+    "아래",
+    "오른쪽",
+    "위",
+    "위"
+   ],
+   "코드_en": [
+    "up",
+    "left",
+    "down",
+    "right",
+    "up",
+    "up"
+   ],
+   "재사용_대기_초": 300.0,
+   "발동_지연_초": 0.0,
+   "사용_횟수": null,
+   "내려오는_것": [],
+   "포격": null,
+   "이글": null
+  },
+  {
+   "표": 2,
+   "종류_번호": 64,
+   "en": "STONE BURNER",
+   "ko": "암석 연소기",
+   "설명_en": "This variant of the Stone Burner is a smaller, portable payload with highly destructive capabilities. Eye protection is recommended.",
+   "설명_ko": "암석 연소기의 변형 모델로, 더 작고 강력한 파괴력을 지닌 휴대용 폭약입니다. 보안경 착용을 권장합니다.",
+   "코드": [
+    "아래",
+    "오른쪽",
+    "위",
+    "아래",
+    "아래"
+   ],
+   "코드_en": [
+    "down",
+    "right",
+    "up",
+    "down",
+    "down"
+   ],
+   "재사용_대기_초": 300.0,
+   "발동_지연_초": 5.0,
+   "사용_횟수": null,
+   "내려오는_것": [
+    "암석 연소기"
+   ],
+   "포격": null,
+   "이글": null
+  },
+  {
+   "표": 3,
+   "종류_번호": 36,
    "en": "Resupply",
    "ko": "재보급",
    "설명_en": "A Hellpod containing four supply packs, to replenish personal ammunition and stims in the field.",
@@ -441,8 +895,8 @@
    "이글": null
   },
   {
-   "표": 1,
-   "종류_번호": 80,
+   "표": 3,
+   "종류_번호": 86,
    "en": "Medical Supplies",
    "ko": "의료물품",
    "설명_en": "",
@@ -467,8 +921,8 @@
    "이글": null
   },
   {
-   "표": 2,
-   "종류_번호": 31,
+   "표": 4,
+   "종류_번호": 33,
    "en": "Eagle Strafing Run",
    "ko": "이글 기총소사",
    "설명_en": "A strafing run of the battlefield to clear small targets, delivered almost instantly.",
@@ -495,7 +949,7 @@
    }
   },
   {
-   "표": 2,
+   "표": 4,
    "종류_번호": 3,
    "en": "Eagle 500kg Bomb",
    "ko": "이글 500kg 폭탄",
@@ -524,15 +978,15 @@
     "투하_종류_번호": 5,
     "공습_패턴_번호": 6,
     "투사체": {
-     "종류_번호": 243,
+     "종류_번호": 257,
      "en": "500kg Bomb",
      "ko": "500kg 폭탄"
     }
    }
   },
   {
-   "표": 2,
-   "종류_번호": 143,
+   "표": 4,
+   "종류_번호": 157,
    "en": "Eagle 110mm Rocket Pods",
    "ko": "이글 110mm 로켓 포드",
    "설명_en": "A barrage of rocket pods, which the Eagle pilot will release on the largest target near the stratagem beacon.",
@@ -558,15 +1012,15 @@
     "투하_종류_번호": 4,
     "공습_패턴_번호": 0,
     "투사체": {
-     "종류_번호": 84,
+     "종류_번호": 86,
      "en": "110mm Standard Rocket",
      "ko": "110mm 표준 로켓"
     }
    }
   },
   {
-   "표": 2,
-   "종류_번호": 18,
+   "표": 4,
+   "종류_번호": 19,
    "en": "Eagle Airstrike",
    "ko": "이글 공중타격",
    "설명_en": "A barrage of bombs creating a non-targeted carpet of explosions.",
@@ -592,15 +1046,15 @@
     "투하_종류_번호": 5,
     "공습_패턴_번호": 0,
     "투사체": {
-     "종류_번호": 173,
+     "종류_번호": 179,
      "en": "100kg Bomb",
      "ko": "100kg 폭탄"
     }
    }
   },
   {
-   "표": 2,
-   "종류_번호": 136,
+   "표": 4,
+   "종류_번호": 148,
    "en": "Eagle Napalm Airstrike",
    "ko": "이글 네이팜 공중타격",
    "설명_en": "A barrage of napalm bombs, creating a wall of fire which will stop the enemy in their tracks.",
@@ -626,15 +1080,15 @@
     "투하_종류_번호": 5,
     "공습_패턴_번호": 4,
     "투사체": {
-     "종류_번호": 143,
+     "종류_번호": 148,
      "en": "Napalm Bomb Mk2",
      "ko": "네이팜 폭탄 MK2"
     }
    }
   },
   {
-   "표": 2,
-   "종류_번호": 68,
+   "표": 4,
+   "종류_번호": 72,
    "en": "Eagle Cluster Bomb",
    "ko": "이글 집속탄",
    "설명_en": "A targeted air strike unable to destroy buildings, but efficient at clearing smaller targets.",
@@ -662,15 +1116,15 @@
     "투하_종류_번호": 5,
     "공습_패턴_번호": 3,
     "투사체": {
-     "종류_번호": 291,
+     "종류_번호": 307,
      "en": "100kg Cluster Bomb",
      "ko": "100kg 집속탄"
     }
    }
   },
   {
-   "표": 2,
-   "종류_번호": 39,
+   "표": 4,
+   "종류_번호": 41,
    "en": "Eagle Smoke Strike",
    "ko": "이글 연막 타격",
    "설명_en": "A barrage of smoke grenades, creating a thick smoke screen to block enemies' line of sight.",
@@ -696,15 +1150,15 @@
     "투하_종류_번호": 5,
     "공습_패턴_번호": 3,
     "투사체": {
-     "종류_번호": 132,
+     "종류_번호": 136,
      "en": "100kg Bomb",
      "ko": "100kg 폭탄"
     }
    }
   },
   {
-   "표": 2,
-   "종류_번호": 129,
+   "표": 4,
+   "종류_번호": 139,
    "en": "Eagle Gas Airstrike ",
    "ko": "이글 가스 공중타격 ",
    "설명_en": "A barrage of gas bombs that leave a corrosive gas cloud in their wake.",
@@ -730,15 +1184,15 @@
     "투하_종류_번호": 5,
     "공습_패턴_번호": 7,
     "투사체": {
-     "종류_번호": 192,
+     "종류_번호": 201,
      "en": "",
      "ko": ""
     }
    }
   },
   {
-   "표": 2,
-   "종류_번호": 51,
+   "표": 4,
+   "종류_번호": 54,
    "en": "Eagle Rearm",
    "ko": "이글 재무장",
    "설명_en": "Order the Eagle Fighter to return to the ship, where it can restock its armaments.",
@@ -765,8 +1219,8 @@
    "이글": null
   },
   {
-   "표": 2,
-   "종류_번호": 36,
+   "표": 4,
+   "종류_번호": 38,
    "en": "",
    "ko": "",
    "설명_en": "",
@@ -793,8 +1247,8 @@
    }
   },
   {
-   "표": 2,
-   "종류_번호": 150,
+   "표": 4,
+   "종류_번호": 164,
    "en": "Eagle Air-to-Air Missiles",
    "ko": "이글 공대공 미사일",
    "설명_en": "Aspect-seeking air-to-air missiles, to eliminate most flying targets in the vicinity.",
@@ -823,8 +1277,8 @@
    }
   },
   {
-   "표": 3,
-   "종류_번호": 61,
+   "표": 5,
+   "종류_번호": 65,
    "en": "Grenadier Battlement",
    "ko": "척탄 흉벽",
    "설명_en": "A stationary ballistic cover with a mounted grenade launcher. Can protect multiple Helldivers from small arms fire.",
@@ -853,8 +1307,8 @@
    "이글": null
   },
   {
-   "표": 3,
-   "종류_번호": 22,
+   "표": 5,
+   "종류_번호": 24,
    "en": "Shield Generator Relay",
    "ko": "방어막 생성 릴레이",
    "설명_en": "A stationary energy shield which provides cover against projectiles. Has a limited lifetime once deployed.",
@@ -881,12 +1335,25 @@
    "내려오는_것": [
     "방어막 생성 릴레이"
    ],
+   "배낭_값": {
+    "방패": {
+     "반경_m": 15.0,
+     "내구": 4000.0,
+     "맞은_뒤_충전_지연_초": 0.01,
+     "깨진_뒤_충전_지연_초": 45.0,
+     "충전_속도_초당": 400.0
+    }
+   },
+   "배치": {
+    "배치_시간_초": 40.0,
+    "제거_시간_초": 2.5
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 3,
-   "종류_번호": 148,
+   "표": 5,
+   "종류_번호": 162,
    "en": "HMG Emplacement",
    "ko": "중기관총 거치포",
    "설명_en": "A manned gun emplacement offering superior firepower against lightly armored targets. Slow to turn, so place it wisely.",
@@ -917,8 +1384,8 @@
    "이글": null
   },
   {
-   "표": 3,
-   "종류_번호": 122,
+   "표": 5,
+   "종류_번호": 131,
    "en": "Anti-Personnel Minefield",
    "ko": "대인 지뢰 매설 지역",
    "설명_en": "Deploys a defensive anti-personnel minefield, to halt enemy advance.",
@@ -945,8 +1412,8 @@
    "이글": null
   },
   {
-   "표": 3,
-   "종류_번호": 142,
+   "표": 5,
+   "종류_번호": 154,
    "en": "Incendiary Mines",
    "ko": "소이 지뢰",
    "설명_en": "Deploys a defensive incendiary minefield, which will set both terrain and targets alight when triggered.",
@@ -971,7 +1438,7 @@
    "이글": null
   },
   {
-   "표": 3,
+   "표": 5,
    "종류_번호": 12,
    "en": "Anti-tank Mines",
    "ko": "대전차 지뢰",
@@ -999,8 +1466,8 @@
    "이글": null
   },
   {
-   "표": 3,
-   "종류_번호": 47,
+   "표": 5,
+   "종류_번호": 50,
    "en": "Gas Mines",
    "ko": "가스 지뢰",
    "설명_en": "Deploys mines that release gas on activation, temporarily blinding and slowing most enemies.",
@@ -1027,8 +1494,8 @@
    "이글": null
   },
   {
-   "표": 3,
-   "종류_번호": 107,
+   "표": 5,
+   "종류_번호": 114,
    "en": "Tesla Tower",
    "ko": "테슬라 탑",
    "설명_en": "A turret which fires electrical charges at targets in close range. To avoid friendly fire, remain prone.",
@@ -1055,11 +1522,15 @@
    "내려오는_것": [
     "테슬라 탑"
    ],
+   "배치": {
+    "배치_시간_초": 150.0,
+    "제거_시간_초": 2.5
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 3,
+   "표": 5,
    "종류_번호": 9,
    "en": "Anti-Tank Emplacement",
    "ko": "대전차 거치포",
@@ -1091,8 +1562,8 @@
    "이글": null
   },
   {
-   "표": 4,
-   "종류_번호": 50,
+   "표": 6,
+   "종류_번호": 53,
    "en": "Eagle Fly By",
    "ko": "이글 비행",
    "설명_en": "A display of Democratic power as Eagles fly overhead. Provides morale support in the field.",
@@ -1131,8 +1602,8 @@
    }
   },
   {
-   "표": 4,
-   "종류_번호": 145,
+   "표": 6,
+   "종류_번호": 159,
    "en": "Orbital Confetti",
    "ko": "궤도 컨페티",
    "설명_en": "A display of brightly colored confetti. Good for Democratic morale, but provides no strategic value.",
@@ -1170,7 +1641,7 @@
     "발사_높이": 3000.0,
     "투사체": [
      {
-      "종류_번호": 68,
+      "종류_번호": 70,
       "en": "",
       "ko": ""
      }
@@ -1182,8 +1653,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 81,
+   "표": 7,
+   "종류_번호": 87,
    "en": "TACTICAL VIDEO CAMERA",
    "ko": "전술용 비디오 카메라",
    "설명_en": "",
@@ -1216,8 +1687,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 79,
+   "표": 7,
+   "종류_번호": 85,
    "en": "SSSD Delivery",
    "ko": "SSSD 전달",
    "설명_en": "A Hellpod containing a Super Solid State Drive, the peak of secure data storage. Used by Helldivers for everything from transfer of patriotic data to the sabotage of enemy mainframes.",
@@ -1250,8 +1721,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 82,
+   "표": 7,
+   "종류_번호": 88,
    "en": "SSSD Delivery",
    "ko": "SSSD 전달",
    "설명_en": "A Hellpod containing a Super Solid State Drive, the peak of secure data storage. Used by Helldivers for everything from transfer of patriotic data to the sabotage of enemy mainframes.",
@@ -1280,8 +1751,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 132,
+   "표": 7,
+   "종류_번호": 143,
    "en": "Drilling Charge",
    "ko": "드릴링 충전",
    "설명_en": "",
@@ -1306,8 +1777,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 152,
+   "표": 7,
+   "종류_번호": 166,
    "en": "Extraction Beacon",
    "ko": "탈출 신호기",
    "설명_en": "",
@@ -1336,8 +1807,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 43,
+   "표": 7,
+   "종류_번호": 45,
    "en": "Hellbomb",
    "ko": "지옥폭탄",
    "설명_en": "The Hellbomb is a tactical nuke powerful enough to destroy any perceivable target in its blast zone. For safety and budgetary reasons, it has to be armed manually once deployed.",
@@ -1370,8 +1841,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 75,
+   "표": 7,
+   "종류_번호": 81,
    "en": "HIVE BREAKER DRILL",
    "ko": "하이브 브레이커 드릴",
    "설명_en": "A drill capable of piercing the tough walls of Terminid hives, and deploying a nuclear charge to collapse all tunnels.",
@@ -1402,8 +1873,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 74,
+   "표": 7,
+   "종류_번호": 80,
    "en": "CARGO CONTAINER",
    "ko": "화물 컨테이너",
    "설명_en": "Call in a large container to load up with liberated goods for secure extraction.",
@@ -1432,8 +1903,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 141,
+   "표": 7,
+   "종류_번호": 153,
    "en": "CARGO CONTAINER",
    "ko": "화물 컨테이너",
    "설명_en": "Call in a large container to load up with liberated goods for secure extraction.",
@@ -1462,8 +1933,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 105,
+   "표": 7,
+   "종류_번호": 112,
    "en": "PORTABLE COMMS RELAY",
    "ko": "휴대용 통신 릴레이",
    "설명_en": "A compact comms relay hub that can be effortlessly deployed on demand.",
@@ -1494,8 +1965,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 125,
+   "표": 7,
+   "종류_번호": 134,
    "en": "Spire Sterilizer",
    "ko": "스파이어 소독기",
    "설명_en": "Add a description here!!",
@@ -1526,7 +1997,7 @@
    "이글": null
   },
   {
-   "표": 5,
+   "표": 7,
    "종류_번호": 11,
    "en": "Super Earth Flag",
    "ko": "슈퍼지구 깃발",
@@ -1552,8 +2023,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 88,
+   "표": 7,
+   "종류_번호": 94,
    "en": "Super Earth Flag",
    "ko": "슈퍼지구 깃발",
    "설명_en": "The main ingredient in Super Earth liberation.",
@@ -1578,8 +2049,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 17,
+   "표": 7,
+   "종류_번호": 18,
    "en": "Thumper",
    "ko": "섬퍼",
    "설명_en": "The thumper is equipped with a piston, used for sending out strong vibrations into the ground, which disrupt nearby bug nests.",
@@ -1608,8 +2079,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 73,
+   "표": 7,
+   "종류_번호": 78,
    "en": "Prospecting Drill",
    "ko": "탐광 드릴",
    "설명_en": "An advanced, mostly self-operating prospecting drill fitted into a Hellpod. Handles soil sample extraction, analysis and data upload with minimal necessary input from an operator.",
@@ -1638,8 +2109,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 19,
+   "표": 7,
+   "종류_번호": 21,
    "en": "Seismic Probe",
    "ko": "지진 탐지기",
    "설명_en": "A Seismic Probe fitted into a Hellpod. Is preprogrammed so that only the simplest calibration and execution secuence is needed once deployed to the surface.",
@@ -1668,8 +2139,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 111,
+   "표": 7,
+   "종류_번호": 119,
    "en": "Scrambler",
    "ko": "교란기",
    "설명_en": "SCRAMBLER",
@@ -1704,7 +2175,7 @@
    "이글": null
   },
   {
-   "표": 5,
+   "표": 7,
    "종류_번호": 7,
    "en": "Extraction",
    "ko": "탈출",
@@ -1736,8 +2207,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 114,
+   "표": 7,
+   "종류_번호": 122,
    "en": "",
    "ko": "",
    "설명_en": "",
@@ -1770,8 +2241,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 101,
+   "표": 7,
+   "종류_번호": 107,
    "en": "Extraction",
    "ko": "탈출",
    "설명_en": "",
@@ -1802,8 +2273,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 127,
+   "표": 7,
+   "종류_번호": 136,
    "en": "Reinforce",
    "ko": "증원",
    "설명_en": "A replacement for a fallen comrade.",
@@ -1830,7 +2301,7 @@
    "이글": null
   },
   {
-   "표": 5,
+   "표": 7,
    "종류_번호": 5,
    "en": "Orbital Illumination Flare",
    "ko": "궤도 조명탄",
@@ -1859,7 +2330,7 @@
     "발사_높이": 3000.0,
     "투사체": [
      {
-      "종류_번호": 194,
+      "종류_번호": 204,
       "en": "",
       "ko": ""
      }
@@ -1871,8 +2342,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 149,
+   "표": 7,
+   "종류_번호": 163,
    "en": "SOS Beacon",
    "ko": "SOS 신호기",
    "설명_en": "Call in an emergency beacon to show other Helldivers that you need assistance.",
@@ -1897,8 +2368,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 131,
+   "표": 7,
+   "종류_번호": 142,
    "en": "Upload Data",
    "ko": "데이터 업로드",
    "설명_en": "",
@@ -1925,8 +2396,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 135,
+   "표": 7,
+   "종류_번호": 147,
    "en": "",
    "ko": "",
    "설명_en": "",
@@ -1957,8 +2428,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 106,
+   "표": 7,
+   "종류_번호": 113,
    "en": "Carpet Bomb",
    "ko": "융단 폭격",
    "설명_en": "",
@@ -1987,8 +2458,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 89,
+   "표": 7,
+   "종류_번호": 95,
    "en": "",
    "ko": "",
    "설명_en": "",
@@ -2021,8 +2492,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 87,
+   "표": 7,
+   "종류_번호": 93,
    "en": "Jammed Piñata",
    "ko": "끼인 피냐타",
    "설명_en": "",
@@ -2051,12 +2522,24 @@
     "보급 팩"
    ],
    "배낭_쿨다운_초": 15.0,
+   "배낭_값": {
+    "보급": {
+     "용량": 8,
+     "시작_수": 8,
+     "보충_수": 8
+    },
+    "점프": {
+     "수직_도약_속도_mps": 40.0,
+     "칸4": 20.0,
+     "떠_있기_초": -1.0
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 29,
+   "표": 7,
+   "종류_번호": 31,
    "en": "SEAF Artillery",
    "ko": "SEAF 야포",
    "설명_en": "",
@@ -2081,8 +2564,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 30,
+   "표": 7,
+   "종류_번호": 32,
    "en": "DARK FLUID VESSEL",
    "ko": "다크 플루이드 용기",
    "설명_en": "An experimental vessel containing 40 grams of weapons-grade Dark Fluid suspended in a magnetic field.",
@@ -2110,12 +2593,19 @@
     "화학물질 배낭"
    ],
    "배낭_쿨다운_초": 8.0,
+   "배낭_값": {
+    "점프": {
+     "수직_도약_속도_mps": 35.0,
+     "칸4": 20.0,
+     "떠_있기_초": -1.0
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 67,
+   "표": 7,
+   "종류_번호": 71,
    "en": "TECTONIC DRILL",
    "ko": "지각 표면 드릴",
    "설명_en": "",
@@ -2144,8 +2634,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 49,
+   "표": 7,
+   "종류_번호": 52,
    "en": "Data Jack",
    "ko": "데이터 잭",
    "설명_en": "This Data Jack is carefully engineered to slot seamlessly into Illuminate Access Nodes. Once engaged, it initiates a sophisticated system disruption sequence, requiring little more than user confirmation.",
@@ -2176,8 +2666,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 32,
+   "표": 7,
+   "종류_번호": 34,
    "en": "Portable Hellbomb",
    "ko": "휴대용 지옥폭탄",
    "설명_en": "A backpack-mounted Hellbomb that can be armed by the wearer or an ally, starting a countdown. Users are recommended to remove the backpack before the countdown reaches zero.",
@@ -2202,12 +2692,19 @@
    "내려오는_것": [
     "휴대용 지옥폭탄"
    ],
+   "배낭_값": {
+    "보급": {
+     "용량": 1,
+     "시작_수": 1,
+     "보충_수": 0
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 37,
+   "표": 7,
+   "종류_번호": 39,
    "en": "ACTIVATE DRILL",
    "ko": "드릴 활성화하기",
    "설명_en": "",
@@ -2236,8 +2733,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 126,
+   "표": 7,
+   "종류_번호": 135,
    "en": "CALL IN SUPER DESTROYER",
    "ko": "슈퍼 구축함 호출",
    "설명_en": "Call in your Super Destroyer, enabling the usage of stratagems for a limited time. One use per mission.",
@@ -2270,8 +2767,8 @@
    "이글": null
   },
   {
-   "표": 5,
-   "종류_번호": 97,
+   "표": 7,
+   "종류_번호": 103,
    "en": "AQUIFER DRILL",
    "ko": "대수층 드릴",
    "설명_en": "",
@@ -2306,8 +2803,8 @@
    "이글": null
   },
   {
-   "표": 6,
-   "종류_번호": 121,
+   "표": 8,
+   "종류_번호": 130,
    "en": "Orbital Precision Strike",
    "ko": "궤도 정밀 타격",
    "설명_en": "A single precision shot from the Destroyer's 'ATLAS' cannon.",
@@ -2333,7 +2830,7 @@
     "발사_높이": 3000.0,
     "투사체": [
      {
-      "종류_번호": 102,
+      "종류_번호": 106,
       "en": "380mm HE Cannon Round",
       "ko": "380mm 고폭 캐넌탄"
      }
@@ -2345,8 +2842,8 @@
    "이글": null
   },
   {
-   "표": 6,
-   "종류_번호": 42,
+   "표": 8,
+   "종류_번호": 44,
    "en": "Orbital Gas Strike",
    "ko": "궤도 가스 타격",
    "설명_en": "A projectile which releases a cloud of caustic gas, blinding and slowing most enemies.",
@@ -2374,7 +2871,7 @@
     "발사_높이": 3000.0,
     "투사체": [
      {
-      "종류_번호": 200,
+      "종류_번호": 211,
       "en": "110mm Gas Cannon Round",
       "ko": "110mm 가스 캐넌탄"
      }
@@ -2386,8 +2883,8 @@
    "이글": null
   },
   {
-   "표": 6,
-   "종류_번호": 86,
+   "표": 8,
+   "종류_번호": 92,
    "en": "Orbital Airburst Strike",
    "ko": "궤도 공중폭발 타격",
    "설명_en": "A projectile which explodes while airborne, creating a deadly rain of shrapnel. Not effective against heavy armor.",
@@ -2413,7 +2910,7 @@
     "발사_높이": 3000.0,
     "투사체": [
      {
-      "종류_번호": 160,
+      "종류_번호": 165,
       "en": "110mm Airburst Cannon Round",
       "ko": "110mm 공중폭발 캐넌탄"
      }
@@ -2425,7 +2922,7 @@
    "이글": null
   },
   {
-   "표": 6,
+   "표": 8,
    "종류_번호": 4,
    "en": "Orbital Gatling Barrage",
    "ko": "궤도 개틀링 폭격",
@@ -2456,12 +2953,12 @@
     "발사_높이": 3000.0,
     "투사체": [
      {
-      "종류_번호": 79,
+      "종류_번호": 81,
       "en": "23mm HE Cannon",
       "ko": "23mm 고폭 캐넌"
      },
      {
-      "종류_번호": 43,
+      "종류_번호": 44,
       "en": "23mm HE Cannon",
       "ko": "23mm 고폭 캐넌"
      }
@@ -2473,8 +2970,8 @@
    "이글": null
   },
   {
-   "표": 6,
-   "종류_번호": 139,
+   "표": 8,
+   "종류_번호": 151,
    "en": "Orbital 120mm HE Barrage",
    "ko": "궤도 120mm 고폭 폭격",
    "설명_en": "A precision artillery salvo over a small area, perfect for taking out concentrated enemy units.",
@@ -2506,12 +3003,12 @@
     "발사_높이": 3000.0,
     "투사체": [
      {
-      "종류_번호": 197,
+      "종류_번호": 208,
       "en": "120mm HE Cannon Round",
       "ko": "120mm 고폭 캐넌탄"
      },
      {
-      "종류_번호": 139,
+      "종류_번호": 144,
       "en": "120mm HE Cannon Round",
       "ko": "120mm 고폭 캐넌탄"
      }
@@ -2523,8 +3020,8 @@
    "이글": null
   },
   {
-   "표": 6,
-   "종류_번호": 109,
+   "표": 8,
+   "종류_번호": 117,
    "en": "Orbital Napalm Barrage",
    "ko": "궤도 네이팜 폭격",
    "설명_en": "Launches a prolonged barrage of napalm shells over a wide area, setting a swath of land ablaze in mere moments.",
@@ -2556,12 +3053,12 @@
     "발사_높이": 3000.0,
     "투사체": [
      {
-      "종류_번호": 238,
+      "종류_번호": 252,
       "en": "120mm HE Cannon Round",
       "ko": "120mm 고폭 캐넌탄"
      },
      {
-      "종류_번호": 242,
+      "종류_번호": 256,
       "en": "120mm HE Cannon Round",
       "ko": "120mm 고폭 캐넌탄"
      }
@@ -2573,8 +3070,8 @@
    "이글": null
   },
   {
-   "표": 6,
-   "종류_번호": 128,
+   "표": 8,
+   "종류_번호": 137,
    "en": "Orbital 380mm HE Barrage",
    "ko": "궤도 380mm 고폭 폭격",
    "설명_en": "A prolonged barrage, wreaking extended destruction over a large area. Communication with teammates is advised.",
@@ -2608,12 +3105,12 @@
     "발사_높이": 3000.0,
     "투사체": [
      {
-      "종류_번호": 82,
+      "종류_번호": 84,
       "en": "380mm HE Cannon Round",
       "ko": "380mm 고폭 캐넌탄"
      },
      {
-      "종류_번호": 270,
+      "종류_번호": 284,
       "en": "380mm HE Cannon Round",
       "ko": "380mm 고폭 캐넌탄"
      }
@@ -2625,8 +3122,8 @@
    "이글": null
   },
   {
-   "표": 6,
-   "종류_번호": 21,
+   "표": 8,
+   "종류_번호": 23,
    "en": "Orbital Walking Barrage",
    "ko": "궤도 이동 폭격",
    "설명_en": "A linear artillery barrage which moves at intervals, driving the enemy out from cover while allowing an advance.",
@@ -2658,12 +3155,12 @@
     "발사_높이": 3000.0,
     "투사체": [
      {
-      "종류_번호": 82,
+      "종류_번호": 84,
       "en": "380mm HE Cannon Round",
       "ko": "380mm 고폭 캐넌탄"
      },
      {
-      "종류_번호": 270,
+      "종류_번호": 284,
       "en": "380mm HE Cannon Round",
       "ko": "380mm 고폭 캐넌탄"
      }
@@ -2675,8 +3172,8 @@
    "이글": null
   },
   {
-   "표": 6,
-   "종류_번호": 64,
+   "표": 8,
+   "종류_번호": 68,
    "en": "Orbital Walking Barrage Smoke",
    "ko": "궤도 이동 폭격 연막",
    "설명_en": "A linear artillery barrage which moves at intervals while firing smoke bombs to obscure enemy visibility.",
@@ -2708,7 +3205,7 @@
     "발사_높이": 3000.0,
     "투사체": [
      {
-      "종류_번호": 251,
+      "종류_번호": 265,
       "en": "",
       "ko": ""
      }
@@ -2720,8 +3217,8 @@
    "이글": null
   },
   {
-   "표": 6,
-   "종류_번호": 77,
+   "표": 8,
+   "종류_번호": 83,
    "en": "Orbital Smoke Strike",
    "ko": "궤도 연막 타격",
    "설명_en": "Creates a large, thick smoke screen to block targets' line of sight.",
@@ -2749,7 +3246,7 @@
     "발사_높이": 3000.0,
     "투사체": [
      {
-      "종류_번호": 251,
+      "종류_번호": 265,
       "en": "",
       "ko": ""
      }
@@ -2761,8 +3258,8 @@
    "이글": null
   },
   {
-   "표": 6,
-   "종류_번호": 35,
+   "표": 8,
+   "종류_번호": 37,
    "en": "Orbital EMS Strike",
    "ko": "궤도 EMS 타격",
    "설명_en": "A \"compliance weapon\" to modify enemy behavior. The projectile temporarily stuns all targets within the strike radius.",
@@ -2790,7 +3287,7 @@
     "발사_높이": 3000.0,
     "투사체": [
      {
-      "종류_번호": 76,
+      "종류_번호": 78,
       "en": "110mm E.M.S. Cannon Round",
       "ko": "110mm E.M.S. 캐넌탄"
      }
@@ -2802,8 +3299,8 @@
    "이글": null
   },
   {
-   "표": 6,
-   "종류_번호": 110,
+   "표": 8,
+   "종류_번호": 118,
    "en": "Orbital Laser",
    "ko": "궤도 레이저",
    "설명_en": "The Destroyer's laser cannon will sweep over the designated area, vaporizing all targets within the effective radius.",
@@ -2830,8 +3327,8 @@
    "이글": null
   },
   {
-   "표": 6,
-   "종류_번호": 60,
+   "표": 8,
+   "종류_번호": 63,
    "en": "Orbital Railcannon Strike",
    "ko": "궤도 레일캐넌 타격",
    "설명_en": "A high-velocity railcannon round fired at the largest target in close proximity to the beacon. Targeting is automatic.",
@@ -2858,8 +3355,8 @@
    "이글": null
   },
   {
-   "표": 7,
-   "종류_번호": 112,
+   "표": 9,
+   "종류_번호": 120,
    "en": "Resupply",
    "ko": "재보급",
    "설명_en": "A Hellpod containing four supply packs, to replenish personal ammunition and stims in the field.",
@@ -2884,8 +3381,8 @@
    "이글": null
   },
   {
-   "표": 7,
-   "종류_번호": 93,
+   "표": 9,
+   "종류_번호": 99,
    "en": "Medical Supplies",
    "ko": "의료물품",
    "설명_en": "",
@@ -2910,8 +3407,8 @@
    "이글": null
   },
   {
-   "표": 7,
-   "종류_번호": 38,
+   "표": 9,
+   "종류_번호": 40,
    "en": "Patriot Exosuit",
    "ko": "애국자 엑소슈트",
    "설명_en": "An Exosuit equipped with a rocket launcher and a gatling gun, offering reliable flexibility against both heavy units and swarms of small targets.",
@@ -2944,8 +3441,8 @@
    "이글": null
   },
   {
-   "표": 7,
-   "종류_번호": 20,
+   "표": 9,
+   "종류_번호": 22,
    "en": "MEDIC BACKPACK",
    "ko": "의무병 배낭",
    "설명_en": "",
@@ -2970,12 +3467,19 @@
    "내려오는_것": [
     "의무병 배낭"
    ],
+   "배낭_값": {
+    "보급": {
+     "용량": 4,
+     "시작_수": 2,
+     "보충_수": 1
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 7,
-   "종류_번호": 147,
+   "표": 9,
+   "종류_번호": 161,
    "en": "Jump Pack",
    "ko": "점프 팩",
    "설명_en": "Enables the user to jump higher than 'gravity' and 'safety' would normally allow. Must be charged before use.",
@@ -3001,12 +3505,19 @@
     "점프 팩"
    ],
    "배낭_쿨다운_초": 15.0,
+   "배낭_값": {
+    "점프": {
+     "수직_도약_속도_mps": 40.0,
+     "칸4": 20.0,
+     "떠_있기_초": -1.0
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 7,
-   "종류_번호": 72,
+   "표": 9,
+   "종류_번호": 76,
    "en": "Rocket Sentry",
    "ko": "로켓 센트리",
    "설명_en": "A powerful automated turret, effective against armored targets. The turret will primarily aim at larger enemies.",
@@ -3031,12 +3542,16 @@
    "내려오는_것": [
     "로켓 센트리"
    ],
+   "배치": {
+    "배치_시간_초": 150.0,
+    "제거_시간_초": 2.5
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 7,
-   "종류_번호": 85,
+   "표": 9,
+   "종류_번호": 91,
    "en": "Machine Gun",
    "ko": "기관총",
    "설명_en": "A machine gun designed for stationary use. Trades higher power for increased recoil and reduced accuracy.",
@@ -3065,8 +3580,8 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 25,
+   "표": 10,
+   "종류_번호": 27,
    "en": "Autocannon",
    "ko": "오토캐넌",
    "설명_en": "A fully-automatic cannon effective against light vehicle armor. Includes support backpack required for reloading.",
@@ -3094,12 +3609,19 @@
     "오토캐넌",
     "오토캐넌 배낭"
    ],
+   "배낭_값": {
+    "보급": {
+     "용량": 10,
+     "시작_수": -1,
+     "보충_수": 5
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 83,
+   "표": 10,
+   "종류_번호": 89,
    "en": "Grenade Launcher",
    "ko": "유탄 발사기",
    "설명_en": "A grenade launcher effective against armored infantry. Not intended for use against vehicle armor or fortified buildings.",
@@ -3128,8 +3650,8 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 134,
+   "표": 10,
+   "종류_번호": 146,
    "en": "De-Escalator",
    "ko": "디에스컬레이터",
    "설명_en": "A humane grenade launcher firing high-powered arc grenades.",
@@ -3158,8 +3680,8 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 130,
+   "표": 10,
+   "종류_번호": 141,
    "en": "Belt-Fed Grenade Launcher",
    "ko": "벨트식 유탄 발사기",
    "설명_en": "A grenade launcher that can be fired continuously to deliver a nonstop barrage of explosives.",
@@ -3187,12 +3709,19 @@
     "벨트식 유탄 발사기",
     "벨트식 유탄 발사기 배낭"
    ],
+   "배낭_값": {
+    "보급": {
+     "용량": 120,
+     "시작_수": 120,
+     "보충_수": 60
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 58,
+   "표": 10,
+   "종류_번호": 61,
    "en": "Railgun",
    "ko": "레일건",
    "설명_en": "An experimental weapon which prioritizes armor penetration. Must be charged between shots - so choose targets carefully.",
@@ -3223,8 +3752,38 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 116,
+   "표": 10,
+   "종류_번호": 144,
+   "en": "SHIELD PIERCER",
+   "ko": "방어막 파쇄기",
+   "설명_en": "Projectile weapon that fires explosive rounds designed to damage and penetrate shields. Lock on targeting can be switched between guided and unguided missiles.",
+   "설명_ko": "방어막에 피해를 주고 관통하도록 설계된 폭발탄을 발사하는 화기입니다. 표적 록온 방식을 유도 미사일과 비유도 미사일 모드 간에 전환할 수 있습니다.",
+   "코드": [
+    "아래",
+    "위",
+    "왼쪽",
+    "오른쪽",
+    "아래",
+    "위"
+   ],
+   "코드_en": [
+    "down",
+    "up",
+    "left",
+    "right",
+    "down",
+    "up"
+   ],
+   "재사용_대기_초": 480.0,
+   "발동_지연_초": 3.0,
+   "사용_횟수": null,
+   "내려오는_것": [],
+   "포격": null,
+   "이글": null
+  },
+  {
+   "표": 10,
+   "종류_번호": 124,
    "en": "Speargun",
    "ko": "작살총",
    "설명_en": "A speargun firing heavy-duty projectiles. These projectiles release a cloud of gas on impact, and must be carefully loaded one at a time.",
@@ -3255,8 +3814,8 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 133,
+   "표": 10,
+   "종류_번호": 145,
    "en": "Recoilless Rifle",
    "ko": "무반동포",
    "설명_en": "A recoilless rifle effective against vehicle armor. Includes support backpack required for reloading.",
@@ -3282,12 +3841,19 @@
     "무반동포",
     "무반동포 배낭"
    ],
+   "배낭_값": {
+    "보급": {
+     "용량": 5,
+     "시작_수": -1,
+     "보충_수": 3
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 65,
+   "표": 10,
+   "종류_번호": 69,
    "en": "Laser Cannon",
    "ko": "레이저 캐넌",
    "설명_en": "A laser weapon firing a continuous beam. Doesn't require ammunition, but will need heat sink replaced if it overheats.",
@@ -3316,8 +3882,8 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 153,
+   "표": 10,
+   "종류_번호": 167,
    "en": "Quasar Cannon",
    "ko": "퀘이사 캐넌",
    "설명_en": "Charges up to fire a powerful, explosive energy burst. Has a long cooldown period after firing.",
@@ -3346,8 +3912,8 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 144,
+   "표": 10,
+   "종류_번호": 158,
    "en": "Anti-Materiel Rifle",
    "ko": "대물소총",
    "설명_en": "A high-caliber sniper rifle effective over long distances against light vehicle armor. This rifle must be aimed downscope.",
@@ -3376,8 +3942,8 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 151,
+   "표": 10,
+   "종류_번호": 165,
    "en": "Expendable Anti-Tank",
    "ko": "일회성 대전차",
    "설명_en": "A single-use weapon specialized for damaging vehicle armor. Discarded after every use.",
@@ -3406,8 +3972,8 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 15,
+   "표": 10,
+   "종류_번호": 16,
    "en": "Expendable Anti-Tank",
    "ko": "일회성 대전차",
    "설명_en": "A single-use weapon specialized for damaging vehicle armor. Discarded after every use.",
@@ -3436,8 +4002,8 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 40,
+   "표": 10,
+   "종류_번호": 42,
    "en": "Expendable Napalm",
    "ko": "일회성 네이팜",
    "설명_en": "A single-use weapon that fires a missile containing napalm cluster bombs that release upon impact.",
@@ -3456,7 +4022,7 @@
     "up",
     "left"
    ],
-   "재사용_대기_초": 140.0,
+   "재사용_대기_초": 100.0,
    "발동_지연_초": 2.0,
    "사용_횟수": null,
    "내려오는_것": [
@@ -3466,8 +4032,8 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 16,
+   "표": 10,
+   "종류_번호": 17,
    "en": "Leveller",
    "ko": "평탄화기",
    "설명_en": "A single-use weapon firing a high-yield missile. Discarded after every use.",
@@ -3496,7 +4062,7 @@
    "이글": null
   },
   {
-   "표": 8,
+   "표": 10,
    "종류_번호": 6,
    "en": "Commando",
    "ko": "코만도",
@@ -3526,8 +4092,8 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 115,
+   "표": 10,
+   "종류_번호": 123,
    "en": "Flamethrower",
    "ko": "화염방사기",
    "설명_en": "An incendiary weapon for close range. Will ignite targets, terrain, and any flammable teammates.",
@@ -3556,8 +4122,8 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 33,
+   "표": 10,
+   "종류_번호": 35,
    "en": "Heavy Machine Gun",
    "ko": "중기관총",
    "설명_en": "A very powerful but difficult-to-wield machine gun with intense recoil.",
@@ -3586,8 +4152,8 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 95,
+   "표": 10,
+   "종류_번호": 101,
    "en": "Machine Gun",
    "ko": "기관총",
    "설명_en": "A machine gun designed for stationary use. Trades higher power for increased recoil and reduced accuracy.",
@@ -3616,7 +4182,7 @@
    "이글": null
   },
   {
-   "표": 8,
+   "표": 10,
    "종류_번호": 13,
    "en": "Stalwart",
    "ko": "스털워트",
@@ -3648,8 +4214,8 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 102,
+   "표": 10,
+   "종류_번호": 108,
    "en": "Bullet Storm",
    "ko": "불릿 스톰",
    "설명_en": "A single-use weapon sporting caseless ammunition stacked in multiple barrels. An electrical firing mechanism releases the rounds in rapid succession upon firing, after which the weapon is to be discarded.",
@@ -3680,8 +4246,8 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 56,
+   "표": 10,
+   "종류_번호": 59,
    "en": "Airburst Rocket Launcher",
    "ko": "공중폭발 로켓 발사기",
    "설명_en": "Fires a rocket that detonates within proximity of a target, and deploys a cluster of explosive bomblets.",
@@ -3707,11 +4273,18 @@
     "공중폭발 로켓 발사기",
     "공중폭발 로켓 배낭"
    ],
+   "배낭_값": {
+    "보급": {
+     "용량": 5,
+     "시작_수": -1,
+     "보충_수": 3
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 8,
+   "표": 10,
    "종류_번호": 14,
    "en": "C4 Pack",
    "ko": "C4 팩",
@@ -3739,12 +4312,19 @@
    "내려오는_것": [
     "C4 팩"
    ],
+   "배낭_값": {
+    "보급": {
+     "용량": 6,
+     "시작_수": 6,
+     "보충_수": 3
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 92,
+   "표": 10,
+   "종류_번호": 98,
    "en": "Solo Silo",
    "ko": "솔로 사일로",
    "설명_en": "A silo that fits one single, powerful missile. Comes with a handheld targeting remote.",
@@ -3774,8 +4354,8 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 78,
+   "표": 10,
+   "종류_번호": 84,
    "en": "Spear",
    "ko": "스피어",
    "설명_en": "An anti-tank homing missile which must lock onto its target before launch. Effective against large and armored enemies.",
@@ -3801,12 +4381,19 @@
     "스피어",
     "스피어 배낭"
    ],
+   "배낭_값": {
+    "보급": {
+     "용량": 4,
+     "시작_수": -1,
+     "보충_수": 2
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 100,
+   "표": 10,
+   "종류_번호": 106,
    "en": "W.A.S.P. Launcher",
    "ko": "W.A.S.P. 발사기",
    "설명_en": "A versatile missile launcher loaded with seven lock-on homing missiles. These can either be fired from the launcher directly or as an airburst. Includes support backpack required for reloading.\nProduced by Stål Arms.",
@@ -3832,12 +4419,19 @@
     "W.A.S.P. 발사기",
     "W.A.S.P. 발사기 배낭"
    ],
+   "배낭_값": {
+    "보급": {
+     "용량": 5,
+     "시작_수": -1,
+     "보충_수": 3
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 71,
+   "표": 10,
+   "종류_번호": 75,
    "en": "Arc Thrower",
    "ko": "아크 발사기",
    "설명_en": "Projects an arc of lightning at close range. Charges up to project bolts, and may discharge through multiple targets.",
@@ -3868,8 +4462,8 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 63,
+   "표": 10,
+   "종류_번호": 67,
    "en": "Sterilizer",
    "ko": "스터릴라이저",
    "설명_en": "Atomizes caustic chemicals into a fine mist that liquifies sensitive electronics and tissues. Blinds and slows most enemies.",
@@ -3898,8 +4492,8 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 117,
+   "표": 10,
+   "종류_번호": 126,
    "en": "One True Flag",
    "ko": "원 트루 플래그",
    "설명_en": "The eternal colors of Super Earth can never be tainted. Only quenched, by the blood of its enemies.",
@@ -3928,8 +4522,8 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 53,
+   "표": 10,
+   "종류_번호": 56,
    "en": "Defoliation Tool",
    "ko": "고엽 도구",
    "설명_en": "A useful field-clearing tool for removing trees, obstacles, and unlucky foes.",
@@ -3958,8 +4552,8 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 103,
+   "표": 10,
+   "종류_번호": 110,
    "en": "Breaching Hammer",
    "ko": "벽 폭파 망치",
    "설명_en": "A sledgehammer that can be wielded with or without an explosive charge attached to its head.",
@@ -3988,8 +4582,8 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 46,
+   "표": 10,
+   "종류_번호": 49,
    "en": "Epoch",
    "ko": "에포크",
    "설명_en": "A powerful plasma weapon that fires one blast at a time, each blast exploding on impact. Must be charged to fire. Warning: do not overcharge.",
@@ -4018,8 +4612,8 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 113,
+   "표": 10,
+   "종류_번호": 121,
    "en": "Maxigun",
    "ko": "맥시건",
    "설명_en": "A belt-fed minigun with an exceptional ammo capacity. Cannot be reloaded with standard non-belted munitions.",
@@ -4047,12 +4641,19 @@
     "맥시건",
     "맥시건 배낭"
    ],
+   "배낭_값": {
+    "보급": {
+     "용량": 1000,
+     "시작_수": 1000,
+     "보충_수": 500
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 90,
+   "표": 10,
+   "종류_번호": 96,
    "en": "Cremator",
    "ko": "크리메이터",
    "설명_en": "Incendiary support fed by a massive backpack fuel tank. This heavy flamethrower enables a continuous column of fire to cleanse the battlefield.",
@@ -4080,12 +4681,19 @@
     "크리메이터",
     "크리메이터 배낭"
    ],
+   "배낭_값": {
+    "보급": {
+     "용량": 500,
+     "시작_수": 500,
+     "보충_수": 250
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 84,
+   "표": 10,
+   "종류_번호": 90,
    "en": "Meltagun",
    "ko": "멜타건",
    "설명_en": "Fires a short-ranged superheated blast of thermal energy that melts the heaviest armor and thickest chitin into slag. \n\nProduced by ST Construction.",
@@ -4116,8 +4724,8 @@
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 28,
+   "표": 10,
+   "종류_번호": 30,
    "en": "Apex",
    "ko": "에이펙스",
    "설명_en": "A colossal anti-materiel sniper rifle. While its immense kinetic recoil mandates its user crouch or lie prone, its backpack-fed 20mm rounds deliver final, un-appealable verdicts to armored threats.",
@@ -4145,12 +4753,19 @@
     "에이펙스",
     "에이펙스 배낭"
    ],
+   "배낭_값": {
+    "보급": {
+     "용량": 4,
+     "시작_수": -1,
+     "보충_수": 2
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 8,
-   "종류_번호": 66,
+   "표": 10,
+   "종류_번호": 70,
    "en": "Nova",
    "ko": "노바",
    "설명_en": "A sleek energy rifle requiring a brief charge cycle to fire a high-precision, non-explosive thermal projectile. Features infinite ammunition and an optimised cooldown cycle enabled by venting steam after each discharge.",
@@ -4179,8 +4794,8 @@
    "이글": null
   },
   {
-   "표": 9,
-   "종류_번호": 124,
+   "표": 11,
+   "종류_번호": 133,
    "en": "Machine Gun Sentry",
    "ko": "기관총 센트리",
    "설명_en": "An agile automated machine gun turret. Will fire at targets even if Helldivers will be caught in the crossfire.",
@@ -4205,12 +4820,16 @@
    "내려오는_것": [
     "기관총 센트리"
    ],
+   "배치": {
+    "배치_시간_초": 150.0,
+    "제거_시간_초": 2.5
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 9,
-   "종류_번호": 69,
+   "표": 11,
+   "종류_번호": 73,
    "en": "Gatling Sentry",
    "ko": "개틀링 센트리",
    "설명_en": "An automated turret with an extremely high rate of fire. Caution: does not check if friendly units are in line of fire.",
@@ -4233,12 +4852,16 @@
    "내려오는_것": [
     "개틀링 센트리"
    ],
+   "배치": {
+    "배치_시간_초": 150.0,
+    "제거_시간_초": 3.5
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 9,
-   "종류_번호": 120,
+   "표": 11,
+   "종류_번호": 129,
    "en": "Mortar Sentry",
    "ko": "박격포 센트리",
    "설명_en": "A turret firing powerful shells in a high arc. Effective at long ranges, and able to strike at targets behind cover.",
@@ -4263,12 +4886,16 @@
    "내려오는_것": [
     "박격포 센트리"
    ],
+   "배치": {
+    "배치_시간_초": 180.0,
+    "제거_시간_초": 2.5
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 9,
-   "종류_번호": 45,
+   "표": 11,
+   "종류_번호": 48,
    "en": "EMS Mortar Sentry",
    "ko": "EMS 박격포 센트리",
    "설명_en": "A turret firing static field generators that slow the advance of enemies.",
@@ -4293,12 +4920,16 @@
    "내려오는_것": [
     "EMS 박격포 센트리"
    ],
+   "배치": {
+    "배치_시간_초": 180.0,
+    "제거_시간_초": 2.5
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 9,
-   "종류_번호": 54,
+   "표": 11,
+   "종류_번호": 57,
    "en": "Gas Mortar Sentry",
    "ko": "가스 박격포 센트리",
    "설명_en": "An automated turret that fires gas shells. Its targeting system prioritizes hostiles not yet exhibiting symptoms caused by gas inhalation. Users are advised to stay significantly upwind of the resulting crowd control.",
@@ -4323,12 +4954,16 @@
    "내려오는_것": [
     "가스 박격포 센트리"
    ],
+   "배치": {
+    "배치_시간_초": 180.0,
+    "제거_시간_초": 2.5
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 9,
-   "종류_번호": 55,
+   "표": 11,
+   "종류_번호": 58,
    "en": "Rocket Sentry",
    "ko": "로켓 센트리",
    "설명_en": "A powerful automated turret, effective against armored targets. The turret will primarily aim at larger enemies.",
@@ -4353,12 +4988,16 @@
    "내려오는_것": [
     "로켓 센트리"
    ],
+   "배치": {
+    "배치_시간_초": 150.0,
+    "제거_시간_초": 2.5
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 9,
-   "종류_번호": 140,
+   "표": 11,
+   "종류_번호": 152,
    "en": "Autocannon Sentry",
    "ko": "오토캐넌 센트리",
    "설명_en": "An automated cannon turret firing anti-tank ammunition over long ranges. Sacrifices agility for range and power.",
@@ -4385,11 +5024,15 @@
    "내려오는_것": [
     "오토캐넌 센트리"
    ],
+   "배치": {
+    "배치_시간_초": 150.0,
+    "제거_시간_초": 2.5
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 9,
+   "표": 11,
    "종류_번호": 8,
    "en": "Flame Sentry",
    "ko": "화염 센트리",
@@ -4417,12 +5060,16 @@
    "내려오는_것": [
     "화염 센트리"
    ],
+   "배치": {
+    "배치_시간_초": 150.0,
+    "제거_시간_초": 2.5
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 9,
-   "종류_번호": 23,
+   "표": 11,
+   "종류_번호": 25,
    "en": "Laser Sentry",
    "ko": "레이저 센트리",
    "설명_en": "A turret firing powerful and precise laser beams. Warning: overloading heat sink may cause adverse effects.",
@@ -4449,12 +5096,16 @@
    "내려오는_것": [
     "레이저 센트리"
    ],
+   "배치": {
+    "배치_시간_초": 180.0,
+    "제거_시간_초": 2.5
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 10,
-   "종류_번호": 96,
+   "표": 12,
+   "종류_번호": 102,
    "en": "Reinforce",
    "ko": "증원",
    "설명_en": "A replacement for a fallen comrade.",
@@ -4481,8 +5132,8 @@
    "이글": null
   },
   {
-   "표": 10,
-   "종류_번호": 41,
+   "표": 12,
+   "종류_번호": 43,
    "en": "Extraction Beacon",
    "ko": "탈출 신호기",
    "설명_en": "",
@@ -4511,8 +5162,8 @@
    "이글": null
   },
   {
-   "표": 11,
-   "종류_번호": 108,
+   "표": 13,
+   "종류_번호": 116,
    "en": "GUNNER FRV",
    "ko": "포격 FRV",
    "설명_en": "A lightly-armored Fast Recon Vehicle mounted with a heavy machinegun. ",
@@ -4545,8 +5196,8 @@
    "이글": null
   },
   {
-   "표": 11,
-   "종류_번호": 26,
+   "표": 13,
+   "종류_번호": 28,
    "en": "Supply FRV",
    "ko": "보급 고속 정찰 차량",
    "설명_en": "A high-speed Fast Recon Vehicle equipped with an automated defense turret and a mounted supply rack, allowing frontline personnel to fully replenish ammunition and medical supplies on the move.",
@@ -4575,12 +5226,140 @@
    "내려오는_것": [
     "보급 고속 정찰 차량"
    ],
+   "배낭_값": {
+    "보급": {
+     "용량": 8,
+     "시작_수": 8,
+     "보충_수": 0
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 11,
+   "표": 13,
+   "종류_번호": 77,
+   "en": "Supply FRV",
+   "ko": "보급 고속 정찰 차량",
+   "설명_en": "A high-speed Fast Recon Vehicle equipped with an automated defense turret and a mounted supply rack, allowing frontline personnel to fully replenish ammunition and medical supplies on the move.",
+   "설명_ko": "자동 방어 포탑과 보급대를 탑재한 고속 정찰 차량으로, 이를 통해 최전선 병력이 이동 중에도 탄약과 의료품을 완벽하게 보충할 수 있습니다.",
+   "코드": [
+    "아래",
+    "왼쪽",
+    "아래",
+    "왼쪽",
+    "왼쪽",
+    "아래",
+    "위",
+    "오른쪽",
+    "위"
+   ],
+   "코드_en": [
+    "down",
+    "left",
+    "down",
+    "left",
+    "left",
+    "down",
+    "up",
+    "right",
+    "up"
+   ],
+   "재사용_대기_초": 1200.0,
+   "발동_지연_초": 0.0,
+   "사용_횟수": null,
+   "내려오는_것": [
+    "보급 고속 정찰 차량"
+   ],
+   "배낭_값": {
+    "보급": {
+     "용량": 8,
+     "시작_수": 8,
+     "보충_수": 0
+    }
+   },
+   "포격": null,
+   "이글": null
+  },
+  {
+   "표": 13,
+   "종류_번호": 15,
+   "en": "GUNNER FRV",
+   "ko": "포격 FRV",
+   "설명_en": "A lightly-armored Fast Recon Vehicle mounted with a heavy machinegun. ",
+   "설명_ko": "경징갑과 중기관총을 장착한 고속 정찰 차량입니다. ",
+   "코드": [
+    "아래",
+    "왼쪽",
+    "아래",
+    "오른쪽",
+    "아래",
+    "오른쪽",
+    "아래",
+    "위",
+    "위"
+   ],
+   "코드_en": [
+    "down",
+    "left",
+    "down",
+    "right",
+    "down",
+    "right",
+    "down",
+    "up",
+    "up"
+   ],
+   "재사용_대기_초": 1200.0,
+   "발동_지연_초": 0.0,
+   "사용_횟수": null,
+   "내려오는_것": [
+    "포격 FRV"
+   ],
+   "포격": null,
+   "이글": null
+  },
+  {
+   "표": 13,
    "종류_번호": 138,
+   "en": "Incinerator FRV",
+   "ko": "소각형 고속 정찰 차량",
+   "설명_en": "A specialized Fast Recon Vehicle equipped with heavier armor, a spiked ramming grille, and a roof-mounted heavy flamethrower at the expense of seating; this FRV can enable up to three Helldivers to deliver high-speed Justice, and forcefully clear obstructed transport routes.",
+   "설명_ko": "이 특수 설계된 고속 정찰 차량은 좌석 수를 줄이는 대신 더 두꺼운 장갑, 가시가 달린 충각 그릴, 그리고 지붕에 장착된 중화염방사기를 갖추고 있습니다. 이 차량에는 헬다이버가 최대 3명 탑승할 수 있으며, 고속으로 적에게 정의를 구현하고 막힌 수송로를 무력으로 돌파할 수 있습니다.",
+   "코드": [
+    "아래",
+    "왼쪽",
+    "아래",
+    "오른쪽",
+    "왼쪽",
+    "아래",
+    "위",
+    "위",
+    "위"
+   ],
+   "코드_en": [
+    "down",
+    "left",
+    "down",
+    "right",
+    "left",
+    "down",
+    "up",
+    "up",
+    "up"
+   ],
+   "재사용_대기_초": 1200.0,
+   "발동_지연_초": 0.0,
+   "사용_횟수": null,
+   "내려오는_것": [
+    "소각형 고속 정찰 차량"
+   ],
+   "포격": null,
+   "이글": null
+  },
+  {
+   "표": 13,
+   "종류_번호": 150,
    "en": "Incinerator FRV",
    "ko": "소각형 고속 정찰 차량",
    "설명_en": "A specialized Fast Recon Vehicle equipped with heavier armor, a spiked ramming grille, and a roof-mounted heavy flamethrower at the expense of seating; this FRV can enable up to three Helldivers to deliver high-speed Justice, and forcefully clear obstructed transport routes.",
@@ -4613,8 +5392,8 @@
    "이글": null
   },
   {
-   "표": 11,
-   "종류_번호": 27,
+   "표": 13,
+   "종류_번호": 29,
    "en": "Patriot Exosuit",
    "ko": "애국자 엑소슈트",
    "설명_en": "An Exosuit equipped with a rocket launcher and a gatling gun, offering reliable flexibility against both heavy units and swarms of small targets.",
@@ -4647,7 +5426,7 @@
    "이글": null
   },
   {
-   "표": 11,
+   "표": 13,
    "종류_번호": 10,
    "en": "Emancipator Exosuit",
    "ko": "해방자 엑소슈트",
@@ -4681,8 +5460,8 @@
    "이글": null
   },
   {
-   "표": 11,
-   "종류_번호": 94,
+   "표": 13,
+   "종류_번호": 100,
    "en": "Lumberer Exosuit",
    "ko": "벌목꾼 엑소슈트",
    "설명_en": "A modern reinvention of the Lumberers of the first Galactic War, this Exosuit is equipped with a flamethrower and an anti-tank cannon. ",
@@ -4715,8 +5494,8 @@
    "이글": null
   },
   {
-   "표": 11,
-   "종류_번호": 91,
+   "표": 13,
+   "종류_번호": 97,
    "en": "Breakthrough Exosuit",
    "ko": "돌파구 엑소슈트",
    "설명_en": "An Exosuit equipped with a flak cannon and ballistic shield, optimized for mid-to-close combat range.",
@@ -4749,8 +5528,8 @@
    "이글": null
   },
   {
-   "표": 11,
-   "종류_번호": 119,
+   "표": 13,
+   "종류_번호": 128,
    "en": "",
    "ko": "",
    "설명_en": "",
@@ -4779,7 +5558,7 @@
    "이글": null
   },
   {
-   "표": 11,
+   "표": 13,
    "종류_번호": 1,
    "en": "Bastion Mk XVI",
    "ko": "바스티온 Mk XVI",
@@ -4813,12 +5592,19 @@
    "내려오는_것": [
     "바스티온 Mk XVI"
    ],
+   "배낭_값": {
+    "보급": {
+     "용량": 10,
+     "시작_수": -1,
+     "보충_수": 20
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 11,
-   "종류_번호": 52,
+   "표": 13,
+   "종류_번호": 55,
    "en": "Maelstrom",
    "ko": "마엘스트롬",
    "설명_en": "A heavily-armored Infantry Fighting Vehicle (IFV) armed with front-mounted dual Gatling guns, equipped with a deployable smoke screen, and featuring rear-mounted missile silos—its projectiles laser-guided by the gunner's turret.",
@@ -4851,12 +5637,19 @@
    "내려오는_것": [
     "마엘스트롬"
    ],
+   "배낭_값": {
+    "보급": {
+     "용량": 10,
+     "시작_수": -1,
+     "보충_수": 20
+    }
+   },
    "포격": null,
    "이글": null
   },
   {
-   "표": 11,
-   "종류_번호": 48,
+   "표": 13,
+   "종류_번호": 51,
    "en": "",
    "ko": "",
    "설명_en": "",
@@ -4885,8 +5678,8 @@
    "이글": null
   },
   {
-   "표": 11,
-   "종류_번호": 98,
+   "표": 13,
+   "종류_번호": 104,
    "en": "",
    "ko": "",
    "설명_en": "",
@@ -4915,8 +5708,8 @@
    "이글": null
   },
   {
-   "표": 11,
-   "종류_번호": 62,
+   "표": 13,
+   "종류_번호": 66,
    "en": "",
    "ko": "",
    "설명_en": "",
