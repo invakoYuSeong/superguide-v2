@@ -68,7 +68,7 @@ export const structures = [
   // Health 900 / armor 9 from the public raw game data Helldivers2_RawData HealthComponentData.json (game 1.007.200,
   // 2026-10-20, 'Gazer Spire' = objectives/obj_illuminate/il_orbital_cannon/il_obj_asset_orbital_cannon), an earlier
   // build than the game sheets; its Fabricator 1500, Warp Ship 5000 and battery 180 match the in-game meter now.
-  building('gazer-spire', '게이저 스파이어', '일루미닛', [route('spire', '스파이어 본체', 60)], '철거력 60이 필요해 휴대용 지옥폭탄, 지옥폭탄, SEAF 소형 핵탄두로만 파괴할 수 있습니다. 솔로 사일로는 철거력이 모자랍니다. 주변의 워프 게이트웨이는 따로 부숴야 적이 그만 나옵니다.', { health: health(900, 9), healthFrom: 'game', page: 'Gazer Spire', revision: 138883, wikiPage: wiki('Gazer_Spire') }),
+  building('gazer-spire', '게이저 스파이어', '일루미닛', [route('spire', '스파이어 본체', 60)], '철거력 60이 필요해 휴대용 지옥폭탄, 지옥폭탄, SEAF 소형 핵탄두로만 파괴할 수 있습니다. 솔로 사일로는 철거력이 모자랍니다. 주변의 워프 게이트웨이는 따로 부숴야 적이 그만 나옵니다.', { health: health(900, 9), healthFrom: 'game', page: 'Gazer Spire', revision: 138883, wikiPage: wiki('Gazer_Spire'), tactics: ['목표 근처에서 지옥폭탄을 호출해 부수는 것이 기본입니다. 휴대용 지옥폭탄이나 SEAF 포병의 소형 핵탄두도 쓸 수 있지만, 모두 가까이 가야 하니 재빨리 설치하세요.', '헬다이버를 약 250m 안에서 발견하면 레이저를 충전한 뒤 쏩니다. 맞으면 치명적이니 쏘기 전에 엄폐하거나 옆으로 걸어 피하세요. 시야에 들어가지 않는 것이 가장 안전합니다.', '빔이 멀리까지 닿아 탈것, 특히 엑소슈트가 쉽게 부서집니다.', '게이저가 스파이어를 지키고, 둘레의 워프 게이트웨이는 부수기 전까지 적을 계속 내보냅니다.'], tacticsRef: { page: 'Destroy Gazer Spire', revision: 142855 } }),
   // The Exospire mission's targets and the Void Blossom (user request 2026-12-03, with the HD2 project's models). The
   // wiki's Demolition table has none of them: the thresholds are the game's destruction settings (HD2 철거_모델 notes,
   // the grade times 10; none for the Access Node), health the mission pages' Anatomy rows. The Exospire tower and its
@@ -77,6 +77,6 @@ export const structures = [
   // the core (the core's game health 1,200 / armor 8 sits in an underground chamber, never seen destroyed otherwise). The Access Node's model is the
   // HD2 project's estimate. Names: the game's objective strings (game_strings_ko.tsv).
   building('dark-fluid-cell', '다크 플루이드 전지', '일루미닛', [route('cell', '전지 한 개', 20, false, { thresholdSource: 'game' })], '엑소스파이어 코어 방 벽 틈에 줄지어 있습니다. 148개 이상 부숴야 코어가 불안정해집니다.', { health: health(200, 1, 100, 0), page: 'Destroy Exospire', revision: 142853, wikiPage: wiki('Destroy_Exospire#Disrupt_Exospire_Core') }),
-  building('void-blossom', '보이드 블로섬', '일루미닛', [route('flower', '꽃 한 송이', 20, false, { thresholdSource: 'game' })], '가운데 화관(장갑 1)을 맞히면 바로 부서집니다. 꽃잎은 장갑 3입니다. 부순 자리 5m 안에서는 12초 동안 조작이 뒤집히니 떨어져서 부수세요.', { page: 'Blitz: Suppress Toxic Pollination', revision: 131914, wikiPage: wiki('Blitz:_Suppress_Toxic_Pollination') }),
+  building('void-blossom', '보이드 블로섬', '일루미닛', [route('flower', '꽃 한 송이', 20, false, { thresholdSource: 'game' })], '가운데 꽃술(장갑 1)을 맞히면 바로 부서집니다. 꽃잎은 장갑 3입니다. 부순 자리 5m 안에서는 12초 동안 키 입력이 반전되니 떨어져서 부수세요.', { page: 'Blitz: Suppress Toxic Pollination', revision: 131914, wikiPage: wiki('Blitz:_Suppress_Toxic_Pollination') }),
 ];
 

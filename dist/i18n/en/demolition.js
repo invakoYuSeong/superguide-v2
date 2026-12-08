@@ -231,5 +231,9 @@ export default {
   "엑소스파이어 코어 방 벽 틈에 줄지어 있습니다. 148개 이상 부숴야 코어가 불안정해집니다.": "They line the wall crevices of the Exospire's core chamber. The core destabilizes once at least 148 are destroyed.",
   "보이드 블로섬": "Void Blossom",
   "꽃 한 송이": "One flower",
-  "가운데 화관(장갑 1)을 맞히면 바로 부서집니다. 꽃잎은 장갑 3입니다. 부순 자리 5m 안에서는 12초 동안 조작이 뒤집히니 떨어져서 부수세요.": "Hitting the corona in the middle (armor 1) destroys it at once; the petals have armor 3. Within 5 m of a destroyed flower the controls are reversed for 12 seconds, so destroy it from a distance.",
+  "가운데 꽃술(장갑 1)을 맞히면 바로 부서집니다. 꽃잎은 장갑 3입니다. 부순 자리 5m 안에서는 12초 동안 키 입력이 반전되니 떨어져서 부수세요.": "Hitting the stamens in the middle (armor 1) destroys it at once; the petals have armor 3. Within 5 m of a destroyed flower key inputs are reversed for 12 seconds, so destroy it from a distance.",
+  "목표 근처에서 지옥폭탄을 호출해 부수는 것이 기본입니다. 휴대용 지옥폭탄이나 SEAF 포병의 소형 핵탄두도 쓸 수 있지만, 모두 가까이 가야 하니 재빨리 설치하세요.": "The usual way is a Hellbomb called in near the objective. A Portable Hellbomb or a SEAF Artillery Mini-Nuke also works, but all of them must get close, so set them up quickly.",
+  "헬다이버를 약 250m 안에서 발견하면 레이저를 충전한 뒤 쏩니다. 맞으면 치명적이니 쏘기 전에 엄폐하거나 옆으로 걸어 피하세요. 시야에 들어가지 않는 것이 가장 안전합니다.": "When it spots a Helldiver within about 250 m, it charges its laser and fires. The beam is lethal: take cover or walk sideways before it fires. Staying out of its line of sight is safest.",
+  "빔이 멀리까지 닿아 탈것, 특히 엑소슈트가 쉽게 부서집니다.": "The beam reaches far, so vehicles, Exosuits above all, are easily destroyed.",
+  "게이저가 스파이어를 지키고, 둘레의 워프 게이트웨이는 부수기 전까지 적을 계속 내보냅니다.": "Gazers guard the spire, and the Warp Gateways around it keep sending enemies until destroyed.",
 };
