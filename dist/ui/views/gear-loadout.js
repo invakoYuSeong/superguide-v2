@@ -421,13 +421,17 @@ const STRUCTURE_OUTCOMES = {
 };
 const SHARED_STRUCTURES = '공용 시설';
 // A structure that needs a demolition force of 50 or more comes with the mission's own Hellbomb (user request
-// 2026-12-08): where no loadout gear destroys it, the card names that Hellbomb, not 'nothing destroys it'.
+// 2026-12-08): where no loadout gear destroys it, the card names that Hellbomb, not 'nothing destroys it'. The command
+// bunker (health only) sometimes comes with one too; most players wear its health down, so loadout gear still comes first.
 const MISSION_HELLBOMB = 'hellbomb';
 const HELLBOMB_FORCE = 50;
+const SOMETIMES_HELLBOMB = new Set(['command-bunker']);
 function missionHellbomb(structure, options) {
   const profile = demolitionProfiles[MISSION_HELLBOMB];
-  if (!profile || !structure.routes.some(route => route.threshold >= HELLBOMB_FORCE)) return null;
-  return profile.modes.map(mode => ({ id: MISSION_HELLBOMB, mode, result: solveDemolition(structure, profile, mode, options) })).find(answer => isPossible(answer.result)) || null;
+  const sometimes = SOMETIMES_HELLBOMB.has(structure.id);
+  if (!profile || !(sometimes || structure.routes.some(route => route.threshold >= HELLBOMB_FORCE))) return null;
+  const answer = profile.modes.map(mode => ({ id: MISSION_HELLBOMB, mode, result: solveDemolition(structure, profile, mode, options) })).find(item => isPossible(item.result));
+  return answer ? { ...answer, sometimes } : null;
 }
 function structureAnswers(structure, ids) {
   const options = { shieldCleared: env.loadout.shield !== false };
@@ -450,7 +454,7 @@ function structureSection(faction) {
   if (!ids.length || !list.length) return '';
   const cards = list.map(structure => ({ structure, ...structureAnswers(structure, ids) }));
   const able = cards.filter(card => card.best).length, bombed = cards.filter(card => card.mission).length;
-  return html`<div class="section-title"><h2>${L('시설 철거', 'Structures')}</h2><p>${L(`${faction.name} 시설과 공용 시설 ${cards.length}곳 중 ${able}곳을 로드아웃 속 장비로 부술 수 있습니다.${bombed ? ` ${bombed}곳은 임무에서 주는 지옥폭탄으로 부숩니다.` : ''} 누르면 철거 탭에서 자세히 봅니다.`, `Gear in this loadout destroys ${able} of ${cards.length} ${T(faction.name)} and shared structures.${bombed ? ` ${bombed} more fall to the Hellbomb the mission provides.` : ''} Tap one to open it in Demolition.`)}</p></div>
+  return html`<div class="section-title"><h2>${L('시설 철거', 'Structures')}</h2><p>${L(`${faction.name} 시설과 공용 시설 ${cards.length}곳 중 ${able}곳을 로드아웃 속 장비로 부술 수 있습니다.${bombed ? ` ${bombed}곳은 임무에서 주는 지옥폭탄으로 부술 수 있습니다.` : ''} 누르면 철거 탭에서 자세히 봅니다.`, `Gear in this loadout destroys ${able} of ${cards.length} ${T(faction.name)} and shared structures.${bombed ? ` ${bombed} more can fall to a Hellbomb from the mission.` : ''} Tap one to open it in Demolition.`)}</p></div>
     <div class="lo-rows">${cards.map(structureCard)}</div>`;
 }
 function structureCard({ structure, best, others, unknown, mission }) {
@@ -464,7 +468,7 @@ function structureCard({ structure, best, others, unknown, mission }) {
     <div class="lo-row-body">${best
       ? html`<span class="lo-answer">${thumb(best.id, 28)}<span><b>${nameOf(best.id)}</b>${profileModes > 1 ? html` <small>${best.mode.name}</small>` : ''}${amount ? html`<br><small>${amount}</small>` : ''}</span>${badge(outcome.label, outcome.tone)}</span>
         ${others.length ? html`<div class="lo-also"><small>${L('그 밖에', 'Also')}</small>${others.map(id => html`<span class="lo-also-item">${thumb(id, 18)}${nameOf(id)}</span>`)}</div>` : ''}`
-      : mission ? html`<span class="lo-answer">${thumb(MISSION_HELLBOMB, 28)}<span><b>${nameOf(MISSION_HELLBOMB)}</b><br><small>${L('임무에서 제공', 'Provided by the mission')}</small></span>${badge(missionOutcome.label, missionOutcome.tone)}</span>`
+      : mission ? html`<span class="lo-answer">${thumb(MISSION_HELLBOMB, 28)}<span><b>${nameOf(MISSION_HELLBOMB)}</b><br><small>${mission.sometimes ? L('임무에서 제공되기도 함', 'Sometimes provided by the mission') : L('임무에서 제공', 'Provided by the mission')}</small></span>${badge(missionOutcome.label, missionOutcome.tone)}</span>`
       : html`<span class="badge ${unknown ? 'unknown' : 'blocked'}">${unknown ? L('자료 미확인', 'Unverified') : L('부술 장비 없음', 'Nothing destroys it')}</span>`}</div>
   </article>`;
 }
