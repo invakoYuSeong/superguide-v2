@@ -657,8 +657,8 @@ function openDetail(id, keepScroll = false) {
 // --- Loadout -----------------------------------------------------------------------
 const SLOT_OF = { primary: 'p', secondary: 's', throwable: 'g' };
 const slotOf = w => SLOT_OF[w.category];
-const loadout = { p: '', s: '', g: '', st: ['', '', '', ''], f: '' };
-function loadoutQuery() { return { p: loadout.p, s: loadout.s, g: loadout.g, st: loadout.st.some(Boolean) ? loadout.st.join(',') : '', f: loadout.f }; }
+const loadout = { p: '', s: '', g: '', ar: '', st: ['', '', '', ''], f: '' };
+function loadoutQuery() { return { p: loadout.p, s: loadout.s, g: loadout.g, ar: loadout.ar, st: loadout.st.some(Boolean) ? loadout.st.join(',') : '', f: loadout.f }; }
 function loadoutHref(patch) {
   const query = new URLSearchParams(Object.entries({ tab: 'loadout', ...loadoutQuery(), ...patch }).filter(([, v]) => v));
   return `#/gear?${query}`;
@@ -687,6 +687,16 @@ async function showLoadoutDetail(id) {
   const w = weaponById.get(id);
   if (w) {
     ctx.openSheet(weaponDetail(w, { variant: '' }), { label: `${T(displayName(w))} ${L('상세', 'details')}` });
+    return;
+  }
+  // Armor (the loadout's armor slot): the armor tab's detail.
+  const { armors } = await import('../../data/armor.js');
+  const armor = armors.find(item => item.id === id);
+  if (armor) {
+    const [{ armorDetail }] = await Promise.all([import('./gear-armor.js'), lang === 'en' ? import('../../i18n/en-loader.js').then(m => m.loadEnglishFor('gear-armor')) : null]);
+    if (gen !== detailGen || state.tab !== 'loadout') return;
+    const header = html`<div class="sheet-top"><span>${L('방어구', 'Armor')} · ${L('상세', 'Details')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>`;
+    ctx.openSheet(armorDetail(armor, { header, inGear: true }), { label: `${L(armor.name, armor.en)} ${L('상세', 'details')}` });
     return;
   }
   const [{ stratagemDetail, loadDemolition }, { stratagemById }] = await Promise.all([import('./arsenal.js'), import('../../core/catalog.js'),
@@ -853,7 +863,7 @@ export function update(route) {
     $('#gear-sort', root).value = state.sort;
   } else {
     const valid = (id, cat) => weaponById.get(id)?.category === cat ? id : '';
-    Object.assign(loadout, { p: valid(q.p, 'primary'), s: valid(q.s, 'secondary'), g: valid(q.g, 'throwable'), f: q.f || '' });
+    Object.assign(loadout, { p: valid(q.p, 'primary'), s: valid(q.s, 'secondary'), g: valid(q.g, 'throwable'), ar: /^[a-z0-9-]+$/.test(q.ar || '') ? q.ar : '', f: q.f || '' });
     loadout.st = [...String(q.st || '').split(',').slice(0, 4), '', '', '', ''].slice(0, 4);
   }
   showTab();

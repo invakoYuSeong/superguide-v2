@@ -19,6 +19,9 @@ import { structures, demolitionProfiles } from '../../data/demolition-data.js';
 import { structureThumbs } from '../../data/structure-renders.js';
 import { solveDemolition, isPossible } from '../../core/demolition.js';
 import { gearProfiles } from '../../core/gear-demolition.js';
+import { armors, armorPassives, armorWeights } from '../../data/armor.js';
+import { armorImages } from '../../data/armor-images.js';
+import { subfactionIcons } from '../../data/subfaction-icons.js';
 
 // Kept on this device (user request 2026-12-08): saved loadouts, favorite picks, owned warbonds and the owned-only filter.
 const KEYS = { saved: 'hd2-loadouts', favorites: 'hd2-loadout-favorites', owned: 'hd2-owned-warbonds', ownedOnly: 'hd2-owned-only' };
@@ -38,7 +41,11 @@ const MAX_SAVED = 30;
 const FREE_WARBOND = 'helldivers-mobilize';
 const WARBONDS = [...new Map(Object.values(warbondSources).map(source => [source.id, source])).values()];
 const sourceOf = id => warbondSources[`gear/${id}`] || warbondSources[`arsenal/${id}`] || null;
-const isOwned = id => { const source = sourceOf(id); return !source || source.id === FREE_WARBOND || prefs.owned.has(source.id); };
+const isOwned = id => {
+  const armor = armorById.get(id);
+  const source = armor ? (armor.source?.kind === 'warbond' ? { id: armor.source.warbondId } : null) : sourceOf(id);
+  return !source || source.id === FREE_WARBOND || prefs.owned.has(source.id);
+};
 const ownedFilter = () => (prefs.ownedOnly ? isOwned : null);
 const warbondName = source => lang === 'en' ? source.en : source.name;
 
@@ -46,6 +53,8 @@ const SLOTS = [
   { key: 'p', label: L('주무기', 'Primary'), group: 'primary' },
   { key: 's', label: L('보조무기', 'Secondary'), group: 'secondary' },
   { key: 'g', label: L('투척', 'Throwable'), group: 'throwable' },
+  // Armor (user request 2026-12-08): part of the loadout and its picture, not of the enemy count.
+  { key: 'ar', label: L('방어구', 'Armor'), group: 'armor' },
   ...[0, 1, 2, 3].map(index => ({ key: `st${index}`, label: `${L('스트라타젬', 'Stratagem')} ${index + 1}`, stratagem: index })),
 ];
 
@@ -53,27 +62,36 @@ let core = null; // dist/core/loadout.js, loaded with the panel
 let env = null;  // { ctx, loadout, onChange }
 let panelEl = null;
 
-const itemOf = id => weaponById.get(id) || stratagemById.get(id) || null;
-const nameOf = id => { const item = itemOf(id); return item ? (weaponById.has(id) ? displayName(item) : item.name) : id; };
+const armorById = new Map(armors.map(armor => [armor.id, armor]));
+const passiveById = new Map(armorPassives.map(passive => [passive.id, passive]));
+const WEIGHT_NAMES = { light: L('경량', 'Light'), medium: L('일반', 'Medium'), heavy: L('중량', 'Heavy') };
+const armorName = armor => L(armor.name, armor.en || armor.name);
+const passiveName = armor => { const passive = passiveById.get(armor.passive); return passive ? L(passive.name, passive.en || passive.name) : ''; };
+const armorSrc = id => armorImages[armorById.get(id)?.image]?.src;
+const itemOf = id => weaponById.get(id) || stratagemById.get(id) || armorById.get(id) || null;
+const nameOf = id => { const item = itemOf(id); return item ? (weaponById.has(id) ? displayName(item) : armorById.has(id) ? armorName(item) : item.name) : id; };
 const slotValue = slot => slot.stratagem != null ? env.loadout.st[slot.stratagem] : env.loadout[slot.key];
 
 export function thumb(id, size = 40) {
-  const image = weaponImages[id];
-  if (image) return html`<span class="lo-thumb" style="width:${size}px;height:${size}px"><img src="${image.src}" alt="" loading="lazy" decoding="async"></span>`;
+  const image = weaponImages[id]?.src || armorSrc(id);
+  if (image) return html`<span class="lo-thumb" style="width:${size}px;height:${size}px"><img src="${image}" alt="" loading="lazy" decoding="async"></span>`;
   const iconSrc = stratagemIcons[id]?.src;
   return iconSrc ? html`<img class="strat-icon" src="${iconSrc}" alt="" width="${size}" height="${size}" style="width:${size}px;height:${size}px" loading="lazy">` : html`<span class="lo-thumb empty" style="width:${size}px;height:${size}px">${icon('plus', 16)}</span>`;
 }
 
 // A slot card (user request 2026-12-08): its name on a head line with the clear button, a large picture, the
 // item's name, code and kind, its chips, and a link to its full page; an empty slot is one big 'choose' button.
-const KIND_NAMES = { primary: L('주무기', 'Primary'), secondary: L('보조무기', 'Secondary'), throwable: L('투척', 'Throwable') };
+const KIND_NAMES = { primary: L('주무기', 'Primary'), secondary: L('보조무기', 'Secondary'), throwable: L('투척', 'Throwable'), armor: L('방어구', 'Armor') };
 function slotArt(id) {
+  if (armorById.has(id)) return html`<span class="lo-slot-art" data-art="armor">${armorSrc(id) ? html`<img src="${armorSrc(id)}" alt="" loading="lazy" decoding="async">` : ''}</span>`;
   const image = weaponImages[id];
   if (image) return html`<span class="lo-slot-art" data-art="${weaponById.get(id)?.category}"><img src="${image.src}" alt="" loading="lazy" decoding="async"></span>`;
   const iconSrc = stratagemIcons[id]?.src;
   return html`<span class="lo-slot-art" data-art="stratagem">${iconSrc ? html`<img class="strat-icon" src="${iconSrc}" alt="" loading="lazy" decoding="async">` : ''}</span>`;
 }
 function slotSub(id) {
+  const armor = armorById.get(id);
+  if (armor) return L(`${WEIGHT_NAMES[armor.weight] || ''} · 장갑 ${armor.armorRating}`, `${WEIGHT_NAMES[armor.weight] || ''} · armor ${armor.armorRating}`);
   const weapon = weaponById.get(id), item = weapon || stratagemById.get(id);
   const kind = weapon ? typeName(weapon.type) : categoryOf(item.category)?.name;
   // English names already carry the code (SG-225 Breaker).
@@ -87,15 +105,14 @@ function slotTile(slot) {
   const pinned = item && pins.has(slot.key);
   const pinLabel = pinned ? L(`${slot.label} 고정 풀기`, `Unpin ${slot.label.toLowerCase()}`) : L(`${slot.label} 고정 (무작위에서 그대로 둠)`, `Pin ${slot.label.toLowerCase()} (kept by Random)`);
   return html`<div class="lo-slot ${item ? 'filled' : ''} ${pinned ? 'pinned' : ''}" data-slot-kind="${kind}">
-    <div class="lo-slot-head"><span>${slot.label}${pinned ? html` <em class="lo-pinned-tag">${L('고정', 'Pinned')}</em>` : ''}</span>${item ? html`<span class="lo-slot-tools"><button type="button" class="icon-button lo-pin" data-pin="${slot.key}" aria-pressed="${Boolean(pinned)}" aria-label="${pinLabel}" title="${pinLabel}">${icon('pin', 14)}</button><button type="button" class="icon-button lo-clear" data-clear="${slot.key}" aria-label="${slot.label} ${L('비우기', 'clear')}" title="${slot.label} ${L('비우기', 'clear')}">${icon('close', 14)}</button></span>` : ''}</div>
+    <div class="lo-slot-head"><span>${slot.label}${pinned ? html` <em class="lo-pinned-tag">${L('고정', 'Pinned')}</em>` : ''}</span>${item ? html`<span class="lo-slot-tools"><button type="button" class="lo-slot-detail" data-lo-detail="${id}" aria-label="${L(`${nameOf(id)} 상세 보기`, `${T(nameOf(id))} details`)}">${L('상세', 'Details')}</button><button type="button" class="icon-button lo-pin" data-pin="${slot.key}" aria-pressed="${Boolean(pinned)}" aria-label="${pinLabel}" title="${pinLabel}">${icon('pin', 14)}</button><button type="button" class="icon-button lo-clear" data-clear="${slot.key}" aria-label="${slot.label} ${L('비우기', 'clear')}" title="${slot.label} ${L('비우기', 'clear')}">${icon('close', 14)}</button></span>` : ''}</div>
     <button type="button" class="lo-slot-pick" data-slot="${slot.key}" aria-label="${slot.label} ${item ? L(`${nameOf(id)} 바꾸기`, `change ${T(nameOf(id))}`) : L('고르기', 'choose')}" title="${item ? L('눌러서 바꾸기', 'Tap to change') : ''}">
       ${item ? html`${slotArt(id)}
         <span class="lo-slot-text"><b>${nameOf(id)}</b><small>${slotSub(id)}</small>
-          ${!core.computable(id) ? html`<em>${L('계산 대상 아님', 'Not calculated')}</em>` : ''}</span>
+          ${!armorById.has(id) && !core.computable(id) ? html`<em>${L('계산 대상 아님', 'Not calculated')}</em>` : ''}</span>
         ${slotChips(id)}`
       : html`<span class="lo-slot-add">${icon('plus', 20)}</span><span class="lo-slot-hint">${slot.stratagem != null ? L('스트라타젬 고르기', 'Choose a stratagem') : L(`${KIND_NAMES[slot.group]} 고르기`, `Choose a ${KIND_NAMES[slot.group].toLowerCase()}`)}</span>`}
     </button>
-    ${item ? html`<div class="lo-slot-foot"><button type="button" class="lo-slot-detail" data-lo-detail="${id}">${L('상세', 'Details')} ›</button></div>` : ''}
   </div>`;
 }
 
@@ -103,6 +120,7 @@ function slotTile(slot) {
 // cooldown as the stratagem list shows it (with or without ship modules, as chosen there).
 const ELEMENT_CHIPS = { fire: L('인화성', 'Incendiary'), gas: L('부식성', 'Caustic'), arc: L('아크', 'Arc') };
 function slotChips(id) {
+  if (armorById.has(id)) return html`<span class="lo-slot-chips">${badge(passiveName(armorById.get(id)), 'accent')}</span>`;
   const weapon = weaponById.get(id), item = weapon || stratagemById.get(id);
   const ap = item.ap ?? item.splashAp;
   const band = ap != null ? apBandOf({ ap }) : null;
@@ -116,6 +134,7 @@ function slotChips(id) {
 
 // --- Slot picker sheet -------------------------------------------------------------
 // Candidates grouped by kind: weapon subtypes (data order) or stratagem categories.
+const armorFields = armor => { const passive = passiveById.get(armor.passive); return { names: [armor.name, armor.en, armor.code].filter(Boolean), text: [passive?.name, passive?.en].filter(Boolean) }; };
 const weaponFields = w => ({ names: personalNames(w), text: [typeName(w.type)], keywords: collabKeywords(warbondSources[`gear/${w.id}`]?.id) });
 function pickerGroups(slot, { ignoreFilters = false } = {}) {
   // With 'owned gear only' on, gear from unticked warbonds is left out.
@@ -126,6 +145,11 @@ function pickerGroups(slot, { ignoreFilters = false } = {}) {
     const list = stratagems.filter(item => item.category !== 'mission' && !taken.has(item.id) && owned(item.id));
     return categories.map(cat => ({ id: cat.id, name: cat.name, color: cat.color, fields: item => ({ ...stratagemFields(item), keywords: collabKeywords(warbondSources[`arsenal/${item.id}`]?.id) }), items: list.filter(item => item.category === cat.id) }))
       .filter(group => group.items.length);
+  }
+  // Armor by weight, in the armor tab's order.
+  if (slot.group === 'armor') {
+    const list = armors.filter(armor => owned(armor.id));
+    return armorWeights.map(weight => ({ id: weight.id, name: WEIGHT_NAMES[weight.id], fields: armorFields, items: list.filter(armor => armor.weight === weight.id) }));
   }
   // A kind stays listed (with 0) when the filters leave none of it, as in the gear browser.
   const list = personalWeapons.filter(w => w.category === slot.group && owned(w.id));
@@ -145,7 +169,7 @@ const passesFilters = (w, skip = '') => PICK_FILTERS.every(filter => filter.key 
 // A filter shows only where it splits the slot's gear (every secondary is one-handed: no chip); its count follows the
 // chosen kind and the other filter.
 function filterChips(slot) {
-  if (slot.stratagem != null) return '';
+  if (slot.stratagem != null || slot.group === 'armor') return '';
   const owned = ownedFilter() || (() => true);
   const list = personalWeapons.filter(w => w.category === slot.group && owned(w.id));
   const inKind = w => !picker.kind || (picker.kind === FAVORITES ? prefs.favorites.has(w.id) : w.type === picker.kind);
@@ -156,10 +180,14 @@ function filterChips(slot) {
 }
 
 function choiceButton(slot, item) {
+  if (armorById.has(item.id)) return choiceRow(slot, item, armorName(item), L(`${passiveName(item)} · 장갑 ${item.armorRating}`, `${passiveName(item)} · armor ${item.armorRating}`));
   const personal = weaponById.has(item.id);
   const counted = !personal && core.computable(item.id);
   const sub = lang === 'en' ? (personal ? typeName(item.type) : counted ? 'Shots to kill available' : '') : personal ? item.en : `${item.en}${counted ? ' · 적 대응 계산' : ''}`;
   const name = personal ? displayName(item) : item.name;
+  return choiceRow(slot, item, name, sub);
+}
+function choiceRow(slot, item, name, sub) {
   const starred = prefs.favorites.has(item.id);
   const starLabel = starred ? L(`${name} 즐겨찾기 빼기`, `Remove ${T(name)} from favorites`) : L(`${name} 즐겨찾기`, `Add ${T(name)} to favorites`);
   return html`<div class="lo-choice-row"><button type="button" class="picker-item lo-choice" data-choose="${item.id}" aria-current="${slotValue(slot) === item.id}">${thumb(item.id, 36)}<span>${name}<small>${sub}</small></span></button>
@@ -169,7 +197,7 @@ function choiceButton(slot, item) {
 // The starred picks of this slot, across every kind.
 const favoriteGroup = slot => {
   const items = pickerGroups(slot).flatMap(group => group.items.filter(item => prefs.favorites.has(item.id)));
-  return items.length ? { id: FAVORITES, name: L('즐겨찾기', 'Favorites'), fields: item => (weaponById.has(item.id) ? weaponFields(item) : stratagemFields(item)), items } : null;
+  return items.length ? { id: FAVORITES, name: L('즐겨찾기', 'Favorites'), fields: item => (weaponById.has(item.id) ? weaponFields(item) : armorById.has(item.id) ? armorFields(item) : stratagemFields(item)), items } : null;
 };
 
 function pickerList(slot, q) {
@@ -255,7 +283,7 @@ function setSlot(slot, id) {
 // --- Undo (user request 2026-12-08): the loadout before each change, newest last; the button and Ctrl+Z step back.
 const undoStack = [];
 const MAX_HISTORY = 50;
-const snapshotOf = loadout => ({ p: loadout.p, s: loadout.s, g: loadout.g, st: [...loadout.st], f: loadout.f });
+const snapshotOf = loadout => ({ p: loadout.p, s: loadout.s, g: loadout.g, ar: loadout.ar || '', st: [...loadout.st], f: loadout.f });
 const sameLoadout = (a, b) => JSON.stringify(snapshotOf(a)) === JSON.stringify(snapshotOf(b));
 function remember() {
   const now = snapshotOf(env.loadout);
@@ -277,11 +305,15 @@ async function rollRandom() {
   const { randomLoadout } = await randomCore;
   if (SLOTS.every(slot => pins.has(slot.key) && slotValue(slot))) { env.ctx.toast(L('모든 칸이 고정되어 있습니다. 바꿀 칸의 고정을 풀어 주세요.', 'Every slot is pinned. Unpin the ones to change.')); return; }
   const kept = slot => (pins.has(slot.key) ? slotValue(slot) : '');
-  const fixed = { p: kept(SLOTS[0]), s: kept(SLOTS[1]), g: kept(SLOTS[2]), st: SLOTS.slice(3).map(kept) };
+  const slotOf = key => SLOTS.find(slot => slot.key === key);
+  const fixed = { p: kept(slotOf('p')), s: kept(slotOf('s')), g: kept(slotOf('g')), st: SLOTS.filter(slot => slot.stratagem != null).map(kept) };
   const drawn = randomLoadout(env.loadout.f, { allowed: ownedFilter(), fixed });
   if (!drawn) { env.ctx.toast(L('체크한 채권의 장비로는 조건에 맞는 조합을 만들 수 없습니다.', "The ticked warbonds' gear cannot make a set that meets the rules.")); return; }
   remember();
-  Object.assign(env.loadout, { p: drawn.p, s: drawn.s, g: drawn.g, st: drawn.st });
+  // Armor has no rule to meet: any owned set, unless pinned.
+  const armorPool = armors.filter(armor => (ownedFilter() || (() => true))(armor.id));
+  const ar = pins.has('ar') && env.loadout.ar ? env.loadout.ar : armorPool[Math.floor(Math.random() * armorPool.length)]?.id || '';
+  Object.assign(env.loadout, { p: drawn.p, s: drawn.s, g: drawn.g, ar, st: drawn.st });
   env.onChange();
   if (drawn.problems.length) env.ctx.toast(L(`고정한 칸 때문에 ${drawn.problems.map(problem => PROBLEM_NAMES[problem]).join(', ')} 조건을 맞추지 못했습니다.`, `With the pinned slots, the ${drawn.problems.map(problem => PROBLEM_NAMES[problem]).join(', ')} rule could not be met.`));
   else if (drawn.gaps) env.ctx.toast(L(`공백 없는 조합을 찾지 못해 공백이 가장 적은 조합(${drawn.gaps}종)을 골랐습니다.`, `No set without gaps turned up; this one has the fewest (${drawn.gaps}).`));
@@ -299,7 +331,7 @@ function loadSaved(item) {
   remember();
   const st = listOf(item.st).slice(0, 4);
   Object.assign(env.loadout, {
-    p: known(item.p, personalIn('primary')), s: known(item.s, personalIn('secondary')), g: known(item.g, personalIn('throwable')),
+    p: known(item.p, personalIn('primary')), s: known(item.s, personalIn('secondary')), g: known(item.g, personalIn('throwable')), ar: known(item.ar, id => armorById.has(id)),
     st: [0, 1, 2, 3].map(index => known(st[index], id => stratagemById.has(id))),
     f: typeof item.f === 'string' ? item.f : env.loadout.f,
   });
@@ -393,7 +425,7 @@ async function saveImage(faction, result) {
     c.font = `600 17px ${font}`; c.fillStyle = color('--text-2', '#4a4a45');
     c.fillText(L(`${faction.name} 주요 적 ${result.rows.length}종 중 ${covered}종 대응`, `Covers ${covered} of ${result.rows.length} key ${T(faction.name)} enemies`), PAD, 78);
   }
-  const rows = [SLOTS.slice(0, 3), SLOTS.slice(3)];
+  const rows = [SLOTS.filter(slot => slot.stratagem == null), SLOTS.filter(slot => slot.stratagem != null)];
   for (const [r, list] of rows.entries()) {
     const boxW = (W - PAD * 2 - GAP * (list.length - 1)) / list.length, y = HEAD + r * (BOX_H + GAP);
     for (const [i, slot] of list.entries()) {
@@ -402,7 +434,7 @@ async function saveImage(faction, result) {
       c.beginPath(); c.roundRect(x, y, boxW, BOX_H, 12); c.fill(); c.stroke();
       c.fillStyle = color('--text-3', '#77766f'); c.font = `600 15px ${font}`;
       c.fillText(fitText(c, T(slot.label), boxW - 28), x + 14, y + 28);
-      const weaponSrc = id && weaponImages[id]?.src, iconSrc = id && !weaponSrc && stratagemIcons[id]?.src;
+      const weaponSrc = id && (weaponImages[id]?.src || armorSrc(id)), iconSrc = id && !weaponSrc && stratagemIcons[id]?.src;
       const image = weaponSrc || iconSrc ? await loadImage(weaponSrc || iconSrc) : null;
       if (image && iconSrc) {
         // A stratagem icon sits on the dark tile the site gives it (.strat-icon).
@@ -454,36 +486,37 @@ function answerLine(answer) {
 function coverageSection(result, faction) {
   const rows = result.rows || [];
   const gaps = rows.filter(row => row.status !== 'route');
-  // Enemies only a strike, sentry, mine or vehicle answers (user request 2026-12-08), then large enemies the carried
-  // weapons cannot finish in one hit, right after the gaps. By enemy lists the largest first (user request 2026-12-08).
+  // Enemies only a strike, sentry, mine or vehicle answers come right after the gaps (user request 2026-12-08). Large
+  // enemies that take several shots are not singled out as a warning (user request 2026-12-08: almost no loadout
+  // one-shots them all, and a warning would push everyone to the same gear); a one-shot is noted as a plus instead.
+  // By enemy lists the largest first (user request 2026-12-08).
   const callOnly = rows.filter(row => row.stratagemOnly);
-  const heavy = rows.filter(row => row.status === 'route' && !row.stratagemOnly && row.isLarge && !row.oneShot);
-  const covered = rows.filter(row => row.status === 'route' && !row.stratagemOnly && !heavy.includes(row)).sort((a, b) => sizeRank(a) - sizeRank(b));
+  const covered = rows.filter(row => row.status === 'route' && !row.stratagemOnly).sort((a, b) => sizeRank(a) - sizeRank(b));
+  const large = rows.filter(row => row.isLarge), oneShot = large.filter(row => row.status === 'route' && !row.stratagemOnly && row.oneShot);
+  const routed = covered.length + callOnly.length;
   return html`<div class="lo-summary">
-      <div class="lo-score"><b>${covered.length + heavy.length}</b><span>/ ${rows.length} ${L('대응', 'covered')}</span></div>
-      <p>${L(html`${faction.name} 주요 적 ${rows.length}종 중 <b>${covered.length + heavy.length}종</b>은 현재 로드아웃으로 확인된 처치 경로가 있습니다.${gaps.length ? html` <b style="color:var(--blocked)">${gaps.length}종</b>은 현재 계산 범위에서 처치 경로가 없습니다.` : ' 공백이 없습니다.'}${heavy.length ? html` 대형 적 <b style="color:var(--bleed)">${heavy.length}종</b>은 한 발에 처치하지 못합니다.` : ''}`,
-        html`This loadout has a verified kill route for <b>${covered.length + heavy.length}</b> of ${rows.length} key ${faction.name} enemies.${gaps.length ? html` <b style="color:var(--blocked)">${gaps.length}</b> have no kill route within what the calculator covers.` : ' No gaps.'}${heavy.length ? html` <b style="color:var(--bleed)">${heavy.length}</b> large ${heavy.length === 1 ? 'enemy is' : 'enemies are'} not one-shot.` : ''}`)}${callOnly.length ? L(html` <b style="color:var(--accent-text)">${callOnly.length}종</b>은 폭격·센트리 같은 스트라타젬으로만 처치할 수 있습니다.`, html` <b style="color:var(--accent-text)">${callOnly.length}</b> only fall to strikes, sentries and the like.`) : ''}</p>
+      <div class="lo-score"><b>${routed}</b><span>/ ${rows.length} ${L('대응', 'covered')}</span></div>
+      <p>${L(html`${faction.name} 주요 적 ${rows.length}종 중 <b>${routed}종</b>은 현재 로드아웃으로 확인된 처치 경로가 있습니다.${gaps.length ? html` <b style="color:var(--blocked)">${gaps.length}종</b>은 현재 계산 범위에서 처치 경로가 없습니다.` : ' 공백이 없습니다.'}${oneShot.length ? html` 대형 적 ${large.length}종 중 <b style="color:var(--kill)">${oneShot.length}종</b>은 한 발에 처치할 수 있습니다.` : ''}`,
+        html`This loadout has a verified kill route for <b>${routed}</b> of ${rows.length} key ${faction.name} enemies.${gaps.length ? html` <b style="color:var(--blocked)">${gaps.length}</b> have no kill route within what the calculator covers.` : ' No gaps.'}${oneShot.length ? html` <b style="color:var(--kill)">${oneShot.length}</b> of ${large.length} large enemies can be one-shot.` : ''}`)}${callOnly.length ? L(html` <b style="color:var(--accent-text)">${callOnly.length}종</b>은 폭격·센트리 같은 스트라타젬으로만 처치할 수 있습니다.`, html` <b style="color:var(--accent-text)">${callOnly.length}</b> only fall to strikes, sentries and the like.`) : ''}</p>
     </div>
-    ${sizeOverview(rows, heavy)}
+    ${sizeOverview(rows)}
     ${gaps.length ? html`<div class="section-title"><h2>${L('대응 공백', 'Gaps')}</h2><p>${L('로드아웃 안의 계산 가능한 무기로는 확인된 처치 경로가 없는 적입니다.', 'Enemies no calculated weapon in the loadout has a verified kill route for.')}</p></div>
       <div class="lo-rows">${gaps.map(row => gapCard(row))}</div>` : ''}
     ${callOnly.length ? html`<div class="section-title"><h2>${L('스트라타젬으로만 처치', 'Stratagems only')}</h2><p>${L('들고 쏘는 무기로는 처치 경로가 없고, 재사용 대기시간이 있는 폭격·센트리·지뢰·탈것으로만 처치할 수 있는 적입니다.', 'No carried weapon has a kill route; only strikes, sentries, mines or vehicles, all on a cooldown, do.')}</p></div>
       <div class="lo-rows">${callOnly.map(row => html`<article class="panel lo-row call-only">${enemyHead(row)}<div class="lo-row-body">${answerLine(row.best)}${alsoLine(row)}</div></article>`)}</div>` : ''}
-    ${heavy.length ? html`<div class="section-title"><h2>${L('대형 적 · 한 발에 처치 불가', 'Large enemies · no one-shot')}</h2><p>${L('처치는 되지만 여러 발이 필요한 대형·초대형 적입니다. 한 발에 처치하는 장비가 있으면 훨씬 안전합니다.', 'Large and massive enemies you can kill, but only with several shots. Something that one-shots them is much safer.')}</p></div>
-      <div class="lo-rows">${heavy.map(row => html`<article class="panel lo-row heavy">${enemyHead(row)}<div class="lo-row-body">${answerLine(row.best)}${alsoLine(row)}</div></article>`)}</div>` : ''}
     <div class="section-title"><h2>${L('적별 대응', 'By enemy')}</h2><p>${L('각 적을 가장 적은 횟수로 처치하는 로드아웃 속 무기입니다. 폭격·센트리 같은 스트라타젬은 따로 적습니다. 연사력·재장전·조준 난도는 반영하지 않습니다.', 'The weapon in your loadout that kills each enemy in the fewest shots; strikes, sentries and the like are listed apart. Fire rate, reloads and aiming difficulty are not included.')}</p></div>
     <div class="lo-rows">${covered.map(row => coveredCard(row))}</div>
     ${structureSection(faction)}
     ${result.notComputable?.length ? html`<p class="faint" style="font-size:13px;margin-top:12px">${L('계산하지 않은 로드아웃 항목:', 'Loadout items not calculated:')} ${result.notComputable.map(item => `${T(nameOf(item.id))}${item.reason ? ` (${T(item.reason)})` : ''}`).join(' · ')}</p>` : ''}`;
 }
 
-// The key enemies at a glance by size (user request 2026-12-08): covered, large but not one-shot, or a gap; a name
+// The key enemies at a glance by size (user request 2026-12-08): covered, by stratagems only, or a gap; a name
 // scrolls to its card below.
 const SIZE_ORDER = ['small', 'medium', 'large', 'massive'];
 const sizeRank = row => { const index = SIZE_ORDER.indexOf(row.size); return index < 0 ? SIZE_ORDER.length : SIZE_ORDER.length - 1 - index; };
-const TONES = { covered: L('대응', 'Covered'), heavy: L('한 발 처치 불가', 'No one-shot'), call: L('스트라타젬으로만', 'Stratagems only'), gap: L('처치 경로 없음', 'No kill route') };
-function sizeOverview(rows, heavy) {
-  const toneOf = row => row.status !== 'route' ? 'gap' : row.stratagemOnly ? 'call' : heavy.includes(row) ? 'heavy' : 'covered';
+const TONES = { covered: L('대응', 'Covered'), call: L('스트라타젬으로만', 'Stratagems only'), gap: L('처치 경로 없음', 'No kill route') };
+function sizeOverview(rows) {
+  const toneOf = row => row.status !== 'route' ? 'gap' : row.stratagemOnly ? 'call' : 'covered';
   const groups = [...SIZE_ORDER.map(size => ({ name: SIZE_NAMES[size], rows: rows.filter(row => row.size === size) })),
     { name: L('크기 미분류', 'Size unknown'), rows: rows.filter(row => !SIZE_ORDER.includes(row.size)) }].filter(group => group.rows.length);
   return html`<div class="lo-sizes panel">
@@ -639,6 +672,7 @@ export async function renderLoadout(panel, options) {
   if (!core) core = await import('../../core/loadout.js');
   const factions = core.loadoutFactions;
   if (!factions.some(f => f.id === env.loadout.f)) env.loadout.f = factions[0].id;
+  if (env.loadout.ar && !armorById.has(env.loadout.ar)) env.loadout.ar = '';
   prunePins();
   const faction = factions.find(f => f.id === env.loadout.f);
   const anyPicked = ['p', 's', 'g'].some(key => env.loadout[key]) || env.loadout.st.some(Boolean);
@@ -649,7 +683,7 @@ export async function renderLoadout(panel, options) {
     <section class="panel lo-builder">
       <div class="lo-slots">${SLOTS.map(slotTile)}</div>
       <div class="lo-actions">
-        <div class="segmented" role="group" aria-label="${L('팩션', 'Faction')}">${factions.map(f => html`<button type="button" data-lo-faction="${f.id}" aria-pressed="${f.id === faction.id}" data-side="${f.id}">${f.name}</button>`)}</div>
+        <div class="segmented" role="group" aria-label="${L('팩션', 'Faction')}">${factions.map(f => html`<button type="button" data-lo-faction="${f.id}" aria-pressed="${f.id === faction.id}" data-side="${f.id}">${factionIcon(f.id)}${f.name}</button>`)}</div>
         <label class="check lo-shield"><input type="checkbox" data-lo-owned-only ${prefs.ownedOnly ? raw('checked') : ''}> ${L('보유 장비만', 'Owned gear only')}</label>
         <button type="button" class="button small ghost" data-lo-owned>${L(`보유 채권 ${ownedCount()}/${WARBONDS.length - 1}`, `Owned warbonds ${ownedCount()}/${WARBONDS.length - 1}`)}</button>
         <span style="flex:1"></span>
@@ -669,6 +703,8 @@ export async function renderLoadout(panel, options) {
   bind(panel);
 }
 
+// The faction's wiki icon before its name (user request 2026-12-08), tinted as the faction picks tint theirs.
+const factionIcon = id => subfactionIcons[id] ? html`<span class="subfaction-icon" data-tint="${id}" style="--icon:url('${new URL(subfactionIcons[id].src, location.href).href}')" aria-hidden="true"></span>` : '';
 let lastView = null; // the faction and coverage last shown, for the picture
 let keysBound = false;
 function bind(panel) {
@@ -702,7 +738,7 @@ function bind(panel) {
     else if (target.dataset.clear) setSlot(slot, '');
     else if (target.dataset.fixSlot) setSlot(slot, target.dataset.fixId);
     else if (target.dataset.loFaction) { remember(); env.loadout.f = target.dataset.loFaction; env.onChange(); }
-    else if (target.hasAttribute('data-lo-reset')) { remember(); Object.assign(env.loadout, { p: '', s: '', g: '', st: ['', '', '', ''] }); env.onChange(); }
+    else if (target.hasAttribute('data-lo-reset')) { remember(); Object.assign(env.loadout, { p: '', s: '', g: '', ar: '', st: ['', '', '', ''] }); env.onChange(); }
     else if (target.hasAttribute('data-lo-undo')) undo();
     else if (target.hasAttribute('data-lo-random')) rollRandom();
     else if (target.dataset.pin) { if (pins.has(target.dataset.pin)) pins.delete(target.dataset.pin); else pins.add(target.dataset.pin); renderLoadout(panelEl, env); }

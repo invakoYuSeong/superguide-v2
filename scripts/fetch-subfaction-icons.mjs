@@ -15,6 +15,8 @@ const PAGES = {
   predator: 'Predator Strain', 'spore-burst': 'Spore Burst Strain', rupture: 'Rupture Strain', caustic: 'Caustic Strain', noxious: 'Noxious Strain',
   'jet-brigade': 'Jet Brigade', incineration: 'Incineration Corps', cyborgs: 'Cyborg Legion',
   'vote-snatchers': 'Vote Snatchers', mindless: 'Mindless Masses', appropriators: 'Appropriators', invasion: 'Invasion Fleet',
+  // The three factions themselves, for the loadout check's faction buttons (user request 2026-12-08).
+  terminid: 'Terminids', automaton: 'Automatons', illuminate: 'Illuminate',
 };
 // Icon id -> [wiki page, file]: enemy icons for the Dragonroach and Hive Lord guide (its chip shows both).
 // The Leviathan guide shows the Leviathan Blockade operation modifier icon (a PNG, user request 2026-11-27).
