@@ -48,6 +48,29 @@ const isOwned = id => {
 };
 const ownedFilter = () => (prefs.ownedOnly ? isOwned : null);
 const warbondName = source => lang === 'en' ? source.en : source.name;
+// The warbonds (and the Superstore, for armor) the loadout's gear comes from, in slot order (user request 2026-12-08),
+// each with the names of its gear. Gear from no warbond (basic issue, ship module stratagems) needs none.
+const STORE = { id: 'superstore', name: '슈퍼 상점', en: 'Superstore' };
+function warbondNeeds() {
+  const needs = new Map();
+  for (const slot of SLOTS) {
+    const id = slotValue(slot);
+    if (!id) continue;
+    const armor = armorById.get(id);
+    const source = armor ? (armor.source?.kind === 'warbond' ? WARBONDS.find(item => item.id === armor.source.warbondId) : armor.source?.kind === 'superstore' ? STORE : null) : sourceOf(id);
+    if (!source) continue;
+    if (!needs.has(source.id)) needs.set(source.id, { source, items: [] });
+    needs.get(source.id).items.push(nameOf(id));
+  }
+  return [...needs.values()];
+}
+// Not owned: a warbond left unticked once any is ticked (the free one and the Superstore are never marked).
+const notOwned = source => prefs.owned.size > 0 && source.id !== FREE_WARBOND && source.id !== STORE.id && !prefs.owned.has(source.id);
+function warbondLine() {
+  const needs = warbondNeeds();
+  if (!needs.length) return '';
+  return html`<div class="lo-warbonds"><small>${L('필요한 채권', 'Warbonds needed')}</small>${needs.map(({ source, items }) => html`<a class="lo-warbond ${notOwned(source) ? 'missing' : ''}" href="${source.id === STORE.id ? '#/superstore' : `#/warbonds/${source.id}`}" title="${items.map(T).join(', ')}">${raw(escape(warbondName(source)))}${source.id === FREE_WARBOND ? html` <em>${L('무료', 'Free')}</em>` : ''}${notOwned(source) ? html` <em>${L('미보유', 'Not owned')}</em>` : ''}</a>`)}</div>`;
+}
 
 const SLOTS = [
   { key: 'p', label: L('주무기', 'Primary'), group: 'primary' },
@@ -413,9 +436,10 @@ async function saveImage(faction, result) {
   const css = getComputedStyle(document.documentElement);
   const color = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
   const font = getComputedStyle(document.body).fontFamily;
-  const W = 1200, PAD = 32, GAP = 12, HEAD = 92, BOX_H = 220, FOOT = 64;
+  const needs = warbondNeeds();
+  const W = 1200, PAD = 32, GAP = 12, HEAD = 92, BOX_H = 220, FOOT = 64, BONDS = needs.length ? 40 : 0;
   const canvas = document.createElement('canvas');
-  canvas.width = W; canvas.height = HEAD + BOX_H * 2 + GAP + FOOT;
+  canvas.width = W; canvas.height = HEAD + BOX_H * 2 + GAP + BONDS + FOOT;
   const c = canvas.getContext('2d');
   c.fillStyle = color('--bg', '#f1efe8'); c.fillRect(0, 0, canvas.width, canvas.height);
   c.fillStyle = color('--text', '#1d1d1b'); c.font = `700 30px ${font}`; c.textBaseline = 'alphabetic';
@@ -450,6 +474,11 @@ async function saveImage(faction, result) {
       c.fillText(fitText(c, id ? T(nameOf(id)) : L('비어 있음', 'Empty'), boxW - 24), x + boxW / 2, y + BOX_H - 24);
       c.textAlign = 'left';
     }
+  }
+  if (needs.length) {
+    c.fillStyle = color('--text-2', '#4a4a45'); c.font = `600 16px ${font}`;
+    const names = needs.map(({ source }) => `${warbondName(source)}${source.id === FREE_WARBOND ? L(' (무료)', ' (free)') : ''}`).join(' · ');
+    c.fillText(fitText(c, `${L('필요한 채권', 'Warbonds needed')}: ${names}`, W - PAD * 2), PAD, HEAD + BOX_H * 2 + GAP + 30);
   }
   c.fillStyle = color('--text-3', '#77766f'); c.font = `600 14px ${font}`;
   c.fillText(`${L('HD2 필드 가이드', 'HD2 Field Guide')} · ${location.host}${location.pathname}`, PAD, canvas.height - 26);
@@ -684,12 +713,13 @@ export async function renderLoadout(panel, options) {
   render(panel, html`
     <section class="panel lo-builder">
       <div class="lo-slots">${SLOTS.map(slotTile)}</div>
+      ${warbondLine()}
       <div class="lo-actions">
         <div class="segmented" role="group" aria-label="${L('팩션', 'Faction')}">${factions.map(f => html`<button type="button" data-lo-faction="${f.id}" aria-pressed="${f.id === faction.id}" data-side="${f.id}">${factionIcon(f.id)}${f.name}</button>`)}</div>
         <label class="check lo-shield"><input type="checkbox" data-lo-owned-only ${prefs.ownedOnly ? raw('checked') : ''}> ${L('보유 장비만', 'Owned gear only')}</label>
         <button type="button" class="button small ghost" data-lo-owned>${L(`보유 채권 ${ownedCount()}/${WARBONDS.length - 1}`, `Owned warbonds ${ownedCount()}/${WARBONDS.length - 1}`)}</button>
         <span style="flex:1"></span>
-        <button type="button" class="button small" data-lo-random title="${L('대전차 장비와 팩션 기본 시설을 부술 장비가 든 조합을 뽑습니다. 고정한 칸은 그대로 둡니다.', "Draws a set with anti-tank gear and something that destroys the faction's spawner. Pinned slots stay.")}">${icon('dice', 16)} ${L('무작위', 'Random')}</button>
+        <button type="button" class="button small" data-lo-random title="${L('대전차 장비와 팩션 기본 시설을 부술 장비가 든 조합을 뽑습니다. 고정한 칸은 그대로 둡니다.', "Draws a set with anti-tank gear and something that destroys the faction's spawner. Pinned slots stay.")}">${icon('shuffle', 16)} ${L('무작위', 'Random')}</button>
         <button type="button" class="button small ghost" data-lo-undo ${undoStack.length ? '' : 'disabled'} title="${L('되돌리기 (Ctrl+Z)', 'Undo (Ctrl+Z)')}">${icon('undo', 16)} ${L('되돌리기', 'Undo')}</button>
         <button type="button" class="button small ghost" data-lo-reset ${anyPicked ? '' : 'disabled'}>${L('비우기', 'Clear')}</button>
       </div>

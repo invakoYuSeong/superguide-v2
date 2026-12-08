@@ -1511,6 +1511,13 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .lo-fav[aria-pressed="true"], .lo-fav-chip .icon { color: var(--bleed); }
 .lo-fav[aria-pressed="true"] .icon, .lo-fav-chip .icon { fill: currentColor; }
 .lo-tools { border-top: 1px dashed var(--line); padding-top: 10px; }
+.lo-warbonds { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lo-warbonds > small { font-size: 12px; font-weight: 700; color: var(--text-3); margin-right: 2px; }
+.lo-warbond { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font-size: 12.5px; font-weight: 650; line-height: 1; text-decoration: none; }
+.lo-warbond:hover { border-color: var(--text-3); }
+.lo-warbond em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--text-3); }
+.lo-warbond.missing { border-color: color-mix(in srgb, var(--blocked) 50%, var(--line)); }
+.lo-warbond.missing em { color: var(--blocked); }
 .lo-saved { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .lo-save-form { display: flex; gap: 6px; }
 .lo-save-form .input { width: 170px; height: 32px; }
