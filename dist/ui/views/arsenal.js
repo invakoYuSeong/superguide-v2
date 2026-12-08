@@ -11,7 +11,7 @@ import { ballisticsBlock } from '../ballistics-view.js';
 import { recoilSimBlock } from '../recoil-sim.js';
 import { strikeSimBlock } from '../strike-sim.js';
 import { modeIcon } from '../mode-icons.js';
-import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
+import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, lowErgonomicsBadge, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { stratagemRanges, stratagemTurrets } from '../../data/game-catalog.js';
 import { supportProjectileRecords, propelledModes } from '../../data/support-records.js';
 // Emplacements' rounds for the detailed stats only (user request 2026-11-26), not for the combat range falloff: the
@@ -760,7 +760,7 @@ export function stratagemDetail(item, { demolition = false, force = null, header
     : html`${timing}${firing}${base}${blasts}${strikeSim}${spread}${durability}${defense}${ballistics}${recoilSim}${changes}`;
   const heroHead = html`<div class="detail-id${expandable && !item.input ? ' item-detail-actions' : ''}"><img class="strat-icon large" src="${stratagemIcons[item.id]?.src}" alt="" width="64" height="64">
       <div><h2 id="${titleId}">${item.name}</h2><p>${subtitle(item)}</p>
-      <div class="chips" style="margin-top:6px">${badge(cat.name, 'outline')}${warbondChip('arsenal', item.id)}${charge ? badge(`AP ${charge[0].ap}~${charge[1].ap} · ${apBandOf(charge[0]).name}~${apBandOf(charge[1]).name}`, 'accent') : item.ap != null ? badge(`AP ${item.ap} · ${apBandOf(item).name}`, 'accent') : ''}${item.tags.map(tag => badge(tag))}${stratagemStats[item.id]?.oneHanded ? badge(L('한손', 'One-handed')) : ''}${stratagemStats[item.id]?.chargeUp ? badge(L('차지업', 'Charge-up')) : ''}${holeTag(item)}${reloadTags(item)}</div>${holeNote(item)}</div>
+      <div class="chips" style="margin-top:6px">${badge(cat.name, 'outline')}${warbondChip('arsenal', item.id)}${charge ? badge(`AP ${charge[0].ap}~${charge[1].ap} · ${apBandOf(charge[0]).name}~${apBandOf(charge[1]).name}`, 'accent') : item.ap != null ? badge(`AP ${item.ap} · ${apBandOf(item).name}`, 'accent') : ''}${item.tags.map(tag => badge(tag))}${stratagemStats[item.id]?.oneHanded ? badge(L('한손', 'One-handed')) : ''}${lowErgonomicsBadge(gameErgonomics(`arsenal/${item.id}`) ?? stratagemStats[item.id]?.ergonomics)}${stratagemStats[item.id]?.chargeUp ? badge(L('차지업', 'Charge-up')) : ''}${holeTag(item)}${reloadTags(item)}</div>${holeNote(item)}</div>
       ${expandable && !item.input ? itemDetailToggle(expanded) : ''}</div>
     ${item.input ? html`<div class="item-detail-actions item-detail-strat-bar"><div class="block"><h3>${L('호출 코드', 'Stratagem code')}</h3>${keycaps(item.input, 'large')}</div>${expandable ? itemDetailToggle(expanded) : ''}</div>` : ''}
     <p class="item-detail-summary" style="font-size:16px">${item.summary}</p>`;

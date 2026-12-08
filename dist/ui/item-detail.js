@@ -26,6 +26,10 @@ export const AP_NOTE = L(
 );
 // Ergonomics below 30 (user request 2026-11-30): the attachment hint only where the attachment table can reach 30.
 export const ERGONOMICS_LOW = 30;
+// The chip for it on the gear and stratagem details and the loadout check's slots (user requests 2026-12-08).
+export const lowErgonomicsBadge = ergonomics => ergonomics != null && ergonomics < ERGONOMICS_LOW
+  ? html`<span class="badge" title="${L(`인체공학형 ${ergonomics}: 조준을 옮길 때 총이 무겁게 따라옵니다`, `Ergonomics ${ergonomics}: the gun trails your aim`)}">${L('인체공학형 낮음', 'Low ergonomics')}</span>`
+  : '';
 export const ergonomicsNote = canReach => (canReach
   ? L(`인체공학형이 ${ERGONOMICS_LOW}보다 낮으면 조준을 옮길 때 총이 무겁게 따라와 쓰기 불편할 수 있습니다. 이 무기는 부착물을 바꿔 ${ERGONOMICS_LOW} 이상으로 올릴 수 있으니 부착물을 조정하거나, 인체공학형을 높여 주는 방어구 패시브(이상적인 체형, 진정한 위용)와 함께 쓰는 것이 좋습니다.`,
     `Below ${ERGONOMICS_LOW} ergonomics the gun lags behind your aim and can feel sluggish. Its attachments can bring it to ${ERGONOMICS_LOW} or more, so adjust them, or pair it with an armor passive that raises ergonomics (Peak Physique, True Grit).`)

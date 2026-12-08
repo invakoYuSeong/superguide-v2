@@ -25,7 +25,7 @@ import { subfactionIcons } from '../../data/subfaction-icons.js';
 import { gearAcquisition } from '../../data/gear-acquisition.js';
 import { gameErgonomics } from '../recoil-shared.js';
 import { passiveGameIcons } from '../../data/game-ui-icons.js';
-import { ERGONOMICS_LOW } from '../item-detail.js';
+import { ERGONOMICS_LOW, lowErgonomicsBadge } from '../item-detail.js';
 
 // Kept on this device (user request 2026-12-08): saved loadouts, favorite picks, owned warbonds and the owned-only filter.
 const KEYS = { saved: 'hd2-loadouts', favorites: 'hd2-loadout-favorites', owned: 'hd2-owned-warbonds', ownedOnly: 'hd2-owned-only' };
@@ -190,7 +190,7 @@ function slotChips(id) {
   const heavy = ergonomics != null && ergonomics < ERGONOMICS_LOW;
   const cooldownLabel = modulesOn() ? L('재사용 대기시간 · 함선 모듈 적용', 'Cooldown with ship modules') : L('재사용 대기시간 · 함선 모듈 미적용', 'Cooldown without ship modules');
   if (!band && !element && !explosive && !oneHand && !heavy && cooldown == null) return '';
-  return html`<span class="lo-slot-chips">${band ? html`<span class="badge accent" title="${L('관통', 'Penetration')} AP ${ap}">${L(`${band.name} 관통`, `${band.name} pen.`)}</span>` : ''}${element ? badge(element, 'bleed') : ''}${explosive ? badge(L('폭발성', 'Explosive')) : ''}${oneHand ? badge(L('한손', 'One-handed')) : ''}${heavy ? html`<span class="badge" title="${L(`인체공학형 ${ergonomics}: 조준을 옮길 때 총이 무겁게 따라옵니다`, `Ergonomics ${ergonomics}: the gun trails your aim`)}">${L('인체공학 낮음', 'Low ergonomics')}</span>` : ''}${cooldown != null ? html`<span class="badge outline" title="${cooldownLabel}">${num(Math.round(cooldown))}${L('초', 's')}</span>` : ''}</span>`;
+  return html`<span class="lo-slot-chips">${band ? html`<span class="badge accent" title="${L('관통', 'Penetration')} AP ${ap}">${L(`${band.name} 관통`, `${band.name} pen.`)}</span>` : ''}${element ? badge(element, 'bleed') : ''}${explosive ? badge(L('폭발성', 'Explosive')) : ''}${oneHand ? badge(L('한손', 'One-handed')) : ''}${lowErgonomicsBadge(ergonomics)}${cooldown != null ? html`<span class="badge outline" title="${cooldownLabel}">${num(Math.round(cooldown))}${L('초', 's')}</span>` : ''}</span>`;
 }
 
 // --- Slot picker sheet -------------------------------------------------------------
