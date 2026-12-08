@@ -1,6 +1,6 @@
 // Global search across stratagems, gear, armor, boosters, ship modules, enemies, structures, faction guides,
 // warbonds and their items, the superstore, planet conditions, modifiers, biomes, planets and status effects.
-import { stratagems, categoryOf } from '../core/catalog.js';
+import { stratagems, stratagemById, categoryOf } from '../core/catalog.js';
 import { search, stratagemFields, personalNames, collabKeywords } from '../core/search.js';
 import { html, render, $ } from './dom.js';
 import { L, T, lang } from '../core/i18n.js';
@@ -95,14 +95,40 @@ export async function createPalette(ctx) {
   let results = [];
   let active = 0;
 
+  // When no name matches, the descriptions too (user request 2026-12-08): an enemy's notes, part tips and behavior, a
+  // structure's tactics, a weapon's tips (search-more.js, loaded the first time), and a stratagem's usage and warning.
+  let more = null, moreLoading = null;
+  const both = list => lang === 'en' ? list.flatMap(text => [text, T(text)]) : list;
+  const moreOf = (group, item) => {
+    const id = item.route.id ?? item.route.query?.s;
+    if (group.id === 'stratagems') { const s = stratagemById.get(id); return s ? both([s.usage, s.warning, s.notes].filter(Boolean)) : []; }
+    const list = { enemies: more.enemies, structures: more.structures, gear: more.gear }[group.id]?.[id];
+    return list ? both(list) : [];
+  };
+  function fullText(query) {
+    if (!more) {
+      moreLoading ||= import('../data/search-more.js').then(module => { more = module.searchMore; }, error => { moreLoading = null; throw error; });
+      moreLoading.then(() => { if (input.value.trim() === query) run(); }).catch(console.error);
+      return null;
+    }
+    return groups.map(group => ({ name: group.name, items: search(group.items, query, item => ({ names: [], text: moreOf(group, item) })).slice(0, LIMIT) }))
+      .filter(group => group.items.length);
+  }
   function run() {
     const query = input.value.trim();
     const shown = groups.map(group => ({ name: group.name, items: query ? search(group.items, query, item => item.fields).slice(0, LIMIT) : group.id === 'enemies' || group.id === 'stratagems' ? group.items.slice(0, 4) : [] }))
       .filter(group => group.items.length);
+    let inText = false;
+    if (query && !shown.length) {
+      const found = fullText(query);
+      if (!found) { render(list, html`<li class="none">${L('본문에서 찾는 중…', 'Searching the descriptions…')}</li>`); results = []; return; }
+      shown.push(...found);
+      inText = found.length > 0;
+    }
     results = shown.flatMap(group => group.items);
     active = 0;
     let index = -1;
-    render(list, results.length ? shown.map(group => html`<li class="group" role="presentation">${query ? group.name : `${group.name} · ${L('예시', 'examples')}`}</li>${group.items.map(item => { index++; return html`<li role="option" id="pal-${index}" data-index="${index}" aria-selected="${index === active}">
+    render(list, results.length ? shown.map(group => html`<li class="group" role="presentation">${inText ? `${group.name} · ${L('본문에서 찾음', 'found in the text')}` : query ? group.name : `${group.name} · ${L('예시', 'examples')}`}</li>${group.items.map(item => { index++; return html`<li role="option" id="pal-${index}" data-index="${index}" aria-selected="${index === active}">
       ${item.image ? html`<img class="thumb" src="${item.image}" alt="" loading="lazy">` : html`<span class="thumb"></span>`}<span class="label"><b>${item.label}</b><span>${item.sub}</span></span></li>`; })}`)
       : html`<li class="none">${L(`‘${query}’ 검색 결과가 없습니다.`, `No results for “${query}”.`)}</li>`);
     input.setAttribute('aria-activedescendant', results.length ? 'pal-0' : '');
