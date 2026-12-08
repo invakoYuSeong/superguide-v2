@@ -1,0 +1,56 @@
+"""Personal weapon pictures from the HD2 project's 2D renders of the game models, in place of the wiki render (user
+request 2026-12-08: the G-8 Immolation from molotov_grenade, side view).
+
+Each is cut to the object, scaled to at most 480 px and written over dist/assets/weapons/<id>.webp; its record in
+dist/data/weapon-images.js is replaced, marked "game": true so scripts/tools/fetch-weapon-images.py keeps it.
+
+Usage: python -Xutf8 scripts/tools/weapon-game-renders.py "C:/HD2/작업공간/고화질모델_20261130/render2d"
+(requires Pillow with WebP)
+"""
+
+import hashlib
+import io
+import json
+import pathlib
+import re
+import sys
+
+from PIL import Image
+
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+
+SIDE = 480
+# Site weapon id: its render (folder/model_view, without .png).
+GAME = {"immolation": "무기/molotov_grenade_side"}
+
+root = pathlib.Path(__file__).resolve().parents[2]
+renders = pathlib.Path(sys.argv[1])
+module = root / "dist" / "data" / "weapon-images.js"
+text = module.read_text(encoding="utf-8")
+for weapon, name in GAME.items():
+    image = Image.open(renders / f"{name}.png").convert("RGBA")
+    box = image.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox()
+    if box:
+        image = image.crop(box)
+    image.thumbnail((SIDE, SIDE), Image.LANCZOS)
+    target = root / "dist" / "assets" / "weapons" / f"{weapon}.webp"
+    image.save(target, "WEBP", quality=86, method=6)
+    record = {
+        "src": f"./assets/weapons/{target.name}",
+        "width": image.width,
+        "height": image.height,
+        "file": name.split("/")[-1],
+        "game": True,
+        "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+    }
+    line = re.compile(rf'^  "{re.escape(weapon)}": \{{.*\}}(,?)$', re.M)
+    if not line.search(text):
+        sys.exit(f"{weapon}: no record in weapon-images.js")
+    text = line.sub(
+        lambda m: (
+            f"  {json.dumps(weapon)}: {json.dumps(record, ensure_ascii=False)}{m.group(1)}"
+        ),
+        text,
+    )
+    print(f"{weapon}: {name} {image.width} x {image.height}")
+module.write_text(text, encoding="utf-8", newline="\n")

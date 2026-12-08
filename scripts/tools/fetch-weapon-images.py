@@ -48,7 +48,11 @@ for start in range(0, len(titles), 50):
 
 out_dir.mkdir(parents=True, exist_ok=True)
 entries, missing = {}, []
+# Game renders written by scripts/tools/weapon-game-renders.py stay as they are.
+kept = {m.group(1): json.loads(m.group(2)) for m in re.finditer(r'^  "([^"]+)": (\{.*"game": true.*\}),?$', module.read_text(encoding='utf-8'), re.M)} if module.exists() else {}
 for title in sorted(files):
+    if ids[title] in kept:
+        entries[ids[title]] = kept[ids[title]]; continue
     meta = info.get(files[title])
     if not meta:
         missing.append(title); continue

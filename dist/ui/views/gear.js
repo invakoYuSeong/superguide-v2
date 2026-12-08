@@ -639,7 +639,7 @@ export function weaponDetail(w, { header = null, titleId = 'sheet-title', varian
     </div>
     <div class="sources">
       ${external(w.source, L('위키 항목', 'Wiki page'))}
-      ${image ? external(image.source, L('이미지 원본', 'Image source')) : ''}
+      ${image?.source ? external(image.source, L('이미지 원본', 'Image source')) : ''}
     </div>
   </div>`;
 }
