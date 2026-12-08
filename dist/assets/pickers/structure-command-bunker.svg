@@ -1,13 +1,4 @@
-<svg viewBox="0 0 234 234" xmlns="http://www.w3.org/2000/svg" xml:space="preserve" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2">
-  <desc>Traced by Dogo314</desc>
-  <g transform="scale(.21667)">
-    <path style="fill:none" d="M0 0h1080v1080H0z"/>
-    <clipPath id="a">
-      <path d="M0 0h1080v1080H0z"/>
-    </clipPath>
-    <g clip-path="url(#a)">
-      <path d="m126-8 103.923 60v120L126 232 22.077 172V52z" style="fill:#fff" transform="matrix(4.5 0 0 4.5 -27 36)"/>
-      <path d="M687.68 447.687v36.923H392.296V336.917H687.68v36.923h92.307v-18.46h55.385v110.77h-55.385v-18.462zm0 73.846v36.923H392.296v-36.923zm-36.923 73.846 147.692 166.153H281.526L429.22 595.38z"/>
-    </g>
-  </g>
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <desc>HD2 game UI texture 0x1ae253c6c93122af (transparent, traced)</desc>
+  <path fill="#000" fill-rule="evenodd" d="M72.12,175.38 72.38,175.88 183.88,175.62 153.88,141.88 151.88,140.12 104.12,140.12 102.12,141.88 74.12,173.62ZM96.12,124.38 96.38,131.88 159.88,131.62 159.62,124.12ZM96.12,84.38 96.38,115.88 159.62,115.88 159.88,108.38 160.38,107.88 179.62,107.88 180.12,108.38 180.38,111.88 191.88,111.62 191.62,88.12 180.38,88.12 180.12,91.62 179.62,92.12 160.38,92.12 159.88,91.62 159.62,84.12Z"/>
 </svg>

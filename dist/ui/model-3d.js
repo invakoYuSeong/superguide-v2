@@ -13,22 +13,74 @@ import * as THREE from '../vendor/three/three.module.min.js';
 import { OrbitControls } from '../vendor/three/OrbitControls.js';
 import { loadModel, loadHelldiver, PIXEL_RATIO, disposeScene, shownByDefault } from './blast-3d.js';
 import { L } from '../core/i18n.js';
+import { enemyMasks } from '../data/enemy-masks.js';
 
 const MODEL = '#a9b1b9'; // a model with no texture
 const GREEN = '#3ddc68'; // a highlighted part, as the wiki's anatomy images mark it
+// Part masks (data/enemy-masks.js, user decision 2026-12-07): an enemy model with one is painted by the picture in its
+// texture space, texel by texel, not by whole triangles (whose edges made the borders jagged). It covers the pieces
+// shown by default with a texture; the flesh under armor, hidden pieces and effect pieces keep their own zone.
+const GREEN_LINEAR = '0.0467, 0.7157, 0.1384'; // GREEN in the shader's linear colour space
+const maskTextures = new Map();
+function maskTexture(src) {
+  if (!maskTextures.has(src)) maskTextures.set(src, new THREE.TextureLoader().loadAsync(new URL(`../${src.slice(2)}`, import.meta.url).href).then(tex => {
+    Object.assign(tex, { flipY: false, magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter, generateMipmaps: false, colorSpace: THREE.NoColorSpace });
+    tex.needsUpdate = true;
+    return tex;
+  }));
+  return maskTextures.get(src);
+}
+// The material reads the mask at its texture coordinates and paints the texels of a highlighted zone (lookup: 256
+// texels, 255 where that zone value is highlighted) green, as a highlighted piece is drawn. The four mask texels around
+// the point are blended and cut at half, so a border is drawn as a smooth line finer than a texel, not as its stairs.
+// The mask lies in the model's paint UV ('uv1', unfolded; three.js declares that attribute itself when the model has it) or its colour UV ('uv').
+function paintByMask(material, mask, lookup, uv1, size) {
+  material.onBeforeCompile = shader => {
+    shader.uniforms.partMask = { value: mask };
+    shader.uniforms.partOn = { value: lookup };
+    shader.uniforms.partSize = { value: size };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>
+        varying vec2 vMaskUv;`)
+      .replace('#include <uv_vertex>', `#include <uv_vertex>
+        vMaskUv = ${uv1 ? 'uv1' : 'uv'};`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+        uniform sampler2D partMask;
+        uniform sampler2D partOn;
+        uniform float partSize;
+        varying vec2 vMaskUv;
+        float partAt(vec2 uv) { return texture2D(partOn, vec2((floor(texture2D(partMask, uv).r * 255.0 + 0.5) + 0.5) / 256.0, 0.5)).r; }`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        vec2 partT = vMaskUv * partSize - 0.5, partF = fract(partT), partB = (floor(partT) + 0.5) / partSize, partD = vec2(1.0 / partSize, 0.0);
+        float partMix = mix(mix(partAt(partB), partAt(partB + partD.xy), partF.x), mix(partAt(partB + partD.yx), partAt(partB + partD.xx), partF.x), partF.y);
+        float partLit = smoothstep(0.4, 0.6, partMix);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${GREEN_LINEAR}), partLit);`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        totalEmissiveRadiance += vec3(${GREEN_LINEAR}) * 0.25 * partLit;`);
+  };
+  material.customProgramCacheKey = () => (uv1 ? 'part-mask-uv1' : 'part-mask');
+}
 // Models that come out of the game files turned or sunk: turn = half turns about the vertical, ground = sit the lowest
-// point on the ground, lift = raise by this many metres, hang = lowest point this many metres up and the camera low.
+// point on the ground, lift = raise by this many metres, hang = lowest point this many metres up and the camera low,
+// fly = as hang, the lowest shown point (not a hidden effect such as the Dropship's searchlight cone); hide = zones
+// (material names) not drawn at all.
 // Sat on the ground (user requests 2026-12-03): the Bunker Turret, Anti-Air and Mortar Emplacements (their pyramid
 // bases about 2.3 m down), and the Gunship, Dropship, Warp Ship, Stingray and Leviathan (sunk into the ground). The
 // demolition structures' fixes went with their 3D models (user decision 2026-12-03). The Watcher and the Obtruder fly:
-// held 1 m above the ground, out of it (user request 2026-12-03).
+// held 1 m above the ground, out of it (user request 2026-12-03). The Gunship and the Dropship (4.5 and 5.5 m tall) fly
+// 3 m up, the Warp Ship and the Leviathan (about 8 m tall) 5 m, the Dragonroach 8 m (user requests 2026-12-07).
 const FIX = {
   ...Object.fromEntries(['assembled/cyborg_turret_small_autocannon.glb', 'assembled/cyborg_turret_autocannons.glb', 'assembled/cyborg_turret_mortar.glb',
-    'assembled/cyborg_gunship.glb', 'cyborg_dropship.glb', 'illuminate_dropship.glb', 'illuminate_attack_ship.glb', 'assembled/illuminate_war_machine.glb'].map(file => [file, { ground: true }])),
-  'assembled/cha_observer.glb': { hang: 1 },
-  // pieces: zones by the model's mesh pieces in place of its materials. The Obtruder's bake matched no face to the game
-  // and put most of it on the eye (HD2 2026-12-03, rebake asked); its pieces are its body, four wings and eye.
-  '0x34dfd23365472e9e.glb': { hang: 1, pieces: { base: 'body', wing_right_whole: 'right_wing', wing_left_whole: 'left_wing', wing_top_whole: 'top_wing', wing_bottom_whole: 'bottom_wing', eye_whole: 'eye' } } };
+    'illuminate_attack_ship.glb'].map(file => [file, { ground: true }])),
+  'assembled/cyborg_gunship.glb': { fly: 3 }, 'cyborg_dropship.glb': { fly: 3 },
+  'illuminate_dropship.glb': { fly: 5 }, 'assembled/illuminate_war_machine.glb': { fly: 5 }, 'cha_dragon.glb': { fly: 8 },
+  'assembled/cha_observer.glb': { hang: 1 }, 'cha_observer_alert.glb': { hang: 1 },
+  '0x34dfd23365472e9e.glb': { hang: 1 },
+  // The Jet Brigade Hulks' models keep the plain Hulk's heatsink (its back plate, vent glow and prongs), which pokes
+  // through their jetpack: hidden (user request 2026-12-07).
+  ...Object.fromEntries(['assembled/cha_lieutenant_assault_jumppack.glb', 'assembled/cha_lieutenant_suppressor_jumppack.glb'].map(file => [file, { hide: ['c_back_weakspot', '효과:hulk_vent'] }])) };
+const EFFECT = /^효과:/; // the HD2 project's effect pieces (a shield bubble, engine glow)
 const ABOVE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02); // keeps what is above the ground
 
 // The box of a model's points (above the ground only, with `above`: the tunnels below would push the camera far away;
@@ -62,12 +114,14 @@ class Model3d extends Base {
     if (this.built) return;
     this.built = true;
     const files = JSON.parse(this.dataset.files || '[]');
+    // Tab names given by the page (the enemy's states, user request 2026-12-08), else 'Type n'.
+    const names = JSON.parse(this.dataset.names || '[]');
     this.folder = this.dataset.folder || 'structure-models';
     this.ground = 'ground' in this.dataset;
     this.highlight = this.dataset.highlight ? new Set(JSON.parse(this.dataset.highlight)) : null;
     this.cover = new Set(JSON.parse(this.dataset.cover || '[]'));
     this.glass = new Set(JSON.parse(this.dataset.glass || '[]'));
-    this.innerHTML = `<div class="model-3d-head">${files.length > 1 ? `<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${files.map((_, i) => `<button type="button" data-model="${i}" aria-pressed="${i === 0}">${L(`모델 ${i + 1}`, `Model ${i + 1}`)}</button>`).join('')}</div>` : ''}
+    this.innerHTML = `<div class="model-3d-head">${files.length > 1 ? `<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${files.map((_, i) => `<button type="button" data-model="${i}" aria-pressed="${i === 0}">${names[i] ?? L(`타입 ${i + 1}`, `Type ${i + 1}`)}</button>`).join('')}</div>` : ''}
       <span class="caption">${L('좌클릭 드래그로 회전, 우클릭 드래그로 이동, 휠로 확대', 'Left-drag to rotate, right-drag to pan, wheel to zoom')}</span></div>
       <div class="model-3d-host"></div><p class="caption model-3d-note" hidden></p>`;
     const host = this.querySelector('.model-3d-host');
@@ -80,8 +134,11 @@ class Model3d extends Base {
     this.sun = new THREE.DirectionalLight('#ffffff', 1.4);
     scene.add(this.sun, this.sun.target);
     this.controls = new OrbitControls(camera, renderer.domElement);
-    this.controls.enableDamping = false; this.controls.maxPolarAngle = Math.PI * 0.495;
-    this.render = () => { cancelAnimationFrame(this.frame); this.frame = requestAnimationFrame(() => renderer.render(scene, camera)); };
+    // An enemy can be turned to look up from below the ground, at its belly and sacs (user request 2026-12-07); a model cut
+    // at the ground (data-ground) stays above it.
+    this.controls.enableDamping = false; this.controls.maxPolarAngle = this.ground ? Math.PI * 0.495 : Math.PI;
+    // Seen from below the ground the grid would lie between the camera and the enemy: hidden there.
+    this.render = () => { cancelAnimationFrame(this.frame); this.frame = requestAnimationFrame(() => { if (this.grid) this.grid.visible = camera.position.y >= 0; renderer.render(scene, camera); }); };
     this.controls.addEventListener('change', this.render);
     const resize = () => {
       const w = host.clientWidth, h = Math.max(260, Math.min(480, Math.round(w * 0.6)));
@@ -102,11 +159,14 @@ class Model3d extends Base {
   show(file) {
     const token = this.token = {};
     loadModel(new URL(`../assets/${this.folder}/${file}`, import.meta.url).href).then(async gltf => {
+      const mask = this.folder === 'enemy-models' ? enemyMasks[file] : null;
+      this.mask = mask ? { ...mask, texture: await maskTexture(mask.src).catch(() => null) } : null;
       if (token !== this.token || !this.renderer) return;
       const model = gltf.scene, fix = FIX[file] ?? {};
+      this.hiddenZones = new Set(fix.hide ?? []);
       // see: a see-through piece keeps its own colour and opacity (the Gatekeeper's and Veracitor's cockpit shield, shown
       // by default since the user's decision of 2026-12-03, a dark blue glass).
-      model.traverse(o => { if (o.isMesh) { o.userData.zone = fix.pieces?.[o.name] ?? fix.pieces?.[o.parent?.name] ?? o.material.name; o.userData.map = o.material.map ?? null; o.userData.later = !shownByDefault(o);
+      model.traverse(o => { if (o.isMesh) { o.userData.zone = o.material.name; o.userData.map = o.material.map ?? null; o.userData.later = !shownByDefault(o);
         o.userData.see = o.material.transparent ? { color: o.material.color.clone(), emissive: o.material.emissive?.clone() ?? new THREE.Color(0), opacity: o.material.opacity } : null; } });
       if (this.model) { this.scene.remove(this.model); disposeScene(this.model); } // the previous model's GPU memory
       this.model = model;
@@ -115,6 +175,7 @@ class Model3d extends Base {
       if (fix.ground) model.position.y = -boxOf(model, false, true).min.y;
       if (fix.lift) model.position.y = fix.lift;
       if (fix.hang) model.position.y = fix.hang - new THREE.Box3().setFromObject(model).min.y;
+      if (fix.fly) model.position.y = fix.fly - boxOf(model, false, true).min.y;
       this.scene.add(model);
       const box = boxOf(model, this.ground), at = box.getCenter(new THREE.Vector3());
       const diver = await this.diver;
@@ -128,7 +189,7 @@ class Model3d extends Base {
       this.grid = new THREE.GridHelper(span, span, line, line);
       this.grid.material.transparent = true; this.grid.material.opacity = 0.6; this.scene.add(this.grid);
       this.sun.position.set(mid.x + reach, reach * 2, mid.z - reach * 1.2); this.sun.target.position.copy(mid);
-      if (fix.hang) this.camera.position.set(mid.x - reach * 0.6, 1, mid.z - reach * 0.95);
+      if (fix.hang || fix.fly) this.camera.position.set(mid.x - reach * 0.6, 1, mid.z - reach * 0.95);
       else this.camera.position.set(mid.x - reach * 0.9, mid.y + reach * 0.6, mid.z - reach * 1.4);
       this.controls.target.copy(mid); this.controls.minDistance = 1; this.controls.maxDistance = reach * 6;
       this.controls.update(); this.render();
@@ -143,16 +204,33 @@ class Model3d extends Base {
   paint() {
     if (!this.model) return;
     let lit = 0;
+    // With a part mask: the zone values the row highlights.
+    const mask = this.highlight && this.mask?.texture ? this.mask : null;
+    let lookup = null;
+    if (mask) {
+      const on = new Uint8Array(256);
+      mask.zones.forEach((zone, i) => { if (this.highlight.has(zone)) { on[i + 1] = 255; lit++; } });
+      this.lookup?.dispose();
+      lookup = this.lookup = new THREE.DataTexture(on, 256, 1, THREE.RedFormat);
+      lookup.needsUpdate = true;
+    }
     this.model.traverse(o => {
       if (!o.isMesh) return;
-      const name = o.userData.zone, flesh = o.userData.later && ((this.cover.size > 0 && (this.highlight.has(name) || this.cover.has(name))) || (this.glass.size > 0 && this.highlight.has(name)));
-      const on = this.highlight?.has(name) || flesh, see = this.highlight && (this.cover.has(name) || this.glass.has(name)) && !flesh, map = o.userData.map;
-      o.visible = !o.userData.later || flesh;
+      // An effect piece hidden by default (the Harvester's shield bubble) shows when its row paints it.
+      const name = o.userData.zone, flesh = o.userData.later && ((this.cover.size > 0 && (this.highlight.has(name) || this.cover.has(name))) || (this.glass.size > 0 && this.highlight.has(name)) || (EFFECT.test(name) && this.highlight?.has(name)));
+      const maskUv = mask?.uv === 'uv1' ? 'uv1' : 'uv';
+      const map = o.userData.map, masked = Boolean(mask && map && !o.userData.later && o.geometry.attributes[maskUv] && !EFFECT.test(name));
+      const on = !masked && (this.highlight?.has(name) || flesh), see = this.highlight && (this.cover.has(name) || this.glass.has(name)) && !flesh;
+      o.visible = (!o.userData.later || flesh) && !this.hiddenZones?.has(name);
       if (on && o.visible) lit++;
       o.material.dispose();
       const own = !on && !see && o.userData.see;
+      // A painted effect hidden by default (a shield bubble round the body) is see-through green, so the body inside
+      // shows; one always shown (the Hulks' vent grid) is plain green.
+      const veil = on && EFFECT.test(name) && o.userData.later;
       o.material = new THREE.MeshStandardMaterial({ map: on ? null : map, color: on ? GREEN : own ? own.color : map ? '#ffffff' : MODEL, emissive: on ? GREEN : own ? own.emissive : '#000000', emissiveIntensity: on ? 0.25 : own ? 1 : 0,
-        roughness: 0.75, metalness: 0, side: THREE.DoubleSide, clippingPlanes: this.ground ? [ABOVE] : [], transparent: see || !!own, opacity: see ? 0.25 : own ? own.opacity : 1, depthWrite: !see && !own });
+        roughness: 0.75, metalness: 0, side: THREE.DoubleSide, clippingPlanes: this.ground ? [ABOVE] : [], transparent: see || !!own || veil, opacity: veil ? 0.3 : see ? 0.25 : own ? own.opacity : 1, depthWrite: !see && !own && !veil });
+      if (masked) paintByMask(o.material, mask.texture, lookup, maskUv === 'uv1', mask.size);
     });
     const note = this.querySelector('.model-3d-note');
     note.hidden = !this.highlight || lit > 0;
@@ -160,6 +238,7 @@ class Model3d extends Base {
   }
 
   disconnectedCallback() {
+    this.lookup?.dispose(); this.lookup = null;
     this.seen?.disconnect(); this.seen = null;
     cancelAnimationFrame(this.frame); this.resizer?.disconnect(); this.controls?.dispose();
     if (this.scene) disposeScene(this.scene);

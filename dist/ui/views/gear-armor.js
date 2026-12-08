@@ -3,6 +3,7 @@
 // Loaded on demand by gear.js and by the warbond item pane (armorDetail).
 import { armors, armorPassives, armorWeights } from '../../data/armor.js';
 import { armorImages } from '../../data/armor-images.js';
+import { passiveGameIcons } from '../../data/game-ui-icons.js';
 import { warbonds } from '../../data/warbonds.js';
 import { num } from '../../core/explain.js';
 import { helldiverStats } from '../../data/game-catalog.js';
@@ -37,6 +38,12 @@ const effectLine = effect => html`<li>${effect.name}${effect.exact ? html` <b cl
 function picture(file, cls, alt = '') {
   const image = armorImages[file];
   return image ? html`<img class="${cls}" src="${image.src}" alt="${alt}" width="${image.width}" height="${image.height}" loading="lazy" decoding="async">` : '';
+}
+
+// A passive's icon: the game's own (game-ui-icons.js, user request 2026-12-07), else the wiki's.
+function passiveIcon(passive, cls) {
+  const game = passiveGameIcons[passive.id];
+  return game ? html`<img class="${cls}" src="${game.src}" alt="" width="${game.width}" height="${game.height}" loading="lazy" decoding="async">` : picture(passive.icon, cls);
 }
 
 function cost(armor) {
@@ -75,7 +82,7 @@ function armorCard(armor) {
 function passiveSection(passive, list) {
   return html`<section class="armor-passive" id="armor-${passive.id}" aria-labelledby="armor-${passive.id}-title">
     <header class="armor-passive-head">
-      <span class="armor-passive-icon">${picture(passive.icon, '')}</span>
+      <span class="armor-passive-icon">${passiveIcon(passive, '')}</span>
       <div><h3 id="armor-${passive.id}-title" tabindex="-1">${passive.name}</h3>${lang === 'en' || passive.name === passive.en ? '' : html`<p class="en">${passive.en}</p>`}</div>
       <span class="armor-passive-count">${L(`${list.length}종`, `${list.length} ${list.length === 1 ? 'set' : 'sets'}`)}</span>
     </header>
@@ -134,24 +141,41 @@ function helldiverRows(weight) {
   // A part's share of a hit times the armor's damage taken; armor of 100 or less leaves the head at its share (wiki
   // Helldiver page, Full Armor Table: the head stays 150% at 50 and 100, 112.5% at 150).
   const [head, body, arm] = [d.parts.head, d.parts.body, d.parts.arm].map(([, share]) => share);
-  const rows = [
-    [L('받는 피해', 'Damage taken'), `×${num(taken)}`, '', L(`장갑 등급 ${rating}`, `armor rating ${rating}`)],
-    [L('부위별 받는 피해', 'Damage taken by part'), `${pc(head * Math.min(1, taken))} · ${pc(body * taken)} · ${pc(arm * taken)} · ${pc(d.explosive * taken)}`, '', L('머리 · 몸 · 팔다리 · 폭발. 엎드리거나 쓰러져 있으면 폭발 피해가 90% 줄어듭니다', 'head · body · arms and legs · explosions. Prone or ragdolled, explosive damage drops by 90%')],
-    [L('질주', 'Sprint'), num(sp.sprint), 'm/s', L(`속도 배율 ×${num(speedMul)}`, `speed multiplier ×${num(speedMul)}`)],
-    // Its own row (user request 2026-12-03), no longer a note under Sprint.
-    [L('지쳤을 때 질주', 'Sprint when exhausted'), num(sp.sprint_exhausted), 'm/s', L('기력이 다한 뒤', 'once stamina runs out')],
-    [L('조깅 · 걷기', 'Jog · walk'), `${num(sp.jog)} · ${num(sp.walk)}`, 'm/s', L(`옆이나 뒤로는 ${num(sp.direction_factor)}배`, `x${num(sp.direction_factor)} sideways or back`)],
-    [L('앉아서 · 엎드려 · 수영', 'Crouched · prone · swimming'), `${num(sp.crouch_walk)} · ${num(sp.prone)} · ${num(sp.swim)}`, 'm/s', L(`앉아서 질주 ${num(sp.crouch_sprint)}`, `crouched sprint ${num(sp.crouch_sprint)}`)],
-    [L('기력(질주)', 'Stamina (sprint)'), rt(st.sprint_duration), L('초', 's'), L(`점프 ${pc(st.cost_jump)} · 다이브 ${pc(st.cost_dodge)} · 슬라이드 ${pc(st.cost_slide)}`, `jump ${pc(st.cost_jump)} · dive ${pc(st.cost_dodge)} · slide ${pc(st.cost_slide)}`)],
-    [L('기력 회복', 'Stamina regen'), `${rt(st.recover_time_standing)} · ${rt(st.recover_time_crouching)} · ${rt(st.recover_time_prone)}`, L('초', 's'), L(`서서 · 앉아서 · 엎드려, 다 차는 시간(${num(st.recover_delay)}초 쉰 뒤부터). 기력이 닳는 속도와 차는 속도 ×${num(staminaMul)}`, `standing · crouched · prone, to full (after a ${num(st.recover_delay)} s pause). stamina drains and refills at ×${num(staminaMul)}`)],
-    [L('체력', 'Health'), num(d.health), '', L('화염 피해 50% · 가스 피해 130%', 'fire damage 50% · gas damage 130%')],
-    [L('부위 체력', 'Part health'), `${num(d.parts.head[0])} · ${num(d.parts.body[0])} · ${num(d.parts.arm[0])} · ${num(d.parts.leg[0])}`, '', L('머리 · 몸 · 팔 · 다리. 서보 보조 방어구는 팔 52 · 다리 67', 'head · body · arm · leg. Servo-Assisted armor: arm 52 · leg 67')],
-    // What breaking a part does (wiki Helldiver page, Tactical Information).
-    [L('부위가 부서지면', 'When a part breaks'), L('몸 출혈 초당 10', 'body bleeds 10/s'), '', L('머리는 사망합니다. 몸은 각성제를 쓸 때까지 피를 흘리고, 팔은 조준이 더 흔들리며(오른팔은 투척 거리도 줄어듦), 다리는 느려지고 기력이 0이 된 채 차지 않습니다', 'head: death; body: bleeds until a stim; arm: more sway (the right arm also throws shorter); leg: slower, stamina at 0 and not regenerating')],
-    [L('보급품의 각성제', 'Stims per supply'), num(d.stimsFromSupply), L('개', ''), ''],
+  // The seven ways of moving, one cell each on one line (user request 2026-12-08), in place of the cells that put two or
+  // three speeds together.
+  const side = L(`옆·뒤로 ${num(sp.direction_factor)}배`, `x${num(sp.direction_factor)} sideways or back`);
+  const speeds = [
+    [L('질주', 'Sprint'), sp.sprint, L(`속도 배율 ×${num(speedMul)}`, `speed multiplier ×${num(speedMul)}`)],
+    // Its own cell (user request 2026-12-03), no longer a note under Sprint.
+    [L('지쳤을 때 질주', 'Sprint when exhausted'), sp.sprint_exhausted, L('기력이 다한 뒤', 'once stamina runs out')],
+    [L('조깅', 'Jog'), sp.jog, side],
+    [L('걷기', 'Walk'), sp.walk, side],
+    [L('앉아서', 'Crouched'), sp.crouch_walk, L(`앉아서 질주 ${num(sp.crouch_sprint)}`, `crouched sprint ${num(sp.crouch_sprint)}`)],
+    [L('엎드려', 'Prone'), sp.prone, ''],
+    [L('수영', 'Swimming'), sp.swim, ''],
   ];
+  // Several values in one cell, each with its name in small type (user request 2026-12-08): '서서7초 · 앉아서6초'.
+  const named = (items, unit = '') => html`${items.map(([label, value], i) => html`${i ? ' · ' : ''}<small>${label}</small>${value}${unit ? html`<small>${unit}</small>` : ''}`)}`;
+  // Laid out by topic (user request 2026-12-08): health and damage taken side by side, overall over by part; then what an
+  // injury does, across; then movement; then stamina.
+  const rows = [
+    [L('체력', 'Health'), num(d.health), '', L('화염 피해 50% · 가스 피해 130%', 'fire damage 50% · gas damage 130%')],
+    [L('받는 피해', 'Damage taken'), `×${num(taken)}`, '', L(`장갑 등급 ${rating}`, `armor rating ${rating}`)],
+    [L('부위 체력', 'Part health'), named([[L('머리', 'Head'), num(d.parts.head[0])], [L('몸통', 'Torso'), num(d.parts.body[0])], [L('팔', 'Arm'), num(d.parts.arm[0])], [L('다리', 'Leg'), num(d.parts.leg[0])]]), '', L('서보 보조 방어구는 팔 52 · 다리 67', 'Servo-Assisted armor: arm 52 · leg 67')],
+    [L('부위별 받는 피해', 'Damage taken by part'), named([[L('머리', 'Head'), pc(head * Math.min(1, taken))], [L('몸통', 'Torso'), pc(body * taken)], [L('팔다리', 'Limbs'), pc(arm * taken)], [L('폭발', 'Explosions'), pc(d.explosive * taken)]]), '', L('엎드리거나 쓰러져 있으면 폭발 피해가 90% 줄어듭니다', 'Prone or ragdolled, explosive damage drops by 90%')],
+    // What breaking a part does (wiki Helldiver page, Tactical Information), each part named in small type.
+    [L('부상', 'Injury'), named([[L('머리', 'Head'), L('사망', 'death')], [L('몸통', 'Torso'), L('출혈 초당 10', 'bleeds 10/s')], [L('팔', 'Arm'), L('조준 흔들림 및 투척 거리 감소', 'more sway, shorter throws')], [L('다리', 'Leg'), L('속도 저하 및 기력 0', 'slower, stamina 0')]]), '', L('몸통은 각성제를 쓸 때까지 피를 흘리고, 투척 거리는 오른팔만 줄어들며, 다리를 다치면 기력이 0인 채 차지 않습니다', 'the torso bleeds until a stim; only the right arm throws shorter; with a hurt leg stamina stays at 0')],
+    [L('기력(질주)', 'Stamina (sprint)'), rt(st.sprint_duration), L('초', 's'), L(`점프 ${pc(st.cost_jump)} · 다이브 ${pc(st.cost_dodge)} · 슬라이드 ${pc(st.cost_slide)}`, `jump ${pc(st.cost_jump)} · dive ${pc(st.cost_dodge)} · slide ${pc(st.cost_slide)}`)],
+    [L('기력 회복', 'Stamina regen'), named([[L('서서', 'Standing'), rt(st.recover_time_standing)], [L('앉아서', 'Crouched'), rt(st.recover_time_crouching)], [L('엎드려', 'Prone'), rt(st.recover_time_prone)]], L('초', 's')), '', L(`다 차는 시간(${num(st.recover_delay)}초 쉰 뒤부터). 기력이 닳는 속도와 차는 속도 ×${num(staminaMul)}`, `to full (after a ${num(st.recover_delay)} s pause). stamina drains and refills at ×${num(staminaMul)}`)],
+  ];
+  const cell = ([label, value, unit, caption]) => html`<div><dt>${label}</dt><dd>${value}${unit ? html`<small>${unit}</small>` : ''}</dd>${caption ? html`<div class="caption">${caption}</div>` : ''}</div>`;
   return html`<div class="segmented" role="group" aria-label="${L('방어구 무게', 'Armor weight')}">${BASE_WEIGHTS.map(([id, label, a, s, r]) => html`<button type="button" data-base-weight="${id}" aria-pressed="${id === weight}">${label}(${a}/${s}/${r})</button>`)}</div>
-    <dl class="detail-grid">${rows.map(([label, value, unit, caption]) => html`<div><dt>${label}</dt><dd>${value}${unit ? html`<small>${unit}</small>` : ''}</dd>${caption ? html`<div class="caption">${caption}</div>` : ''}</div>`)}</dl>`;
+    <div class="armor-base-grids">
+      <dl class="detail-grid">${rows.slice(0, 4).map(cell)}</dl>
+      <dl class="detail-grid armor-injury">${cell(rows[4])}</dl>
+      <dl class="detail-grid armor-speeds" aria-label="${L('이동 속도', 'Movement speed')}">${speeds.map(([label, value, caption]) => cell([label, num(value), 'm/s', caption]))}</dl>
+      <dl class="detail-grid">${rows.slice(5).map(cell)}</dl>
+    </div>`;
 }
 function helldiverBase() {
   return html`<details class="disclosure armor-base"><summary>${L('헬다이버 기본 수치', 'Helldiver base stats')}</summary><div class="armor-base-body">${helldiverRows(baseWeight)}</div></details>`;
@@ -179,7 +203,10 @@ export function renderArmor(panel, { state, onChange, onOpen = null }) {
   if (input.value !== (state.q || '')) input.value = state.q || '';
   const q = (state.q || '').trim();
   const shown = armors.filter(armor => !state.weight || armor.weight === state.weight);
-  const groups = armorPassives.map(passive => [passive, shown.filter(armor => armor.passive === passive.id)]).filter(([, list]) => list.length);
+  // Every passive keeps its chip, dimmed with 0 when the weight has none of it, so the chips do not move as the weight
+  // changes (user request 2026-12-08); picking a dimmed one lets the weight go.
+  const chipGroups = armorPassives.map(passive => [passive, shown.filter(armor => armor.passive === passive.id)]);
+  const groups = chipGroups.filter(([, list]) => list.length);
   // Several passives can be picked; one with no set in the chosen weight is let go.
   const picked = (state.passive || '').split(',').filter(id => groups.some(([passive]) => passive.id === id));
   state.passive = picked.join(',');
@@ -196,7 +223,7 @@ export function renderArmor(panel, { state, onChange, onOpen = null }) {
         <button type="button" data-weight="" aria-pressed="${!q && !state.weight}">${L('전체', 'All')} <span class="count">${countOf('')}</span></button>
         ${armorWeights.map(weight => html`<button type="button" class="${countOf(weight.id) ? '' : 'is-empty'}" data-weight="${weight.id}" aria-pressed="${!q && state.weight === weight.id}"><span class="dot"></span>${weight.name} <span class="count">${countOf(weight.id)}</span></button>`)}
       </div>
-      ${q ? '' : html`<div class="chips armor-passive-filter" role="group" aria-label="${L('패시브', 'Passive')}"><button class="chip" type="button" data-passive="" aria-pressed="${!picked.length}">${L('전체', 'All')} <span class="count">${shown.length}</span></button>${groups.map(([passive, list]) => html`<button class="chip" type="button" data-passive="${passive.id}" aria-pressed="${picked.includes(passive.id)}">${picture(passive.icon, 'chip-passive-icon')}${passive.name} <span class="count">${list.length}</span></button>`)}</div>`}`);
+      ${q ? '' : html`<div class="chips armor-passive-filter" role="group" aria-label="${L('패시브', 'Passive')}"><button class="chip" type="button" data-passive="" aria-pressed="${!picked.length}">${L('전체', 'All')} <span class="count">${shown.length}</span></button>${chipGroups.map(([passive, list]) => html`<button class="chip ${list.length ? '' : 'is-empty'}" type="button" data-passive="${passive.id}" aria-pressed="${picked.includes(passive.id)}">${passiveIcon(passive, 'chip-passive-icon')}${passive.name} <span class="count">${list.length}</span></button>`)}</div>`}`);
   render($('#armor-results', panel), html`<div class="arsenal-meta"><span role="status">${q ? L(html`방어구 <b>${setCount}</b>종 표시 · 모든 방어구에서 검색`, html`Showing <b>${setCount}</b> armor sets · searching all armor`) : L(html`패시브 <b>${visible.length}</b>종 · 방어구 <b>${setCount}</b>종`, html`<b>${visible.length}</b> passives · <b>${setCount}</b> armor sets`)}</span></div>
     ${visible.length ? html`<div class="armor-passives">${visible.map(([passive, list]) => passiveSection(passive, list))}</div>` : html`<div class="empty"><h3>${L('맞는 방어구가 없습니다', 'No matching armor')}</h3><p>${L('검색어를 줄이거나 바꿔 보세요.', 'Try a shorter or different search.')}</p></div>`}`);
   const marked = focus && $(`#armor-item-${focus}`, panel);
@@ -212,6 +239,7 @@ export function renderArmor(panel, { state, onChange, onOpen = null }) {
   // Passive chips add or remove that passive from the filter; All shows every passive.
   for (const button of $$('button[data-passive]', panel)) button.addEventListener('click', () => {
     const id = button.dataset.passive;
+    if (id && button.classList.contains('is-empty')) state.weight = '';
     state.passive = id ? (picked.includes(id) ? picked.filter(item => item !== id) : [...picked, id]).join(',') : '';
     state.focus = ''; onChange();
   });

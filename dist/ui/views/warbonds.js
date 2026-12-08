@@ -11,6 +11,8 @@ import { warbondBannerImages } from '../../data/warbond-banner-images.js';
 import { formatRoute } from '../../core/route.js';
 import { html, render, $, $$, badge, icon } from '../dom.js';
 import { L, T, lang, locale, plural } from '../../core/i18n.js';
+// The tile's gear detail (warbond-item.js) loads when a tile is opened: it imports warbond-sheet.js, which this tab
+// loads on demand (a static import here loaded the weapon data and tile images with the tab; 2026-12-08).
 
 let root, ctx;
 const state = { tier: '', detail: null, item: null, mode: '', bondScroll: 0 };
@@ -198,7 +200,8 @@ async function showItem(value, mode, mod = sheetMod) {
   render(pane, html`<p class="sheet-content" role="status">${L('상세 불러오는 중…', 'Loading details…')}</p>`);
   pane.focus({ preventScroll: true });
   try {
-    const content = await mod.itemDetailContent(state.detail, value, mode);
+    const { itemDetailContent } = await import('./warbond-item.js');
+    const content = await itemDetailContent(state.detail, value, mode);
     if (version !== itemRender || ctx.route.view !== 'warbonds' || !sheet.open) return;
     render(pane, content);
   } catch (error) {

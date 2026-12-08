@@ -1,6 +1,6 @@
 import { L, locale } from '../core/i18n.js';
 import { $, $$, html, icon, raw } from './dom.js';
-import { stickyInTop } from './sheet-top.js';
+import { stickyInTop, topBarButton } from './sheet-top.js';
 
 export const FORCE_NOTE = L(
   '철거력은 시설을 파괴하는 데 필요한 힘이며, 저지력은 적의 동작을 끊는 힘(적마다 기준값이 다름), 넉백은 밀어내는 힘입니다.',
@@ -32,6 +32,8 @@ export const ergonomicsNote = canReach => (canReach
   : L(`인체공학형이 ${ERGONOMICS_LOW}보다 낮으면 조준을 옮길 때 총이 무겁게 따라와 쓰기 불편할 수 있습니다. 인체공학형을 높여 주는 방어구 패시브(이상적인 체형, 진정한 위용)와 함께 쓰는 것이 좋습니다.`,
     `Below ${ERGONOMICS_LOW} ergonomics the gun lags behind your aim and can feel sluggish. Pair it with an armor passive that raises ergonomics (Peak Physique, True Grit).`));
 
+// The fear and slow of the flame weapons' particles and the Meltagun's beam (user request 2026-12-07).
+export const FEAR_SLOW_NOTE = () => L('맞은 적에게 1초간 공포 및 0.5초간 슬로우를 겁니다.', 'Hit enemies are frightened for 1 s and slowed for 0.5 s.');
 export const detailStatCell = (stat, keepClass = false) => html`<div><dt>${stat.icon ? html`<span class="ico-${stat.icon}" aria-hidden="true"></span>` : ''}${stat.label}</dt><dd${stat.dim || keepClass ? raw(` class="${stat.dim ? 'dim' : ''}"`) : ''}>${stat.text}${stat.unit ? html`<small>${stat.unit}</small>` : ''}</dd>${stat.caption ? html`<div class="caption">${stat.caption}</div>` : ''}${stat.warn ? html`<div class="caption force-note">${stat.warn}</div>` : ''}</div>`;
 
 export function bindItemSheetActions(viewName, state, ctx, { onCompare = null, onVariant = null } = {}) {
@@ -144,10 +146,12 @@ export function openItemSheet(ctx, state, content, { label, keepScroll = false }
   stickyModes(body);
 }
 
-const stickyModes = body => stickyInTop(body, [
-  { el: $('.variant-tabs .segmented', body), className: 'sheet-top-modes' },
-  { el: $('.item-detail-toggle', body), className: 'sheet-top-button' },
-]);
+const stickyModes = body => {
+  stickyInTop(body, [{ el: $('.variant-tabs .segmented', body), className: 'sheet-top-modes' }]);
+  // The full-screen button sits in the top bar left of the close button from the start (user request 2026-12-08),
+  // no longer a copy that shows once scrolled away.
+  topBarButton(body, $('.item-detail-toggle', body));
+};
 
 export function selectItemVariant(state, variant) {
   state.variant = variant;

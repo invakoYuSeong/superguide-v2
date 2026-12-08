@@ -9,7 +9,7 @@ import { enemies, weaponProfiles } from '../dist/data/combat-data.js';
 import { stratagems } from '../dist/core/catalog.js';
 import { passOn, solveMatchup, withHitAssumption } from '../dist/core/combat.js';
 import { compareAttacks, resolveAttack } from '../dist/core/compare.js';
-import { encodeLoadout, decodeLoadout, loadoutFactions, loadoutCoverage, suggestFixes, loadoutView } from '../dist/core/loadout.js';
+import { encodeLoadout, decodeLoadout, loadoutFactions, loadoutCoverage, suggestFixes, loadoutView, computable } from '../dist/core/loadout.js';
 import { parseRoute, formatRoute } from '../dist/core/route.js';
 import { parseInfobox } from './build-weapons.mjs';
 import { buildPersonalProfiles } from './personal-profiles.mjs';
@@ -17,7 +17,7 @@ import { assumptionSummary, assumptionTag, assumptionText, unitOf, countText, ai
 import { fuseDetails } from './personal-display.mjs';
 import { enemySize, isLargeEnemy, SIZE_NAMES } from '../dist/core/enemy-size.js';
 import { enemySizes, enemySizeEvidence, unmappedEnemySizes, enemySizesCheckedAt } from '../dist/data/enemy-sizes.js';
-import { buildEnemySizes } from './build-enemy-sizes.mjs';
+import { buildEnemySizes, gameSizesOf } from './build-enemy-sizes.mjs';
 import { solveAccumulation, noFatalPart } from '../dist/core/accumulate.js';
 
 const root = new URL('../', import.meta.url);
@@ -151,27 +151,33 @@ const sizePages = Object.entries(sizeSnapshot.categories).flatMap(([size, catego
 eq(enemySizesCheckedAt, sizeSnapshot.retrievedAt);
 eq(Object.keys(enemySizes).sort(), enemies.map(e => e.id).sort(), 'every roster entry has a size decision');
 eq(Object.keys(enemySizeEvidence).sort(), Object.keys(enemySizes).sort(), 'every size decision has provenance');
-eq(Object.keys(unmappedEnemySizes).sort(), ['aa-emplacement', 'bunker-turret', 'dropship-base', 'gatekeeper', 'mortar-emplacement', 'obtruder', 'veracitor']);
+// Sizes follow the game data's class, the wiki's category where the game data has none (user decisions 2026-12-07);
+// only those neither has stay unmapped.
+const gameSizes = gameSizesOf(JSON.parse(await readFile(new URL('db/source/game_sheets/enemies.json', root), 'utf8')));
+eq(Object.keys(unmappedEnemySizes).sort(), ['aa-emplacement', 'dropship-base', 'mortar-emplacement']);
 eq(SIZE_NAMES, { small: '소형', medium: '중형', large: '대형', massive: '초대형' });
 for (const e of enemies) {
   const title = decodeURIComponent(new URL(e.source).pathname.slice('/wiki/'.length)).replaceAll('_', ' ');
   const matches = sizePages.filter(page => page.title === title);
   ok(matches.length <= 1, 'size source has no ambiguous membership');
   const page = matches[0];
-  eq(enemySize(e), page?.size ?? null, `${e.id}: size follows source category`);
+  const game = gameSizes.get(title) ?? gameSizes.get(e.en) ?? null;
+  eq(enemySize(e), game ?? page?.size ?? null, `${e.id}: size follows the game data, else the source category`);
   eq(enemySize(e.id), enemySize(e), 'ID/object overload');
-  eq(enemySizeEvidence[e.id], { title, source: e.source, category: page?.category ?? null, pageid: page?.pageid ?? null, revision: page?.revision ?? null }, 'source title and revision retained');
-  eq(isLargeEnemy(e), Boolean(page && ['large', 'massive'].includes(page.size)));
-  ok(page ? !Object.hasOwn(unmappedEnemySizes, e.id) : typeof unmappedEnemySizes[e.id] === 'string' && /[가-힣]/.test(unmappedEnemySizes[e.id]), 'exactly mapped or explicitly explained');
+  eq(enemySizeEvidence[e.id], { title, source: e.source, category: page?.category ?? null, pageid: page?.pageid ?? null, revision: page?.revision ?? null, ...(game ? { gameSize: game } : {}) }, 'source title and revision retained');
+  eq(isLargeEnemy(e), ['large', 'massive'].includes(game ?? page?.size));
+  ok(page || game ? !Object.hasOwn(unmappedEnemySizes, e.id) : typeof unmappedEnemySizes[e.id] === 'string' && /[가-힣]/.test(unmappedEnemySizes[e.id]), 'mapped or explicitly explained');
 }
 eq(enemySize('bile-titan'), 'massive');
 eq(enemySize('hulk'), 'large');
-eq(enemySize('obtruder'), null);
-eq(isLargeEnemy('obtruder'), false, 'unmapped is never inferred large');
+eq([enemySize('veracitor'), enemySize('gatekeeper'), enemySize('obtruder')], ['large', 'large', 'medium'], 'game data sizes where the wiki has none');
+eq(enemySize('vox-engine'), 'large', 'the game data wins over the wiki category (massive)');
+eq(enemySize('aa-emplacement'), null);
+eq(isLargeEnemy('aa-emplacement'), false, 'unmapped is never inferred large');
 for (const value of [null, undefined, {}, '__proto__', 'toString', 'unknown']) eq(enemySize(value), null, 'unknown input stays null');
 const shuffledSizeSnapshot = structuredClone(sizeSnapshot);
 for (const category of Object.values(shuffledSizeSnapshot.categories)) category.members.reverse();
-eq(buildEnemySizes(shuffledSizeSnapshot, [...enemies].reverse()), { enemySizes, enemySizeEvidence, unmappedEnemySizes }, 'size projection independent of input order');
+eq(buildEnemySizes(shuffledSizeSnapshot, [...enemies].reverse(), gameSizes), { enemySizes, enemySizeEvidence, unmappedEnemySizes }, 'size projection independent of input order');
 const ambiguousSizeSnapshot = structuredClone(sizeSnapshot);
 ambiguousSizeSnapshot.categories.large.members.push(ambiguousSizeSnapshot.categories.small.members[0]);
 assert.throws(() => buildEnemySizes(ambiguousSizeSnapshot, enemies), /Duplicate or ambiguous/);
@@ -588,7 +594,7 @@ eq(loadoutCoverage(partial, 'terminid', { prioritizeLarge: false }).rows.map(r =
 eq(loadoutView(partial, 'terminid', { prioritizeLarge: true, limit: 0 }).rows.map(r => r.enemyId), prioritized.rows.map(r => r.enemyId), 'view forwards priority option');
 const emptyPrioritized = loadoutCoverage({}, 'illuminate', { prioritizeLarge: true });
 ok(emptyPrioritized.rows[0].isLarge && !emptyPrioritized.rows[0].oneShot, 'large gaps are also prioritized');
-eq(emptyPrioritized.rows.find(r => r.enemyId === 'gatekeeper').size, null, 'unmapped size retained in coverage');
+eq(emptyPrioritized.rows.find(r => r.enemyId === 'gatekeeper').size, 'large', 'game data size used in coverage');
 ok(emptyPrioritized.rows.every(r => r.oneShot === false), 'empty loadout has no one-shot answers');
 eq(loadoutCoverage({}, 'automaton').gaps.length, loadoutFactions.find(f => f.id === 'automaton').enemyIds.length, 'empty loadout gaps');
 eq(loadoutCoverage({ primary: 'breaker' }, 'terminid', { assume: { hitCount: 1 } }).gaps.length, loadoutFactions.find(f => f.id === 'terminid').enemyIds.length, 'lower explicit hit assumption retains existing gap policy');
@@ -603,8 +609,25 @@ ok(shotgunOnly.rows.some(row => row.status === 'route' && row.best.defaultAssume
 eq(loadoutView({ primary: 'breaker' }, 'terminid', { limit: 0 }).rows.find(row => row.enemyId === 'hunter-hardened').best.weaponId, 'breaker');
 eq(loadoutCoverage({ primary: 'breaker', secondary: 'senator' }, 'terminid').rows.find(row => row.enemyId === 'hunter-hardened').best.weaponId, 'senator', 'equal hits prefer route without pellet assumption');
 ok(suggestFixes({}, 'terminid', { limit: 20 }).some(gap => gap.replacements.some(candidate => candidate.defaultAssumed?.kind === 'pellets' && candidate.verified)), 'default-pellet routes are available as replacements');
-const nonSupport = stratagems.find(s => s.category !== 'support');
+// A stratagem with no damaging attack stays out of the count; strikes count since 2026-12-08 (core/stratagem-combat.js).
+const nonSupport = stratagems.find(s => s.category !== 'support' && s.category !== 'mission' && !computable(s.id));
 eq(loadoutCoverage({ stratagems: [nonSupport.id] }, 'terminid').notComputable[0].id, nonSupport.id);
+eq(loadoutCoverage({ stratagems: ['orbital-smoke'] }, 'terminid').notComputable[0].id, 'orbital-smoke', 'smoke is not counted');
+{
+  const strike = loadoutCoverage({ stratagems: ['eagle-500kg'] }, 'terminid', { shieldCleared: true });
+  ok(!strike.notComputable.length && strike.rows.every(row => row.best?.weaponId === 'eagle-500kg'), 'the Eagle 500kg counts against every key Terminid');
+  ok(loadoutCoverage({ stratagems: ['eagle-cluster'] }, 'terminid', { shieldCleared: true }).rows.some(row => row.best?.defaultAssumed?.kind === 'bomblets'), 'cluster bombs count with the bomblet hit rate');
+  ok(loadoutCoverage({ stratagems: ['orbital-laser'] }, 'automaton', { shieldCleared: true }).rows.some(row => row.best?.unit === '초'), 'the orbital laser counts in seconds');
+  eq(resolveAttack('eagle-500kg').profile, null, 'other views keep support weapons only');
+  // Strikes count in calls (2026-12-08): the rocket pods put 6 rockets on the target per call; a random barrage that
+  // needs more than one shell on the Vox Engine is no answer, while one shell still kills a Trooper.
+  const vox = loadoutCoverage({ stratagems: ['orbital-120'] }, 'automaton', { shieldCleared: true }).rows;
+  ok(!vox.find(row => row.enemyId === 'vox-engine')?.best && vox.find(row => row.enemyId === 'vox-engine')?.perSlot[0].modes.some(mode => mode.barrageNeedsMore), 'the 120mm barrage is no single-target answer for the Vox Engine');
+  const trooper = vox.find(row => row.enemyId === 'trooper')?.best;
+  ok(trooper?.calls && trooper.hits === 1, 'one 120mm shell kills a Trooper: one call');
+  const rockets = loadoutCoverage({ stratagems: ['eagle-rockets'] }, 'automaton', { shieldCleared: true }).rows.find(row => row.enemyId === 'vox-engine')?.best;
+  ok(rockets?.calls && rockets.perCall === 6, 'the rocket pods count six rockets per call');
+}
 eq(decodeLoadout(encodeLoadout({ stratagems: [nonSupport.id] })).stratagems[0], nonSupport.id, 'noncombat stratagems carried');
 eq(loadoutCoverage({}, 'unknown').rows, []);
 const fixes = suggestFixes({ primary: 'liberator' }, 'automaton', { limit: 2 });
@@ -635,6 +658,60 @@ for (const gap of fixes) {
   ok([...counts.values()].every(count => count <= 2), 'per-position limit');
 }
 eq(suggestFixes({}, 'terminid', { limit: 0 }).every(gap => !gap.replacements.length), true);
+// options.allowed (the loadout check's 'owned gear only', 2026-12-08) keeps every candidate within the allowed gear.
+{
+  const basic = new Set(['liberator', 'peacemaker', 'high-explosive', 'machine-gun', 'eat-17', 'recoilless-rifle', 'autocannon', 'quasar-cannon']);
+  const limited = suggestFixes({ primary: 'liberator' }, 'automaton', { limit: 3, allowed: id => basic.has(id) }).flatMap(gap => gap.replacements);
+  ok(limited.every(replacement => basic.has(replacement.weaponId)), 'allowed limits the replacements');
+  ok(fixes.flatMap(gap => gap.replacements).some(replacement => !basic.has(replacement.weaponId)), 'without allowed, other gear is suggested too');
+  eq(suggestFixes({ primary: 'liberator' }, 'automaton', { limit: 2, allowed: null }), fixes, 'allowed: null changes nothing');
+}
+// The loadout check's random loadout (2026-12-08): with a seeded draw, every faction gets a set that meets the rules
+// (one support weapon, one backpack slot and vehicle at most, anti-tank, the spawner destroyed), allowed gear only.
+{
+  const { randomLoadout, loadoutProblems } = await import('../dist/core/random-loadout.js');
+  const { personalWeapons } = await import('../dist/data/personal-weapons.js');
+  const itemById = new Map([...personalWeapons, ...stratagems].map(item => [item.id, item]));
+  const seeded = seed => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  for (const { id } of loadoutFactions) {
+    for (const seed of [1, 2, 3]) {
+      const drawn = randomLoadout(id, { random: seeded(seed) });
+      ok(drawn, `${id}: a random loadout is drawn`);
+      const items = [drawn.p, drawn.s, drawn.g, ...drawn.st].map(item => itemById.get(item));
+      eq(loadoutProblems(items, id), [], `${id} seed ${seed}: the random loadout meets the rules`);
+      eq(new Set(drawn.st).size, 4, `${id} seed ${seed}: four different stratagems`);
+      eq(randomLoadout(id, { random: seeded(seed) }), drawn, `${id} seed ${seed}: the same seed draws the same set`);
+    }
+  }
+  const basic = new Set(['liberator', 'peacemaker', 'high-explosive', 'frag', 'machine-gun', 'expendable-at', 'recoilless', 'autocannon', 'eagle-500kg', 'orbital-precision', 'supply-pack', 'eagle-airstrike', 'orbital-gas']);
+  const limited = randomLoadout('terminid', { random: seeded(7), allowed: id => basic.has(id) });
+  ok(limited && [limited.p, limited.s, limited.g, ...limited.st].every(id => basic.has(id)), 'a random loadout stays within the allowed gear');
+  eq(randomLoadout('terminid', { allowed: () => false }), null, 'no allowed gear: no random loadout');
+  // Pinned slots stay where they are and count toward the rules: a pinned support weapon is the only one.
+  for (const seed of [4, 5, 6]) {
+    const fixed = { p: 'breaker', s: '', g: '', st: ['', 'autocannon', '', 'eagle-500kg'] };
+    const drawn = randomLoadout('automaton', { random: seeded(seed), fixed });
+    eq([drawn.p, drawn.st[1], drawn.st[3]], ['breaker', 'autocannon', 'eagle-500kg'], `seed ${seed}: pinned slots are kept`);
+    const items = [drawn.p, drawn.s, drawn.g, ...drawn.st].map(item => itemById.get(item));
+    eq(items.slice(3).filter(item => item.category === 'support').length, 1, `seed ${seed}: no second support weapon beside a pinned one`);
+    ok(items.slice(3).filter(item => item.category === 'backpack' || item.tags?.includes('배낭 필요')).length <= 1, `seed ${seed}: the pinned autocannon keeps the backpack slot`);
+    eq(drawn.problems, [], `seed ${seed}: the rules are met around the pins`);
+  }
+  const all = { p: 'liberator', s: 'peacemaker', g: 'frag', st: ['autocannon', 'eagle-500kg', 'orbital-gas', 'eagle-airstrike'] };
+  eq(randomLoadout('terminid', { fixed: all }), null, 'every slot pinned: nothing to draw');
+  const twoSupports = randomLoadout('terminid', { random: seeded(9), fixed: { st: ['autocannon', 'quasar', '', ''] } });
+  eq([twoSupports.st[0], twoSupports.st[1]], ['autocannon', 'quasar'], 'two pinned support weapons stay');
+  ok(!twoSupports.problems.includes('support') && twoSupports.st.slice(2).every(id => itemById.get(id).category !== 'support'), 'a rule the pins break is not held against the draw, and no third support is added');
+}
+// Where gear with no warbond comes from (gear-acquisition.js, the wiki infobox, 2026-12-08): every such weapon, a known kind.
+{
+  const { gearAcquisition } = await import('../dist/data/gear-acquisition.js');
+  const { warbondSources } = await import('../dist/data/warbond-sources.js');
+  const { personalWeapons } = await import('../dist/data/personal-weapons.js');
+  eq(Object.keys(gearAcquisition).sort(), personalWeapons.filter(w => !warbondSources[`gear/${w.id}`]).map(w => w.id).sort(), 'every weapon with no warbond has a source');
+  ok(Object.values(gearAcquisition).every(a => ['starter', 'superstore', 'super-citizen', 'campaign', 'event'].includes(a.kind)), 'every source is a known kind');
+  eq([gearAcquisition.knight.kind, gearAcquisition.hyena.kind, gearAcquisition.liberator.kind, gearAcquisition.sweeper.kind], ['super-citizen', 'campaign', 'starter', 'superstore'], 'known sources');
+}
 eq(loadoutView({ p: fixed.primary, s: fixed.secondary, g: fixed.throwable, st: fixed.stratagems, f: fixed.faction }, fixed.faction).gaps, [], 'gear short-key adapter');
 
 for (const path of ['db/weapons.js', 'dist/data/personal-weapons.js', 'dist/data/personal-profiles.js']) {

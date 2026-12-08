@@ -40,7 +40,7 @@ for (const enemy of enemies) {
   if (game != null && wikiFire != null && game !== wikiFire) console.log(`CHECK ${enemy.id}: game fire multiplier ${game}, wiki infobox ${wikiFire}`);
   ok(item.fireMult === (game ?? wikiFire ?? measured ?? null) && (item.fireMultFrom === 'measured') === (measured != null) && item.arcMult === numberOf(page.arcMult ?? null) && item.staggerReq === numberOf(page.staggerReq), `${enemy.id}: fire or arc multiplier or stagger threshold is not the wiki infobox value`);
   ok(item.subfaction === null || factionGuides.some(guide => guide.id === item.subfaction), `${enemy.id}: unknown subfaction ${item.subfaction}`);
-  ok((item.reinforcements ?? null) === reinforcementOf(page), `${enemy.id}: reinforcement call is not what the wiki Behavior says (run build-enemy-pages)`);
+  ok((item.reinforcements ?? null) === reinforcementOf(page, summaries[item.page]?.tactics, wiki), `${enemy.id}: reinforcement call is not what the wiki Behavior says (run build-enemy-pages)`);
   const summary = summaries[item.page];
   if (!summary) { later.noSummary.push(enemy.id); continue; }
   if (summary.revision !== page.revision) later.olderSummary.push(enemy.id);

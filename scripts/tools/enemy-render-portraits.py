@@ -15,6 +15,7 @@ import pathlib
 import re
 import sys
 
+import numpy as np
 from PIL import Image
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
@@ -30,11 +31,11 @@ RENDERS = {
     "aa-emplacement": "조립/cyborg_turret_autocannons_q34",
     "mortar-emplacement": "조립/cyborg_turret_mortar_q34",
     "voteless-light": "적_자세/cha_corrupted_front",
-    "voteless-medium": "적_자세/cha_corrupted_v2_front",
-    "voteless-heavy": "적_자세/cha_corrupted_v3_front",
+    "voteless-medium": "적/cha_corrupted_v2_front",
+    "voteless-heavy": "적/cha_corrupted_v3_front",
     "vox-engine": "조립/cyborg_siege_engine_q34",
     "gatekeeper": "조립/cha_exomech_ranged_q34",
-    "veracitor": "적_자세/cha_exomech_melee_q34",
+    "veracitor": "적/cha_exomech_melee_q34",
     "fleshmob": "적_자세/cha_meatglue_q34",
     "factory-strider": "조립/cyborg_spawner_q34",
     # The Dropship with its effects on, its searchlight (user request 2026-12-03); not the parked Air Base one.
@@ -49,45 +50,48 @@ RENDERS = {
     "hulk-obliterator": "조립/cha_lieutenant_artillery_q34",
     "hulk-bruiser": "조립/cha_lieutenant_suppressor_q34",
     "annihilator-tank": "조립/cyborg_tank_heavycannon_q34",
-    "spore-charger": "적_자세/cha_charger_acid_q34",
-    "radical": "조립/cha_cyborg_elite_rusher_front",
+    "spore-charger": "적/cha_charger_acid_q34",
+    # The Automatons' foot soldiers in quarter view too (user request 2026-12-07).
+    "radical": "조립/cha_cyborg_elite_rusher_q34",
     "crescent-overseer": "조립/cha_beamer_champion_front",
     "crusher": "조립/cha_bodyhorror_helmetguy_front",
-    "trooper": "조립/cha_conscript_scout_walker_rider_front",
-    "rocket-raider": "조립/cha_conscript_cannoneer_front",
-    "devastator": "조립/cha_soldier_front",
-    "rocket-devastator": "조립/cha_soldier_rpg_front",
-    "berserker": "조립/cha_berserker_front",
-    # The rest in three-quarter view (user decision 2026-12-03). The Obtruder's model came 2026-12-03 (a nameless unit in the game files). The Impaler and the Hive Lord in poses the user picked (the Hive
+    "trooper": "조립/cha_conscript_scout_walker_rider_q34",
+    "rocket-raider": "조립/cha_conscript_cannoneer_q34",
+    "devastator": "조립/cha_soldier_q34",
+    "rocket-devastator": "조립/cha_soldier_rpg_q34",
+    "berserker": "조립/cha_berserker_q34",
+    # The rest in three-quarter view (user decision 2026-12-03). Renders in 적 where the HD2 project dropped the same
+    # picture from 적_자세 (2026-12-06); the Wretch lying low on all fours (user decision 2026-12-07). The Obtruder's model came 2026-12-03 (a nameless unit in the game files). The Impaler and the Hive Lord in poses the user picked (the Hive
     # Lord's straight body was a thin line); the Warp Ship without its shield (the plain body render).
-    "scavenger": "적_자세/cha_scavenger_q34",
-    "spore-burst-scavenger": "적_자세/cha_scavenger_gloom_q34",
-    "noxious-scavenger": "적_자세/cha_scavenger_defiler_q34",
-    "bile-spitter": "적_자세/cha_scavenger_spitter_q34",
-    "pouncer": "적_자세/cha_scavenger_predator_q34",
-    "hunter-hardened": "적_자세/cha_hunter_q34",
-    "predator-hunter": "적_자세/cha_hunter_tier3_q34",
-    "spore-burst-hunter": "적_자세/cha_hunter_gloom_tier1_q34",
-    "warrior-hardened": "적_자세/cha_warrior_q34",
-    "bile-warrior": "적_자세/cha_warrior_acid_q34",
-    "rupture-warrior": "적_자세/cha_warrior_burrower_q34",
-    "spore-burst-warrior": "적_자세/cha_warrior_gloom_tier_1_q34",
-    "hive-guard": "적_자세/cha_warrior_plus_q34",
-    "brood-commander": "적_자세/cha_warrior_big_q34",
-    "alpha-commander": "적_자세/cha_warrior_big_tier2_q34",
+    "scavenger": "적/cha_scavenger_q34",
+    "spore-burst-scavenger": "적/cha_scavenger_gloom_q34",
+    "noxious-scavenger": "적/cha_scavenger_defiler_q34",
+    "bile-spitter": "적/cha_scavenger_spitter_q34",
+    "pouncer": "적/cha_scavenger_predator_q34",
+    "hunter-hardened": "적/cha_hunter_q34",
+    "predator-hunter": "적/cha_hunter_tier3_q34",
+    "spore-burst-hunter": "적/cha_hunter_gloom_tier1_q34",
+    "warrior-hardened": "적/cha_warrior_q34",
+    "bile-warrior": "적/cha_warrior_acid_q34",
+    "rupture-warrior": "적/cha_warrior_burrower_q34",
+    "spore-burst-warrior": "적/cha_warrior_gloom_tier_1_q34",
+    "hive-guard": "적/cha_warrior_plus_q34",
+    "brood-commander": "적/cha_warrior_big_q34",
+    "alpha-commander": "적/cha_warrior_big_tier2_q34",
     "nursing-spewer": "조립/cha_boomer_nurser_q34",
-    "bile-spewer-armored": "조립/cha_boomer_q34",
+    # The armored model as rendered newest (cha_boomer_tier_2, user request 2026-12-08).
+    "bile-spewer-armored": "적/cha_boomer_tier_2_q34",
     "rupture-spewer": "조립/cha_boomer_burrower_q34",
     "noxious-spewer": "조립/cha_boomer_defiler_q34",
-    "stalker": "적_자세/cha_stalker_q34",
+    "stalker": "적/cha_stalker_q34",
     "charger": "적_자세/cha_charger_q34",
-    "behemoth": "적_자세/cha_charger_bull_q34",
-    "rupture-charger": "적_자세/cha_charger_burrower_q34",
+    "behemoth": "적/cha_charger_bull_q34",
+    "rupture-charger": "적/cha_charger_burrower_q34",
     "impaler": "적_자세/cha_impaler__guard_q34",
     "shrieker": "적_자세/cha_shrieker_q34",
     "dragonroach": "조립/cha_dragon_q34",
-    "bile-titan": "적_자세/cha_strider_q34",
-    "spore-burst-bile-titan": "적_자세/cha_strider_gloom_q34",
+    "bile-titan": "적/cha_strider_q34",
+    "spore-burst-bile-titan": "적/cha_strider_gloom_q34",
     "hive-lord": "작업공간/고화질모델_20261130/render2d/적_자세/cha_hive_lord__attack_low_eye.png",
     "jet-brigade-trooper": "조립/cha_conscript_jump_q34",
     "pyro-trooper": "조립/cha_conscript_flamer_q34",
@@ -112,13 +116,13 @@ RENDERS = {
     "jet-brigade-hulk-bruiser": "조립/cha_lieutenant_suppressor_jumppack_q34",
     "shredder-tank": "조립/cyborg_tank_autocannons_q34",
     "barrager-tank": "조립/cyborg_tank_rocketlauncher_q34",
-    "wretch": "적_자세/cha_bodyhorror_bladed_q34",
+    "wretch": "적_자세/cha_bodyhorror_bladed__prone_q34",
     "overseer": "조립/cha_illuminate_guy_staff_q34",
     "elevated-overseer": "조립/cha_jet_champion_q34",
     "watcher": "조립/cha_observer_q34",
     "obtruder": "적/0x34dfd23365472e9e_q34",
     "harvester": "조립/cha_tripod_q34",
-    "stingray": "조립/illuminate_attack_ship_q34",
+    "stingray": "적/illuminate_attack_ship_q34",  # its body lit (user request 2026-12-07)
     "warp-ship": "적/illuminate_dropship_q34",
     "leviathan": "조립/illuminate_war_machine_q34",
 }
@@ -165,12 +169,47 @@ def trimmed(image):
 
 
 def original(render):
-    """The 2048 px original PNG of a render (the same folder and name under ORIGINALS), else the render itself."""
-    if "." not in pathlib.Path(render).name:
-        png = source.parents[4] / ORIGINALS / f"{render}.png"
-        if png.exists():
-            return png
-    return render_file(render)
+    """The 2048 px original PNG of a render, else the render itself. The original is picked from the render's .json
+    beside it (the HD2 project's own rule, 2026-12-07): a model with three effect states draws its site render
+    from 효과_세벌.기본 (<name>_default_<view>.png: the Elevated Overseer's hover pack jets), others from 방향; a name
+    with no .json of its own (the Watcher's _active renders) is the PNG of the same name."""
+    if "." in pathlib.Path(render).name:
+        return render_file(render)
+    match = re.search(r"_(front|side|q34|eye45)$", render)
+    base, view = render[: match.start()], match.group(1)
+    meta = source.parents[4] / ORIGINALS / f"{base}.json"
+    if meta.exists():
+        info = json.loads(meta.read_text(encoding="utf-8"))
+        name = (info.get("효과_세벌", {}).get("기본", {}).get(view) or info.get("방향", {}).get(view) or {}).get("파일")
+        if name and (meta.parent / name).exists():
+            return meta.parent / name
+    png = source.parents[4] / ORIGINALS / f"{render}.png"
+    return png if png.exists() else render_file(render)
+
+
+# How far (mean of 0..255 per pixel, the two cut to the unit and shrunk to 128 px) an original may be from its site
+# render: resampling and a re-export leave about 1 to 10 (the Warp Ship's 10, the same picture); a different pose or
+# effect 30 or more.
+STALE_AT = 20
+
+
+def current(render, file):
+    """The original, unless it is older than the site render (user request 2026-12-07: the Pyro Trooper, Marauder and MG
+    Raider originals kept their guns hanging after the site renders had them held ready): then the site render."""
+    site = render_file(render)
+    if file == site or not site.exists():
+        return file
+
+    def look(path):
+        image = trimmed(Image.open(path).convert("RGBA")).resize((128, 128))
+        a = np.asarray(image, float)
+        return a[..., :3] * a[..., 3:4] / 255
+
+    gap = float(np.abs(look(site) - look(file)).mean())
+    if gap <= STALE_AT:
+        return file
+    print(f"To check: the original {file.name} differs from its site render ({gap:.0f}); the site render is used")
+    return site
 
 
 def render_file(render):
@@ -181,26 +220,134 @@ def render_file(render):
     return source / f"{render}.webp"
 
 
-gallery = {}
-for enemy, render in RENDERS.items():
-    views = GALLERY.get(enemy) or {
-        v: re.sub(r"_(front|side|q34|eye45)$", f"_{v}", render) for v in VIEWS
-    }
+# The large view's models (user requests 2026-12-07), as on the Demolition tab: model 1 another render than the
+# portrait's where set in MODEL_1 (the Watcher searching, its blue cone on; its portrait stays), and the further models
+# in MORE_MODELS (the Stalker cloaked, the Watcher having spotted you, the Agitator and the Crusher with their helmets
+# broken, the Overseer with its shield up, the Harvester shielded, the Veracitor and the Gatekeeper without their
+# shields (lights on: the 2048 px originals' _default renders), the Warp Ship with its shield up, the Wretch standing).
+MODEL_1 = {"watcher": "적/cha_observer_active_q34"}
+MORE_MODELS = {
+    "stalker": ["적/cha_stalker_cloak_q34"],
+    "watcher": ["적/cha_observer_alert_q34"],
+    "agitator": ["조립/cha_cyborg_elite_helmet_broken_q34"],
+    "crusher": ["조립/cha_bodyhorror_helmetguy_helmet_broken_front"],
+    # Its shield up and its staff in the other hand (user request 2026-12-07: the shield look lacked the staff).
+    "overseer": ["조립/cha_illuminate_guy_staff_shield_staff_active_q34"],
+    "harvester": ["적/cha_tripod_active_q34"],
+    "veracitor": ["적/cha_exomech_melee_default_q34"],
+    "gatekeeper": ["조립/cha_exomech_ranged_default_q34"],
+    "warp-ship": ["조립/illuminate_dropship_q34"],
+    "wretch": ["적/cha_bodyhorror_bladed_q34"],  # standing, its picture before the low pose
+    # Attacking, its tentacles in the ground (user request 2026-12-07): GROUND_CUT hides them below the ground.
+    "impaler": ["적_자세/cha_impaler__attack_q34"],
+    # The Caustic Spewer without its armor, as on difficulties 1 to 5 (user request 2026-12-08).
+    "bile-spewer-armored": ["적/cha_boomer_q34"],
+}
+
+# Poses whose render shows what the game hides under the ground (user request 2026-12-07: the Impaler's attack, its
+# tentacles below its feet): the ground's height z (m, Blender: Z up), where its feet end in the render, and the holes
+# (x, y, radius in m) where the parts go into it, found where the tentacles cross the ground in the front, side and
+# eye45 renders (they agree to a few centimetres).
+GROUND_CUT = {
+    "적_자세/cha_impaler__attack": {
+        "z": -0.80,
+        "holes": [(1.32, 4.10, 0.53), (-0.18, 4.10, 0.47), (-1.55, 4.10, 0.48)],
+    },
+}
+
+
+def ground_cut(image, render, spread=0.8):
+    """The render with what lies below its GROUND_CUT ground made transparent. The renders are orthographic, centred
+    on the model's box (the render's .json beside the 2048 px original: box, metres per pixel, camera direction). A
+    level camera cuts at the ground's row; a camera from above cuts each hole along the near half of its rim (the
+    parts' own edge where they go in), and between and just outside the holes (spread m: the parts fan out as they go
+    down) at the nearest rim's row, and everything below the lowest row the box's ground can reach."""
+    cut_at = GROUND_CUT.get(re.sub(r"_(front|side|q34|eye45)$", "", render))
+    if not cut_at:
+        return image
+    view = re.search(r"_(front|side|q34|eye45)$", render).group(1)
+    name = re.sub(r"_(front|side|q34|eye45)$", "", pathlib.Path(render).name)
+    meta = json.loads(
+        (
+            source.parents[4] / ORIGINALS / pathlib.Path(render).parent / f"{name}.json"
+        ).read_text(encoding="utf-8")
+    )
+    info = meta["방향"][view]
+    w, h = image.size
+    # Metres per pixel of this image (the 512 px site render when there is no original).
+    mpp = info["픽셀당_m"] * info["픽셀"][0] / w
+    d = np.array(info["카메라_방향"], float)
+    d /= np.linalg.norm(d)
+    up = np.array([0, 0, 1.0]) - d[2] * d
+    up /= np.linalg.norm(up)
+    right = np.cross(up, d)
+    box = meta["상자_m"]
+    centre = np.array([sum(box[k]) / 2 for k in "xyz"])
+
+    def project(p):
+        q = np.asarray(p) - centre
+        return w / 2 + q @ right / mpp, h / 2 - q @ up / mpp
+
+    z = cut_at["z"]
+    cut = np.full(w, max(project((x, y, z))[1] for x in box["x"] for y in box["y"]))
+    if abs(d[2]) > 1e-6:
+        side = np.array([right[0], right[1], 0])
+        side /= np.linalg.norm(side)
+        near = np.array([d[0], d[1], 0])
+        near /= np.linalg.norm(near)
+        rims = np.full(w, np.inf)
+        for x, y, r in cut_at["holes"]:
+            for t in np.linspace(0, np.pi, 400):
+                u, v = project(
+                    np.array([x, y, z]) + r * (np.cos(t) * side + np.sin(t) * near)
+                )
+                if 0 <= round(u) < w:
+                    rims[round(u)] = min(rims[round(u)], v)
+        known = np.where(np.isfinite(rims))[0]
+        reach = int(spread / mpp)
+        for i in range(max(known.min() - reach, 0), min(known.max() + reach + 1, w)):
+            if not np.isfinite(rims[i]):
+                rims[i] = rims[known[np.abs(known - i).argmin()]]
+        cut = np.minimum(cut, rims)
+    keep = np.clip(cut[None, :] - np.arange(h)[:, None] + 0.5, 0, 1)
+    out = image.copy()
+    out.putalpha(
+        Image.fromarray(
+            (np.asarray(image.getchannel("A"), float) * keep).astype(np.uint8)
+        )
+    )
+    return out
+
+
+def gallery_shots(name, render, views=None):
+    """The four sides of a render as 1024 px WebP in dist/assets/enemy-renders/<name>-<view>.webp."""
+    views = views or {v: re.sub(r"_(front|side|q34|eye45)$", f"_{v}", render) for v in VIEWS}
     shots = []
     for view in VIEWS:
         file = original(views[view])
         if not file.exists():
             continue
-        image = trimmed(Image.open(file).convert("RGBA"))
+        file = current(views[view], file)
+        image = trimmed(ground_cut(Image.open(file).convert("RGBA"), views[view]))
         image.thumbnail((GALLERY_MAX, GALLERY_MAX), Image.LANCZOS)
         out = io.BytesIO()
         image.save(out, "WEBP", quality=GALLERY_QUALITY, method=4)
-        target = renders / f"{enemy}-{view}.webp"
+        target = renders / f"{name}-{view}.webp"
         target.write_bytes(out.getvalue())
         shots.append(
             [view, f"./assets/enemy-renders/{target.name}", image.width, image.height]
         )
-    gallery[enemy] = shots
+    return shots
+
+
+gallery = {
+    enemy: gallery_shots(enemy, MODEL_1.get(enemy, render), GALLERY.get(enemy))
+    for enemy, render in RENDERS.items()
+}
+more_models = {
+    enemy: [gallery_shots(f"{enemy}-model{i + 2}", render) for i, render in enumerate(renders_)]
+    for enemy, renders_ in MORE_MODELS.items()
+}
 
 records = {}
 for enemy, render in RENDERS.items():
@@ -321,7 +468,9 @@ for enemy, parts in ROW_CAPTURES.items():
     "// Enemy list portraits that replace a wiki portrait missing, shared or hard to see (user decision 2026-12-03).\n"
     f"export const renderPickerImages = {json.dumps(records, ensure_ascii=False, indent=2)};\n"
     "// The enemy page's large view: [view, file, width, height] from the front, three-quarter, side and above.\n"
-    f"export const renderGallery = {json.dumps(gallery, ensure_ascii=False)};\n",
+    f"export const renderGallery = {json.dumps(gallery, ensure_ascii=False)};\n"
+    "// The large view's further models (model 2...), each [[view, file, width, height], ...] as above.\n"
+    f"export const renderMoreModels = {json.dumps(more_models, ensure_ascii=False)};\n",
     encoding="utf-8",
     newline="\n",
 )

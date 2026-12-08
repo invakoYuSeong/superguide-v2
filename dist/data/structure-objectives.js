@@ -297,7 +297,7 @@ export const structureObjectives = {
    "revision": 139247
   }
  ],
- "access-node": [
+ "dark-fluid-cell": [
   {
    "name": "엑소스파이어 파괴하기",
    "en": "DESTROY EXOSPIRE",
@@ -308,15 +308,15 @@ export const structureObjectives = {
    "revision": 142853
   }
  ],
- "dark-fluid-cell": [
+ "void-blossom": [
   {
-   "name": "엑소스파이어 파괴하기",
-   "en": "DESTROY EXOSPIRE",
+   "name": "독성 수분 억제하기",
+   "en": "SUPPRESS TOXIC POLLINATION",
    "kind": "main",
    "min": 3,
    "max": 10,
-   "wiki": "https://helldivers.wiki.gg/wiki/Destroy_Exospire",
-   "revision": 142853
+   "wiki": "https://helldivers.wiki.gg/wiki/Blitz:_Suppress_Toxic_Pollination",
+   "revision": 131914
   }
  ]
 };

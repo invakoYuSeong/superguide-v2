@@ -4,7 +4,9 @@ import { conditions, gloomLevels, specialEffects, operationModifiers, eventEffec
 import { planetTimeScales } from '../../data/planet-time.js';
 import { biomeImages } from '../../data/biome-images.js';
 import { hazardImages } from '../../data/hazard-images.js';
-import { html, render, $, $$, badge, external, icon } from '../dom.js';
+import { hazardRenders, hazardThumbs } from '../../data/hazard-renders.js';
+import { hazardScenes, sceneThumbs } from '../../data/hazard-scenes.js';
+import { html, render, raw, $, $$, badge, external, icon } from '../dom.js';
 import { L, T, lang } from '../../core/i18n.js';
 
 const TABS = [
@@ -40,8 +42,13 @@ const ICON_OF = {
   'orbital-fluctuations-event': 'mod-cooldown', 'medical-supply-strain': 'ev-stims', 'pilot-shortage': 'ev-extraction', 'slower-eagle-rearm': 'ev-eagle',
   'light-gloom-cover': 'gloom', 'moderate-gloom-blanket': 'gloom', 'heavy-gloom-shroud': 'gloom', 'gloom-source': 'gloom',
 };
-// Environmental hazards show a square photo from their wiki page (hazard-images.js) in the icon slot.
-const effectIcon = item => hazardImages[item.id] ? html`<span class="info-icon photo"><img src="${hazardImages[item.id].src}" alt="" width="64" height="64" loading="lazy" decoding="async"></span>`
+// Environmental hazards show their game model's quarter view (hazard-renders.js, user request 2026-12-07), which opens
+// all the model's pictures large, or else a square photo from their wiki page (hazard-images.js), in the icon slot.
+// Lava and the Lava Geyser show game scenes instead (hazard-scenes.js, user request 2026-12-08), opened the same way.
+const thumbOf = id => sceneThumbs[id] ?? hazardThumbs[id];
+const hazardZoom = item => L(`${title(item)} 이미지 크게 보기`, `View ${title(item)} large`);
+const effectIcon = item => thumbOf(item.id) ? html`<button class="info-icon render${sceneThumbs[item.id] ? ' photo' : ''}" type="button" data-hazard-pictures="${item.id}" aria-label="${hazardZoom(item)}" title="${hazardZoom(item)}"><img src="${thumbOf(item.id)[0]}" alt="" width="${thumbOf(item.id)[1]}" height="${thumbOf(item.id)[2]}" loading="lazy" decoding="async"><span class="zoom-mark" aria-hidden="true">${icon('expand', 12)}</span></button>`
+  : hazardImages[item.id] ? html`<span class="info-icon photo"><img src="${hazardImages[item.id].src}" alt="" width="64" height="64" loading="lazy" decoding="async"></span>`
   : item.icon ? html`<span class="info-icon"><img src="${item.icon.src}" alt="" width="56" height="56" loading="lazy" decoding="async"></span>`
   : ICON_OF[item.id] ? html`<span class="info-icon drawn" aria-hidden="true">${icon(ICON_OF[item.id], 30)}</span>` : html`<span class="info-icon" aria-hidden="true"></span>`;
 
@@ -55,7 +62,7 @@ function effectCard(item) {
       ${(lang === 'en' ? item.detailEn : item.detail)?.map(line => html`<p class="info-detail">${line}</p>`) ?? ''}
       ${item.tips ? html`<p class="info-tips-label">${L('실전 팁', 'Field tips')}</p>${(lang === 'en' ? item.tipsEn : item.tips).map(line => html`<p class="info-detail">${line}</p>`)}` : ''}
       ${item.biomes?.length ? html`<p class="armor-source">${L('나오는 생물군계', 'Biomes')}: ${item.biomes.map((id, i) => html`${i ? ' · ' : ''}<a href="#/planets?tab=biomes&b=${id}">${biomeById.get(id) ? title(biomeById.get(id)) : id}</a>`)}</p>` : ''}
-      <p class="armor-source">${external(item.wiki, L('위키', 'Wiki'), String(title(item)))}</p>
+      <p class="armor-source">${external(item.wiki, L('위키 항목', 'Wiki page'), String(title(item)))}</p>
     </div>
   </li>`;
 }
@@ -83,7 +90,7 @@ function dssTab() {
 // Environmental hazards: a tab of their own beside the conditions (user request 2026-11-24).
 function hazardsTab() {
   return html`<p class="lede-note">${L('지형에 놓인 지뢰, 식물, 용암 같은 위험 요소입니다. 생물군계나 그 지역을 차지한 적에 따라 나옵니다.', 'Mines, plants, lava and other hazards in the terrain. Which ones appear depends on the biome or the enemy holding the area.')}</p>
-    <ul class="info-list">${hazards.map(effectCard)}</ul>`;
+    <ul class="info-list hazard-list">${hazards.map(effectCard)}</ul>`;
 }
 
 function modifiersTab() {
@@ -114,7 +121,7 @@ function biomeCard(biome) {
       ${biome.description ? html`<p class="info-desc">${text(biome.description, biome.descriptionEn)}</p>` : ''}
       <p class="armor-source">${L('대표 환경 조건', 'Typical conditions')}: ${biome.conditions.length ? biome.conditions.map((id, i) => html`${i ? ' · ' : ''}${T(conditionById.get(id).name)}`) : L('없음', 'None')}</p>
       ${biome.planets.length ? html`<details class="biome-planets"><summary>${L(`행성 ${biome.planets.length}개`, `${biome.planets.length} ${biome.planets.length === 1 ? 'planet' : 'planets'}`)}</summary><p>${biome.planets.map((planet, i) => html`${i ? ' · ' : ''}${planetLink(planet)}`)}</p></details>` : ''}
-      <p class="armor-source">${external(biome.wiki, L('위키', 'Wiki'), String(title(biome)))}</p>
+      <p class="armor-source">${external(biome.wiki, L('위키 항목', 'Wiki page'), String(title(biome)))}</p>
     </div>
   </li>`;
 }
@@ -166,9 +173,40 @@ function statusTab() {
       <div class="info-body">
         <h3>${title(item)}</h3>${enLine(item)}
         ${(lang === 'en' ? item.detailEn : item.detail).map(line => html`<p class="info-detail">${line}</p>`)}
-        <p class="armor-source">${external(item.wiki, L('위키', 'Wiki'), String(title(item)))}</p>
+        <p class="armor-source">${external(item.wiki, L('위키 항목', 'Wiki page'), String(title(item)))}</p>
       </div>
     </li>`)}</ul>`;
+}
+
+// A hazard's pictures in the side sheet, as on the Demolition tab: one model and one view at a time by tabs. Views:
+// quarter view (45 degrees round, from above), front, side, half side (45 degrees round, eye level); the Lava Pits
+// have only the quarter view, and no view tabs.
+const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view'), scene: L('장면', 'Scene') };
+function openPictures(item) {
+  const scenes = hazardScenes[item.id], models = scenes ?? hazardRenders[item.id], name = title(item);
+  const views = Object.keys(VIEW_NAMES).filter(view => models.some(([, shots]) => shots.some(shot => shot[0] === view))), first = views[0];
+  ctx.openSheet(html`<div class="sheet-top"><span>${name} · ${L('2D 이미지', '2D images')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
+    <div class="sheet-content image-viewer render-gallery"><h2 id="sheet-title" style="font-size:20px">${name}</h2>
+      <div class="demo-images-body" data-model="0" data-view="${first}">
+        ${models.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${models.map((model, i) => html`<button type="button" data-render-model="${i}" aria-pressed="${i === 0}">${scenes ? L(`장면 ${i + 1}`, `Scene ${i + 1}`) : L(`타입 ${i + 1}`, `Type ${i + 1}`)}</button>`)}</div>` : ''}
+        ${views.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('구도', 'View')}">${views.map(view => html`<button type="button" data-render-view="${view}" aria-pressed="${view === first}">${VIEW_NAMES[view]}</button>`)}</div>` : ''}
+        ${models.map(([, shots], i) => shots.map(([view, src, width, height]) => html`<figure data-model="${i}" data-view="${view}"${i === 0 && view === first ? '' : raw(' hidden')}><img src="${src}" alt="${name} · ${VIEW_NAMES[view]}" width="${width}" height="${height}" decoding="async"></figure>`))}
+      </div></div>`, { wide: true, label: L(`${name} 2D 이미지`, `${name} 2D images`) });
+}
+// The pictures' tabs sit in the side sheet, outside the page: listen there once.
+let sheetTabsBound = false;
+function bindSheetTabs() {
+  if (sheetTabsBound) return;
+  sheetTabsBound = true;
+  document.getElementById('sheet')?.addEventListener('click', event => {
+    const tab = event.target.closest('[data-render-model], [data-render-view]');
+    if (!tab || document.body.dataset.view !== 'planets') return;
+    const body = tab.closest('.demo-images-body');
+    if (tab.dataset.renderModel != null) body.dataset.model = tab.dataset.renderModel;
+    else body.dataset.view = tab.dataset.renderView;
+    for (const button of tab.parentElement.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button === tab));
+    for (const figure of body.querySelectorAll('figure')) figure.hidden = figure.dataset.model !== body.dataset.model || figure.dataset.view !== body.dataset.view;
+  });
 }
 
 const BODIES = { dss: dssTab, conditions: conditionsTab, hazards: hazardsTab, modifiers: modifiersTab, biomes: biomesTab, time: timeTab, status: statusTab };
@@ -190,7 +228,13 @@ export function mount(container, context) {
     <div class="planet-head"><div class="segmented planet-tabs" role="group" aria-label="${L('행성 정보', 'Planet info')}">${TABS.map(tab => html`<button type="button" data-planet-tab="${tab.id}">${icon(tab.icon, 16)} ${tab.name}</button>`)}</div>
       <span class="planet-checked"></span></div>
     <div id="planet-body"></div>`);
+  bindSheetTabs();
   root.addEventListener('click', event => {
+    const pictures = event.target.closest('[data-hazard-pictures]');
+    if (pictures) {
+      openPictures(hazards.find(item => item.id === pictures.dataset.hazardPictures));
+      return;
+    }
     if (event.target.closest('[data-time-sort]')) {
       state.timeSort = state.timeSort === 'asc' ? 'desc' : 'asc';
       render($('#planet-body', root), timeTab());

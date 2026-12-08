@@ -21,6 +21,16 @@
    "몸": "cha_berserker",
    "부모_엔티티": "content/fac_cyborgs/cha_berserker/cha_berserker_jumppack"
   },
+  "cha_bodyhorror_bladed_prone": {
+   "glb": "cha_bodyhorror_bladed_prone.glb",
+   "몸": "cha_bodyhorror_bladed",
+   "부모_엔티티": null
+  },
+  "cha_bodyhorror_helmetguy_helmet_broken": {
+   "glb": "cha_bodyhorror_helmetguy_helmet_broken.glb",
+   "몸": "cha_bodyhorror_helmetguy",
+   "부모_엔티티": "content/fac_illuminate/cha_bodyhorror_helmetguy/cha_bodyhorror_helmetguy"
+  },
   "cha_bodyhorror_helmetguy": {
    "glb": "cha_bodyhorror_helmetguy.glb",
    "몸": "cha_bodyhorror_helmetguy",
@@ -156,6 +166,11 @@
    "몸": "cha_elite_female",
    "부모_엔티티": "content/fac_cyborgs/cha_cyborg_elite/cha_cyborg_elite_female"
   },
+  "cha_cyborg_elite_helmet_broken": {
+   "glb": "cha_cyborg_elite_helmet_broken.glb",
+   "몸": "cha_cyborg_elite_rusher",
+   "부모_엔티티": "content/fac_cyborgs/cha_cyborg_elite/cha_cyborg_elite"
+  },
   "cha_cyborg_elite": {
    "glb": "cha_cyborg_elite.glb",
    "몸": "cha_cyborg_elite_rusher",
@@ -193,6 +208,16 @@
   },
   "cha_illuminate_guy_staff_tier_2_shield": {
    "glb": "cha_illuminate_guy_staff_shield.glb",
+   "몸": "cha_illuminate_guy_staff",
+   "부모_엔티티": null
+  },
+  "cha_illuminate_guy_staff_shield_staff": {
+   "glb": "cha_illuminate_guy_staff_shield_staff.glb",
+   "몸": "cha_illuminate_guy_staff",
+   "부모_엔티티": "content/fac_illuminate/cha_illuminate_guy_staff/cha_illuminate_guy_staff"
+  },
+  "cha_illuminate_guy_staff_tier_2_shield_staff": {
+   "glb": "cha_illuminate_guy_staff_shield_staff.glb",
    "몸": "cha_illuminate_guy_staff",
    "부모_엔티티": null
   },

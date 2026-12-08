@@ -36,18 +36,35 @@ export const HOLD = new Set();
 // A part shown on another assembled model of the same body: the Factory Strider's Stratagem Scrambler on the jammer
 // Factory Strider, which carries it in place of the cannon turret (user request 2026-12-03).
 const ROW_MODELS = { 'factory-strider': { scrambler: 'assembled/cyborg_spawner_jammer.glb' } };
+// A wiki row with no site part shown on another model, with what to paint there (user request 2026-12-07): the
+// Harvester's Shield on its bare model, which keeps the shield bubble (an effect piece, hidden by default) that the
+// assembled one lacks. Only shown, never simulated.
+const ROW_LOOKS = { harvester: { Shield: { file: 'cha_tripod.glb', paint: ['효과:보호막'] } } };
+// Other looks of an enemy, beside its own model in the Part info sheets' 3D view (user decision 2026-12-07): the Stalker
+// cloaked, the Watcher having spotted you, the Agitator and the Crusher with their helmets broken.
+const VARIANTS = {
+  stalker: ['cha_stalker_cloak.glb'],
+  watcher: ['cha_observer_alert.glb'],
+  agitator: ['assembled/cha_cyborg_elite_helmet_broken.glb'],
+  crusher: ['assembled/cha_bodyhorror_helmetguy_helmet_broken.glb'],
+};
 // A shield an assembled model carries (material '<shield unit>:<part>'): the site's Shield part, though the shield is not
 // one of the body's zones (user request 2026-12-01: the Devastators' shields were never painted in the part info).
 const shieldOf = name => /^[^:]*shield[^:]*:/.test(name);
 // The other equipment an assembled model carries, by the material's name, to the wiki part rows that include it (user
 // request 2026-12-01: the Jetpack, Fuel Tanks and Backpack rows were empty, the Arms rows stopped short of the weapon):
-// packs to their row, arm-mounted weapons and blades (a Hulk's, a Devastator's gun arm, a Raider's claw) to the arms,
-// turrets and guns to their row. Held rifles and pistols stay out (the wiki's Arms rows do not include them).
+// packs to their row, arm-mounted weapons (a Hulk's, a Devastator's gun arm, a Berserker's chainsaws, as the wiki's
+// Arms pictures show them) to the arms, turrets and guns to their row. Held rifles, pistols and blades stay out (the
+// wiki's Arms rows do not include them, and the game's hit shapes are the body's, not the weapon's: HD2 2026-12-07).
 // Highlight only: these never become zones of the matchup.
 const EQUIPMENT = [
   [/jumppack|jetpack/, ['Jetpack']], [/backpack_flamer/, ['Fuel Tanks']], [/backpack/, ['Backpack']],
   // Not the Crusher's cleaver, a weapon it holds (user request 2026-12-03: the weapon was painted with its arms).
-  [/^(lieutenant_(cannon|launcher|saw)|0x08886d27a6f6db8c|soldier_(machinegun|standard_rifle|chainsaw)|conscript_melee_claw)/, ['Arms', 'Arm']],
+  [/^(lieutenant_(cannon|launcher|saw)|0x08886d27a6f6db8c|soldier_(machinegun|standard_rifle|chainsaw))/, ['Arms', 'Arm']],
+  // Held weapons left unpainted, now baked on the arm zone (HD2 2026-12-06, 12-07): the Crusher's cleaver, the Raiders' and
+  // Troopers' guns and flamethrower, the Rocket Raider's rocket launcher (on its chest), and the Commissar's sword and
+  // pistol, the Assault Raider's blade and the Brawler's claws (user decision 2026-12-07).
+  [/^(helmetguy_cleaver|conscript_(lmg|smg|flamer|cannon|handgun|melee_claw)(_\d+)?(:|$))/, []],
   // A tank turret's back part is the game's turret zone 'back' (750/3), the wiki's Turret Heatsink (HD2 2026-12-03).
   // The Annihilator's turret top and barrel (its turret's default part) are not the Turret Front (user request 2026-12-03).
   [/^cyborg_tank_turret_rocketlauncher/, ['Launch Tubes']], [/^cyborg_tank_turret[^:]*:back$/, ['Turret Heatsink']], [/^cyborg_tank_turret_cannon:default$/, []], [/^cyborg_tank_turret/, ['Turret Front', 'Turret Front and Sides']],
@@ -58,6 +75,9 @@ const EQUIPMENT = [
   [/^0x(9ab036439f74c115|8372619b2702d743)/, ['Fusion Cannons']],
   // The Scout Strider's front plate (350/4) and the Reinforced Strider's faceplate (400/4): plates of their own, entities
   // with their own health named only by hash (HD2 2026-12-03, from their health tables).
+  // The Reinforced Strider's faceplate is the whole cockpit unit in the game; only its front face is painted, as the wiki's
+  // Faceplate picture shows it (its sides, back and top split off as ':rest', HD2 2026-12-07, user decision 2026-12-07).
+  [/^0xd3cd6f0ca83bb51e:rest$/, []],
   [/^0xee00bfe8ff769f70/, ['Front Plate']], [/^0xd3cd6f0ca83bb51e/, ['Faceplate']],
 ];
 // Zones the name match gives to the wrong one of several site parts with the same values, set by where they sit on
@@ -97,9 +117,26 @@ const PAINT = {
   'rocket-devastator': { right_hip: 'pelvis', 'right_hip#9': 'pelvis' },
   // The Warp Ship's default material is almost all its rear engine (the game's c_back_engine, HD2 2026-12-03).
   'warp-ship': { default: 'engine' },
+  // The Harvester's Chassis is the face plates round its eye (the model's default, the game's c_head_face), not the
+  // whole head shell (body_default), as the wiki's Chassis pictures show it (HD2 2026-12-07, user decision 2026-12-07).
+  harvester: { default: 'chassis', body_default: 0 },
+  // The Impaler's belly under its torso (no site part of its own) is the wiki's Underside, with the zone that bears the
+  // name (user request 2026-12-07: its Underside row barely showed).
+  impaler: { torso_underside: 'underside' },
+  // The Hulks' Heatsink is the vent grid on their back, as the wiki's pictures show it (user request 2026-12-07): the
+  // glowing vent effect piece covered only its lower half, the back weak spot zone the whole 3 x 3 grid (HD2 2026-12-07),
+  // so both.
+  ...Object.fromEntries(['hulk', 'hulk-bruiser', 'hulk-obliterator', 'hulk-firebomber'].map(id => [id, { c_back_weakspot: 'heatsink', '효과:hulk_vent': 'heatsink' }])),
   // Model zones the game unit's sheet does not list (its assembled body brings them): the Brawler's head, the Assault
   // Raider's right leg (its left is leg_left).
   brawler: { head: 'head' }, 'assault-raider': { leg_right: 'leg' },
+  // Pieces the HD2 project split off by the wiki pictures (2026-12-07 rebake, user principle 2026-12-07): the
+  // Berserker's shoulder lumps, the Scavengers' left hind leg, the Vox Engine's undercarriage and back hatch, and the
+  // Barrager Tank's turret body (its launch tubes are the turret's default material, the box's front and back).
+  berserker: { right_shoulder: 'shoulder', left_shoulder: 'shoulder' },
+  ...Object.fromEntries(['scavenger', 'spore-burst-scavenger', 'noxious-scavenger', 'bile-spitter', 'pouncer'].map(id => [id, { 'hitzone_limbs_left#2': 'leg' }])),
+  'vox-engine': { undercarriage: 'undercarriage', hatch: 'hatch' },
+  'barrager-tank': { 'cyborg_tank_turret_rocketlauncher:turret': 'turret' },
   // Rows that had no green, whose zones differ from the site part in a value (user request 2026-12-02): the Alpha
   // Warrior's head, claws and legs (the wiki's 50% to main against the game's 100% and 40%), the Factory Strider's
   // front top plate (explosive resistance), the Dragonroach's leg plates (durability) and innards (the body's inner
@@ -132,10 +169,15 @@ const PAINT_UNDER = { 'hive-lord': [/^body_spine\d$/, 'dorsal-armor'] };
 // them): by default the zone a part's zone lies under (the Factory Strider's neck under its neck armor), and these,
 // set by where the zones sit on the model (an empty list: none, the Hive Lord's mouth, which is not under a plate).
 const PAINT_GLASS = {
-  gatekeeper: { boss_weakspot_left: ['boss_armor_left', '6c40f976'], boss_weakspot_right: ['boss_armor_right', '6c40f976'], left_arm: ['left_collar_armor'], right_arm: ['right_collar_armor'] },
   'factory-strider': { engine_rear_weakspot: ['engine_rear', 'back_body', 'left_body', 'right_body'] },
-  'bile-titan': { inner_body: ['torso_left', 'torso_right', 'butt_lower'] }, 'spore-burst-bile-titan': { inner_body: ['torso_left', 'torso_right', 'butt_lower'] },
+  // The Bile Titans' innards also under their sacs, which hide them from below (user request 2026-12-07: the 3D view now
+  // turns below the ground, and the Underside row showed a speck).
+  'bile-titan': { inner_body: ['torso_left', 'torso_right', 'butt_lower', '568a1dbe', '01479078'] }, 'spore-burst-bile-titan': { inner_body: ['torso_left', 'torso_right', 'butt_lower', '568a1dbe', '01479078'] },
   veracitor: { pilot: ['pilot_seat', 'pilot_seat_weakspot', 'left_lower_arm', 'left_arm_weakspot', 'shield'] },
+  // The Gatekeeper's pilot inside its cockpit and shield, and the Dragonroach's innards under its carapace, abdomen
+  // armor and sacs (user request 2026-12-07: their rows showed no green).
+  gatekeeper: { boss_weakspot_left: ['boss_armor_left', '6c40f976'], boss_weakspot_right: ['boss_armor_right', '6c40f976'], left_arm: ['left_collar_armor'], right_arm: ['right_collar_armor'], pilot: ['pilot_seat', 'pilot_seat_weakspot', 'shield'] },
+  dragonroach: { inner_body: ['torso_left', 'torso_right', '568a1dbe'], inner_torso: ['butt_lower', '01479078', 'torso_left', 'torso_right'] },
   leviathan: { rotator: ['seg0_center'] },
   'hive-lord': { body_head: [] },
 };
@@ -153,6 +195,7 @@ const EXPOSED = { harvester: /^(e5abc38d|daec5c1a|1169970e|7f762a37)$/ };
 function equipmentPart(name, site, rows) {
   const names = EQUIPMENT.find(([test]) => test.test(name))?.[1];
   if (!names) return null;
+  if (!names.length) return false; // left unpainted, even on a body zone ('<equipment>:<zone id>')
   const key = text => String(text).replace(/\s*\(\d+\)$/, '').toLowerCase();
   const part = site.parts.find(p => p.sourcePart && names.some(n => key(p.sourcePart) === n.toLowerCase()));
   if (part) return part.id;
@@ -306,6 +349,10 @@ export async function blastZonesText() {
       base: geo.기본_부위.map(({ est, ...x }) => x), zones };
   }
   const head = `// Generated by scripts/build-blast-zones.mjs from db/source/game_sheets (game build ${sheet.game_build}). Do not edit.\n`;
+  // Parts shown on another model (ROW_MODELS), and rows shown on one with their paint (ROW_LOOKS: [file, [], paint]).
+  const rowModels = Object.fromEntries(await Promise.all(Object.entries(ROW_MODELS).filter(([id]) => out[id])
+      .map(async ([id, rows]) => [id, Object.fromEntries(await Promise.all(Object.entries(rows).map(async ([part, file]) => [part, await partsOf(id, out[id], file)])))])));
+  for (const [id, rows] of Object.entries(ROW_LOOKS)) if (out[id]) for (const [row, look] of Object.entries(rows)) (rowModels[id] ??= {})[row] = [look.file, [], look.paint];
   return {
     zones: `${head}export const blastZonesBuild = ${JSON.stringify(String(sheet.game_build))};\nexport const blastZones = ${JSON.stringify(out)};\n`,
     // Which enemies have zone shapes, so the enemy page shows the block without loading the shapes.
@@ -313,15 +360,14 @@ export async function blastZonesText() {
     modelParts: `${head}export const enemyModelParts = ${JSON.stringify(Object.fromEntries(await Promise.all(Object.entries(out).filter(([, e]) => e.model)
       .map(async ([id, e]) => [id, await partsOf(id, e, e.model)]))))};
 // Parts shown on another model of the enemy (ROW_MODELS): enemy id -> site part -> [file, zones] as above.
-export const enemyRowModels = ${JSON.stringify(Object.fromEntries(await Promise.all(Object.entries(ROW_MODELS).filter(([id]) => out[id])
-      .map(async ([id, rows]) => [id, Object.fromEntries(await Promise.all(Object.entries(rows).map(async ([part, file]) => [part, await partsOf(id, out[id], file)])))]))))};\n`,
+export const enemyRowModels = ${JSON.stringify(rowModels)};\n// Other looks of an enemy (VARIANTS): enemy id -> [file...], painted as its own model.\nexport const enemyModelVariants = ${JSON.stringify(Object.fromEntries(Object.entries(VARIANTS).filter(([id]) => out[id]?.model)))};\n`,
     pieces: `${head}${await piecesText(out)}`,
   };
 
   // A model's zones and materials with the site part each paints: [file, [[zone or material, part or 0, the zone it
   // lies under or 0, the zones hiding it]...]].
   async function partsOf(id, e, file) {
-    return [file, [...e.zones.map(z => { const glass = glassOf(id, z); return [z.id, PAINT[id]?.[z.id] ?? z.part ?? 0, paintUnder(id, e.zones, z) || z.under || 0, ...(glass.length ? [glass] : [])]; }), ...(await materialsOf(file)).filter(name => !e.zones.some(z => z.id === name)).flatMap(name => { const part = PAINT[id]?.[name] ?? bare[id]?.find(([zone]) => zone === name)?.[1] ?? onZone(id, e.zones, name) ?? (shieldOf(name) ? 'shield' : equipmentPart(name, siteById.get(id), enemyAnatomy[id]?.rows ?? [])); return part ? [[name, part, 0]] : []; })]];
+    return [file, [...e.zones.map(z => { const glass = glassOf(id, z); return [z.id, PAINT[id]?.[z.id] ?? z.part ?? 0, paintUnder(id, e.zones, z) || z.under || 0, ...(glass.length ? [glass] : [])]; }), ...(await materialsOf(file)).filter(name => !e.zones.some(z => z.id === name)).flatMap(name => { const part = PAINT[id]?.[name] ?? bare[id]?.find(([zone]) => zone === name)?.[1] ?? (shieldOf(name) ? 'shield' : equipmentPart(name, siteById.get(id), enemyAnatomy[id]?.rows ?? [])) ?? onZone(id, e.zones, name); return part ? [[name, part, 0]] : []; })]];
   }
 }
 
@@ -457,15 +503,15 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const all = Object.values(blastZones), zones = all.flatMap(e => e.zones);
   console.log(`Wrote dist/data/blast-zones.js: ${all.length} enemies, ${zones.length} zones (${zones.filter(z => z.name).length} named after a site part, ${zones.filter(z => z.est).length} estimates), ${Math.round(text.zones.length / 1024)} KB`);
   // The enemy models: only those used, and their shape-only copies (above).
-  const dir = new URL('dist/assets/enemy-models/', root), shapeDir = new URL('shape/', dir), used = new Set([...all.map(e => e.model), ...Object.values(ROW_MODELS).flatMap(Object.values)].filter(Boolean));
+  const dir = new URL('dist/assets/enemy-models/', root), shapeDir = new URL('shape/', dir), looks = new Set([...Object.values(VARIANTS).flat(), ...Object.values(ROW_LOOKS).flatMap(rows => Object.values(rows).map(look => look.file))]), used = new Set([...all.map(e => e.model), ...Object.values(ROW_MODELS).flatMap(Object.values), ...looks].filter(Boolean));
   // (The coloured files serve the Part info sheets' 3D model, the shape copies the matchup simulation.)
   let removed = 0, saved = 0;
   for (const sub of ['', 'assembled/']) {
     await mkdir(new URL(sub, dir), { recursive: true }); await mkdir(new URL(sub, shapeDir), { recursive: true });
     for (const file of await readdir(new URL(sub, dir))) if (file.endsWith('.glb') && !used.has(sub + file)) { await rm(new URL(sub + file, dir)); removed++; }
-    for (const file of await readdir(new URL(sub, shapeDir))) if (file.endsWith('.glb') && !used.has(sub + file)) await rm(new URL(sub + file, shapeDir));
+    for (const file of await readdir(new URL(sub, shapeDir))) if (file.endsWith('.glb') && (!used.has(sub + file) || looks.has(sub + file))) await rm(new URL(sub + file, shapeDir));
   }
-  for (const file of used) {
+  for (const file of [...used].filter(file => !looks.has(file))) { // the other looks are only shown, never simulated
     const glb = await readFile(new URL(file, dir)), shape = shapeOnly(glb);
     await writeFile(new URL(file, shapeDir), shape); saved += glb.length - shape.length;
   }

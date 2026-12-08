@@ -53,29 +53,71 @@ export function armorRatings(text) {
   return { health, factors, head: part('head'), chest: part('chest'), arm: part('arm'), leg: part('leg'), fortified: part('fortified'), vitality: part('vitality') };
 }
 
-// Damage types whose number is one hit (bullet, punch, claw). Fire, acid and webs keep burning
-// after the hit, so they get no hit count.
-const HIT_TYPES = new Set(['ballistic', 'melee', 'slash', 'strike', 'eviscerate', 'eviserate']);
+// Damage types whose number is one hit (bullet, punch, claw, impact). Beams keep hitting while the
+// Helldiver stays in them and the wiki gives their damage per second (Beam DPS), so they count in seconds.
+// Fire, acid, splash and webs keep hitting too, but the wiki does not say what their number is per (a
+// second, a particle, a glob): no count (user decision 2026-12-07).
+const HIT_TYPES = new Set(['ballistic', 'melee', 'slash', 'strike', 'eviscerate', 'eviserate', 'impact']);
+const STREAM_TYPES = new Set(['beam']);
+const UNCOUNTED_TYPES = new Set(['fire', 'corrosive', 'splash', 'web']);
 export const ARMOR_RATINGS = [50, 100, 150];
-const blast = value => { const m = /(\d[\d,]*)\s*Blast/i.exec(String(value ?? '')); return m ? Number(m[1].replace(/,/g, '')) : null; };
+// "400 Blast", "400 Fire Blast Damage", "350 Shockwave Damage", "15 Web" -> { value, type }.
+const blast = value => { const m = /(\d[\d,]*)\s*(?:Fire\s+)?(Blast|Shockwave|Web)\b/i.exec(String(value ?? '')); return m ? { value: Number(m[1].replace(/,/g, '')), type: m[2].toLowerCase() === 'web' ? 'web' : null } : null; };
+// The direct damage values of a box: plain "N Type Damage", "N Impact", "N Beam DPS"; pellets and arcs
+// ("10/100 Ballistic Damage (1x Pellet/ 10x Pellets)") as the whole volley.
+function directValues(value) {
+  const text = String(value ?? '');
+  const volley = /(\d[\d,]*)\s*\/\s*(\d[\d,]*)\s*([A-Za-z]+)\s*Damage/.exec(text);
+  if (volley) { const count = /(\d+)x\s*(Pellets|Arcs)/i.exec(text); return { values: [{ value: Number(volley[2].replace(/,/g, '')), type: volley[3].toLowerCase() }], pellets: count ? { count: Number(count[1]), arc: /arc/i.test(count[2]) } : null }; }
+  const values = [...damages(text), ...[...text.matchAll(/(\d[\d,]*)\s*Impact/g)].map(m => ({ value: Number(m[1].replace(/,/g, '')), type: 'impact' })),
+    ...[...text.matchAll(/(\d[\d,]*)\s*Beam DPS/g)].map(m => ({ value: Number(m[1].replace(/,/g, '')), type: 'beam' }))].filter(item => item.value > 0);
+  return { values, pellets: null };
+}
+// A stagger or push field as its values (user request 2026-12-07): "40 ({{damage|stagger|Ragdolls|notext}})" -> [{ value: 40 }],
+// "35 (Warhead), 30 (Blast) <br> (...)" -> [{ value: 35, part: 'Warhead' }, { value: 30, part: 'Blast' }]. The wiki's own
+// ragdoll notes are dropped (the site judges ragdolls by the stagger value); a part that names every hit (Both, All,
+// Impact + Blast) is no part. "N/A" or nothing -> null.
+const WHOLE = /^(both|all|both impact and aoe|impact \+ blast)$/i;
+export function forces(value) {
+  const text = String(value ?? '').replace(/\{\{[^{}]*\}\}/g, '').replace(/\([^()]*ragdoll[^()]*\)/gi, '').replace(/\((?:both|all)\s*\(\s*\)?\)?/gi, '');
+  const found = text.split(/<br\s*\/?>|,|\.\s/i).map(piece => /^\s*(\d+)\s*(?:\(([^()]*)\))?/.exec(piece)).filter(Boolean)
+    .map(m => ({ value: Number(m[1]), part: m[2]?.trim() || null }));
+  if (!found.length) return null;
+  return found.map(item => (item.part && !WHOLE.test(item.part) ? item : { value: item.value }));
+}
+const counts = (ratings, perHit) => Object.fromEntries(ARMOR_RATINGS.map(rating => [rating, Math.ceil(ratings.health / (perHit * ratings.chest * ratings.factors[rating]) - 1e-9)]));
+const seconds = (ratings, perSecond) => Object.fromEntries(ARMOR_RATINGS.map(rating => [rating, Math.ceil(ratings.health / (perSecond * ratings.chest * ratings.factors[rating]) * 10 - 1e-9) / 10]));
 
 /**
- * One loadout box as the enemy view shows it. `hits` (torso shots a Helldiver survives before
- * dying, per armor rating) is given only for a single plain hit with no explosion part: explosions
- * fall off with distance and can hit several body parts, and the wiki gives no rule for how enemy
- * AP meets Helldiver armor, so those are left out.
+ * One loadout box as the enemy view shows it. `hits` is the torso hits a Helldiver takes before dying,
+ * per armor rating (user decision 2026-12-07 for the attacks that are not one plain hit):
+ * - one plain hit: its damage (no `hitsKind`);
+ * - an explosion, pellets or arcs, or several values: an exact direct hit at its most, the strongest
+ *   direct value plus the whole explosion at its center (`hitsKind: 'max'`);
+ * - beams: the seconds in the beam (`hitsKind: 'seconds'`, one decimal, rounded up);
+ * - fire, acid, splash and webs with no explosion: no count (`hits` null), the wiki's number being per
+ *   something unconfirmed.
+ * Enemy AP against Helldiver armor is left out: the wiki gives no rule for it.
  */
 export function enemyAttack(box, ratings) {
   const en = String(box.title).replace(/<br\s*\/?>/gi, ' ').replace(/\s+/g, ' ').trim();
-  const found = damages(box.damage);
-  const pellets = /\d\s*\/\s*\d/.test(String(box.damage ?? ''));
-  const direct = found.length === 1 && !pellets && found[0].value > 0 ? found[0] : null;
-  const explosion = blast(box.aoe_damage) || null;
-  const hits = direct && !explosion && HIT_TYPES.has(direct.type)
-    ? Object.fromEntries(ARMOR_RATINGS.map(rating => [rating, Math.ceil(ratings.health / (direct.value * ratings.chest * ratings.factors[rating]) - 1e-9)]))
-    : null;
+  const { values, pellets } = directValues(box.damage);
+  const strongest = values.reduce((best, item) => (!best || item.value > best.value ? item : best), null);
+  const several = values.length > 1;
+  const aoe = blast(box.aoe_damage);
+  const explosion = aoe?.value || null;
+  const kind = !strongest && !explosion ? null
+    : !explosion && !several && !pellets && HIT_TYPES.has(strongest.type) ? 'hit'
+    : !explosion && !several && !pellets && STREAM_TYPES.has(strongest.type) ? 'seconds'
+    : !explosion && !several && !pellets && UNCOUNTED_TYPES.has(strongest.type) ? 'uncounted' : 'max';
+  const hits = kind === 'hit' ? counts(ratings, strongest.value)
+    : kind === 'seconds' ? seconds(ratings, strongest.value)
+    : kind === 'max' ? counts(ratings, (strongest?.value ?? 0) + (explosion ?? 0)) : null;
   return {
-    en, damage: direct?.value ?? null, damageType: direct?.type ?? null, ap: direct ? directAp(box.ap) : null,
+    en, damage: strongest?.value ?? null, damageType: strongest?.type ?? (aoe?.type ?? null), ap: strongest ? directAp(box.ap) : null,
+    ...(several ? { damageMin: Math.min(...values.map(item => item.value)) } : {}), ...(pellets ? { pellets } : {}),
     explosion, explosionAp: explosion ? directAp(box.aoe_ap) : null, hits,
+    ...(kind === 'max' || kind === 'seconds' ? { hitsKind: kind } : {}), ...(kind ? {} : { noDamage: true }),
+    stagger: forces(box.stagger), push: forces(box.push),
   };
 }

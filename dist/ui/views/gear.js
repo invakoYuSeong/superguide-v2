@@ -7,7 +7,6 @@
 //   #/gear?tab=modules&u=<module>   now opens the stratagem view's ship module tab (#/arsenal?tab=modules, user request 2026-11-26)
 import { personalWeapons } from '../../data/personal-weapons.js';
 import { throwableStats } from '../../data/game-catalog.js';
-import { structures } from '../../data/structures.js';
 import { personalProfiles } from '../../data/personal-profiles.js';
 import { weaponImages } from '../../data/weapon-images.js';
 import { attachmentParts, weaponAttachments } from '../../data/weapon-attachments.js';
@@ -22,11 +21,12 @@ import { blastFigure, blastCaption } from '../blast.js';
 import { ballisticsBlock } from '../ballistics-view.js';
 import { recoilSimBlock } from '../recoil-sim.js';
 import { modeIcon } from '../mode-icons.js';
-import { detailColumns, detailDisclosure, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
+import { detailColumns, detailDisclosure, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { warbondChip } from '../warbond-chip.js';
 import { bindTips, tipLabel } from '../tips.js';
-import { GROUPS, groupOf, typeName, weaponById, displayName, orderTypes } from '../gear-shared.js';
+import { GROUPS, groupOf, typeName, weaponById, displayName, orderTypes, oneHanded, holeTier, HOLE_OUTER, HOLE_INNER, HOLE_CONDITIONS } from '../gear-shared.js';
 import { recoilStats, gameErgonomics } from '../recoil-shared.js';
+import { chip, placed, chipRow, lowErgonomicsChip } from '../chips.js';
 import { L, T, lang } from '../../core/i18n.js';
 
 const DOT_ICON = { gas: 'gas', fire: 'fire', arc: 'arc', electric: 'arc' };
@@ -40,37 +40,12 @@ const SORTS = [
   { id: 'ap', name: L('관통력 순', 'Penetration'), value: w => w.ap ?? w.splashAp },
   { id: 'magazine', name: L('탄창 순', 'Magazine'), value: w => w.magazine ?? w.throwableCapacity },
   { id: 'rpm', name: L('연사 순', 'Fire rate'), value: w => w.rpm },
+  // The game armory's ergonomics first, as the details show it (user request 2026-12-08).
+  { id: 'ergonomics', name: L('인체공학형 순', 'Ergonomics'), value: w => gameErgonomics(`gear/${w.id}`) ?? w.ergonomics },
 ];
 
 let root, ctx;
 const state = { tab: 'browse', cat: 'primary', type: '', hand: false, hole: false, q: '', sort: '', detail: null, variant: '', expanded: false };
-// One-handed weapons (wiki infobox trait): fire while jogging or holding a shield or mission item.
-const oneHanded = w => (w.traitTags || []).includes('one-handed');
-// Bug holes, by the demolition data's thresholds: a hit of the outer force (40) closes one from outside,
-// an explosion of the inner force (20) only from inside the hole. Weapon modes (an underbarrel launcher) count.
-const bugHole = structures.find(item => item.id === 'bug-hole');
-const HOLE_OUTER = bugHole.routes.find(route => !route.explosiveOnly).threshold, HOLE_INNER = bugHole.routes.find(route => route.explosiveOnly).threshold;
-// The seeker drones and the Lure Mine cannot be put into a hole on purpose: they close one from inside only
-// when a drone homes in on an enemy by the hole or an enemy steps on a mine set at its mouth (user decision
-// 2026-11-20). They get the conditional tier, with how it happens.
-const HOLE_CONDITIONS = {
-  seeker: L('굴 가까이 있는 적에게 유도되어 굴 안쪽에서 터질 때만 버그 구멍이 닫힙니다. 직접 굴에 넣을 수는 없습니다.', 'Closes a bug hole only when it homes in on an enemy by the hole and explodes inside it; you cannot put it into the hole yourself.'),
-  'anti-tank-seeker': L('굴 가까이 있는 적에게 유도되어 굴 안쪽에서 터질 때만 버그 구멍이 닫힙니다. 직접 굴에 넣을 수는 없습니다.', 'Closes a bug hole only when it homes in on an enemy by the hole and explodes inside it; you cannot put it into the hole yourself.'),
-  'lure-mine': L('굴 입구에 설치해 두고 적이 밟아 굴 안쪽에서 터질 때만 버그 구멍이 닫힙니다.', 'Closes a bug hole only when it is set at the hole\'s mouth and an enemy steps on it, exploding inside.'),
-};
-const HOLE_TIER_CACHE = new Map();
-export const holeTier = w => {
-  if (HOLE_TIER_CACHE.has(w.id)) return HOLE_TIER_CACHE.get(w.id);
-  let tier = null;
-  if (HOLE_CONDITIONS[w.id]) tier = 'conditional';
-  else {
-    const records = [w, ...(w.variants || [])];
-    if (records.some(r => Math.max(r.demolition ?? 0, r.splashDemolition ?? 0) >= HOLE_OUTER)) tier = 'outer';
-    else if (records.some(r => (r.splashDemolition ?? 0) >= HOLE_INNER)) tier = 'inner';
-  }
-  HOLE_TIER_CACHE.set(w.id, tier);
-  return tier;
-};
 const HOLE = {
   outer: [L('굴 파괴', 'Closes bug holes'), L(`철거력 ${HOLE_OUTER} 이상이라 굴 밖에 맞혀도 버그 구멍이 닫힙니다.`, `Demolition force ${HOLE_OUTER}+: closes a bug hole even hitting outside it.`)],
   inner: [L('굴 안쪽 파괴', 'Bug holes from inside'), L(`폭발 철거력 ${HOLE_INNER} 이상이라 굴 안쪽에 넣어 터뜨려야 버그 구멍이 닫힙니다.`, `Blast demolition force ${HOLE_INNER}+: closes a bug hole when it explodes inside.`)],
@@ -164,26 +139,28 @@ const SOUND = {
 };
 const soundOf = w => SOUND[w.id] ?? (w.type === 'melee' ? [SILENT, L('근접 공격은 소리를 내지 않습니다.', 'Melee attacks make no noise.')] : null);
 
-export function traits(w) {
+// The weapon's chips by role (chips.js orders them).
+function traitChips(w) {
   const list = [];
   const sound = soundOf(w);
-  if (sound) list.push(html`<span class="badge" title="${sound[1]}">${sound[0]}</span>`);
+  if (sound) list.push(chip('trait', sound[0], { title: sound[1] }));
   const hole = holeTier(w);
-  if (hole) list.push(html`<span class="badge outline hole-tag" title="${holeText(w, hole)}">${HOLE[hole][0]}</span>`);
+  if (hole) list.push(chip('ability', HOLE[hole][0], { title: holeText(w, hole) }));
   // Gas reads '부식성', the game's word for the CAUSTIC trait (user request 2026-11-27).
-  if (w.dot?.element) list.push(badge(w.dot.element === 'fire' ? TRAIT_BADGES.fire : w.dot.element === 'gas' ? L('부식성', 'Caustic') : ELEMENTS[w.dot.element] || w.dot.element, 'bleed'));
+  if (w.dot?.element) list.push(chip('element', w.dot.element === 'fire' ? TRAIT_BADGES.fire : w.dot.element === 'gas' ? L('부식성', 'Caustic') : ELEMENTS[w.dot.element] || w.dot.element));
   // Wiki infobox traits (traitTags); not repeated when the over-time damage badge already shows that effect.
   const dotTag = { fire: 'fire', arc: 'arc', electric: 'arc' }[w.dot?.element];
   // Every secondary is one-handed, so it does not say so (user request 2026-11-27).
-  for (const tag of w.traitTags || []) if (tag !== dotTag && !(tag === 'one-handed' && w.category === 'secondary')) list.push(badge(TRAIT_BADGES[tag], tag === 'fire' ? 'bleed' : ''));
+  for (const tag of w.traitTags || []) if (tag !== dotTag && !(tag === 'one-handed' && w.category === 'secondary')) list.push(chip(tag === 'fire' || tag === 'arc' ? 'element' : 'trait', TRAIT_BADGES[tag]));
   // Weapons of the explosive type already say so with their type badge, so only the others get this one.
-  if (w.category !== 'throwable' && w.type !== 'explosives' && w.splash > 0) list.push(badge(L('폭발성', 'Explosive')));
-  if (w.heatCapacity?.raw) list.push(badge(L('과열식', 'Heat-based')));
-  if (w.pellets > 1) list.push(badge(L('산탄', 'Pellets')));
+  if (w.category !== 'throwable' && w.type !== 'explosives' && w.splash > 0) list.push(chip('element', L('폭발성', 'Explosive'), { tone: '' }));
+  if (w.heatCapacity?.raw) list.push(chip('trait', L('과열식', 'Heat-based')));
+  if (w.pellets > 1) list.push(chip('trait', L('산탄', 'Pellets')));
+  list.push(lowErgonomicsChip(gameErgonomics(`gear/${w.id}`) ?? w.ergonomics));
   // Selectable firing modes only: variants are damage components (an impact
   // and its delayed explosion), not modes the player switches between.
   const modes = personalProfiles[w.id]?.modes.length ?? 0;
-  if (modes > 1) list.push(badge(L(`모드 ${modes}`, `${modes} modes`)));
+  if (modes > 1) list.push(chip('trait', L(`모드 ${modes}`, `${modes} modes`)));
   return list;
 }
 
@@ -192,7 +169,7 @@ function card(w) {
     <button class="card-open" type="button" data-open="${w.id}" aria-label="${displayName(w)}${w.code ? ` ${w.code}` : ''} ${L('자세히 보기', 'details')}">
       ${weaponArt(w)}
       <div class="gear-title"><h3>${displayName(w)}</h3><p class="en">${lang === 'en' ? '' : w.en}</p></div>
-      <div class="chips gear-traits">${badge(typeName(w.type), 'outline')}${traits(w)}</div>
+      <div class="chips gear-traits">${chipRow([chip('class', typeName(w.type)), ...traitChips(w)])}</div>
       ${statRow(w)}
     </button>
   </article>`;
@@ -295,7 +272,8 @@ function detailRows(w) {
   }
   if (w.direct != null && w.damageKind === 'dps') add(L('광선 피해', 'Beam damage'), num(w.direct), perSecond, L('광선이 닿는 동안', 'While the beam is on target'));
   if (w.direct != null && w.damageKind === 'dps') rows.at(-1).icon = 'laser';
-  else if (w.direct != null && kind === 'spray') add(L('입자 피해', 'Particle damage'), num(w.direct), '', L('분사 입자 1개', 'One spray particle'));
+  // The Torcher's flames frighten for 1 s and slow for 0.5 s, a note on the label (user request 2026-12-07).
+  else if (w.direct != null && kind === 'spray') add(w.id === 'torcher' ? tipLabel(L('입자 피해', 'Particle damage'), FEAR_SLOW_NOTE()) : L('입자 피해', 'Particle damage'), num(w.direct), '', L('분사 입자 1개', 'One spray particle'));
   else if (w.direct != null) add(w.pellets > 1 ? L('펠릿당 피해', 'Damage per pellet') : kind === 'arc' ? L('아크 피해', 'Arc damage') : kind === 'beam' ? L('광선 피해', 'Beam damage') : L('직격 피해', 'Direct damage'), num(w.direct), '', w.pellets > 1 ? L(`${w.pellets}발 모두 맞으면 ${num(w.direct * w.pellets)}`, `${num(w.direct * w.pellets)} if all ${w.pellets} hit`) : L('관통이 장갑보다 높을 때 들어가는 피해', 'Damage when penetration beats the armor'));
   // Arc and beam hits carry their damage icon (user request 2026-11-26).
   if (w.direct != null && w.damageKind !== 'dps' && kind !== 'spray' && !(w.pellets > 1)) rows.at(-1).icon = kind === 'arc' ? 'arc' : kind === 'beam' ? 'laser' : 'ballistic';
@@ -335,7 +313,7 @@ function detailRows(w) {
   // The deployed shield of the Shield grenade (wiki datamine table).
   if (w.shield) {
     // A shield that never regenerates (regen 0, the G/SH-39) has no regen delay to show: its lifetime is an extra cell.
-    add(L('실드 내구', 'Shield capacity'), num(w.shield.capacity), '', w.shield.regen ? L(`재생 초당 ${num(w.shield.regen)}`, `Regen ${num(w.shield.regen)}/s`) : L('재생 없음', 'No regen'));
+    add(L('실드 체력', 'Shield health'), num(w.shield.capacity), '', w.shield.regen ? L(`재생 초당 ${num(w.shield.regen)}`, `Regen ${num(w.shield.regen)}/s`) : L('재생 없음', 'No regen'));
     add(L('실드 반경', 'Shield radius'), num(w.shield.radius), 'm', L('전방위', 'All around'));
     if (w.shield.regen) add(L('재생 대기', 'Regen delay'), num(w.shield.regenDelay), s, L(`맞은 뒤 · 깨지면 ${num(w.shield.brokenDelay)}초`, `After a hit · ${num(w.shield.brokenDelay)} s once broken`));
   }
@@ -650,7 +628,7 @@ export function weaponDetail(w, { header = null, titleId = 'sheet-title', varian
     : ballisticsBlock([...modes.map(m => ({ label: T(m.name), record: m.record })), { label: L('기본 사격', 'Standard shot'), record: w.record }, ...(w.variants || []).filter(v => v.id !== 'shrapnel').map(v => ({ label: v.displayName, record: v.record }))], expanded, recoilCells(w));
   const art = weaponArt(w, 'gear-art large');
   const identity = html`<div class="detail-id gear-id${expandable ? ' item-detail-actions' : ''}"><div><h2 id="${titleId}">${displayName(w)}</h2><p>${lang === 'en' ? '' : w.en}</p>
-      <div class="chips" style="margin-top:6px">${badge(group.name, 'outline')}${badge(typeName(w.type))}${warbondChip('gear', w.id)}${apBadge(w)}${traits(w)}</div>${holeTier(w) === 'conditional' ? html`<p class="note" style="margin-top:6px">${HOLE_CONDITIONS[w.id]}</p>` : ''}</div>
+      <div class="chips" style="margin-top:6px">${chipRow([chip('class', group.name), chip('class', typeName(w.type)), placed('source', warbondChip('gear', w.id)), placed('pen', apBadge(w)), ...traitChips(w)])}</div>${holeTier(w) === 'conditional' ? html`<p class="note" style="margin-top:6px">${HOLE_CONDITIONS[w.id]}</p>` : ''}</div>
       ${expandable ? itemDetailToggle(expanded) : ''}</div>`;
   return html`${header ?? html`<div class="sheet-top"><span>${group.name} · ${L('상세', 'Details')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>`}
   <div class="sheet-content">
@@ -666,9 +644,8 @@ export function weaponDetail(w, { header = null, titleId = 'sheet-title', varian
     </div>
     <div class="sources">
       ${external(w.source, L('위키 항목', 'Wiki page'))}
-      ${image ? external(image.source, L('이미지 원본', 'Image source')) : ''}
+      ${image?.source ? external(image.source, L('이미지 원본', 'Image source')) : ''}
     </div>
-    <p class="faint" style="font-size:12.5px">${L('기본 상태(부착물·함선 강화 제외) 기준입니다. 실제 피해는 맞은 부위의 장갑·내구도와 거리, 각도에 따라 달라집니다.', 'Base values without attachments or ship modules. Real damage depends on the armor and durability of the part you hit, range and angle.')}</p>
   </div>`;
 }
 
@@ -684,8 +661,8 @@ function openDetail(id, keepScroll = false) {
 // --- Loadout -----------------------------------------------------------------------
 const SLOT_OF = { primary: 'p', secondary: 's', throwable: 'g' };
 const slotOf = w => SLOT_OF[w.category];
-const loadout = { p: '', s: '', g: '', st: ['', '', '', ''], f: '', shield: true };
-function loadoutQuery() { return { p: loadout.p, s: loadout.s, g: loadout.g, st: loadout.st.some(Boolean) ? loadout.st.join(',') : '', f: loadout.f, sh: loadout.shield ? '' : '0' }; }
+const loadout = { p: '', s: '', g: '', ar: '', st: ['', '', '', ''], f: '' };
+function loadoutQuery() { return { p: loadout.p, s: loadout.s, g: loadout.g, ar: loadout.ar, st: loadout.st.some(Boolean) ? loadout.st.join(',') : '', f: loadout.f }; }
 function loadoutHref(patch) {
   const query = new URLSearchParams(Object.entries({ tab: 'loadout', ...loadoutQuery(), ...patch }).filter(([, v]) => v));
   return `#/gear?${query}`;
@@ -700,17 +677,66 @@ async function renderLoadout() {
       import('./gear-loadout.js'),
       import('../../core/blast-data.js').then(m => m.loadBlastData()),
       lang === 'en' ? import('../../i18n/en-loader.js').then(m => m.loadEnglishFor('gear-loadout')) : null,
-    ]).then(([m]) => m);
+    ]).then(([m]) => m, error => { loadoutUi = null; throw error; });
   }
   const module = await loadoutUi;
   if (state.tab !== 'loadout') return;
-  module.renderLoadout(panel, { ctx, loadout, onChange: () => { syncUrl(); renderLoadout(); } });
+  module.renderLoadout(panel, { ctx, loadout, onChange: () => { syncUrl(); renderLoadout(); }, showDetail: showLoadoutDetail, showWarbond: showLoadoutWarbond });
+}
+// The loadout check's warbond chips (user request 2026-12-08): the warbond's detail, as the warbond tab shows it, opens
+// in the sheet with no page change, and a gear tile in it opens that gear's detail there too (showLoadoutDetail).
+let warbondClicksBound = false;
+async function showLoadoutWarbond(id) {
+  const gen = ++detailGen;
+  const [mod, { warbonds }] = await Promise.all([import('./warbond-sheet.js'), import('../../data/warbonds.js'),
+    lang === 'en' ? import('../../i18n/en-loader.js').then(m => m.loadEnglishFor('warbond-sheet')) : null]);
+  const warbond = warbonds.find(item => item.id === id);
+  if (!warbond || gen !== detailGen || state.tab !== 'loadout') return;
+  ctx.openSheet(html`<div class="lo-warbond-sheet">${mod.detailContent(warbond)}</div>`, { wide: true, label: `${T(warbond.name)} ${L('상세', 'details')}` });
+  if (warbondClicksBound) return;
+  warbondClicksBound = true;
+  $('#sheet').addEventListener('click', event => {
+    const link = event.target.closest('.lo-warbond-sheet [data-wb-item]');
+    if (!link || state.tab !== 'loadout' || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    showLoadoutDetail(link.dataset.wbItem.split('/')[1]);
+  });
+}
+// The loadout check's Details button (user request 2026-12-08): the item's detail opens in the sheet over the loadout,
+// with no page change; a stratagem's comes from the stratagem view, as the warbond sheet does it.
+let detailGen = 0;
+async function showLoadoutDetail(id) {
+  const gen = ++detailGen;
+  const w = weaponById.get(id);
+  if (w) {
+    ctx.openSheet(weaponDetail(w, { variant: '' }), { label: `${T(displayName(w))} ${L('상세', 'details')}` });
+    return;
+  }
+  // Armor (the loadout's armor slot): the armor tab's detail.
+  const { armors } = await import('../../data/armor.js');
+  const armor = armors.find(item => item.id === id);
+  if (armor) {
+    const [{ armorDetail }] = await Promise.all([import('./gear-armor.js'), lang === 'en' ? import('../../i18n/en-loader.js').then(m => m.loadEnglishFor('gear-armor')) : null]);
+    if (gen !== detailGen || state.tab !== 'loadout') return;
+    const header = html`<div class="sheet-top"><span>${L('방어구', 'Armor')} · ${L('상세', 'Details')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>`;
+    ctx.openSheet(armorDetail(armor, { header, inGear: true }), { label: `${L(armor.name, armor.en)} ${L('상세', 'details')}` });
+    return;
+  }
+  const [{ stratagemDetail, loadDemolition }, { stratagemById }] = await Promise.all([import('./arsenal.js'), import('../../core/catalog.js'),
+    lang === 'en' ? import('../../i18n/en-loader.js').then(m => m.loadEnglishFor('arsenal')) : null]);
+  const item = stratagemById.get(id);
+  const profiles = await loadDemolition();
+  if (!item || gen !== detailGen || state.tab !== 'loadout') return;
+  ctx.openSheet(stratagemDetail(item, { variant: '', compare: false, demolition: Object.hasOwn(profiles, id), force: profiles[id] }), { label: `${T(item.name)} ${L('상세', 'details')}` });
 }
 
 // --- Armor -------------------------------------------------------------------------
 const armor = { weight: '', passive: '', focus: '', detail: '', q: '' };
 const ARMOR_WEIGHTS = ['light', 'medium', 'heavy'];
 let armorUi = null;
+// Still on the armor tab of this view: its list and details load lazily, and the user may have moved on meanwhile (to
+// another tab, or another view, whose tab state stays 'armor').
+const armorShown = () => document.body.dataset.view === 'gear' && state.tab === 'armor';
 async function renderArmor() {
   const panel = $('#gear-armor', root);
   if (!armorUi) {
@@ -718,11 +744,12 @@ async function renderArmor() {
     armorUi = Promise.all([
       import('./gear-armor.js'),
       lang === 'en' ? import('../../i18n/en-loader.js').then(m => m.loadEnglishFor('gear-armor')) : null,
-    ]).then(([m]) => m);
+    ]).then(([m]) => m, error => { armorUi = null; throw error; });
   }
   const module = await armorUi;
-  if (state.tab !== 'armor') return;
+  if (!armorShown()) return;
   const { armors, armorPassives } = await import('../../data/armor.js');
+  if (!armorShown()) return;
   setTally(L(`방어구 ${armors.length}종 · 패시브 ${armorPassives.length}종`, `${armors.length} armor sets · ${armorPassives.length} passives`));
   // The address is saved after the render, which lets go of passives the new weight lacks.
   module.renderArmor(panel, { state: armor, onChange: () => renderArmor().then(syncUrl), onOpen: id => { armor.detail = id; syncUrl(); openArmor(); } });
@@ -732,7 +759,8 @@ async function renderArmor() {
 async function openArmor() {
   const module = await armorUi;
   const item = module.armorById(armor.detail);
-  if (!item || state.tab !== 'armor') { armor.detail = ''; return; }
+  if (!armorShown()) return;
+  if (!item) { armor.detail = ''; return; }
   const header = html`<div class="sheet-top"><span>${L('방어구', 'Armor')} · ${L('상세', 'Details')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>`;
   ctx.openSheet(module.armorDetail(item, { header, inGear: true }), {
     label: `${T(item.name)} ${L('상세', 'details')}`,
@@ -750,7 +778,7 @@ async function renderBoosters() {
     boostersUi = Promise.all([
       import('./gear-boosters.js'),
       lang === 'en' ? import('../../i18n/en-loader.js').then(m => m.loadEnglishFor('gear-boosters')) : null,
-    ]).then(([m]) => m);
+    ]).then(([m]) => m, error => { boostersUi = null; throw error; });
   }
   const module = await boostersUi;
   if (state.tab !== 'boosters') return;
@@ -772,6 +800,12 @@ const LEDES = {
   armor: L('몸통 방어구를 패시브별로 묶었습니다. 장갑 등급이 높을수록 덜 다치는 대신 속도와 스태미나 회복이 낮아집니다.', 'Body armor grouped by passive. A higher armor rating means less damage taken, at the cost of speed and stamina regen.'),
   boosters: L('출격 전에 한 명당 하나씩 고르는 부스터입니다. 효과는 분대 전원에게 적용되고, 같은 부스터는 겹쳐 쓸 수 없습니다.', 'Each Helldiver picks one booster before the drop. Its effect applies to the whole squad, and the same booster does not stack.'),
 };
+// A tab whose module could not load: says so in place of 'Loading…' (the module is fetched again when the tab is picked
+// again).
+const tabFailed = (tab, text) => error => {
+  console.error(error); ctx.toast(text);
+  if (state.tab === tab && document.body.dataset.view === 'gear') render($(`#gear-${tab}`, root), html`<p class="faint" style="padding:24px 0">${L('불러오지 못했습니다. 연결을 확인한 뒤 탭을 다시 눌러 주세요.', 'This could not be loaded. Check your connection and pick the tab again.')}</p>`);
+};
 function showTab() {
   for (const button of $$('[data-tab-pick]', root)) button.setAttribute('aria-pressed', String(button.dataset.tabPick === state.tab));
   $('#gear-lede', root).textContent = LEDES[state.tab];
@@ -781,9 +815,9 @@ function showTab() {
   $('#gear-armor', root).hidden = state.tab !== 'armor';
   $('#gear-boosters', root).hidden = state.tab !== 'boosters';
   if (state.tab === 'browse') renderBrowse();
-  else if (state.tab === 'armor') renderArmor().catch(error => { console.error(error); ctx.toast(L('방어구 목록을 불러오지 못했습니다.', 'The armor list could not be loaded.')); });
-  else if (state.tab === 'boosters') renderBoosters().catch(error => { console.error(error); ctx.toast(L('부스터 목록을 불러오지 못했습니다.', 'The booster list could not be loaded.')); });
-  else renderLoadout().catch(error => { console.error(error); ctx.toast(L('로드아웃 점검 도구를 불러오지 못했습니다.', 'The loadout check could not be loaded.')); });
+  else if (state.tab === 'armor') renderArmor().catch(tabFailed('armor', L('방어구 목록을 불러오지 못했습니다.', 'The armor list could not be loaded.')));
+  else if (state.tab === 'boosters') renderBoosters().catch(tabFailed('boosters', L('부스터 목록을 불러오지 못했습니다.', 'The booster list could not be loaded.')));
+  else renderLoadout().catch(tabFailed('loadout', L('로드아웃 점검 도구를 불러오지 못했습니다.', 'The loadout check could not be loaded.')));
 }
 
 export function mount(container, context) {
@@ -852,7 +886,7 @@ export function update(route) {
     $('#gear-sort', root).value = state.sort;
   } else {
     const valid = (id, cat) => weaponById.get(id)?.category === cat ? id : '';
-    Object.assign(loadout, { p: valid(q.p, 'primary'), s: valid(q.s, 'secondary'), g: valid(q.g, 'throwable'), f: q.f || '', shield: q.sh !== '0' });
+    Object.assign(loadout, { p: valid(q.p, 'primary'), s: valid(q.s, 'secondary'), g: valid(q.g, 'throwable'), ar: /^[a-z0-9-]+$/.test(q.ar || '') ? q.ar : '', f: q.f || '' });
     loadout.st = [...String(q.st || '').split(',').slice(0, 4), '', '', '', ''].slice(0, 4);
   }
   showTab();

@@ -5,12 +5,13 @@
 import { combatImages } from '../../data/combat-images.js';
 import { enemyWeapons, helldiverArmor } from '../../data/enemy-weapons.js';
 import { enemyAnatomy } from '../../data/enemy-anatomy.js';
-import { enemyModelParts, enemyRowModels } from '../../data/enemy-model-parts.js';
+import { enemyModelParts, enemyRowModels, enemyModelVariants } from '../../data/enemy-model-parts.js';
 import { rowPhoto } from '../../core/anatomy.js';
 import { num, pct, josa } from '../../core/explain.js';
-import { html, raw, icon, badge, external } from '../dom.js';
+import { html, raw, icon, badge, external, escape } from '../dom.js';
 import { tipLabel } from '../tips.js';
 import { L, T, lang } from '../../core/i18n.js';
+import { modelTabName } from './enemy-model-names.js';
 
 // "Part info": the enemy's wiki Anatomy table row for row (enemy-anatomy.js, built from the wiki
 // snapshot and checked against the calculation by scripts/test-enemy-anatomy.mjs), with the wiki's
@@ -61,10 +62,11 @@ const bleedLines = row => {
   return html`${L(`출혈 체력 ${num(row.bleed.hp)}`, `Constitution ${num(row.bleed.hp)}`)}<br>${L(`초당 ${num(row.bleed.perSecond)}씩 감소 · ${about}${num(shown)}초 뒤 ${row.fatal === 'no' ? '소진' : '죽음'}`, `-${num(row.bleed.perSecond)}/s · ${row.fatal === 'no' ? 'gone' : 'dies'} in ${about}${num(shown)} s`)}`;
 };
 const anatomyCells = (enemy, row) => {
-  const hp = row.official ? html`${num(row.official.hp)}<small>${L(`공식 패치 ${row.official.source.match(/^Patch ([\d.]+)/)?.[1] ?? ''} 값 · 위키 표 ${num(row.hp)}`, `official patch ${row.official.source.match(/^Patch ([\d.]+)/)?.[1] ?? ''} · wiki table ${num(row.hp)}`)}</small>`
-    : row.hp != null ? html`${num(row.hp)}${row.hpDefault != null ? html`<small>${L(`난이도 ${row.hpFrom}부터 · 기본 ${num(row.hpDefault)}`, `from difficulty ${row.hpFrom} · default ${num(row.hpDefault)}`)}</small>` : ''}`
+  const hp = row.official ? num(row.official.hp)
+    : row.hp != null ? html`${num(row.hp)}${row.hpDefault != null ? html`<small>${L(`난이도 ${row.hpFrom - 1} 이하는 ${num(row.hpDefault)}`, `${num(row.hpDefault)} on difficulty ${row.hpFrom - 1} and below`)}</small>` : ''}`
     : row.hpText === 'main' ? L('본체', 'Main') : row.hpText === 'main-hull' ? L('본체(차체)', 'Main (Hull)') : row.hpText === 'main-turret' ? L('본체(포탑)', 'Main (Turret)') : row.hpText === 'infinite' ? L('무한', 'Infinite') : row.hpText;
-  const game = (key, text, format = num) => row.game?.[key] == null ? text : html`${text}<small>${L(`게임 데이터 값 · 위키 표 ${format(row.game[key])}`, `game data · wiki table ${format(row.game[key])}`)}</small>`;
+  // The shown value alone, without where it came from (user request 2026-12-08).
+  const game = (key, text) => text;
   return {
     hp: game('hp', hp), armor: game('armor', dash(row.armor)), durability: game('durability', dash(row.durability, pct), pct), exdr: game('exdr', dash(row.exdr, pct), pct), toMain: game('toMain', dash(row.toMain, pct), pct),
     cap: row.cap == null ? '-' : row.cap ? L('예', 'Yes') : L('아니오', 'No'),
@@ -83,12 +85,21 @@ function exposedBy(enemy, row) {
   }
   return /^(Armor Broken|Broken):|^Exposed\b/.test(row.name) ? L('장갑이 부서진 뒤 드러나는 부위', 'Exposed once its armor breaks') : '';
 }
+// How an energy shield comes back (game values, user decision 2026-12-07): the Harvester's (radius 8 m, back in full 12 s
+// after the last hit or after it breaks, 2,000 a second) and the Warp Ship's (1 s after a hit, 200 a second; 15 s after
+// it breaks).
+const SHIELD_REGEN = {
+  harvester: () => L('반지름 8 m · 맞거나 깨진 뒤 12초가 지나면 곧바로 다시 가득 참', 'Radius 8 m · full again 12 s after the last hit or after it breaks'),
+  'warp-ship': () => L('맞고 1초가 지나면 초당 200씩 회복 · 깨지면 15초 뒤 다시 켜짐', 'Recovers 200 a second from 1 s after a hit · back on 15 s after it breaks'),
+};
 function anatomyNotes(enemy, row) {
   const notes = [exposedBy(enemy, row)];
   if (row.merged) { const part = enemy.parts.flatMap(item => [item, ...(item.next ? [item.next] : [])]).find(item => item.id === row.merged); notes.push(L(`횟수 계산에서는 ‘${siteName(part)}’${josa(siteName(part), ['과', '와']).slice(siteName(part).length)} 같은 값으로 합쳐 씀`, `Counted together with ${T(part.name).replace(/ → .*$/, '')} (same values)`)); }
-  if (row.omitted && row.name === 'Shield') notes.push(energyShield(enemy) ? L('횟수 계산은 보호막을 걷어 낸 뒤 기준', 'Shot counts start once the shield is down') : L('횟수 계산은 방패를 피해서 맞히는 기준', 'Shot counts assume hits that get past the shield'));
+  if (row.name === 'Shield' && SHIELD_REGEN[enemy.id]) notes.push(SHIELD_REGEN[enemy.id]());
+  // An energy shield's row says nothing more (user request 2026-12-07); a carried shield's says the counts go round it.
+  if (row.omitted && row.name === 'Shield') { if (!energyShield(enemy)) notes.push(L('횟수 계산은 방패를 피해서 맞히는 기준', 'Shot counts assume hits that get past the shield')); }
   else if (row.omitted && row.name === 'Pilot') notes.push(L('횟수 계산은 아래 조종사 부위별로 함', 'Shot counts use the pilot parts below'));
-  else if (row.omitted && row.name === 'Rockets') notes.push(L('위키에 기폭 즉사 버그가 있다고 적혀 있어 횟수 계산에서 뺌', 'Left out of the shot counts: the wiki notes a bug in the detonation kill'));
+  else if (row.omitted && row.name === 'Rockets') notes.push(L('기폭 즉사 버그가 있어 횟수 계산에서 뺌', 'Left out of the shot counts: the detonation kill is bugged'));
   else if (row.omitted) notes.push(L('횟수 계산에서 뺀 부위', 'Left out of the shot counts'));
   return notes.filter(Boolean);
 }
@@ -114,35 +125,64 @@ export function partInfo(enemy, partsOpen = false) {
       <thead><tr><th scope="col">${L('위치', 'Location')}</th>${ANATOMY_COLUMNS.map(([, label, tip]) => html`<th scope="col">${tipLabel(label, tip)}</th>`)}</tr></thead>
       <tbody>${rows}</tbody>
     </table></div>
-    <p class="sources">${external(`${enemy.source}#Anatomy`, L('위키 Anatomy', 'Wiki Anatomy'))}<span>${L(`위키 판 ${table.revision}`, `wiki revision ${table.revision}`)}</span></p>
+    <p class="sources">${external(`${enemy.source}#Anatomy`, L('위키 Anatomy', 'Wiki Anatomy'))}</p>
   </details>`;
 }
 
 const DAMAGE_TYPES = {
   ballistic: L('탄도', 'ballistic'), melee: L('근접', 'melee'), slash: L('베기', 'slash'), strike: L('타격', 'strike'), eviscerate: L('절단', 'eviscerate'), eviserate: L('절단', 'eviscerate'),
-  fire: L('화염', 'fire'), corrosive: L('부식', 'corrosive'), web: L('거미줄', 'web'), splash: L('튀김', 'splash'),
+  fire: L('화염', 'fire'), corrosive: L('부식', 'corrosive'), web: L('거미줄', 'web'), splash: L('튀김', 'splash'), impact: L('충격', 'impact'), beam: L('초당 광선', 'beam per second'),
 };
 const RATINGS = [[50, L('경량', 'Light')], [100, L('일반', 'Medium')], [150, L('중량', 'Heavy')]];
-const hitsTip = () => L(`횟수 칸은 몸통 기준입니다. 헬다이버 체력(${helldiverArmor.health})을 공격 한 번의 피해와 방어구 배율(50은 ${helldiverArmor.factors[50]}배, 100은 ${helldiverArmor.factors[100]}배, 150은 ${helldiverArmor.factors[150]}배)을 곱한 값으로 나눠 올렸습니다. 머리는 ${helldiverArmor.head}배, 팔다리는 ${num(Math.round(helldiverArmor.arm * 100) / 100)}배로 맞습니다. ‘-’는 횟수를 세지 않은 공격입니다. 폭발이 섞인 공격(거리와 맞는 부위에 따라 피해가 달라짐), 화염·부식·거미줄처럼 계속 피해를 주는 공격, 피해가 여러 값으로 적힌 공격이 해당합니다.`,
-  `The hit counts are for torso hits: Helldiver health ${helldiverArmor.health} divided by one hit's damage times the armor factor (50: x${helldiverArmor.factors[50]}, 100: x${helldiverArmor.factors[100]}, 150: x${helldiverArmor.factors[150]}), rounded up. Head hits take x${helldiverArmor.head}, limbs x${num(Math.round(helldiverArmor.arm * 100) / 100)}. A "-" is an attack that is not counted: one with an explosion (its damage depends on distance and which parts it hits), one that keeps burning like fire, acid or webs, or one listed with several damage values.`);
+const hitsTip = () => L(`횟수 칸은 몸통 기준입니다. 헬다이버 체력(${helldiverArmor.health})을 공격 한 번의 피해와 방어구 배율(50은 ${helldiverArmor.factors[50]}배, 100은 ${helldiverArmor.factors[100]}배, 150은 ${helldiverArmor.factors[150]}배)을 곱한 값으로 나눠 올렸습니다. 머리는 ${helldiverArmor.head}배, 팔다리는 ${num(Math.round(helldiverArmor.arm * 100) / 100)}배로 맞습니다. ‘최대’는 정확히 직격했을 때의 횟수입니다. 폭발은 한가운데에서 직격 피해와 함께 맞고, 산탄·아크는 모두 맞고, 피해가 여러 값이면 가장 센 공격으로 셉니다. 광선은 맞고 있는 ‘초’로 셉니다. 화염·부식·거미줄처럼 계속 피해를 주는 공격은 위키 숫자가 무엇당 피해인지 확인되지 않아 ‘-’로 둡니다.`,
+  `The hit counts are for torso hits: Helldiver health ${helldiverArmor.health} divided by one hit's damage times the armor factor (50: x${helldiverArmor.factors[50]}, 100: x${helldiverArmor.factors[100]}, 150: x${helldiverArmor.factors[150]}), rounded up. Head hits take x${helldiverArmor.head}, limbs x${num(Math.round(helldiverArmor.arm * 100) / 100)}. "max" is the count for an exact direct hit: an explosion at its center together with the direct hit, every pellet or arc, or the strongest of several values. Beams are counted in seconds in the beam. Fire, acid and webs keep hitting too, but the wiki does not say what their number is per, so they show a \"-\".`);
+
+// Stagger and push (user request 2026-12-07), with the wiki's Helldiver thresholds (Status Effects page): stagger 10 or more
+// staggers, 25 or more ragdolls; Rock Solid and Blunt-Force Mitigation cut incoming stagger by 30%, so attacks under 36 no
+// longer ragdoll the wearer.
+const STAGGER_AT = 10, RAGDOLL_AT = 25, PASSIVE_HOLDS_BELOW = 36;
+const effectsTip = () => L(`저지력 ${STAGGER_AT} 이상이면 휘청이며 치료제 주사 같은 동작이 끊기고, ${RAGDOLL_AT} 이상이면 넘어져 날아갑니다(랙돌). 넘어져 있는 동안에는 폭발 피해를 90% 덜 받습니다. 넉백은 밀어내는 힘이며 클수록 멀리 밀려납니다. 방어구 패시브(굳건한 바위, 둔기 충격 완화)는 받는 저지력을 30% 줄여, 저지력 ${PASSIVE_HOLDS_BELOW} 미만인 공격에는 넘어지지 않습니다.`,
+  `Stagger ${STAGGER_AT} or more staggers you and interrupts actions such as stimming; ${RAGDOLL_AT} or more knocks you down and throws you (ragdoll). While down you take 90% less explosion damage. Push is the force that shoves you: the higher, the farther. The armor passives (Rock Solid, Blunt-Force Mitigation) cut incoming stagger by 30%, so attacks with stagger under ${PASSIVE_HOLDS_BELOW} no longer knock you down.`);
+const FORCE_PARTS = { Warhead: L('탄두', 'warhead'), Blast: L('폭발', 'blast'), Impact: L('직격', 'impact'), Concuss: L('진탕', 'concussion'), AoE: L('범위', 'area'), Splash: L('튀김', 'splash'), Bolt: L('탄', 'bolt'),
+  'Initial Charge': L('첫 돌진', 'first charge'), 'Extra Hits': L('추가 타격', 'extra hits'), 'Rocket + Cannon Arm': L('로켓·대포 팔', 'rocket and cannon arm'), 'Cannon Arms': L('대포 팔', 'cannon arms'), 'Vertical Slam': L('내려찍기', 'vertical slam') };
+const forcePart = part => FORCE_PARTS[part] ?? part;
+const staggerOutcome = value => value >= PASSIVE_HOLDS_BELOW ? 'always' : value >= RAGDOLL_AT ? 'passive' : value >= STAGGER_AT ? 'stagger' : null;
+const OUTCOMES = {
+  always: () => L('넘어짐', 'Ragdolls'),  // not 'an armor passive does not stop it' (user request 2026-12-07)
+  passive: () => L('넘어짐 · 방어구 패시브로 막을 수 있음', 'Ragdolls · an armor passive stops it'),
+  stagger: () => L('휘청임', 'Staggers'),
+};
+// What the stagger does, once for the attack or per part where the parts differ (an impact that ragdolls, a blast that
+// only staggers).
+function staggerNotes(stagger) {
+  const parts = (stagger ?? []).map(item => ({ ...item, outcome: staggerOutcome(item.value) })).filter(item => item.outcome);
+  const kinds = new Set(parts.map(item => item.outcome));
+  if (kinds.size <= 1) return [...kinds].map(kind => OUTCOMES[kind]());
+  return parts.map(item => `${item.part ? `${forcePart(item.part)}: ` : ''}${OUTCOMES[item.outcome]()}`);
+}
+const forceLine = (label, list) => list ? html`<span class="force-line">${label} ${list.map((item, i) => html`${i ? ' · ' : ''}<b>${num(item.value)}</b>${item.part ? html`<small>${forcePart(item.part)}</small>` : ''}`)}</span>` : '';
+const effectsCell = attack => !attack.stagger && !attack.push ? html`<td class="effects none">-</td>`
+  : html`<td class="effects">${forceLine(L('저지력', 'Stagger'), attack.stagger)}${forceLine(L('넉백', 'Push'), attack.push)}${staggerNotes(attack.stagger).map(note => html`<small class="effect-note">${note}</small>`)}</td>`;
 
 export function attacks(enemy, attacksOpen = false) {
   const info = enemyWeapons[enemy.id];
   if (!info?.attacks.length) return '';
   const damageCell = attack => {
     const parts = [];
-    if (attack.damage != null) parts.push(html`${num(attack.damage)}<small>${DAMAGE_TYPES[attack.damageType] ?? ''}${attack.ap != null ? L(`, 관통 ${attack.ap}`, `, AP ${attack.ap}`) : ''}</small>`);
+    const pellets = attack.pellets ? (attack.pellets.arc ? L(`, 아크 ${attack.pellets.count}개 합`, `, ${attack.pellets.count} arcs`) : L(`, ${attack.pellets.count}발 합`, `, ${attack.pellets.count} pellets`)) : '';
+    if (attack.damage != null) parts.push(html`${attack.damageMin != null ? `${num(attack.damageMin)}~` : ''}${num(attack.damage)}<small>${DAMAGE_TYPES[attack.damageType] ?? ''}${pellets}${attack.ap != null ? L(`, 관통 ${attack.ap}`, `, AP ${attack.ap}`) : ''}</small>`);
     if (attack.explosion != null) parts.push(html`${L('폭발 피해', 'Blast damage')} ${num(attack.explosion)}<small>${attack.explosionAp != null ? L(`폭발 관통 ${attack.explosionAp}`, `blast AP ${attack.explosionAp}`) : ''}</small>`);
     return parts.length ? parts : '-';
   };
   const wiki = `https://helldivers.wiki.gg/wiki/${encodeURIComponent(info.page.replaceAll(' ', '_'))}#Weapons_Loadout`;
   return html`<details class="panel fold enemy-details enemy-attacks" data-attacks ${attacksOpen ? raw('open') : ''}><summary><h2>${L('공격 패턴', 'Attacks')}</h2><span class="count">${info.attacks.length}</span></summary>
     <div class="compare-scroll" role="region" aria-label="${L('적 공격표', 'Enemy attacks')}" tabindex="0"><table class="compare-table enemy-attack-table">
-      <colgroup><col class="col-attack"><col class="col-damage">${RATINGS.map(() => html`<col class="col-hits">`)}</colgroup>
-      <thead><tr><th scope="col" rowspan="2">${L('공격', 'Attack')}</th><th scope="col" rowspan="2">${L('피해', 'Damage')}</th><th scope="colgroup" colspan="${RATINGS.length}" class="hits-head">${tipLabel(L('쓰러질 때까지 맞는 횟수', 'Hits until downed'), hitsTip())}</th></tr>
+      <colgroup><col class="col-attack"><col class="col-damage"><col class="col-effects">${RATINGS.map(() => html`<col class="col-hits">`)}</colgroup>
+      <thead><tr><th scope="col" rowspan="2">${L('공격', 'Attack')}</th><th scope="col" rowspan="2">${L('피해', 'Damage')}</th><th scope="col" rowspan="2">${tipLabel(L('특수 효과', 'Effects'), effectsTip())}</th><th scope="colgroup" colspan="${RATINGS.length}" class="hits-head">${tipLabel(L('쓰러질 때까지 맞는 횟수', 'Hits until downed'), hitsTip())}</th></tr>
         <tr>${RATINGS.map(([rating, label]) => html`<th scope="col" class="hits">${label} <small>${L(`장갑 ${rating}`, `armor ${rating}`)}</small></th>`)}</tr></thead>
-      <tbody>${info.attacks.map(attack => html`<tr><th scope="row">${L(attack.name, attack.en)}${lang === 'en' || attack.name === attack.en ? '' : html`<small>${attack.en}</small>`}</th><td>${damageCell(attack)}</td>
-        ${RATINGS.map(([rating]) => attack.hits ? html`<td class="hits"><b>${attack.hits[rating]}</b>${L('회', '')}</td>` : html`<td class="hits none">-</td>`)}</tr>`)}</tbody>
+      <tbody>${info.attacks.map(attack => html`<tr><th scope="row">${L(attack.name, attack.en)}${lang === 'en' || attack.name === attack.en ? '' : html`<small>${attack.en}</small>`}</th><td>${damageCell(attack)}</td>${effectsCell(attack)}
+        ${attack.noDamage ? html`<td class="hits none" colspan="${RATINGS.length}">${L('피해 없음', 'No damage')}</td>` : !attack.hits ? RATINGS.map(() => html`<td class="hits none">-</td>`) : RATINGS.map(([rating]) => attack.hitsKind === 'seconds' ? html`<td class="hits"><b>${num(attack.hits[rating])}</b>${L('초', ' s')}</td>`
+          : html`<td class="hits"><b>${attack.hits[rating]}</b>${L('회', '')}${attack.hitsKind === 'max' ? html` <small>${L('최대', 'max')}</small>` : ''}</td>`)}</tr>`)}</tbody>
     </table></div>
     <p class="sources">${external(wiki, L('위키 Weapons Loadout', 'Wiki Weapons Loadout'))}${external(helldiverArmor.source.page, L('위키 방어구 배율표', 'Wiki armor rating table'))}</p>
   </details>`;
@@ -162,8 +202,8 @@ function partPhotos(enemy, target) {
   return photo ? [{ ...photo, stage: 'initial' }] : [];
 }
 // The source line under a photo: the wiki image's link, or what a render or capture is.
-const photoSource = photo => photo.kind === 'capture' ? L('위키에 이 부위의 이미지가 없어 이 사이트의 3D 모델로 그렸습니다.', "The wiki has no image of this part: drawn from this site's 3D model.")
-  : photo.kind === 'render' ? L('위키에 이 부위의 이미지가 없어 게임 모델 그림을 보여 줍니다.', 'The wiki has no image of this part: a render of the game model.')
+const photoSource = photo => photo.kind === 'capture' ? L('이 사이트의 3D 모델로 그린 그림입니다.', "Drawn from this site's 3D model.")
+  : photo.kind === 'render' ? L('게임 모델 그림입니다.', 'A render of the game model.')
   : external(photo.source, L('위키 원본 이미지', 'Original wiki image'));
 
 export function photoButton(enemy, target) {
@@ -211,15 +251,31 @@ export function photosSheet(enemy, targetId, backBtn) {
 const CHARGER_LEGS = ['front-leg', 'rear-leg'];
 const FILL_UNDER = { charger: CHARGER_LEGS, behemoth: CHARGER_LEGS, 'spore-charger': CHARGER_LEGS, 'rupture-charger': ['rear-leg'] };
 const TITAN_LEGS = { 'front-left-leg-flesh': 'front-left-leg', 'leg-flesh': 'leg' };
-// The Overseers' arms and legs (the flesh under their limb armor) with that limb's armor pieces (HD2 2026-12-03).
-const OVERSEER_LIMBS = { 'right-arm': ['66738fc8', '36401148'], 'left-arm': ['b42e50a8', '4d089c12', '883a865d'], leg: ['964546a2', '4854702a', '886011e7', '9e3bffac'] };
+// The Overseers' arms and legs (the flesh under their limb armor) with that limb's armor pieces (HD2 2026-12-03), and
+// their torso with its chest and crotch armor (user request 2026-12-07: the Overseer's and the Crescent Overseer's
+// Torso row showed only a sliver of flesh at the waist, their chest being the armor's surface).
+const OVERSEER_LIMBS = { 'right-arm': ['66738fc8', '36401148'], 'left-arm': ['b42e50a8', '4d089c12', '883a865d'], leg: ['964546a2', '4854702a', '886011e7', '9e3bffac'],
+  torso: ['torso_armor', 'hips_armor'] };
 const FLESH_OVER = { 'bile-titan': TITAN_LEGS, 'spore-burst-bile-titan': TITAN_LEGS, agitator: { head: 'helmet' },
   overseer: OVERSEER_LIMBS, 'elevated-overseer': OVERSEER_LIMBS, 'crescent-overseer': OVERSEER_LIMBS };
+// Flesh zones a flesh row paints though the zones do not lie under its part (paint only, the calculation keeps them
+// apart): the Elevated Overseer's torso flesh, whose values differ from its Torso part's (user request 2026-12-07, so
+// its Torso row looks as the other Overseers').
+const FLESH_ALSO = { 'elevated-overseer': { torso: ['torso'] } };
+// Wiki rows painted with zones of their own (user requests 2026-12-07), in place of their site part's: the Warp Ship's
+// Shield, its bubble an effect piece of the model, hidden by default; the Harvester's lower leg internals, its shins and
+// feet as the wiki's picture shows them (the site part is the lower thigh armor's flesh).
+const ROW_PAINT = { 'warp-ship': { Shield: ['효과:보호막'] },
+  harvester: { 'Armor Broken: Lower Leg Internals': ['39241507', 'ff9a5522', 'e3f951e2', 'left_lower_leg', 'right_lower_leg', 'back_lower_leg'] } };
 function modelZones(enemy, layers, row) {
   // A part carried only by another model of the enemy (the Factory Strider's Stratagem Scrambler, on the jammer Factory
   // Strider: enemyRowModels) shows that model (user request 2026-12-03).
-  const other = layers.map(layer => enemyRowModels[enemy.id]?.[layer.id]).find(Boolean);
-  const [file, zones] = other ?? enemyModelParts[enemy.id], highlight = new Set(), cover = new Set();
+  // A wiki row with no site part may have one too, with what to paint on it (the Harvester's Shield, its bubble on the
+  // bare model: user request 2026-12-07).
+  const other = layers.map(layer => enemyRowModels[enemy.id]?.[layer.id]).find(Boolean) ?? (row && !layers.length ? enemyRowModels[enemy.id]?.[row.name] : null);
+  const [file, zones, paint] = other ?? enemyModelParts[enemy.id], rowZones = row && ROW_PAINT[enemy.id]?.[row.name];
+  if (rowZones && !paint) return { file, highlight: rowZones, cover: [], glass: [] };
+  const highlight = new Set(paint ?? []), cover = new Set();
   // A row the matchup leaves out (the Heavy Devastator's Shield, the Gatekeeper's Arms) paints the model's zones of that
   // name: by their site part, or a zone with no site part whose own name has the row's words.
   // A heading row (the Scout Strider's Pilot) paints every part under it ('pilot-head', 'pilot-torso'...), and an Armor
@@ -239,12 +295,21 @@ function modelZones(enemy, layers, row) {
     if (owner.next !== layer && FILL_UNDER[enemy.id]?.includes(owner.id)) zones.filter(([, , over]) => own.includes(over)).forEach(([id]) => highlight.add(id));
     const armor = FLESH_OVER[enemy.id]?.[layer.id];
     if (armor) zones.filter(([id, part]) => (Array.isArray(armor) ? armor.includes(id) : part === armor)).forEach(([id]) => { highlight.add(id); cover.add(id); });
+    FLESH_ALSO[enemy.id]?.[layer.id]?.forEach(id => highlight.add(id));
   }
   // glass: the zones that would hide a highlighted one (the armor over the Factory Strider's neck; enemy-model-parts.js
   // names them), drawn see-through as well.
   const glass = new Set();
   for (const [id, , , over] of zones) if (highlight.has(id)) for (const g of over ?? []) if (!highlight.has(g) && !cover.has(g)) glass.add(g);
   return { file, highlight: [...highlight], cover: [...cover], glass: [...glass] };
+}
+
+// The enemy's own model and its other looks (enemyModelVariants: the Stalker cloaked...) as model 1, model 2 (user
+// decision 2026-12-07); a part carried by another model shows that one alone.
+function filesAttr(enemy, file) {
+  const looks = file === enemyModelParts[enemy.id]?.[0] ? enemyModelVariants[enemy.id] ?? [] : [];
+  const files = [file, ...looks];
+  return raw(` data-files='${JSON.stringify(files)}' data-names='${escape(JSON.stringify(files.map((_, i) => modelTabName(enemy.id, i))))}'`);
 }
 
 // Main rows painted green where the model's zones only feed the main health (user request 2026-12-03: the Stingray's
@@ -254,10 +319,10 @@ function anatomyModel(enemy, row) {
   if (!enemyModelParts[enemy.id]) return '';
   if (row.role === 'main' && MAIN_ZONES[enemy.id]) {
     const [file] = enemyModelParts[enemy.id];
-    return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${raw(` data-highlight='${JSON.stringify(MAIN_ZONES[enemy.id])}' data-cover='[]' data-glass='[]'`)}></model-3d>`;
+    return html`<model-3d class="model-3d" data-folder="enemy-models" ${filesAttr(enemy, file)}${raw(` data-highlight='${JSON.stringify(MAIN_ZONES[enemy.id])}' data-cover='[]' data-glass='[]'`)}></model-3d>`;
   }
   const raw3d = row.role === 'main' || row.role === 'pool', { file, highlight, cover, glass } = modelZones(enemy, raw3d ? [] : anatomyLayers(enemy, row), raw3d ? null : row);
-  return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${raw3d ? '' : raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}' data-glass='${JSON.stringify(glass)}'`)}></model-3d>`;
+  return html`<model-3d class="model-3d" data-folder="enemy-models" ${filesAttr(enemy, file)}${raw3d ? '' : raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}' data-glass='${JSON.stringify(glass)}'`)}></model-3d>`;
 }
 
 // The same 3D model in a part's photo sheet, the part in green, with no button (user requests 2026-12-01; a click-to-load
@@ -266,7 +331,7 @@ function anatomyModel(enemy, row) {
 function photoModel(enemy, target) {
   if (!enemyModelParts[enemy.id]) return '';
   const { file, highlight, cover, glass } = modelZones(enemy, [target]);
-  return html`<model-3d class="model-3d" data-folder="enemy-models" data-files="${JSON.stringify([file])}"${raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}' data-glass='${JSON.stringify(glass)}'`)}></model-3d>`;
+  return html`<model-3d class="model-3d" data-folder="enemy-models" ${filesAttr(enemy, file)}${raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}' data-glass='${JSON.stringify(glass)}'`)}></model-3d>`;
 }
 
 export function anatomySheet(enemy, index) {
@@ -278,15 +343,15 @@ export function anatomySheet(enemy, index) {
     label: `${T(enemy.name)} ${row.name} ${L('부위 정보', 'part info')}`,
     content: html`<div class="sheet-top"><span>${L('부위 정보', 'Part info')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
       <div class="sheet-content image-viewer"><h2 id="sheet-title" style="font-size:20px">${enemy.name} · ${name}</h2>
-      ${lang === 'en' ? '' : html`<p class="faint">${L('위키 이름', 'Wiki name')}: ${row.name}${row.count ? ` (${row.count})` : ''}</p>`}
+      ${lang === 'en' ? '' : html`<p class="faint">${L('영문 이름', 'English name')}: ${row.name}${row.count ? ` (${row.count})` : ''}</p>`}
       ${tips.map(tip => html`<p class="muted">${tip}</p>`)}${notes.map(note => html`<p class="muted">${note}</p>`)}
       ${photo ? viewTabs([['photo', L('2D 사진', '2D photo'), photo.kind === 'capture'
         ? html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${name} — 색칠된 영역이 이 부위`, `${T(enemy.name)} ${row.name} — the colored area is this part`)}" width="${photo.width}" height="${photo.height}" decoding="async"></figure>`
         : photo.kind === 'render'
         ? html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} 게임 모델 · ${name}`, `${T(enemy.name)} game model · ${row.name}`)}" width="${photo.width}" height="${photo.height}" decoding="async"></figure>`
         : html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${name} — 색칠된 영역이 이 부위`, `${T(enemy.name)} ${row.name} — the colored area is this part`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${external(photo.source, L('위키 원본 이미지', 'Original wiki image'))}</span></figure>`], ['model', L('3D 모델', '3D model'), anatomyModel(enemy, row)]])
-        : html`${html`<p class="faint">${L('위키에 이 부위의 이미지가 없습니다.', 'The wiki has no image of this part.')}</p>`}${anatomyModel(enemy, row)}`}
+        : html`${html`<p class="faint">${L('이 부위의 이미지가 없습니다.', 'No image of this part.')}</p>`}${anatomyModel(enemy, row)}`}
       <dl class="anatomy-facts">${ANATOMY_COLUMNS.slice(1).map(([key, label, tip]) => html`<div><dt>${label}</dt><dd><b>${cells[key]}</b><p>${tip}</p></dd></div>`)}</dl>
-      <p class="sources" style="margin-top:12px">${external(`${enemy.source}#Anatomy`, L('위키 Anatomy', 'Wiki Anatomy'))}<span>${L(`위키 판 ${enemyAnatomy[enemy.id].revision}`, `wiki revision ${enemyAnatomy[enemy.id].revision}`)}</span></p></div>`,
+      <p class="sources" style="margin-top:12px">${external(`${enemy.source}#Anatomy`, L('위키 Anatomy', 'Wiki Anatomy'))}</p></div>`,
   };
 }

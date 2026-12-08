@@ -8,7 +8,8 @@ import { parseRoute, formatRoute } from '../dist/core/route.js';
 import { setLang } from '../dist/core/i18n.js';
 import { escape } from '../dist/ui/dom.js';
 import { listContent, itemRoute, mount, update, preloadWarbondSheet } from '../dist/ui/views/warbonds.js';
-import { resolveWarbondItem, itemDetailContent } from '../dist/ui/views/warbond-sheet.js';
+import { resolveWarbondItem } from '../dist/ui/views/warbond-sheet.js';
+import { itemDetailContent } from '../dist/ui/views/warbond-item.js';
 import { weaponDetail } from '../dist/ui/views/gear.js';
 import { stratagemDetail } from '../dist/ui/views/arsenal.js';
 import { personalProfiles } from '../dist/data/personal-profiles.js';
@@ -216,7 +217,7 @@ ok(embeddedWeapon.includes('href="#/gear/arbitrator?m=underbarrel"'), 'full-page
   const linked = new Map();
   for (const bond of warbonds) for (const page of bond.pages) for (const item of page.items) if (item.ref) linked.set(`${item.ref.view}/${item.ref.id}`, { bond, page: page.number });
   eq(Object.keys(warbondSources).sort(), [...linked.keys()].sort(), 'warbond index lists every linked item');
-  for (const [key, { bond, page }] of linked) eq(warbondSources[key], { id: bond.id, name: bond.name, en: bond.en, tier: bond.tier, price: bond.price, page }, `${key}: index matches the warbond board`);
+  for (const [key, { bond, page }] of linked) eq(warbondSources[key], { id: bond.id, name: bond.name, en: bond.en, tier: bond.tier, price: bond.price, page, date: bond.date }, `${key}: index matches the warbond board`);
   const { superstorePages } = await import('../dist/data/superstore.js');
   const sold = new Set(superstorePages.flatMap(page => page.items).filter(item => item.ref && item.ref.view !== 'armor').map(item => `${item.ref.view}/${item.ref.id}`));
   ok(sold.has('gear/sai') && sold.has('gear/warrant'), 'Superstore weapons are found');
@@ -348,7 +349,8 @@ const links = ['gear/sightliner', 'arsenal/nova'].map(value => ({ ...node(), dat
 }));
 sheet.querySelector = selector => ({ '.wb-item-pane': pane, '.wb-bond-pane': bondPane }[selector] || null);
 sheet.querySelectorAll = selector => selector === '[data-wb-item]' ? links : [];
-globalThis.document = { querySelector: selector => selector === '#sheet' ? sheet : null };
+// addEventListener: the weapon detail's charts wire one page listener (warbond-item.js now loads on demand, 2026-12-08).
+globalThis.document = { querySelector: selector => selector === '#sheet' ? sheet : null, addEventListener() {} };
 const context = {
   route: parseRoute('#/warbonds'),
   go(route) { entries.splice(cursor + 1); entries.push({ hash: formatRoute(route), state: null }); cursor++; pending = true; },
@@ -418,7 +420,7 @@ try {
   context.closeSheet();
   // A weapon mode in the URL survives a deep link into the item pane (not only stratagem modes).
   visit('#/warbonds/ironclad-democracy?item=gear%2Farbitrator&m=underbarrel');
-  for (let i = 0; i < 10 && !pane.innerHTML.includes('data-variant='); i++) await new Promise(resolve => setImmediate(resolve));
+  for (let i = 0; i < 100 && !pane.innerHTML.includes('data-variant='); i++) await new Promise(resolve => setImmediate(resolve));
   ok(pane.innerHTML.includes('data-variant="underbarrel" aria-pressed="true"'), 'deep link keeps the weapon mode in the warbond item pane');
   context.closeSheet();
   // Allow pending lazy detail renders to settle before restoring globals.

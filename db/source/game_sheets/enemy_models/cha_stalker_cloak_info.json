@@ -1,0 +1,22 @@
+{
+ "설명": "도구/model_cloak.py 가 만듦(직접 고치지 않음). 몸 사이트 glb 와 메시, 부위 재질이 같고 재질 값만 투명화 막",
+ "unit": "content/fac_bugs/cha_stalker/cha_stalker",
+ "glb": "cha_stalker_cloak.glb",
+ "적": [
+  {
+   "경로": "content/fac_bugs/cha_prowler/cha_prowler",
+   "en": "Predator Stalker"
+  },
+  {
+   "경로": "content/fac_bugs/cha_stalker/cha_stalker",
+   "en": "Stalker"
+  }
+ ],
+ "상태": {
+  "이것": "투명화",
+  "기본": "적_모델/cha_stalker.glb",
+  "투명화": "적_모델/cha_stalker_cloak.glb"
+ },
+ "근거": "2026-12-06 장부 #121 (2) 사용자 '스토커 투명화(은신) 판 더하기', 게임 안 스크린샷 2026-12-05(몸이 거의 비치고 가장자리만 옅은 회청색) [근사: 알파 0.2, 색 (0.72, 0.8, 0.88), 게임 은신 셰이더 값 아님]",
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 포즈. 적_부위위치.json 틀로는 시트(x, y, z) = glTF(x, -z, y)"
+}

@@ -2,22 +2,22 @@
 import { structures, demolitionProfiles, demolitionSource, structureDamageSource } from '../../data/demolition-data.js';
 import { pickerStructureImages } from '../../data/structure-images.js';
 import { structureObjectives } from '../../data/structure-objectives.js';
-import { structureRenders, structureThumbs } from '../../data/structure-renders.js';
-import { wikiIcons } from '../../data/wiki-icons.js';
+import { structureRenders, structureThumbs, poiRenders } from '../../data/structure-renders.js';
+import { stratagemIcons } from '../../data/stratagem-icons.js';
 import { structureSpawns } from '../../data/game-catalog.js';
 import { stratagems, stratagemById, categories, categoryOf } from '../../core/catalog.js';
 import { solveDemolition, structureOverview, forceRange, hitCountOf } from '../../core/demolition.js';
+import { gearProfiles, HIT_KINDS } from '../../core/gear-demolition.js';
 import { stratagemStats } from '../../data/stratagem-stats.js';
 import { search, stratagemFields, collabKeywords } from '../../core/search.js';
 import { warbondSources } from '../../data/warbond-sources.js';
 import { personalWeapons } from '../../data/personal-weapons.js';
-import { personalProfiles, personalUnsupported } from '../../data/personal-profiles.js';
 import { weaponImages } from '../../data/weapon-images.js';
 import { GROUPS, groupOf, typeName, displayName } from '../gear-shared.js';
 import { personalNames } from '../../core/search.js';
 import { num, unitText } from '../../core/explain.js';
 import { L, T, lang } from '../../core/i18n.js';
-import { html, raw, render, $, $$, icon, badge, external } from '../dom.js';
+import { html, raw, render, $, $$, icon, badge, external, escape } from '../dom.js';
 import { bindTips, tipLabel } from '../tips.js';
 
 const MAX_FORCE = 60;
@@ -27,64 +27,30 @@ const armed = stratagems.filter(item => demolitionProfiles[item.id]);
 const armedFields = item => ({ ...stratagemFields(item), keywords: collabKeywords(warbondSources[`arsenal/${item.id}`]?.id) });
 const confirmedCount = Object.values(demolitionProfiles).filter(profile => profile.modes.some(mode => !mode.forceUnknown)).length;
 
-// Gear (primaries, secondaries, throwables) as demolition profiles: each combat mode of personal-profiles.js with the
-// demolition force of its datamine record (personal-weapons.js `demolition` direct, `splashDemolition` blast). A mode
-// without a matching record takes the highest force among the weapon's records, as the gear browser's bug hole tag
-// does; a weapon without combat modes keeps its force with no structure damage. Both forces unknown = unverified.
-const records = w => w.variants?.length ? w.variants : [w];
-const maxOf = (list, key) => list.some(r => r[key] != null) ? Math.max(...list.map(r => r[key] ?? 0)) : null;
-// Gear that destroys the Grounded Warp Ship even with its shield up: the wiki page names the Thermite and the
-// Ultimatum (they reach the hull through the shield); the Breacher fires the same sticky thermite charge (user, 2026-11-23).
-const SHIELD_BYPASS = new Set(['thermite', 'ultimatum', 'breacher']);
-const gearMode = (w, mode) => {
-  const list = records(w);
-  const record = list.find(r => r.name === mode?.record) ?? (list.length === 1 ? list[0] : null);
-  // A charge that sticks and explodes later (the Breacher) is its own explosion record and mode.explosions entry.
-  const delayed = mode?.explosions ?? [];
-  const blastRecords = delayed.length ? list.filter(r => r.delivery === 'explosion') : [];
-  const direct = record ? record.demolition ?? null : maxOf(list, 'demolition');
-  const explosion = record ? maxOf([record, ...blastRecords], 'splashDemolition') : maxOf(list, 'splashDemolition');
-  const blast = [{ standard: mode?.explosion ?? 0, ap: mode?.explosionAp ?? 0, durable: mode?.explosionDurable ?? mode?.explosion ?? 0 }, ...delayed.map(e => ({ standard: e.standard, ap: e.ap, durable: e.durable ?? e.standard }))]
-    .reduce((best, e) => e.standard > best.standard ? e : best);
-  // The blast's radii for its reach (core/demolition.js blastReach): the mode's, else its record's; gear blasts are standard.
-  const radii = [mode, record].find(r => r?.radius != null && r?.innerRadius != null);
-  return {
-    id: mode?.id || 'standard', name: mode?.name || L('기본 공격', 'Basic attack'), direct, explosion, forceUnknown: direct == null && explosion == null,
-    ...(radii && explosion > 0 && { blast: { inner: radii.innerRadius, outer: radii.radius, wide: false } }),
-    damage: mode ? { standard: mode.standard ?? 0, durable: mode.durable ?? 0, ap: mode.ap ?? 0, explosion: blast.standard, explosionAp: blast.ap, explosionDurable: blast.durable } : null,
-    unit: mode?.unit || '발', ...(SHIELD_BYPASS.has(w.id) && { shieldBypass: true }),
-    ...(mode?.hitCondition && gearHits(w, mode)),
-  };
-};
-// Pellets and arcs (each is the mode's own hit, after a grenade that lets out the arcs), fragments and bomblets (the main
-// shot or blast once, then each fragment): counted by the hit rate (user request 2026-11-27).
-const gearHits = (w, mode) => {
-  const c = mode.hitCondition, own = { standard: mode.standard, durable: mode.durable, ap: mode.ap, explosion: mode.explosion ?? 0, explosionAp: mode.explosionAp ?? 0, explosionDurable: mode.explosionDurable };
-  const spread = ['pellets', 'arcs'].includes(c.kind);
-  return { hitKey: `gear:${w.id}/${mode.id}`, hits: { kind: c.kind, min: c.min, max: c.max, defaultPct: c.defaultPct ?? HIT_KINDS[c.kind].pct,
-    each: spread ? own : { explosion: 0, explosionAp: 0, ...mode.bomblet }, base: spread ? mode.carrier ?? null : own } };
-};
-// The hit rate's words and defaults, as on the enemy pages.
-const HIT_KINDS = {
-  pellets: { noun: L('펠릿', 'pellets'), unit: L('개', ''), pct: 50 },
-  arcs: { noun: L('아크', 'arcs'), unit: L('회', ''), pct: 100 },
-  bomblets: { noun: L('자탄', 'bomblets'), unit: L('개', ''), pct: 20 },
-  shrapnel: { noun: L('파편', 'fragments'), unit: L('개', ''), pct: 20 },
-};
-const shotModes = w => (personalProfiles[w.id]?.modes ?? []).filter(mode => !mode.stream);
-// Beams and flame streams wear health down in seconds, after a beam's warm-up, as the stratagems do (user request
-// 2026-11-27); the Immolation's fire pool is not counted on structures.
-const streamModes = w => (personalProfiles[w.id]?.modes ?? []).filter(mode => mode.stream && !mode.stream.burnOnly);
-const streamMode = (w, mode) => ({ ...gearMode(w, null), id: mode.id, name: mode.name, unit: '초',
-  damage: { standard: mode.standard, durable: mode.durable, ap: mode.ap, explosion: 0, explosionAp: 0, perSecond: true, ...(mode.stream.warmUp && { warmUp: mode.stream.warmUp }) } });
-// Gear that deals no damage (personal-profiles.js personalUnsupported says so), and why the others have no health path.
-const NO_DAMAGE = new Set(['stun', 'urchin', 'smoke', 'smokescreen', 'shield', 'stim-pistol']);
-const POOL_NOTE = L('불 웅덩이는 시설 체력 계산을 하지 않습니다.', 'The fire pool is left out of the structure health math.');
-const unshot = w => ({ ...gearMode(w, null), ...(NO_DAMAGE.has(w.id) ? { damage: { none: true } }
-  : { healthNote: personalProfiles[w.id]?.modes.some(mode => mode.stream?.burnOnly) ? POOL_NOTE : personalUnsupported[w.id] }) });
-const gearProfiles = Object.fromEntries(personalWeapons.map(w => [w.id, {
-  source: w.source, modes: [...shotModes(w).map(mode => gearMode(w, mode)), ...streamModes(w).map(mode => streamMode(w, mode))].concat(shotModes(w).length || streamModes(w).length ? [] : [unshot(w)]),
-}]));
+// A structure's wiki links (user requests 2026-12-07): its own page once, as '위키 항목' (its wikiPage, else its source,
+// else the page its tactics come from, else its health's), and the wiki's shared Demolition page under its own name.
+// The tactics link went (it led to the same page), and so did the shared Damage page's (user request 2026-12-07).
+const GENERIC_PAGES = new Set([demolitionSource, structureDamageSource]);
+// Structures whose missions hand out a Hellbomb (user request 2026-12-08: a small Hellbomb icon on their tile). From the
+// wiki mission pages (wiki_objectives.json): the Hellbomb 'available to call down' or the mission's own Hellbomb (the
+// Spore Lung's portable one); the Command Bunker by its own note. The Transmission Network's page says it has none.
+// The Shrieker Nest and the Fuel Reserve, whose pages only imply it, confirmed by the user in game (2026-12-08).
+const MISSION_HELLBOMB = new Set(['research', 'shrieker-nest', 'infested-tower', 'spore-lung', 'detector', 'jammer', 'gunship-facility', 'orbital-cannon',
+  'fuel-reserve', 'bio-processor', 'command-bunker', 'cooling-tower', 'monolith', 'gazer-spire']);
+// A line drawing of the Hellbomb (the user's picture, 2026-12-08) painted in the text colour (app.css).
+// The same mark at the right of the structure's panel, with what the mission hands out (user request 2026-12-08): the
+// Spore Lung's mission a portable one, the others one to call in.
+const hellbombNote = structure => structure.id === 'spore-lung'
+  ? html`<div class="demo-hellbomb">${hellbombMark()}<div><b>${L('임무에서 휴대용 지옥폭탄 제공', 'Mission supplies a Portable Hellbomb')}</b><small>${L('휴대용 지옥폭탄을 메고 스포어 렁 옆까지 가서 터뜨립니다.', 'Carry the Portable Hellbomb to the Spore Lung and set it off.')}</small></div></div>`
+  : html`<div class="demo-hellbomb">${hellbombMark()}<div><b>${L('임무에서 지옥폭탄 제공', 'Mission supplies a Hellbomb')}</b><small>${L('목표 근처에서 지옥폭탄을 호출할 수 있습니다.', 'A Hellbomb can be called in near the objective.')}</small></div></div>`;
+const hellbombMark = () => html`<span class="tile-hellbomb" role="img" aria-label="${L('임무에서 지옥폭탄 제공', 'Mission supplies a Hellbomb')}" title="${L('임무에서 지옥폭탄 제공', 'Mission supplies a Hellbomb')}"></span>`;
+function sourceLinks(structure) {
+  const tactics = structure.tacticsRef && `https://helldivers.wiki.gg/wiki/${structure.tacticsRef.page.replaceAll(' ', '_')}`;
+  const own = [structure.wikiPage, structure.source, tactics, structure.healthSource].find(url => url && !GENERIC_PAGES.has(url));
+  // No '위키 항목' where a mission it appears in already links that page (user request 2026-12-08).
+  const linked = (structureObjectives[structure.id] ?? []).some(item => item.wiki === own);
+  return html`${structure.source === demolitionSource ? external(structure.source, L('시설 철거 조건', 'Demolition requirements')) : ''}${own && !linked ? external(own, L('위키 항목', 'Wiki page')) : ''}`;
+}
 const gearById = new Map(personalWeapons.map(w => [w.id, w]));
 // The gear with a known demolition force, counted with the stratagems in the page head (user request 2026-12-03).
 const gearConfirmedCount = Object.values(gearProfiles).filter(profile => profile.modes.some(mode => !mode.forceUnknown)).length;
@@ -161,7 +127,7 @@ function howText(result) {
   return REASON[result.reason] || '';
 }
 
-const weaponIcon = (id, size = 36) => html`<img class="strat-icon" style="width:${size}px;height:${size}px" src="${wikiIcons[id]?.src}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async">`;
+const weaponIcon = (id, size = 36) => html`<img class="strat-icon" style="width:${size}px;height:${size}px" src="${stratagemIcons[id]?.src}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async">`;
 const structureImage = (structure, size = 44) => {
   const image = pickerStructureImages[structure.id];
   return image?.src ? html`<img src="${image.src}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" style="width:${size}px;height:${size}px;object-fit:contain">` : '';
@@ -197,23 +163,45 @@ function missionsBlock(structure) {
 // The structure's pictures, the HD2 project's 2D renders of the game models (user decisions 2026-12-03, in place of the
 // 3D model; laid out as on the enemy page): the panel shows the first model's quarter view as its thumbnail, and a small
 // button at its top left opens them all large in the side sheet, one model and one view at a time by tabs. Views:
-// quarter view (45 degrees round, from above), front, side, half side (45 degrees round, eye level).
-const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view') };
+// quarter view (45 degrees round, from above), front, side, half side (45 degrees round, eye level); the Stalker Lair
+// has only its burrow entrance view, and no view tabs (user request 2026-12-07).
+const VIEW_NAMES = { hole: L('굴 입구', 'Burrow entrance'), q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view') };
 function structureArt(structure) {
   const thumb = structureThumbs[structure.id];
   if (!thumb) return structureImage(structure, 56);
   const [src, width, height] = thumb;
   return html`<div class="demo-art"><button class="icon-button hero-zoom" type="button" data-structure-pictures aria-label="${L('썸네일 이미지 크게 보기', 'View the picture large')}" title="${L('썸네일 이미지 크게 보기', 'View the picture large')}">${icon('expand', 16)}</button><img src="${src}" alt="" width="${width}" height="${height}" decoding="async"></div>`;
 }
-function openPictures(structure) {
-  const models = structureRenders[structure.id];
+// The Cargo Container's summary links what it is not (user request 2026-12-08): the bunker two players open and the
+// supply pod one player opens, each word opening their pictures closed and open.
+const POI_LINKS = { container: [['벙커', 'bunker', 'bunker'], ['물자 포드', 'supply pod', 'supply-pod']] };
+const POI_NAMES = { bunker: L('벙커', 'Bunker'), 'supply-pod': L('물자 포드', 'Supply pod') };
+// Model tabs (user requests 2026-12-08): the state where the models are one thing in two states, else 'Type n'.
+const CLOSED_OPEN = [L('닫힘', 'Closed'), L('열림', 'Open')];
+const MODEL_NAMES = { container: CLOSED_OPEN, 'warp-ship': [L('기본', 'Normal'), L('보호막', 'Shielded')], 'warp-gate': [L('포털 꺼짐', 'Portal off'), L('포털 켜짐', 'Portal on')] };
+function tipText(structure) {
+  let parts = [T(structure.tip)];
+  for (const [ko, en, id] of POI_LINKS[structure.id] ?? []) {
+    const word = lang === 'en' ? en : ko;
+    parts = parts.flatMap(part => {
+      const at = typeof part === 'string' ? part.indexOf(word) : -1;
+      return at < 0 ? [part] : [part.slice(0, at), html`<button type="button" class="demo-poi-link" data-poi-pictures="${id}">${raw(escape(word))}</button>`, part.slice(at + word.length)];
+    });
+  }
+  return parts.map(part => typeof part === 'string' ? raw(escape(part)) : part);
+}
+function openPictures(structure, poi = null) {
+  const models = poi ? poiRenders[poi] : structureRenders[structure.id];
   if (!models?.length) return;
+  const names = poi ? CLOSED_OPEN : MODEL_NAMES[structure.id];
+  if (poi) structure = { name: POI_NAMES[poi] };
+  const modelName = i => names?.[i] ?? L(`타입 ${i + 1}`, `Type ${i + 1}`);
   const views = Object.keys(VIEW_NAMES).filter(view => models.some(([, shots]) => shots.some(shot => shot[0] === view))), first = views[0];
   ctx.openSheet(html`<div class="sheet-top"><span>${structure.name} · ${L('2D 이미지', '2D images')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
     <div class="sheet-content image-viewer render-gallery"><h2 id="sheet-title" style="font-size:20px">${structure.name}</h2>
       <div class="demo-images-body" data-model="0" data-view="${first}">
-        ${models.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${models.map((model, i) => html`<button type="button" data-render-model="${i}" aria-pressed="${i === 0}">${L(`모델 ${i + 1}`, `Model ${i + 1}`)}</button>`)}</div>` : ''}
-        <div class="segmented" role="group" aria-label="${L('구도', 'View')}">${views.map(view => html`<button type="button" data-render-view="${view}" aria-pressed="${view === first}">${VIEW_NAMES[view]}</button>`)}</div>
+        ${models.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${models.map((model, i) => html`<button type="button" data-render-model="${i}" aria-pressed="${i === 0}">${modelName(i)}</button>`)}</div>` : ''}
+        ${views.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('구도', 'View')}">${views.map(view => html`<button type="button" data-render-view="${view}" aria-pressed="${view === first}">${VIEW_NAMES[view]}</button>`)}</div>` : ''}
         ${models.map(([, shots], i) => shots.map(([view, src, width, height]) => html`<figure data-model="${i}" data-view="${view}"${i === 0 && view === first ? '' : raw(' hidden')}><img src="${src}" alt="${structure.name} · ${VIEW_NAMES[view]}" width="${width}" height="${height}" decoding="async"></figure>`))}
       </div></div>`, { wide: true, label: L(`${structure.name} 2D 이미지`, `${structure.name} 2D images`) });
 }
@@ -253,8 +241,8 @@ function spawnBlock(structure) {
 function structurePanel(structure) {
   const h = structure.health;
   return html`<section class="panel" style="padding:18px;display:grid;gap:14px" data-faction="${structure.faction}">
-    <div style="display:flex;gap:14px;align-items:center">${structureArt(structure)}<div><span class="faction-tag">${structure.faction}</span><h2 style="font-size:22px;font-weight:800">${structure.name}</h2></div></div>
-    <p class="muted">${structure.tip}</p>
+    <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">${structureArt(structure)}<div><span class="faction-tag">${structure.faction}</span><h2 style="font-size:22px;font-weight:800">${structure.name}</h2></div>${MISSION_HELLBOMB.has(structure.id) ? hellbombNote(structure) : ''}</div>
+    <p class="muted">${tipText(structure)}</p>
     ${structure.tactics ? html`<details class="fold demo-tactics" data-demo-tactics ${state.tacticsOpen ? raw('open') : ''}><summary><span class="note" style="font-weight:650;color:var(--text)">${L('공략 요령', 'Tactics')}</span></summary><ul class="notes">${structure.tactics.map(line => html`<li>${line}</li>`)}</ul></details>` : ''}
     ${structure.tips ? html`<div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('실전 팁', 'Field tips')}</div><ul class="notes">${structure.tips.map(line => html`<li>${line}</li>`)}</ul></div>` : ''}
     <div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('필요한 철거력', 'Demolition force needed')}</div>${forceScale(structure)}</div>
@@ -262,7 +250,7 @@ function structurePanel(structure) {
     ${structure.note ? html`<p class="note">${structure.note}</p>` : ''}
     ${spawnBlock(structure)}
     ${missionsBlock(structure)}
-    <p class="sources">${external(structure.source, L('시설 철거 조건', 'Demolition requirements'))}${structure.healthSource ? external(structure.healthSource, L('시설 체력', 'Structure health')) : ''}${structure.tacticsRef ? external(`https://helldivers.wiki.gg/wiki/${structure.tacticsRef.page.replaceAll(' ', '_')}#Tactical_Information`, L('공략 요령', 'Tactics')) : ''}</p>
+    <p class="sources">${sourceLinks(structure)}</p>
   </section>`;
 }
 
@@ -336,7 +324,7 @@ function weaponResults(head, profile) {
       <h3>${L(html`<span class="big">${possible}</span>곳 바로 가능 · 조건부 ${conditional}곳`, html`<span class="big">${possible}</span> right away · ${conditional} conditional`)}</h3><p>${L(`자료 미확인 ${rows.filter(row => row.outcome === 'unknown').length}곳, 불가 ${blocked.length}곳.`, `${rows.filter(row => row.outcome === 'unknown').length} unverified, ${blocked.length} not possible.`)}</p></div>
     <div class="result-list">${shown.map(row => resultCard(row, profile, mode))}</div>
     ${blocked.length ? html`<details class="disclosure"><summary>${L(`이 공격으로 부술 수 없는 시설 ${blocked.length}곳`, `${blocked.length} structures it cannot destroy`)}</summary><div class="result-list">${blocked.map(row => resultCard(row, profile, mode))}</div></details>` : ''}
-    <p class="sources">${external(demolitionSource, L('철거력·시설 기준', 'Demolition force and structures'))}${external(profile.source || head.source, L('공격 수치', 'Attack stats'))}${external(structureDamageSource, L('시설 피해 규칙', 'Structure damage rules'))}${profile.damageSource ? external(profile.damageSource, L('탄종 피해', 'Shell damage')) : ''}</p>`;
+    <p class="sources">${external(demolitionSource, L('철거력·시설 기준', 'Demolition force and structures'))}${external(profile.source || head.source, L('위키 항목', 'Wiki page'))}${external(structureDamageSource, L('시설 피해 규칙', 'Structure damage rules'))}${profile.damageSource ? external(profile.damageSource, L('탄종 피해', 'Shell damage')) : ''}</p>`;
 }
 
 // How many pellets, arcs, bomblets or fragments land on the structure each shot (user request 2026-11-27).
@@ -422,7 +410,7 @@ function renderView() {
   if (state.by === 'structure') {
     const factions = [...new Set(structures.map(item => item.faction))];
     render(body, html`<div style="display:grid;gap:14px">
-      ${factions.map(faction => html`<div><div class="picker-group" data-faction="${faction}" style="padding:0 0 6px">${faction}</div><div class="tile-grid structure-tiles">${structures.filter(item => item.faction === faction).map(item => html`<button class="tile" type="button" data-structure="${item.id}" aria-current="${item.id === state.structure}">${structureImage(item)}<span><b>${item.name}</b><small class="faint">${item.routes.every(route => route.healthOnly) ? L('체력', 'Health') : html`${L('철거력', 'Force')} ${item.routes.map((route, i) => html`${i ? ' / ' : ''}${route.explosiveOnly ? blastIcon(L('폭발로만', 'Explosions only')) : ''}${thresholdText(route)}`)}${item.health ? L(' · 체력', ' · health') : ''}`}</small></span></button>`)}</div></div>`)}
+      ${factions.map(faction => html`<div><div class="picker-group" data-faction="${faction}" style="padding:0 0 6px">${faction}</div><div class="tile-grid structure-tiles">${structures.filter(item => item.faction === faction).map(item => html`<button class="tile" type="button" data-structure="${item.id}" aria-current="${item.id === state.structure}">${structureImage(item)}<span><b>${item.name}</b><small class="faint">${item.routes.every(route => route.healthOnly) ? L('체력', 'Health') : html`${L('철거력', 'Force')} ${item.routes.map((route, i) => html`${i ? ' / ' : ''}${route.explosiveOnly ? blastIcon(L('폭발로만', 'Explosions only')) : ''}${thresholdText(route)}`)}${item.health ? L(' · 체력', ' · health') : ''}`}</small></span>${MISSION_HELLBOMB.has(item.id) ? hellbombMark() : ''}</button>`)}</div></div>`)}
       <div id="demo-result" style="display:grid;gap:14px;margin-top:10px">${resultContent()}</div>
     </div>`);
   } else if (state.by === 'gear') {
@@ -471,6 +459,7 @@ export function mount(container, context) {
     else if (target.dataset.gear) { state.gear = target.dataset.gear; state.mode = null; renderResult(); syncUrl(); scrollToResult(); }
     else if (target.dataset.modePick) { state.mode = target.dataset.modePick; renderResult(); syncUrl(); }
     else if (target.hasAttribute('data-structure-pictures')) openPictures(structureById.get(state.structure));
+    else if (target.dataset.poiPictures) openPictures(null, target.dataset.poiPictures);
   });
   root.addEventListener('change', event => {
     if (event.target.dataset.demoPct) { state.hitPct[event.target.dataset.demoPct] = Number(event.target.value); renderResult(); return; }

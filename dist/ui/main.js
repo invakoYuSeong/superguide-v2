@@ -47,7 +47,7 @@ const track = initAnalytics();
 const LANG_KEY = 'hd2-lang';
 let enLoader = null;
 const loadEnglish = view => lang !== 'en' ? null
-  : (enLoader ||= import('../i18n/en-loader.js')).then(mod => (view === 'all' ? mod.loadAllEnglish() : mod.loadEnglishFor(view))).catch(console.error);
+  : (enLoader ||= import('../i18n/en-loader.js').catch(error => { enLoader = null; throw error; })).then(mod => (view === 'all' ? mod.loadAllEnglish() : mod.loadEnglishFor(view))).catch(console.error);
 if (lang === 'en') {
   for (const node of $$('[data-en]')) node.innerHTML = node.dataset.en;
   const attributes = { enLabel: 'aria-label', enTitle: 'title', enPlaceholder: 'placeholder', enContent: 'content', enHref: 'href', enLang: 'lang' };
@@ -158,6 +158,10 @@ async function handle() {
     try { [module] = await Promise.all([VIEW_MODULES[route.view](), enTask, blastTask]); } catch (error) {
       root.removeAttribute('aria-busy');
       render(root, html`<div class="empty"><h2>${L('화면을 불러오지 못했습니다', 'This screen could not be loaded')}</h2><p>${L('연결을 확인한 뒤 새로 고침해 주세요.', 'Check your connection and reload the page.')}</p></div>`);
+      // The English edition hides the page until its dictionary is in: show the message now. The message replaced the
+      // last view's container, so going back to that view mounts it afresh.
+      document.documentElement.setAttribute('data-i18n-ready', '');
+      current = { view: null, module: null, route: null };
       throw error;
     }
     loaded.set(route.view, module);
@@ -269,16 +273,46 @@ document.addEventListener('keydown', event => {
   if ((event.key === 'k' && (event.ctrlKey || event.metaKey)) || (event.key === '/' && !typing && !document.querySelector('dialog[open]'))) {
     event.preventDefault(); openPalette();
   }
+  // Esc empties a page search box in every browser (user request 2026-12-08), as Chrome does by itself; an empty box
+  // lets Esc through. The palette's own box closes the palette instead.
+  const box = event.target;
+  if (event.key === 'Escape' && box.matches?.('input[type="search"]') && box.id !== 'palette-input' && box.value) {
+    event.preventDefault();
+    box.value = '';
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+  }
 });
 
 // Browsers with the WebMCP API get the same catalogue filter the old site offered agents.
 if (document.modelContext?.registerTool) import('./agent-tool.js').then(module => module.registerCatalogTool(ctx)).catch(console.warn);
 
-let palette;
+// The search loads its data (about 20 files) on first use. On a phone that took about two seconds with nothing on
+// screen (user report 2026-12-08): the box now opens at once with a loading line, typing already allowed, and the
+// download starts when a finger or pointer reaches a search button, a moment before the tap.
+let palette, paletteReady = false;
+const loadPalette = () => palette ||= Promise.all([import('./palette.js'), loadEnglish('all')]).then(([module]) => module.createPalette(ctx));
+const warmPalette = event => {
+  if (!event.target.closest?.('[data-action="palette"]')) return;
+  loadPalette().catch(() => { palette = null; });
+};
+for (const type of ['pointerover', 'touchstart', 'focusin']) document.addEventListener(type, warmPalette, { passive: true });
 async function openPalette() {
-  palette ||= Promise.all([import('./palette.js'), loadEnglish('all')]).then(([module]) => module.createPalette(ctx));
-  try { (await palette).open(); } catch (error) {
+  const dialog = $('#palette');
+  const waiting = !paletteReady;
+  if (waiting && !dialog.open) {
+    $('#palette-input').value = '';
+    render($('#palette-results'), html`<li class="none">${L('검색을 불러오는 중…', 'Loading search…')}</li>`);
+    dialog.showModal();
+    $('#palette-input').focus();
+  }
+  try {
+    const ready = await loadPalette();
+    paletteReady = true;
+    // Closed while it loaded: leave it closed.
+    if (!waiting || dialog.open) ready.open();
+  } catch (error) {
     palette = null;
+    dialog.close();
     toast(L('검색을 불러오지 못했습니다. 연결을 확인해 주세요.', 'Search could not be loaded. Check your connection.'));
     throw error;
   }
