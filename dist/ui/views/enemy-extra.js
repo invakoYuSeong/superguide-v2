@@ -268,9 +268,9 @@ const TORSO_INNER = { 'inner-flesh': 'torso-armor' };
 const CHARGER_FRONT_FLESH = { 'leg-flesh': 'front-leg' };
 // The Factory Strider's Armor Broken rows with the plate that broke: its model has no broken pieces, only thin bits of
 // body under each plate, so these rows showed almost no green where the wiki's pictures paint the opened hull (12-09).
-// Its Head Body and Neck rows likewise with the plate over them (user request 12-09).
+// Its Neck row likewise with the plate over it (user request 12-09).
 const STRIDER_BROKEN = { 'exposed-head': 'head-armor', 'exposed-neck': 'neck-armor', 'front-circuits': 'front-armor', 'side-circuits': 'side-armor',
-  'rear-circuits': 'rear-armor', 'exposed-leg-assembly': 'leg-armor', head: 'head-armor', neck: 'neck-armor' };
+  'rear-circuits': 'rear-armor', 'exposed-leg-assembly': 'leg-armor', neck: 'neck-armor' };
 // The Leviathan's Broken: Internals with its tail and every fin: the wiki's picture paints the tail's stump and the
 // stumps of the fins broken off along the body; the model has no broken pieces (user request 12-09).
 const LEVIATHAN_INNER = { internals: ['seg4_center', 'f4f9df00', '26059f72', '68a820d7', 'd3b36fe0', '3e5d3605', '26e83243', '63f3cb52', '4944c4d2'] };
@@ -281,11 +281,16 @@ const FLESH_OVER = { 'factory-strider': STRIDER_BROKEN, leviathan: LEVIATHAN_INN
 // Flesh zones a flesh row paints though the zones do not lie under its part (paint only, the calculation keeps them
 // apart): the Elevated Overseer's torso flesh, whose values differ from its Torso part's (user request 2026-12-07, so
 // its Torso row looks as the other Overseers').
-const FLESH_ALSO = { 'elevated-overseer': { torso: ['torso'] } };
+// The Factory Strider's face plate box (head_armor/face, its part mask), the wiki's Head Body spot: on the head armor, so
+// its Head Armor rows paint it as well (user request 12-09).
+const STRIDER_FACE = ['head_armor/face'];
+const FLESH_ALSO = { 'elevated-overseer': { torso: ['torso'] }, 'factory-strider': { head: STRIDER_FACE, 'head-armor': STRIDER_FACE, 'exposed-head': STRIDER_FACE } };
 // Wiki rows painted with zones of their own (user requests 2026-12-07), in place of their site part's: the Warp Ship's
 // Shield, its bubble an effect piece of the model, hidden by default; the Harvester's lower leg internals, its shins and
 // feet as the wiki's picture shows them (the site part is the lower thigh armor's flesh).
-const ROW_PAINT = { 'warp-ship': { Shield: ['효과:보호막'] },
+// The Factory Strider's Head Body, the box low on its face plate as the wiki's picture marks it, with no see-through
+// head armor (user request 12-09).
+const ROW_PAINT = { 'warp-ship': { Shield: ['효과:보호막'] }, 'factory-strider': { 'Head Body': ['head_body', ...STRIDER_FACE] },
   harvester: { 'Armor Broken: Lower Leg Internals': ['39241507', 'ff9a5522', 'e3f951e2', 'left_lower_leg', 'right_lower_leg', 'back_lower_leg'] } };
 function modelZones(enemy, layers, row) {
   // A part carried only by another model of the enemy (the Factory Strider's Stratagem Scrambler, on the jammer Factory
