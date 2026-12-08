@@ -7,7 +7,6 @@
 //   #/gear?tab=modules&u=<module>   now opens the stratagem view's ship module tab (#/arsenal?tab=modules, user request 2026-11-26)
 import { personalWeapons } from '../../data/personal-weapons.js';
 import { throwableStats } from '../../data/game-catalog.js';
-import { structures } from '../../data/structures.js';
 import { personalProfiles } from '../../data/personal-profiles.js';
 import { weaponImages } from '../../data/weapon-images.js';
 import { attachmentParts, weaponAttachments } from '../../data/weapon-attachments.js';
@@ -25,7 +24,7 @@ import { modeIcon } from '../mode-icons.js';
 import { detailColumns, detailDisclosure, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { warbondChip } from '../warbond-chip.js';
 import { bindTips, tipLabel } from '../tips.js';
-import { GROUPS, groupOf, typeName, weaponById, displayName, orderTypes } from '../gear-shared.js';
+import { GROUPS, groupOf, typeName, weaponById, displayName, orderTypes, oneHanded, holeTier, HOLE_OUTER, HOLE_INNER, HOLE_CONDITIONS } from '../gear-shared.js';
 import { recoilStats, gameErgonomics } from '../recoil-shared.js';
 import { L, T, lang } from '../../core/i18n.js';
 
@@ -44,33 +43,6 @@ const SORTS = [
 
 let root, ctx;
 const state = { tab: 'browse', cat: 'primary', type: '', hand: false, hole: false, q: '', sort: '', detail: null, variant: '', expanded: false };
-// One-handed weapons (wiki infobox trait): fire while jogging or holding a shield or mission item.
-const oneHanded = w => (w.traitTags || []).includes('one-handed');
-// Bug holes, by the demolition data's thresholds: a hit of the outer force (40) closes one from outside,
-// an explosion of the inner force (20) only from inside the hole. Weapon modes (an underbarrel launcher) count.
-const bugHole = structures.find(item => item.id === 'bug-hole');
-const HOLE_OUTER = bugHole.routes.find(route => !route.explosiveOnly).threshold, HOLE_INNER = bugHole.routes.find(route => route.explosiveOnly).threshold;
-// The seeker drones and the Lure Mine cannot be put into a hole on purpose: they close one from inside only
-// when a drone homes in on an enemy by the hole or an enemy steps on a mine set at its mouth (user decision
-// 2026-11-20). They get the conditional tier, with how it happens.
-const HOLE_CONDITIONS = {
-  seeker: L('굴 가까이 있는 적에게 유도되어 굴 안쪽에서 터질 때만 버그 구멍이 닫힙니다. 직접 굴에 넣을 수는 없습니다.', 'Closes a bug hole only when it homes in on an enemy by the hole and explodes inside it; you cannot put it into the hole yourself.'),
-  'anti-tank-seeker': L('굴 가까이 있는 적에게 유도되어 굴 안쪽에서 터질 때만 버그 구멍이 닫힙니다. 직접 굴에 넣을 수는 없습니다.', 'Closes a bug hole only when it homes in on an enemy by the hole and explodes inside it; you cannot put it into the hole yourself.'),
-  'lure-mine': L('굴 입구에 설치해 두고 적이 밟아 굴 안쪽에서 터질 때만 버그 구멍이 닫힙니다.', 'Closes a bug hole only when it is set at the hole\'s mouth and an enemy steps on it, exploding inside.'),
-};
-const HOLE_TIER_CACHE = new Map();
-export const holeTier = w => {
-  if (HOLE_TIER_CACHE.has(w.id)) return HOLE_TIER_CACHE.get(w.id);
-  let tier = null;
-  if (HOLE_CONDITIONS[w.id]) tier = 'conditional';
-  else {
-    const records = [w, ...(w.variants || [])];
-    if (records.some(r => Math.max(r.demolition ?? 0, r.splashDemolition ?? 0) >= HOLE_OUTER)) tier = 'outer';
-    else if (records.some(r => (r.splashDemolition ?? 0) >= HOLE_INNER)) tier = 'inner';
-  }
-  HOLE_TIER_CACHE.set(w.id, tier);
-  return tier;
-};
 const HOLE = {
   outer: [L('굴 파괴', 'Closes bug holes'), L(`철거력 ${HOLE_OUTER} 이상이라 굴 밖에 맞혀도 버그 구멍이 닫힙니다.`, `Demolition force ${HOLE_OUTER}+: closes a bug hole even hitting outside it.`)],
   inner: [L('굴 안쪽 파괴', 'Bug holes from inside'), L(`폭발 철거력 ${HOLE_INNER} 이상이라 굴 안쪽에 넣어 터뜨려야 버그 구멍이 닫힙니다.`, `Blast demolition force ${HOLE_INNER}+: closes a bug hole when it explodes inside.`)],
@@ -685,8 +657,8 @@ function openDetail(id, keepScroll = false) {
 // --- Loadout -----------------------------------------------------------------------
 const SLOT_OF = { primary: 'p', secondary: 's', throwable: 'g' };
 const slotOf = w => SLOT_OF[w.category];
-const loadout = { p: '', s: '', g: '', st: ['', '', '', ''], f: '', shield: true };
-function loadoutQuery() { return { p: loadout.p, s: loadout.s, g: loadout.g, st: loadout.st.some(Boolean) ? loadout.st.join(',') : '', f: loadout.f, sh: loadout.shield ? '' : '0' }; }
+const loadout = { p: '', s: '', g: '', st: ['', '', '', ''], f: '' };
+function loadoutQuery() { return { p: loadout.p, s: loadout.s, g: loadout.g, st: loadout.st.some(Boolean) ? loadout.st.join(',') : '', f: loadout.f }; }
 function loadoutHref(patch) {
   const query = new URLSearchParams(Object.entries({ tab: 'loadout', ...loadoutQuery(), ...patch }).filter(([, v]) => v));
   return `#/gear?${query}`;
@@ -864,7 +836,7 @@ export function update(route) {
     $('#gear-sort', root).value = state.sort;
   } else {
     const valid = (id, cat) => weaponById.get(id)?.category === cat ? id : '';
-    Object.assign(loadout, { p: valid(q.p, 'primary'), s: valid(q.s, 'secondary'), g: valid(q.g, 'throwable'), f: q.f || '', shield: q.sh !== '0' });
+    Object.assign(loadout, { p: valid(q.p, 'primary'), s: valid(q.s, 'secondary'), g: valid(q.g, 'throwable'), f: q.f || '' });
     loadout.st = [...String(q.st || '').split(',').slice(0, 4), '', '', '', ''].slice(0, 4);
   }
   showTab();
