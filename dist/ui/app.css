@@ -1213,10 +1213,9 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .detail-grid.armor-speeds:not(.wb-info) > div:last-child:nth-child(odd) { grid-column: auto; }
 @container page (max-width: 820px) { .detail-grid.armor-speeds { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @container page (max-width: 480px) { .detail-grid.armor-speeds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-/* Health, part health and limb injury on one line (user request 2026-12-08). */
-.detail-grid.armor-health { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.detail-grid.armor-health > div:last-child:nth-child(odd) { grid-column: auto; }
-@container page (max-width: 480px) { .detail-grid.armor-health { grid-template-columns: minmax(0, 1fr); } }
+/* What an injury does, across the box in a smaller size (its values are words; user request 2026-12-08). */
+.detail-grid.armor-injury { grid-template-columns: minmax(0, 1fr); }
+.detail-grid.armor-injury dd { font-size: 19px; }
 .armor-passive-filter { flex-wrap: wrap; }
 .armor-passive-filter .chip { height: 32px; padding: 0 12px; font-size: 13px; }
 .armor-passives { display: grid; gap: 16px; }
