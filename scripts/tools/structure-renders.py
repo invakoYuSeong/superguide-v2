@@ -100,8 +100,7 @@ THUMB_SIDE = 280
 # Monolith's with its effects (_fx), the Detector's with its search beam (_active); and as a second model the Warp
 # Gateway's with its portal lit (_fx) and the landed Warp Ship's with its shield glow (_active).
 RENDER_OF = {"il_teslatower": "il_teslatower_active", "il_laser_tower": "il_laser_tower_active", "il_monolith": "il_monolith_fx", "cy_detector_tower": "cy_detector_tower_active",
-             # The Cooling Tower with its effects off (user request 2026-12-03).
-             "cyborg_cooling_structure": "cyborg_cooling_structure_off",
+             # (The Cooling Tower shows its plain render again, its vents glowing: user request 2026-12-08.)
              # The Fabricators with their effects on, as the HD2 project's viewer shows them first (user request 2026-12-08).
              "cyborg_spawner_factory": "cyborg_spawner_factory_active", "colony_cyborg_spawner": "colony_cyborg_spawner_active"}
 # Models whose front is another side (user requests 2026-12-03): each view taken from the render named here (None: left
@@ -114,8 +113,8 @@ VIEW_FROM = {"il_scrambler_battery": {"front": "side_left", "side": "front", "q3
 EXTRA_MODELS = {"warp-gate": ["il_spawner_fx.glb"], "warp-ship": ["il_encounter_ship_landed_active.glb"],
                 "infested-tower": ["city_bug_spawner_shrieker_74m.glb", "city_bug_spawner_shrieker_108m.glb"]}
 # A thumbnail from another render (user requests 2026-12-08): the Stalker Lair's from the stalker spawner's quarter
-# view, the Shrieker Nest's from its spawner's front.
-THUMB_FROM = {"stalker-lair": "bug_spawner_stalker_q34", "shrieker-nest": "bug_spawner_shrieker_front"}
+# view, the Shrieker Nest's and the Spore Spewer's from their spawners' back.
+THUMB_FROM = {"stalker-lair": "bug_spawner_stalker_q34", "shrieker-nest": "bug_spawner_shrieker_back", "spore-spewer": "bug_fog_generator_back"}
 # Pictures of another model than the 3D one (user request 2026-12-08): the Shrieker Nest as its nest build d.
 PICTURES_OF = {"shrieker-nest": ["bug_spawner_shrieker_nest_d.glb"]}
 # The Cargo Container (closed and open): only the quarter view, no view tabs (user request 2026-12-08).
