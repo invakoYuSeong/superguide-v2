@@ -141,7 +141,7 @@ export default {
   "송신기 판은 철거력 10이면 부서져 소총 사격으로도 하나씩 부술 수 있습니다. 탑 전체는 철거력 30 이상의 공격(예: 퀘이사 캐넌)으로 무너뜨릴 수 있고, 이때 송신기도 함께 부서집니다.": "The transmitter plates break at demolition force 10, so even small arms fire destroys them one by one. The whole tower can be brought down with an attack of demolition force 30 or more (for example the Quasar Cannon), which destroys the transmitters as well.",
   "사이보그 생산 시설 임무의 하위 목표입니다. 지옥폭탄 외에도 철거력 50 공격(휴대용 지옥폭탄, 이글 500kg 폭탄, 궤도 포격 등)으로 부술 수 있습니다. 위키는 궤도 가스·EMS·연막 타격은 탄체를 직접 맞혀야 한다고 적고 있습니다.": "A sub-objective of the Halt Cyborg Production mission. Besides the Hellbomb, a demolition force 50 attack (Portable Hellbomb, Eagle 500kg Bomb, orbital barrages and so on) destroys it. The wiki says the Orbital Gas, EMS and Smoke Strikes need a direct hit with the shell.",
   "철거력 20 이상 공격(대물소총, 레이저 캐넌 등)이면 한 번에 부서집니다. 눈은 장갑 1이라 어떤 무기로도 피해를 줄 수 있지만, 눈 주변은 장갑 5입니다.": "Any attack with demolition force 20 or more (Anti-Materiel Rifle, Laser Cannon and so on) destroys it at once. The eye has armor 1, so any weapon can damage it, but the area around the eye has armor 5.",
-  "철거력 60이 필요해 휴대용 지옥폭탄, 지옥폭탄, SEAF 소형 핵탄두로만 파괴할 수 있습니다. 솔로 사일로는 철거력이 모자랍니다. 주변의 워프 게이트웨이는 따로 부숴야 적이 그만 나옵니다.": "It needs demolition force 60, so only the Portable Hellbomb, the Hellbomb or the SEAF Mini-Nuke can destroy it. The Solo Silo lacks the demolition force. The Warp Gateways around it keep spawning enemies until they are destroyed separately.",
+  "철거력 60이 필요해 휴대용 지옥폭탄, 지옥폭탄, SEAF 소형 핵탄두로만 파괴할 수 있습니다.": "It needs demolition force 60, so only a Portable Hellbomb, a Hellbomb or a SEAF Mini-Nuke can destroy it.",
   "체력 계산은 눈(체력 700, 장갑 1) 기준입니다. 눈을 정면에서 맞히는 조건입니다. 본체는 체력 900, 장갑 5입니다.": "Health math uses the eye (health 700, armor 1). Assumes you hit the eye from the front. The body has 900 health and armor 5.",
   "워프 게이트웨이": "Warp Gateway",
   "게이트 외부": "Gateway Exterior",
@@ -235,5 +235,5 @@ export default {
   "목표 근처에서 지옥폭탄을 호출해 부수는 것이 기본입니다. 휴대용 지옥폭탄이나 SEAF 포병의 소형 핵탄두도 쓸 수 있지만, 모두 가까이 가야 하니 재빨리 설치하세요.": "The usual way is a Hellbomb called in near the objective. A Portable Hellbomb or a SEAF Artillery Mini-Nuke also works, but all of them must get close, so set them up quickly.",
   "헬다이버를 약 250m 안에서 발견하면 레이저를 충전한 뒤 쏩니다. 맞으면 치명적이니 쏘기 전에 엄폐하거나 옆으로 걸어 피하세요. 시야에 들어가지 않는 것이 가장 안전합니다.": "When it spots a Helldiver within about 250 m, it charges its laser and fires. The beam is lethal: take cover or walk sideways before it fires. Staying out of its line of sight is safest.",
   "빔이 멀리까지 닿아 탈것, 특히 엑소슈트가 쉽게 부서집니다.": "The beam reaches far, so vehicles, Exosuits above all, are easily destroyed.",
-  "게이저가 스파이어를 지키고, 둘레의 워프 게이트웨이는 부수기 전까지 적을 계속 내보냅니다.": "Gazers guard the spire, and the Warp Gateways around it keep sending enemies until destroyed.",
+  "게이저가 스파이어를 지키고, 주변의 워프 게이트웨이는 부수기 전까지 적을 계속 내보냅니다.": "Gazers guard the spire, and the Warp Gateways around it keep sending enemies until destroyed.",
 };
