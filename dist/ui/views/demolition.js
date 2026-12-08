@@ -2,7 +2,7 @@
 import { structures, demolitionProfiles, demolitionSource, structureDamageSource } from '../../data/demolition-data.js';
 import { pickerStructureImages } from '../../data/structure-images.js';
 import { structureObjectives } from '../../data/structure-objectives.js';
-import { structureRenders, structureThumbs } from '../../data/structure-renders.js';
+import { structureRenders, structureThumbs, poiRenders } from '../../data/structure-renders.js';
 import { stratagemIcons } from '../../data/stratagem-icons.js';
 import { structureSpawns } from '../../data/game-catalog.js';
 import { stratagems, stratagemById, categories, categoryOf } from '../../core/catalog.js';
@@ -17,7 +17,7 @@ import { GROUPS, groupOf, typeName, displayName } from '../gear-shared.js';
 import { personalNames } from '../../core/search.js';
 import { num, unitText } from '../../core/explain.js';
 import { L, T, lang } from '../../core/i18n.js';
-import { html, raw, render, $, $$, icon, badge, external } from '../dom.js';
+import { html, raw, render, $, $$, icon, badge, external, escape } from '../dom.js';
 import { bindTips, tipLabel } from '../tips.js';
 
 const MAX_FORCE = 60;
@@ -157,14 +157,33 @@ function structureArt(structure) {
   const [src, width, height] = thumb;
   return html`<div class="demo-art"><button class="icon-button hero-zoom" type="button" data-structure-pictures aria-label="${L('썸네일 이미지 크게 보기', 'View the picture large')}" title="${L('썸네일 이미지 크게 보기', 'View the picture large')}">${icon('expand', 16)}</button><img src="${src}" alt="" width="${width}" height="${height}" decoding="async"></div>`;
 }
-function openPictures(structure) {
-  const models = structureRenders[structure.id];
+// The Cargo Container's summary links what it is not (user request 2026-12-08): the bunker two players open and the
+// supply pod one player opens, each word opening their pictures closed and open.
+const POI_LINKS = { container: [['벙커', 'bunker', 'bunker'], ['물자 포드', 'supply pod', 'supply-pod']] };
+const POI_NAMES = { bunker: L('벙커', 'Bunker'), 'supply-pod': L('물자 포드', 'Supply pod') };
+function tipText(structure) {
+  let parts = [T(structure.tip)];
+  for (const [ko, en, id] of POI_LINKS[structure.id] ?? []) {
+    const word = lang === 'en' ? en : ko;
+    parts = parts.flatMap(part => {
+      const at = typeof part === 'string' ? part.indexOf(word) : -1;
+      return at < 0 ? [part] : [part.slice(0, at), html`<button type="button" class="demo-poi-link" data-poi-pictures="${id}">${raw(escape(word))}</button>`, part.slice(at + word.length)];
+    });
+  }
+  return parts.map(part => typeof part === 'string' ? raw(escape(part)) : part);
+}
+function openPictures(structure, poi = null) {
+  const models = poi ? poiRenders[poi] : structureRenders[structure.id];
   if (!models?.length) return;
+  // The Cargo Container's two models are it closed and open too (user request 2026-12-08).
+  const closedOpen = poi || structure.id === 'container';
+  if (poi) structure = { name: POI_NAMES[poi] };
+  const modelName = i => closedOpen ? (i ? L('열림', 'Open') : L('닫힘', 'Closed')) : L(`모델 ${i + 1}`, `Model ${i + 1}`);
   const views = Object.keys(VIEW_NAMES).filter(view => models.some(([, shots]) => shots.some(shot => shot[0] === view))), first = views[0];
   ctx.openSheet(html`<div class="sheet-top"><span>${structure.name} · ${L('2D 이미지', '2D images')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
     <div class="sheet-content image-viewer render-gallery"><h2 id="sheet-title" style="font-size:20px">${structure.name}</h2>
       <div class="demo-images-body" data-model="0" data-view="${first}">
-        ${models.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${models.map((model, i) => html`<button type="button" data-render-model="${i}" aria-pressed="${i === 0}">${L(`모델 ${i + 1}`, `Model ${i + 1}`)}</button>`)}</div>` : ''}
+        ${models.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${models.map((model, i) => html`<button type="button" data-render-model="${i}" aria-pressed="${i === 0}">${modelName(i)}</button>`)}</div>` : ''}
         ${views.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('구도', 'View')}">${views.map(view => html`<button type="button" data-render-view="${view}" aria-pressed="${view === first}">${VIEW_NAMES[view]}</button>`)}</div>` : ''}
         ${models.map(([, shots], i) => shots.map(([view, src, width, height]) => html`<figure data-model="${i}" data-view="${view}"${i === 0 && view === first ? '' : raw(' hidden')}><img src="${src}" alt="${structure.name} · ${VIEW_NAMES[view]}" width="${width}" height="${height}" decoding="async"></figure>`))}
       </div></div>`, { wide: true, label: L(`${structure.name} 2D 이미지`, `${structure.name} 2D images`) });
@@ -206,7 +225,7 @@ function structurePanel(structure) {
   const h = structure.health;
   return html`<section class="panel" style="padding:18px;display:grid;gap:14px" data-faction="${structure.faction}">
     <div style="display:flex;gap:14px;align-items:center">${structureArt(structure)}<div><span class="faction-tag">${structure.faction}</span><h2 style="font-size:22px;font-weight:800">${structure.name}</h2></div></div>
-    <p class="muted">${structure.tip}</p>
+    <p class="muted">${tipText(structure)}</p>
     ${structure.tactics ? html`<details class="fold demo-tactics" data-demo-tactics ${state.tacticsOpen ? raw('open') : ''}><summary><span class="note" style="font-weight:650;color:var(--text)">${L('공략 요령', 'Tactics')}</span></summary><ul class="notes">${structure.tactics.map(line => html`<li>${line}</li>`)}</ul></details>` : ''}
     ${structure.tips ? html`<div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('실전 팁', 'Field tips')}</div><ul class="notes">${structure.tips.map(line => html`<li>${line}</li>`)}</ul></div>` : ''}
     <div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('필요한 철거력', 'Demolition force needed')}</div>${forceScale(structure)}</div>
@@ -423,6 +442,7 @@ export function mount(container, context) {
     else if (target.dataset.gear) { state.gear = target.dataset.gear; state.mode = null; renderResult(); syncUrl(); scrollToResult(); }
     else if (target.dataset.modePick) { state.mode = target.dataset.modePick; renderResult(); syncUrl(); }
     else if (target.hasAttribute('data-structure-pictures')) openPictures(structureById.get(state.structure));
+    else if (target.dataset.poiPictures) openPictures(null, target.dataset.poiPictures);
   });
   root.addEventListener('change', event => {
     if (event.target.dataset.demoPct) { state.hitPct[event.target.dataset.demoPct] = Number(event.target.value); renderResult(); return; }

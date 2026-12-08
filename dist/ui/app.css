@@ -939,6 +939,8 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .demo-images-body img { max-height: 70vh; object-fit: contain; }
 .demo-art { position: relative; flex: none; }
 .demo-art img { width: 140px; height: 110px; object-fit: contain; display: block; margin-left: 22px; }
+.demo-poi-link { padding: 0; border: 0; background: none; font: inherit; color: var(--text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.demo-poi-link:hover, .demo-poi-link:focus-visible { text-decoration-thickness: 2px; }
 .demo-art .hero-zoom { position: absolute; top: -8px; left: -8px; width: 30px; height: 30px; }
 .enemy-hero img { width: 140px; height: 110px; object-fit: contain; }
 .enemy-hero h1 { font-size: 26px; font-weight: 800; margin: 2px 0 6px; }
