@@ -101,20 +101,24 @@ THUMB_SIDE = 280
 # Gateway's with its portal lit (_fx) and the landed Warp Ship's with its shield glow (_active).
 RENDER_OF = {"il_teslatower": "il_teslatower_active", "il_laser_tower": "il_laser_tower_active", "il_monolith": "il_monolith_fx", "cy_detector_tower": "cy_detector_tower_active",
              # (The Cooling Tower shows its plain render again, its vents glowing: user request 2026-12-08.)
+             # The Disruptor battery with its energy beam, as the HD2 project's viewer shows it (user request 2026-12-08).
+             "il_scrambler_battery": "il_scrambler_battery_default",
              # The Fabricators with their effects on, as the HD2 project's viewer shows them first (user request 2026-12-08).
              "cyborg_spawner_factory": "cyborg_spawner_factory_active", "colony_cyborg_spawner": "colony_cyborg_spawner_active"}
 # Models whose front is another side (user requests 2026-12-03): each view taken from the render named here (None: left
-# out). The Disruptor battery faces its far side (side_left), the views turning with it; the Terrorist Memorials face
-# their back, the quarter and three-quarter views rendered from behind by the HD2 project (2026-12-03).
+# out). The Terrorist Memorials face their back, the quarter and three-quarter views rendered from behind by the HD2
+# project (2026-12-03).
 STATUE = {"front": "back", "side": "side_left", "q34": "back_q34", "eye45": "back_eye45"}
-VIEW_FROM = {"il_scrambler_battery": {"front": "side_left", "side": "front", "q34": "q34_left", "eye45": "eye45_left"},
-             "statue_01": STATUE, "statue_02": STATUE, "statue_03": STATUE}
+# (The Disruptor battery shows its plain sides again, from its effects-on renders: user request 2026-12-08.)
+VIEW_FROM = {"statue_01": STATUE, "statue_02": STATUE, "statue_03": STATUE}
 # The Infested Tower also in its two taller builds, as models 2 and 3 (user request 2026-12-08).
 EXTRA_MODELS = {"warp-gate": ["il_spawner_fx.glb"], "warp-ship": ["il_encounter_ship_landed_active.glb"],
                 "infested-tower": ["city_bug_spawner_shrieker_74m.glb", "city_bug_spawner_shrieker_108m.glb"]}
 # A thumbnail from another render (user requests 2026-12-08): the Stalker Lair's from the stalker spawner's quarter
 # view, the Shrieker Nest's and the Spore Spewer's from their spawners' back.
-THUMB_FROM = {"stalker-lair": "bug_spawner_stalker_q34", "shrieker-nest": "bug_spawner_shrieker_back", "spore-spewer": "bug_fog_generator_back"}
+THUMB_FROM = {"stalker-lair": "bug_spawner_stalker_q34", "shrieker-nest": "bug_spawner_shrieker_back", "spore-spewer": "bug_fog_generator_back",
+              # The Disruptor battery keeps its far side's quarter view (user request 2026-12-08).
+              "disruptor-psu": "il_scrambler_battery_q34_left"}
 # Pictures of another model than the 3D one (user request 2026-12-08): the Shrieker Nest as its nest build d.
 PICTURES_OF = {"shrieker-nest": ["bug_spawner_shrieker_nest_d.glb"]}
 # The Cargo Container (closed and open): only the quarter view, no view tabs (user request 2026-12-08).
