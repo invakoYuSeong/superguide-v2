@@ -1,0 +1,33 @@
+{
+ "file": "cha_exomech_melee.glb",
+ "size": 2048,
+ "uv": "uv1",
+ "zones": [
+  "6c40f976",
+  "back_leg",
+  "back_leg#24",
+  "boss_armor_left",
+  "boss_armor_right",
+  "boss_head",
+  "boss_weakspot_right",
+  "default",
+  "e073cc3f",
+  "left_arm",
+  "left_arm_weakspot",
+  "left_collar",
+  "left_hip",
+  "left_leg",
+  "left_lower_arm",
+  "left_upper_leg",
+  "pilot",
+  "pilot_seat",
+  "pilot_seat_weakspot",
+  "right_arm",
+  "right_arm_weakspot",
+  "right_collar",
+  "right_hip",
+  "right_leg",
+  "right_lower_arm",
+  "right_upper_leg"
+ ]
+}
