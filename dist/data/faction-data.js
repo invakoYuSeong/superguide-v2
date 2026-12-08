@@ -27,7 +27,7 @@ export const factionAimTargets = {
 export const factionTactics = {
   'obtruder:autocannon:flak': {
     title: '대공포탄 모드로 비행 드론 무리 대응',
-    body: '위키가 효과적인 대응으로 제시합니다. 처치 탄수는 파편 30개 중 기본 20%(6개)가 맞는다고 본 값이며, 사망 시 연쇄 폭발은 넣지 않습니다.',
+    body: '처치 탄수는 파편 30개 중 기본 20%(6개)가 맞는다고 본 값이며, 사망 시 연쇄 폭발은 넣지 않습니다.',
     source: wiki('Obtruder#Tactical_Information'),
   },
   // hits: the count the card headline shows, the wiki tactic's (user request 2026-11-27).
@@ -39,7 +39,7 @@ export const factionTactics = {
   },
   'fleshmob:autocannon:flak': {
     title: '대공포탄 모드로 폭발·파편 피해 활용',
-    body: '위키가 효과적인 대응 무기로 제시한 모드입니다. 처치 탄수는 파편 30개 중 기본 20%(6개)가 같은 부위에 맞는다고 본 값이며, 여러 부위에 함께 맞는 피해는 더하지 않습니다.',
+    body: '처치 탄수는 파편 30개 중 기본 20%(6개)가 같은 부위에 맞는다고 본 값이며, 여러 부위에 함께 맞는 피해는 더하지 않습니다.',
     source: wiki('Fleshmob#Tactical_Information'),
   },
 };
@@ -59,7 +59,7 @@ export const factionGuides = [
       unit('nursing-spewer', '나타날 때 포자 구름으로 작은 버그를 가립니다. 머리가 약점이고, 장갑 없는 엉덩이는 폭발 저항이 없어 폭발이 잘 통합니다.', ['head']),
       unit('stalker', '스토커 둥지 근처에서 위장한 채 따라와 옆이나 뒤에서 덮칩니다. 체력의 절반을 잃으면 물러나 위장하고 회복하니 한 번에 끝내세요.', ['head']),
       unit('behemoth', '난이도 10에서는 일반 차저 대부분이 차저 베히모스로 바뀝니다. 돌진은 단단한 지형에 부딪힐 때까지 멈추지 않으니 옆으로 피하세요.', ['head']),
-      unit('impaler', '촉수 3개를 땅에 박아 공격하며, 이때 드러나는 머리를 맞히면 가장 빨리 처치합니다. 아래 탄수는 머리가 가려져 있을 때 위키가 다음으로 권하는 다리 장갑 경로입니다.', ['leg-armor']),
+      unit('impaler', '촉수 3개를 땅에 박아 공격하며, 이때 드러나는 머리를 맞히면 가장 빨리 처치합니다. 아래 탄수는 머리가 가려져 있을 때 다음으로 좋은 다리 장갑 경로입니다.', ['leg-armor']),
       unit('bile-titan', '25~30m 거리에서 담즙을 뿜고 가까이서는 짓밟습니다. 거의 온몸이 장갑 4라 대전차 무기로 머리를 노리세요.', ['head'])] },
   { id: 'predator', side: 'terminid', name: '프레데터 변종', en: 'Predator Strain', source: wiki('Predator_Strain'),
     intro: '기습과 추격에 대비하세요. 접근하는 변종의 몸통에 연사하거나 큰 표적에 직접 화력을 넣는 대응을 고릅니다.',
@@ -83,8 +83,8 @@ export const factionGuides = [
       unit('spore-charger', '포자 구름으로 주변 시야를 가리며, 고난이도에서는 버그 출몰과 함께 구름이 나타납니다. 유도 무기나 궤도 레일캐넌·이글 110mm 로켓 포드 같은 표적 지정 스트라타젬이 유용합니다.', ['head'])] },
   { id: 'noxious', side: 'terminid', name: '녹셔스 변종', en: 'Noxious Strain', source: wiki('Noxious_Strain'), checkedAt: '2026-11-09',
     intro: '물리면 독이 쌓여 6초 동안 피해를 받고, 3중첩부터는 질주할 수 없습니다. 공식 공지는 스캐빈저에 산탄총·화염방사기·수류탄을, 스퓨어에 장갑 없는 복부 공격을 권합니다.',
-    coverage: '녹셔스 스캐빈저와 스퓨어 두 유닛을 안내합니다. 위키 전술 정보가 아직 비어 있어 공식 공지를 기준으로 합니다.',
-    units: [unit('noxious-scavenger', '물 때마다 독이 1중첩 쌓입니다. 현재 위키의 부위 수치는 일반 스캐빈저와 같습니다.', ['body']),
+    coverage: '녹셔스 스캐빈저와 스퓨어 두 유닛을 안내합니다.',
+    units: [unit('noxious-scavenger', '물 때마다 독이 1중첩 쌓입니다. 부위 수치는 일반 스캐빈저와 같습니다.', ['body']),
       unit('noxious-spewer', '물 때마다 독이 2중첩 쌓입니다. 복부가 터지면 주변을 묶는 거미줄 폭발이 일어납니다. 최소 난이도 5부터 등장합니다.', ['butt'])] },
   { id: 'automaton-base', side: 'automaton', name: '기본', en: 'Legion', checklist: false, source: wiki('Automatons'), checkedAt: '2026-11-23',
     intro: '멀리서 쏘는 적과 장갑이 두꺼운 적이 많습니다. 엄폐물을 활용하고, 중형 봇을 맞힐 정밀 무기와 대전차 화력을 함께 준비하세요.',

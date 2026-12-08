@@ -62,10 +62,11 @@ const bleedLines = row => {
   return html`${L(`출혈 체력 ${num(row.bleed.hp)}`, `Constitution ${num(row.bleed.hp)}`)}<br>${L(`초당 ${num(row.bleed.perSecond)}씩 감소 · ${about}${num(shown)}초 뒤 ${row.fatal === 'no' ? '소진' : '죽음'}`, `-${num(row.bleed.perSecond)}/s · ${row.fatal === 'no' ? 'gone' : 'dies'} in ${about}${num(shown)} s`)}`;
 };
 const anatomyCells = (enemy, row) => {
-  const hp = row.official ? html`${num(row.official.hp)}<small>${L(`공식 패치 ${row.official.source.match(/^Patch ([\d.]+)/)?.[1] ?? ''} 값 · 위키 표 ${num(row.hp)}`, `official patch ${row.official.source.match(/^Patch ([\d.]+)/)?.[1] ?? ''} · wiki table ${num(row.hp)}`)}</small>`
+  const hp = row.official ? num(row.official.hp)
     : row.hp != null ? html`${num(row.hp)}${row.hpDefault != null ? html`<small>${L(`난이도 ${row.hpFrom}부터 · 기본 ${num(row.hpDefault)}`, `from difficulty ${row.hpFrom} · default ${num(row.hpDefault)}`)}</small>` : ''}`
     : row.hpText === 'main' ? L('본체', 'Main') : row.hpText === 'main-hull' ? L('본체(차체)', 'Main (Hull)') : row.hpText === 'main-turret' ? L('본체(포탑)', 'Main (Turret)') : row.hpText === 'infinite' ? L('무한', 'Infinite') : row.hpText;
-  const game = (key, text, format = num) => row.game?.[key] == null ? text : html`${text}<small>${L(`게임 데이터 값 · 위키 표 ${format(row.game[key])}`, `game data · wiki table ${format(row.game[key])}`)}</small>`;
+  // The shown value alone, without where it came from (user request 2026-12-08).
+  const game = (key, text) => text;
   return {
     hp: game('hp', hp), armor: game('armor', dash(row.armor)), durability: game('durability', dash(row.durability, pct), pct), exdr: game('exdr', dash(row.exdr, pct), pct), toMain: game('toMain', dash(row.toMain, pct), pct),
     cap: row.cap == null ? '-' : row.cap ? L('예', 'Yes') : L('아니오', 'No'),
@@ -98,7 +99,7 @@ function anatomyNotes(enemy, row) {
   // An energy shield's row says nothing more (user request 2026-12-07); a carried shield's says the counts go round it.
   if (row.omitted && row.name === 'Shield') { if (!energyShield(enemy)) notes.push(L('횟수 계산은 방패를 피해서 맞히는 기준', 'Shot counts assume hits that get past the shield')); }
   else if (row.omitted && row.name === 'Pilot') notes.push(L('횟수 계산은 아래 조종사 부위별로 함', 'Shot counts use the pilot parts below'));
-  else if (row.omitted && row.name === 'Rockets') notes.push(L('위키에 기폭 즉사 버그가 있다고 적혀 있어 횟수 계산에서 뺌', 'Left out of the shot counts: the wiki notes a bug in the detonation kill'));
+  else if (row.omitted && row.name === 'Rockets') notes.push(L('기폭 즉사 버그가 있어 횟수 계산에서 뺌', 'Left out of the shot counts: the detonation kill is bugged'));
   else if (row.omitted) notes.push(L('횟수 계산에서 뺀 부위', 'Left out of the shot counts'));
   return notes.filter(Boolean);
 }
@@ -124,7 +125,7 @@ export function partInfo(enemy, partsOpen = false) {
       <thead><tr><th scope="col">${L('위치', 'Location')}</th>${ANATOMY_COLUMNS.map(([, label, tip]) => html`<th scope="col">${tipLabel(label, tip)}</th>`)}</tr></thead>
       <tbody>${rows}</tbody>
     </table></div>
-    <p class="sources">${external(`${enemy.source}#Anatomy`, L('위키 Anatomy', 'Wiki Anatomy'))}<span>${L(`위키 판 ${table.revision}`, `wiki revision ${table.revision}`)}</span></p>
+    <p class="sources">${external(`${enemy.source}#Anatomy`, L('위키 Anatomy', 'Wiki Anatomy'))}</p>
   </details>`;
 }
 
@@ -201,8 +202,8 @@ function partPhotos(enemy, target) {
   return photo ? [{ ...photo, stage: 'initial' }] : [];
 }
 // The source line under a photo: the wiki image's link, or what a render or capture is.
-const photoSource = photo => photo.kind === 'capture' ? L('위키에 이 부위의 이미지가 없어 이 사이트의 3D 모델로 그렸습니다.', "The wiki has no image of this part: drawn from this site's 3D model.")
-  : photo.kind === 'render' ? L('위키에 이 부위의 이미지가 없어 게임 모델 그림을 보여 줍니다.', 'The wiki has no image of this part: a render of the game model.')
+const photoSource = photo => photo.kind === 'capture' ? L('이 사이트의 3D 모델로 그린 그림입니다.', "Drawn from this site's 3D model.")
+  : photo.kind === 'render' ? L('게임 모델 그림입니다.', 'A render of the game model.')
   : external(photo.source, L('위키 원본 이미지', 'Original wiki image'));
 
 export function photoButton(enemy, target) {
@@ -342,15 +343,15 @@ export function anatomySheet(enemy, index) {
     label: `${T(enemy.name)} ${row.name} ${L('부위 정보', 'part info')}`,
     content: html`<div class="sheet-top"><span>${L('부위 정보', 'Part info')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
       <div class="sheet-content image-viewer"><h2 id="sheet-title" style="font-size:20px">${enemy.name} · ${name}</h2>
-      ${lang === 'en' ? '' : html`<p class="faint">${L('위키 이름', 'Wiki name')}: ${row.name}${row.count ? ` (${row.count})` : ''}</p>`}
+      ${lang === 'en' ? '' : html`<p class="faint">${L('영문 이름', 'English name')}: ${row.name}${row.count ? ` (${row.count})` : ''}</p>`}
       ${tips.map(tip => html`<p class="muted">${tip}</p>`)}${notes.map(note => html`<p class="muted">${note}</p>`)}
       ${photo ? viewTabs([['photo', L('2D 사진', '2D photo'), photo.kind === 'capture'
         ? html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${name} — 색칠된 영역이 이 부위`, `${T(enemy.name)} ${row.name} — the colored area is this part`)}" width="${photo.width}" height="${photo.height}" decoding="async"></figure>`
         : photo.kind === 'render'
         ? html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} 게임 모델 · ${name}`, `${T(enemy.name)} game model · ${row.name}`)}" width="${photo.width}" height="${photo.height}" decoding="async"></figure>`
         : html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${name} — 색칠된 영역이 이 부위`, `${T(enemy.name)} ${row.name} — the colored area is this part`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${external(photo.source, L('위키 원본 이미지', 'Original wiki image'))}</span></figure>`], ['model', L('3D 모델', '3D model'), anatomyModel(enemy, row)]])
-        : html`${html`<p class="faint">${L('위키에 이 부위의 이미지가 없습니다.', 'The wiki has no image of this part.')}</p>`}${anatomyModel(enemy, row)}`}
+        : html`${html`<p class="faint">${L('이 부위의 이미지가 없습니다.', 'No image of this part.')}</p>`}${anatomyModel(enemy, row)}`}
       <dl class="anatomy-facts">${ANATOMY_COLUMNS.slice(1).map(([key, label, tip]) => html`<div><dt>${label}</dt><dd><b>${cells[key]}</b><p>${tip}</p></dd></div>`)}</dl>
-      <p class="sources" style="margin-top:12px">${external(`${enemy.source}#Anatomy`, L('위키 Anatomy', 'Wiki Anatomy'))}<span>${L(`위키 판 ${enemyAnatomy[enemy.id].revision}`, `wiki revision ${enemyAnatomy[enemy.id].revision}`)}</span></p></div>`,
+      <p class="sources" style="margin-top:12px">${external(`${enemy.source}#Anatomy`, L('위키 Anatomy', 'Wiki Anatomy'))}</p></div>`,
   };
 }

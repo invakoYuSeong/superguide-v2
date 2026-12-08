@@ -652,7 +652,7 @@ const statGrid = (item, effects = [], expanded = false) => {
   const firstPod = load?.ammo != null && gun?.magazine < load.ammoBase ? load.ammo - (load.ammoBase - gun.magazine) : null;
   const sentryCells = !gun ? [] : [
     rpm != null ? { label: L('연사', 'Fire rate'), text: gun.rpmApprox ? L(`약 ${num(rpm)}`, `~${num(rpm)}`) : num(rpm),
-      caption: [L('분당 발수', 'Rounds per minute'), gun.rpm != null && gun.rpmData != null && gun.rpmData !== gun.rpm ? L(`게임 데이터 ${num(gun.rpmData)}`, `Game data ${num(gun.rpmData)}`) : ''].filter(Boolean).join(' · ') } : null,
+      caption: [L('분당 발수', 'Rounds per minute'), ''].filter(Boolean).join(' · ') } : null,
     load?.ammo != null ? { label: L('탄약', 'Ammo'), text: num(load.ammo), unit: L('발', ''),
       caption: [moduleNote(load.ammo, load.ammoBase, load.ammoModules) || L('설치 1회에 쏘는 양', 'Fired per deployment'),
         on && firstPod != null && firstPod !== gun.magazine ? L(`모듈은 첫 탄창에만 적용`, 'The module fills only the first load') : '',

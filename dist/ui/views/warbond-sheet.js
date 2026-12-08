@@ -122,7 +122,7 @@ export function pageBlock(page, warbond, tier = '') {
       <span class="faint">${unlock}</span>
       <span class="wb-page-total">${page.cost != null ? html`${L('합계', 'Total')} ${medals(page.cost)}` : html`${L('합계', 'Total')} ${unconfirmed()}`}</span></div>
     <ul class="wb-board ${placed ? '' : 'is-unplaced'}" data-tier="${warbond.tier}" style="--wb-cols: ${warbondBoard.cols}; --wb-rows: ${warbondBoard.rows}">${page.items.map((item, i) => tile(item, warbond.id, { placed, cell: `${page.number}-${i + 1}`, tier }))}</ul>
-    ${placed ? '' : html`<p class="faint">${L('위키의 타일 배치가 5×3 칸과 맞지 않아 순서대로 놓았습니다(배치 미확인).', 'The wiki tile layout does not fit the 5×3 board, so the tiles are listed in order (layout unconfirmed).')}</p>`}</section>`;
+${placed ? '' : html`<p class="faint">${L('타일 배치를 알 수 없어 순서대로 놓았습니다(배치 미확인).', 'The tile layout is unknown, so the tiles are listed in order (layout unconfirmed).')}</p>`}</section>`;
 }
 
 export function detailContent(warbond, tier = '') {
@@ -135,7 +135,7 @@ export function detailContent(warbond, tier = '') {
     <dl class="detail-grid wb-info">
       ${fact(L('출시일', 'Release date'), warbond.date || unconfirmedText())}
       ${fact(L('가격', 'Price'), sc(warbond.price))}
-      ${fact(L('모든 항목 구매', 'Every item'), warbond.totalCost != null ? medals(warbond.totalCost) : unconfirmedText(), L('위키 인포박스 합계 (항목 비용 합과 대조)', 'Wiki infobox total (checked against the item costs)'))}
+      ${fact(L('모든 항목 구매', 'Every item'), warbond.totalCost != null ? medals(warbond.totalCost) : unconfirmedText())}
       ${fact(L('모든 페이지 해금', 'Unlock every page'), warbond.allPages != null ? medals(warbond.allPages) : unconfirmedText(), L('이 전쟁 채권에서 사용한 메달 누계', 'Medals spent in this warbond'))}
       ${fact(L('슈퍼 크레딧 회수', 'Super Credits inside'), warbond.creditClaim == null ? unconfirmedText() : warbond.creditClaim === 0 ? L('없음', 'None') : sc(warbond.creditClaim), L('항목으로 얻는 슈퍼 크레딧 합계', 'Super Credits you can claim as items'))}
       ${fact(L('무기 · 스트라타젬', 'Weapons · stratagems'), html`${count(warbond.counts.weapons)}<small> · </small>${count(warbond.counts.stratagems)}`, L('누르면 이 창에서 상세 보기', 'Tap one to view its details here'))}

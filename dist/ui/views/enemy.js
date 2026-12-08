@@ -91,7 +91,7 @@ const rangeFor = mode => (fallsWithRange(mode) && hitsDirect(mode) ? state.dista
 // request 2026-11-26), scattering bomblets and fragments at 20 %; the data's own default wins when present.
 const HIT_KINDS = {
   pellets: { noun: L('펠릿', 'pellets'), unit: L('개', ''), per: L('한 발에', 'per shot'), pct: 50, why: L('펠릿은 퍼지므로 기본은 절반(반올림)이 맞는다고 계산합니다. 가까이서 큰 부위를 쏘면 더 맞고, 멀거나 작은 부위면 덜 맞으니 명중률을 바꿔 다시 볼 수 있습니다.', 'Pellets spread, so by default half of them (rounded) hit. Close up on a big part more land, at range or on a small part fewer, so you can change the hit rate to check again.') },
-  arcs: { noun: L('아크', 'arcs'), unit: L('회', ''), per: L('한 발에', 'per shot'), pct: 100, why: L('기본은 아크가 모두 이 적에게 닿는다고 계산합니다(위키 피해 수치와 같은 기준). 주변 적에게 튀면 일부만 맞습니다.', 'By default every arc reaches this enemy (the same basis as the wiki damage numbers). Arcs that jump to nearby enemies mean fewer hits.') },
+  arcs: { noun: L('아크', 'arcs'), unit: L('회', ''), per: L('한 발에', 'per shot'), pct: 100, why: L('기본은 아크가 모두 이 적에게 닿는다고 계산합니다. 주변 적에게 튀면 일부만 맞습니다.', 'By default every arc reaches this enemy (the same basis as the wiki damage numbers). Arcs that jump to nearby enemies mean fewer hits.') },
   bomblets: { noun: L('자탄', 'bomblets'), unit: L('개', ''), per: L('한 발에', 'per shot'), pct: 20, why: L('자탄은 넓게 흩어져 한 부위에 다 맞는 일이 드물어 기본은 20%로 계산합니다. 0%는 주탄만 계산합니다.', 'Bomblets scatter widely and rarely all hit one part, so the default is 20%. 0% counts the main projectile only.') },
   shrapnel: { noun: L('파편', 'fragments'), unit: L('개', ''), per: L('폭발 1회에', 'per explosion'), pct: 20, why: L('파편은 사방으로 흩어져 기본은 20%로 계산합니다. 0%로 두면 파편을 빼고 직격·폭발만 계산합니다.', 'Fragments fly in every direction, so the default is 20%. At 0% only the impact and explosion are counted.') },
 };
@@ -326,7 +326,7 @@ function rankRow(entry, selected, large = false, noFatal = false) {
   let part = '', hits = html`<span class="hits dim">—</span>`, tag = '';
   if (status === 'route') {
     const outcome = outcomeOf(entry.best);
-    const aside = entry.reference ? L(`위키 전술: ${entry.reference.target} ${entry.reference.hits}${unit}`, `Wiki tactic: ${T(entry.reference.target)} ${entry.reference.hits}${unitOf(entry.mode, entry.reference.hits).unit}`)
+    const aside = entry.reference ? L(`전술: ${entry.reference.target} ${entry.reference.hits}${unit}`, `Tactic: ${T(entry.reference.target)} ${entry.reference.hits}${unitOf(entry.mode, entry.reference.hits).unit}`)
       : entry.spear ? L('직접 락온 불가 · 참고값', 'No direct lock-on · reference only')
       : entry.best.accumulated ? L('누적 처치 · 덩어리를 차례로 터뜨림', 'Cumulative kill · pop the lumps in turn')
       : entry.best.blastRoute ? L('폭발이 주변 부위에도 닿는 것까지 합산', 'Counts the parts around it the blast also hits')
@@ -450,7 +450,7 @@ function partCard(row, enemy, mode, isBest) {
 function wikiReferenceBlock(reference, unit) {
   if (!reference) return '';
   const x = reference.explanation;
-  return html`<div class="callout info wiki-ref"><h3>${L(`위키 전술: ${reference.target} 명중 시 ${num(reference.hits)}${unit} ${outcomeOf({ outcome: reference.outcome, target: {} }).label}`, `Wiki tactic: ${num(reference.hits)}${unit} on ${T(reference.target)} · ${outcomeOf({ outcome: reference.outcome, target: {} }).label}`)}</h3>
+  return html`<div class="callout info wiki-ref"><h3>${L(`전술: ${reference.target} 명중 시 ${num(reference.hits)}${unit} ${outcomeOf({ outcome: reference.outcome, target: {} }).label}`, `Tactic: ${num(reference.hits)}${unit} on ${T(reference.target)} · ${outcomeOf({ outcome: reference.outcome, target: {} }).label}`)}</h3>
     <p>${reference.note}</p>
     ${x ? html`<details class="disclosure" style="margin-top:8px"><summary>${L('왜 가능한가 — 여러 부위 동시 피격 가정', 'Why it works — assumes several parts are hit at once')}</summary><div>
       <p>${x.intro}</p><ul class="notes">${x.attacks.map(item => html`<li>${item}</li>`)}</ul>

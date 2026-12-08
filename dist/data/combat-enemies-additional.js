@@ -77,7 +77,7 @@ export const additionalEnemies = [
       "exdr": 0,
       "constitution": 0
     },
-    "note": "담즙을 뱉어 이동을 방해하는 소형 유닛입니다. 위키는 머리와 각 다리를 치명 부위로 표시하며, 스캐빈저의 다리 판정과 다릅니다.",
+    "note": "담즙을 뱉어 이동을 방해하는 소형 유닛입니다. 머리와 각 다리가 치명 부위이며, 스캐빈저의 다리 판정과 다릅니다.",
     "spearLock": false,
     "parts": [
       {
@@ -138,7 +138,7 @@ export const additionalEnemies = [
       "exdr": 0,
       "constitution": 0
     },
-    "note": "도약하는 소형 유닛입니다. 몸통을 따라가며 사격하세요. 위키는 머리와 각 다리를 치명 부위로 표시합니다.",
+    "note": "도약하는 소형 유닛입니다. 몸통을 따라가며 사격하세요. 머리와 각 다리가 치명 부위입니다.",
     "spearLock": false,
     "parts": [
       {
@@ -260,7 +260,7 @@ export const additionalEnemies = [
       "exdr": 0,
       "constitution": 0
     },
-    "note": "녹셔스 변종의 스캐빈저입니다. 일반 스캐빈저보다 빠르고, 물면 이동이 느려지는 독에 걸립니다. 위키 부위 표는 일반 스캐빈저와 같으며 위키 문서는 아직 작성 중입니다. 독 지속 피해는 계산에 넣지 않습니다.",
+    "note": "녹셔스 변종의 스캐빈저입니다. 일반 스캐빈저보다 빠르고, 물면 이동이 느려지는 독에 걸립니다. 독 지속 피해는 계산에 넣지 않습니다.",
     "spearLock": false,
     "parts": [
       {
@@ -460,7 +460,7 @@ export const additionalEnemies = [
         "toMain": 65,
         "overflowCap": true,
         "effect": "kill",
-        "tip": "위키에서 치명 부위로 표시한 다리 한쪽을 직접 맞히는 경로입니다.",
+        "tip": "치명 부위인 다리 한쪽을 직접 맞히는 경로입니다.",
         "sourcePart": "Legs (2)"
       }
     ]
@@ -521,7 +521,7 @@ export const additionalEnemies = [
         "toMain": 100,
         "overflowCap": true,
         "effect": "kill",
-        "tip": "적 기준 왼팔을 노리세요. 위키는 왼팔 파괴를 치명 판정으로 표시합니다.",
+        "tip": "적 기준 왼팔을 노리세요. 왼팔을 부수면 처치됩니다.",
         "sourcePart": "Left Arm"
       },
       {
@@ -547,7 +547,7 @@ export const additionalEnemies = [
         "toMain": 65,
         "overflowCap": true,
         "effect": "kill",
-        "tip": "위키에서 치명 부위로 표시한 다리 한쪽을 직접 맞히는 경로입니다.",
+        "tip": "치명 부위인 다리 한쪽을 직접 맞히는 경로입니다.",
         "sourcePart": "Leg (2)"
       }
     ]
@@ -620,7 +620,7 @@ export const additionalEnemies = [
         "toMain": 65,
         "overflowCap": true,
         "effect": "kill",
-        "tip": "위키에서 치명 부위로 표시한 다리 한쪽을 직접 맞히는 경로입니다.",
+        "tip": "치명 부위인 다리 한쪽을 직접 맞히는 경로입니다.",
         "sourcePart": "Legs (2)"
       }
     ]
@@ -696,7 +696,7 @@ export const additionalEnemies = [
         "toMain": 65,
         "overflowCap": true,
         "effect": "kill",
-        "tip": "위키에서 치명 부위로 표시한 다리 한쪽을 직접 맞히는 경로입니다.",
+        "tip": "치명 부위인 다리 한쪽을 직접 맞히는 경로입니다.",
         "sourcePart": "Legs (2)"
       },
       {
@@ -709,7 +709,7 @@ export const additionalEnemies = [
         "toMain": 50,
         "overflowCap": false,
         "effect": "kill",
-        "tip": "오른팔입니다. 위키가 치명 부위로 표시해, 부수면 처치됩니다.",
+        "tip": "오른팔입니다. 치명 부위라 부수면 처치됩니다.",
         "sourcePart": "Right Arm"
       }
     ]
@@ -782,7 +782,7 @@ export const additionalEnemies = [
         "toMain": 65,
         "overflowCap": true,
         "effect": "kill",
-        "tip": "위키에서 치명 부위로 표시한 다리 한쪽을 직접 맞히는 경로입니다.",
+        "tip": "치명 부위인 다리 한쪽을 직접 맞히는 경로입니다.",
         "sourcePart": "Legs (2)"
       },
       {
@@ -869,7 +869,7 @@ export const additionalEnemies = [
         "toMain": 65,
         "overflowCap": true,
         "effect": "kill",
-        "tip": "위키에서 치명 부위로 표시한 다리 한쪽을 직접 맞히는 경로입니다.",
+        "tip": "치명 부위인 다리 한쪽을 직접 맞히는 경로입니다.",
         "sourcePart": "Legs (2)"
       }
     ]
@@ -966,7 +966,7 @@ export const additionalEnemies = [
         "toMain": 65,
         "overflowCap": true,
         "effect": "kill",
-        "tip": "위키에서 치명 부위로 표시한 다리 한쪽을 직접 맞히는 경로입니다.",
+        "tip": "치명 부위인 다리 한쪽을 직접 맞히는 경로입니다.",
         "sourcePart": "Legs (2)"
       }
     ]
@@ -1046,7 +1046,7 @@ export const additionalEnemies = [
         "toMain": 65,
         "overflowCap": true,
         "effect": "kill",
-        "tip": "위키에서 치명 부위로 표시한 다리 한쪽을 직접 맞히는 경로입니다.",
+        "tip": "치명 부위인 다리 한쪽을 직접 맞히는 경로입니다.",
         "sourcePart": "Legs (2)"
       },
       {
@@ -1133,7 +1133,7 @@ export const additionalEnemies = [
         "toMain": 65,
         "overflowCap": true,
         "effect": "kill",
-        "tip": "위키에서 치명 부위로 표시한 다리 한쪽을 직접 맞히는 경로입니다.",
+        "tip": "치명 부위인 다리 한쪽을 직접 맞히는 경로입니다.",
         "sourcePart": "Legs (2)"
       },
       {
@@ -1220,7 +1220,7 @@ export const additionalEnemies = [
         "toMain": 65,
         "overflowCap": true,
         "effect": "kill",
-        "tip": "위키에서 치명 부위로 표시한 다리 한쪽을 직접 맞히는 경로입니다.",
+        "tip": "치명 부위인 다리 한쪽을 직접 맞히는 경로입니다.",
         "sourcePart": "Legs (2)"
       },
       {
@@ -1307,7 +1307,7 @@ export const additionalEnemies = [
         "toMain": 65,
         "overflowCap": true,
         "effect": "kill",
-        "tip": "위키에서 치명 부위로 표시한 다리 한쪽을 직접 맞히는 경로입니다.",
+        "tip": "치명 부위인 다리 한쪽을 직접 맞히는 경로입니다.",
         "sourcePart": "Legs (2)"
       },
       {
@@ -1404,7 +1404,7 @@ export const additionalEnemies = [
         "toMain": 65,
         "overflowCap": true,
         "effect": "kill",
-        "tip": "위키에서 치명 부위로 표시한 다리 한쪽을 직접 맞히는 경로입니다.",
+        "tip": "치명 부위인 다리 한쪽을 직접 맞히는 경로입니다.",
         "sourcePart": "Legs (2)"
       }
     ]
@@ -1431,7 +1431,7 @@ export const additionalEnemies = [
       "exdr": 0,
       "constitution": 0
     },
-    "note": "군집으로 비행하며 플라스마를 발사하는 와처 변종입니다. 본체 체력은 400이며 눈·날개 하나의 파괴는 처치가 아닙니다. 위키가 설명하는 눈·몸체·본체의 중첩 명중과 사망 시 연쇄 폭발은 단일 부위 계산에 합산하지 않습니다.",
+    "note": "군집으로 비행하며 플라스마를 발사하는 와처 변종입니다. 본체 체력은 400이며 눈·날개 하나의 파괴는 처치가 아닙니다. 눈·몸체·본체의 중첩 명중과 사망 시 연쇄 폭발은 단일 부위 계산에 합산하지 않습니다.",
     "spearLock": false,
     "parts": [
       {
