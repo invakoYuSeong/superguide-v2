@@ -71,7 +71,8 @@ const VIEW_SLICES = {
   gear: { areas: ['area:gear', 'area:warbonds', 'area:stratagems', 'area:enemies'], names: ['names:personal', 'names:attachments', 'names:warbonds', 'names:stratagems', 'names:superstore'] },
   'gear-armor': { areas: ['area:armor', 'area:warbonds'], names: ['names:armor', 'names:warbonds'] },
   'gear-boosters': { areas: ['area:warbonds'], names: ['names:boosters', 'names:warbonds'] },
-  'gear-loadout': { areas: ['area:enemies', 'area:gear', 'area:stratagems', 'area:factions'], names: ['names:stratagems', 'names:personal', 'names:factions'] },
+  // area:demolition: structure names for the demolition block.
+  'gear-loadout': { areas: ['area:enemies', 'area:gear', 'area:stratagems', 'area:factions', 'area:demolition'], names: ['names:stratagems', 'names:personal', 'names:factions'] },
   enemy: { areas: ['area:enemies', 'area:gear', 'area:stratagems', 'area:factions'], names: ['names:stratagems', 'names:personal', 'names:factions', 'names:enemy-pages'] },
   'enemy-extra': { areas: ['area:enemies'], names: ['names:enemy-weapons'] },
   demolition: { areas: ['area:demolition', 'area:stratagems', 'area:gear', 'area:enemies'], names: ['names:stratagems', 'names:personal', 'names:objectives'] },

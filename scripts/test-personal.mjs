@@ -641,6 +641,14 @@ for (const gap of fixes) {
   ok([...counts.values()].every(count => count <= 2), 'per-position limit');
 }
 eq(suggestFixes({}, 'terminid', { limit: 0 }).every(gap => !gap.replacements.length), true);
+// options.allowed (the loadout check's 'owned gear only', 2026-12-08) keeps every candidate within the allowed gear.
+{
+  const basic = new Set(['liberator', 'peacemaker', 'high-explosive', 'machine-gun', 'eat-17', 'recoilless-rifle', 'autocannon', 'quasar-cannon']);
+  const limited = suggestFixes({ primary: 'liberator' }, 'automaton', { limit: 3, allowed: id => basic.has(id) }).flatMap(gap => gap.replacements);
+  ok(limited.every(replacement => basic.has(replacement.weaponId)), 'allowed limits the replacements');
+  ok(fixes.flatMap(gap => gap.replacements).some(replacement => !basic.has(replacement.weaponId)), 'without allowed, other gear is suggested too');
+  eq(suggestFixes({ primary: 'liberator' }, 'automaton', { limit: 2, allowed: null }), fixes, 'allowed: null changes nothing');
+}
 eq(loadoutView({ p: fixed.primary, s: fixed.secondary, g: fixed.throwable, st: fixed.stratagems, f: fixed.faction }, fixed.faction).gaps, [], 'gear short-key adapter');
 
 for (const path of ['db/weapons.js', 'dist/data/personal-weapons.js', 'dist/data/personal-profiles.js']) {

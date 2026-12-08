@@ -1479,6 +1479,41 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .lo-choice-group .picker-group { border-bottom: 1px solid var(--line); margin-bottom: 2px; padding-bottom: 6px; }
 .lo-kinds { gap: 5px; }
 .lo-kinds .chip { height: 30px; padding: 0 10px; font-size: 13px; }
+/* Loadout check additions (2026-12-08): slot chips, favorites, saved loadouts, owned warbonds, enemies by size. */
+.lo-slot-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; width: 100%; }
+.lo-slot-chips .badge { height: 18px; padding: 0 5px; font-size: 10.5px; }
+.lo-choice-row { display: flex; align-items: center; gap: 2px; }
+.lo-choice-row .lo-choice { flex: 1; min-width: 0; }
+.lo-fav { flex: none; width: 34px; height: 34px; color: var(--text-3); }
+.lo-fav[aria-pressed="true"], .lo-fav-chip .icon { color: var(--bleed); }
+.lo-fav[aria-pressed="true"] .icon, .lo-fav-chip .icon { fill: currentColor; }
+.lo-tools { border-top: 1px dashed var(--line); padding-top: 10px; }
+.lo-saved { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.lo-save-form { display: flex; gap: 6px; }
+.lo-save-form .input { width: 170px; height: 32px; }
+.lo-saved-list { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lo-saved-chip { display: inline-flex; align-items: center; height: 30px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); overflow: hidden; }
+.lo-saved-chip button { height: 100%; border: 0; background: none; color: var(--text); font-size: 13px; font-weight: 650; padding: 0 4px 0 12px; cursor: pointer; }
+.lo-saved-chip .lo-saved-delete { padding: 0 9px 0 4px; color: var(--text-3); }
+.lo-saved-chip button:hover { color: var(--accent-text); }
+.lo-owned-actions { display: flex; gap: 8px; margin: 12px 0; }
+.lo-owned-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 14px; }
+.lo-owned-item { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.lo-owned-item input { accent-color: var(--accent); }
+.lo-sizes { display: grid; gap: 8px; margin-top: 10px; padding: 12px 14px; }
+.lo-size-row { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; align-items: start; }
+.lo-size-name { font-size: 12.5px; font-weight: 750; color: var(--text-3); padding-top: 5px; }
+.lo-size-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.lo-size-chip { height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid; font-size: 13px; font-weight: 650; cursor: pointer; }
+.lo-size-chip[data-tone="covered"] { color: var(--kill); border-color: color-mix(in srgb, var(--kill) 45%, transparent); background: var(--kill-soft); }
+.lo-size-chip[data-tone="heavy"] { color: var(--bleed); border-color: color-mix(in srgb, var(--bleed) 45%, transparent); background: var(--bleed-soft); }
+.lo-size-chip[data-tone="gap"] { color: var(--blocked); border-color: color-mix(in srgb, var(--blocked) 45%, transparent); background: var(--blocked-soft); }
+.lo-size-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-3); }
+.lo-size-legend span::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+.lo-size-legend [data-tone="covered"]::before { background: var(--kill); }
+.lo-size-legend [data-tone="heavy"]::before { background: var(--bleed); }
+.lo-size-legend [data-tone="gap"]::before { background: var(--blocked); }
+.lo-structure .lo-row-body > .badge { justify-self: start; }
 .lo-choice small { display: block; font-size: 12px; color: var(--text-3); }
 /* Desktop header with six tabs: tighten step by step so it never overflows. English labels are the
    widest, so the search label goes earlier there. Tabs and brand never shrink; as a last resort

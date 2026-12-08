@@ -149,6 +149,7 @@ export function loadoutCoverage(loadout, factionId, options = {}) {
 /** Array of {enemyId, enemyName, replacements}; up to options.limit (default 3)
  * for EACH slot position. Each candidate is one complete same-category swap.
  * Already carried stratagems are excluded; ties use stable IDs after simplicity.
+ * options.allowed (id => boolean), when given, limits the candidates (the loadout check's owned gear only).
  */
 function suggestFixesFrom(value, coverage, options = {}) {
   const requested = options.limit ?? options.maxPerSlot ?? 3;
@@ -156,7 +157,8 @@ function suggestFixesFrom(value, coverage, options = {}) {
   const slots = [...personalSlots.map(slot => ({ slot, slotIndex: null, current: value[slot] })),
     ...value.stratagems.map((current, slotIndex) => ({ slot: 'stratagems', slotIndex, current }))];
   const carried = new Set(value.stratagems.filter(Boolean));
-  const stratagemPool = supportWeapons.filter(w => !carried.has(w.id));
+  const allowed = typeof options.allowed === 'function' ? options.allowed : () => true;
+  const stratagemPool = supportWeapons.filter(w => !carried.has(w.id) && allowed(w.id));
   const cloneWinner = (enemy, answer, slot, current) => {
     const fresh = compareAttacks(enemy, [{ weaponId: answer.weaponId, modeId: answer.modeId }], { ...options, fireMult: enemyFireMult[enemy?.id], ignition: ignitionOf(enemy?.id) }).entries[0];
     return { ...formatAnswer(fresh, slot), replaces: current || null };
@@ -171,7 +173,7 @@ function suggestFixesFrom(value, coverage, options = {}) {
         if (slot.slot === 'stratagems') {
           return stratagemTop.map(answer => cloneWinner(gap.enemy, answer, { slot: 'stratagems', slotIndex: slot.slotIndex, weaponId: answer.weaponId }, slot.current));
         }
-        const candidates = personalByCategory[slot.slot].filter(w => w.id !== slot.current);
+        const candidates = personalByCategory[slot.slot].filter(w => w.id !== slot.current && allowed(w.id));
         return bestVerifiedFor(gap.enemy, candidates, { slot: slot.slot, slotIndex: null }, options)
           .slice(0, limit)
           .map(answer => cloneWinner(gap.enemy, answer, { slot: slot.slot, slotIndex: null, weaponId: answer.weaponId }, slot.current));

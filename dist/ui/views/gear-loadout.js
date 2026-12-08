@@ -11,8 +11,36 @@ import { search, stratagemFields, personalNames, collabKeywords } from '../../co
 import { warbondSources } from '../../data/warbond-sources.js';
 import { num, outcomeOf, unitText } from '../../core/explain.js';
 import { L, T, lang } from '../../core/i18n.js';
-import { html, raw, render, $, $$, icon, badge } from '../dom.js';
+import { html, raw, render, $, icon, badge, escape } from '../dom.js';
 import { weaponById, displayName, typeName, orderTypes } from '../gear-shared.js';
+import { apBandOf } from '../../core/ap-bands.js';
+import { timingOf, modulesOn } from '../../core/modules.js';
+import { structures, demolitionProfiles } from '../../data/demolition-data.js';
+import { structureThumbs } from '../../data/structure-renders.js';
+import { solveDemolition, isPossible } from '../../core/demolition.js';
+import { gearProfiles } from '../../core/gear-demolition.js';
+
+// Kept on this device (user request 2026-12-08): saved loadouts, favorite picks, owned warbonds and the owned-only filter.
+const KEYS = { saved: 'hd2-loadouts', favorites: 'hd2-loadout-favorites', owned: 'hd2-owned-warbonds', ownedOnly: 'hd2-owned-only' };
+const readStore = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+const writeStore = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+const listOf = value => Array.isArray(value) ? value : [];
+const prefs = {
+  saved: listOf(readStore(KEYS.saved, [])).filter(item => item && typeof item.name === 'string'),
+  favorites: new Set(listOf(readStore(KEYS.favorites, []))),
+  owned: new Set(listOf(readStore(KEYS.owned, []))),
+  ownedOnly: readStore(KEYS.ownedOnly, false) === true,
+};
+const MAX_SAVED = 30;
+
+// Owned gear: gear from a warbond counts once its warbond is ticked; the free warbond and gear from no warbond (basic
+// issue, ship module stratagems, store and event gear) always count.
+const FREE_WARBOND = 'helldivers-mobilize';
+const WARBONDS = [...new Map(Object.values(warbondSources).map(source => [source.id, source])).values()];
+const sourceOf = id => warbondSources[`gear/${id}`] || warbondSources[`arsenal/${id}`] || null;
+const isOwned = id => { const source = sourceOf(id); return !source || source.id === FREE_WARBOND || prefs.owned.has(source.id); };
+const ownedFilter = () => (prefs.ownedOnly ? isOwned : null);
+const warbondName = source => lang === 'en' ? source.en : source.name;
 
 const SLOTS = [
   { key: 'p', label: L('주무기', 'Primary'), group: 'primary' },
@@ -45,46 +73,77 @@ function slotTile(slot) {
       ${thumb(id, 44)}
       <span class="lo-slot-text"><small>${slot.label}</small><b>${item ? nameOf(id) : L('비어 있음', 'Empty')}</b>
         ${item && stratagemById.has(id) && !support ? html`<em>${L('계산 대상 아님', 'Not calculated')}</em>` : ''}</span>
+      ${item ? slotChips(id) : ''}
     </button>
     ${item ? html`<button type="button" class="icon-button lo-clear" data-clear="${slot.key}" aria-label="${slot.label} ${L('비우기', 'clear')}" title="${slot.label} ${L('비우기', 'clear')}">${icon('close', 14)}</button>` : ''}
   </div>`;
+}
+
+// The chips of a filled slot (user request 2026-12-08): its penetration band, damage traits, and a stratagem's
+// cooldown as the stratagem list shows it (with or without ship modules, as chosen there).
+const ELEMENT_CHIPS = { fire: L('인화성', 'Incendiary'), gas: L('부식성', 'Caustic'), arc: L('아크', 'Arc') };
+function slotChips(id) {
+  const weapon = weaponById.get(id), item = weapon || stratagemById.get(id);
+  const ap = item.ap ?? item.splashAp;
+  const band = ap != null ? apBandOf({ ap }) : null;
+  const element = weapon ? ELEMENT_CHIPS[weapon.dot?.element] || (weapon.traitTags?.includes('fire') ? ELEMENT_CHIPS.fire : weapon.traitTags?.includes('arc') ? ELEMENT_CHIPS.arc : null) : null;
+  const explosive = item.splash > 0 || weapon?.type === 'explosives';
+  const cooldown = weapon ? null : timingOf(item)?.cooldown;
+  const cooldownLabel = modulesOn() ? L('재사용 대기시간 · 함선 모듈 적용', 'Cooldown with ship modules') : L('재사용 대기시간 · 함선 모듈 미적용', 'Cooldown without ship modules');
+  if (!band && !element && !explosive && cooldown == null) return '';
+  return html`<span class="lo-slot-chips">${band ? html`<span class="badge accent" title="${L('관통', 'Penetration')} AP ${ap}">${L(`${band.name} 관통`, `${band.name} pen.`)}</span>` : ''}${element ? badge(element, 'bleed') : ''}${explosive ? badge(L('폭발성', 'Explosive')) : ''}${cooldown != null ? html`<span class="badge outline" title="${cooldownLabel}">${num(Math.round(cooldown))}${L('초', 's')}</span>` : ''}</span>`;
 }
 
 // --- Slot picker sheet -------------------------------------------------------------
 // Candidates grouped by kind: weapon subtypes (data order) or stratagem categories.
 const weaponFields = w => ({ names: personalNames(w), text: [typeName(w.type)], keywords: collabKeywords(warbondSources[`gear/${w.id}`]?.id) });
 function pickerGroups(slot) {
+  // With 'owned gear only' on, gear from unticked warbonds is left out.
+  const owned = ownedFilter() || (() => true);
   if (slot.stratagem != null) {
     const taken = new Set(env.loadout.st.filter((id, index) => id && index !== slot.stratagem));
     // Mission and shared stratagems (reinforce, resupply, objectives) are not loadout picks.
-    const list = stratagems.filter(item => item.category !== 'mission' && !taken.has(item.id));
+    const list = stratagems.filter(item => item.category !== 'mission' && !taken.has(item.id) && owned(item.id));
     return categories.map(cat => ({ id: cat.id, name: cat.name, color: cat.color, fields: item => ({ ...stratagemFields(item), keywords: collabKeywords(warbondSources[`arsenal/${item.id}`]?.id) }), items: list.filter(item => item.category === cat.id) }))
       .filter(group => group.items.length);
   }
-  const list = personalWeapons.filter(w => w.category === slot.group);
+  const list = personalWeapons.filter(w => w.category === slot.group && owned(w.id));
   return orderTypes(new Set(list.map(w => w.type))).map(type => ({ id: type, name: typeName(type), fields: weaponFields, items: list.filter(w => w.type === type) }));
 }
 
 const picker = { kind: '' }; // chosen kind chip, reset each time the sheet opens
+const FAVORITES = 'favorites'; // the kind chip of the starred picks
 
 function choiceButton(slot, item) {
   const personal = weaponById.has(item.id);
   const sub = lang === 'en' ? (personal ? typeName(item.type) : item.category === 'support' ? 'Shots to kill available' : '') : personal ? item.en : `${item.en}${item.category === 'support' ? ' · 적 대응 계산' : ''}`;
-  return html`<button type="button" class="picker-item lo-choice" data-choose="${item.id}" aria-current="${slotValue(slot) === item.id}">${thumb(item.id, 36)}<span>${personal ? displayName(item) : item.name}<small>${sub}</small></span></button>`;
+  const name = personal ? displayName(item) : item.name;
+  const starred = prefs.favorites.has(item.id);
+  const starLabel = starred ? L(`${name} 즐겨찾기 빼기`, `Remove ${T(name)} from favorites`) : L(`${name} 즐겨찾기`, `Add ${T(name)} to favorites`);
+  return html`<div class="lo-choice-row"><button type="button" class="picker-item lo-choice" data-choose="${item.id}" aria-current="${slotValue(slot) === item.id}">${thumb(item.id, 36)}<span>${name}<small>${sub}</small></span></button>
+    <button type="button" class="icon-button lo-fav" data-fav="${item.id}" aria-pressed="${starred}" aria-label="${starLabel}" title="${starLabel}">${icon('star', 18)}</button></div>`;
 }
+
+// The starred picks of this slot, across every kind.
+const favoriteGroup = slot => {
+  const items = pickerGroups(slot).flatMap(group => group.items.filter(item => prefs.favorites.has(item.id)));
+  return items.length ? { id: FAVORITES, name: L('즐겨찾기', 'Favorites'), fields: item => (weaponById.has(item.id) ? weaponFields(item) : stratagemFields(item)), items } : null;
+};
 
 function pickerList(slot, q) {
   // A search looks through every kind; otherwise the chosen chip narrows the list.
   let groups = pickerGroups(slot);
   if (q) groups = groups.map(group => ({ ...group, items: search(group.items, q, group.fields) })).filter(group => group.items.length);
+  else if (picker.kind === FAVORITES) groups = [favoriteGroup(slot)].filter(Boolean);
   else if (picker.kind) groups = groups.filter(group => group.id === picker.kind);
-  if (!groups.length) return html`<p class="empty" style="padding:24px 8px">${L('찾는 항목이 없습니다.', 'Nothing found.')}</p>`;
+  if (!groups.length) return html`<p class="empty" style="padding:24px 8px">${picker.kind === FAVORITES && !q ? L('별표를 누른 장비가 여기에 모입니다.', 'Gear you star gathers here.') : L('찾는 항목이 없습니다.', 'Nothing found.')}</p>`;
   return groups.map(group => html`<section class="lo-choice-group" style="${group.color ? `--fc:${group.color}` : ''}"><div class="picker-group">${group.name} · ${group.items.length}</div>${group.items.map(item => choiceButton(slot, item))}</section>`);
 }
 
 function kindChips(slot) {
   const groups = pickerGroups(slot);
-  return html`<button type="button" class="chip" data-kind="" aria-pressed="${!picker.kind}">${L('전체', 'All')}</button>${groups.map(group => html`<button type="button" class="chip" data-kind="${group.id}" aria-pressed="${picker.kind === group.id}" style="${group.color ? `--dot:${group.color}` : ''}">${group.color ? html`<span class="dot"></span>` : ''}${group.name} <span class="count">${group.items.length}</span></button>`)}`;
+  const favorites = favoriteGroup(slot);
+  return html`<button type="button" class="chip" data-kind="" aria-pressed="${!picker.kind}">${L('전체', 'All')}</button>${favorites || picker.kind === FAVORITES ? html`<button type="button" class="chip lo-fav-chip" data-kind="${FAVORITES}" aria-pressed="${picker.kind === FAVORITES}">${icon('star', 14)}${L('즐겨찾기', 'Favorites')} <span class="count">${favorites?.items.length ?? 0}</span></button>` : ''}${groups.map(group => html`<button type="button" class="chip" data-kind="${group.id}" aria-pressed="${picker.kind === group.id}" style="${group.color ? `--dot:${group.color}` : ''}">${group.color ? html`<span class="dot"></span>` : ''}${group.name} <span class="count">${group.items.length}</span></button>`)}`;
 }
 
 function openPicker(slot) {
@@ -94,6 +153,7 @@ function openPicker(slot) {
     <div class="sheet-content lo-picker">
       <h2 id="sheet-title" style="font-size:20px">${slot.label}</h2>
       ${slot.stratagem != null ? html`<p class="muted">${L('지원 무기 스트라타젬만 적 대응 계산에 들어갑니다. 나머지는 로드아웃에 담기만 합니다.', 'Only support weapon stratagems are included in the shots-to-kill check; the rest are just part of the loadout.')}</p>` : ''}
+      ${prefs.ownedOnly ? html`<p class="muted">${L('\'보유 장비만\'이 켜져 있어 체크한 채권의 장비만 나옵니다.', '\'Owned gear only\' is on: only gear from the ticked warbonds is listed.')}</p>` : ''}
       <label class="field">${icon('search', 16)}<span class="sr-only">${L('검색', 'Search')}</span><input class="input" id="lo-q" type="search" placeholder="${L('이름·코드 검색 — 초성도 됩니다', 'Search by name or code')}" autocomplete="off"></label>
       <div class="chips lo-kinds" id="lo-kinds" role="group" aria-label="${L('종류', 'Kind')}">${kindChips(slot)}</div>
       <div class="lo-choices" id="lo-choices">${pickerList(slot, '')}</div>
@@ -102,8 +162,8 @@ function openPicker(slot) {
   const input = $('#lo-q', sheet);
   const refresh = () => {
     render($('#lo-choices', sheet), pickerList(slot, input.value));
+    render($('#lo-kinds', sheet), kindChips(slot));
     $('#lo-kinds', sheet).hidden = Boolean(input.value);
-    for (const chip of $$('[data-kind]', sheet)) chip.setAttribute('aria-pressed', String(chip.dataset.kind === picker.kind));
   };
   input.addEventListener('input', refresh);
   $('#lo-kinds', sheet).addEventListener('click', event => {
@@ -113,6 +173,15 @@ function openPicker(slot) {
     refresh();
   });
   $('#lo-choices', sheet).addEventListener('click', event => {
+    const star = event.target.closest('[data-fav]');
+    if (star) {
+      const id = star.dataset.fav;
+      if (prefs.favorites.has(id)) prefs.favorites.delete(id); else prefs.favorites.add(id);
+      writeStore(KEYS.favorites, [...prefs.favorites]);
+      refresh();
+      $(`[data-fav="${CSS.escape(id)}"]`, sheet)?.focus({ preventScroll: true });
+      return;
+    }
     const choice = event.target.closest('[data-choose]');
     if (!choice) return;
     setSlot(slot, choice.dataset.choose);
@@ -122,9 +191,167 @@ function openPicker(slot) {
 }
 
 function setSlot(slot, id) {
+  remember();
   if (slot.stratagem != null) env.loadout.st[slot.stratagem] = id;
   else env.loadout[slot.key] = id;
   env.onChange();
+}
+
+// --- Undo (user request 2026-12-08): the loadout before each change, newest last; the button and Ctrl+Z step back.
+const undoStack = [];
+const MAX_HISTORY = 50;
+const snapshotOf = loadout => ({ p: loadout.p, s: loadout.s, g: loadout.g, st: [...loadout.st], f: loadout.f });
+const sameLoadout = (a, b) => JSON.stringify(snapshotOf(a)) === JSON.stringify(snapshotOf(b));
+function remember() {
+  const now = snapshotOf(env.loadout);
+  if (undoStack.length && sameLoadout(undoStack[undoStack.length - 1], now)) return;
+  undoStack.push(now);
+  if (undoStack.length > MAX_HISTORY) undoStack.shift();
+}
+function undo() {
+  const last = undoStack.pop();
+  if (!last || !env) return;
+  Object.assign(env.loadout, last);
+  env.onChange();
+}
+
+// --- Saved loadouts (user request 2026-12-08) -----------------------------------------------
+// Ids that no longer exist come back as empty slots.
+const known = (id, test) => (typeof id === 'string' && test(id) ? id : '');
+const personalIn = category => id => weaponById.get(id)?.category === category;
+function loadSaved(item) {
+  remember();
+  const st = listOf(item.st).slice(0, 4);
+  Object.assign(env.loadout, {
+    p: known(item.p, personalIn('primary')), s: known(item.s, personalIn('secondary')), g: known(item.g, personalIn('throwable')),
+    st: [0, 1, 2, 3].map(index => known(st[index], id => stratagemById.has(id))),
+    f: typeof item.f === 'string' ? item.f : env.loadout.f,
+  });
+  env.onChange();
+}
+function saveCurrent(name) {
+  const label = name.trim().slice(0, 30) || `${L('로드아웃', 'Loadout')} ${prefs.saved.length + 1}`;
+  const entry = { name: label, ...snapshotOf(env.loadout) };
+  const index = prefs.saved.findIndex(item => item.name === label);
+  if (index >= 0) prefs.saved[index] = entry;
+  else if (prefs.saved.length >= MAX_SAVED) { env.ctx.toast(L(`로드아웃은 ${MAX_SAVED}개까지 저장됩니다. 하나를 지워 주세요.`, `Up to ${MAX_SAVED} loadouts can be saved. Delete one first.`)); return; }
+  else prefs.saved.push(entry);
+  writeStore(KEYS.saved, prefs.saved);
+  env.ctx.toast(index >= 0 ? L(`'${label}'을 덮어 저장했습니다.`, `'${label}' updated.`) : L(`'${label}'으로 저장했습니다.`, `Saved as '${label}'.`));
+  renderLoadout(panelEl, env);
+}
+function deleteSaved(index) {
+  const [item] = prefs.saved.splice(index, 1);
+  if (!item) return;
+  writeStore(KEYS.saved, prefs.saved);
+  env.ctx.toast(L(`'${item.name}'을 지웠습니다.`, `'${item.name}' deleted.`));
+  renderLoadout(panelEl, env);
+}
+
+function savedBar(anyPicked) {
+  return html`<div class="lo-saved">
+    <form class="lo-save-form" data-lo-save-form><label class="sr-only" for="lo-save-name">${L('로드아웃 이름', 'Loadout name')}</label><input class="input" id="lo-save-name" name="name" maxlength="30" placeholder="${L('로드아웃 이름', 'Loadout name')}" autocomplete="off"><button class="button small" type="submit" ${anyPicked ? '' : 'disabled'}>${L('저장', 'Save')}</button></form>
+    <div class="lo-saved-list" role="group" aria-label="${L('저장한 로드아웃', 'Saved loadouts')}">${prefs.saved.length
+      // A saved name is the player's own text: shown as typed, never looked up in the English dictionary.
+      ? prefs.saved.map((item, index) => html`<span class="lo-saved-chip"><button type="button" data-lo-load="${index}" title="${L('불러오기', 'Load')}">${raw(escape(item.name))}</button><button type="button" class="lo-saved-delete" data-lo-delete="${index}" aria-label="${L('지우기', 'Delete')}" title="${L('지우기', 'Delete')}">${icon('close', 12)}</button></span>`)
+      : html`<small class="faint" title="${L('이름을 적고 저장하면 이 기기에 남습니다.', 'Name a loadout and save it to keep it on this device.')}">${L('저장한 로드아웃 없음', 'No saved loadouts')}</small>`}</div>
+  </div>`;
+}
+
+
+// --- Owned warbonds (user request 2026-12-08: ticked here, in the loadout check) ----------------
+const ownedCount = () => WARBONDS.filter(source => source.id !== FREE_WARBOND && prefs.owned.has(source.id)).length;
+function ownedList() {
+  return WARBONDS.map(source => {
+    const free = source.id === FREE_WARBOND;
+    return html`<label class="check lo-owned-item"><input type="checkbox" data-owned="${source.id}" ${free || prefs.owned.has(source.id) ? raw('checked') : ''} ${free ? raw('disabled') : ''}> <span>${raw(escape(warbondName(source)))}${free ? html` <small class="faint">${L('무료', 'Free')}</small>` : ''}</span></label>`;
+  });
+}
+function openOwned() {
+  const { ctx } = env;
+  ctx.openSheet(html`<div class="sheet-top"><span>${L('보유 채권', 'Owned warbonds')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
+    <div class="sheet-content lo-owned">
+      <h2 id="sheet-title" style="font-size:20px">${L('보유 채권', 'Owned warbonds')}</h2>
+      <p class="muted">${L('가진 전쟁 채권을 체크하세요. \'보유 장비만\'을 켜면 고르기 목록과 교체 후보에 체크한 채권의 장비만 나옵니다. 채권에 없는 장비(기본 지급, 함선 모듈 스트라타젬, 상점·이벤트 장비)는 늘 나옵니다. 이 기기에만 저장됩니다.', 'Tick the warbonds you own. With \'Owned gear only\' on, the pick lists and swap suggestions show only gear from the ticked warbonds. Gear from no warbond (basic issue, ship module stratagems, store and event gear) always shows. Kept on this device only.')}</p>
+      <div class="lo-owned-actions"><button type="button" class="button small" data-owned-all>${L('모두 체크', 'Tick all')}</button><button type="button" class="button small ghost" data-owned-none>${L('모두 해제', 'Untick all')}</button></div>
+      <div class="lo-owned-list" id="lo-owned-list">${ownedList()}</div>
+    </div>`, { label: L('보유 채권', 'Owned warbonds') });
+  const box = $('.lo-owned', $('#sheet'));
+  const save = () => { writeStore(KEYS.owned, [...prefs.owned]); env.onChange(); };
+  box.addEventListener('change', event => {
+    const id = event.target.dataset?.owned;
+    if (!id) return;
+    if (event.target.checked) prefs.owned.add(id); else prefs.owned.delete(id);
+    save();
+  });
+  box.addEventListener('click', event => {
+    const all = event.target.closest('[data-owned-all]'), none = event.target.closest('[data-owned-none]');
+    if (!all && !none) return;
+    prefs.owned = new Set(all ? WARBONDS.map(source => source.id).filter(id => id !== FREE_WARBOND) : []);
+    render($('#lo-owned-list', box), ownedList());
+    save();
+  });
+}
+
+// --- Save as a picture (user request 2026-12-08): the seven slots and the coverage line on one PNG -------------
+const loadImage = src => new Promise(resolve => { const image = new Image(); image.onload = () => resolve(image); image.onerror = () => resolve(null); image.src = src; });
+function fitText(context, text, width) {
+  if (context.measureText(text).width <= width) return text;
+  let cut = text;
+  while (cut.length > 1 && context.measureText(`${cut}…`).width > width) cut = cut.slice(0, -1);
+  return `${cut}…`;
+}
+async function saveImage(faction, result) {
+  const css = getComputedStyle(document.documentElement);
+  const color = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
+  const font = getComputedStyle(document.body).fontFamily;
+  const W = 1200, PAD = 32, GAP = 12, HEAD = 92, BOX_H = 220, FOOT = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = HEAD + BOX_H * 2 + GAP + FOOT;
+  const c = canvas.getContext('2d');
+  c.fillStyle = color('--bg', '#f1efe8'); c.fillRect(0, 0, canvas.width, canvas.height);
+  c.fillStyle = color('--text', '#1d1d1b'); c.font = `700 30px ${font}`; c.textBaseline = 'alphabetic';
+  c.fillText(L(`로드아웃 · ${faction.name}`, `Loadout · ${T(faction.name)}`), PAD, 50);
+  if (result) {
+    const covered = result.rows.filter(row => row.status === 'route').length;
+    c.font = `600 17px ${font}`; c.fillStyle = color('--text-2', '#4a4a45');
+    c.fillText(L(`${faction.name} 주요 적 ${result.rows.length}종 중 ${covered}종 대응`, `Covers ${covered} of ${result.rows.length} key ${T(faction.name)} enemies`), PAD, 78);
+  }
+  const rows = [SLOTS.slice(0, 3), SLOTS.slice(3)];
+  for (const [r, list] of rows.entries()) {
+    const boxW = (W - PAD * 2 - GAP * (list.length - 1)) / list.length, y = HEAD + r * (BOX_H + GAP);
+    for (const [i, slot] of list.entries()) {
+      const x = PAD + i * (boxW + GAP), id = slotValue(slot);
+      c.fillStyle = color('--surface', '#ffffff'); c.strokeStyle = color('--line', '#d8d5cc'); c.lineWidth = 2;
+      c.beginPath(); c.roundRect(x, y, boxW, BOX_H, 12); c.fill(); c.stroke();
+      c.fillStyle = color('--text-3', '#77766f'); c.font = `600 15px ${font}`;
+      c.fillText(fitText(c, T(slot.label), boxW - 28), x + 14, y + 28);
+      const weaponSrc = id && weaponImages[id]?.src, iconSrc = id && !weaponSrc && stratagemIcons[id]?.src;
+      const image = weaponSrc || iconSrc ? await loadImage(weaponSrc || iconSrc) : null;
+      if (image && iconSrc) {
+        // A stratagem icon sits on the dark tile the site gives it (.strat-icon).
+        const size = 104, ix = x + (boxW - size) / 2, iy = y + 45;
+        c.fillStyle = '#141714'; c.beginPath(); c.roundRect(ix, iy, size, size, 6); c.fill();
+        c.drawImage(image, ix + 10, iy + 10, size - 20, size - 20);
+      } else if (image) {
+        const max = Math.min(boxW - 40, 220), scale = Math.min(max / image.naturalWidth, 110 / image.naturalHeight) || 1;
+        const w = image.naturalWidth * scale || max, h = image.naturalHeight * scale || 110;
+        c.drawImage(image, x + (boxW - w) / 2, y + 42 + (110 - h) / 2, w, h);
+      }
+      c.fillStyle = id ? color('--text', '#1d1d1b') : color('--text-3', '#77766f'); c.font = `700 18px ${font}`; c.textAlign = 'center';
+      c.fillText(fitText(c, id ? T(nameOf(id)) : L('비어 있음', 'Empty'), boxW - 24), x + boxW / 2, y + BOX_H - 24);
+      c.textAlign = 'left';
+    }
+  }
+  c.fillStyle = color('--text-3', '#77766f'); c.font = `600 14px ${font}`;
+  c.fillText(`${L('HD2 필드 가이드', 'HD2 Field Guide')} · ${location.host}${location.pathname}`, PAD, canvas.height - 26);
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  if (!blob) { env.ctx.toast(L('그림을 만들지 못했습니다.', 'Could not make the picture.')); return; }
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `loadout-${faction.id}.png`;
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
 // --- Coverage ----------------------------------------------------------------------
@@ -159,19 +386,93 @@ function coverageSection(result, faction) {
       <p>${L(html`${faction.name} 주요 적 ${rows.length}종 중 <b>${covered.length + heavy.length}종</b>은 현재 로드아웃으로 확인된 처치 경로가 있습니다.${gaps.length ? html` <b style="color:var(--blocked)">${gaps.length}종</b>은 현재 계산 범위에서 처치 경로가 없습니다.` : ' 공백이 없습니다.'}${heavy.length ? html` 대형 적 <b style="color:var(--bleed)">${heavy.length}종</b>은 한 발에 처치하지 못합니다.` : ''}`,
         html`This loadout has a verified kill route for <b>${covered.length + heavy.length}</b> of ${rows.length} key ${faction.name} enemies.${gaps.length ? html` <b style="color:var(--blocked)">${gaps.length}</b> have no kill route within what the calculator covers.` : ' No gaps.'}${heavy.length ? html` <b style="color:var(--bleed)">${heavy.length}</b> large ${heavy.length === 1 ? 'enemy is' : 'enemies are'} not one-shot.` : ''}`)}</p>
     </div>
+    ${sizeOverview(rows, heavy)}
     ${gaps.length ? html`<div class="section-title"><h2>${L('대응 공백', 'Gaps')}</h2><p>${L('로드아웃 안의 계산 가능한 무기로는 확인된 처치 경로가 없는 적입니다.', 'Enemies no calculated weapon in the loadout has a verified kill route for.')}</p></div>
       <div class="lo-rows">${gaps.map(row => gapCard(row))}</div>` : ''}
     ${heavy.length ? html`<div class="section-title"><h2>${L('대형 적 · 한 발에 처치 불가', 'Large enemies · no one-shot')}</h2><p>${L('처치는 되지만 여러 발이 필요한 대형·초대형 적입니다. 한 발에 처치하는 장비가 있으면 훨씬 안전합니다.', 'Large and massive enemies you can kill, but only with several shots. Something that one-shots them is much safer.')}</p></div>
       <div class="lo-rows">${heavy.map(row => html`<article class="panel lo-row heavy">${enemyHead(row)}<div class="lo-row-body">${answerLine(row.best)}${alsoLine(row)}</div></article>`)}</div>` : ''}
     <div class="section-title"><h2>${L('적별 대응', 'By enemy')}</h2><p>${L('각 적을 가장 적은 횟수로 처치하는 로드아웃 속 무기입니다. 연사력·재장전·조준 난도는 반영하지 않습니다.', 'The weapon in your loadout that kills each enemy in the fewest shots. Fire rate, reloads and aiming difficulty are not included.')}</p></div>
     <div class="lo-rows">${covered.map(row => coveredCard(row))}</div>
+    ${structureSection(faction)}
     ${result.notComputable?.length ? html`<p class="faint" style="font-size:13px;margin-top:12px">${L('계산하지 않은 로드아웃 항목:', 'Loadout items not calculated:')} ${result.notComputable.map(item => `${T(nameOf(item.id))}${item.reason ? ` (${T(item.reason)})` : ''}`).join(' · ')}</p>` : ''}`;
+}
+
+// The key enemies at a glance by size (user request 2026-12-08): covered, large but not one-shot, or a gap; a name
+// scrolls to its card below.
+const SIZE_ORDER = ['small', 'medium', 'large', 'massive'];
+const TONES = { covered: L('대응', 'Covered'), heavy: L('한 발 처치 불가', 'No one-shot'), gap: L('처치 경로 없음', 'No kill route') };
+function sizeOverview(rows, heavy) {
+  const toneOf = row => row.status !== 'route' ? 'gap' : heavy.includes(row) ? 'heavy' : 'covered';
+  const groups = [...SIZE_ORDER.map(size => ({ name: SIZE_NAMES[size], rows: rows.filter(row => row.size === size) })),
+    { name: L('크기 미분류', 'Size unknown'), rows: rows.filter(row => !SIZE_ORDER.includes(row.size)) }].filter(group => group.rows.length);
+  return html`<div class="lo-sizes panel">
+    ${groups.map(group => html`<div class="lo-size-row"><span class="lo-size-name">${group.name}</span><div class="lo-size-chips">${group.rows.map(row => html`<button type="button" class="lo-size-chip" data-tone="${toneOf(row)}" data-lo-jump="${row.enemyId}" title="${TONES[toneOf(row)]}">${row.enemyName}</button>`)}</div></div>`)}
+    <p class="lo-size-legend">${Object.entries(TONES).map(([tone, label]) => html`<span data-tone="${tone}">${label}</span>`)}</p>
+  </div>`;
+}
+
+// Faction structures the loadout can destroy (user request 2026-12-08), counted as the demolition tab counts them:
+// a demolition force that meets the threshold, then wearing down health, then conditions (an opening, a shield,
+// a jammer). Shared objectives come after the faction's own.
+const STRUCTURE_OUTCOMES = {
+  demolish: { label: L('철거 가능', 'Demolishes'), tone: 'kill', order: 0 },
+  health: { label: L('체력 파괴', 'Via health'), tone: 'health', order: 1 },
+  conditional: { label: L('조건부', 'Conditional'), tone: 'conditional', order: 2 },
+};
+const SHARED_STRUCTURES = '공용 시설';
+// A structure that needs a demolition force of 50 or more comes with the mission's own Hellbomb (user request
+// 2026-12-08): where no loadout gear destroys it, the card names that Hellbomb, not 'nothing destroys it'.
+const MISSION_HELLBOMB = 'hellbomb';
+const HELLBOMB_FORCE = 50;
+function missionHellbomb(structure, options) {
+  const profile = demolitionProfiles[MISSION_HELLBOMB];
+  if (!profile || !structure.routes.some(route => route.threshold >= HELLBOMB_FORCE)) return null;
+  return profile.modes.map(mode => ({ id: MISSION_HELLBOMB, mode, result: solveDemolition(structure, profile, mode, options) })).find(answer => isPossible(answer.result)) || null;
+}
+function structureAnswers(structure, ids) {
+  const options = { shieldCleared: env.loadout.shield !== false };
+  let unknown = false;
+  const answers = ids.flatMap(id => {
+    const profile = demolitionProfiles[id] || gearProfiles[id];
+    if (!profile) return [];
+    return profile.modes.map(mode => ({ id, mode, result: solveDemolition(structure, profile, mode, options) })).filter(answer => {
+      if (answer.result.outcome === 'unknown') unknown = true;
+      return isPossible(answer.result);
+    });
+  });
+  answers.sort((a, b) => STRUCTURE_OUTCOMES[a.result.outcome].order - STRUCTURE_OUTCOMES[b.result.outcome].order || (a.result.hits ?? 0) - (b.result.hits ?? 0));
+  return { best: answers[0] || null, others: [...new Set(answers.slice(1).map(answer => answer.id))].filter(id => id !== answers[0]?.id), unknown,
+    mission: answers.length ? null : missionHellbomb(structure, options) };
+}
+function structureSection(faction) {
+  const ids = [env.loadout.p, env.loadout.s, env.loadout.g, ...env.loadout.st].filter(Boolean);
+  const list = [...structures.filter(item => item.faction === faction.name), ...structures.filter(item => item.faction === SHARED_STRUCTURES)];
+  if (!ids.length || !list.length) return '';
+  const cards = list.map(structure => ({ structure, ...structureAnswers(structure, ids) }));
+  const able = cards.filter(card => card.best).length, bombed = cards.filter(card => card.mission).length;
+  return html`<div class="section-title"><h2>${L('시설 철거', 'Structures')}</h2><p>${L(`${faction.name} 시설과 공용 시설 ${cards.length}곳 중 ${able}곳을 로드아웃 속 장비로 부술 수 있습니다.${bombed ? ` ${bombed}곳은 임무에서 주는 지옥폭탄으로 부숩니다.` : ''} 누르면 철거 탭에서 자세히 봅니다.`, `Gear in this loadout destroys ${able} of ${cards.length} ${T(faction.name)} and shared structures.${bombed ? ` ${bombed} more fall to the Hellbomb the mission provides.` : ''} Tap one to open it in Demolition.`)}</p></div>
+    <div class="lo-rows">${cards.map(structureCard)}</div>`;
+}
+function structureCard({ structure, best, others, unknown, mission }) {
+  const thumbSrc = structureThumbs[structure.id]?.[0];
+  const missionOutcome = mission && STRUCTURE_OUTCOMES[mission.result.outcome];
+  const outcome = best && STRUCTURE_OUTCOMES[best.result.outcome];
+  const profileModes = best && (demolitionProfiles[best.id] || gearProfiles[best.id]).modes.length;
+  const amount = best?.result.outcome === 'health' && best.result.hits != null ? `${num(best.result.hits)}${L(best.result.unit, unitText(best.result.unit, best.result.hits))}` : '';
+  return html`<article class="panel lo-row lo-structure ${best || mission ? '' : 'gap'}">
+    <a class="lo-enemy" href="#/demolition?s=${structure.id}" title="${L('철거에서 자세히 보기', 'Open in Demolition')}">${thumbSrc ? html`<img src="${thumbSrc}" alt="" loading="lazy" decoding="async">` : html`<span></span>`}<b>${structure.name}</b></a>
+    <div class="lo-row-body">${best
+      ? html`<span class="lo-answer">${thumb(best.id, 28)}<span><b>${nameOf(best.id)}</b>${profileModes > 1 ? html` <small>${best.mode.name}</small>` : ''}${amount ? html`<br><small>${amount}</small>` : ''}</span>${badge(outcome.label, outcome.tone)}</span>
+        ${others.length ? html`<div class="lo-also"><small>${L('그 밖에', 'Also')}</small>${others.map(id => html`<span class="lo-also-item">${thumb(id, 18)}${nameOf(id)}</span>`)}</div>` : ''}`
+      : mission ? html`<span class="lo-answer">${thumb(MISSION_HELLBOMB, 28)}<span><b>${nameOf(MISSION_HELLBOMB)}</b><br><small>${L('임무에서 제공', 'Provided by the mission')}</small></span>${badge(missionOutcome.label, missionOutcome.tone)}</span>`
+      : html`<span class="badge ${unknown ? 'unknown' : 'blocked'}">${unknown ? L('자료 미확인', 'Unverified') : L('부술 장비 없음', 'Nothing destroys it')}</span>`}</div>
+  </article>`;
 }
 
 function enemyHead(row) {
   const image = pickerEnemyImages[row.enemyId]?.src;
   const size = row.isLarge ? html`<em class="size-tag" data-size="${row.size}">${SIZE_NAMES[row.size]}</em>` : '';
-  return html`<a class="lo-enemy" href="#/enemy/${row.enemyId}" title="${L('적 대응에서 자세히 보기', 'Open in Enemies')}">${image ? html`<img src="${image}" alt="" loading="lazy" decoding="async">` : html`<span></span>`}<b>${row.enemyName}</b>${size}</a>`;
+  return html`<a class="lo-enemy" href="#/enemy/${row.enemyId}" data-lo-enemy="${row.enemyId}" title="${L('적 대응에서 자세히 보기', 'Open in Enemies')}">${image ? html`<img src="${image}" alt="" loading="lazy" decoding="async">` : html`<span></span>`}<b>${row.enemyName}</b>${size}</a>`;
 }
 
 // Other loadout slots that also answer this enemy, so a rifle that handles
@@ -225,16 +526,26 @@ export async function renderLoadout(panel, options) {
   if (!factions.some(f => f.id === env.loadout.f)) env.loadout.f = factions[0].id;
   const faction = factions.find(f => f.id === env.loadout.f);
   const anyPicked = ['p', 's', 'g'].some(key => env.loadout[key]) || env.loadout.st.some(Boolean);
-  const result = anyPicked ? core.loadoutView(env.loadout, faction.id, { shieldCleared: env.loadout.shield !== false }) : null;
+  // Swap suggestions stay within owned gear while 'owned gear only' is on.
+  const result = anyPicked ? core.loadoutView(env.loadout, faction.id, { shieldCleared: env.loadout.shield !== false, allowed: ownedFilter() }) : null;
+  lastView = { faction, result };
   render(panel, html`
     <section class="panel lo-builder">
       <div class="lo-slots">${SLOTS.map(slotTile)}</div>
       <div class="lo-actions">
         <div class="segmented" role="group" aria-label="${L('팩션', 'Faction')}">${factions.map(f => html`<button type="button" data-lo-faction="${f.id}" aria-pressed="${f.id === faction.id}" data-side="${f.id}">${f.name}</button>`)}</div>
         <label class="check lo-shield"><input type="checkbox" data-lo-shield ${env.loadout.shield !== false ? raw('checked') : ''}> ${L('방패·보호막을 피한 상태로 계산', 'Assume shields are out of the way')}</label>
+        <label class="check lo-shield"><input type="checkbox" data-lo-owned-only ${prefs.ownedOnly ? raw('checked') : ''}> ${L('보유 장비만', 'Owned gear only')}</label>
+        <button type="button" class="button small ghost" data-lo-owned>${L(`보유 채권 ${ownedCount()}/${WARBONDS.length - 1}`, `Owned warbonds ${ownedCount()}/${WARBONDS.length - 1}`)}</button>
         <span style="flex:1"></span>
-        <button type="button" class="button small" data-lo-share ${anyPicked ? '' : 'disabled'}>${icon('arrow', 16)} ${L('로드아웃 링크 복사', 'Copy loadout link')}</button>
+        <button type="button" class="button small ghost" data-lo-undo ${undoStack.length ? '' : 'disabled'} title="${L('되돌리기 (Ctrl+Z)', 'Undo (Ctrl+Z)')}">${icon('undo', 16)} ${L('되돌리기', 'Undo')}</button>
         <button type="button" class="button small ghost" data-lo-reset ${anyPicked ? '' : 'disabled'}>${L('비우기', 'Clear')}</button>
+      </div>
+      <div class="lo-actions lo-tools">
+        ${savedBar(anyPicked)}
+        <span style="flex:1"></span>
+        <button type="button" class="button small" data-lo-image ${anyPicked ? '' : 'disabled'}>${icon('image', 16)} ${L('이미지 저장', 'Save image')}</button>
+        <button type="button" class="button small" data-lo-share ${anyPicked ? '' : 'disabled'}>${icon('arrow', 16)} ${L('로드아웃 링크 복사', 'Copy loadout link')}</button>
       </div>
     </section>
     ${result ? coverageSection(result, faction) : html`<div class="empty lo-empty"><h3>${L('장비를 골라 로드아웃을 짜 보세요', 'Build a loadout')}</h3><p>${L(html`칸을 눌러 무기와 스트라타젬을 담으면, ${faction.name} 주요 적마다 어떤 장비로 몇 번 만에 처치할 수 있는지와 대응 공백을 보여 줍니다.`, html`Tap a slot to add weapons and stratagems. You will see what kills each key ${faction.name} enemy in how many shots, and where the gaps are.`)}</p></div>`}
@@ -242,13 +553,31 @@ export async function renderLoadout(panel, options) {
   bind(panel);
 }
 
+let lastView = null; // the faction and coverage last shown, for the picture
+let keysBound = false;
 function bind(panel) {
+  // Ctrl+Z (Cmd+Z) steps the loadout back while the loadout check is on screen; not while typing or with a sheet open.
+  if (!keysBound) {
+    keysBound = true;
+    document.addEventListener('keydown', event => {
+      if (event.key.toLowerCase() !== 'z' || !(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) return;
+      if (!env || !panelEl?.isConnected || panelEl.offsetParent === null || document.querySelector('dialog[open]')) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || !undoStack.length) return;
+      event.preventDefault();
+      undo();
+    });
+  }
   if (panel.dataset.bound) return;
   panel.dataset.bound = '1';
   panel.addEventListener('change', event => {
-    if (!event.target.matches('[data-lo-shield]') || !env) return;
-    env.loadout.shield = event.target.checked;
-    env.onChange();
+    if (!env) return;
+    if (event.target.matches('[data-lo-shield]')) { env.loadout.shield = event.target.checked; env.onChange(); }
+    else if (event.target.matches('[data-lo-owned-only]')) { prefs.ownedOnly = event.target.checked; writeStore(KEYS.ownedOnly, prefs.ownedOnly); env.onChange(); }
+  });
+  panel.addEventListener('submit', event => {
+    if (!event.target.matches('[data-lo-save-form]') || !env) return;
+    event.preventDefault();
+    saveCurrent(event.target.elements.name.value);
   });
   panel.addEventListener('click', event => {
     const target = event.target.closest('button');
@@ -257,8 +586,14 @@ function bind(panel) {
     if (target.dataset.slot) openPicker(slot);
     else if (target.dataset.clear) setSlot(slot, '');
     else if (target.dataset.fixSlot) setSlot(slot, target.dataset.fixId);
-    else if (target.dataset.loFaction) { env.loadout.f = target.dataset.loFaction; env.onChange(); }
-    else if (target.hasAttribute('data-lo-reset')) { Object.assign(env.loadout, { p: '', s: '', g: '', st: ['', '', '', ''] }); env.onChange(); }
+    else if (target.dataset.loFaction) { remember(); env.loadout.f = target.dataset.loFaction; env.onChange(); }
+    else if (target.hasAttribute('data-lo-reset')) { remember(); Object.assign(env.loadout, { p: '', s: '', g: '', st: ['', '', '', ''] }); env.onChange(); }
+    else if (target.hasAttribute('data-lo-undo')) undo();
+    else if (target.dataset.loLoad) { const item = prefs.saved[Number(target.dataset.loLoad)]; if (item) loadSaved(item); }
+    else if (target.dataset.loDelete) deleteSaved(Number(target.dataset.loDelete));
+    else if (target.hasAttribute('data-lo-owned')) openOwned();
+    else if (target.hasAttribute('data-lo-image') && lastView) saveImage(lastView.faction, lastView.result).catch(() => env.ctx.toast(L('그림을 만들지 못했습니다.', 'Could not make the picture.')));
+    else if (target.dataset.loJump) $(`[data-lo-enemy="${CSS.escape(target.dataset.loJump)}"]`, panel)?.closest('article')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     else if (target.hasAttribute('data-lo-share')) {
       navigator.clipboard?.writeText(location.href).then(() => env.ctx.toast(L('로드아웃 링크를 복사했습니다.', 'Loadout link copied.')), () => env.ctx.toast(L('주소창의 링크를 복사해 공유하세요.', 'Copy the link from the address bar to share it.')));
     }
