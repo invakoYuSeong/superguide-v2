@@ -29,7 +29,8 @@
   --break: #95c8ec;      --break-soft: rgba(149, 200, 236, .13);
   --blocked: #f9947d;    --blocked-soft: rgba(249, 148, 125, .13);
   --unknown: #8f988c;    --unknown-soft: rgba(143, 152, 140, .13);
-  /* Faction colours as the Namu Wiki faction pages write them (user request 2026-12-08). */
+  /* Faction colours as the Namu Wiki faction pages write them (user request 2026-12-08); the light theme takes the same
+     hues darkened to 4.5:1 on its background (user decision 2026-12-08). */
   --terminid: #ffc100;
   --automaton: #fe6d72;
   --illuminate: #da9fff;
@@ -64,7 +65,7 @@
     --break: #1f6fc2; --break-soft: rgba(31, 111, 194, .1);
     --blocked: #c93434; --blocked-soft: rgba(201, 52, 52, .09);
     --unknown: #66717b; --unknown-soft: rgba(102, 113, 123, .1);
-    --terminid: #c07000; --automaton: #cf2e28; --illuminate: #6b47d6;
+    --terminid: #8a6800; --automaton: #dd0209; --illuminate: #a310ff;
     --c-support: #1f7fcf; --c-orbital: #c8402a; --c-eagle: #e0734f; --c-defense: #4b8f2a;
     --c-backpack: #2fa0c8; --c-vehicle: #3a5cc0; --c-mission: #b88a00;
     --w-light: #1a86c2; --w-medium: #4b8f2a; --w-heavy: #d4492a;
@@ -84,7 +85,7 @@
   --break: #1f6fc2; --break-soft: rgba(31, 111, 194, .1);
   --blocked: #c93434; --blocked-soft: rgba(201, 52, 52, .09);
   --unknown: #66717b; --unknown-soft: rgba(102, 113, 123, .1);
-  --terminid: #c07000; --automaton: #cf2e28; --illuminate: #6b47d6;
+  --terminid: #8a6800; --automaton: #dd0209; --illuminate: #a310ff;
   --c-support: #1f7fcf; --c-orbital: #c8402a; --c-eagle: #e0734f; --c-defense: #4b8f2a;
   --c-backpack: #2fa0c8; --c-vehicle: #3a5cc0; --c-mission: #b88a00;
   --w-light: #1a86c2; --w-medium: #4b8f2a; --w-heavy: #d4492a;
