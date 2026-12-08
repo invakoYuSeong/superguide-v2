@@ -94,7 +94,7 @@
 /* --- Base ----------------------------------------------------------------- */
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--bar-h) + 12px); }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--bar-h) + 12px); scrollbar-gutter: stable; }
 body {
   margin: 0; min-height: calc(100vh / var(--zoom)); background: var(--bg); color: var(--text);
   font: 15px/1.6 var(--font); font-feature-settings: 'tnum' 1; letter-spacing: -.005em;
@@ -303,7 +303,7 @@ a.wb-tile-body:hover .wb-tile-name b, .wb-tile-body[aria-current] .wb-tile-name 
 }
 /* Both panes live inside the same modal, so the left detail remains interactive. */
 .wb-workspace { display: grid; grid-template-columns: minmax(0, 1fr); height: 100%; overflow: hidden; }
-.wb-bond-pane, .wb-item-pane { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.wb-bond-pane, .wb-item-pane { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .wb-item-pane { container: wb-item / inline-size; border-right: 1px solid var(--line); background: var(--bg-raise); }
 .wb-item-pane[hidden] { display: none; }
 .wb-item-toolbar { gap: 6px; flex-wrap: wrap; }
@@ -363,7 +363,12 @@ main[aria-busy] { opacity: .5; transition: opacity .2s .15s; }
 .chip:hover { color: var(--text); background: var(--surface-2); }
 .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .chip.is-empty:not([aria-pressed="true"]), .segmented button.is-empty:not([aria-pressed="true"]) { opacity: .45; }
-.chip .count { font: 700 15px/1 var(--cond); color: var(--text-3); }
+/* A count keeps two digits of room and even digit widths, so a chip keeps its width as counts change (2026-12-08). */
+.chip .count { font: 700 15px/1 var(--cond); color: var(--text-3); display: inline-block; min-width: 1em; text-align: center; font-variant-numeric: tabular-nums; }
+/* The first chip of a row is the 'All' one, whose count can reach three digits (114 stratagems, 113 armors). */
+.chip:first-child .count { min-width: 2em; }
+.segmented button .count { display: inline-block; min-width: 1.35em; text-align: center; font-variant-numeric: tabular-nums; }
+.segmented button:first-child .count { min-width: 2em; }
 .chip[aria-pressed="true"] .count { color: var(--accent-ink); opacity: .7; }
 .chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dot, var(--text-3)); }
 .segmented { display: inline-flex; padding: 3px; gap: 2px; background: var(--bg-raise); border: 1px solid var(--line-strong); flex-wrap: wrap; }
@@ -531,7 +536,8 @@ html:has(dialog:modal), html:has(dialog:modal) body { overflow: hidden; }
 .sheet::backdrop, .palette::backdrop { background: rgba(4, 6, 8, .62); backdrop-filter: blur(2px); }
 .sheet[open] { animation: slide-in .22s cubic-bezier(.2, .8, .2, 1); }
 @keyframes slide-in { from { transform: translateX(40px); opacity: 0; } }
-.sheet-body { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+/* The scrollbar's room is kept while lists shrink and grow (user request 2026-12-08), so chips and lines do not shift. */
+.sheet-body { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .sheet-body:has(> .wb-workspace) { overflow: hidden; }
 .sheet-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; background: color-mix(in srgb, var(--bg-raise) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .sheet-top span { font: 700 13px/1 var(--cond); letter-spacing: .14em; color: var(--accent-text); text-transform: uppercase; }
@@ -889,7 +895,7 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .palette-field { display: flex; align-items: center; gap: 10px; padding: 0 14px; border-bottom: 1px solid var(--line); color: var(--text-3); }
 .palette-field input { flex: 1; height: 54px; border: 0; background: transparent; font-size: 16px; color: var(--text); outline: none; }
 .palette-field input::-webkit-search-cancel-button { display: none; }
-.palette-results { list-style: none; margin: 0; padding: 6px; max-height: min(calc(60vh / var(--zoom)), 520px); overflow-y: auto; }
+.palette-results { list-style: none; margin: 0; padding: 6px; max-height: min(calc(60vh / var(--zoom)), 520px); overflow-y: auto; scrollbar-gutter: stable; }
 .palette-results li[role="option"] { display: flex; align-items: center; gap: 12px; padding: 8px 10px; cursor: pointer; }
 .palette-results li[aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
 .palette-results .thumb { width: 36px; height: 36px; border-radius: 7px; object-fit: contain; background: #1a1d1a; flex: none; }
@@ -905,7 +911,7 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .picker-head { padding: 12px; display: grid; gap: 10px; border-bottom: 1px solid var(--line); }
 .picker-head .segmented { display: flex; }
 .picker-head .segmented button { flex: 1; justify-content: center; padding: 6px 4px; font-size: 13px; }
-.picker-list { overflow-y: auto; overflow-x: hidden; padding: 6px; display: grid; gap: 2px; overscroll-behavior: contain; }
+.picker-list { overflow-y: auto; overflow-x: hidden; padding: 6px; display: grid; gap: 2px; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .picker-item { all: unset; display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; }
 .picker-item:hover { background: var(--surface-2); }
 .picker-item[aria-current="true"] { background: var(--accent-soft); color: var(--accent-text); }
@@ -1434,9 +1440,15 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .lo-slot[data-slot-kind="primary"] { box-shadow: inset 0 3px 0 var(--g-primary); }
 .lo-slot[data-slot-kind="secondary"] { box-shadow: inset 0 3px 0 var(--g-secondary); }
 .lo-slot[data-slot-kind="throwable"] { box-shadow: inset 0 3px 0 var(--g-throwable); }
-.lo-slot[data-slot-kind="stratagem"] { box-shadow: inset 0 3px 0 var(--c-support); }
+.lo-slot[data-slot-kind="stratagem"] { box-shadow: inset 0 3px 0 var(--kill); }
 .lo-slot-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 36px; padding: 5px 5px 0 12px; font-size: 12px; font-weight: 750; color: var(--text-3); }
 .lo-clear { width: 28px; height: 28px; flex: none; }
+.lo-slot-tools { display: flex; gap: 4px; flex: none; }
+.lo-pin { width: 28px; height: 28px; color: var(--text-3); }
+.lo-pin[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.lo-pin[aria-pressed="true"] .icon { fill: currentColor; }
+.lo-slot.pinned { border-color: var(--accent); border-width: 2px; }
+.lo-pinned-tag { margin-left: 4px; padding: 0 5px; border-radius: 4px; font-style: normal; font-size: 10.5px; background: var(--accent); color: var(--accent-ink); }
 .lo-slot-pick { flex: 1; width: 100%; min-height: 132px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 4px 10px 12px; border: 0; background: none; color: var(--text); text-align: center; cursor: pointer; font: inherit; }
 .lo-slot-pick:hover { background: color-mix(in srgb, var(--text) 4%, transparent); }
 .lo-slot-art { display: grid; place-items: center; width: 100%; height: 64px; }
@@ -1524,6 +1536,10 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .lo-size-legend [data-tone="covered"]::before { background: var(--kill); }
 .lo-size-legend [data-tone="heavy"]::before { background: var(--bleed); }
 .lo-size-legend [data-tone="gap"]::before { background: var(--blocked); }
+.lo-size-chip[data-tone="call"] { color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 60%, transparent); background: var(--accent-soft); }
+.lo-size-legend [data-tone="call"]::before { background: var(--accent); }
+.lo-row.call-only { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.lo-calls { border-top-style: dotted; }
 .lo-structure .lo-row-body > .badge { justify-self: start; }
 .lo-choice small { display: block; font-size: 12px; color: var(--text-3); }
 /* Desktop header with six tabs: tighten step by step so it never overflows. English labels are the

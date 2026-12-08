@@ -3,6 +3,7 @@ import { enemies } from '../data/combat-data.js';
 import { factionSides, factionGuides } from '../data/faction-data.js';
 import { stratagems, stratagemById } from './catalog.js';
 import { compareAttacks, resolveAttack } from './compare.js';
+import { stratagemCombatProfiles, NOT_DAMAGE } from './stratagem-combat.js';
 // The enemy's wiki fire damage multiplier and ignition threshold, for held beams, flame streams and burning
 // (combat.js solveStream).
 import { enemyFireMult } from '../data/enemy-fire-mult.js';
@@ -30,6 +31,20 @@ const personalByCategory = {
 export const loadoutFactions = factionSides.map(({ id, name }) => ({
   id, name, enemyIds: [...new Set([...baseline[id], ...factionGuides.filter(guide => guide.side === id && guide.checklist !== false).map(guide => guide.units.at(-1).enemy)])],
 }));
+
+// The loadout check also counts the stratagems that are not support weapons (user request 2026-12-08), with the
+// profiles of core/stratagem-combat.js; other views keep resolveAttack's support weapons only.
+export function resolveLoadoutAttack(weaponId) {
+  const resolved = resolveAttack(weaponId);
+  const profile = resolved.profile ? null : stratagemCombatProfiles[weaponId];
+  if (profile) return { ...resolved, kind: 'stratagem', profile, unsupported: null };
+  if (resolved.profile || !resolved.weapon || resolved.kind === 'personal') return resolved;
+  return { ...resolved, unsupported: NOT_DAMAGE.has(weaponId)
+    ? L('연막·가스·기절처럼 피해가 목적이 아닌 스트라타젬은 계산하지 않습니다.', 'Stratagems not meant for damage (smoke, gas, stun) are not counted.')
+    : L('피해를 주는 공격이 없는 장비입니다.', 'It has no damaging attack.') };
+}
+export const computable = weaponId => Boolean(resolveLoadoutAttack(weaponId).profile);
+const LOADOUT_OPTIONS = { resolve: resolveLoadoutAttack };
 
 const personalSlots = ['primary', 'secondary', 'throwable'];
 const keys = { primary: 'p', secondary: 's', throwable: 'g' };
@@ -86,9 +101,9 @@ function formatAnswer(answer, slot) {
   };
 }
 function answers(enemy, slot, options) {
-  const resolved = resolveAttack(slot.weaponId);
+  const resolved = resolveLoadoutAttack(slot.weaponId);
   const entries = resolved.profile?.modes.map(mode => ({ weaponId: slot.weaponId, modeId: mode.id })) || [{ weaponId: slot.weaponId }];
-  return compareAttacks(enemy, entries, { ...options, fireMult: enemyFireMult[enemy?.id], ignition: ignitionOf(enemy?.id) })
+  return compareAttacks(enemy, entries, { ...options, ...LOADOUT_OPTIONS, fireMult: enemyFireMult[enemy?.id], ignition: ignitionOf(enemy?.id) })
     .entries.map(answer => formatAnswer(answer, slot)).sort(rank);
 }
 function bestVerifiedFor(enemy, weapons, slot, options) {
@@ -124,7 +139,7 @@ export function loadoutCoverage(loadout, factionId, options = {}) {
   const faction = loadoutFactions.find(f => f.id === (factionId || value.faction));
   const slots = slotsOf(value);
   const notComputable = slots.flatMap(slot => {
-    const attack = resolveAttack(slot.weaponId);
+    const attack = resolveLoadoutAttack(slot.weaponId);
     return attack.profile ? [] : [{ ...slot, id: slot.weaponId, reason: attack.unsupported }];
   });
   if (!faction) return { faction: null, rows: [], gaps: [], notComputable, reason: L('알 수 없는 진영 ID입니다.', 'Unknown faction ID.') };
@@ -135,8 +150,12 @@ export function loadoutCoverage(loadout, factionId, options = {}) {
       return { ...slot, best: modes.find(mode => mode.verified) || modes[0], modes };
     });
     const verified = perSlot.flatMap(slot => slot.modes.filter(mode => mode.verified)).sort(rank);
-    const best = verified[0] || null;
-    return { enemyId, enemyName: enemy?.name || enemyId, enemy, best, status: best ? 'route' : 'gap', perSlot,
+    // The weapons a Helldiver carries come first (user request 2026-12-08): a strike, sentry, mine or vehicle has a
+    // cooldown or limited uses, so it is kept apart (callIn) and answers only when no carried weapon does.
+    const carried = verified.find(answer => answer.kind !== 'stratagem') || null;
+    const callIn = verified.find(answer => answer.kind === 'stratagem') || null;
+    const best = carried || callIn;
+    return { enemyId, enemyName: enemy?.name || enemyId, enemy, best, callIn, stratagemOnly: !carried && Boolean(callIn), status: best ? 'route' : 'gap', perSlot,
       size: enemySize(enemyId), isLarge: isLargeEnemy(enemyId), oneShot: best?.oneShot ?? false,
       reason: best ? null : L('편성 내 단일 무기의 확인된 처치 경로가 없습니다. 가정·자료 미확인 결과는 공백으로 남깁니다.', 'No single weapon in this loadout has a verified kill route. Assumed or unverified results are left as gaps.') };
   });

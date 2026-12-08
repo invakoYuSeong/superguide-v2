@@ -90,7 +90,8 @@ export function compareAttacks(enemy, entries = [], options = {}) {
   const parts = readonly ? null : (enemy?.parts || []).map(part => ({ id: part.id, name: part.name, conditional: Boolean(part.prerequisite) }));
   const results = entries.map(entry => {
     const { weaponId, modeId } = entry;
-    const resolved = resolveAttack(weaponId);
+    // options.resolve: the loadout check's resolver, which also knows the non-support stratagems (core/loadout.js).
+    const resolved = (options.resolve || resolveAttack)(weaponId);
     const rawMode = modeId ? resolved.profile?.modes.find(mode => mode.id === modeId) : resolved.profile?.modes[0];
     const base = {
       ...resolved, weaponId, modeId: rawMode?.id ?? modeId ?? null,

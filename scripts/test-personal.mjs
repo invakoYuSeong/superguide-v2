@@ -9,7 +9,7 @@ import { enemies, weaponProfiles } from '../dist/data/combat-data.js';
 import { stratagems } from '../dist/core/catalog.js';
 import { passOn, solveMatchup, withHitAssumption } from '../dist/core/combat.js';
 import { compareAttacks, resolveAttack } from '../dist/core/compare.js';
-import { encodeLoadout, decodeLoadout, loadoutFactions, loadoutCoverage, suggestFixes, loadoutView } from '../dist/core/loadout.js';
+import { encodeLoadout, decodeLoadout, loadoutFactions, loadoutCoverage, suggestFixes, loadoutView, computable } from '../dist/core/loadout.js';
 import { parseRoute, formatRoute } from '../dist/core/route.js';
 import { parseInfobox } from './build-weapons.mjs';
 import { buildPersonalProfiles } from './personal-profiles.mjs';
@@ -609,8 +609,17 @@ ok(shotgunOnly.rows.some(row => row.status === 'route' && row.best.defaultAssume
 eq(loadoutView({ primary: 'breaker' }, 'terminid', { limit: 0 }).rows.find(row => row.enemyId === 'hunter-hardened').best.weaponId, 'breaker');
 eq(loadoutCoverage({ primary: 'breaker', secondary: 'senator' }, 'terminid').rows.find(row => row.enemyId === 'hunter-hardened').best.weaponId, 'senator', 'equal hits prefer route without pellet assumption');
 ok(suggestFixes({}, 'terminid', { limit: 20 }).some(gap => gap.replacements.some(candidate => candidate.defaultAssumed?.kind === 'pellets' && candidate.verified)), 'default-pellet routes are available as replacements');
-const nonSupport = stratagems.find(s => s.category !== 'support');
+// A stratagem with no damaging attack stays out of the count; strikes count since 2026-12-08 (core/stratagem-combat.js).
+const nonSupport = stratagems.find(s => s.category !== 'support' && s.category !== 'mission' && !computable(s.id));
 eq(loadoutCoverage({ stratagems: [nonSupport.id] }, 'terminid').notComputable[0].id, nonSupport.id);
+eq(loadoutCoverage({ stratagems: ['orbital-smoke'] }, 'terminid').notComputable[0].id, 'orbital-smoke', 'smoke is not counted');
+{
+  const strike = loadoutCoverage({ stratagems: ['eagle-500kg'] }, 'terminid', { shieldCleared: true });
+  ok(!strike.notComputable.length && strike.rows.every(row => row.best?.weaponId === 'eagle-500kg'), 'the Eagle 500kg counts against every key Terminid');
+  ok(loadoutCoverage({ stratagems: ['eagle-cluster'] }, 'terminid', { shieldCleared: true }).rows.some(row => row.best?.defaultAssumed?.kind === 'bomblets'), 'cluster bombs count with the bomblet hit rate');
+  ok(loadoutCoverage({ stratagems: ['orbital-laser'] }, 'automaton', { shieldCleared: true }).rows.some(row => row.best?.unit === '초'), 'the orbital laser counts in seconds');
+  eq(resolveAttack('eagle-500kg').profile, null, 'other views keep support weapons only');
+}
 eq(decodeLoadout(encodeLoadout({ stratagems: [nonSupport.id] })).stratagems[0], nonSupport.id, 'noncombat stratagems carried');
 eq(loadoutCoverage({}, 'unknown').rows, []);
 const fixes = suggestFixes({ primary: 'liberator' }, 'automaton', { limit: 2 });
@@ -670,6 +679,21 @@ eq(suggestFixes({}, 'terminid', { limit: 0 }).every(gap => !gap.replacements.len
   const limited = randomLoadout('terminid', { random: seeded(7), allowed: id => basic.has(id) });
   ok(limited && [limited.p, limited.s, limited.g, ...limited.st].every(id => basic.has(id)), 'a random loadout stays within the allowed gear');
   eq(randomLoadout('terminid', { allowed: () => false }), null, 'no allowed gear: no random loadout');
+  // Pinned slots stay where they are and count toward the rules: a pinned support weapon is the only one.
+  for (const seed of [4, 5, 6]) {
+    const fixed = { p: 'breaker', s: '', g: '', st: ['', 'autocannon', '', 'eagle-500kg'] };
+    const drawn = randomLoadout('automaton', { random: seeded(seed), fixed });
+    eq([drawn.p, drawn.st[1], drawn.st[3]], ['breaker', 'autocannon', 'eagle-500kg'], `seed ${seed}: pinned slots are kept`);
+    const items = [drawn.p, drawn.s, drawn.g, ...drawn.st].map(item => itemById.get(item));
+    eq(items.slice(3).filter(item => item.category === 'support').length, 1, `seed ${seed}: no second support weapon beside a pinned one`);
+    ok(items.slice(3).filter(item => item.category === 'backpack' || item.tags?.includes('배낭 필요')).length <= 1, `seed ${seed}: the pinned autocannon keeps the backpack slot`);
+    eq(drawn.problems, [], `seed ${seed}: the rules are met around the pins`);
+  }
+  const all = { p: 'liberator', s: 'peacemaker', g: 'frag', st: ['autocannon', 'eagle-500kg', 'orbital-gas', 'eagle-airstrike'] };
+  eq(randomLoadout('terminid', { fixed: all }), null, 'every slot pinned: nothing to draw');
+  const twoSupports = randomLoadout('terminid', { random: seeded(9), fixed: { st: ['autocannon', 'quasar', '', ''] } });
+  eq([twoSupports.st[0], twoSupports.st[1]], ['autocannon', 'quasar'], 'two pinned support weapons stay');
+  ok(!twoSupports.problems.includes('support') && twoSupports.st.slice(2).every(id => itemById.get(id).category !== 'support'), 'a rule the pins break is not held against the draw, and no third support is added');
 }
 eq(loadoutView({ p: fixed.primary, s: fixed.secondary, g: fixed.throwable, st: fixed.stratagems, f: fixed.faction }, fixed.faction).gaps, [], 'gear short-key adapter');
 

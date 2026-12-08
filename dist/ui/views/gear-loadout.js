@@ -83,14 +83,15 @@ function slotTile(slot) {
   const id = slotValue(slot);
   const item = id && itemOf(id);
   const stratagem = item && stratagemById.has(id);
-  const support = stratagem && item.category === 'support';
   const kind = slot.stratagem != null ? 'stratagem' : slot.group;
-  return html`<div class="lo-slot ${item ? 'filled' : ''}" data-slot-kind="${kind}">
-    <div class="lo-slot-head"><span>${slot.label}</span>${item ? html`<button type="button" class="icon-button lo-clear" data-clear="${slot.key}" aria-label="${slot.label} ${L('비우기', 'clear')}" title="${slot.label} ${L('비우기', 'clear')}">${icon('close', 14)}</button>` : ''}</div>
+  const pinned = item && pins.has(slot.key);
+  const pinLabel = pinned ? L(`${slot.label} 고정 풀기`, `Unpin ${slot.label.toLowerCase()}`) : L(`${slot.label} 고정 (무작위에서 그대로 둠)`, `Pin ${slot.label.toLowerCase()} (kept by Random)`);
+  return html`<div class="lo-slot ${item ? 'filled' : ''} ${pinned ? 'pinned' : ''}" data-slot-kind="${kind}">
+    <div class="lo-slot-head"><span>${slot.label}${pinned ? html` <em class="lo-pinned-tag">${L('고정', 'Pinned')}</em>` : ''}</span>${item ? html`<span class="lo-slot-tools"><button type="button" class="icon-button lo-pin" data-pin="${slot.key}" aria-pressed="${Boolean(pinned)}" aria-label="${pinLabel}" title="${pinLabel}">${icon('pin', 14)}</button><button type="button" class="icon-button lo-clear" data-clear="${slot.key}" aria-label="${slot.label} ${L('비우기', 'clear')}" title="${slot.label} ${L('비우기', 'clear')}">${icon('close', 14)}</button></span>` : ''}</div>
     <button type="button" class="lo-slot-pick" data-slot="${slot.key}" aria-label="${slot.label} ${item ? L(`${nameOf(id)} 바꾸기`, `change ${T(nameOf(id))}`) : L('고르기', 'choose')}" title="${item ? L('눌러서 바꾸기', 'Tap to change') : ''}">
       ${item ? html`${slotArt(id)}
         <span class="lo-slot-text"><b>${nameOf(id)}</b><small>${slotSub(id)}</small>
-          ${stratagem && !support ? html`<em>${L('계산 대상 아님', 'Not calculated')}</em>` : ''}</span>
+          ${!core.computable(id) ? html`<em>${L('계산 대상 아님', 'Not calculated')}</em>` : ''}</span>
         ${slotChips(id)}`
       : html`<span class="lo-slot-add">${icon('plus', 20)}</span><span class="lo-slot-hint">${slot.stratagem != null ? L('스트라타젬 고르기', 'Choose a stratagem') : L(`${KIND_NAMES[slot.group]} 고르기`, `Choose a ${KIND_NAMES[slot.group].toLowerCase()}`)}</span>`}
     </button>
@@ -156,7 +157,8 @@ function filterChips(slot) {
 
 function choiceButton(slot, item) {
   const personal = weaponById.has(item.id);
-  const sub = lang === 'en' ? (personal ? typeName(item.type) : item.category === 'support' ? 'Shots to kill available' : '') : personal ? item.en : `${item.en}${item.category === 'support' ? ' · 적 대응 계산' : ''}`;
+  const counted = !personal && core.computable(item.id);
+  const sub = lang === 'en' ? (personal ? typeName(item.type) : counted ? 'Shots to kill available' : '') : personal ? item.en : `${item.en}${counted ? ' · 적 대응 계산' : ''}`;
   const name = personal ? displayName(item) : item.name;
   const starred = prefs.favorites.has(item.id);
   const starLabel = starred ? L(`${name} 즐겨찾기 빼기`, `Remove ${T(name)} from favorites`) : L(`${name} 즐겨찾기`, `Add ${T(name)} to favorites`);
@@ -194,7 +196,7 @@ function openPicker(slot) {
   ctx.openSheet(html`<div class="sheet-top"><span>${L(`${slot.label} 고르기`, `Choose: ${slot.label}`)}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
     <div class="sheet-content lo-picker">
       <h2 id="sheet-title" style="font-size:20px">${slot.label}</h2>
-      ${slot.stratagem != null ? html`<p class="muted">${L('지원 무기 스트라타젬만 적 대응 계산에 들어갑니다. 나머지는 로드아웃에 담기만 합니다.', 'Only support weapon stratagems are included in the shots-to-kill check; the rest are just part of the loadout.')}</p>` : ''}
+      ${slot.stratagem != null ? html`<p class="muted">${L('폭격·센트리·지뢰·탈것도 적 대응 계산에 들어갑니다. 폭탄·포탄·탄 한 발씩 세고, 자탄과 파편은 20%가 맞는다고 가정합니다. 연막·가스·기절과 피해 없는 배낭은 계산하지 않습니다.', 'Strikes, sentries, mines and vehicles count too: one bomb, shell or round at a time, with 20% of submunitions and fragments assumed to hit. Smoke, gas, stun and backpacks with no damage are not counted.')}</p>` : ''}
       ${prefs.ownedOnly ? html`<p class="muted">${L('\'보유 장비만\'이 켜져 있어 체크한 채권의 장비만 나옵니다.', '\'Owned gear only\' is on: only gear from the ticked warbonds is listed.')}</p>` : ''}
       <label class="field">${icon('search', 16)}<span class="sr-only">${L('검색', 'Search')}</span><input class="input" id="lo-q" type="search" placeholder="${L('이름·코드 검색 — 초성도 됩니다', 'Search by name or code')}" autocomplete="off"></label>
       <div class="chips lo-kinds" id="lo-kinds" role="group" aria-label="${L('종류', 'Kind')}">${kindChips(slot)}</div>
@@ -273,13 +275,21 @@ let randomCore = null;
 async function rollRandom() {
   randomCore ||= import('../../core/random-loadout.js');
   const { randomLoadout } = await randomCore;
-  const drawn = randomLoadout(env.loadout.f, { allowed: ownedFilter() });
+  if (SLOTS.every(slot => pins.has(slot.key) && slotValue(slot))) { env.ctx.toast(L('모든 칸이 고정되어 있습니다. 바꿀 칸의 고정을 풀어 주세요.', 'Every slot is pinned. Unpin the ones to change.')); return; }
+  const kept = slot => (pins.has(slot.key) ? slotValue(slot) : '');
+  const fixed = { p: kept(SLOTS[0]), s: kept(SLOTS[1]), g: kept(SLOTS[2]), st: SLOTS.slice(3).map(kept) };
+  const drawn = randomLoadout(env.loadout.f, { allowed: ownedFilter(), fixed });
   if (!drawn) { env.ctx.toast(L('체크한 채권의 장비로는 조건에 맞는 조합을 만들 수 없습니다.', "The ticked warbonds' gear cannot make a set that meets the rules.")); return; }
   remember();
   Object.assign(env.loadout, { p: drawn.p, s: drawn.s, g: drawn.g, st: drawn.st });
   env.onChange();
-  if (drawn.gaps) env.ctx.toast(L(`공백 없는 조합을 찾지 못해 공백이 가장 적은 조합(${drawn.gaps}종)을 골랐습니다.`, `No set without gaps turned up; this one has the fewest (${drawn.gaps}).`));
+  if (drawn.problems.length) env.ctx.toast(L(`고정한 칸 때문에 ${drawn.problems.map(problem => PROBLEM_NAMES[problem]).join(', ')} 조건을 맞추지 못했습니다.`, `With the pinned slots, the ${drawn.problems.map(problem => PROBLEM_NAMES[problem]).join(', ')} rule could not be met.`));
+  else if (drawn.gaps) env.ctx.toast(L(`공백 없는 조합을 찾지 못해 공백이 가장 적은 조합(${drawn.gaps}종)을 골랐습니다.`, `No set without gaps turned up; this one has the fewest (${drawn.gaps}).`));
 }
+const PROBLEM_NAMES = { support: L('지원 무기 1개', 'one support weapon'), backpack: L('배낭 칸 1개', 'one backpack slot'), vehicle: L('탈것 1개', 'one vehicle'), 'anti-tank': L('대전차 장비', 'anti-tank gear'), spawner: L('기본 시설 파괴', 'spawner destruction') };
+// Pinned slots (user request 2026-12-08): kept by Random; a slot that empties drops its pin.
+const pins = new Set();
+const prunePins = () => { for (const slot of SLOTS) if (!slotValue(slot)) pins.delete(slot.key); };
 
 // --- Saved loadouts (user request 2026-12-08) -----------------------------------------------
 // Ids that no longer exist come back as empty slots.
@@ -438,26 +448,30 @@ function answerLine(answer) {
   if (!answer) return html`<span class="faint">—</span>`;
   const outcome = answer.outcome ? outcomeOf({ outcome: answer.outcome, target: { resultLabel: answer.resultLabel } }) : null;
   return html`<span class="lo-answer">${thumb(answer.weaponId, 28)}<span><b>${nameOf(answer.weaponId)}</b>${answer.modeName ? html` <small>${answer.modeName}</small>` : ''}<br>
-    <small>${answer.partName || ''}${answer.hits != null ? ` · ${hitsText(answer)}` : ''}${magsText(answer) ? ` · ${magsText(answer)}` : ''}${assumedNote(answer)}</small></span>${outcome ? badge(outcome.label, outcome.tone) : ''}${answer.conditional ? badge(L('조건부', 'Conditional'), 'conditional') : ''}</span>`;
+    <small>${answer.partName || ''}${answer.hits != null ? ` · ${hitsText(answer)}` : ''}${magsText(answer) ? ` · ${magsText(answer)}` : ''}${assumedNote(answer)}${answer.kind === 'stratagem' && callTime(answer.weaponId) ? ` · ${T(callTime(answer.weaponId))}` : ''}</small></span>${outcome ? badge(outcome.label, outcome.tone) : ''}${answer.conditional ? badge(L('조건부', 'Conditional'), 'conditional') : ''}</span>`;
 }
 
 function coverageSection(result, faction) {
   const rows = result.rows || [];
   const gaps = rows.filter(row => row.status !== 'route');
-  // Large enemies the loadout cannot finish in one hit come right after the gaps.
-  const heavy = rows.filter(row => row.status === 'route' && row.isLarge && !row.oneShot);
-  const covered = rows.filter(row => row.status === 'route' && !heavy.includes(row));
+  // Enemies only a strike, sentry, mine or vehicle answers (user request 2026-12-08), then large enemies the carried
+  // weapons cannot finish in one hit, right after the gaps. By enemy lists the largest first (user request 2026-12-08).
+  const callOnly = rows.filter(row => row.stratagemOnly);
+  const heavy = rows.filter(row => row.status === 'route' && !row.stratagemOnly && row.isLarge && !row.oneShot);
+  const covered = rows.filter(row => row.status === 'route' && !row.stratagemOnly && !heavy.includes(row)).sort((a, b) => sizeRank(a) - sizeRank(b));
   return html`<div class="lo-summary">
       <div class="lo-score"><b>${covered.length + heavy.length}</b><span>/ ${rows.length} ${L('대응', 'covered')}</span></div>
       <p>${L(html`${faction.name} 주요 적 ${rows.length}종 중 <b>${covered.length + heavy.length}종</b>은 현재 로드아웃으로 확인된 처치 경로가 있습니다.${gaps.length ? html` <b style="color:var(--blocked)">${gaps.length}종</b>은 현재 계산 범위에서 처치 경로가 없습니다.` : ' 공백이 없습니다.'}${heavy.length ? html` 대형 적 <b style="color:var(--bleed)">${heavy.length}종</b>은 한 발에 처치하지 못합니다.` : ''}`,
-        html`This loadout has a verified kill route for <b>${covered.length + heavy.length}</b> of ${rows.length} key ${faction.name} enemies.${gaps.length ? html` <b style="color:var(--blocked)">${gaps.length}</b> have no kill route within what the calculator covers.` : ' No gaps.'}${heavy.length ? html` <b style="color:var(--bleed)">${heavy.length}</b> large ${heavy.length === 1 ? 'enemy is' : 'enemies are'} not one-shot.` : ''}`)}</p>
+        html`This loadout has a verified kill route for <b>${covered.length + heavy.length}</b> of ${rows.length} key ${faction.name} enemies.${gaps.length ? html` <b style="color:var(--blocked)">${gaps.length}</b> have no kill route within what the calculator covers.` : ' No gaps.'}${heavy.length ? html` <b style="color:var(--bleed)">${heavy.length}</b> large ${heavy.length === 1 ? 'enemy is' : 'enemies are'} not one-shot.` : ''}`)}${callOnly.length ? L(html` <b style="color:var(--accent-text)">${callOnly.length}종</b>은 폭격·센트리 같은 스트라타젬으로만 처치할 수 있습니다.`, html` <b style="color:var(--accent-text)">${callOnly.length}</b> only fall to strikes, sentries and the like.`) : ''}</p>
     </div>
     ${sizeOverview(rows, heavy)}
     ${gaps.length ? html`<div class="section-title"><h2>${L('대응 공백', 'Gaps')}</h2><p>${L('로드아웃 안의 계산 가능한 무기로는 확인된 처치 경로가 없는 적입니다.', 'Enemies no calculated weapon in the loadout has a verified kill route for.')}</p></div>
       <div class="lo-rows">${gaps.map(row => gapCard(row))}</div>` : ''}
+    ${callOnly.length ? html`<div class="section-title"><h2>${L('스트라타젬으로만 처치', 'Stratagems only')}</h2><p>${L('들고 쏘는 무기로는 처치 경로가 없고, 재사용 대기시간이 있는 폭격·센트리·지뢰·탈것으로만 처치할 수 있는 적입니다.', 'No carried weapon has a kill route; only strikes, sentries, mines or vehicles, all on a cooldown, do.')}</p></div>
+      <div class="lo-rows">${callOnly.map(row => html`<article class="panel lo-row call-only">${enemyHead(row)}<div class="lo-row-body">${answerLine(row.best)}${alsoLine(row)}</div></article>`)}</div>` : ''}
     ${heavy.length ? html`<div class="section-title"><h2>${L('대형 적 · 한 발에 처치 불가', 'Large enemies · no one-shot')}</h2><p>${L('처치는 되지만 여러 발이 필요한 대형·초대형 적입니다. 한 발에 처치하는 장비가 있으면 훨씬 안전합니다.', 'Large and massive enemies you can kill, but only with several shots. Something that one-shots them is much safer.')}</p></div>
       <div class="lo-rows">${heavy.map(row => html`<article class="panel lo-row heavy">${enemyHead(row)}<div class="lo-row-body">${answerLine(row.best)}${alsoLine(row)}</div></article>`)}</div>` : ''}
-    <div class="section-title"><h2>${L('적별 대응', 'By enemy')}</h2><p>${L('각 적을 가장 적은 횟수로 처치하는 로드아웃 속 무기입니다. 연사력·재장전·조준 난도는 반영하지 않습니다.', 'The weapon in your loadout that kills each enemy in the fewest shots. Fire rate, reloads and aiming difficulty are not included.')}</p></div>
+    <div class="section-title"><h2>${L('적별 대응', 'By enemy')}</h2><p>${L('각 적을 가장 적은 횟수로 처치하는 로드아웃 속 무기입니다. 폭격·센트리 같은 스트라타젬은 따로 적습니다. 연사력·재장전·조준 난도는 반영하지 않습니다.', 'The weapon in your loadout that kills each enemy in the fewest shots; strikes, sentries and the like are listed apart. Fire rate, reloads and aiming difficulty are not included.')}</p></div>
     <div class="lo-rows">${covered.map(row => coveredCard(row))}</div>
     ${structureSection(faction)}
     ${result.notComputable?.length ? html`<p class="faint" style="font-size:13px;margin-top:12px">${L('계산하지 않은 로드아웃 항목:', 'Loadout items not calculated:')} ${result.notComputable.map(item => `${T(nameOf(item.id))}${item.reason ? ` (${T(item.reason)})` : ''}`).join(' · ')}</p>` : ''}`;
@@ -466,9 +480,10 @@ function coverageSection(result, faction) {
 // The key enemies at a glance by size (user request 2026-12-08): covered, large but not one-shot, or a gap; a name
 // scrolls to its card below.
 const SIZE_ORDER = ['small', 'medium', 'large', 'massive'];
-const TONES = { covered: L('대응', 'Covered'), heavy: L('한 발 처치 불가', 'No one-shot'), gap: L('처치 경로 없음', 'No kill route') };
+const sizeRank = row => { const index = SIZE_ORDER.indexOf(row.size); return index < 0 ? SIZE_ORDER.length : SIZE_ORDER.length - 1 - index; };
+const TONES = { covered: L('대응', 'Covered'), heavy: L('한 발 처치 불가', 'No one-shot'), call: L('스트라타젬으로만', 'Stratagems only'), gap: L('처치 경로 없음', 'No kill route') };
 function sizeOverview(rows, heavy) {
-  const toneOf = row => row.status !== 'route' ? 'gap' : heavy.includes(row) ? 'heavy' : 'covered';
+  const toneOf = row => row.status !== 'route' ? 'gap' : row.stratagemOnly ? 'call' : heavy.includes(row) ? 'heavy' : 'covered';
   const groups = [...SIZE_ORDER.map(size => ({ name: SIZE_NAMES[size], rows: rows.filter(row => row.size === size) })),
     { name: L('크기 미분류', 'Size unknown'), rows: rows.filter(row => !SIZE_ORDER.includes(row.size)) }].filter(group => group.rows.length);
   return html`<div class="lo-sizes panel">
@@ -486,6 +501,18 @@ const STRUCTURE_OUTCOMES = {
   conditional: { label: L('조건부', 'Conditional'), tone: 'conditional', order: 2 },
 };
 const SHARED_STRUCTURES = '공용 시설';
+// Left out of the list (user decision 2026-12-08): objectives mostly destroyed with the mission's own Hellbomb (spore
+// lung, infested tower, rogue research station), and the stalker lair, which has the bug hole's numbers.
+const LEFT_OUT_STRUCTURES = new Set(['spore-lung', 'infested-tower', 'research', 'stalker-lair']);
+// Structures only a Hellbomb (the mission's or the backpack) or the mission's SEAF artillery destroys are left out too
+// (user request 2026-12-08): nothing a player brings in a loadout decides them. Counted once over every attack.
+const HELLBOMB_ONLY_GEAR = new Set(['hellbomb', 'portable-hellbomb', 'seaf-artillery']);
+let hellbombOnly = null;
+function isHellbombOnly(structure) {
+  hellbombOnly ||= new Set(structures.filter(item => !Object.entries({ ...demolitionProfiles, ...gearProfiles }).some(([id, profile]) =>
+    !HELLBOMB_ONLY_GEAR.has(id) && profile.modes.some(mode => isPossible(solveDemolition(item, profile, mode, { shieldCleared: true }))))).map(item => item.id));
+  return hellbombOnly.has(structure.id);
+}
 // A structure that needs a demolition force of 50 or more comes with the mission's own Hellbomb (user request
 // 2026-12-08): where no loadout gear destroys it, the card names that Hellbomb, not 'nothing destroys it'. The command
 // bunker (health only) sometimes comes with one too; most players wear its health down, so loadout gear still comes first.
@@ -517,7 +544,7 @@ function structureAnswers(structure, ids) {
 }
 function structureSection(faction) {
   const ids = [env.loadout.p, env.loadout.s, env.loadout.g, ...env.loadout.st].filter(Boolean);
-  const list = [...structures.filter(item => item.faction === faction.name), ...structures.filter(item => item.faction === SHARED_STRUCTURES)];
+  const list = [...structures.filter(item => item.faction === faction.name), ...structures.filter(item => item.faction === SHARED_STRUCTURES)].filter(item => !LEFT_OUT_STRUCTURES.has(item.id) && !isHellbombOnly(item));
   if (!ids.length || !list.length) return '';
   const cards = list.map(structure => ({ structure, ...structureAnswers(structure, ids) }));
   const able = cards.filter(card => card.best).length, bombed = cards.filter(card => card.mission).length;
@@ -549,12 +576,29 @@ function enemyHead(row) {
 // Other loadout slots that also answer this enemy, so a rifle that handles
 // small enemies shows up even when a stratagem needs fewer hits.
 function alsoLine(row) {
+  // Strikes and other call-ins get their own line (callInLine), with their cooldown.
   const others = (row.perSlot || []).map(entry => entry.best)
-    .filter(answer => answer?.status === 'route' && answer.weaponId !== row.best?.weaponId)
+    .filter(answer => answer?.status === 'route' && answer.weaponId !== row.best?.weaponId && answer.kind !== 'stratagem')
     // Seconds of a held beam or flame stream come after shot counts, never mixed by number.
     .sort((a, b) => Number(Boolean(a.mode?.stream)) - Number(Boolean(b.mode?.stream)) || a.hits - b.hits);
-  if (!others.length) return '';
-  return html`<div class="lo-also"><small>${L('그 밖에', 'Also')}</small>${others.map(answer => html`<span class="lo-also-item">${thumb(answer.weaponId, 18)}${nameOf(answer.weaponId)} <b>${answer.partName} ${hitsText(answer)}</b></span>`)}</div>`;
+  const also = others.length ? html`<div class="lo-also"><small>${L('그 밖에', 'Also')}</small>${others.map(answer => html`<span class="lo-also-item">${thumb(answer.weaponId, 18)}${nameOf(answer.weaponId)} <b>${answer.partName} ${hitsText(answer)}</b></span>`)}</div>` : '';
+  return html`${also}${callInLine(row)}`;
+}
+// The call-in stratagems that also answer the enemy (or the other ones, when one is the answer), with their cooldown or
+// uses: a strike is not there whenever it is needed.
+function callInLine(row) {
+  const calls = (row.perSlot || []).map(entry => entry.modes.find(mode => mode.verified))
+    .filter(answer => answer?.kind === 'stratagem' && answer.weaponId !== row.best?.weaponId)
+    .sort((a, b) => Number(Boolean(a.mode?.stream)) - Number(Boolean(b.mode?.stream)) || a.hits - b.hits);
+  if (!calls.length) return '';
+  return html`<div class="lo-also lo-calls"><small>${L('스트라타젬', 'Stratagems')}</small>${calls.map(answer => html`<span class="lo-also-item">${thumb(answer.weaponId, 18)}${nameOf(answer.weaponId)} <b>${answer.partName} ${hitsText(answer)}</b>${callTime(answer.weaponId) ? html` <small class="faint">${callTime(answer.weaponId)}</small>` : ''}</span>`)}</div>`;
+}
+// A stratagem's cooldown, or an Eagle's uses before it rearms (with or without ship modules, as the stratagem list).
+function callTime(id) {
+  const timing = timingOf(stratagemById.get(id) || {});
+  if (!timing) return '';
+  if (typeof timing.uses === 'number' && timing.rearm) return L(`${timing.uses}회 · 재무장 ${num(Math.round(timing.rearm))}초`, `${timing.uses} uses · rearm ${num(Math.round(timing.rearm))} s`);
+  return timing.cooldown ? L(`재사용 ${num(Math.round(timing.cooldown))}초`, `${num(Math.round(timing.cooldown))} s cooldown`) : '';
 }
 
 function coveredCard(row) {
@@ -595,6 +639,7 @@ export async function renderLoadout(panel, options) {
   if (!core) core = await import('../../core/loadout.js');
   const factions = core.loadoutFactions;
   if (!factions.some(f => f.id === env.loadout.f)) env.loadout.f = factions[0].id;
+  prunePins();
   const faction = factions.find(f => f.id === env.loadout.f);
   const anyPicked = ['p', 's', 'g'].some(key => env.loadout[key]) || env.loadout.st.some(Boolean);
   // Swap suggestions stay within owned gear while 'owned gear only' is on.
@@ -608,7 +653,7 @@ export async function renderLoadout(panel, options) {
         <label class="check lo-shield"><input type="checkbox" data-lo-owned-only ${prefs.ownedOnly ? raw('checked') : ''}> ${L('보유 장비만', 'Owned gear only')}</label>
         <button type="button" class="button small ghost" data-lo-owned>${L(`보유 채권 ${ownedCount()}/${WARBONDS.length - 1}`, `Owned warbonds ${ownedCount()}/${WARBONDS.length - 1}`)}</button>
         <span style="flex:1"></span>
-        <button type="button" class="button small" data-lo-random title="${L('대전차 장비와 팩션 기본 시설을 부술 장비가 든 조합을 뽑습니다', "Draws a set with anti-tank gear and something that destroys the faction's spawner")}">${icon('dice', 16)} ${L('무작위', 'Random')}</button>
+        <button type="button" class="button small" data-lo-random title="${L('대전차 장비와 팩션 기본 시설을 부술 장비가 든 조합을 뽑습니다. 고정한 칸은 그대로 둡니다.', "Draws a set with anti-tank gear and something that destroys the faction's spawner. Pinned slots stay.")}">${icon('dice', 16)} ${L('무작위', 'Random')}</button>
         <button type="button" class="button small ghost" data-lo-undo ${undoStack.length ? '' : 'disabled'} title="${L('되돌리기 (Ctrl+Z)', 'Undo (Ctrl+Z)')}">${icon('undo', 16)} ${L('되돌리기', 'Undo')}</button>
         <button type="button" class="button small ghost" data-lo-reset ${anyPicked ? '' : 'disabled'}>${L('비우기', 'Clear')}</button>
       </div>
@@ -660,6 +705,7 @@ function bind(panel) {
     else if (target.hasAttribute('data-lo-reset')) { remember(); Object.assign(env.loadout, { p: '', s: '', g: '', st: ['', '', '', ''] }); env.onChange(); }
     else if (target.hasAttribute('data-lo-undo')) undo();
     else if (target.hasAttribute('data-lo-random')) rollRandom();
+    else if (target.dataset.pin) { if (pins.has(target.dataset.pin)) pins.delete(target.dataset.pin); else pins.add(target.dataset.pin); renderLoadout(panelEl, env); }
     else if (target.dataset.loDetail) env.showDetail?.(target.dataset.loDetail);
     else if (target.dataset.loLoad) { const item = prefs.saved[Number(target.dataset.loLoad)]; if (item) loadSaved(item); }
     else if (target.dataset.loDelete) deleteSaved(Number(target.dataset.loDelete));

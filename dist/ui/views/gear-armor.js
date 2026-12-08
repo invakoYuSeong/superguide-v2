@@ -186,7 +186,10 @@ export function renderArmor(panel, { state, onChange, onOpen = null }) {
   if (input.value !== (state.q || '')) input.value = state.q || '';
   const q = (state.q || '').trim();
   const shown = armors.filter(armor => !state.weight || armor.weight === state.weight);
-  const groups = armorPassives.map(passive => [passive, shown.filter(armor => armor.passive === passive.id)]).filter(([, list]) => list.length);
+  // Every passive keeps its chip, dimmed with 0 when the weight has none of it, so the chips do not move as the weight
+  // changes (user request 2026-12-08); picking a dimmed one lets the weight go.
+  const chipGroups = armorPassives.map(passive => [passive, shown.filter(armor => armor.passive === passive.id)]);
+  const groups = chipGroups.filter(([, list]) => list.length);
   // Several passives can be picked; one with no set in the chosen weight is let go.
   const picked = (state.passive || '').split(',').filter(id => groups.some(([passive]) => passive.id === id));
   state.passive = picked.join(',');
@@ -203,7 +206,7 @@ export function renderArmor(panel, { state, onChange, onOpen = null }) {
         <button type="button" data-weight="" aria-pressed="${!q && !state.weight}">${L('전체', 'All')} <span class="count">${countOf('')}</span></button>
         ${armorWeights.map(weight => html`<button type="button" class="${countOf(weight.id) ? '' : 'is-empty'}" data-weight="${weight.id}" aria-pressed="${!q && state.weight === weight.id}"><span class="dot"></span>${weight.name} <span class="count">${countOf(weight.id)}</span></button>`)}
       </div>
-      ${q ? '' : html`<div class="chips armor-passive-filter" role="group" aria-label="${L('패시브', 'Passive')}"><button class="chip" type="button" data-passive="" aria-pressed="${!picked.length}">${L('전체', 'All')} <span class="count">${shown.length}</span></button>${groups.map(([passive, list]) => html`<button class="chip" type="button" data-passive="${passive.id}" aria-pressed="${picked.includes(passive.id)}">${passiveIcon(passive, 'chip-passive-icon')}${passive.name} <span class="count">${list.length}</span></button>`)}</div>`}`);
+      ${q ? '' : html`<div class="chips armor-passive-filter" role="group" aria-label="${L('패시브', 'Passive')}"><button class="chip" type="button" data-passive="" aria-pressed="${!picked.length}">${L('전체', 'All')} <span class="count">${shown.length}</span></button>${chipGroups.map(([passive, list]) => html`<button class="chip ${list.length ? '' : 'is-empty'}" type="button" data-passive="${passive.id}" aria-pressed="${picked.includes(passive.id)}">${passiveIcon(passive, 'chip-passive-icon')}${passive.name} <span class="count">${list.length}</span></button>`)}</div>`}`);
   render($('#armor-results', panel), html`<div class="arsenal-meta"><span role="status">${q ? L(html`방어구 <b>${setCount}</b>종 표시 · 모든 방어구에서 검색`, html`Showing <b>${setCount}</b> armor sets · searching all armor`) : L(html`패시브 <b>${visible.length}</b>종 · 방어구 <b>${setCount}</b>종`, html`<b>${visible.length}</b> passives · <b>${setCount}</b> armor sets`)}</span></div>
     ${visible.length ? html`<div class="armor-passives">${visible.map(([passive, list]) => passiveSection(passive, list))}</div>` : html`<div class="empty"><h3>${L('맞는 방어구가 없습니다', 'No matching armor')}</h3><p>${L('검색어를 줄이거나 바꿔 보세요.', 'Try a shorter or different search.')}</p></div>`}`);
   const marked = focus && $(`#armor-item-${focus}`, panel);
@@ -219,6 +222,7 @@ export function renderArmor(panel, { state, onChange, onOpen = null }) {
   // Passive chips add or remove that passive from the filter; All shows every passive.
   for (const button of $$('button[data-passive]', panel)) button.addEventListener('click', () => {
     const id = button.dataset.passive;
+    if (id && button.classList.contains('is-empty')) state.weight = '';
     state.passive = id ? (picked.includes(id) ? picked.filter(item => item !== id) : [...picked, id]).join(',') : '';
     state.focus = ''; onChange();
   });
