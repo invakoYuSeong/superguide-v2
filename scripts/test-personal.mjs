@@ -703,6 +703,15 @@ eq(suggestFixes({}, 'terminid', { limit: 0 }).every(gap => !gap.replacements.len
   eq([twoSupports.st[0], twoSupports.st[1]], ['autocannon', 'quasar'], 'two pinned support weapons stay');
   ok(!twoSupports.problems.includes('support') && twoSupports.st.slice(2).every(id => itemById.get(id).category !== 'support'), 'a rule the pins break is not held against the draw, and no third support is added');
 }
+// Where gear with no warbond comes from (gear-acquisition.js, the wiki infobox, 2026-12-08): every such weapon, a known kind.
+{
+  const { gearAcquisition } = await import('../dist/data/gear-acquisition.js');
+  const { warbondSources } = await import('../dist/data/warbond-sources.js');
+  const { personalWeapons } = await import('../dist/data/personal-weapons.js');
+  eq(Object.keys(gearAcquisition).sort(), personalWeapons.filter(w => !warbondSources[`gear/${w.id}`]).map(w => w.id).sort(), 'every weapon with no warbond has a source');
+  ok(Object.values(gearAcquisition).every(a => ['starter', 'superstore', 'super-citizen', 'campaign', 'event'].includes(a.kind)), 'every source is a known kind');
+  eq([gearAcquisition.knight.kind, gearAcquisition.hyena.kind, gearAcquisition.liberator.kind, gearAcquisition.sweeper.kind], ['super-citizen', 'campaign', 'starter', 'superstore'], 'known sources');
+}
 eq(loadoutView({ p: fixed.primary, s: fixed.secondary, g: fixed.throwable, st: fixed.stratagems, f: fixed.faction }, fixed.faction).gaps, [], 'gear short-key adapter');
 
 for (const path of ['db/weapons.js', 'dist/data/personal-weapons.js', 'dist/data/personal-profiles.js']) {
