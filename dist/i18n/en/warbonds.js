@@ -3,6 +3,7 @@
 // from the data's own English titles (officialNames in ../en.js).
 export default {
   "기본": "Standard",
+  "핵심": "Essential",
   "프리미엄": "Premium",
   "전설": "Legendary",
   "미확인": "Unconfirmed",

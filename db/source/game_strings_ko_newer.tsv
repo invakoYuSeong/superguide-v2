@@ -1,0 +1,5 @@
+#build	26926980
+#note	Official strings (US English -> Korean) of a newer game build that game_strings_ko.tsv does not have yet (game 8.0.0: the Helldrivers warbond's boosters). Read after game_strings_ko.tsv, only for strings it lacks; drop these lines once the table is imported from this build.
+FRV Support: Gunner	고속 정찰 차량 지원: 포격
+FRV Support: Incinerator	고속 정찰 차량 지원: 소각형
+FRV Support: Supply	고속 정찰 차량 지원: 보급

@@ -7,14 +7,14 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseWarbondPage, normalizeName, layoutProblems, gameTileKeys, BOARD, UNCONFIRMED } from './warbond-parse.mjs';
+import { parseWarbondPage, normalizeName, layoutProblems, gameTileKeys, BOARD, BOARDS, boardOf, UNCONFIRMED } from './warbond-parse.mjs';
 import { BOARD_KINDS } from './fetch-namu-warbond-items.mjs';
 import { resolveWithItemPages } from './warbond-resolve.mjs';
 import { personalWeapons } from '../dist/data/personal-weapons.js';
 import { stratagems } from '../dist/core/catalog.js';
 
 const root = new URL('../', import.meta.url);
-export const TIERS = ['standard', 'premium', 'legendary'];
+export const TIERS = ['standard', 'essential', 'premium', 'legendary'];
 
 // Wiki "Type" column → item kind. Weapons and stratagems are then linked to the site's own entries.
 const KIND_BY_TYPE = {
@@ -29,7 +29,7 @@ export const RENAMED = { 'LAS-16 Trident': 'LAS-13 Trident' };
 const STRATAGEM_TYPES =new Set(['Stratagem', 'Stratagems', 'Support Weapon', 'Backpack', 'Backpack Weapon', 'Sentry', 'Mortar', 'Emplacement', 'Vehicle']);
 
 /** 'Cutting Edge Premium Warbond' → 'Cutting Edge' (the key used by the Korean name list). */
-export const baseTitle = title => title.replace(/\s+(?:(?:Premium|Legendary)\s+)?Warbond$/, '');
+export const baseTitle = title => title.replace(/\s+(?:(?:Essential|Premium|Legendary)\s+)?Warbond$/, '');
 export const warbondId = title => baseTitle(title).toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 /**
@@ -157,7 +157,7 @@ export function buildWarbonds(snapshot, koreanNames, { weapons = personalWeapons
       const sure = items.every(item => item.costStatus === 'confirmed');
       // A page whose tiles do not fill the 5×3 board exactly is still listed, but the view
       // places its tiles one cell each instead of trusting the positions.
-      const problems = layoutProblems(items);
+      const problems = layoutProblems(items, boardOf(parsed.tier));
       if (problems.length) layouts.push({ warbondId: id, page: p.number, problems });
       return {
         number: p.number, unlock: p.unlock, unlockStatus: p.unlockStatus, unlockSource: p.unlockSource,
@@ -173,6 +173,7 @@ export function buildWarbonds(snapshot, koreanNames, { weapons = personalWeapons
       totalCost: parsed.totalCost, totalStatus: parsed.totalStatus,
       itemCount: pages.reduce((sum, p) => sum + p.items.length, 0), counts,
       cover: parsed.image,
+      ...(BOARDS[parsed.tier] ? { board: BOARDS[parsed.tier] } : {}), // a board other than warbondBoard
       source: page.source, revision: page.revision, revisionTimestamp: page.revisionTimestamp,
       pages,
     });
@@ -222,7 +223,7 @@ export async function generate() {
       gameNamesFile: 'db/source/game_names_ko.json', // tile `ko` from the game's own strings first
     },
     warbondBoard: BOARD, // page board size in tiles (columns × rows)
-    warbondTiers: [{ id: 'standard', name: '기본' }, { id: 'premium', name: '프리미엄' }, { id: 'legendary', name: '전설' }],
+    warbondTiers: [{ id: 'standard', name: '기본' }, { id: 'essential', name: '핵심' }, { id: 'premium', name: '프리미엄' }, { id: 'legendary', name: '전설' }],
     warbonds,
     warbondDiscrepancies: discrepancies,
     warbondLinks: links,

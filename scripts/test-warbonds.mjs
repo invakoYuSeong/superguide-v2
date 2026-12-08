@@ -1,11 +1,11 @@
 // Warbond guide: wikitext parsing (infobox, acquisitions template, collapsed table),
-// cross-checks that leave disagreeing values unconfirmed, the 26 Korean names,
+// cross-checks that leave disagreeing values unconfirmed, the 27 Korean names,
 // links into weapon/stratagem views, and that the generated data is current.
 import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { validateSvg, MAX_SVG_BYTES } from './svg-safety.mjs';
-import { parseWarbondPage, parseCurrency, parseDate, findTemplates, templateParams, parseTableRows, layoutProblems, BOARD, UNCONFIRMED, gameTileKeys } from './warbond-parse.mjs';
+import { parseWarbondPage, parseCurrency, parseDate, findTemplates, templateParams, parseTableRows, layoutProblems, BOARD, boardOf, UNCONFIRMED, gameTileKeys } from './warbond-parse.mjs';
 import { generate, buildWarbonds, warbondId, baseTitle, RENAMED, pickLatest, koreanItemMatcher, KOREAN_ITEM_KINDS, ORDER_MATCHED } from './build-warbonds.mjs';
 import { parseBoosters, parseTitles, parseBoards, BOARD_KINDS } from './fetch-namu-warbond-items.mjs';
 import { warbonds, warbondTiers, warbondBoard, warbondDiscrepancies, warbondLinks, latestWarbondId } from '../dist/data/warbonds.js';
@@ -100,15 +100,15 @@ const snapshot = JSON.parse(await readFile(new URL('db/source/wiki_warbonds.json
 const korean = JSON.parse(await readFile(new URL('db/source/warbond_korean_names.json', root), 'utf8'));
 const koreanKeys = Object.keys(korean);
 ok(Object.values(korean).every(name => typeof name === 'string' && name.trim()), 'the Korean name file holds only names (no notes or metadata)');
-eq(Object.keys(snapshot.pages).length, 26, 'snapshot holds the 26 warbond pages');
-eq(koreanKeys.length, 26, 'all 26 Korean warbond names are in the repo');
+eq(Object.keys(snapshot.pages).length, 27, 'snapshot holds the 27 warbond pages');
+eq(koreanKeys.length, 27, 'all 27 Korean warbond names are in the repo');
 // User decision 2026-11-20: the game's official translation as it is, with no "(오역)" marker.
 eq(korean['Exo Experts'], '외계 전문가', 'Exo Experts Korean name in db/source is exact');
 eq(warbonds.find(w => w.id === 'exo-experts').name, '외계 전문가', 'Exo Experts Korean name in the generated data is exact');
 const { english } = await import('../dist/i18n/en.js');
 eq(english['외계 전문가'], 'Exo Experts', 'Exo Experts has English in the dictionary');
 ok(!Object.hasOwn(english, '외계 전문가(오역)'), 'the old "(오역)" name is gone from the dictionary');
-eq(warbonds.length, 26, '26 warbonds generated');
+eq(warbonds.length, 27, '27 warbonds generated');
 for (const warbond of warbonds) {
   const title = Object.keys(snapshot.pages).find(t => warbondId(t) === warbond.id);
   ok(title && korean[baseTitle(title)] === warbond.name, `${warbond.id}: Korean name from the provided list`);
@@ -128,19 +128,21 @@ for (const warbond of warbonds) {
     ok(p.unlockStatus === 'confirmed' ? Number.isInteger(p.unlock) : p.unlock === null, `${warbond.id} p${p.number}: unlock is a number or 미확인`);
   }
 }
-eq(['standard', 'premium', 'legendary'].map(tier => warbonds.filter(w => w.tier === tier).length), [1, 22, 3], 'tier counts');
+eq(['standard', 'essential', 'premium', 'legendary'].map(tier => warbonds.filter(w => w.tier === tier).length), [1, 1, 22, 3], 'tier counts');
 // Every page board: all 15 cells covered once, nothing outside, and the same items as the template.
 eq(warbondBoard, BOARD, 'generated board size');
-eq([warbonds.reduce((n, w) => n + w.pages.length, 0), warbonds.reduce((n, w) => n + w.itemCount, 0)], [85, 603], '85 pages and 603 items');
+eq([warbonds.reduce((n, w) => n + w.pages.length, 0), warbonds.reduce((n, w) => n + w.itemCount, 0)], [87, 619], '87 pages and 619 items');
 for (const warbond of warbonds) {
   const title = Object.keys(snapshot.pages).find(t => warbondId(t) === warbond.id);
   const sections = snapshot.pages[title].wikitext.split(/^===\s*Page\s+\d+\s*===\s*$/m).slice(1);
   eq(warbond.pages.map(p => p.items.length), sections.map(s => new Set([...s.split(/\n==[^=]/)[0].matchAll(/\|\s*(\d+)_name\s*=/g)].map(m => m[1])).size), `${warbond.id}: items per page match the template`);
   eq(warbond.itemCount, warbond.pages.reduce((n, p) => n + p.items.length, 0), `${warbond.id}: item count`);
   for (const p of warbond.pages) {
-    eq(layoutProblems(p.items), [], `${warbond.id} p${p.number}: tiles fill the ${BOARD.cols}×${BOARD.rows} board exactly`);
+    const board = boardOf(warbond.tier);
+    eq(warbond.board ?? BOARD, board, `${warbond.id}: board size`);
+    eq(layoutProblems(p.items, board), [], `${warbond.id} p${p.number}: tiles fill the ${board.cols}×${board.rows} board exactly`);
     eq(p.layoutStatus, 'confirmed', `${warbond.id} p${p.number}: layout confirmed`);
-    eq(p.items.reduce((n, i) => n + i.colspan * i.rowspan, 0), BOARD.cols * BOARD.rows, `${warbond.id} p${p.number}: tile areas add up to 15`);
+    eq(p.items.reduce((n, i) => n + i.colspan * i.rowspan, 0), board.cols * board.rows, `${warbond.id} p${p.number}: tile areas add up to 15`);
     ok(p.items.every(i => typeof i.image === 'string' && i.image), `${warbond.id} p${p.number}: every tile names its wiki image`);
   }
 }
@@ -154,7 +156,8 @@ const recordKeys = new Set(warbondDiscrepancies.map(d => `${d.warbondId}:${d.pag
 eq([...unconfirmedKeys].filter(key => !recordKeys.has(key)), [], 'every 미확인 has a discrepancy record');
 eq([...recordKeys].filter(key => !unconfirmedKeys.has(key) && !key.endsWith('credit-claim')), [], 'every discrepancy shows up as 미확인');
 // Links into the existing weapon/stratagem views.
-eq([warbondLinks.weapons, warbondLinks.stratagems, warbondLinks.unmatched.length], [92, 31, 0], 'weapon/stratagem link counts');
+// The game 8.0.0 weapons the gear tab does not have yet (no wiki stat pages) stay as plain tiles.
+eq([warbondLinks.weapons, warbondLinks.stratagems, warbondLinks.unmatched.map(u => u.name)], [92, 31, ['LAS-22 Shear', 'BE-3 Hive']], 'weapon/stratagem link counts');
 ok(warbondLinks.matchedWithoutCode.every(m => personalWeapons.some(w => w.id === m.id) || stratagemById.has(m.id)), 'fallback matches point at real entries');
 // LAS-16 Trident (Siege Breakers p1) is the site's LAS-13 Trident: an explicit rename, backed by the weapon page.
 const trident = warbonds.find(w => w.id === 'siege-breakers').pages[0].items.find(i => i.name === 'LAS-16 Trident');
@@ -346,11 +349,12 @@ for (const warbond of warbonds) for (const p of warbond.pages) {
     const [, attrs, body] = tiles[index];
     ok(attrs.includes(`style="grid-column: ${item.col} / span ${item.colspan}; grid-row: ${item.row} / span ${item.rowspan}"`), `${warbond.id} p${p.number} ${item.name}: placed with grid spans`);
     const image = warbondItemImages[item.image];
-    ok(image ? body.includes(`src="${image.src}"`) && body.includes('loading="lazy"') && !body.includes('srcset=') : !body.includes('<img') && attrs.includes('data-no-image'), `${warbond.id} p${p.number} ${item.name}: single lazy image or name-only tile`);
+    ok(image ? body.includes(`src="${image.src}"`) && body.includes('loading="lazy"') && !body.includes('srcset=') : !body.includes('wb-tile-img') && attrs.includes('data-no-image'), `${warbond.id} p${p.number} ${item.name}: single lazy image or name-only tile`);
     // Armor tiles open the armor set from the same warbond with the same official name.
     const armor = item.kind === 'armor' ? armors.find(a => a.source.warbondId === warbond.id && a.en === item.name.replace(/ Armor$/, '')) : null;
     const link = item.ref ? `${item.ref.view}/${item.ref.id}` : armor ? `armor/${armor.id}` : null;
-    if (item.kind === 'armor') ok(armor, `${warbond.id} p${p.number} ${item.name}: armor tile matches an armor set`);
+    // The game 8.0.0 armor sets the armor tab does not have yet stay as plain tiles with their wiki link.
+    if (item.kind === 'armor' && !['KDM-763 Pacesetter', 'KDM-73 Dragoon'].includes(item.name)) ok(armor, `${warbond.id} p${p.number} ${item.name}: armor tile matches an armor set`);
     ok(link ? body.includes(`data-wb-item="${link}"`) : !body.includes('data-wb-item'), `${warbond.id} p${p.number} ${item.name}: detail link only for site entries`);
     if (!link && !['super-credits', 'title'].includes(item.kind)) ok(body.includes('href="https://helldivers.wiki.gg/wiki/'), `${warbond.id} p${p.number} ${item.name}: wiki link kept`);
     const unsure = item.costStatus !== 'confirmed' || item.nameStatus || item.pageStatus;

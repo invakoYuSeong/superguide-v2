@@ -121,7 +121,7 @@ export function pageBlock(page, warbond, tier = '') {
       <h3 id="wb-page-${page.number}"><span aria-hidden="true">PAGE_${page.number}</span><span class="sr-only">${L(`${page.number}페이지`, `Page ${page.number}`)}</span></h3>
       <span class="faint">${unlock}</span>
       <span class="wb-page-total">${page.cost != null ? html`${L('합계', 'Total')} ${medals(page.cost)}` : html`${L('합계', 'Total')} ${unconfirmed()}`}</span></div>
-    <ul class="wb-board ${placed ? '' : 'is-unplaced'}" data-tier="${warbond.tier}" style="--wb-cols: ${warbondBoard.cols}; --wb-rows: ${warbondBoard.rows}">${page.items.map((item, i) => tile(item, warbond.id, { placed, cell: `${page.number}-${i + 1}`, tier }))}</ul>
+    <ul class="wb-board ${placed ? '' : 'is-unplaced'}" data-tier="${warbond.tier}" style="--wb-cols: ${(warbond.board ?? warbondBoard).cols}; --wb-rows: ${(warbond.board ?? warbondBoard).rows}">${page.items.map((item, i) => tile(item, warbond.id, { placed, cell: `${page.number}-${i + 1}`, tier }))}</ul>
 ${placed ? '' : html`<p class="faint">${L('타일 배치를 알 수 없어 순서대로 놓았습니다(배치 미확인).', 'The tile layout is unknown, so the tiles are listed in order (layout unconfirmed).')}</p>`}</section>`;
 }
 

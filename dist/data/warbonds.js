@@ -7,6 +7,7 @@ export const warbondBoard = {"cols":5,"rows":3};
 
 export const warbondTiers = [
   {"id":"standard","name":"기본"},
+  {"id":"essential","name":"핵심"},
   {"id":"premium","name":"프리미엄"},
   {"id":"legendary","name":"전설"}
 ];
@@ -220,6 +221,67 @@ export const warbonds = [
           {"name":"Light of Eternal Liberty","ko":"영원한 해방의 빛","type":"Cape","kind":"cape","col":5,"row":2,"colspan":1,"rowspan":1,"image":"Light of Eternal Liberty Cape Render.png","cost":40,"costStatus":"confirmed"},
           {"name":"Super Credits","type":"Currency","kind":"super-credits","col":3,"row":3,"colspan":1,"rowspan":1,"image":"Super Credits Warbond Premium.png","cost":50,"costStatus":"confirmed","superCredits":50},
           {"name":"PLAS-1 Scorcher","type":"Energy-Based","kind":"primary","col":4,"row":3,"colspan":2,"rowspan":1,"image":"PLAS-1 Scorcher Primary Render.png","cost":75,"costStatus":"confirmed","ref":{"view":"gear","id":"scorcher"}}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "helldrivers",
+    "name": "헬드라이버",
+    "en": "Helldrivers",
+    "tier": "essential",
+    "date": "2026-12-08",
+    "price": 700,
+    "creditClaim": 200,
+    "creditClaimStatus": "confirmed",
+    "allPages": null,
+    "allPagesStatus": "미확인",
+    "totalCost": 481,
+    "totalStatus": "confirmed",
+    "itemCount": 16,
+    "counts": {"weapons":0,"stratagems":0},
+    "cover": "Helldrivers Essential Warbond Cover.png",
+    "board": {"cols":3,"rows":5},
+    "source": "https://helldivers.wiki.gg/wiki/Helldrivers_Essential_Warbond",
+    "revision": 143613,
+    "revisionTimestamp": "2026-12-08T18:37:45Z",
+    "pages": [
+      {
+        "number": 1,
+        "unlock": 0,
+        "unlockStatus": "confirmed",
+        "unlockSource": "start",
+        "cost": 217,
+        "costStatus": "confirmed",
+        "layoutStatus": "confirmed",
+        "items": [
+          {"name":"FRV Support: Gunner","ko":"고속 정찰 차량 지원: 포격","type":"Booster","kind":"booster","col":1,"row":1,"colspan":1,"rowspan":2,"image":"FRV Support Gunner Booster Icon.svg","cost":45,"costStatus":"confirmed"},
+          {"name":"FRV Support: Incinerator","ko":"고속 정찰 차량 지원: 소각형","type":"Booster","kind":"booster","col":2,"row":1,"colspan":1,"rowspan":2,"image":"FRV Support Incinerator Booster Icon.svg","cost":45,"costStatus":"confirmed"},
+          {"name":"KDM-763 Pacesetter","type":"Light Armor","kind":"armor","col":3,"row":1,"colspan":1,"rowspan":2,"image":"KDM-763 Pacesetter Armor Render.png","weight":"light","cost":45,"costStatus":"confirmed"},
+          {"name":"KDM-763 Pacesetter","type":"Helmet","kind":"helmet","col":1,"row":3,"colspan":1,"rowspan":2,"image":"KDM-763 Pacesetter Helmet Render.png","cost":30,"costStatus":"confirmed"},
+          {"name":"LAS-22 Shear","type":"Energy Rifle","kind":"weapon","col":2,"row":3,"colspan":2,"rowspan":1,"image":"LAS-22 Shear Primary Render.png","cost":35,"costStatus":"confirmed"},
+          {"name":"Vector of Victory","ko":"승리의 매개체","type":"Cape","kind":"cape","col":2,"row":4,"colspan":1,"rowspan":2,"image":"Vector of Victory Cape Render.png","cost":8,"costStatus":"confirmed"},
+          {"name":"Vector of Victory","ko":"승리의 매개체","type":"Player Card","kind":"player-card","col":3,"row":4,"colspan":1,"rowspan":2,"image":"Vector of Victory Player Card Icon.png","cost":2,"costStatus":"confirmed"},
+          {"name":"100 Super Credits","type":"Currency","kind":"super-credits","col":1,"row":5,"colspan":1,"rowspan":1,"image":"Super Credit.png","cost":7,"costStatus":"confirmed","superCredits":100}
+        ]
+      },
+      {
+        "number": 2,
+        "unlock": null,
+        "unlockStatus": "미확인",
+        "unlockSource": null,
+        "cost": 264,
+        "costStatus": "confirmed",
+        "layoutStatus": "confirmed",
+        "items": [
+          {"name":"KDM-73 Dragoon","type":"Helmet","kind":"helmet","col":1,"row":1,"colspan":1,"rowspan":2,"image":"KDM-73 Dragoon Helmet Render.png","cost":45,"costStatus":"confirmed"},
+          {"name":"BE-3 Hive","type":"Throwable","kind":"weapon","col":2,"row":1,"colspan":2,"rowspan":2,"image":"BE-3 Hive Throwable Icon.png","cost":45,"costStatus":"confirmed"},
+          {"name":"Helldriver","ko":"헬드라이버","type":"Title","kind":"title","col":1,"row":3,"colspan":1,"rowspan":1,"image":"Helldriver Title Icon.svg","cost":20,"costStatus":"confirmed"},
+          {"name":"Podium of Prosperity","ko":"번영의 연단","type":"Cape","kind":"cape","col":2,"row":3,"colspan":1,"rowspan":2,"image":"Podium of Prosperity Cape Render.png","cost":25,"costStatus":"confirmed"},
+          {"name":"KDM-73 Dragoon","type":"Medium Armor","kind":"armor","col":3,"row":3,"colspan":1,"rowspan":2,"image":"KDM-73 Dragoon Armor Render.png","weight":"medium","cost":55,"costStatus":"confirmed"},
+          {"name":"FRV Support: Supply","ko":"고속 정찰 차량 지원: 보급","type":"Booster","kind":"booster","col":1,"row":4,"colspan":1,"rowspan":2,"image":"FRV Support Supply Booster Icon.svg","cost":55,"costStatus":"confirmed"},
+          {"name":"100 Super Credits","type":"Currency","kind":"super-credits","col":2,"row":5,"colspan":1,"rowspan":1,"image":"Super Credit.png","cost":12,"costStatus":"confirmed","superCredits":100},
+          {"name":"Podium of Prosperity","ko":"번영의 연단","type":"Player Card","kind":"player-card","col":3,"row":5,"colspan":1,"rowspan":1,"image":"Podium of Prosperity Player Card Icon.png","cost":7,"costStatus":"confirmed"}
         ]
       }
     ]
@@ -2125,6 +2187,7 @@ export const warbonds = [
 ];
 
 export const warbondDiscrepancies = [
+  {"warbondId":"helldrivers","warbond":"Helldrivers Essential Warbond","page":2,"item":null,"field":"unlock","template":null,"code":"unlock-missing"},
   {"warbondId":"ironclad-democracy","warbond":"Ironclad Democracy Premium Warbond","page":3,"item":null,"field":"unlock","template":225,"infobox":360,"code":"unlock-vs-all-pages"},
   {"warbondId":"exo-experts","warbond":"Exo Experts Premium Warbond","page":2,"item":null,"field":"unlock","template":"Unknown","code":"unlock-missing"},
   {"warbondId":"entrenched-division","warbond":"Entrenched Division Premium Warbond","page":2,"item":null,"field":"unlock","template":"Unknown","code":"unlock-missing"},
@@ -2142,7 +2205,10 @@ export const warbondDiscrepancies = [
 export const warbondLinks = {
   "weapons": 92,
   "stratagems": 31,
-  "unmatched": [],
+  "unmatched": [
+    {"warbondId":"helldrivers","page":1,"name":"LAS-22 Shear","type":"Energy Rifle"},
+    {"warbondId":"helldrivers","page":2,"name":"BE-3 Hive","type":"Throwable"}
+  ],
   "matchedWithoutCode": [
     {"warbondId":"python-commandos","page":1,"name":"AX/FLAM-75 \"Guard Dog\" Hot Dog","type":"Backpack Weapon","matched":"AX/FLAM-75 Hot Dog","id":"hot-dog"},
     {"warbondId":"servants-of-freedom","page":3,"name":"Portable Hellbomb","type":"Backpack","matched":"B-100 Portable Hellbomb","id":"portable-hellbomb"},
@@ -2152,4 +2218,4 @@ export const warbondLinks = {
   ]
 };
 
-export const latestWarbondId = "scope-of-authority";
+export const latestWarbondId = "helldrivers";

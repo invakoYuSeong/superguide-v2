@@ -32,7 +32,7 @@ def get(url):
 
 
 def warbond_id(title):
-    base = re.sub(r'\s+(?:(?:Premium|Legendary)\s+)?Warbond$', '', title)
+    base = re.sub(r'\s+(?:(?:Essential|Premium|Legendary)\s+)?Warbond$', '', title)
     return re.sub(r'^-|-$', '', re.sub(r'[^a-z0-9]+', '-', re.sub(r"['’]", '', base.lower())))
 
 
