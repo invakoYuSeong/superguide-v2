@@ -256,7 +256,10 @@ const TITAN_LEGS = { 'front-left-leg-flesh': 'front-left-leg', 'leg-flesh': 'leg
 // Torso row showed only a sliver of flesh at the waist, their chest being the armor's surface).
 const OVERSEER_LIMBS = { 'right-arm': ['66738fc8', '36401148'], 'left-arm': ['b42e50a8', '4d089c12', '883a865d'], leg: ['964546a2', '4854702a', '886011e7', '9e3bffac'],
   torso: ['torso_armor', 'hips_armor'] };
-const FLESH_OVER = { 'bile-titan': TITAN_LEGS, 'spore-burst-bile-titan': TITAN_LEGS, agitator: { head: 'helmet' },
+// The Bile Titans' and the Impaler's Inner Flesh with their torso armor: the flesh under it is a small hidden piece, so
+// the row showed almost no green where the wiki's picture paints the whole armored back (12-08).
+const TORSO_INNER = { 'inner-flesh': 'torso-armor' };
+const FLESH_OVER = { 'bile-titan': { ...TITAN_LEGS, ...TORSO_INNER }, 'spore-burst-bile-titan': { ...TITAN_LEGS, ...TORSO_INNER }, impaler: TORSO_INNER, agitator: { head: 'helmet' },
   overseer: OVERSEER_LIMBS, 'elevated-overseer': OVERSEER_LIMBS, 'crescent-overseer': OVERSEER_LIMBS };
 // Flesh zones a flesh row paints though the zones do not lie under its part (paint only, the calculation keeps them
 // apart): the Elevated Overseer's torso flesh, whose values differ from its Torso part's (user request 2026-12-07, so
