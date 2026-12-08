@@ -1450,7 +1450,7 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .lo-slot-hint { font-size: 13px; font-weight: 650; color: var(--text-3); }
 .lo-slot-pick:hover .lo-slot-add, .lo-slot-pick:hover .lo-slot-hint { color: var(--text); border-color: var(--text-3); }
 .lo-slot-foot { display: flex; justify-content: flex-end; padding: 0 8px 8px; }
-.lo-slot-detail { font-size: 12.5px; font-weight: 700; color: var(--text-2); text-decoration: none; padding: 3px 9px; border-radius: 6px; border: 1px solid var(--line); }
+.lo-slot-detail { font: inherit; font-size: 12.5px; font-weight: 700; color: var(--text-2); background: none; cursor: pointer; padding: 3px 9px; border-radius: 6px; border: 1px solid var(--line); }
 .lo-slot-detail:hover { color: var(--text); border-color: var(--text-3); }
 .lo-thumb { display: grid; place-items: center; flex: none; border-radius: 7px; background: var(--surface-3); overflow: hidden; }
 .lo-thumb img { max-width: 92%; max-height: 82%; object-fit: contain; }

@@ -649,6 +649,28 @@ eq(suggestFixes({}, 'terminid', { limit: 0 }).every(gap => !gap.replacements.len
   ok(fixes.flatMap(gap => gap.replacements).some(replacement => !basic.has(replacement.weaponId)), 'without allowed, other gear is suggested too');
   eq(suggestFixes({ primary: 'liberator' }, 'automaton', { limit: 2, allowed: null }), fixes, 'allowed: null changes nothing');
 }
+// The loadout check's random loadout (2026-12-08): with a seeded draw, every faction gets a set that meets the rules
+// (one support weapon, one backpack slot and vehicle at most, anti-tank, the spawner destroyed), allowed gear only.
+{
+  const { randomLoadout, loadoutProblems } = await import('../dist/core/random-loadout.js');
+  const { personalWeapons } = await import('../dist/data/personal-weapons.js');
+  const itemById = new Map([...personalWeapons, ...stratagems].map(item => [item.id, item]));
+  const seeded = seed => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  for (const { id } of loadoutFactions) {
+    for (const seed of [1, 2, 3]) {
+      const drawn = randomLoadout(id, { random: seeded(seed) });
+      ok(drawn, `${id}: a random loadout is drawn`);
+      const items = [drawn.p, drawn.s, drawn.g, ...drawn.st].map(item => itemById.get(item));
+      eq(loadoutProblems(items, id), [], `${id} seed ${seed}: the random loadout meets the rules`);
+      eq(new Set(drawn.st).size, 4, `${id} seed ${seed}: four different stratagems`);
+      eq(randomLoadout(id, { random: seeded(seed) }), drawn, `${id} seed ${seed}: the same seed draws the same set`);
+    }
+  }
+  const basic = new Set(['liberator', 'peacemaker', 'high-explosive', 'frag', 'machine-gun', 'expendable-at', 'recoilless', 'autocannon', 'eagle-500kg', 'orbital-precision', 'supply-pack', 'eagle-airstrike', 'orbital-gas']);
+  const limited = randomLoadout('terminid', { random: seeded(7), allowed: id => basic.has(id) });
+  ok(limited && [limited.p, limited.s, limited.g, ...limited.st].every(id => basic.has(id)), 'a random loadout stays within the allowed gear');
+  eq(randomLoadout('terminid', { allowed: () => false }), null, 'no allowed gear: no random loadout');
+}
 eq(loadoutView({ p: fixed.primary, s: fixed.secondary, g: fixed.throwable, st: fixed.stratagems, f: fixed.faction }, fixed.faction).gaps, [], 'gear short-key adapter');
 
 for (const path of ['db/weapons.js', 'dist/data/personal-weapons.js', 'dist/data/personal-profiles.js']) {

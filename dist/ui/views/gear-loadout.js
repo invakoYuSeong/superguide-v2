@@ -94,7 +94,7 @@ function slotTile(slot) {
         ${slotChips(id)}`
       : html`<span class="lo-slot-add">${icon('plus', 20)}</span><span class="lo-slot-hint">${slot.stratagem != null ? L('스트라타젬 고르기', 'Choose a stratagem') : L(`${KIND_NAMES[slot.group]} 고르기`, `Choose a ${KIND_NAMES[slot.group].toLowerCase()}`)}</span>`}
     </button>
-    ${item ? html`<div class="lo-slot-foot"><a class="lo-slot-detail" href="${stratagem ? `#/arsenal/${id}` : `#/gear/${id}`}">${L('상세', 'Details')} ›</a></div>` : ''}
+    ${item ? html`<div class="lo-slot-foot"><button type="button" class="lo-slot-detail" data-lo-detail="${id}">${L('상세', 'Details')} ›</button></div>` : ''}
   </div>`;
 }
 
@@ -266,6 +266,19 @@ function undo() {
   if (!last || !env) return;
   Object.assign(env.loadout, last);
   env.onChange();
+}
+
+// --- Random loadout (user request 2026-12-08): core/random-loadout.js rules, within owned gear when that is on ----
+let randomCore = null;
+async function rollRandom() {
+  randomCore ||= import('../../core/random-loadout.js');
+  const { randomLoadout } = await randomCore;
+  const drawn = randomLoadout(env.loadout.f, { allowed: ownedFilter() });
+  if (!drawn) { env.ctx.toast(L('체크한 채권의 장비로는 조건에 맞는 조합을 만들 수 없습니다.', "The ticked warbonds' gear cannot make a set that meets the rules.")); return; }
+  remember();
+  Object.assign(env.loadout, { p: drawn.p, s: drawn.s, g: drawn.g, st: drawn.st });
+  env.onChange();
+  if (drawn.gaps) env.ctx.toast(L(`공백 없는 조합을 찾지 못해 공백이 가장 적은 조합(${drawn.gaps}종)을 골랐습니다.`, `No set without gaps turned up; this one has the fewest (${drawn.gaps}).`));
 }
 
 // --- Saved loadouts (user request 2026-12-08) -----------------------------------------------
@@ -595,6 +608,7 @@ export async function renderLoadout(panel, options) {
         <label class="check lo-shield"><input type="checkbox" data-lo-owned-only ${prefs.ownedOnly ? raw('checked') : ''}> ${L('보유 장비만', 'Owned gear only')}</label>
         <button type="button" class="button small ghost" data-lo-owned>${L(`보유 채권 ${ownedCount()}/${WARBONDS.length - 1}`, `Owned warbonds ${ownedCount()}/${WARBONDS.length - 1}`)}</button>
         <span style="flex:1"></span>
+        <button type="button" class="button small" data-lo-random title="${L('대전차 장비와 팩션 기본 시설을 부술 장비가 든 조합을 뽑습니다', "Draws a set with anti-tank gear and something that destroys the faction's spawner")}">${icon('dice', 16)} ${L('무작위', 'Random')}</button>
         <button type="button" class="button small ghost" data-lo-undo ${undoStack.length ? '' : 'disabled'} title="${L('되돌리기 (Ctrl+Z)', 'Undo (Ctrl+Z)')}">${icon('undo', 16)} ${L('되돌리기', 'Undo')}</button>
         <button type="button" class="button small ghost" data-lo-reset ${anyPicked ? '' : 'disabled'}>${L('비우기', 'Clear')}</button>
       </div>
@@ -645,6 +659,8 @@ function bind(panel) {
     else if (target.dataset.loFaction) { remember(); env.loadout.f = target.dataset.loFaction; env.onChange(); }
     else if (target.hasAttribute('data-lo-reset')) { remember(); Object.assign(env.loadout, { p: '', s: '', g: '', st: ['', '', '', ''] }); env.onChange(); }
     else if (target.hasAttribute('data-lo-undo')) undo();
+    else if (target.hasAttribute('data-lo-random')) rollRandom();
+    else if (target.dataset.loDetail) env.showDetail?.(target.dataset.loDetail);
     else if (target.dataset.loLoad) { const item = prefs.saved[Number(target.dataset.loLoad)]; if (item) loadSaved(item); }
     else if (target.dataset.loDelete) deleteSaved(Number(target.dataset.loDelete));
     else if (target.hasAttribute('data-lo-owned')) openOwned();

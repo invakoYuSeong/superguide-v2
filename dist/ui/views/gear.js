@@ -677,7 +677,24 @@ async function renderLoadout() {
   }
   const module = await loadoutUi;
   if (state.tab !== 'loadout') return;
-  module.renderLoadout(panel, { ctx, loadout, onChange: () => { syncUrl(); renderLoadout(); } });
+  module.renderLoadout(panel, { ctx, loadout, onChange: () => { syncUrl(); renderLoadout(); }, showDetail: showLoadoutDetail });
+}
+// The loadout check's Details button (user request 2026-12-08): the item's detail opens in the sheet over the loadout,
+// with no page change; a stratagem's comes from the stratagem view, as the warbond sheet does it.
+let detailGen = 0;
+async function showLoadoutDetail(id) {
+  const gen = ++detailGen;
+  const w = weaponById.get(id);
+  if (w) {
+    ctx.openSheet(weaponDetail(w, { variant: '' }), { label: `${T(displayName(w))} ${L('상세', 'details')}` });
+    return;
+  }
+  const [{ stratagemDetail, loadDemolition }, { stratagemById }] = await Promise.all([import('./arsenal.js'), import('../../core/catalog.js'),
+    lang === 'en' ? import('../../i18n/en-loader.js').then(m => m.loadEnglishFor('arsenal')) : null]);
+  const item = stratagemById.get(id);
+  const profiles = await loadDemolition();
+  if (!item || gen !== detailGen || state.tab !== 'loadout') return;
+  ctx.openSheet(stratagemDetail(item, { variant: '', compare: false, demolition: Object.hasOwn(profiles, id), force: profiles[id] }), { label: `${T(item.name)} ${L('상세', 'details')}` });
 }
 
 // --- Armor -------------------------------------------------------------------------
