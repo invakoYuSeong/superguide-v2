@@ -656,12 +656,12 @@ export const enemyPages = {
   "behavior": [
    "커스틱 스퓨어와 비슷하게 행동합니다. 다만 어떤 난이도에서도 공중으로 담즙 폭탄을 쏘지 못합니다.",
    "나타날 때 주변에 옅은 포자 구름을 뿜어 스캐빈저 같은 작은 테르미니드를 가립니다. 너싱 스퓨어를 죽이면 포자 구름이 사라집니다.",
-   "모든 난이도에서 장갑이 있습니다. 커스틱 스퓨어는 난이도 6부터 장갑이 생깁니다."
+   "모든 난이도에서 장갑이 있습니다."
   ],
   "behaviorEn": [
    "It behaves like the Caustic Spewer, but cannot lob bile bombs into the air on any difficulty.",
    "When it spawns it gives off a thin spore cloud that hides small Terminids such as Scavengers. Killing it clears the cloud.",
-   "It is armored on all difficulties, unlike the Caustic Spewer, which gains armor starting at Difficulty 6."
+   "It is armored on all difficulties."
   ],
   "tactics": [
    "약점은 머리입니다. 장갑이 가벼워 모든 무기로 피해를 줄 수 있고, 지원 무기로는 특히 빨리 처치합니다.",
@@ -699,12 +699,14 @@ export const enemyPages = {
   "behavior": [
    "다가오다가 11~20m에서 담즙을 뱉고, 10m에서는 앞다리로 공격합니다.",
    "난이도 6부터는 약 30m에서 담즙 폭탄 2발을 하늘로 쏘며, 헬다이버 위로 떨어져 터질 수 있습니다.",
+   "난이도 6부터 장갑이 생깁니다.",
    "엉덩이에 치명타를 맞으면 터져 주변 테르미니드와 헬다이버에게 피해를 줍니다. 엉덩이가 남은 채 죽은 개체도 피해를 더 주면 터질 수 있습니다.",
    "다리를 부술 때마다 점점 더 느려집니다."
   ],
   "behaviorEn": [
    "Approaches and spits bile at 11~20m, switching to front-leg attacks at 10m.",
    "Starting at Difficulty 6, at around 30m it lobs two bile bombs into the air that can fall and explode on Helldivers.",
+   "It gains armor starting at Difficulty 6.",
    "A lethal shot to its butt makes it explode, damaging nearby Terminids and Helldivers. A corpse with its butt intact can still explode with enough damage.",
    "Each leg destroyed slows it down further."
   ],
