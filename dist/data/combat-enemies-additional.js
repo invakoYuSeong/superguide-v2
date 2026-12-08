@@ -1812,23 +1812,9 @@ export const additionalEnemies = [
       "exdr": 0,
       "constitution": 0
     },
-    "note": "공성 순양함에서 출격해 급강하하며 기총소사하는 비행 기체입니다. 동체, 날개, 꼬리 중 어느 부위를 부숴도 격추됩니다.",
+    "note": "공성 순양함에서 출격해 급강하하며 기총소사하는 비행 기체입니다. 기체 전체가 동체, 날개, 꼬리로 나뉘어 있고, 어느 부위를 부숴도 격추됩니다.",
     "spearLock": false,
     "parts": [
-      {
-        "id": "body",
-        "name": "본체",
-        "hp": 1200,
-        "armor": 3,
-        "durability": 70,
-        "exdr": 0,
-        "toMain": 100,
-        "overflowCap": true,
-        "effect": "kill",
-        "tip": "기체 어디든 맞혀 본체 체력을 깎는 경로입니다.",
-        "mainOnly": true,
-        "sourcePart": "Main"
-      },
       {
         "id": "fuselage",
         "name": "동체",

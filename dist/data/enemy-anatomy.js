@@ -8127,7 +8127,6 @@ export const enemyAnatomy = {
    {
     "name": "Main",
     "role": "main",
-    "part": "body",
     "hp": 1200,
     "armor": 3,
     "durability": 70,
