@@ -268,9 +268,13 @@ const TORSO_INNER = { 'inner-flesh': 'torso-armor' };
 const CHARGER_FRONT_FLESH = { 'leg-flesh': 'front-leg' };
 // The Factory Strider's Armor Broken rows with the plate that broke: its model has no broken pieces, only thin bits of
 // body under each plate, so these rows showed almost no green where the wiki's pictures paint the opened hull (12-09).
+// Its Head Body and Neck rows likewise with the plate over them (user request 12-09).
 const STRIDER_BROKEN = { 'exposed-head': 'head-armor', 'exposed-neck': 'neck-armor', 'front-circuits': 'front-armor', 'side-circuits': 'side-armor',
-  'rear-circuits': 'rear-armor', 'exposed-leg-assembly': 'leg-armor' };
-const FLESH_OVER = { 'factory-strider': STRIDER_BROKEN, 'bile-titan': { ...TITAN_LEGS, ...TORSO_INNER }, 'spore-burst-bile-titan': { ...TITAN_LEGS, ...TORSO_INNER }, impaler: { ...TORSO_INNER, tentacle: 'tentacle-armor', 'leg-flesh': ['l_middle_leg', 'r_middle_leg'] }, veracitor: { internals: 'carapace' },
+  'rear-circuits': 'rear-armor', 'exposed-leg-assembly': 'leg-armor', head: 'head-armor', neck: 'neck-armor' };
+// The Leviathan's Broken: Internals with its tail and every fin: the wiki's picture paints the tail's stump and the
+// stumps of the fins broken off along the body; the model has no broken pieces (user request 12-09).
+const LEVIATHAN_INNER = { internals: ['seg4_center', 'f4f9df00', '26059f72', '68a820d7', 'd3b36fe0', '3e5d3605', '26e83243', '63f3cb52', '4944c4d2'] };
+const FLESH_OVER = { 'factory-strider': STRIDER_BROKEN, leviathan: LEVIATHAN_INNER, 'bile-titan': { ...TITAN_LEGS, ...TORSO_INNER }, 'spore-burst-bile-titan': { ...TITAN_LEGS, ...TORSO_INNER }, impaler: { ...TORSO_INNER, tentacle: 'tentacle-armor', 'leg-flesh': ['l_middle_leg', 'r_middle_leg'] }, veracitor: { internals: 'carapace' },
   charger: CHARGER_FRONT_FLESH, behemoth: CHARGER_FRONT_FLESH, 'spore-charger': CHARGER_FRONT_FLESH, 'rupture-charger': CHARGER_FRONT_FLESH,
   agitator: { head: 'helmet' }, crusher: { 'exposed-head': 'helmet' }, gatekeeper: { 'exposed-arm': 'arm-armor' },
   overseer: OVERSEER_LIMBS, 'elevated-overseer': OVERSEER_LIMBS, 'crescent-overseer': OVERSEER_LIMBS };
