@@ -8,7 +8,8 @@ import { parseRoute, formatRoute } from '../dist/core/route.js';
 import { setLang } from '../dist/core/i18n.js';
 import { escape } from '../dist/ui/dom.js';
 import { listContent, itemRoute, mount, update, preloadWarbondSheet } from '../dist/ui/views/warbonds.js';
-import { resolveWarbondItem, itemDetailContent } from '../dist/ui/views/warbond-sheet.js';
+import { resolveWarbondItem } from '../dist/ui/views/warbond-sheet.js';
+import { itemDetailContent } from '../dist/ui/views/warbond-item.js';
 import { weaponDetail } from '../dist/ui/views/gear.js';
 import { stratagemDetail } from '../dist/ui/views/arsenal.js';
 import { personalProfiles } from '../dist/data/personal-profiles.js';
@@ -216,7 +217,7 @@ ok(embeddedWeapon.includes('href="#/gear/arbitrator?m=underbarrel"'), 'full-page
   const linked = new Map();
   for (const bond of warbonds) for (const page of bond.pages) for (const item of page.items) if (item.ref) linked.set(`${item.ref.view}/${item.ref.id}`, { bond, page: page.number });
   eq(Object.keys(warbondSources).sort(), [...linked.keys()].sort(), 'warbond index lists every linked item');
-  for (const [key, { bond, page }] of linked) eq(warbondSources[key], { id: bond.id, name: bond.name, en: bond.en, tier: bond.tier, price: bond.price, page }, `${key}: index matches the warbond board`);
+  for (const [key, { bond, page }] of linked) eq(warbondSources[key], { id: bond.id, name: bond.name, en: bond.en, tier: bond.tier, price: bond.price, page, date: bond.date }, `${key}: index matches the warbond board`);
   const { superstorePages } = await import('../dist/data/superstore.js');
   const sold = new Set(superstorePages.flatMap(page => page.items).filter(item => item.ref && item.ref.view !== 'armor').map(item => `${item.ref.view}/${item.ref.id}`));
   ok(sold.has('gear/sai') && sold.has('gear/warrant'), 'Superstore weapons are found');

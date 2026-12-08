@@ -677,7 +677,26 @@ async function renderLoadout() {
   }
   const module = await loadoutUi;
   if (state.tab !== 'loadout') return;
-  module.renderLoadout(panel, { ctx, loadout, onChange: () => { syncUrl(); renderLoadout(); }, showDetail: showLoadoutDetail });
+  module.renderLoadout(panel, { ctx, loadout, onChange: () => { syncUrl(); renderLoadout(); }, showDetail: showLoadoutDetail, showWarbond: showLoadoutWarbond });
+}
+// The loadout check's warbond chips (user request 2026-12-08): the warbond's detail, as the warbond tab shows it, opens
+// in the sheet with no page change, and a gear tile in it opens that gear's detail there too (showLoadoutDetail).
+let warbondClicksBound = false;
+async function showLoadoutWarbond(id) {
+  const gen = ++detailGen;
+  const [mod, { warbonds }] = await Promise.all([import('./warbond-sheet.js'), import('../../data/warbonds.js'),
+    lang === 'en' ? import('../../i18n/en-loader.js').then(m => m.loadEnglishFor('warbond-sheet')) : null]);
+  const warbond = warbonds.find(item => item.id === id);
+  if (!warbond || gen !== detailGen || state.tab !== 'loadout') return;
+  ctx.openSheet(html`<div class="lo-warbond-sheet">${mod.detailContent(warbond)}</div>`, { wide: true, label: `${T(warbond.name)} ${L('상세', 'details')}` });
+  if (warbondClicksBound) return;
+  warbondClicksBound = true;
+  $('#sheet').addEventListener('click', event => {
+    const link = event.target.closest('.lo-warbond-sheet [data-wb-item]');
+    if (!link || state.tab !== 'loadout' || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    showLoadoutDetail(link.dataset.wbItem.split('/')[1]);
+  });
 }
 // The loadout check's Details button (user request 2026-12-08): the item's detail opens in the sheet over the loadout,
 // with no page change; a stratagem's comes from the stratagem view, as the warbond sheet does it.

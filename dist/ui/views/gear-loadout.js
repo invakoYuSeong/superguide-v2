@@ -48,8 +48,8 @@ const isOwned = id => {
 };
 const ownedFilter = () => (prefs.ownedOnly ? isOwned : null);
 const warbondName = source => lang === 'en' ? source.en : source.name;
-// The warbonds (and the Superstore, for armor) the loadout's gear comes from, in slot order (user request 2026-12-08),
-// each with the names of its gear. Gear from no warbond (basic issue, ship module stratagems) needs none.
+// The warbonds (and the Superstore, for armor) the loadout's gear comes from, oldest release first (user requests
+// 2026-12-08; the Superstore, with no date, last), each with the names of its gear. Gear from no warbond (basic issue, ship module stratagems) needs none.
 const STORE = { id: 'superstore', name: '슈퍼 상점', en: 'Superstore' };
 function warbondNeeds() {
   const needs = new Map();
@@ -59,17 +59,19 @@ function warbondNeeds() {
     const armor = armorById.get(id);
     const source = armor ? (armor.source?.kind === 'warbond' ? WARBONDS.find(item => item.id === armor.source.warbondId) : armor.source?.kind === 'superstore' ? STORE : null) : sourceOf(id);
     if (!source) continue;
-    if (!needs.has(source.id)) needs.set(source.id, { source, items: [] });
+    if (!needs.has(source.id)) needs.set(source.id, { source, items: [], ids: [] });
     needs.get(source.id).items.push(nameOf(id));
+    needs.get(source.id).ids.push(id);
   }
-  return [...needs.values()];
+  return [...needs.values()].sort((a, b) => (a.source.date || '9999').localeCompare(b.source.date || '9999'));
 }
 // Not owned: a warbond left unticked once any is ticked (the free one and the Superstore are never marked).
 const notOwned = source => prefs.owned.size > 0 && source.id !== FREE_WARBOND && source.id !== STORE.id && !prefs.owned.has(source.id);
 function warbondLine() {
   const needs = warbondNeeds();
   if (!needs.length) return '';
-  return html`<div class="lo-warbonds"><small>${L('필요한 채권', 'Warbonds needed')}</small>${needs.map(({ source, items }) => html`<a class="lo-warbond ${notOwned(source) ? 'missing' : ''}" href="${source.id === STORE.id ? '#/superstore' : `#/warbonds/${source.id}`}" title="${items.map(T).join(', ')}">${raw(escape(warbondName(source)))}${source.id === FREE_WARBOND ? html` <em>${L('무료', 'Free')}</em>` : ''}${notOwned(source) ? html` <em>${L('미보유', 'Not owned')}</em>` : ''}</a>`)}</div>`;
+  // A chip opens the warbond's detail over the loadout (the Superstore has none: its armor's detail opens instead).
+  return html`<div class="lo-warbonds"><small>${L('필요한 채권', 'Warbonds needed')}</small>${needs.map(({ source, items, ids }) => html`<button type="button" class="lo-warbond ${notOwned(source) ? 'missing' : ''}" ${source.id === STORE.id ? html`data-lo-detail="${ids[0]}"` : html`data-lo-warbond="${source.id}"`} title="${items.map(T).join(', ')}">${raw(escape(warbondName(source)))}${source.id === FREE_WARBOND ? html` <em>${L('무료', 'Free')}</em>` : ''}${notOwned(source) ? html` <em>${L('미보유', 'Not owned')}</em>` : ''}</button>`)}</div>`;
 }
 
 const SLOTS = [
@@ -775,6 +777,7 @@ function bind(panel) {
     else if (target.hasAttribute('data-lo-random')) rollRandom();
     else if (target.dataset.pin) { if (pins.has(target.dataset.pin)) pins.delete(target.dataset.pin); else pins.add(target.dataset.pin); renderLoadout(panelEl, env); }
     else if (target.dataset.loDetail) env.showDetail?.(target.dataset.loDetail);
+    else if (target.dataset.loWarbond) env.showWarbond?.(target.dataset.loWarbond);
     else if (target.dataset.loLoad) { const item = prefs.saved[Number(target.dataset.loLoad)]; if (item) loadSaved(item); }
     else if (target.dataset.loDelete) deleteSaved(Number(target.dataset.loDelete));
     else if (target.hasAttribute('data-lo-owned')) openOwned();
