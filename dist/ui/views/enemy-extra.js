@@ -257,9 +257,10 @@ const TITAN_LEGS = { 'front-left-leg-flesh': 'front-left-leg', 'leg-flesh': 'leg
 const OVERSEER_LIMBS = { 'right-arm': ['66738fc8', '36401148'], 'left-arm': ['b42e50a8', '4d089c12', '883a865d'], leg: ['964546a2', '4854702a', '886011e7', '9e3bffac'],
   torso: ['torso_armor', 'hips_armor'] };
 // The Bile Titans' and the Impaler's Inner Flesh with their torso armor: the flesh under it is a small hidden piece, so
-// the row showed almost no green where the wiki's picture paints the whole armored back (12-08).
+// the row showed almost no green where the wiki's picture paints the whole armored back (12-08). The Veracitor's
+// Internals likewise with its carapace.
 const TORSO_INNER = { 'inner-flesh': 'torso-armor' };
-const FLESH_OVER = { 'bile-titan': { ...TITAN_LEGS, ...TORSO_INNER }, 'spore-burst-bile-titan': { ...TITAN_LEGS, ...TORSO_INNER }, impaler: TORSO_INNER, agitator: { head: 'helmet' },
+const FLESH_OVER = { 'bile-titan': { ...TITAN_LEGS, ...TORSO_INNER }, 'spore-burst-bile-titan': { ...TITAN_LEGS, ...TORSO_INNER }, impaler: TORSO_INNER, veracitor: { internals: 'carapace' }, agitator: { head: 'helmet' },
   overseer: OVERSEER_LIMBS, 'elevated-overseer': OVERSEER_LIMBS, 'crescent-overseer': OVERSEER_LIMBS };
 // Flesh zones a flesh row paints though the zones do not lie under its part (paint only, the calculation keeps them
 // apart): the Elevated Overseer's torso flesh, whose values differ from its Torso part's (user request 2026-12-07, so
@@ -318,11 +319,22 @@ function filesAttr(enemy, file) {
 // Main rows painted green where the model's zones only feed the main health (user request 2026-12-03: the Stingray's
 // Main row had no green; the wiki photo marks its hull and wings, all but the gun pods).
 const MAIN_ZONES = { stingray: ['back_body', 'l_wing', 'r_wing', 'default'] };
+// Health pool rows the wiki photo marks on a piece (12-08; the Scout Strider's Pilot: Main and the Shredder's Turret
+// Main show the word MAIN and stay plain): the Annihilator's turret top and barrel, the Barrager's turret box, the
+// Pyro Trooper's fuel tanks and the MG Raider's backpack.
+const POOL_ZONES = { 'annihilator-tank': { 'Turret Main': ['cyborg_tank_turret_cannon:default'] },
+  'barrager-tank': { 'Turret Main': ['cyborg_tank_turret_rocketlauncher:turret'] },
+  'pyro-trooper': { 'Fuel Tanks Main': ['conscript_backpack_flamer:88ba2914'] }, 'mg-raider': { 'Backpack Main': ['conscript_backpack_lmg:chest'] } };
 function anatomyModel(enemy, row) {
   if (!enemyModelParts[enemy.id]) return '';
   if (row.role === 'main' && MAIN_ZONES[enemy.id]) {
     const [file] = enemyModelParts[enemy.id];
     return html`<model-3d class="model-3d" data-folder="enemy-models" ${filesAttr(enemy, file)}${raw(` data-highlight='${JSON.stringify(MAIN_ZONES[enemy.id])}' data-cover='[]' data-glass='[]'`)}></model-3d>`;
+  }
+  const pool = row.role === 'pool' && POOL_ZONES[enemy.id]?.[row.name];
+  if (pool) {
+    const [file] = enemyModelParts[enemy.id];
+    return html`<model-3d class="model-3d" data-folder="enemy-models" ${filesAttr(enemy, file)}${raw(` data-highlight='${JSON.stringify(pool)}' data-cover='[]' data-glass='[]'`)}></model-3d>`;
   }
   const raw3d = row.role === 'main' || row.role === 'pool', { file, highlight, cover, glass } = modelZones(enemy, raw3d ? [] : anatomyLayers(enemy, row), raw3d ? null : row);
   return html`<model-3d class="model-3d" data-folder="enemy-models" ${filesAttr(enemy, file)}${raw3d ? '' : raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}' data-glass='${JSON.stringify(glass)}'`)}></model-3d>`;
