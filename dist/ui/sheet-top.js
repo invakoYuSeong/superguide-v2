@@ -32,3 +32,11 @@ export function stickyInTop(body, sources) {
   unwireTop = () => { body.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); };
   check();
 }
+// A button that sits in the top bar left of the close button from the start (the full-screen button, user request
+// 2026-12-08). Here, not in item-detail.js, so the enemy page does not load that module for it.
+export function topBarButton(body, button) {
+  const top = $('.sheet-top', body);
+  if (!button || !top) return;
+  button.classList.add('sheet-top-button');
+  (top.querySelector('[data-close]') ?? top.lastElementChild).before(button);
+}
