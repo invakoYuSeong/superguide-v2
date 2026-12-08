@@ -1987,7 +1987,7 @@ export const personalProfiles = {
         id: 'standard',
         name: '기본 사격',
         standard: 100,
-        durable: 20,
+        durable: 32,
         ap: 2,
         explosion: 0,
         explosionDurable: 0,

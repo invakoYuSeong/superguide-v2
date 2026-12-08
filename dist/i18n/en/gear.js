@@ -173,6 +173,7 @@ export default {
   "쿠킹(손에 들고 시간을 보내기)이 되지 않고, 다른 수류탄보다 낮은 궤적으로 날아갑니다. 서보 보조·사막 돌격대 패시브가 투척 거리를 크게 늘려 줍니다.": "It cannot be cooked and flies on a lower arc than other grenades. The Servo-Assisted and Desert Stormer passives greatly improve its throw range.",
   "던지면 드론이 사용자를 따라다니다가 가까운 적을 찾으면 날아가 부딪혀 터집니다. 제조소에 핑을 찍으면 벽을 지나 환풍구 근처에서 터져 보통 하나로 부서집니다.": "Once thrown, the drone follows you until it detects a nearby enemy, then flies into it and explodes. On a pinged Fabricator it passes through the wall and detonates near the vent, usually destroying it with one grenade.",
   "일반 신관이 없어 던진 자리에 붙어 있다가 중형·대형 적이 밟으면 터집니다. 대부분의 표면에 붙고, 안전한 거리에서 쏘면 직접 터뜨릴 수 있습니다. 엑소슈트 같은 차량을 탄 아군이 밟아도 터지니 조심하세요.": "It has no regular fuse: it stays where it lands and detonates when a medium or heavy enemy steps on it. It sticks to most surfaces and can be set off by shooting it from a safe distance. Teammates in Exosuits and other vehicles are heavy enough to set it off.",
+  "터진 자리에 남는 불길도 그 위를 지나는 적에게 피해를 줍니다.": "The fire it leaves behind also damages enemies that pass through it.",
   "불 지속 시간": "Fire duration",
   "불꽃 회전": "Spinning sparks",
   "연막 지속 시간": "Smoke duration",

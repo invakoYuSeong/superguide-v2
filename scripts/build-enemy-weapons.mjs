@@ -11,6 +11,24 @@ import { enemyAttack, armorRatings, ARMOR_RATINGS } from './enemy-weapon-parse.m
 
 const read = async name => JSON.parse(await readFile(new URL(`../db/source/${name}`, import.meta.url), 'utf8'));
 
+// Game 8.0.0 values from the game data sheet (db/source/game_sheets, build 26926980) where the wiki box still has the
+// old ones (user decision 2026-12-09): [old, new] in a box field's text. Once the wiki has the new value, the entry
+// only prints a CHECK line and can go.
+const GAME_ATTACKS = {
+  'vox-engine': { 'Plasma Macro-Culverin': { damage: [80, 60] }, 'Icarus Missile Launcher Pod': { aoe_damage: [250, 180] } },
+};
+function withGameValues(enemyId, box) {
+  const title = String(box.title).replace(/<br\s*\/?>/gi, ' ').replace(/\s+/g, ' ').trim(), game = GAME_ATTACKS[enemyId]?.[title];
+  if (!game) return box;
+  const out = { ...box };
+  for (const [field, [old, now]] of Object.entries(game)) {
+    const text = String(box[field] ?? ''), was = new RegExp(`\\b${old}\\b`);
+    if (was.test(text)) out[field] = text.replace(was, String(now));
+    else console.log(`CHECK ${enemyId} ${title} ${field}: the wiki no longer has ${old} (${text.slice(0, 60)}); drop it from GAME_ATTACKS if it shows ${now}`);
+  }
+  return out;
+}
+
 export async function buildEnemyWeapons() {
   const source = await read('wiki_enemy_weapons.json');
   const korean = (await read('enemy_weapon_korean.json')).names;
@@ -25,7 +43,7 @@ export async function buildEnemyWeapons() {
     byEnemy[enemy.id] = {
       page: page.title, revision: page.revision,
       attacks: page.boxes.map(box => {
-        const attack = enemyAttack(box, ratings);
+        const attack = enemyAttack(withGameValues(enemy.id, box), ratings);
         if (!korean[attack.en]) missing.add(attack.en);
         return { name: korean[attack.en] ?? attack.en, ...attack };
       }),

@@ -12,16 +12,19 @@ export const value = text => {
   return match ? Number(match[1]) : null;
 };
 
-// Cooldowns from the game data sheet (db/source/game_sheets/stratagems.json, game build 26568081) for the
+// Cooldowns from the game data sheet (db/source/game_sheets/stratagems.json) for the
 // stratagems whose wiki page differs or gives none (user decision 2026-11-25), matched by English name and call code.
 // Charged before every shot though the wiki lists no Chargeup trait: the Nova, 1.6 s (user request 2026-11-30).
 export const CHARGE_UP = ['nova'];
-export const GAME_COOLDOWNS = ['reinforce', 'sos', 'eagle-rearm', 'seaf-artillery', 'cargo-container', 'hive-breaker', 'super-earth-flag', 'upload-data', 'aquifer-drill'];
+// Game 8.0.0 (build 26926980): the Expendable Napalm's 140 -> 100 s (user decision 2026-12-09).
+export const GAME_COOLDOWNS = ['reinforce', 'sos', 'eagle-rearm', 'seaf-artillery', 'cargo-container', 'hive-breaker', 'super-earth-flag', 'upload-data', 'aquifer-drill', 'expendable-napalm'];
 const ARROWS = { up: '↑', down: '↓', left: '←', right: '→' };
 const gameStratagems = JSON.parse(readFileSync(new URL('../db/source/game_sheets/stratagems.json', import.meta.url), 'utf8')).스트라타젬;
 // The game data sheet's cooldown, or null when the sheet has no such stratagem (or no cooldown for it).
 export function gameCooldown(item) {
-  const found = gameStratagems.find(g => g.en.toLowerCase() === item.en.toLowerCase() && g.코드_en.map(a => ARROWS[a]).join('') === item.input);
+  // The sheet names some without their designation ('Expendable Napalm' for EAT-700 Expendable Napalm).
+  const names = [item.en.toLowerCase(), item.en.replace(/^[A-Z]+-\w+\s+/, '').toLowerCase()];
+  const found = gameStratagems.find(g => names.includes(g.en.toLowerCase()) && g.코드_en.map(a => ARROWS[a]).join('') === item.input);
   return found?.재사용_대기_초 ?? null;
 }
 // Both sources stay usable, the game data sheet first (user decision 2026-11-25): a listed stratagem takes the

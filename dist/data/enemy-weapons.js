@@ -5676,14 +5676,14 @@ export const enemyWeapons = {
    {
     "name": "플라스마 매크로 컬버린",
     "en": "Plasma Macro-Culverin",
-    "damage": 80,
+    "damage": 60,
     "damageType": "ballistic",
     "ap": 6,
     "explosion": 50,
     "explosionAp": 4,
     "hits": {
      "50": 1,
-     "100": 1,
+     "100": 2,
      "150": 2
     },
     "hitsKind": "max",
@@ -5738,7 +5738,7 @@ export const enemyWeapons = {
     "damage": 30,
     "damageType": "ballistic",
     "ap": 6,
-    "explosion": 250,
+    "explosion": 180,
     "explosionAp": 5,
     "hits": {
      "50": 1,

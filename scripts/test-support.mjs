@@ -122,6 +122,10 @@ const reviewed = {
   'table:grenade-launcher.hit.ap': { site: 3, datamine: 0, why: 'The table shows the explosion AP 3 for a weapon with no direct damage.' },
   'table:defoliation-tool.hit.ap': { site: 5, datamine: 3, why: 'AP rises from 3 to 5 over 0.5 s of contact (wiki page); the datamine holds the starting 3.' },
   'engine:defoliation-tool/standard.hit.ap': { site: 5, datamine: 3, why: 'AP rises from 3 to 5 over 0.5 s of contact (wiki page); the datamine holds the starting 3.' },
+  'table:defoliation-tool.hit.durable': { site: 325, datamine: 225, why: 'Game 8.0.0 patch notes raised it 225 -> 325 (user decision 2026-12-09); the datamine is older.' },
+  'engine:defoliation-tool/standard.hit.durable': { site: 325, datamine: 225, why: 'Game 8.0.0 patch notes raised it 225 -> 325 (user decision 2026-12-09); the datamine is older.' },
+  'table:breaching-hammer.blast.innerRadius': { site: 1.5, datamine: 0.5, why: 'Game 8.0.0 patch notes widened it 0.5 -> 1.5 m (user decision 2026-12-09); the datamine is older.' },
+  'engine:breaching-hammer/explosive.blast.innerRadius': { site: 1.5, datamine: 0.5, why: 'Game 8.0.0 patch notes widened it 0.5 -> 1.5 m (user decision 2026-12-09); the datamine is older.' },
 };
 
 // --- Comparison ----------------------------------------------------------------------------

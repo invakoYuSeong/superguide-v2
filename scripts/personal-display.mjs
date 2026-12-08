@@ -146,6 +146,8 @@ const CAUTIONS = {
   ],
   'melta-mine': [
     '일반 신관이 없어 던진 자리에 붙어 있다가 중형·대형 적이 밟으면 터집니다. 대부분의 표면에 붙고, 안전한 거리에서 쏘면 직접 터뜨릴 수 있습니다. 엑소슈트 같은 차량을 탄 아군이 밟아도 터지니 조심하세요.',
+    // Game 8.0.0 patch notes: its lingering fire now burns hot enough to deal damage (user decision 2026-12-09).
+    '터진 자리에 남는 불길도 그 위를 지나는 적에게 피해를 줍니다.',
   ],
   'double-edge-sickle': [
     // Measured in game by the HD2 project with Vitality Enhancement on (user decision 2026-11-30, over the wiki's 25/50/90%).
@@ -243,6 +245,14 @@ export const MEASURED = {
   sai: { heatCapacity: { seconds: 4.6, shots: 62, raw: '4.6s (62)' } },
   // The frag grenade keeps the wiki fuse 2.4 s, the same as the game files; the measured 2.5 s likely took in the throw
   // (user decision 2026-12-02).
+};
+
+// Game 8.0.0 values from the game data sheet (db/source/game_sheets/weapons.json, build 26926980) where the wiki still
+// has the old ones (user decision 2026-12-09): the Peacemaker's durable damage (standard_pistol 20 -> 32) and the
+// Senator's spare rounds (revolver_pistol 40 -> 42). On the site only, in the calculation too (db/weapons.js keeps the wiki).
+export const GAME_VALUES = {
+  peacemaker: { durable: 32 },
+  senator: { spareRounds: 42 },
 };
 
 // Wiki infobox traits shown as badges on the gear page, in this order.
