@@ -1,5 +1,4 @@
-<svg viewBox="0 0 234 234" xmlns="http://www.w3.org/2000/svg" xml:space="preserve" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2">
-  <desc>Traced by Dogo314</desc>
-  <path style="fill:none" d="M0 0h1080v1080H0z" transform="scale(.21667)"/>
-  <path d="M6689 1597h-27l-20-40h-37v-88l-4-4v-12h16v12l-4 4v64h8v-60h76v40l-24 24 6 44h10zm-36 0h-48v-32h32z" style="fill:#71f5ff" transform="translate(-6532.1 -1408.022)scale(1.00001)"/>
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <desc>HD2 game UI texture 0x24be53f4c0fd80db (transparent, traced)</desc>
+  <path fill="#71f5ff" fill-rule="evenodd" d="M84.12,168.38 84.38,199.88 131.62,199.62 116.62,169.38 115.62,168.12ZM80.38,56.12 80.12,67.88 84.12,72.12 84.12,159.62 120.62,159.88 121.88,161.12 140.12,198.12 141.38,199.88 167.62,199.88 167.88,184.38 158.38,184.12 157.62,183.62 151.88,140.12 175.88,115.88 175.88,76.38 100.38,76.12 100.12,135.62 99.62,136.12 92.38,136.12 91.88,135.62 91.88,72.12 95.88,67.88 95.88,56.38Z"/>
 </svg>
