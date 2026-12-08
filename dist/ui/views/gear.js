@@ -40,6 +40,8 @@ const SORTS = [
   { id: 'ap', name: L('관통력 순', 'Penetration'), value: w => w.ap ?? w.splashAp },
   { id: 'magazine', name: L('탄창 순', 'Magazine'), value: w => w.magazine ?? w.throwableCapacity },
   { id: 'rpm', name: L('연사 순', 'Fire rate'), value: w => w.rpm },
+  // The game armory's ergonomics first, as the details show it (user request 2026-12-08).
+  { id: 'ergonomics', name: L('인체공학형 순', 'Ergonomics'), value: w => gameErgonomics(`gear/${w.id}`) ?? w.ergonomics },
 ];
 
 let root, ctx;
@@ -311,7 +313,7 @@ function detailRows(w) {
   // The deployed shield of the Shield grenade (wiki datamine table).
   if (w.shield) {
     // A shield that never regenerates (regen 0, the G/SH-39) has no regen delay to show: its lifetime is an extra cell.
-    add(L('실드 내구', 'Shield capacity'), num(w.shield.capacity), '', w.shield.regen ? L(`재생 초당 ${num(w.shield.regen)}`, `Regen ${num(w.shield.regen)}/s`) : L('재생 없음', 'No regen'));
+    add(L('실드 체력', 'Shield health'), num(w.shield.capacity), '', w.shield.regen ? L(`재생 초당 ${num(w.shield.regen)}`, `Regen ${num(w.shield.regen)}/s`) : L('재생 없음', 'No regen'));
     add(L('실드 반경', 'Shield radius'), num(w.shield.radius), 'm', L('전방위', 'All around'));
     if (w.shield.regen) add(L('재생 대기', 'Regen delay'), num(w.shield.regenDelay), s, L(`맞은 뒤 · 깨지면 ${num(w.shield.brokenDelay)}초`, `After a hit · ${num(w.shield.brokenDelay)} s once broken`));
   }

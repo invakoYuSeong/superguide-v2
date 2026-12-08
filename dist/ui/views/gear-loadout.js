@@ -27,6 +27,7 @@ import { gameErgonomics } from '../recoil-shared.js';
 import { passiveGameIcons } from '../../data/game-ui-icons.js';
 import { ERGONOMICS_LOW } from '../item-detail.js';
 import { chip, chipRow, lowErgonomicsChip } from '../chips.js';
+import { HOLE_TAGS, stratagemHoleTier } from '../hole-tags.js';
 
 // Kept on this device (user request 2026-12-08): saved loadouts, favorite picks, owned warbonds and the owned-only filter.
 const KEYS = { saved: 'hd2-loadouts', favorites: 'hd2-loadout-favorites', owned: 'hd2-owned-warbonds', ownedOnly: 'hd2-owned-only' };
@@ -46,6 +47,7 @@ const MAX_SAVED = 30;
 // Citizen Edition. Starter gear and ship module stratagems need nothing. Weapons' sources come from the wiki infobox
 // (gear-acquisition.js), armor's from the armor data.
 const FREE_WARBOND = 'helldivers-mobilize';
+const BUG_HOLE = structures.find(item => item.id === 'bug-hole');
 const WARBONDS = [...new Map(Object.values(warbondSources).map(source => [source.id, source])).values()];
 const SUPER_CITIZEN = 'edition:super-citizen';
 const ACQUISITION_GROUPS = [
@@ -177,7 +179,12 @@ const passiveLine = id => { const passive = passiveOf(id); return html`<button t
 // cooldown as the stratagem list shows it (with or without ship modules, as chosen there).
 const ELEMENT_CHIPS = { fire: L('인화성', 'Incendiary'), gas: L('부식성', 'Caustic'), arc: L('아크', 'Arc') };
 function slotChips(id) {
-  if (armorById.has(id)) return '';
+  // Armor: only the warbond it needs (user request 2026-12-08); its passive has its own line.
+  if (armorById.has(id)) {
+    const acquired = acquisitionOf(id);
+    const warbond = acquired?.kind === 'warbond' && acquired.key !== FREE_WARBOND ? WARBONDS.find(source => source.id === acquired.key) : null;
+    return warbond ? html`<span class="lo-slot-chips">${chipRow([chip('source', warbondName(warbond), { tone: 'warbond', title: L('필요한 채권', 'Warbond needed') })])}</span>` : '';
+  }
   const weapon = weaponById.get(id), item = weapon || stratagemById.get(id);
   const ap = item.ap ?? item.splashAp;
   const band = ap != null ? apBandOf({ ap }) : null;
@@ -189,9 +196,16 @@ function slotChips(id) {
   const oneHand = weapon ? weapon.category !== 'secondary' && oneHanded(weapon) : Boolean(item.tags?.includes('한손무기'));
   const ergonomics = gameErgonomics(`${weapon ? 'gear' : 'arsenal'}/${id}`) ?? item.ergonomics ?? null;
   const heavy = ergonomics != null && ergonomics < ERGONOMICS_LOW;
+  // Its bug hole chip unless only conditional, and the warbond it needs, the free one aside (user requests 2026-12-08).
+  const tier = weapon ? holeTier(weapon) : stratagemHoleTier(id, demolitionProfiles, BUG_HOLE, solveDemolition);
+  const hole = tier && tier !== 'conditional' ? tier : null;
+  const acquired = acquisitionOf(id);
+  const warbond = acquired?.kind === 'warbond' && acquired.key !== FREE_WARBOND ? WARBONDS.find(source => source.id === acquired.key) : null;
   const cooldownLabel = modulesOn() ? L('재사용 대기시간 · 함선 모듈 적용', 'Cooldown with ship modules') : L('재사용 대기시간 · 함선 모듈 미적용', 'Cooldown without ship modules');
-  if (!band && !element && !explosive && !oneHand && !heavy && cooldown == null) return '';
+  if (!band && !element && !explosive && !oneHand && !heavy && !hole && !warbond && cooldown == null) return '';
   return html`<span class="lo-slot-chips">${chipRow([
+    warbond && chip('source', warbondName(warbond), { tone: 'warbond', title: L('필요한 채권', 'Warbond needed') }),
+    hole && chip('ability', HOLE_TAGS[hole][0], { title: HOLE_TAGS[hole][1] }),
     band && chip('pen', L(`${band.name} 관통`, `${band.name} pen.`), { title: `${L('관통', 'Penetration')} AP ${ap}` }),
     element && chip('element', element), explosive && chip('element', L('폭발성', 'Explosive'), { tone: '' }), oneHand && chip('trait', L('한손', 'One-handed')),
     lowErgonomicsChip(ergonomics), cooldown != null && chip('stat', `${num(Math.round(cooldown))}${L('초', 's')}`, { title: cooldownLabel }),
