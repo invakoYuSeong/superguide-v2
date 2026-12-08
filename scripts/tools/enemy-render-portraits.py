@@ -79,7 +79,8 @@ RENDERS = {
     "brood-commander": "적/cha_warrior_big_q34",
     "alpha-commander": "적/cha_warrior_big_tier2_q34",
     "nursing-spewer": "조립/cha_boomer_nurser_q34",
-    "bile-spewer-armored": "조립/cha_boomer_q34",
+    # The armored model as rendered newest (cha_boomer_tier_2, user request 2026-12-08).
+    "bile-spewer-armored": "적/cha_boomer_tier_2_q34",
     "rupture-spewer": "조립/cha_boomer_burrower_q34",
     "noxious-spewer": "조립/cha_boomer_defiler_q34",
     "stalker": "적/cha_stalker_q34",
