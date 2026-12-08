@@ -553,20 +553,24 @@ async function saveImage(faction, result) {
         c.fillStyle = '#141714'; c.beginPath(); c.roundRect(ix, iy, size, size, 6); c.fill();
         c.drawImage(image, ix + 10, iy + 10, size - 20, size - 20);
       } else if (image) {
-        const max = Math.min(boxW - 40, 220), scale = Math.min(max / image.naturalWidth, 110 / image.naturalHeight) || 1;
-        const w = image.naturalWidth * scale || max, h = image.naturalHeight * scale || 110;
-        c.drawImage(image, x + (boxW - w) / 2, y + 42 + (110 - h) / 2, w, h);
+        // An armor leaves room for its passive line under the picture.
+        const artH = armorById.has(id) ? 96 : 110;
+        const max = Math.min(boxW - 40, 220), scale = Math.min(max / image.naturalWidth, artH / image.naturalHeight) || 1;
+        const w = image.naturalWidth * scale || max, h = image.naturalHeight * scale || artH;
+        c.drawImage(image, x + (boxW - w) / 2, y + 42 + (artH - h) / 2, w, h);
       }
       c.fillStyle = id ? color('--text', '#1d1d1b') : color('--text-3', '#77766f'); c.font = `700 18px ${font}`; c.textAlign = 'center';
       c.fillText(fitText(c, id ? T(nameOf(id)) : L('비어 있음', 'Empty'), boxW - 24), x + boxW / 2, y + BOX_H - 24);
       c.textAlign = 'left';
-      // The armor's passive in the corner of its box.
+      // The armor's passive as one line, its icon and name centred just above the armor's name (user request 2026-12-08).
       const passive = id && passiveOf(id), passiveImage = passive && passiveSrc(passive) ? await loadImage(passiveSrc(passive)) : null;
       if (passive) {
-        if (passiveImage) c.drawImage(passiveImage, x + boxW - 46, y + 12, 32, 32);
-        c.fillStyle = color('--text-3', '#77766f'); c.font = `600 13px ${font}`; c.textAlign = 'right';
-        c.fillText(fitText(c, T(passiveName(armorById.get(id))), boxW - 60), x + boxW - 14, y + BOX_H - 50);
-        c.textAlign = 'left';
+        c.font = `600 14px ${font}`;
+        const label = fitText(c, T(passiveName(armorById.get(id))), boxW - 60), icon = passiveImage ? 20 : 0, gap = passiveImage ? 6 : 0;
+        const start = x + (boxW - (icon + gap + c.measureText(label).width)) / 2, line = y + BOX_H - 54;
+        if (passiveImage) c.drawImage(passiveImage, start, line - 15, icon, icon);
+        c.fillStyle = color('--text-2', '#4a4a45');
+        c.fillText(label, start + icon + gap, line);
       }
     }
   }
