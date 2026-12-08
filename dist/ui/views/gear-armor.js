@@ -154,13 +154,15 @@ function helldiverRows(weight) {
     [L('엎드려', 'Prone'), sp.prone, ''],
     [L('수영', 'Swimming'), sp.swim, ''],
   ];
+  // Several values in one cell, each with its name in small type (user request 2026-12-08): '서서7초 · 앉아서6초'.
+  const named = (items, unit = '') => html`${items.map(([label, value], i) => html`${i ? ' · ' : ''}<small>${label}</small>${value}${unit ? html`<small>${unit}</small>` : ''}`)}`;
   const rows = [
     [L('받는 피해', 'Damage taken'), `×${num(taken)}`, '', L(`장갑 등급 ${rating}`, `armor rating ${rating}`)],
-    [L('부위별 받는 피해', 'Damage taken by part'), `${pc(head * Math.min(1, taken))} · ${pc(body * taken)} · ${pc(arm * taken)} · ${pc(d.explosive * taken)}`, '', L('머리 · 몸 · 팔다리 · 폭발. 엎드리거나 쓰러져 있으면 폭발 피해가 90% 줄어듭니다', 'head · body · arms and legs · explosions. Prone or ragdolled, explosive damage drops by 90%')],
+    [L('부위별 받는 피해', 'Damage taken by part'), named([[L('머리', 'Head'), pc(head * Math.min(1, taken))], [L('몸', 'Body'), pc(body * taken)], [L('팔다리', 'Limbs'), pc(arm * taken)], [L('폭발', 'Explosions'), pc(d.explosive * taken)]]), '', L('엎드리거나 쓰러져 있으면 폭발 피해가 90% 줄어듭니다', 'Prone or ragdolled, explosive damage drops by 90%')],
     [L('기력(질주)', 'Stamina (sprint)'), rt(st.sprint_duration), L('초', 's'), L(`점프 ${pc(st.cost_jump)} · 다이브 ${pc(st.cost_dodge)} · 슬라이드 ${pc(st.cost_slide)}`, `jump ${pc(st.cost_jump)} · dive ${pc(st.cost_dodge)} · slide ${pc(st.cost_slide)}`)],
-    [L('기력 회복', 'Stamina regen'), `${rt(st.recover_time_standing)} · ${rt(st.recover_time_crouching)} · ${rt(st.recover_time_prone)}`, L('초', 's'), L(`서서 · 앉아서 · 엎드려, 다 차는 시간(${num(st.recover_delay)}초 쉰 뒤부터). 기력이 닳는 속도와 차는 속도 ×${num(staminaMul)}`, `standing · crouched · prone, to full (after a ${num(st.recover_delay)} s pause). stamina drains and refills at ×${num(staminaMul)}`)],
+    [L('기력 회복', 'Stamina regen'), named([[L('서서', 'Standing'), rt(st.recover_time_standing)], [L('앉아서', 'Crouched'), rt(st.recover_time_crouching)], [L('엎드려', 'Prone'), rt(st.recover_time_prone)]], L('초', 's')), '', L(`다 차는 시간(${num(st.recover_delay)}초 쉰 뒤부터). 기력이 닳는 속도와 차는 속도 ×${num(staminaMul)}`, `to full (after a ${num(st.recover_delay)} s pause). stamina drains and refills at ×${num(staminaMul)}`)],
     [L('체력', 'Health'), num(d.health), '', L('화염 피해 50% · 가스 피해 130%', 'fire damage 50% · gas damage 130%')],
-    [L('부위 체력', 'Part health'), `${num(d.parts.head[0])} · ${num(d.parts.body[0])} · ${num(d.parts.arm[0])} · ${num(d.parts.leg[0])}`, '', L('머리 · 몸 · 팔 · 다리. 서보 보조 방어구는 팔 52 · 다리 67', 'head · body · arm · leg. Servo-Assisted armor: arm 52 · leg 67')],
+    [L('부위 체력', 'Part health'), named([[L('머리', 'Head'), num(d.parts.head[0])], [L('몸', 'Body'), num(d.parts.body[0])], [L('팔', 'Arm'), num(d.parts.arm[0])], [L('다리', 'Leg'), num(d.parts.leg[0])]]), '', L('서보 보조 방어구는 팔 52 · 다리 67', 'Servo-Assisted armor: arm 52 · leg 67')],
     // What breaking a part does (wiki Helldiver page, Tactical Information).
     [L('사지 부상', 'Limb injury'), L('몸 출혈 초당 10', 'body bleeds 10/s'), '', L('머리는 사망합니다. 몸은 각성제를 쓸 때까지 피를 흘리고, 팔은 조준이 더 흔들리며(오른팔은 투척 거리도 줄어듦), 다리는 느려지고 기력이 0이 된 채 차지 않습니다', 'head: death; body: bleeds until a stim; arm: more sway (the right arm also throws shorter); leg: slower, stamina at 0 and not regenerating')],
   ];
