@@ -9,13 +9,13 @@
   }
  ],
  "glb": "cha_charger.glb",
- "glb_바이트": 573244,
- "삼각형": 14990,
+ "glb_바이트": 852944,
+ "삼각형": 67159,
  "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 포즈. 적_부위위치.json 틀로는 시트(x, y, z) = glTF(x, -z, y)",
  "부위_찾는_법": "glb 의 primitive(three.js 에서는 메시 하나)마다 재질 이름 = 적_부위위치.json 부위 '이름'. 기본_부위는 'default'",
  "방법": "게임 연결: 줄인 삼각형 무게중심 -> 원본 메시의 가장 가까운 면 -> 정점 가중치가 가장 큰 뼈 -> (없으면 부모 뼈로) 적_부위위치.json 부위 actor 의 '관절'. 여러 부위가 같은 뼈면 그중 가까운 모양, 연결이 없으면 가장 가까운 부위 모양(캡슐은 정확, 볼록/구/메시는 축 맞춤 상자). 수는 정확도_줄인_메시 의 게임_연결, 가까운_모양으로_대신",
  "정확도_줄인_메시": {
-  "삼각형": 14990,
+  "삼각형": 67159,
   "방식": "줄이기 전 면마다 게임 연결 -> 자기 모양 밖이고 다른 부위 모양 안인 보이는 면은 그 부위 -> 모양 밖 default -> 조각 다수결 -> 작은 섬 흡수 -> 떨어진 섬 옮김 -> 경계 보존 줄이기(작은 부위 그대로)",
   "원본_면": 67159,
   "게임_연결_면": 67159,
@@ -122,16 +122,17 @@
    ]
   },
   "조각_다수결_기준": "게임 메시 조각",
-  "모양_안_pct": 69.4,
-  "5cm_안_pct": 84.6,
-  "25cm_안_pct": 98.7,
-  "거리_중앙값_m": -0.037,
+  "모양_안_pct": 62.6,
+  "5cm_안_pct": 77.2,
+  "25cm_안_pct": 96.7,
+  "거리_중앙값_m": -0.027,
   "떨어진_섬_남음": [],
   "줄이기": {
-   "보이는_면_비율": 0.2976,
+   "보이는_면_비율": 1.0,
    "줄이지_않은_작은_부위": {},
    "숨은_조각_면": 33555,
-   "숨은_조각_비율": 0.1488
+   "숨은_조각_비율": 1.0,
+   "줄이지_않음": true
   }
  },
  "원본": {
@@ -160,84 +161,84 @@
  "부위": [
   {
    "이름": "head",
-   "삼각형": 989,
+   "삼각형": 8398,
    "모양_표면_거리_m": 0.0,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "body_rear",
-   "삼각형": 1443,
+   "삼각형": 11326,
    "모양_표면_거리_m": -0.683,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "c98ebc56",
-   "삼각형": 1184,
+   "삼각형": 5787,
    "모양_표면_거리_m": 0.0,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "torso_underside",
-   "삼각형": 799,
+   "삼각형": 3102,
    "모양_표면_거리_m": 0.0,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "torso_inside",
-   "삼각형": 247,
+   "삼각형": 877,
    "모양_표면_거리_m": -0.816,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "left_side_armor",
-   "삼각형": 1589,
+   "삼각형": 6014,
    "모양_표면_거리_m": 0.0,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "right_side_armor",
-   "삼각형": 1658,
+   "삼각형": 6214,
    "모양_표면_거리_m": 0.0,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "l_back_leg",
-   "삼각형": 923,
+   "삼각형": 3547,
    "모양_표면_거리_m": -0.22,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "r_back_leg",
-   "삼각형": 883,
+   "삼각형": 3364,
    "모양_표면_거리_m": -0.237,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "l_middle_leg",
-   "삼각형": 943,
+   "삼각형": 3199,
    "모양_표면_거리_m": -0.316,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "r_middle_leg",
-   "삼각형": 934,
+   "삼각형": 3431,
    "모양_표면_거리_m": -0.325,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "0ec77f6e",
-   "삼각형": 423,
+   "삼각형": 1241,
    "모양_표면_거리_m": -0.155,
    "표면에서_떨어짐": false,
    "추정_모양": false,
@@ -245,7 +246,7 @@
   },
   {
    "이름": "f6d5750b",
-   "삼각형": 466,
+   "삼각형": 1426,
    "모양_표면_거리_m": -0.154,
    "표면에서_떨어짐": false,
    "추정_모양": false,
@@ -253,7 +254,7 @@
   },
   {
    "이름": "4070cbb1",
-   "삼각형": 574,
+   "삼각형": 1848,
    "모양_표면_거리_m": -0.225,
    "표면에서_떨어짐": false,
    "추정_모양": false,
@@ -261,7 +262,7 @@
   },
   {
    "이름": "adcadbfc",
-   "삼각형": 548,
+   "삼각형": 1657,
    "모양_표면_거리_m": -0.214,
    "표면에서_떨어짐": false,
    "추정_모양": false,
@@ -269,21 +270,21 @@
   },
   {
    "이름": "l_front_leg",
-   "삼각형": 556,
+   "삼각형": 2173,
    "모양_표면_거리_m": -0.142,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "r_front_leg",
-   "삼각형": 521,
+   "삼각형": 2039,
    "모양_표면_거리_m": -0.128,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "default",
-   "삼각형": 310,
+   "삼각형": 1516,
    "모양_표면_거리_m": 0.0,
    "표면에서_떨어짐": false,
    "추정_모양": false,
@@ -303,7 +304,7 @@
   "빠지는_것": "광택, 금속감, 발광, 투명 구멍 무늬(격자 등), 실시간 데칼. 색만",
   "고화질_원본": {
    "경로": "작업공간/고화질모델_20261130/glb/적/cha_charger.glb",
-   "바이트": 10290472,
+   "바이트": 10290352,
    "삼각형": 33604,
    "텍스처_px": 4096,
    "git": "밖(저장소에 안 넣음)"
@@ -341,240 +342,244 @@
   "설명": "사이트 glb 는 게임 메시 조각마다 노드 하나(노드, mesh 이름 = 조각 이름 = 원본 노드 extras.name, 노드 extras.piece 도 같음), 그 안 primitive 는 부위(재질 이름)마다. 숨은 손상 조각(DAMAGED_FLESH_MODELS 의 게임 기본 숨김 조각, 장갑 아래 살)은 노드 extras.hidden = true: 사이트가 불러올 때 숨기고 '장갑 아래 살' 행에서만 보임. 부위[].삼각형 과 이 목록의 삼각형은 숨은 조각을 포함",
   "목록": [
    {
+    "이름": "side_left_damaged",
+    "숨김": true,
+    "삼각형": 2208,
+    "부위": {
+     "c98ebc56": 6,
+     "torso_underside": 486,
+     "left_side_armor": 1406,
+     "right_side_armor": 310
+    }
+   },
+   {
     "이름": "butt",
     "숨김": false,
-    "삼각형": 1333,
+    "삼각형": 5498,
     "부위": {
-     "body_rear": 668,
-     "c98ebc56": 479,
-     "torso_underside": 34,
-     "torso_inside": 100,
-     "left_side_armor": 36,
-     "right_side_armor": 16
+     "body_rear": 3160,
+     "c98ebc56": 1904,
+     "torso_underside": 74,
+     "torso_inside": 282,
+     "left_side_armor": 58,
+     "right_side_armor": 20
     }
    },
    {
     "이름": "left_back_leg",
     "숨김": false,
-    "삼각형": 879,
+    "삼각형": 2630,
     "부위": {
-     "torso_underside": 67,
-     "torso_inside": 11,
-     "left_side_armor": 71,
-     "l_back_leg": 577,
-     "0ec77f6e": 153
+     "torso_underside": 122,
+     "torso_inside": 19,
+     "left_side_armor": 256,
+     "l_back_leg": 1963,
+     "0ec77f6e": 270
     }
    },
    {
     "이름": "side_right",
     "숨김": false,
-    "삼각형": 891,
+    "삼각형": 2956,
     "부위": {
-     "c98ebc56": 85,
-     "left_side_armor": 97,
-     "right_side_armor": 709
-    }
-   },
-   {
-    "이름": "head",
-    "숨김": false,
-    "삼각형": 845,
-    "부위": {
-     "head": 754,
-     "left_side_armor": 12,
-     "right_side_armor": 3,
-     "default": 76
-    }
-   },
-   {
-    "이름": "body",
-    "숨김": false,
-    "삼각형": 1165,
-    "부위": {
-     "body_rear": 7,
-     "c98ebc56": 224,
-     "torso_underside": 178,
-     "torso_inside": 44,
-     "left_side_armor": 297,
-     "right_side_armor": 314,
-     "default": 101
-    }
-   },
-   {
-    "이름": "claw_right",
-    "숨김": false,
-    "삼각형": 590,
-    "부위": {
-     "torso_underside": 33,
-     "torso_inside": 6,
-     "right_side_armor": 4,
-     "r_middle_leg": 5,
-     "r_front_leg": 521,
-     "default": 21
-    }
-   },
-   {
-    "이름": "left_front_leg",
-    "숨김": false,
-    "삼각형": 1017,
-    "부위": {
-     "torso_underside": 37,
-     "left_side_armor": 144,
-     "l_middle_leg": 570,
-     "4070cbb1": 231,
-     "l_front_leg": 35
-    }
-   },
-   {
-    "이름": "right_back_leg",
-    "숨김": false,
-    "삼각형": 884,
-    "부위": {
-     "torso_underside": 70,
-     "torso_inside": 11,
-     "right_side_armor": 71,
-     "r_back_leg": 565,
-     "f6d5750b": 167
-    }
-   },
-   {
-    "이름": "claw_left",
-    "숨김": false,
-    "삼각형": 590,
-    "부위": {
-     "torso_underside": 33,
-     "torso_inside": 6,
-     "left_side_armor": 4,
-     "l_middle_leg": 5,
-     "l_front_leg": 521,
-     "default": 21
-    }
-   },
-   {
-    "이름": "side_left",
-    "숨김": false,
-    "삼각형": 802,
-    "부위": {
-     "c98ebc56": 119,
-     "left_side_armor": 601,
-     "right_side_armor": 76,
-     "default": 6
-    }
-   },
-   {
-    "이름": "right_front_leg",
-    "숨김": false,
-    "삼각형": 1003,
-    "부위": {
-     "torso_underside": 37,
-     "right_side_armor": 184,
-     "r_middle_leg": 558,
-     "adcadbfc": 224
-    }
-   },
-   {
-    "이름": "side_left_damaged",
-    "숨김": true,
-    "삼각형": 296,
-    "부위": {
-     "torso_underside": 71,
-     "left_side_armor": 178,
-     "right_side_armor": 47
+     "c98ebc56": 307,
+     "left_side_armor": 276,
+     "right_side_armor": 2373
     }
    },
    {
     "이름": "butt_hurt",
     "숨김": true,
-    "삼각형": 559,
+    "삼각형": 6772,
     "부위": {
-     "body_rear": 401,
-     "c98ebc56": 130,
-     "torso_underside": 13,
-     "torso_inside": 4,
-     "left_side_armor": 7,
-     "right_side_armor": 4
+     "body_rear": 5515,
+     "c98ebc56": 1145,
+     "torso_underside": 48,
+     "torso_inside": 18,
+     "left_side_armor": 32,
+     "right_side_armor": 14
     }
    },
    {
     "이름": "right_front_leg_damaged",
     "숨김": true,
-    "삼각형": 746,
+    "삼각형": 3162,
     "부위": {
-     "torso_underside": 13,
-     "right_side_armor": 38,
-     "r_middle_leg": 371,
-     "adcadbfc": 324
+     "torso_underside": 51,
+     "right_side_armor": 181,
+     "r_middle_leg": 1735,
+     "adcadbfc": 1195
+    }
+   },
+   {
+    "이름": "head",
+    "숨김": false,
+    "삼각형": 4198,
+    "부위": {
+     "head": 4040,
+     "left_side_armor": 13,
+     "right_side_armor": 3,
+     "default": 142
     }
    },
    {
     "이름": "butt_damaged",
     "숨김": true,
-    "삼각형": 569,
+    "삼각형": 4251,
     "부위": {
-     "body_rear": 367,
-     "c98ebc56": 147,
-     "torso_underside": 13,
-     "torso_inside": 26,
-     "left_side_armor": 11,
-     "right_side_armor": 5
+     "body_rear": 2643,
+     "c98ebc56": 1214,
+     "torso_underside": 53,
+     "torso_inside": 281,
+     "left_side_armor": 45,
+     "right_side_armor": 15
+    }
+   },
+   {
+    "이름": "body",
+    "숨김": false,
+    "삼각형": 3330,
+    "부위": {
+     "body_rear": 8,
+     "c98ebc56": 763,
+     "torso_underside": 484,
+     "torso_inside": 87,
+     "left_side_armor": 916,
+     "right_side_armor": 941,
+     "default": 131
+    }
+   },
+   {
+    "이름": "claw_right",
+    "숨김": false,
+    "삼각형": 2142,
+    "부위": {
+     "torso_underside": 32,
+     "torso_inside": 13,
+     "right_side_armor": 4,
+     "r_middle_leg": 12,
+     "r_front_leg": 2039,
+     "default": 42
+    }
+   },
+   {
+    "이름": "left_front_leg",
+    "숨김": false,
+    "삼각형": 2666,
+    "부위": {
+     "torso_underside": 53,
+     "left_side_armor": 188,
+     "l_middle_leg": 1678,
+     "4070cbb1": 461,
+     "l_front_leg": 134,
+     "default": 152
     }
    },
    {
     "이름": "left_front_leg_damaged",
     "숨김": true,
-    "삼각형": 762,
+    "삼각형": 3128,
     "부위": {
-     "torso_underside": 13,
-     "left_side_armor": 38,
-     "l_middle_leg": 368,
-     "4070cbb1": 343
+     "torso_underside": 51,
+     "left_side_armor": 181,
+     "l_middle_leg": 1509,
+     "4070cbb1": 1387
+    }
+   },
+   {
+    "이름": "right_back_leg",
+    "숨김": false,
+    "삼각형": 2630,
+    "부위": {
+     "torso_underside": 120,
+     "torso_inside": 19,
+     "right_side_armor": 256,
+     "r_back_leg": 1917,
+     "f6d5750b": 318
     }
    },
    {
     "이름": "left_back_leg_damaged",
     "숨김": true,
-    "삼각형": 686,
+    "삼각형": 2826,
     "부위": {
-     "torso_underside": 30,
-     "torso_inside": 19,
-     "left_side_armor": 21,
-     "l_back_leg": 346,
-     "0ec77f6e": 270
+     "torso_underside": 133,
+     "torso_inside": 65,
+     "left_side_armor": 73,
+     "l_back_leg": 1584,
+     "0ec77f6e": 971
+    }
+   },
+   {
+    "이름": "claw_left",
+    "숨김": false,
+    "삼각형": 2142,
+    "부위": {
+     "torso_underside": 32,
+     "torso_inside": 13,
+     "left_side_armor": 4,
+     "l_middle_leg": 12,
+     "l_front_leg": 2039,
+     "default": 42
+    }
+   },
+   {
+    "이름": "side_left",
+    "숨김": false,
+    "삼각형": 2746,
+    "부위": {
+     "c98ebc56": 443,
+     "left_side_armor": 2070,
+     "right_side_armor": 224,
+     "default": 9
     }
    },
    {
     "이름": "side_right_damaged",
     "숨김": true,
-    "삼각형": 289,
+    "삼각형": 2208,
     "부위": {
-     "torso_underside": 73,
-     "left_side_armor": 54,
-     "right_side_armor": 162
+     "c98ebc56": 5,
+     "torso_underside": 511,
+     "torso_inside": 1,
+     "left_side_armor": 388,
+     "right_side_armor": 1303
     }
    },
    {
     "이름": "head_damaged",
     "숨김": true,
-    "삼각형": 397,
+    "삼각형": 6174,
     "부위": {
-     "head": 235,
-     "torso_underside": 54,
-     "torso_inside": 1,
-     "left_side_armor": 18,
-     "right_side_armor": 4,
-     "default": 85
+     "head": 4358,
+     "torso_underside": 666,
+     "torso_inside": 14,
+     "left_side_armor": 108,
+     "right_side_armor": 30,
+     "default": 998
     }
    },
    {
     "이름": "right_back_leg_damaged",
     "숨김": true,
-    "삼각형": 687,
+    "삼각형": 2826,
     "부위": {
-     "torso_underside": 30,
-     "torso_inside": 19,
-     "right_side_armor": 21,
-     "r_back_leg": 318,
-     "f6d5750b": 299
+     "torso_underside": 133,
+     "torso_inside": 65,
+     "right_side_armor": 73,
+     "r_back_leg": 1447,
+     "f6d5750b": 1108
+    }
+   },
+   {
+    "이름": "right_front_leg",
+    "숨김": false,
+    "삼각형": 2666,
+    "부위": {
+     "torso_underside": 53,
+     "right_side_armor": 467,
+     "r_middle_leg": 1684,
+     "adcadbfc": 462
     }
    }
   ]

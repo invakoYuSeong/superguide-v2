@@ -9,13 +9,13 @@
   }
  ],
  "glb": "cha_warrior_acid.glb",
- "glb_바이트": 323224,
- "삼각형": 9999,
+ "glb_바이트": 405832,
+ "삼각형": 26134,
  "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 포즈. 적_부위위치.json 틀로는 시트(x, y, z) = glTF(x, -z, y)",
  "부위_찾는_법": "glb 의 primitive(three.js 에서는 메시 하나)마다 재질 이름 = 적_부위위치.json 부위 '이름'. 기본_부위는 'default'",
  "방법": "게임 연결: 줄인 삼각형 무게중심 -> 원본 메시의 가장 가까운 면 -> 정점 가중치가 가장 큰 뼈 -> (없으면 부모 뼈로) 적_부위위치.json 부위 actor 의 '관절'. 여러 부위가 같은 뼈면 그중 가까운 모양, 연결이 없으면 가장 가까운 부위 모양(캡슐은 정확, 볼록/구/메시는 축 맞춤 상자). 수는 정확도_줄인_메시 의 게임_연결, 가까운_모양으로_대신",
  "정확도_줄인_메시": {
-  "삼각형": 9999,
+  "삼각형": 26134,
   "방식": "줄이기 전 면마다 게임 연결 -> 자기 모양 밖이고 다른 부위 모양 안인 보이는 면은 그 부위 -> 모양 밖 default -> 조각 다수결 -> 작은 섬 흡수 -> 떨어진 섬 옮김 -> 경계 보존 줄이기(작은 부위 그대로)",
   "원본_면": 26134,
   "게임_연결_면": 17168,
@@ -72,16 +72,17 @@
    ]
   },
   "조각_다수결_기준": "게임 메시 조각",
-  "모양_안_pct": 26.4,
-  "5cm_안_pct": 58.4,
-  "25cm_안_pct": 62.2,
-  "거리_중앙값_m": 0.006,
+  "모양_안_pct": 27.6,
+  "5cm_안_pct": 66.0,
+  "25cm_안_pct": 72.4,
+  "거리_중앙값_m": 0.009,
   "떨어진_섬_남음": [],
   "줄이기": {
-   "보이는_면_비율": 0.3826,
+   "보이는_면_비율": 1.0,
    "줄이지_않은_작은_부위": {},
    "숨은_조각_면": 0,
-   "숨은_조각_비율": null
+   "숨은_조각_비율": null,
+   "줄이지_않음": true
   }
  },
  "원본": {
@@ -98,49 +99,49 @@
  "부위": [
   {
    "이름": "face",
-   "삼각형": 1528,
+   "삼각형": 4689,
    "모양_표면_거리_m": -0.19,
    "표면에서_떨어짐": false,
    "추정_모양": true
   },
   {
    "이름": "hitzone_l_rear_leg",
-   "삼각형": 710,
+   "삼각형": 2251,
    "모양_표면_거리_m": -0.084,
    "표면에서_떨어짐": false,
    "추정_모양": true
   },
   {
    "이름": "hitzone_r_rear_leg",
-   "삼각형": 763,
+   "삼각형": 2324,
    "모양_표면_거리_m": -0.087,
    "표면에서_떨어짐": false,
    "추정_모양": true
   },
   {
    "이름": "hitzone_r_front_leg",
-   "삼각형": 922,
+   "삼각형": 2798,
    "모양_표면_거리_m": -0.101,
    "표면에서_떨어짐": false,
    "추정_모양": true
   },
   {
    "이름": "hitzone_l_front_leg",
-   "삼각형": 932,
+   "삼각형": 2825,
    "모양_표면_거리_m": -0.1,
    "표면에서_떨어짐": false,
    "추정_모양": true
   },
   {
    "이름": "r_claw",
-   "삼각형": 665,
+   "삼각형": 2010,
    "모양_표면_거리_m": -0.072,
    "표면에서_떨어짐": false,
    "추정_모양": true
   },
   {
    "이름": "l_claw",
-   "삼각형": 697,
+   "삼각형": 2075,
    "모양_표면_거리_m": -0.079,
    "표면에서_떨어짐": false,
    "추정_모양": true
@@ -199,100 +200,100 @@
    {
     "이름": "udim 0",
     "숨김": false,
-    "삼각형": 3872,
+    "삼각형": 13160,
     "부위": {
-     "hitzone_l_rear_leg": 607,
-     "hitzone_r_rear_leg": 607,
-     "hitzone_r_front_leg": 767,
-     "hitzone_l_front_leg": 767,
-     "r_claw": 516,
-     "l_claw": 516,
-     "default": 92
+     "hitzone_l_rear_leg": 2092,
+     "hitzone_r_rear_leg": 2092,
+     "hitzone_r_front_leg": 2560,
+     "hitzone_l_front_leg": 2560,
+     "r_claw": 1776,
+     "l_claw": 1776,
+     "default": 304
     }
    },
    {
     "이름": "leg_left_back_socket",
     "숨김": false,
-    "삼각형": 112,
+    "삼각형": 174,
     "부위": {
-     "hitzone_l_rear_leg": 48,
-     "default": 64
+     "hitzone_l_rear_leg": 82,
+     "default": 92
     }
    },
    {
     "이름": "claw_right_socket",
     "숨김": false,
-    "삼각형": 53,
+    "삼각형": 98,
     "부위": {
-     "r_claw": 53
+     "r_claw": 98
     }
    },
    {
     "이름": "head",
     "숨김": false,
-    "삼각형": 1304,
+    "삼각형": 4328,
     "부위": {
-     "face": 1304
+     "face": 4328
     }
    },
    {
     "이름": "body",
     "숨김": false,
-    "삼각형": 2442,
+    "삼각형": 4156,
     "부위": {
-     "face": 224,
-     "hitzone_l_rear_leg": 22,
-     "hitzone_r_rear_leg": 34,
-     "hitzone_r_front_leg": 107,
-     "hitzone_l_front_leg": 117,
-     "r_claw": 96,
-     "l_claw": 128,
-     "default": 1714
+     "face": 361,
+     "hitzone_l_rear_leg": 29,
+     "hitzone_r_rear_leg": 40,
+     "hitzone_r_front_leg": 155,
+     "hitzone_l_front_leg": 183,
+     "r_claw": 136,
+     "l_claw": 201,
+     "default": 3051
     }
    },
    {
     "이름": "leg_right_front_socket",
     "숨김": false,
-    "삼각형": 118,
+    "삼각형": 206,
     "부위": {
-     "hitzone_r_front_leg": 48,
-     "default": 70
+     "hitzone_r_front_leg": 83,
+     "default": 123
     }
    },
    {
     "이름": "tail",
     "숨김": false,
-    "삼각형": 1813,
+    "삼각형": 3534,
     "부위": {
-     "hitzone_l_rear_leg": 33,
-     "hitzone_r_rear_leg": 73,
-     "default": 1707
+     "hitzone_l_rear_leg": 48,
+     "hitzone_r_rear_leg": 107,
+     "default": 3379
     }
    },
    {
     "이름": "leg_left_front_socket",
     "숨김": false,
-    "삼각형": 119,
+    "삼각형": 206,
     "부위": {
-     "hitzone_l_front_leg": 48,
-     "default": 71
+     "hitzone_l_front_leg": 82,
+     "default": 124
     }
    },
    {
     "이름": "leg_right_back_socket",
     "숨김": false,
-    "삼각형": 113,
+    "삼각형": 174,
     "부위": {
-     "hitzone_r_rear_leg": 49,
-     "default": 64
+     "hitzone_r_rear_leg": 85,
+     "default": 89
     }
    },
    {
     "이름": "claw_left_socket",
     "숨김": false,
-    "삼각형": 53,
+    "삼각형": 98,
     "부위": {
-     "l_claw": 53
+     "l_claw": 98
     }
    }
   ]

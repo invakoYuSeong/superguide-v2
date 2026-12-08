@@ -9,13 +9,13 @@
   }
  ],
  "glb": "cha_charger_acid.glb",
- "glb_바이트": 572440,
- "삼각형": 13180,
+ "glb_바이트": 1001392,
+ "삼각형": 89099,
  "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 포즈. 적_부위위치.json 틀로는 시트(x, y, z) = glTF(x, -z, y)",
  "부위_찾는_법": "glb 의 primitive(three.js 에서는 메시 하나)마다 재질 이름 = 적_부위위치.json 부위 '이름'. 기본_부위는 'default'",
  "방법": "게임 연결: 줄인 삼각형 무게중심 -> 원본 메시의 가장 가까운 면 -> 정점 가중치가 가장 큰 뼈 -> (없으면 부모 뼈로) 적_부위위치.json 부위 actor 의 '관절'. 여러 부위가 같은 뼈면 그중 가까운 모양, 연결이 없으면 가장 가까운 부위 모양(캡슐은 정확, 볼록/구/메시는 축 맞춤 상자). 수는 정확도_줄인_메시 의 게임_연결, 가까운_모양으로_대신",
  "정확도_줄인_메시": {
-  "삼각형": 13180,
+  "삼각형": 89099,
   "방식": "줄이기 전 면마다 게임 연결 -> 자기 모양 밖이고 다른 부위 모양 안인 보이는 면은 그 부위 -> 모양 밖 default -> 조각 다수결 -> 작은 섬 흡수 -> 떨어진 섬 옮김 -> 경계 보존 줄이기(작은 부위 그대로)",
   "원본_면": 89099,
   "게임_연결_면": 89099,
@@ -157,18 +157,17 @@
    ]
   },
   "조각_다수결_기준": "게임 메시 조각",
-  "모양_안_pct": 76.4,
-  "5cm_안_pct": 88.1,
-  "25cm_안_pct": 98.2,
-  "거리_중앙값_m": -0.06,
+  "모양_안_pct": 67.9,
+  "5cm_안_pct": 81.2,
+  "25cm_안_pct": 96.8,
+  "거리_중앙값_m": -0.043,
   "떨어진_섬_남음": [],
   "줄이기": {
-   "보이는_면_비율": 0.18,
-   "줄이지_않은_작은_부위": {
-    "3e6ba195": 176
-   },
+   "보이는_면_비율": 1.0,
+   "줄이지_않은_작은_부위": {},
    "숨은_조각_면": 33555,
-   "숨은_조각_비율": 0.09
+   "숨은_조각_비율": 1.0,
+   "줄이지_않음": true
   }
  },
  "원본": {
@@ -197,84 +196,84 @@
  "부위": [
   {
    "이름": "head",
-   "삼각형": 500,
+   "삼각형": 6977,
    "모양_표면_거리_m": 0.0,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "body_rear",
-   "삼각형": 1584,
+   "삼각형": 14763,
    "모양_표면_거리_m": -0.69,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "c98ebc56",
-   "삼각형": 861,
+   "삼각형": 6781,
    "모양_표면_거리_m": 0.0,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "torso_underside",
-   "삼각형": 1032,
+   "삼각형": 5270,
    "모양_표면_거리_m": 0.0,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "torso_inside",
-   "삼각형": 189,
+   "삼각형": 932,
    "모양_표면_거리_m": -0.816,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "left_side_armor",
-   "삼각형": 1219,
+   "삼각형": 8282,
    "모양_표면_거리_m": 0.0,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "right_side_armor",
-   "삼각형": 1206,
+   "삼각형": 8108,
    "모양_표면_거리_m": 0.0,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "l_back_leg",
-   "삼각형": 466,
+   "삼각형": 2715,
    "모양_표면_거리_m": -0.22,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "r_back_leg",
-   "삼각형": 458,
+   "삼각형": 2655,
    "모양_표면_거리_m": -0.249,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "l_middle_leg",
-   "삼각형": 555,
+   "삼각형": 2870,
    "모양_표면_거리_m": -0.316,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "r_middle_leg",
-   "삼각형": 631,
+   "삼각형": 3802,
    "모양_표면_거리_m": -0.325,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "0ec77f6e",
-   "삼각형": 272,
+   "삼각형": 1204,
    "모양_표면_거리_m": -0.155,
    "표면에서_떨어짐": false,
    "추정_모양": false,
@@ -282,7 +281,7 @@
   },
   {
    "이름": "f6d5750b",
-   "삼각형": 296,
+   "삼각형": 1390,
    "모양_표면_거리_m": -0.166,
    "표면에서_떨어짐": false,
    "추정_모양": false,
@@ -290,7 +289,7 @@
   },
   {
    "이름": "4070cbb1",
-   "삼각형": 397,
+   "삼각형": 1739,
    "모양_표면_거리_m": -0.225,
    "표면에서_떨어짐": false,
    "추정_모양": false,
@@ -298,7 +297,7 @@
   },
   {
    "이름": "adcadbfc",
-   "삼각형": 431,
+   "삼각형": 1962,
    "모양_표면_거리_m": -0.217,
    "표면에서_떨어짐": false,
    "추정_모양": false,
@@ -306,70 +305,70 @@
   },
   {
    "이름": "l_front_leg",
-   "삼각형": 209,
+   "삼각형": 1963,
    "모양_표면_거리_m": -0.142,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "r_front_leg",
-   "삼각형": 194,
+   "삼각형": 1930,
    "모양_표면_거리_m": -0.128,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "3e6ba195",
-   "삼각형": 309,
+   "삼각형": 865,
    "모양_표면_거리_m": -0.256,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "a0a8ae28",
-   "삼각형": 389,
+   "삼각형": 1835,
    "모양_표면_거리_m": -0.312,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "b158cc71",
-   "삼각형": 66,
+   "삼각형": 342,
    "모양_표면_거리_m": -0.233,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "9f36b68e",
-   "삼각형": 73,
+   "삼각형": 308,
    "모양_표면_거리_m": -0.218,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "5db8a915",
-   "삼각형": 423,
+   "삼각형": 2668,
    "모양_표면_거리_m": -0.328,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "956abe29",
-   "삼각형": 492,
+   "삼각형": 2819,
    "모양_표면_거리_m": -0.309,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "neck",
-   "삼각형": 901,
+   "삼각형": 6695,
    "모양_표면_거리_m": 0.0,
    "표면에서_떨어짐": false,
    "추정_모양": false
   },
   {
    "이름": "default",
-   "삼각형": 27,
+   "삼각형": 224,
    "모양_표면_거리_m": 0.0,
    "표면에서_떨어짐": false,
    "추정_모양": false,
@@ -429,317 +428,326 @@
    {
     "이름": "right_claw_blob",
     "숨김": false,
-    "삼각형": 51,
+    "삼각형": 260,
     "부위": {
-     "r_front_leg": 6,
-     "b158cc71": 45
+     "r_front_leg": 25,
+     "b158cc71": 235
     }
    },
    {
     "이름": "right_front_leg_blob",
     "숨김": false,
-    "삼각형": 261,
+    "삼각형": 1288,
     "부위": {
-     "r_middle_leg": 70,
-     "adcadbfc": 93,
-     "3e6ba195": 98
-    }
-   },
-   {
-    "이름": "right_back_leg",
-    "숨김": false,
-    "삼각형": 561,
-    "부위": {
-     "torso_underside": 64,
-     "torso_inside": 18,
-     "right_side_armor": 23,
-     "r_back_leg": 218,
-     "f6d5750b": 92,
-     "5db8a915": 146
-    }
-   },
-   {
-    "이름": "right_front_leg",
-    "숨김": false,
-    "삼각형": 652,
-    "부위": {
-     "torso_underside": 48,
-     "right_side_armor": 75,
-     "r_middle_leg": 313,
-     "f6d5750b": 24,
-     "adcadbfc": 157,
-     "3e6ba195": 35
-    }
-   },
-   {
-    "이름": "side_right",
-    "숨김": false,
-    "삼각형": 764,
-    "부위": {
-     "c98ebc56": 50,
-     "left_side_armor": 91,
-     "right_side_armor": 623
-    }
-   },
-   {
-    "이름": "right_back_leg_blob",
-    "숨김": false,
-    "삼각형": 296,
-    "부위": {
-     "r_back_leg": 63,
-     "f6d5750b": 70,
-     "5db8a915": 163
-    }
-   },
-   {
-    "이름": "head",
-    "숨김": false,
-    "삼각형": 511,
-    "부위": {
-     "head": 401,
-     "left_side_armor": 10,
-     "right_side_armor": 3,
-     "neck": 97
-    }
-   },
-   {
-    "이름": "left_front_leg",
-    "숨김": false,
-    "삼각형": 685,
-    "부위": {
-     "torso_underside": 28,
-     "left_side_armor": 79,
-     "l_middle_leg": 316,
-     "4070cbb1": 161,
-     "a0a8ae28": 100,
-     "default": 1
-    }
-   },
-   {
-    "이름": "left_back_leg",
-    "숨김": false,
-    "삼각형": 561,
-    "부위": {
-     "torso_underside": 47,
-     "torso_inside": 23,
-     "left_side_armor": 24,
-     "l_back_leg": 243,
-     "0ec77f6e": 92,
-     "956abe29": 132
-    }
-   },
-   {
-    "이름": "left_front_leg_blob",
-    "숨김": false,
-    "삼각형": 327,
-    "부위": {
-     "l_middle_leg": 65,
-     "4070cbb1": 77,
-     "a0a8ae28": 185
-    }
-   },
-   {
-    "이름": "side_left",
-    "숨김": false,
-    "삼각형": 684,
-    "부위": {
-     "c98ebc56": 72,
-     "left_side_armor": 559,
-     "right_side_armor": 48,
-     "neck": 2,
-     "default": 3
-    }
-   },
-   {
-    "이름": "claw_left",
-    "숨김": false,
-    "삼각형": 329,
-    "부위": {
-     "torso_underside": 78,
-     "torso_inside": 3,
-     "left_side_armor": 4,
-     "l_middle_leg": 2,
-     "l_front_leg": 180,
-     "9f36b68e": 27,
-     "neck": 28,
-     "default": 7
-    }
-   },
-   {
-    "이름": "left_back_leg_blob",
-    "숨김": false,
-    "삼각형": 304,
-    "부위": {
-     "l_back_leg": 57,
-     "0ec77f6e": 70,
-     "956abe29": 177
-    }
-   },
-   {
-    "이름": "butt",
-    "숨김": false,
-    "삼각형": 1140,
-    "부위": {
-     "body_rear": 806,
-     "c98ebc56": 270,
-     "torso_underside": 13,
-     "torso_inside": 6,
-     "left_side_armor": 29,
-     "right_side_armor": 16
-    }
-   },
-   {
-    "이름": "claw_right",
-    "숨김": false,
-    "삼각형": 328,
-    "부위": {
-     "torso_underside": 77,
-     "torso_inside": 3,
-     "right_side_armor": 3,
-     "r_middle_leg": 2,
-     "r_front_leg": 187,
-     "b158cc71": 21,
-     "neck": 28,
-     "default": 7
-    }
-   },
-   {
-    "이름": "body",
-    "숨김": false,
-    "삼각형": 2473,
-    "부위": {
-     "body_rear": 336,
-     "c98ebc56": 280,
-     "torso_underside": 551,
-     "torso_inside": 69,
-     "left_side_armor": 190,
-     "right_side_armor": 232,
-     "l_middle_leg": 8,
-     "r_middle_leg": 25,
-     "f6d5750b": 2,
-     "4070cbb1": 1,
-     "adcadbfc": 1,
-     "r_front_leg": 1,
-     "9f36b68e": 2,
-     "5db8a915": 35,
-     "956abe29": 81,
-     "neck": 650,
-     "default": 9
-    }
-   },
-   {
-    "이름": "left_claw_blob",
-    "숨김": false,
-    "삼각형": 73,
-    "부위": {
-     "l_front_leg": 29,
-     "9f36b68e": 44
+     "r_middle_leg": 295,
+     "adcadbfc": 383,
+     "3e6ba195": 610
     }
    },
    {
     "이름": "butt_damaged",
     "숨김": true,
-    "삼각형": 374,
+    "삼각형": 4251,
     "부위": {
-     "body_rear": 194,
-     "c98ebc56": 106,
-     "torso_underside": 2,
-     "torso_inside": 36,
-     "left_side_armor": 32,
-     "right_side_armor": 4
+     "body_rear": 2324,
+     "c98ebc56": 1272,
+     "torso_underside": 10,
+     "torso_inside": 307,
+     "left_side_armor": 314,
+     "right_side_armor": 24
     }
    },
    {
     "이름": "butt_hurt",
     "숨김": true,
-    "삼각형": 348,
+    "삼각형": 6772,
     "부위": {
-     "body_rear": 248,
-     "c98ebc56": 83,
-     "torso_underside": 5,
-     "torso_inside": 2,
-     "left_side_armor": 6,
-     "right_side_armor": 4
+     "body_rear": 5462,
+     "c98ebc56": 1198,
+     "torso_underside": 26,
+     "torso_inside": 18,
+     "left_side_armor": 45,
+     "right_side_armor": 23
+    }
+   },
+   {
+    "이름": "right_back_leg",
+    "숨김": false,
+    "삼각형": 2630,
+    "부위": {
+     "torso_underside": 235,
+     "torso_inside": 65,
+     "right_side_armor": 62,
+     "r_back_leg": 1266,
+     "f6d5750b": 264,
+     "5db8a915": 738
     }
    },
    {
     "이름": "right_front_leg_damaged",
     "숨김": true,
-    "삼각형": 610,
+    "삼각형": 3162,
     "부위": {
-     "torso_underside": 19,
-     "right_side_armor": 14,
-     "r_middle_leg": 221,
-     "adcadbfc": 180,
+     "torso_underside": 90,
+     "right_side_armor": 94,
+     "r_middle_leg": 1692,
+     "adcadbfc": 1110,
      "3e6ba195": 176
+    }
+   },
+   {
+    "이름": "right_front_leg",
+    "숨김": false,
+    "삼각형": 2840,
+    "부위": {
+     "torso_underside": 140,
+     "right_side_armor": 382,
+     "r_middle_leg": 1644,
+     "f6d5750b": 131,
+     "adcadbfc": 464,
+     "3e6ba195": 79
+    }
+   },
+   {
+    "이름": "side_right",
+    "숨김": false,
+    "삼각형": 4760,
+    "부위": {
+     "c98ebc56": 307,
+     "left_side_armor": 455,
+     "right_side_armor": 3995,
+     "neck": 3
+    }
+   },
+   {
+    "이름": "right_back_leg_blob",
+    "숨김": false,
+    "삼각형": 1548,
+    "부위": {
+     "r_back_leg": 244,
+     "f6d5750b": 311,
+     "5db8a915": 993
+    }
+   },
+   {
+    "이름": "head",
+    "숨김": false,
+    "삼각형": 4710,
+    "부위": {
+     "head": 4192,
+     "left_side_armor": 14,
+     "right_side_armor": 3,
+     "neck": 501
+    }
+   },
+   {
+    "이름": "left_front_leg",
+    "숨김": false,
+    "삼각형": 2666,
+    "부위": {
+     "torso_underside": 236,
+     "left_side_armor": 111,
+     "l_middle_leg": 1418,
+     "4070cbb1": 382,
+     "a0a8ae28": 384,
+     "default": 135
+    }
+   },
+   {
+    "이름": "left_back_leg",
+    "숨김": false,
+    "삼각형": 2630,
+    "부위": {
+     "torso_underside": 177,
+     "torso_inside": 138,
+     "left_side_armor": 83,
+     "l_back_leg": 1291,
+     "0ec77f6e": 222,
+     "956abe29": 719
+    }
+   },
+   {
+    "이름": "left_front_leg_blob",
+    "숨김": false,
+    "삼각형": 1288,
+    "부위": {
+     "l_middle_leg": 213,
+     "4070cbb1": 255,
+     "a0a8ae28": 820
     }
    },
    {
     "이름": "side_right_damaged",
     "숨김": true,
-    "삼각형": 165,
+    "삼각형": 2208,
     "부위": {
-     "left_side_armor": 48,
-     "right_side_armor": 117
+     "c98ebc56": 5,
+     "torso_underside": 3,
+     "torso_inside": 1,
+     "left_side_armor": 538,
+     "right_side_armor": 1661
+    }
+   },
+   {
+    "이름": "side_left",
+    "숨김": false,
+    "삼각형": 4294,
+    "부위": {
+     "c98ebc56": 443,
+     "left_side_armor": 3638,
+     "right_side_armor": 203,
+     "neck": 3,
+     "default": 7
+    }
+   },
+   {
+    "이름": "claw_left",
+    "숨김": false,
+    "삼각형": 2142,
+    "부위": {
+     "torso_underside": 47,
+     "torso_inside": 15,
+     "left_side_armor": 4,
+     "l_middle_leg": 12,
+     "l_front_leg": 1878,
+     "9f36b68e": 130,
+     "neck": 22,
+     "default": 34
     }
    },
    {
     "이름": "left_back_leg_damaged",
     "숨김": true,
-    "삼각형": 427,
+    "삼각형": 2826,
     "부위": {
-     "torso_underside": 25,
-     "torso_inside": 14,
-     "left_side_armor": 10,
-     "l_back_leg": 166,
-     "0ec77f6e": 110,
-     "956abe29": 102
+     "torso_underside": 147,
+     "torso_inside": 66,
+     "left_side_armor": 57,
+     "l_back_leg": 1209,
+     "0ec77f6e": 668,
+     "956abe29": 679
     }
    },
    {
     "이름": "head_damaged",
     "숨김": true,
-    "삼각형": 231,
+    "삼각형": 6174,
     "부위": {
-     "head": 99,
-     "torso_underside": 34,
-     "torso_inside": 1,
-     "left_side_armor": 1,
-     "neck": 96
+     "head": 2783,
+     "torso_underside": 983,
+     "torso_inside": 34,
+     "left_side_armor": 54,
+     "right_side_armor": 33,
+     "neck": 2287
+    }
+   },
+   {
+    "이름": "left_back_leg_blob",
+    "숨김": false,
+    "삼각형": 1548,
+    "부위": {
+     "l_back_leg": 215,
+     "0ec77f6e": 314,
+     "956abe29": 1019
     }
    },
    {
     "이름": "side_left_damaged",
     "숨김": true,
-    "삼각형": 154,
+    "삼각형": 2208,
     "부위": {
-     "left_side_armor": 120,
-     "right_side_armor": 34
+     "c98ebc56": 6,
+     "torso_underside": 2,
+     "left_side_armor": 1794,
+     "right_side_armor": 406
+    }
+   },
+   {
+    "이름": "butt",
+    "숨김": false,
+    "삼각형": 7692,
+    "부위": {
+     "body_rear": 5528,
+     "c98ebc56": 1998,
+     "torso_underside": 52,
+     "torso_inside": 14,
+     "left_side_armor": 69,
+     "right_side_armor": 31
+    }
+   },
+   {
+    "이름": "claw_right",
+    "숨김": false,
+    "삼각형": 2142,
+    "부위": {
+     "torso_underside": 48,
+     "torso_inside": 15,
+     "right_side_armor": 3,
+     "r_middle_leg": 12,
+     "r_front_leg": 1901,
+     "b158cc71": 107,
+     "neck": 22,
+     "default": 34
+    }
+   },
+   {
+    "이름": "body",
+    "숨김": false,
+    "삼각형": 12846,
+    "부위": {
+     "head": 2,
+     "body_rear": 1449,
+     "c98ebc56": 1552,
+     "torso_underside": 2841,
+     "torso_inside": 193,
+     "left_side_armor": 999,
+     "right_side_armor": 1137,
+     "r_back_leg": 5,
+     "l_middle_leg": 12,
+     "r_middle_leg": 159,
+     "f6d5750b": 4,
+     "4070cbb1": 7,
+     "adcadbfc": 5,
+     "r_front_leg": 4,
+     "9f36b68e": 3,
+     "5db8a915": 201,
+     "956abe29": 402,
+     "neck": 3857,
+     "default": 14
     }
    },
    {
     "이름": "right_back_leg_damaged",
     "숨김": true,
-    "삼각형": 414,
+    "삼각형": 2826,
     "부위": {
-     "torso_underside": 26,
-     "torso_inside": 14,
-     "right_side_armor": 10,
-     "r_back_leg": 177,
-     "f6d5750b": 108,
-     "5db8a915": 79
+     "torso_underside": 153,
+     "torso_inside": 66,
+     "right_side_armor": 51,
+     "r_back_leg": 1140,
+     "f6d5750b": 680,
+     "5db8a915": 736
     }
    },
    {
     "이름": "left_front_leg_damaged",
     "숨김": true,
-    "삼각형": 457,
+    "삼각형": 3128,
     "부위": {
-     "torso_underside": 15,
-     "left_side_armor": 16,
-     "l_middle_leg": 164,
-     "4070cbb1": 158,
-     "a0a8ae28": 104
+     "torso_underside": 80,
+     "left_side_armor": 107,
+     "l_middle_leg": 1215,
+     "4070cbb1": 1095,
+     "a0a8ae28": 631
+    }
+   },
+   {
+    "이름": "left_claw_blob",
+    "숨김": false,
+    "삼각형": 260,
+    "부위": {
+     "l_front_leg": 85,
+     "9f36b68e": 175
     }
    }
   ]
