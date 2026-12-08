@@ -3,8 +3,7 @@
 // any weapon for part-by-part detail.
 import { enemies, weaponProfiles, unsupportedWeapons, damageSource } from '../../data/combat-data.js';
 import { bindTips, tipLabel } from '../tips.js';
-import { stickyInTop } from '../sheet-top.js';
-import { topBarButton } from '../item-detail.js';
+import { stickyInTop, topBarButton } from '../sheet-top.js';
 import { personalProfiles, personalUnsupported } from '../../core/personal-combat.js';
 import { personalWeapons } from '../../data/personal-weapons.js';
 import { weaponImages } from '../../data/weapon-images.js';

@@ -1,6 +1,6 @@
 import { L, locale } from '../core/i18n.js';
 import { $, $$, html, icon, raw } from './dom.js';
-import { stickyInTop } from './sheet-top.js';
+import { stickyInTop, topBarButton } from './sheet-top.js';
 
 export const FORCE_NOTE = L(
   '철거력은 시설을 파괴하는 데 필요한 힘이며, 저지력은 적의 동작을 끊는 힘(적마다 기준값이 다름), 넉백은 밀어내는 힘입니다.',
@@ -152,12 +152,6 @@ const stickyModes = body => {
   // no longer a copy that shows once scrolled away.
   topBarButton(body, $('.item-detail-toggle', body));
 };
-export function topBarButton(body, button) {
-  const top = $('.sheet-top', body);
-  if (!button || !top) return;
-  button.classList.add('sheet-top-button');
-  (top.querySelector('[data-close]') ?? top.lastElementChild).before(button);
-}
 
 export function selectItemVariant(state, variant) {
   state.variant = variant;

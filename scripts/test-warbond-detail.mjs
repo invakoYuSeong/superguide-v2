@@ -349,7 +349,8 @@ const links = ['gear/sightliner', 'arsenal/nova'].map(value => ({ ...node(), dat
 }));
 sheet.querySelector = selector => ({ '.wb-item-pane': pane, '.wb-bond-pane': bondPane }[selector] || null);
 sheet.querySelectorAll = selector => selector === '[data-wb-item]' ? links : [];
-globalThis.document = { querySelector: selector => selector === '#sheet' ? sheet : null };
+// addEventListener: the weapon detail's charts wire one page listener (warbond-item.js now loads on demand, 2026-12-08).
+globalThis.document = { querySelector: selector => selector === '#sheet' ? sheet : null, addEventListener() {} };
 const context = {
   route: parseRoute('#/warbonds'),
   go(route) { entries.splice(cursor + 1); entries.push({ hash: formatRoute(route), state: null }); cursor++; pending = true; },
@@ -419,7 +420,7 @@ try {
   context.closeSheet();
   // A weapon mode in the URL survives a deep link into the item pane (not only stratagem modes).
   visit('#/warbonds/ironclad-democracy?item=gear%2Farbitrator&m=underbarrel');
-  for (let i = 0; i < 10 && !pane.innerHTML.includes('data-variant='); i++) await new Promise(resolve => setImmediate(resolve));
+  for (let i = 0; i < 100 && !pane.innerHTML.includes('data-variant='); i++) await new Promise(resolve => setImmediate(resolve));
   ok(pane.innerHTML.includes('data-variant="underbarrel" aria-pressed="true"'), 'deep link keeps the weapon mode in the warbond item pane');
   context.closeSheet();
   // Allow pending lazy detail renders to settle before restoring globals.
