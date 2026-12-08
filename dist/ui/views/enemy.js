@@ -573,9 +573,44 @@ function matchupSection(enemy, entries) {
     ${verdict(enemy, weapon, mode, matchup, reference)}
     ${wikiReferenceBlock(reference, unitOf(mode, reference?.hits).unit)}
     ${mode && !mode.unsupported ? html`<div class="parts">${matchup.rows.map(row => partCard(row, enemy, mode, row === matchup.best))}</div>` : ''}
+    ${rangeTableBlock(enemy, mode)}
     ${blastSimBlock(enemy, mode)}
     <p class="sources">${profile?.extraSource ? external(profile.extraSource, L('광선 세부 수치', 'Beam details')) : ''} ${external(damageSource, L('피해 계산 규칙', 'Damage rules'))}</p>
   </section>`;
+}
+
+// --- Kill count by shooting distance (user request 2026-12-08): every metre from 0 to the farthest distance button,
+// rows merged while the count and the part stay the same. Counted only while the panel is open (about 200 solves).
+const RANGE_MAX = DISTANCES[DISTANCES.length - 1];
+function killAt(enemy, mode, distance) {
+  const matchup = solveMatchup(enemy, mode, { shieldCleared: state.shield, distance, ...fireOptions(enemy) });
+  const best = matchup.best;
+  if (best) return { hits: best.blastKill ? 1 : best.hits, lowerBound: best.lowerBound, part: best.target.name };
+  if (noFatalPart(enemy) && !matchup.rows.some(row => row.outcome === 'unknown')) {
+    const acc = solveAccumulation(enemy, mode, { shieldCleared: state.shield, distance });
+    if (acc) return { hits: acc.hits, part: L('누적 처치', 'Cumulative kill') };
+  }
+  return null;
+}
+function rangeTableBlock(enemy, mode) {
+  if (!mode || mode.unsupported || (mode.hitCondition && !mode.assumption) || !(fallsWithRange(mode) && hitsDirect(mode))) return '';
+  const rows = [];
+  if (state.rangeTableOpen) {
+    for (let d = 0; d <= RANGE_MAX; d++) {
+      const kill = killAt(enemy, mode, d);
+      const key = kill ? `${kill.hits}|${kill.lowerBound}|${kill.part}` : '';
+      if (rows.length && rows[rows.length - 1].key === key) rows[rows.length - 1].to = d;
+      else rows.push({ key, kill, from: d, to: d });
+    }
+  }
+  const count = kill => { const unit = unitOf(mode, kill.hits).unit; return `${num(kill.hits)}${kill.lowerBound ? L('', '+') : ''}${unit}${kill.lowerBound ? L(' 이상', '') : ''}`; };
+  return html`<details class="block disclosure" data-range-table ${state.rangeTableOpen ? raw('open') : ''}><summary><h3>${L('거리별 처치 횟수', 'Kill count by distance')}</h3></summary>
+    ${rows.length ? html`<div class="compare-scroll" role="region" aria-label="${L('거리별 처치 횟수', 'Kill count by distance')}" tabindex="0"><table class="compare-table ballistic-table">
+      <thead><tr><th scope="col">${L('사격 거리', 'Distance')}</th><th scope="col">${L('처치 횟수', 'To kill')}</th><th scope="col">${L('부위', 'Part')}</th></tr></thead>
+      <tbody>${rows.map(row => html`<tr><th scope="row">${row.from === row.to ? `${row.from}m` : `${row.from}~${row.to}m`}</th><td>${row.kill ? count(row.kill) : L('경로 없음', 'No route')}</td><td>${row.kill?.part ?? ''}</td></tr>`)}</tbody>
+    </table></div>
+    <p class="faint" style="font-size:12.5px">${L(`0~${RANGE_MAX}m를 1m 간격으로 계산해, 처치 횟수와 부위가 같은 거리를 한 줄로 묶었습니다. 위의 명중 수 가정과 보호막 설정을 따릅니다.`, `Counted every metre from 0 to ${RANGE_MAX} m, with distances that need the same count on the same part merged into one row. Follows the hit assumption and shield setting above.`)}</p>` : ''}
+  </details>`;
 }
 
 // --- Blast part simulation (ui/blast-sim.js, loaded when opened): one blast of this mode placed next to the enemy's
@@ -887,6 +922,11 @@ export function mount(container, context) {
   if (!blastToggleBound) {
     blastToggleBound = true;
     document.addEventListener('toggle', event => {
+      // The distance table is counted only while open: count it on opening.
+      if (event.target.matches?.('[data-range-table]')) {
+        if (state.rangeTableOpen !== event.target.open) { state.rangeTableOpen = event.target.open; renderMain(); }
+        return;
+      }
       if (!event.target.matches?.('[data-blast-sim]')) return;
       state.blastSimOpen = event.target.open;
       if (state.blastSimOpen) loadBlastSim();

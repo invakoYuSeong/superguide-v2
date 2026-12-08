@@ -273,6 +273,14 @@ document.addEventListener('keydown', event => {
   if ((event.key === 'k' && (event.ctrlKey || event.metaKey)) || (event.key === '/' && !typing && !document.querySelector('dialog[open]'))) {
     event.preventDefault(); openPalette();
   }
+  // Esc empties a page search box in every browser (user request 2026-12-08), as Chrome does by itself; an empty box
+  // lets Esc through. The palette's own box closes the palette instead.
+  const box = event.target;
+  if (event.key === 'Escape' && box.matches?.('input[type="search"]') && box.id !== 'palette-input' && box.value) {
+    event.preventDefault();
+    box.value = '';
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+  }
 });
 
 // Browsers with the WebMCP API get the same catalogue filter the old site offered agents.
