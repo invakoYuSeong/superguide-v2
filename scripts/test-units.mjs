@@ -12,6 +12,8 @@ import { demolitionProfiles } from '../dist/data/demolition-data.js';
 import { factionGuides, factionSides } from '../dist/data/faction-data.js';
 import { factionLoadouts } from '../dist/data/faction-loadouts.js';
 import { wikiIcons } from '../dist/data/wiki-icons.js';
+import { stratagemIcons } from '../dist/data/stratagem-icons.js';
+import { validateSvg } from './svg-safety.mjs';
 import { combatImages } from '../dist/data/combat-images.js';
 import { pickerEnemyImages, pickerStructureImages } from '../dist/data/selector-images.js';
 import { solveMatchup, hitDamage, blastFalloff } from '../dist/core/combat.js';
@@ -32,7 +34,7 @@ for (const item of stratagems) {
   ok(categories.some(cat => cat.id === item.category), `${item.id}: category`);
   for (const key of ['name', 'en', 'summary', 'usage', 'source']) ok(typeof item[key] === 'string' && item[key].trim(), `${item.id}: ${key}`);
   ok(new URL(item.source).hostname === 'helldivers.wiki.gg', `${item.id}: source host`);
-  ok(wikiIcons[item.id]?.src, `${item.id}: icon`);
+  ok(stratagemIcons[item.id]?.src, `${item.id}: icon`);
   ok(apBandOf(item), `${item.id}: every stratagem falls in one AP band`);
   ok(apBands.filter(band => band.test(item)).length === 1, `${item.id}: AP bands do not overlap`);
   if (item.input) ok(/^[↑↓←→]+$/.test(item.input), `${item.id}: call code`);
@@ -43,6 +45,11 @@ const exists = path => access(new URL(path.replace(/^\.\//, ''), dist)).then(() 
 for (const [id, icon] of Object.entries(wikiIcons)) {
   const bytes = await readFile(new URL(icon.src.replace(/^\.\//, ''), dist));
   ok(sha256(bytes) === icon.sha256, `${id}: icon bytes match the Wiki original`);
+}
+// The game's own stratagem icons (scripts/tools/import-stratagem-icons.mjs) in place of the wiki's.
+for (const [id, icon] of Object.entries(stratagemIcons).filter(([, icon]) => icon.kind === 'game')) {
+  const bytes = await readFile(new URL(icon.src.replace(/^\.\//, ''), dist));
+  ok(icon.src === `./assets/stratagems-game/${id}.svg` && sha256(bytes) === icon.sha256 && validateSvg(bytes), `${id}: game icon bytes match their record and the SVG is safe`);
 }
 const anatomy = JSON.parse(await readFile(new URL('./anatomy-webp.json', import.meta.url), 'utf8'));
 const photos = Object.values(combatImages).flatMap(parts => Object.values(parts).flat());

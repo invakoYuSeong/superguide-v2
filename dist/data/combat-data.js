@@ -308,12 +308,12 @@ const originalEnemies = [
   },
   // The wiki table gives armor 2 for the main body and head, also at the
   // reviewed revision 135087; the earlier 3 came from a difficulty 6+ remark.
-  spewer('bile-spewer-armored', '커스틱 스퓨어', 'Caustic_Spewer', 2, '너싱 스퓨어의 무장 변종으로, 위키 부위 표 기준 본체·머리 장갑은 2입니다. 입과 후방 복부에는 장갑이 없습니다.', 135087, 'bile-spewer',
+  spewer('bile-spewer-armored', '커스틱 스퓨어', 'Caustic_Spewer', 2, '너싱 스퓨어의 무장 변종으로, 본체·머리 장갑은 2입니다. 입과 후방 복부에는 장갑이 없습니다.', 135087, 'bile-spewer',
     { anatomyRevision: 141791, anatomyCheckedAt: '2026-11-08', anatomyLegacy: { 'main.armor': 3, 'head.armor': 3 } }),
   spewer('nursing-spewer', '너싱 스퓨어', 'Nursing_Spewer', 2, '노란 복부의 너싱 스퓨어 기준입니다.', 135086, 'nursing-spewer', { anatomyRevision: 141638 }),
   // Noxious Strain (patch 1.007.202). The wiki page is a work in progress and
   // states its anatomy is identical to the Caustic Spewer (revision 142006).
-  spewer('noxious-spewer', '녹셔스 스퓨어', 'Noxious_Spewer', 2, '녹셔스 변종의 스퓨어입니다. 빠르게 다가와 물어 독에 걸리게 하고, 중거리에서는 거미줄을 뱉어 질주를 막습니다. 장갑이 없는 복부가 터지면 주변 헬다이버와 적을 모두 묶는 거미줄 폭발이 일어납니다. 위키 부위 표는 커스틱 스퓨어와 같다고 적혀 있고 위키 문서는 아직 작성 중입니다.', 142006, 'noxious-spewer', { anatomyRevision: 142006, anatomyCheckedAt: '2026-11-08' }),
+  spewer('noxious-spewer', '녹셔스 스퓨어', 'Noxious_Spewer', 2, '녹셔스 변종의 스퓨어입니다. 빠르게 다가와 물어 독에 걸리게 하고, 중거리에서는 거미줄을 뱉어 질주를 막습니다. 장갑이 없는 복부가 터지면 주변 헬다이버와 적을 모두 묶는 거미줄 폭발이 일어납니다.', 142006, 'noxious-spewer', { anatomyRevision: 142006, anatomyCheckedAt: '2026-11-08' }),
   {
     id: 'stalker', name: '스토커', faction: '테르미니드', source: wiki('Stalker'), sourceRevision: 135091,
     main: main(800, 1, 50, 0),
@@ -434,7 +434,7 @@ const originalEnemies = [
   {
     id: 'reinforced-strider', name: '강화 스카우트 스트라이더', faction: '오토마톤', source: wiki('Reinforced_Scout_Strider'), sourceRevision: 135124,
     main: main(500, 4, 0, 0),
-    note: '조종석이 막힌 강화형입니다. 위키에 로켓 유폭의 즉사 판정 오류가 기재되어 있어 로켓은 탄수 계산에서 제외합니다.',
+    note: '조종석이 막힌 강화형입니다. 로켓 유폭의 즉사 판정 오류가 있어 로켓은 탄수 계산에서 제외합니다.',
     // Every part matches Wiki Anatomy revision 139395 (checked 2026-10-22).
     // Parts after the first three were added then.
     anatomyRevision: 139395, anatomyCheckedAt: '2026-10-22',
@@ -515,7 +515,7 @@ const originalEnemies = [
     parts: [
       part('head', '머리·투구', 200, 2, 0, 100, 100, true, 'kill', '날아다니는 적의 작은 투구를 직접 맞히세요. 지상형보다 머리 장갑이 낮습니다.', { sourcePart: 'Head' }),
       part('jetpack', '등의 제트팩', 300, 2, 0, 100, 50, true, 'kill', '옆이나 뒤에서 등에 달린 제트팩을 노리세요. 파괴 때 주변에 폭발 피해를 줄 수 있습니다.', { sourcePart: 'Jetpack' }),
-      part('chest-armor', '흉부 장갑 → 몸통', 150, 2, 0, 100, 20, false, 'armor', '흉부 장갑을 벗긴 뒤 같은 위치를 계속 맞히세요. 본체 체력 450에 전달된 피해도 함께 계산합니다.', { sourcePart: 'Chest Armor', next: part('torso', '노출된 몸통', 450, 1, 0, 100, 100, true, 'kill', '공식 패치 노트 4.1.0 기준 몸통 체력은 450으로, 본체 체력 450과 같습니다. 위키 부위 표의 값 대신 패치 노트 값을 씁니다.', { sourcePart: 'Torso' }) }),
+      part('chest-armor', '흉부 장갑 → 몸통', 150, 2, 0, 100, 20, false, 'armor', '흉부 장갑을 벗긴 뒤 같은 위치를 계속 맞히세요. 본체 체력 450에 전달된 피해도 함께 계산합니다.', { sourcePart: 'Chest Armor', next: part('torso', '노출된 몸통', 450, 1, 0, 100, 100, true, 'kill', '몸통 체력은 450으로, 본체 체력 450과 같습니다.', { sourcePart: 'Torso' }) }),
       part('crotch-armor', '사타구니 장갑 → 몸통', 200, 2, 0, 100, 20, false, 'armor', '하복부 장갑을 벗긴 다음 같은 몸통을 공격하세요.', { sourcePart: 'Crotch Armor', next: part('torso', '노출된 몸통', 450, 1, 0, 100, 100, true, 'kill', '벗겨진 하복부 안쪽입니다.', { sourcePart: 'Torso' }) }),
       part('limb-armor', '팔다리 장갑 한 개', 100, 2, 0, 100, 20, false, 'break', '팔다리를 덮은 장갑판 하나입니다. 부숴도 죽지 않습니다.', { sourcePart: 'Limb Armor' }),
       part('right-arm', '오른팔', 250, 1, 0, 100, 50, true, 'kill', '무기를 든 오른팔입니다. 파괴하면 죽습니다.', { sourcePart: 'Right Arm' }),

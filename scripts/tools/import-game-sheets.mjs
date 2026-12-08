@@ -37,14 +37,15 @@ const FILES = [
 ];
 // 적_부위위치.json: each part's shapes as a sphere (centre, radius), a capsule (two end points, radius) or a convex hull
 // (its vertices as the sheet gives them, in centimetres, and its convex radius): a convex shape, an oriented box (8
-// corners) or a mesh (its 8-corner bounding box, larger than the mesh). `est` marks a shape that is only an estimate:
-// a ragdoll body (`추정`) or a mesh's bounding box. The movement collision (`이동_충돌`) is not a hit part and is left
+// corners), a mesh's bounding box (8 corners, larger than the mesh) or a mesh (its vertices and triangles: kept as the
+// convex hull of its vertices, as the blast sim works on convex shapes; user decision 2026-12-07). `est` marks a shape
+// that is only an estimate: a ragdoll body (`추정`), a mesh's bounding box or a mesh's hull. The movement collision (`이동_충돌`) is not a hit part and is left
 // out, as the sheet says.
 const mm = value => Math.round(value * 1000) / 1000;
 const shapeOf = m => m.종류 === '구' ? { t: 's', c: m.중심.map(mm), r: mm(m.반지름) }
   : m.종류 === '캡슐' ? { t: 'c', a: m.끝점[0].map(mm), b: m.끝점[1].map(mm), r: mm(m.반지름) }
-  : ['볼록', '상자', '메시_범위상자'].includes(m.종류) && m.꼭짓점?.length ? { t: 'h', v: m.꼭짓점.map(p => p.map(mm)), r: mm(m.반지름 ?? 0) } : null;
-const shapes = list => (list ?? []).map(m => { const s = shapeOf(m); return s && (m.추정 || m.종류 === '메시_범위상자' ? { ...s, est: true } : s); }).filter(Boolean);
+  : ['볼록', '상자', '메시_범위상자', '메시'].includes(m.종류) && m.꼭짓점?.length ? { t: 'h', v: m.꼭짓점.map(p => p.map(mm)), r: mm(m.반지름 ?? 0) } : null;
+const shapes = list => (list ?? []).map(m => { const s = shapeOf(m); return s && (m.추정 || m.종류 === '메시_범위상자' || m.종류 === '메시' ? { ...s, est: true } : s); }).filter(Boolean);
 // HF카탈로그_보강.json: enemy ignition and stun build-up, movement speeds and sight, fire damage multiplier (HD2 test
 // in-game tests 2026-12-03 matched it on all 43 enemies tried); the Helldiver's speeds, stamina and part health;
 // stratagem targeting ranges (user decision 2026-12-02 on which of its values the site uses).
@@ -124,11 +125,15 @@ for (const [folder, site, notes, what] of [['적_모델', 'enemy-models', 'enemy
   // colony_bug_spawner_01).
   if (folder === '철거_모델') {
     // smuggler_cache_open (the container with its door broken, no site structure of its own) is the container's second
-    // model (user request 2026-12-03).
-    const MOVED = { 'bug_spawner_large_01.glb': 'bug-hole', 'smuggler_cache_open.glb': 'container' };
+    // model (user request 2026-12-03). The Stalker Lair's three mound layouts (the HD2 notes name them stalker-lair-a to c)
+    // are the one Stalker Lair's models (2026-12-07).
+    const MOVED = { 'bug_spawner_large_01.glb': 'bug-hole', 'smuggler_cache_open.glb': 'container',
+      ...Object.fromEntries([1, 2, 3].map(n => [`bug_tac_stalkerlair_0${n}.glb`, 'stalker-lair'])) };
     // LEFT_OUT: structures the site does not list (user decisions 2026-12-03: the Exospire tower and its core cannot be
-    // demolished).
-    const LEFT_OUT = new Set(['exospire', 'exospire-core']);
+    // demolished; 2026-12-07: the Access Node left the list too), and the Shrieker Nest's and the Infested Tower's layout
+    // variants (user decision 2026-12-03).
+    const LEFT_OUT = new Set(['exospire', 'exospire-core', 'access-node', 'infested-tower-74m', 'infested-tower-108m',
+      ...'abcde'.split('').map(c => `shrieker-nest-${c}`)]);
     const byStructure = {}, moved = [];
     for (const file of modelFiles.filter(f => f.endsWith('_info.json')).sort()) {
       const info = JSON.parse(await readFile(join(models, file), 'utf8'));

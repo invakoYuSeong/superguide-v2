@@ -1,0 +1,197 @@
+{
+ "설명": "도구/demolition_models.py models 가 만듦(직접 고치지 않음). 형식은 같은 폴더 README.md",
+ "사이트_id": "stalker-lair-c",
+ "사이트_이름": "스토커 둥지",
+ "사이트_철거력": 40,
+ "짝": "맞음",
+ "메모": "레벨 배치 변형 c(지형 스탬프 bug_tac_stalkerlair_03, LAYOUT 근거)",
+ "unit": "content/env_shared/stamps/locations/objectives/terrain_units/bug_tac_stalkerlair_03",
+ "unit_해시": "0x432537d3e581a04a",
+ "철거_등급": null,
+ "철거력": null,
+ "glb": "bug_tac_stalkerlair_03.glb",
+ "glb_바이트": 267688,
+ "삼각형": 39999,
+ "원본_보이는_삼각형": 239624,
+ "크기_m": {
+  "x": [
+   -81.59,
+   81.09
+  ],
+  "y": [
+   -28.94,
+   6.58
+  ],
+  "z": [
+   -81.09,
+   81.59
+  ]
+ },
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 레벨 원점, 바인드 자세. 조합_배치 행렬 = 조각 glb 좌표 -> 이 모델 좌표(4x4 row-major)",
+ "조합": [
+  "content/env_shared/stamps/locations/objectives/terrain_units/bug_tac_stalkerlair_03",
+  "content/env_bugs/assets/gameplay/bug_spawner_large_01"
+ ],
+ "조합_배치": [
+  {
+   "unit": "content/env_shared/stamps/locations/objectives/terrain_units/bug_tac_stalkerlair_03",
+   "행렬": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/bug_spawner_large_01",
+   "행렬": [
+    -0.740392,
+    -0.0,
+    -0.672176,
+    -16.664415,
+    0.0,
+    1.0,
+    -0.0,
+    -4.224579,
+    0.672176,
+    -0.0,
+    -0.740392,
+    -21.910744,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/bug_spawner_large_01",
+   "행렬": [
+    -0.866025,
+    0.0,
+    0.5,
+    7.461645,
+    -0.0,
+    1.0,
+    -0.0,
+    -3.874606,
+    -0.5,
+    -0.0,
+    -0.866025,
+    -17.168628,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  }
+ ],
+ "배치_근거": {
+  "레벨": "0xaeff26f564adb5ad",
+  "기준_unit_uuid": null,
+  "고른_법": "레벨 원점",
+  "조각_수": {
+   "bug_tac_stalkerlair_03": 1,
+   "bug_spawner_large_01": 2
+  },
+  "출처": "filediver --level-format json(게임 .level 의 unit 위치, 회전 사원수 xyzw, 크기)"
+ },
+ "전체_아래_자름_m": -3.0,
+ "지형_넓힘": {
+  "m": 32.0,
+  "칸": 64,
+  "치마": "작업공간/고화질모델_20261130/terrain_albedo/0x432537d3e581a04a_skirt.npz",
+  "그림": "작업공간/고화질모델_20261130/terrain_albedo/0x432537d3e581a04a_skirt.png",
+  "삼각형": 134656,
+  "근사": "게임 지형 밖(가장자리 높이 -> 둘레 중앙값, 약한 굴곡)",
+  "행렬": [
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ],
+  "지형_unit": "content/env_shared/stamps/locations/objectives/terrain_units/bug_tac_stalkerlair_03"
+ },
+ "면_한도": 40000,
+ "색": {
+  "방식": "filediver '정확한 HD2 셰이더' .blend 재질의 Bake_Color(셰이더 템플릿 출력, 없으면 바탕색)를 원본 UV 를 다시 배치한 텍스처에 구움(도구/model_color.py)",
+  "텍스처_px": 1024,
+  "텍스처_형식": "JPEG(glb 안 baseColorTexture, 모든 재질이 한 장을 같이 씀)",
+  "빠지는_것": "광택, 금속감, 투명 구멍 무늬(격자 등), 실시간 데칼(발광은 '발광' 칸)",
+  "고화질_원본": {
+   "경로": "작업공간/고화질모델_20261130/glb/철거/bug_tac_stalkerlair_03.glb",
+   "바이트": 8540952,
+   "삼각형": 237492,
+   "텍스처_px": 4096,
+   "git": "밖(저장소에 안 넣음)"
+  },
+  "맞춤_확인": {
+   "자세": "바인드",
+   "원본_상자": [
+    [
+     -81.59,
+     -81.59,
+     -28.939
+    ],
+    [
+     81.093,
+     81.093,
+     6.6
+    ]
+   ],
+   "대상_상자": [
+    [
+     -81.59,
+     -81.59,
+     -8.324
+    ],
+    [
+     81.093,
+     81.093,
+     6.582
+    ]
+   ],
+   "상자_차이_m": 20.615
+  }
+ },
+ "발광": {
+  "방식": "원본 .blend 발광(템플릿 Bake_Emissive, filediver Principled 발광, 게임 머티리얼 변수)을 따로 구워 glb emissiveTexture 로(도구/model_glow.py)",
+  "glTF": "emissiveTexture(JPEG, baseColor 와 같은 UV, 모든 재질 같이 씀) x emissiveFactor 1 x KHR_materials_emissive_strength 2",
+  "대응_규칙": "그림 값 = 게임 발광 선형 색 / (최대 채널 + 2): 색상 그대로, 밝기는 넘침 없이 눌러 담음(사이트용, 게임 값이 아님)",
+  "블룸": "glb 에 없음. 빛 번짐은 사이트 후처리(UnrealBloomPass 등)에서",
+  "그림_px": 1024,
+  "사이트_구움": {
+   "원본_최대_밝기": 0.85,
+   "그림_최대": 0.85,
+   "발광_화소": 836,
+   "발광_화소_pct": 0.08
+  },
+  "게임_변수_발광": [
+   "m_ring_emissive materials/m_ring_emissiv(게임 변수 emissive_*_01: 색 [1.0, 0.475, 0.325] x 바탕 그림, 세기 70, Mra G 0.85 -> 0.2 [마스크 채널, 바탕 곱 추정])",
+   "m_ring_emissive materials/m_ring_emissiv(게임 변수 emissive_*_01: 색 [1.0, 0.475, 0.325] x 바탕 그림, 세기 70, Mra G 0.85 -> 0.2 [마스크 채널, 바탕 곱 추정])"
+  ]
+ }
+}

@@ -94,14 +94,15 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   ok(blastZones.fleshmob.zones.every(z => z.los === 'o') && !blastZones.charger.zones.find(z => z.id === 'head').los, 'line-of-sight modes from the game data');
   ok(pieceCounts(blastZones.fleshmob, weaponProfiles['grenade-launcher'].modes[0])['head-chunk'] === 2, 'a grenade inside the inner radius counts two head chunks (the two-part cap)');
   // The game measurement (2026-12-02, GL-21 behind a Fleshmob's head): each grenade took two head chunks 300 each and
-  // the main body 1,300 (400 direct + 450 passed on by each chunk); 4, 4 and 5 grenades killed.
+  // the main body 1,300 (400 direct + 450 passed on by each chunk); 4, 4 and 5 grenades killed, so 4 or 5 passes (the
+  // new part shapes, 2026-12-07, take 5 from behind the head).
   const { blastAt } = await import('../dist/core/blast-zones.js');
   const mob = blastZones.fleshmob, gl = weaponProfiles['grenade-launcher'].modes[0];
   for (const id of ['head_zone', 'back_face_zone']) {
     const res = blastAt(mob, gl, impactPoint(mob, mob.zones.find(z => z.id === id)));
     const worn = res.rows.filter(row => row.toPart > 0);
-    ok(worn.length === 2 && worn.every(row => row.toPart === 300) && res.mainTotal === 1300 && res.kill?.hits === 4 && res.rows.some(row => row.capped),
-      `grenade at the Fleshmob ${id}: two parts 300, main 1,300, 4 to kill (measured 4 to 5)`);
+    ok(worn.length === 2 && worn.every(row => row.toPart === 300) && res.mainTotal === 1300 && [4, 5].includes(res.kill?.hits) && res.rows.some(row => row.capped),
+      `grenade at the Fleshmob ${id}: two parts 300, main 1,300, 4 or 5 to kill (measured 4 to 5)`);
   }
   // A G-12 on the ground 1.5 m left of a Charger's middle (game measurement 2026-12-02): two left legs 800 -> 410 and
   // the main body 820, its own 390 plus 195 + 235 passed on by the legs (combat.js passOn, rounded up in single precision).
@@ -141,7 +142,7 @@ for (const [id, enemy] of Object.entries(blastZones)) {
 // shows it raw, a part paints its zones green (the Charger's inner flesh through its see-through torso armor), and the
 // matchup simulation keeps its part colours (no game colour switch).
 {
-  const { enemyModelParts, enemyRowModels } = await import('../dist/data/enemy-model-parts.js');
+  const { enemyModelParts, enemyRowModels, enemyModelVariants } = await import('../dist/data/enemy-model-parts.js');
   const enemyModels = Object.fromEntries(Object.entries(enemyModelParts).map(([id, [file]]) => [id, file]));
   ok(Object.keys(enemyModels).length === Object.values(blastZones).filter(e => e.model).length, `${Object.keys(enemyModels).length} enemies list a 3D model`);
   for (const [id, file] of Object.entries(enemyModels)) ok(blastZones[id]?.model === file && (await readFile(new URL(`../dist/assets/enemy-models/${file}`, import.meta.url)).catch(() => null))?.toString('latin1', 0, 4) === 'glTF', `${id}: ${file} is a glTF file`);
@@ -150,8 +151,13 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   const { shapeOnly } = await import('./build-blast-zones.mjs');
   const files = (await Promise.all(['', 'assembled/'].map(async sub => (await readdir(new URL(`../dist/assets/enemy-models/${sub}`, import.meta.url))).filter(f => f.endsWith('.glb')).map(f => sub + f)))).flat();
   // With the models only some part rows show (enemyRowModels: the jammer Factory Strider's Stratagem Scrambler).
-  const used = new Set([...Object.values(enemyModels), ...Object.values(enemyRowModels).flatMap(rows => Object.values(rows).map(([file]) => file))]);
-  ok(files.length === used.size && files.every(f => used.has(f)), `only the ${used.size} enemy models in use ship`);
+  // A row model with its own paint (the Harvester's Shield on its bare model) is shown only, as the other looks are.
+  const rowModels = Object.values(enemyRowModels).flatMap(rows => Object.values(rows));
+  const used = new Set([...Object.values(enemyModels), ...rowModels.filter(([, , paint]) => !paint).map(([file]) => file)]);
+  // And the other looks shown beside an enemy's model (enemyModelVariants), shown only: no shape-only copy.
+  const looks = new Set([...Object.values(enemyModelVariants).flat(), ...rowModels.filter(([, , paint]) => paint).map(([file]) => file)]);
+  ok(files.length === used.size + looks.size && files.every(f => used.has(f) || looks.has(f)), `only the ${used.size + looks.size} enemy models in use ship`);
+  for (const file of looks) ok(!(await readFile(new URL(`../dist/assets/enemy-models/shape/${file}`, import.meta.url)).catch(() => null)), `${file}: shown only, no shape-only copy`);
   for (const file of used) {
     const glb = await readFile(new URL(`../dist/assets/enemy-models/${file}`, import.meta.url)), shape = await readFile(new URL(`../dist/assets/enemy-models/shape/${file}`, import.meta.url)).catch(() => null);
     const json = shape && JSON.parse(shape.toString('utf8', 20, 20 + shape.readUInt32LE(12)));

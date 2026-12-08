@@ -284,7 +284,7 @@ export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
 // piece or the body, 5 cm out. Never below the ground. First along the line from the enemy's middle through the part
 // (from the side it faces); where another part is in the way there (the round would hit that part instead, as a shot at
 // the Charger's head hit its side armor; user request 2026-12-01), the nearest of 64 other directions from above the
-// ground whose first touch is on the part itself. A part no direction reaches keeps the first line.
+// ground whose first touch is on the part itself. A part no direction reaches takes the point nearest to it.
 const IMPACT_GAP = 0.05;
 const centreOf = shapes => { const pts = shapes.flatMap(shapePoints); return [0, 1, 2].map(i => pts.reduce((s, q) => s + q[i], 0) / pts.length); };
 // Directions spread evenly over a sphere (Fibonacci lattice).
@@ -309,17 +309,27 @@ export function impactPoint(enemy, zone) {
     const hit = at(Math.max(0, Math.min(s, span) - IMPACT_GAP));
     return { x: hit.x, y: hit.y, z: Math.max(0, hit.z) };
   };
-  // The part a round going off at p strikes: the nearest standing one (as blastAt's direct hit, before anything breaks).
+  // The part a round going off at p strikes: the nearest standing one (as blastAt's direct hit, before anything breaks),
+  // or the main body when its own shapes are nearer (user request 2026-12-07: a shot at the War Strider's leg went off on
+  // the body's shapes beside the leg, out of the leg's sight, and counted as on the leg).
   const standing = enemy.zones.filter(z => !z.under);
-  const struck = p => standing.reduce((best, z) => { const d = nearest(z.sh, p); return d < best.d ? { z, d } : best; }, { z: null, d: Infinity }).z;
+  const struck = p => standing.reduce((best, z) => { const d = nearest(z.sh, p); return d < best.d ? { z, d } : best; }, { z: null, d: nearest(enemy.base, p) }).z;
   let dir = sub(c, mid), len = Math.sqrt(dot(dir, dir));
   if (len < 1e-6) { dir = [0, 1, 0]; len = 1; }
   dir = mul(dir, 1 / len);
   const first = shoot(dir);
   if (zone.under || struck(first) === zone) return first;
   const order = AROUND.filter(d => c[2] + d[2] * span >= 0).sort((a, b) => dot(b, dir) - dot(a, dir));
-  for (const d of order) { const p = shoot(d); if (struck(p) === zone) return p; }
-  return first;
+  // A part no direction reaches first (hidden behind others): the point, of all tried, that goes off nearest to it
+  // (user request 2026-12-07: aim as precisely as the shapes allow).
+  let best = first, bestD = nearest(zone.sh, first);
+  for (const d of order) {
+    const p = shoot(d);
+    if (struck(p) === zone) return p;
+    const dz = nearest(zone.sh, p);
+    if (dz < bestD - 1e-6) { best = p; bestD = dz; }
+  }
+  return best;
 }
 // Where the simulation starts (user request 2026-11-30, instead of the ground under the enemy's middle, where little
 // hides any part): a shot at the head (the frontmost part named so that kills when destroyed; +Y is the front), else
