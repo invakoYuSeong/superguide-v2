@@ -8,7 +8,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { structures, demolitionProfiles, WIDE_BLASTS } from '../dist/data/demolition-data.js';
 import { enemies, weaponProfiles } from '../dist/data/combat-data.js';
-import { enemySizes, unmappedEnemySizes } from '../dist/data/enemy-sizes.js';
+import { enemySizes, enemySizeEvidence, unmappedEnemySizes } from '../dist/data/enemy-sizes.js';
 import { pickerStructureImages, pickerEnemyImages } from '../dist/data/selector-images.js';
 import { solveDemolition, healthDamage } from '../dist/core/demolition.js';
 import { solveMatchup } from '../dist/core/combat.js';
@@ -136,7 +136,8 @@ ok(hit(875) === 0 && hit(500) === 0 && hit(1000) === 1000 && hit(1100) === 1800,
 // --- Picker icons ------------------------------------------------------------------------
 for (const structure of structures) {
   const image = pickerStructureImages[structure.id];
-  ok(image?.src && new URL(image.source).hostname === 'helldivers.wiki.gg', `${structure.id}: icon from the wiki`);
+  // Or the game's own UI texture, traced (scripts/tools/structure-icons.py, user decision 2026-12-07).
+  ok(image?.src && (image.kind === 'game' ? image.src.endsWith('.svg') : new URL(image.source).hostname === 'helldivers.wiki.gg'), `${structure.id}: icon from the wiki or the game`);
   const bytes = await readFile(new URL(`../dist/${image.src.replace(/^\.\//, '')}`, import.meta.url));
   ok(createHash('sha256').update(bytes).digest('hex') === image.sha256, `${structure.id}: icon bytes match the recorded hash`);
   if (image.src.endsWith('.svg')) ok(validateSvg(bytes), `${structure.id}: icon SVG is safe`);
@@ -160,7 +161,7 @@ for (const [id, title] of Object.entries(moved)) {
   // Either snapshot may hold the page (an enemy Anatomy refetch can pick it up); test-anatomy.mjs compares the rows.
   const saved = anatomy.pages[title];
   ok(saved?.rows.length && enemy.anatomyRevision === saved.revision, `${id}: Anatomy rows of "${title}" revision ${saved?.revision}`);
-  ok(enemySizes[id] === null && typeof unmappedEnemySizes[id] === 'string', `${id}: no wiki size category, so explicitly unmapped`);
+  ok((enemySizes[id] === null && typeof unmappedEnemySizes[id] === 'string') || (enemySizes[id] && enemySizeEvidence[id]?.gameSize === enemySizes[id]), `${id}: no wiki size category, so the game data's size or explicitly unmapped`);
   // Every one of these pages says any anti-tank weapon destroys it in one shot.
   const { best } = solveMatchup(enemy, antiTank);
   ok(best?.hits === 1 && best.outcome === 'kill', `${id}: one anti-tank shot destroys it, as the wiki says`);
@@ -189,8 +190,8 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
   ok(view.includes('route.explosiveOnly ? blastIcon('), 'explosive-only thresholds carry the explosion marker');
 }
 // The demolition tab's pictures (data/structure-renders.js, the HD2 project's renders of the structures' models; user
-// decision 2026-12-03, in place of the 3D model): every structure but the stalker lair (no object of its own in the
-// game) has them and a thumbnail, every file exists, and the panel opens them from its thumbnail, without the 3D view.
+// decision 2026-12-03, in place of the 3D model): every structure has them (the stalker lair its mounds, 2026-12-07)
+// and a thumbnail, every file exists, and the panel opens them from its thumbnail, without the 3D view.
 {
   const { structureRenders, structureThumbs } = await import('../dist/data/structure-renders.js');
   const { access } = await import('node:fs/promises');
@@ -198,8 +199,7 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
     ok(byId.has(id), `pictures for ${id}: a demolition structure`);
     for (const [model, shots] of models) for (const [view, src] of shots) ok(await access(new URL(`../dist/${src.replace(/^\.\//, '')}`, import.meta.url)).then(() => true, () => false), `${id} ${model} ${view}: missing ${src}`);
   }
-  const none = ['stalker-lair'];
-  ok(structures.every(item => none.includes(item.id) !== Boolean(structureRenders[item.id])), `every structure but ${none.join(', ')} has pictures`);
+  ok(structures.every(item => structureRenders[item.id]), 'every structure has pictures');
   const view = await readFile(new URL('../dist/ui/views/demolition.js', import.meta.url), 'utf8');
   ok(Object.keys(structureRenders).every(id => structureThumbs[id]), 'every structure with pictures has a thumbnail');
   for (const [id, [src]] of Object.entries(structureThumbs)) ok(await access(new URL(`../dist/${src.replace(/^\.\//, '')}`, import.meta.url)).then(() => true, () => false), `${id}: missing thumbnail ${src}`);
