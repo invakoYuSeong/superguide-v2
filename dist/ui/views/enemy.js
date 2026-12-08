@@ -4,6 +4,7 @@
 import { enemies, weaponProfiles, unsupportedWeapons, damageSource } from '../../data/combat-data.js';
 import { bindTips, tipLabel } from '../tips.js';
 import { stickyInTop } from '../sheet-top.js';
+import { topBarButton } from '../item-detail.js';
 import { personalProfiles, personalUnsupported } from '../../core/personal-combat.js';
 import { personalWeapons } from '../../data/personal-weapons.js';
 import { weaponImages } from '../../data/weapon-images.js';
@@ -705,8 +706,7 @@ function openCompare(keepScroll = false) {
   if (compare.picks.length < 2) return;
   const label = L('같은 적 기준 무기 비교', 'Weapon comparison against one enemy');
   if (sheetView) { sheetView = 'compare'; showSheet(compareContent(), label, keepScroll); }
-  else ctx.openSheet(compareContent(), { wide: true, label, keepScroll });
-  stickyBack();
+  else { ctx.openSheet(compareContent(), { wide: true, label, keepScroll }); stickySheet(); }
 }
 let sheetListener = null;
 
@@ -749,10 +749,24 @@ function syncUrl() {
 // shows: the calculation, a part's photos or the comparison opened from it (both with a way back).
 // Closing it (or Back) drops the pick.
 let sheetView = null;
+// Full screen for these sheets (user request 2026-12-08), kept while one moves between the math, a part and the
+// comparison; Esc or the button returns to the panel.
+let sheetExpanded = false;
 function showSheet(content, label, keepScroll = false) {
-  ctx.openSheet(content, { wide: true, label, keepScroll, onClose: matchupClosed });
+  ctx.openSheet(content, { wide: true, expanded: sheetExpanded, label, keepScroll, onClose: matchupClosed, onCollapse: () => setSheetExpanded(false) });
+  stickySheet();
 }
+function setSheetExpanded(on) {
+  sheetExpanded = on;
+  $('#sheet').classList.toggle('expanded', on);
+  for (const button of $$('#sheet [data-sheet-expand]')) button.setAttribute('aria-expanded', String(on));
+}
+const expandButton = () => html`<button class="button ghost item-detail-toggle" type="button" data-sheet-expand aria-expanded="${String(sheetExpanded)}">
+    <span class="item-detail-expand">${icon('expand', 16)} ${L('전체 화면', 'Full screen')}</span>
+    <span class="item-detail-collapse">${icon('collapse', 16)} ${L('패널로 돌아가기', 'Back to panel')}</span>
+  </button>`;
 function matchupClosed() {
+  sheetExpanded = false;
   if (!sheetView) return;
   sheetView = null;
   state.weapon = null; state.mode = null; resetAssumption();
@@ -808,8 +822,11 @@ function switchGallery(button) {
 }
 // A tab of a sheet's views (data-view-tab, here and in ui/views/enemy-extra.js viewTabs) shows its pane.
 function switchView(button) {
-  const box = button.closest('.sheet-content') ?? button.parentElement.parentElement, key = button.dataset.viewTab;
-  for (const tab of button.parentElement.querySelectorAll('[data-view-tab]')) tab.setAttribute('aria-pressed', String(tab === button));
+  // The tabs' copy in the sheet's top bar works the panes below it and keeps both sets of tabs pressed alike.
+  const inTop = button.closest('.sheet-top');
+  const box = inTop ? $('#sheet-body .sheet-content') : button.closest('.sheet-content') ?? button.parentElement.parentElement, key = button.dataset.viewTab;
+  const tabs = inTop || button.closest('#sheet') ? $$('#sheet [data-view-tab]') : button.parentElement.querySelectorAll('[data-view-tab]');
+  for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.viewTab === key));
   for (const pane of box.querySelectorAll('[data-view-pane]')) pane.hidden = pane.dataset.viewPane !== key;
   for (const hint of box.querySelectorAll('[data-view-hint]')) hint.hidden = hint.dataset.viewHint !== key;
 }
@@ -829,7 +846,6 @@ async function openPhotos(targetId) {
   sheetView = 'photo';
   showSheet(content, label);
   lazyModels();
-  stickyBack();
 }
 
 // A part info row in the side sheet: the wiki image large, then every value with the column's note.
@@ -846,10 +862,18 @@ async function openAnatomy(index) {
 // The sheets' 3D models (<model-3d>, ui/views/enemy-extra.js) stay undefined, so nothing loads, until one scrolls into
 // view: then three.js and the model (a few hundred KB) load (user request 2026-12-01: most open a sheet for the photos).
 // Its 'back to the part-by-part math' button, once scrolled away, shows at the left of the sheet's top bar (user requests
-// 2026-12-01).
-function stickyBack() {
+// 2026-12-01), and so do the math's distance buttons and a part's 2D / 3D tabs, left of the full-screen button (user
+// requests 2026-12-08), which sits by the close button from the start.
+function stickySheet() {
   const body = $('#sheet-body');
-  stickyInTop(body, [{ el: $('[data-matchup-back]', body), className: 'sheet-top-back', start: true }]);
+  stickyInTop(body, [
+    { el: $('[data-matchup-back]', body), className: 'sheet-top-back', start: true },
+    { el: $('.matchup-sheet .range-tabs', body), className: 'sheet-top-modes' },
+    { el: $('.view-tabs', body), className: 'sheet-top-modes' },
+  ]);
+  const holder = document.createElement('template');
+  render(holder, expandButton());
+  topBarButton(body, holder.content.firstElementChild ?? holder.firstElementChild);
 }
 function lazyModels() {
   const models = [...$('#sheet').querySelectorAll('model-3d')];
@@ -1027,6 +1051,7 @@ function onClick(event) {
   else if (target.hasAttribute('data-compare-clear')) { compare.picks = []; compare.part = ''; renderMain(); }
   else if (target.hasAttribute('data-compare-open')) { compare.part = ''; openCompare(); }
   else if (target.hasAttribute('data-matchup-back')) showMatchupSheet();
+  else if (target.hasAttribute('data-sheet-expand')) setSheetExpanded(!sheetExpanded);
 }
 const resetAssumption = () => { state.assume = { ...DEFAULT_ASSUME }; };
 // The sheet lives outside the page: its buttons and inputs reach the same handlers from here.

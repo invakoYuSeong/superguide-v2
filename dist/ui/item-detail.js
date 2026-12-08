@@ -146,10 +146,18 @@ export function openItemSheet(ctx, state, content, { label, keepScroll = false }
   stickyModes(body);
 }
 
-const stickyModes = body => stickyInTop(body, [
-  { el: $('.variant-tabs .segmented', body), className: 'sheet-top-modes' },
-  { el: $('.item-detail-toggle', body), className: 'sheet-top-button' },
-]);
+const stickyModes = body => {
+  stickyInTop(body, [{ el: $('.variant-tabs .segmented', body), className: 'sheet-top-modes' }]);
+  // The full-screen button sits in the top bar left of the close button from the start (user request 2026-12-08),
+  // no longer a copy that shows once scrolled away.
+  topBarButton(body, $('.item-detail-toggle', body));
+};
+export function topBarButton(body, button) {
+  const top = $('.sheet-top', body);
+  if (!button || !top) return;
+  button.classList.add('sheet-top-button');
+  (top.querySelector('[data-close]') ?? top.lastElementChild).before(button);
+}
 
 export function selectItemVariant(state, variant) {
   state.variant = variant;

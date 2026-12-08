@@ -552,10 +552,20 @@ html:has(dialog:modal), html:has(dialog:modal) body { overflow: hidden; }
 .sheet-top .sheet-top-modes { margin-left: auto; padding: 2px; }
 .sheet-top .sheet-top-modes button { padding: 4px 9px; font-size: 12.5px; }
 .sheet-top .sheet-top-button { margin-left: auto; padding: 4px 10px; font-size: 12.5px; white-space: nowrap; }
-.sheet-top .sheet-top-modes + .sheet-top-button { margin-left: 0; }
+/* A shown mode copy takes the push to the right; a hidden one leaves it to the button (user request 2026-12-08). */
+.sheet-top .sheet-top-modes:not([hidden]) ~ .sheet-top-button { margin-left: 0; }
 .sheet-top .sheet-top-back { padding: 4px 10px; font-size: 12.5px; white-space: nowrap; }
 .sheet-top .sheet-top-back:not([hidden]) + span { margin-right: auto; }
 @container page (max-width: 560px) { .sheet-top.has-modes > span { display: none; } }
+/* On a phone the full-screen button keeps only its icon, and the copied tabs pack tighter, so the bar holds one line
+   (user request 2026-12-08). The label stays for screen readers (font size 0, not hidden). */
+@container page (max-width: 560px) {
+  .sheet-top .sheet-top-button { padding: 4px 7px; }
+  .sheet-top .sheet-top-button span { font-size: 0; gap: 0; }
+  .sheet-top .sheet-top-modes { flex-wrap: nowrap; }
+  .sheet-top.has-modes { gap: 6px; padding-inline: 10px; }
+  .sheet-top .sheet-top-modes button { padding: 4px 5px; font-size: 12px; }
+}
 .sheet-content { padding: 20px 20px 40px; display: grid; gap: 20px; }
 .detail-id { display: flex; gap: 14px; align-items: center; }
 .detail-id h2 { font-size: 24px; font-weight: 800; }
@@ -601,8 +611,8 @@ html:has(dialog:modal), html:has(dialog:modal) body { overflow: hidden; }
   padding-inline: max(clamp(20px, 3.5vw, 44px), calc(50% - 640px + clamp(20px, 3.5vw, 44px)));
   border-top: 3px solid var(--accent);
 }
-.sheet.expanded .sheet-top span { display: inline-flex; align-items: center; gap: 8px; }
-.sheet.expanded .sheet-top span::before { content: ''; width: 12px; height: 2px; background: var(--accent); }
+.sheet.expanded .sheet-top > span { display: inline-flex; align-items: center; gap: 8px; }
+.sheet.expanded .sheet-top > span::before { content: ''; width: 12px; height: 2px; background: var(--accent); }
 /* The note under the rounds on full screen starts where the card text starts, not at its border. */
 .sheet.expanded .ballistic-block > p.faint { padding: 0 16px; }
 .sheet.expanded > .sheet-body > .sheet-content { gap: 28px; padding-block: 26px 56px; }
