@@ -260,7 +260,13 @@ const OVERSEER_LIMBS = { 'right-arm': ['66738fc8', '36401148'], 'left-arm': ['b4
 // the row showed almost no green where the wiki's picture paints the whole armored back (12-08). The Veracitor's
 // Internals likewise with its carapace.
 const TORSO_INNER = { 'inner-flesh': 'torso-armor' };
-const FLESH_OVER = { 'bile-titan': { ...TITAN_LEGS, ...TORSO_INNER }, 'spore-burst-bile-titan': { ...TITAN_LEGS, ...TORSO_INNER }, impaler: TORSO_INNER, veracitor: { internals: 'carapace' }, agitator: { head: 'helmet' },
+// The Chargers' Leg Flesh with their front leg armor and the Impaler's Tentacle Flesh with its tentacle armor: the wiki
+// pictures paint the whole front legs and tentacles; part masks that moved those texels to the flesh ate the armor
+// rows instead (12-08), so the armor is drawn see-through green over the flesh, as for the Inner Flesh.
+const CHARGER_FRONT_FLESH = { 'leg-flesh': 'front-leg' };
+const FLESH_OVER = { 'bile-titan': { ...TITAN_LEGS, ...TORSO_INNER }, 'spore-burst-bile-titan': { ...TITAN_LEGS, ...TORSO_INNER }, impaler: { ...TORSO_INNER, tentacle: 'tentacle-armor' }, veracitor: { internals: 'carapace' },
+  charger: CHARGER_FRONT_FLESH, behemoth: CHARGER_FRONT_FLESH, 'spore-charger': CHARGER_FRONT_FLESH, 'rupture-charger': CHARGER_FRONT_FLESH,
+  agitator: { head: 'helmet' },
   overseer: OVERSEER_LIMBS, 'elevated-overseer': OVERSEER_LIMBS, 'crescent-overseer': OVERSEER_LIMBS };
 // Flesh zones a flesh row paints though the zones do not lie under its part (paint only, the calculation keeps them
 // apart): the Elevated Overseer's torso flesh, whose values differ from its Torso part's (user request 2026-12-07, so
