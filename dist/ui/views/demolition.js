@@ -39,10 +39,10 @@ const MISSION_HELLBOMB = new Set(['research', 'shrieker-nest', 'infested-tower',
   'fuel-reserve', 'bio-processor', 'command-bunker', 'cooling-tower', 'monolith', 'gazer-spire']);
 // A line drawing of the Hellbomb (the user's picture, 2026-12-08) painted in the text colour (app.css).
 // The same mark at the right of the structure's panel, with what the mission hands out (user request 2026-12-08): the
-// Spore Lung's mission a portable one, the others one to call in (force 60 within 17 m of its center, as its profile).
+// Spore Lung's mission a portable one, the others one to call in.
 const hellbombNote = structure => structure.id === 'spore-lung'
   ? html`<div class="demo-hellbomb">${hellbombMark()}<div><b>${L('임무에서 휴대용 지옥폭탄 제공', 'Mission supplies a Portable Hellbomb')}</b><small>${L('휴대용 지옥폭탄을 메고 스포어 렁 옆까지 가서 터뜨립니다.', 'Carry the Portable Hellbomb to the Spore Lung and set it off.')}</small></div></div>`
-  : html`<div class="demo-hellbomb">${hellbombMark()}<div><b>${L('임무에서 지옥폭탄 제공', 'Mission supplies a Hellbomb')}</b><small>${L('목표 근처에서 지옥폭탄을 호출할 수 있습니다. 철거력 60이 중심 17 m 안까지 닿습니다.', 'A Hellbomb can be called in near the objective. Its force 60 reaches 17 m from its center.')}</small></div></div>`;
+  : html`<div class="demo-hellbomb">${hellbombMark()}<div><b>${L('임무에서 지옥폭탄 제공', 'Mission supplies a Hellbomb')}</b><small>${L('목표 근처에서 지옥폭탄을 호출할 수 있습니다.', 'A Hellbomb can be called in near the objective.')}</small></div></div>`;
 const hellbombMark = () => html`<span class="tile-hellbomb" role="img" aria-label="${L('임무에서 지옥폭탄 제공', 'Mission supplies a Hellbomb')}" title="${L('임무에서 지옥폭탄 제공', 'Mission supplies a Hellbomb')}"></span>`;
 function sourceLinks(structure) {
   const tactics = structure.tacticsRef && `https://helldivers.wiki.gg/wiki/${structure.tacticsRef.page.replaceAll(' ', '_')}`;
