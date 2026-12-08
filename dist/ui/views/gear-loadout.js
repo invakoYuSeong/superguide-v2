@@ -810,7 +810,7 @@ function gapCard(row) {
   const groups = fixGroups(row);
   return html`<article class="panel lo-row gap">${enemyHead(row)}
     <div class="lo-gap-body"><span class="badge blocked">${L('처치 경로 없음', 'No kill route')}</span>
-      ${groups.length ? html`<div class="lo-fixes"><small>${L('이렇게 바꾸면 대응 — 누르면 로드아웃에 반영됩니다', 'These swaps would cover it — tap one to apply it')}</small>${groups.map(([title, fixes]) => html`<div class="lo-fix-group"><span>${title}</span>${fixes.map(fix => html`<button type="button" class="chip lo-fix" data-fix-slot="${fix.slot}" data-fix-id="${fix.weaponId}">${thumb(fix.weaponId, 20)} ${nameOf(fix.weaponId)} <span class="count">${fix.partName ? `${T(fix.partName)} ` : ''}${hitsText(fix)}</span></button>`)}</div>`)}</div>`
+      ${groups.length ? html`<div class="lo-fixes">${groups.map(([title, fixes]) => html`<div class="lo-fix-group"><span>${title}</span>${fixes.map(fix => html`<button type="button" class="chip lo-fix" data-fix-slot="${fix.slot}" data-fix-id="${fix.weaponId}">${thumb(fix.weaponId, 20)} ${nameOf(fix.weaponId)} <span class="count">${fix.partName ? `${T(fix.partName)} ` : ''}${hitsText(fix)}</span></button>`)}</div>`)}</div>`
         : html`<small class="faint">${L('같은 칸에서 바꿔 끼워 해결되는 후보가 없습니다.', 'No swap in the same slot fixes this.')}</small>`}
     </div></article>`;
 }

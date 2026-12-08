@@ -1510,7 +1510,6 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .lo-also-item b { font-weight: 650; color: var(--text); }
 .lo-gap-body { display: grid; gap: 8px; justify-items: start; }
 .lo-fixes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.lo-fixes > small { width: 100%; color: var(--text-3); font-weight: 650; font-size: 12px; }
 .lo-fix { height: 30px; padding: 0 10px 0 6px; background: var(--surface); }
 .lo-fix-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; width: 100%; }
 .lo-fix-group > span { font-size: 12px; font-weight: 700; color: var(--text-2); min-width: 92px; }
