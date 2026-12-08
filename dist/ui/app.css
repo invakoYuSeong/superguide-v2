@@ -1516,8 +1516,8 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .lo-save-form .input { width: 170px; height: 32px; }
 .lo-saved-list { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .lo-saved-chip { display: inline-flex; align-items: center; height: 30px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); overflow: hidden; }
-.lo-saved-chip button { height: 100%; border: 0; background: none; color: var(--text); font-size: 13px; font-weight: 650; padding: 0 4px 0 12px; cursor: pointer; }
-.lo-saved-chip .lo-saved-delete { padding: 0 9px 0 4px; color: var(--text-3); }
+.lo-saved-chip button { display: inline-flex; align-items: center; justify-content: center; height: 100%; border: 0; background: none; color: var(--text); font-size: 13px; font-weight: 650; line-height: 1; padding: 0 6px 0 12px; cursor: pointer; }
+.lo-saved-chip .lo-saved-delete { padding: 0 10px 0 4px; color: var(--text-3); }
 .lo-saved-chip button:hover { color: var(--accent-text); }
 .lo-owned-actions { display: flex; gap: 8px; margin: 12px 0; }
 .lo-owned-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 14px; }
