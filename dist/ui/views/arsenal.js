@@ -4,14 +4,14 @@ import { search, stratagemFields, collabKeywords } from '../../core/search.js';
 import { warbondSources } from '../../data/warbond-sources.js';
 import { num, strongest } from '../../core/explain.js';
 import { shieldRecovery } from '../../core/defense.js';
-import { wikiIcons } from '../../data/wiki-icons.js';
-import { html, raw, render, $, $$, icon, keycaps, badge, external } from '../dom.js';
+import { stratagemIcons } from '../../data/stratagem-icons.js';
+import { html, raw, render, $, $$, icon, keycaps, external } from '../dom.js';
 import { blastFigure, blastCaption } from '../blast.js';
 import { ballisticsBlock } from '../ballistics-view.js';
 import { recoilSimBlock } from '../recoil-sim.js';
 import { strikeSimBlock } from '../strike-sim.js';
 import { modeIcon } from '../mode-icons.js';
-import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
+import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { stratagemRanges, stratagemTurrets } from '../../data/game-catalog.js';
 import { supportProjectileRecords, propelledModes } from '../../data/support-records.js';
 // Emplacements' rounds for the detailed stats only (user request 2026-11-26), not for the combat range falloff: the
@@ -20,6 +20,8 @@ const DETAIL_RECORDS = { 'hmg-emplacement': { standard: 'E/MG-101_P' }, 'at-empl
 import { warbondChip } from '../warbond-chip.js';
 import { bindTips, tipLabel } from '../tips.js';
 import { recoilStats, gameErgonomics } from '../recoil-shared.js';
+import { chip, placed, chipRow, lowErgonomicsChip } from '../chips.js';
+import { HOLE_CONDITIONS, HOLE_TAGS, stratagemHoleTier } from '../hole-tags.js';
 import { L, T, lang } from '../../core/i18n.js';
 import { timingOf, modulesOn, setModulesOn, sentryLoadOf } from '../../core/modules.js';
 import { stratagemEffects } from '../../data/planet-stratagem-effects.js';
@@ -58,14 +60,14 @@ const KINDS = categories.flatMap(cat => [
 ]);
 const kindOf = id => KINDS.find(kind => kind.id === id);
 const matchKinds = (item, ids = state.c) => !ids.length || ids.some(id => kindOf(id).test(item));
-// Categories with nothing in the picked type are let go (they are hidden under it).
+// Categories with nothing in the picked type are let go (they are dimmed under it).
 const keepKindsInPermit = () => { if (state.p) state.c = state.c.filter(id => stratagems.some(item => kindOf(id).test(item) && permitOf(item) === state.p)); };
 // AP bands offered as filters ("unverified AP" is not one).
 const AP_FILTERS = apBands.filter(band => band.id !== 'unknown');
 const state = { c: [], ap: '', p: '', q: '', sort: '', mod: true, compare: new Set(), detail: null, variant: '', expanded: false };
 
 const subtitle = item => lang === 'en' ? (item.code && !item.en.startsWith(item.code) ? item.code : '') : item.en;
-export const iconOf = item => html`<img class="strat-icon" src="${wikiIcons[item.id]?.src}" alt="" width="44" height="44" loading="lazy" decoding="async">`;
+export const iconOf = item => html`<img class="strat-icon" src="${stratagemIcons[item.id]?.src}" alt="" width="44" height="44" loading="lazy" decoding="async">`;
 
 // --- Stats ---------------------------------------------------------------------
 function stats(item) {
@@ -215,7 +217,7 @@ async function renderModules() {
   const panel = $('#arsenal-modules', root);
   if (!modulesUi) {
     render(panel, html`<p class="faint" style="padding:24px 0">${L('함선 모듈 목록을 불러오는 중…', 'Loading the ship modules...')}</p>`);
-    modulesUi = import('./ship-modules.js');
+    modulesUi = import('./ship-modules.js').catch(error => { modulesUi = null; throw error; });
   }
   const module = await modulesUi;
   if (state.tab !== 'modules') return;
@@ -230,14 +232,18 @@ function showTab() {
     : L(`스트라타젬 ${stratagems.length}종`, `${stratagems.length} stratagems`);
   $('#arsenal-browse', root).hidden = state.tab !== 'browse';
   $('#arsenal-modules', root).hidden = state.tab !== 'modules';
-  if (state.tab === 'modules') renderModules().catch(error => { console.error(error); ctx.toast(L('함선 모듈 목록을 불러오지 못했습니다.', 'The ship modules could not be loaded.')); });
+  // On failure the panel says so in place of 'Loading…'; picking the tab again fetches the module again.
+  if (state.tab === 'modules') renderModules().catch(error => {
+    console.error(error); ctx.toast(L('함선 모듈 목록을 불러오지 못했습니다.', 'The ship modules could not be loaded.'));
+    if (state.tab === 'modules' && document.body.dataset.view === 'arsenal') render($('#arsenal-modules', root), html`<p class="faint" style="padding:24px 0">${L('불러오지 못했습니다. 연결을 확인한 뒤 탭을 다시 눌러 주세요.', 'This could not be loaded. Check your connection and pick the tab again.')}</p>`);
+  });
   else renderList();
 }
 
 function renderList() {
   const items = visibleItems();
-  // The type (permit) comes first: the categories under it count only its stratagems, and a category with none of
-  // them is hidden (user request 2026-11-27).
+  // The type (permit) comes first: the categories under it count only its stratagems (user request 2026-11-27); a
+  // category with none of them stays, dimmed with 0, so the chips do not move (user decision 2026-12-08).
   const catCounts = new Map();
   let total = 0, catAll = 0;
   for (const item of stratagems) {
@@ -249,7 +255,7 @@ function renderList() {
   for (const chip of $$('[data-cat]', root)) {
     const n = chip.dataset.cat ? (catCounts.get(chip.dataset.cat) || 0) : catAll;
     chip.querySelector('.count').textContent = n;
-    chip.hidden = !n;
+    chip.classList.toggle('is-empty', !n);
   }
   $('#arsenal-count').innerHTML = html`<span>${L(html`<b>${items.length}</b>개 표시 · 전체 ${total}개`, html`Showing <b>${items.length}</b> of ${total}`)}</span>`.toString();
   render($('#arsenal-grid'), items.length ? items.map(card) : html`<div class="empty" style="grid-column:1/-1"><h3>${L('맞는 스트라타젬이 없습니다', 'No matching stratagems')}</h3><p>${L('검색어를 줄이거나 필터를 해제해 보세요.', 'Try a shorter search or clear the filters.')}</p><button class="button" type="button" data-reset>${L('필터 초기화', 'Reset filters')}</button></div>`);
@@ -345,11 +351,6 @@ function ammoCells(item) {
 }
 
 // Reload tags beside the hole tag (user request 2026-11-24): the Stationary Reload trait, and a teammate's assisted reload.
-const reloadTags = item => {
-  const r = stratagemStats[item.id]?.reload;
-  return html`${r?.stationary ? badge(L('정지 재장전', 'Stationary reload')) : ''}${r?.assisted != null || r?.assistedPerClip != null ? badge(L('장전 지원', 'Assisted reload')) : ''}`;
-};
-
 // Support weapon reload from the wiki infobox (stratagem-stats.js reload): from empty, with rounds left, by a teammate
 // from the backpack, a clip-fed weapon's clips, and the Stationary Reload trait (user request 2026-11-24).
 function reloadCell(item) {
@@ -600,6 +601,8 @@ const statsWithEffects = (shown, cells, expanded = false) => statGrid(shown, cel
 // handling, unlock. A stat the item does not have at all (no blast, '—' on utility gear) is left out;
 // an unverified one stays as 미확인.
 const statCell = detailStatCell;
+// Hits that frighten for 1 s and slow for 0.5 s, a note on the particle or beam damage label (user request 2026-12-07).
+const FEAR_SLOW = new Set(['flamethrower', 'cremator', 'flame-sentry', 'meltagun', 'incinerator-frv']);
 // A sentry's or vehicle gun's turret (game files, user request 2026-12-03): turn speeds, aim angles, and its traverse
 // where it does not turn all the way round.
 const deg = v => `${num(v)}°`;
@@ -649,7 +652,7 @@ const statGrid = (item, effects = [], expanded = false) => {
   const firstPod = load?.ammo != null && gun?.magazine < load.ammoBase ? load.ammo - (load.ammoBase - gun.magazine) : null;
   const sentryCells = !gun ? [] : [
     rpm != null ? { label: L('연사', 'Fire rate'), text: gun.rpmApprox ? L(`약 ${num(rpm)}`, `~${num(rpm)}`) : num(rpm),
-      caption: [L('분당 발수', 'Rounds per minute'), gun.rpm != null && gun.rpmData != null && gun.rpmData !== gun.rpm ? L(`게임 데이터 ${num(gun.rpmData)}`, `Game data ${num(gun.rpmData)}`) : ''].filter(Boolean).join(' · ') } : null,
+      caption: [L('분당 발수', 'Rounds per minute'), ''].filter(Boolean).join(' · ') } : null,
     load?.ammo != null ? { label: L('탄약', 'Ammo'), text: num(load.ammo), unit: L('발', ''),
       caption: [moduleNote(load.ammo, load.ammoBase, load.ammoModules) || L('설치 1회에 쏘는 양', 'Fired per deployment'),
         on && firstPod != null && firstPod !== gun.magazine ? L(`모듈은 첫 탄창에만 적용`, 'The module fills only the first load') : '',
@@ -675,12 +678,15 @@ const statGrid = (item, effects = [], expanded = false) => {
   const UNIT_EN = { '발': '', '회': '', '개': '', '초': 's' };
   const withModules = cell => cell.modules != null && modulesOn();
   const extra = after => (item.extraStats ?? []).filter(cell => (cell.after ?? 'damage') === after)
-    .map(cell => statCell({ label: cell.label, icon: cell.icon, text: withModules(cell) ? num(cell.modules) : typeof cell.value === 'number' ? num(cell.value) : cell.value, unit: lang === 'en' ? UNIT_EN[cell.unit] ?? cell.unit : cell.unit,
+    .map(cell => statCell({ label: FEAR_SLOW.has(item.id) && cell.label === '입자 피해' ? tipLabel(cell.label, FEAR_SLOW_NOTE()) : cell.label, icon: cell.icon, text: withModules(cell) ? num(cell.modules) : typeof cell.value === 'number' ? num(cell.value) : cell.value, unit: lang === 'en' ? UNIT_EN[cell.unit] ?? cell.unit : cell.unit,
       // A warning part (the overcharge) shows in the overcharge blast note's colour (user request 2026-11-26).
       caption: cell.warn ? html`${cell.caption ? html`${cell.caption} · ` : ''}<span class="force-note">${cell.warn}</span>`
         : withModules(cell) ? (cell.caption === '기본' ? L('함선 모듈 적용', 'With ship modules') : html`${cell.caption} · ${L('함선 모듈 적용', 'with ship modules')}`) : cell.caption }));
   // A direct hit that practically never happens (a carrier shell bursting in the air) is flagged in orange.
   if (item.directWarn) direct.warn = item.directWarn;
+  // The Flame Sentry's particles and the Meltagun's beam frighten and slow (the Flamethrower's, Cremator's and
+  // Incinerator FRV's particle cell is an extra stat, above).
+  if (FEAR_SLOW.has(item.id) && !item.extraStats?.some(cell => cell.label === '입자 피해')) direct.label = tipLabel(direct.label, FEAR_SLOW_NOTE());
   // Direct, durable, then blast damage (user request 2026-11-26).
   return html`<dl class="detail-grid">${absent(direct) ? '' : statCell(direct)}${durable}${absent(blast) ? '' : statCell(blast)}${absent(ap) ? '' : statCell(ap)}${extra('damage')}${unverifiedArea || item.noReach ? '' : statCell(reach)}${extra('reach')}${turretCells(item)}${ammo}${extra('ammo')}${rateCell(item)}${reloadCell(item)}${sentryCells.map(statCell)}${timeCells.map(statCell)}${bodyCells.map(statCell)}${handling.map(statCell)}${effects}</dl>`;
 };
@@ -749,9 +755,9 @@ export function stratagemDetail(item, { demolition = false, force = null, header
     ? html`${timing}${variantStats || !blasts ? base : detailColumns(base, blasts)}
       ${strikeSim}${firing}${ballistics}${recoilSim}${changes}${detailColumns(spread, defense)}${durability}`
     : html`${timing}${firing}${base}${blasts}${strikeSim}${spread}${durability}${defense}${ballistics}${recoilSim}${changes}`;
-  const heroHead = html`<div class="detail-id${expandable && !item.input ? ' item-detail-actions' : ''}"><img class="strat-icon large" src="${wikiIcons[item.id]?.src}" alt="" width="64" height="64">
+  const heroHead = html`<div class="detail-id${expandable && !item.input ? ' item-detail-actions' : ''}"><img class="strat-icon large" src="${stratagemIcons[item.id]?.src}" alt="" width="64" height="64">
       <div><h2 id="${titleId}">${item.name}</h2><p>${subtitle(item)}</p>
-      <div class="chips" style="margin-top:6px">${badge(cat.name, 'outline')}${warbondChip('arsenal', item.id)}${charge ? badge(`AP ${charge[0].ap}~${charge[1].ap} · ${apBandOf(charge[0]).name}~${apBandOf(charge[1]).name}`, 'accent') : item.ap != null ? badge(`AP ${item.ap} · ${apBandOf(item).name}`, 'accent') : ''}${item.tags.map(tag => badge(tag))}${stratagemStats[item.id]?.oneHanded ? badge(L('한손', 'One-handed')) : ''}${stratagemStats[item.id]?.chargeUp ? badge(L('차지업', 'Charge-up')) : ''}${holeTag(item)}${reloadTags(item)}</div>${holeNote(item)}</div>
+      <div class="chips" style="margin-top:6px">${chipRow(stratagemChips(item, charge))}</div>${holeNote(item)}</div>
       ${expandable && !item.input ? itemDetailToggle(expanded) : ''}</div>
     ${item.input ? html`<div class="item-detail-actions item-detail-strat-bar"><div class="block"><h3>${L('호출 코드', 'Stratagem code')}</h3>${keycaps(item.input, 'large')}</div>${expandable ? itemDetailToggle(expanded) : ''}</div>` : ''}
     <p class="item-detail-summary" style="font-size:16px">${item.summary}</p>`;
@@ -769,7 +775,7 @@ export function stratagemDetail(item, { demolition = false, force = null, header
     </div>
     <div class="sources">
       ${external(item.source, L('위키 항목', 'Wiki page'))}
-      ${wikiIcons[item.id] ? external(wikiIcons[item.id].source, L('아이콘 원본', 'Icon source')) : ''}
+      ${stratagemIcons[item.id]?.source ? external(stratagemIcons[item.id].source, L('아이콘 원본', 'Icon source')) : ''}
       ${item.extraSource ? external(item.extraSource, L('추가 수치 근거', 'Extra source')) : ''}
     </div>
     <p class="faint" style="font-size:12.5px">${L('피해 수치는 함선 모듈·행성 효과를 뺀 기본값입니다. 실제 피해는 맞은 부위의 장갑·내구도와 거리, 각도에 따라 달라집니다.', 'Damage figures are base values without ship modules or planetary effects. Real damage depends on the armor and durability of the part you hit, range and angle.')}</p>
@@ -779,49 +785,33 @@ export function stratagemDetail(item, { demolition = false, force = null, header
 // Demolition data and its solver are large: loaded once, the first time a detail needs them.
 let demolitionProfiles = null;
 let bugHoleTier = () => null;
-// Stratagems that pass the bug hole's inner route on paper but cannot be aimed into a hole: barrages that only
-// land in one by chance (the community guide counts them as practically unable), sentries that pick their own
-// targets, and mines that go off when an enemy steps on them (user decision 2026-11-20).
-const HOLE_CONDITIONS = {
-  'orbital-gatling': L('폭발탄이 우연히 굴 안에 떨어질 때만 닫혀, 굴을 닫는 데는 사실상 쓰기 어렵습니다.', 'Closes a bug hole only when a shell happens to land inside, so it is practically unusable for closing holes.'),
-  'orbital-napalm': L('폭발탄이 우연히 굴 안에 떨어질 때만 닫혀, 굴을 닫는 데는 사실상 쓰기 어렵습니다.', 'Closes a bug hole only when a shell happens to land inside, so it is practically unusable for closing holes.'),
-  'eagle-strafing': L('폭발탄이 우연히 굴 안에 떨어질 때만 닫혀, 굴을 닫는 데는 사실상 쓰기 어렵습니다.', 'Closes a bug hole only when a shell happens to land inside, so it is practically unusable for closing holes.'),
-  'autocannon-sentry': L('센트리가 굴 근처의 적을 쏘다가 탄이 굴 안에서 터질 때만 닫힙니다. 굴을 직접 겨누게 할 수 없습니다.', 'Closes a bug hole only when the sentry fires at an enemy by the hole and a round explodes inside; you cannot make it aim at the hole.'),
-  'rocket-sentry': L('센트리가 굴 근처의 적을 쏘다가 탄이 굴 안에서 터질 때만 닫힙니다. 굴을 직접 겨누게 할 수 없습니다.', 'Closes a bug hole only when the sentry fires at an enemy by the hole and a round explodes inside; you cannot make it aim at the hole.'),
-  'mortar-sentry': L('센트리가 굴 근처의 적을 쏘다가 탄이 굴 안에서 터질 때만 닫힙니다. 굴을 직접 겨누게 할 수 없습니다.', 'Closes a bug hole only when the sentry fires at an enemy by the hole and a round explodes inside; you cannot make it aim at the hole.'),
-  'ems-mortar': L('센트리가 굴 근처의 적을 쏘다가 탄이 굴 안에서 터질 때만 닫힙니다. 굴을 직접 겨누게 할 수 없습니다.', 'Closes a bug hole only when the sentry fires at an enemy by the hole and a round explodes inside; you cannot make it aim at the hole.'),
-  'gas-mortar': L('센트리가 굴 근처의 적을 쏘다가 탄이 굴 안에서 터질 때만 닫힙니다. 굴을 직접 겨누게 할 수 없습니다.', 'Closes a bug hole only when the sentry fires at an enemy by the hole and a round explodes inside; you cannot make it aim at the hole.'),
-  'personnel-mines': L('굴 입구에 깔아 두고 적이 밟아 굴 안쪽에서 터질 때만 닫힙니다.', 'Closes a bug hole only when laid at its mouth and an enemy steps on one, exploding inside.'),
-  'incendiary-mines': L('굴 입구에 깔아 두고 적이 밟아 굴 안쪽에서 터질 때만 닫힙니다.', 'Closes a bug hole only when laid at its mouth and an enemy steps on one, exploding inside.'),
-  'gas-mines': L('굴 입구에 깔아 두고 적이 밟아 굴 안쪽에서 터질 때만 닫힙니다.', 'Closes a bug hole only when laid at its mouth and an enemy steps on one, exploding inside.'),
-};
-const HOLE_TAGS = {
-  outer: [L('굴 파괴', 'Closes bug holes'), L('철거력이 충분해 굴 밖에 맞혀도 버그 구멍이 닫힙니다.', 'Enough demolition force to close a bug hole even hitting outside it.')],
-  inner: [L('굴 안쪽 파괴', 'Bug holes from inside'), L('폭발을 굴 안쪽에 넣어야 버그 구멍이 닫힙니다.', 'Closes a bug hole when the explosion goes inside it.')],
-  conditional: [L('굴 안쪽 파괴 · 조건부', 'Bug holes from inside · conditional'), ''],
-};
 export async function loadDemolition() {
   if (demolitionProfiles) return demolitionProfiles;
   const [data, solver] = await Promise.all([import('../../data/demolition-data.js'), import('../../core/demolition.js')]);
   // The bug hole's two routes, as on the Demolition tab: outer (any hit of enough force) or inner (an explosion).
   const hole = data.structures.find(item => item.id === 'bug-hole');
-  bugHoleTier = id => {
-    const profile = data.demolitionProfiles[id];
-    if (!profile) return null;
-    let outer = false, inner = false;
-    // A vehicle's own death explosion (the Incinerator FRV's fuel tank) is not a way to close a hole.
-    for (const mode of profile.modes.filter(item => !item.selfDestruct)) for (const result of solver.solveDemolition(hole, profile, mode).routes) {
-      if (!result.parts.some(part => part.verdict === 'pass')) continue;
-      if (result.route.explosiveOnly) inner = true; else outer = true;
-    }
-    return outer ? 'outer' : inner ? (HOLE_CONDITIONS[id] ? 'conditional' : 'inner') : null;
-  };
+  bugHoleTier = id => stratagemHoleTier(id, data.demolitionProfiles, hole, solver.solveDemolition);
   return demolitionProfiles = data.demolitionProfiles;
 }
 const holeTag = item => {
   const tier = bugHoleTier(item.id);
-  return tier ? html`<span class="badge outline hole-tag" title="${tier === 'conditional' ? HOLE_CONDITIONS[item.id] : HOLE_TAGS[tier][1]}">${HOLE_TAGS[tier][0]}</span>` : '';
+  return tier ? chip('ability', HOLE_TAGS[tier][0], { title: tier === 'conditional' ? HOLE_CONDITIONS[item.id] : HOLE_TAGS[tier][1] }) : null;
 };
+// The stratagem's chips by role (chips.js orders them): its tags' elements as elements ('폭발' reads '폭발성', as on the
+// gear), '한손무기' as the one-handed trait, the other tags as traits (user decision 2026-12-08).
+const TAG_ELEMENTS = new Set(['아크', '화염', '가스']);
+function stratagemChips(item, charge) {
+  const stats = stratagemStats[item.id] ?? {};
+  const ap = charge ? `AP ${charge[0].ap}~${charge[1].ap} · ${apBandOf(charge[0]).name}~${apBandOf(charge[1]).name}` : item.ap != null ? `AP ${item.ap} · ${apBandOf(item).name}` : null;
+  const r = stats.reload;
+  return [
+    chip('class', categoryOf(item.category).name), placed('source', warbondChip('arsenal', item.id)), ap && chip('pen', ap),
+    ...item.tags.map(tag => tag === '폭발' ? chip('element', L('폭발성', 'Explosive'), { tone: '' }) : TAG_ELEMENTS.has(tag) ? chip('element', tag) : tag === '한손무기' ? chip('trait', L('한손', 'One-handed')) : chip('trait', tag)),
+    stats.oneHanded && chip('trait', L('한손', 'One-handed')), stats.chargeUp && chip('trait', L('차지업', 'Charge-up')),
+    r?.stationary && chip('trait', L('정지 재장전', 'Stationary reload')), (r?.assisted != null || r?.assistedPerClip != null) && chip('trait', L('장전 지원', 'Assisted reload')),
+    holeTag(item), lowErgonomicsChip(gameErgonomics(`arsenal/${item.id}`) ?? stats.ergonomics),
+  ];
+}
 const holeNote = item => bugHoleTier(item.id) === 'conditional' ? html`<p class="note" style="margin-top:6px">${HOLE_CONDITIONS[item.id]}</p>` : '';
 
 function openDetail(id, keepScroll = false) {
@@ -927,6 +917,8 @@ export function mount(container, context) {
     if (target.dataset.tabPick) { state.tab = target.dataset.tabPick; showTab(); syncUrl(); return; }
     if (target.dataset.cat != null) {
       const id = target.dataset.cat;
+      // A dimmed category (none of it under the picked type) lets the type go, as the gear browser's chips do.
+      if (id && target.classList.contains('is-empty')) state.p = '';
       state.c = !id ? [] : state.c.includes(id) ? state.c.filter(c => c !== id) : [...state.c, id];
       renderList(); syncUrl();
     }
