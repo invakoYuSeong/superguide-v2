@@ -113,8 +113,11 @@ VIEW_FROM = {"il_scrambler_battery": {"front": "side_left", "side": "front", "q3
 # The Infested Tower also in its two taller builds, as models 2 and 3 (user request 2026-12-08).
 EXTRA_MODELS = {"warp-gate": ["il_spawner_fx.glb"], "warp-ship": ["il_encounter_ship_landed_active.glb"],
                 "infested-tower": ["city_bug_spawner_shrieker_74m.glb", "city_bug_spawner_shrieker_108m.glb"]}
-# A thumbnail from another model's quarter view: the Stalker Lair's from the stalker spawner (user request 2026-12-08).
-THUMB_FROM = {"stalker-lair": "bug_spawner_stalker"}
+# A thumbnail from another render (user requests 2026-12-08): the Stalker Lair's from the stalker spawner's quarter
+# view, the Shrieker Nest's from its spawner's front.
+THUMB_FROM = {"stalker-lair": "bug_spawner_stalker_q34", "shrieker-nest": "bug_spawner_shrieker_front"}
+# Pictures of another model than the 3D one (user request 2026-12-08): the Shrieker Nest as its nest build d.
+PICTURES_OF = {"shrieker-nest": ["bug_spawner_shrieker_nest_d.glb"]}
 # The Cargo Container (closed and open): only the quarter view, no view tabs (user request 2026-12-08).
 QUARTER_ONLY = {"smuggler_cache", "smuggler_cache_open"}
 # Not structures: what the Cargo Container is not, opened from its summary (user request 2026-12-08): the bunker two
@@ -131,7 +134,7 @@ ZOOM = {"bug_tac_stalkerlair_01": (0.515, 0.55, 0.55), "bug_tac_stalkerlair_02":
 records, thumbs, missing, total = {}, {}, [], 0
 for structure, files in structures.items():
     models = []
-    for glb in files + EXTRA_MODELS.get(structure, []):
+    for glb in PICTURES_OF.get(structure, files) + EXTRA_MODELS.get(structure, []):
         name = RENDER_OF.get(glb.removesuffix(".glb"), glb.removesuffix(".glb"))
         shots, turned = [], VIEW_FROM.get(glb.removesuffix(".glb"), {})
         only = ONLY_VIEWS.get(name)
@@ -165,7 +168,7 @@ for structure, files in structures.items():
             # The structure panel's thumbnail (user decision 2026-12-03, as on the enemy page): the first model's
             # quarter view at 280 px.
             if not models and view == (only[0] if only else "q34" if turned.get("q34", "q34") else "front") and structure not in thumbs:
-                thumb = trimmed(Image.open(hd2 / ORIGINALS / f"{THUMB_FROM[structure]}_q34.png").convert("RGBA")) if structure in THUMB_FROM else image.copy()
+                thumb = trimmed(Image.open(hd2 / ORIGINALS / f"{THUMB_FROM[structure]}.png").convert("RGBA")) if structure in THUMB_FROM else image.copy()
                 thumb.thumbnail((THUMB_SIDE, THUMB_SIDE), Image.LANCZOS)
                 small = io.BytesIO()
                 thumb.save(small, "WEBP", quality=88, method=6)
