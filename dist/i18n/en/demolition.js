@@ -212,7 +212,7 @@ export default {
   "브리처는 최대 약 400 m 거리에서도 함선을 맞혀 한 발에 부술 수 있어, 가까이 가지 않고 처리할 수 있습니다.": "The Breacher can hit the ship from as far as about 400 m and destroy it in one shot, so you need not get close.",
   "테르밋과 브리처는 붙이기만 하면 되어 구멍이 열릴 때까지 기다리지 않아도 됩니다. 이글 기총소사로 체력을 깎아도 되고, 멜타마인은 던진 뒤 쏴서 터뜨리세요.": "The Thermite and the Breacher only need to stick, so you need not wait for the hole to open. The Eagle Strafing Run can also wear down its health, and a thrown Melta Mine can be shot to set it off.",
   "스토커는 둥지 150m 안에서 헬다이버가 발견되었을 때만 나옵니다. 근처에서 스토커를 발견했다면 최우선으로 스토커 둥지를 찾아서 부수는 것이 좋습니다.": "Stalkers only spawn while Helldivers within 150m of the lair are detected. If you spot Stalkers nearby, finding and destroying the Stalker Lair should be your top priority.",
-  "인지 분열기 200m 안에서는 모든 스트라타젬의 이름이 가려지고 호출 코드가 다른 코드로 바뀝니다. 바뀐 코드는 화살표 하나하나가 무작위로 섞이는 것이 아니라 다른 스트라타젬의 코드 등 정해진 목록에서 나옵니다.": "Within 200m of the Cognitive Disruptor, every stratagem's name is hidden and its input code is swapped for another. The new codes are not arrow-by-arrow random: they come from a fixed list that includes other stratagems' codes.",
+  "인지 분열기 200m 안에서는 모든 스트라타젬의 이름이 가려지고 호출 코드가 다른 코드로 바뀝니다.": "Within 200m of the Cognitive Disruptor, every stratagem's name is hidden and its input code is swapped for another.",
   "인지 분열기 본체는 지원 무기나 스트라타젬으로 부술 수 없습니다. 궤도 네이팜 폭격, 궤도 120mm·380mm 고폭 폭격 같은 궤도 포격을 던지면 배터리를 쉽게 부술 수 있습니다.": "The Cognitive Disruptor itself cannot be destroyed with support weapons or stratagems. Orbital barrages such as the Orbital Napalm Barrage and the Orbital 120mm and 380mm HE Barrages destroy the batteries easily.",
   "지옥폭탄을 부를 때는 위를 확인하세요. 돌출부에 포드가 걸릴 수 있습니다.": "Look up before calling the Hellbomb: the pod can catch on an overhang.",
   "포탄": "Shell",

@@ -63,7 +63,7 @@ export const structures = [
   // The battery: the game file's entity is il_scrambler_battery (objectives/obj_illuminate/entities/
   // il_disable_stratagem_scrambler, hash 4446E7312B401E69), and the game shows the object no name (user decision
   // 2026-11-29; in-game measurement saw 4 of them at 180 health broken while the Cognitive Disruptor effect went off).
-  building('disruptor-psu', '인지 분열기 배터리', '일루미닛', [route('power', '배터리 한 개', 30)], '주변 배터리 한 개 기준입니다. 인지 분열기 본체에는 피해를 줄 수 없으며, 배터리 4개를 파괴해야 임무를 달성합니다.', { health: health(180, 0), healthSource: structureDamageSource, tactics: ['인지 분열기 200m 안에서는 모든 스트라타젬의 이름이 가려지고 호출 코드가 다른 코드로 바뀝니다. 바뀐 코드는 화살표 하나하나가 무작위로 섞이는 것이 아니라 다른 스트라타젬의 코드 등 정해진 목록에서 나옵니다.', '인지 분열기 본체는 지원 무기나 스트라타젬으로 부술 수 없습니다. 궤도 네이팜 폭격, 궤도 120mm·380mm 고폭 폭격 같은 궤도 포격을 던지면 배터리를 쉽게 부술 수 있습니다.'], tacticsRef: { page: 'Cognitive Disruptor', revision: 129789 } }),
+  building('disruptor-psu', '인지 분열기 배터리', '일루미닛', [route('power', '배터리 한 개', 30)], '주변 배터리 한 개 기준입니다. 인지 분열기 본체에는 피해를 줄 수 없으며, 배터리 4개를 파괴해야 임무를 달성합니다.', { health: health(180, 0), healthSource: structureDamageSource, tactics: ['인지 분열기 200m 안에서는 모든 스트라타젬의 이름이 가려지고 호출 코드가 다른 코드로 바뀝니다.', '인지 분열기 본체는 지원 무기나 스트라타젬으로 부술 수 없습니다. 궤도 네이팜 폭격, 궤도 120mm·380mm 고폭 폭격 같은 궤도 포격을 던지면 배터리를 쉽게 부술 수 있습니다.'], tacticsRef: { page: 'Cognitive Disruptor', revision: 129789 } }),
   building('monolith', '모노리스', '일루미닛', [route('monolith', '모노리스 본체', 60)], '지옥폭탄이나 SEAF 소형 핵탄두의 중심부로 철거하세요.', { source: wiki('Monolith') }),
   // Health 900 / armor 9 from the public raw game data Helldivers2_RawData HealthComponentData.json (game 1.007.200,
   // 2026-10-20, 'Gazer Spire' = objectives/obj_illuminate/il_orbital_cannon/il_obj_asset_orbital_cannon), an earlier
