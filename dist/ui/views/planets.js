@@ -188,7 +188,7 @@ function openPictures(item) {
   ctx.openSheet(html`<div class="sheet-top"><span>${name} · ${L('2D 이미지', '2D images')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
     <div class="sheet-content image-viewer render-gallery"><h2 id="sheet-title" style="font-size:20px">${name}</h2>
       <div class="demo-images-body" data-model="0" data-view="${first}">
-        ${models.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${models.map((model, i) => html`<button type="button" data-render-model="${i}" aria-pressed="${i === 0}">${scenes ? L(`장면 ${i + 1}`, `Scene ${i + 1}`) : L(`모델 ${i + 1}`, `Model ${i + 1}`)}</button>`)}</div>` : ''}
+        ${models.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${models.map((model, i) => html`<button type="button" data-render-model="${i}" aria-pressed="${i === 0}">${scenes ? L(`장면 ${i + 1}`, `Scene ${i + 1}`) : L(`타입 ${i + 1}`, `Type ${i + 1}`)}</button>`)}</div>` : ''}
         ${views.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('구도', 'View')}">${views.map(view => html`<button type="button" data-render-view="${view}" aria-pressed="${view === first}">${VIEW_NAMES[view]}</button>`)}</div>` : ''}
         ${models.map(([, shots], i) => shots.map(([view, src, width, height]) => html`<figure data-model="${i}" data-view="${view}"${i === 0 && view === first ? '' : raw(' hidden')}><img src="${src}" alt="${name} · ${VIEW_NAMES[view]}" width="${width}" height="${height}" decoding="async"></figure>`))}
       </div></div>`, { wide: true, label: L(`${name} 2D 이미지`, `${name} 2D images`) });

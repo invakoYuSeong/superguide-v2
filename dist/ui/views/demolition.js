@@ -34,7 +34,9 @@ const GENERIC_PAGES = new Set([demolitionSource, structureDamageSource]);
 function sourceLinks(structure) {
   const tactics = structure.tacticsRef && `https://helldivers.wiki.gg/wiki/${structure.tacticsRef.page.replaceAll(' ', '_')}`;
   const own = [structure.wikiPage, structure.source, tactics, structure.healthSource].find(url => url && !GENERIC_PAGES.has(url));
-  return html`${structure.source === demolitionSource ? external(structure.source, L('시설 철거 조건', 'Demolition requirements')) : ''}${own ? external(own, L('위키 항목', 'Wiki page')) : ''}`;
+  // No '위키 항목' where a mission it appears in already links that page (user request 2026-12-08).
+  const linked = (structureObjectives[structure.id] ?? []).some(item => item.wiki === own);
+  return html`${structure.source === demolitionSource ? external(structure.source, L('시설 철거 조건', 'Demolition requirements')) : ''}${own && !linked ? external(own, L('위키 항목', 'Wiki page')) : ''}`;
 }
 const gearById = new Map(personalWeapons.map(w => [w.id, w]));
 // The gear with a known demolition force, counted with the stratagems in the page head (user request 2026-12-03).
@@ -161,6 +163,9 @@ function structureArt(structure) {
 // supply pod one player opens, each word opening their pictures closed and open.
 const POI_LINKS = { container: [['벙커', 'bunker', 'bunker'], ['물자 포드', 'supply pod', 'supply-pod']] };
 const POI_NAMES = { bunker: L('벙커', 'Bunker'), 'supply-pod': L('물자 포드', 'Supply pod') };
+// Model tabs (user requests 2026-12-08): the state where the models are one thing in two states, else 'Type n'.
+const CLOSED_OPEN = [L('닫힘', 'Closed'), L('열림', 'Open')];
+const MODEL_NAMES = { container: CLOSED_OPEN, 'warp-ship': [L('기본', 'Normal'), L('보호막', 'Shielded')], 'warp-gate': [L('포털 꺼짐', 'Portal off'), L('포털 켜짐', 'Portal on')] };
 function tipText(structure) {
   let parts = [T(structure.tip)];
   for (const [ko, en, id] of POI_LINKS[structure.id] ?? []) {
@@ -175,10 +180,9 @@ function tipText(structure) {
 function openPictures(structure, poi = null) {
   const models = poi ? poiRenders[poi] : structureRenders[structure.id];
   if (!models?.length) return;
-  // The Cargo Container's two models are it closed and open too (user request 2026-12-08).
-  const closedOpen = poi || structure.id === 'container';
+  const names = poi ? CLOSED_OPEN : MODEL_NAMES[structure.id];
   if (poi) structure = { name: POI_NAMES[poi] };
-  const modelName = i => closedOpen ? (i ? L('열림', 'Open') : L('닫힘', 'Closed')) : L(`모델 ${i + 1}`, `Model ${i + 1}`);
+  const modelName = i => names?.[i] ?? L(`타입 ${i + 1}`, `Type ${i + 1}`);
   const views = Object.keys(VIEW_NAMES).filter(view => models.some(([, shots]) => shots.some(shot => shot[0] === view))), first = views[0];
   ctx.openSheet(html`<div class="sheet-top"><span>${structure.name} · ${L('2D 이미지', '2D images')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
     <div class="sheet-content image-viewer render-gallery"><h2 id="sheet-title" style="font-size:20px">${structure.name}</h2>

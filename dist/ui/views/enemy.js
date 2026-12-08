@@ -789,10 +789,18 @@ function showMatchupSheet(keepScroll = false) {
 const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view') };
 // Further models (renderMoreModels: the Stalker cloaked, the Harvester shielded...) by model tabs above the views, laid
 // out as the Demolition tab's pictures (user requests 2026-12-07).
+// Model tabs (user requests 2026-12-08): what changes between the models, else 'Type n'.
+const BASE = L('기본', 'Normal'), HELMET = [L('헬멧', 'Helmet'), L('헬멧 파손', 'Helmet broken')];
+const MODEL_NAMES = {
+  stalker: [BASE, L('은신', 'Cloaked')], watcher: [L('수색', 'Searching'), L('발견', 'Spotted you')], agitator: HELMET, crusher: HELMET,
+  overseer: [BASE, L('방패', 'Shield up')], harvester: [BASE, L('보호막', 'Shielded')], veracitor: [BASE, L('보호막 없음', 'Unshielded')],
+  gatekeeper: [BASE, L('보호막 없음', 'Unshielded')], 'warp-ship': [BASE, L('보호막', 'Shielded')], wretch: [L('낮은 자세', 'Low'), L('선 자세', 'Standing')],
+  impaler: [BASE, L('공격', 'Attacking')],
+};
 const galleryTabs = (enemy, models) => {
   const views = Object.keys(VIEW_NAMES).filter(view => models.some(shots => shots.some(shot => shot[0] === view))), first = views[0];
   return html`<div class="demo-images-body" data-model="0" data-view="${first}">
-    ${models.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${models.map((_, i) => html`<button type="button" data-gallery-model="${i}" aria-pressed="${i === 0}">${L(`모델 ${i + 1}`, `Model ${i + 1}`)}</button>`)}</div>` : ''}
+    ${models.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${models.map((_, i) => html`<button type="button" data-gallery-model="${i}" aria-pressed="${i === 0}">${MODEL_NAMES[enemy.id]?.[i] ?? L(`타입 ${i + 1}`, `Type ${i + 1}`)}</button>`)}</div>` : ''}
     <div class="segmented" role="group" aria-label="${L('구도', 'View')}">${views.map(view => html`<button type="button" data-gallery-view="${view}" aria-pressed="${view === first}">${VIEW_NAMES[view]}</button>`)}</div>
     ${models.map((shots, i) => shots.map(([view, src, width, height]) => html`<figure data-model="${i}" data-view="${view}"${i === 0 && view === first ? '' : raw(' hidden')}><img src="${src}" alt="${enemy.name} · ${VIEW_NAMES[view]}" width="${width}" height="${height}" decoding="async"></figure>`))}
   </div>`;
