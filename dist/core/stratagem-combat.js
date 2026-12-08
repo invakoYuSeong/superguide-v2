@@ -1,12 +1,13 @@
 // Combat profiles for the stratagems that are not support weapons (user request 2026-12-08: the loadout check counts
 // them, with assumptions), built from the demolition data's attacks (data/demolition-data.js), which carry each
-// stratagem's damage, penetration and blast radii. Counted per projectile: a bomb, a shell, a rocket, a sentry's
-// bullet; a held beam in seconds. Submunitions and fragments (cluster bombs, airburst) use the gear's hit rate
+// stratagem's damage, penetration and blast radii. The engine counts projectiles (a bomb, a shell, a rocket, a sentry's
+// bullet; a held beam in seconds); the loadout check turns strikes into calls (callModel below). Submunitions and fragments (cluster bombs, airburst) use the gear's hit rate
 // (20 % by default), pellets 50 %.
 // Left out: stratagems whose purpose is not damage (smoke, gas, stun; their data holds only the shell's impact) and
 // attacks with no damage data (flame sprays). Only the loadout check uses these (core/loadout.js resolveLoadoutAttack).
 import { demolitionProfiles } from '../data/demolition-data.js';
 import { stratagems } from './catalog.js';
+import { strikeSim } from '../data/strike-sim.js';
 
 export const NOT_DAMAGE = new Set(['orbital-gas', 'orbital-ems', 'orbital-smoke', 'eagle-smoke', 'eagle-gas', 'ems-mortar', 'gas-mortar', 'gas-mines']);
 const DEFAULT_PCT = { pellets: 50, bomblets: 20, shrapnel: 20, arcs: 100 };
@@ -36,3 +37,18 @@ export const stratagemCombatProfiles = Object.fromEntries(stratagems
   .filter(item => item.category !== 'support' && !NOT_DAMAGE.has(item.id) && demolitionProfiles[item.id])
   .map(item => [item.id, { source: demolitionProfiles[item.id].source, modes: demolitionProfiles[item.id].modes.map(combatMode).filter(Boolean) }])
   .filter(([, profile]) => profile.modes.length));
+
+// How one call lands on one aimed target (user decision 2026-12-08), from the strike simulation's data
+// (data/strike-sim.js): an Eagle counts its impacts within its blast's inner radius of the aim point (the rocket pods
+// 6, the airstrike 1), a single orbital shell 1, and a random barrage (several shells over an area) counts only when
+// one shell kills, since a second shell on the same target is left to chance. Stratagems the simulation does not cover
+// (sentries, mines, vehicles) keep their own count of rounds.
+export function callModel(id) {
+  const sim = strikeSim[id];
+  if (!sim) return null;
+  if (sim.type === 'eagle') {
+    const inner = sim.blast?.[0] ?? 0;
+    return { perCall: Math.max(1, (sim.hits || []).filter(([, x, y]) => Math.hypot(x, y) <= inner).length), barrage: false };
+  }
+  return { perCall: 1, barrage: (sim.n || 1) * (sim.salvo || 1) > 1 && !sim.airburst };
+}

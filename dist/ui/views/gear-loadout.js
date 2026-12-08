@@ -224,7 +224,7 @@ function openPicker(slot) {
   ctx.openSheet(html`<div class="sheet-top"><span>${L(`${slot.label} 고르기`, `Choose: ${slot.label}`)}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
     <div class="sheet-content lo-picker">
       <h2 id="sheet-title" style="font-size:20px">${slot.label}</h2>
-      ${slot.stratagem != null ? html`<p class="muted">${L('폭격·센트리·지뢰·탈것도 적 대응 계산에 들어갑니다. 폭탄·포탄·탄 한 발씩 세고, 자탄과 파편은 20%가 맞는다고 가정합니다. 연막·가스·기절과 피해 없는 배낭은 계산하지 않습니다.', 'Strikes, sentries, mines and vehicles count too: one bomb, shell or round at a time, with 20% of submunitions and fragments assumed to hit. Smoke, gas, stun and backpacks with no damage are not counted.')}</p>` : ''}
+      ${slot.stratagem != null ? html`<p class="muted">${L('폭격·센트리·지뢰·탈것도 적 대응 계산에 들어갑니다. 폭격은 호출 횟수로 세고, 넓은 범위에 무작위로 떨어지는 포격은 한 발로 처치되는 적만 셉니다. 센트리·지뢰·탈것은 탄 수로 세고, 자탄과 파편은 20%가 맞는다고 가정합니다. 연막·가스·기절과 피해 없는 배낭은 계산하지 않습니다.', 'Strikes, sentries, mines and vehicles count too. Strikes count in calls, and barrages that scatter shells over an area count only where one shell kills. Sentries, mines and vehicles count rounds, with 20% of submunitions and fragments assumed to hit. Smoke, gas, stun and backpacks with no damage are not counted.')}</p>` : ''}
       ${prefs.ownedOnly ? html`<p class="muted">${L('\'보유 장비만\'이 켜져 있어 체크한 채권의 장비만 나옵니다.', '\'Owned gear only\' is on: only gear from the ticked warbonds is listed.')}</p>` : ''}
       <label class="field">${icon('search', 16)}<span class="sr-only">${L('검색', 'Search')}</span><input class="input" id="lo-q" type="search" placeholder="${L('이름·코드 검색 — 초성도 됩니다', 'Search by name or code')}" autocomplete="off"></label>
       <div class="chips lo-kinds" id="lo-kinds" role="group" aria-label="${L('종류', 'Kind')}">${kindChips(slot)}</div>
@@ -463,7 +463,7 @@ async function saveImage(faction, result) {
 }
 
 // --- Coverage ----------------------------------------------------------------------
-const hitsText = (answer) => answer?.hits != null ? L(`${num(answer.hits)}${answer.unit || '발'}${answer.lowerBound ? '+' : ''}`, `${num(answer.hits)}${answer.lowerBound ? '+' : ''}${unitText(answer.unit, answer.hits)}`) : '';
+const hitsText = (answer) => answer?.calls ? L(`호출 ${num(answer.hits)}회`, `${num(answer.hits)} ${answer.hits === 1 ? 'call' : 'calls'}`) : answer?.hits != null ? L(`${num(answer.hits)}${answer.unit || '발'}${answer.lowerBound ? '+' : ''}`, `${num(answer.hits)}${answer.lowerBound ? '+' : ''}${unitText(answer.unit, answer.hits)}`) : '';
 const ASSUMED_NOUN = L({ pellets: '펠릿', arcs: '아크', bomblets: '자탄', shrapnel: '파편' }, { pellets: 'pellets', arcs: 'arcs', bomblets: 'bomblets', shrapnel: 'fragments' });
 const magsText = answer => answer?.magazinesNeeded > 1 ? L(`탄창 ${num(answer.magazinesNeeded)}개`, `${num(answer.magazinesNeeded)} magazines`) : '';
 
@@ -623,14 +623,16 @@ function callInLine(row) {
   const calls = (row.perSlot || []).map(entry => entry.modes.find(mode => mode.verified))
     .filter(answer => answer?.kind === 'stratagem' && answer.weaponId !== row.best?.weaponId)
     .sort((a, b) => Number(Boolean(a.mode?.stream)) - Number(Boolean(b.mode?.stream)) || a.hits - b.hits);
-  if (!calls.length) return '';
-  return html`<div class="lo-also lo-calls"><small>${L('스트라타젬', 'Stratagems')}</small>${calls.map(answer => html`<span class="lo-also-item">${thumb(answer.weaponId, 18)}${nameOf(answer.weaponId)} <b>${answer.partName} ${hitsText(answer)}</b>${callTime(answer.weaponId) ? html` <small class="faint">${callTime(answer.weaponId)}</small>` : ''}</span>`)}</div>`;
+  // A random barrage that would need several shells on the one target is named, not counted (user decision 2026-12-08).
+  const barrages = (row.perSlot || []).filter(entry => !entry.modes.some(mode => mode.verified) && entry.modes.some(mode => mode.barrageNeedsMore)).map(entry => entry.weaponId);
+  if (!calls.length && !barrages.length) return '';
+  return html`<div class="lo-also lo-calls"><small>${L('스트라타젬', 'Stratagems')}</small>${calls.map(answer => html`<span class="lo-also-item">${thumb(answer.weaponId, 18)}${nameOf(answer.weaponId)} <b>${answer.partName} ${hitsText(answer)}</b>${callTime(answer.weaponId) ? html` <small class="faint">(${callTime(answer.weaponId)})</small>` : ''}</span>`)}${barrages.map(id => html`<span class="lo-also-item" title="${L('호출 한 번에 여러 발이 넓은 범위에 무작위로 떨어져, 같은 표적에 두 발 이상 맞는 것은 운에 달려 있습니다.', 'One call scatters several shells over a wide area, so two or more on the same target is down to chance.')}">${thumb(id, 18)}${nameOf(id)} <small class="faint">${L('여러 발 필요 · 단일 표적용 아님', 'needs several shells · not for one target')}</small></span>`)}</div>`;
 }
 // A stratagem's cooldown, or an Eagle's uses before it rearms (with or without ship modules, as the stratagem list).
 function callTime(id) {
   const timing = timingOf(stratagemById.get(id) || {});
   if (!timing) return '';
-  if (typeof timing.uses === 'number' && timing.rearm) return L(`${timing.uses}회 · 재무장 ${num(Math.round(timing.rearm))}초`, `${timing.uses} uses · rearm ${num(Math.round(timing.rearm))} s`);
+  if (typeof timing.uses === 'number' && timing.rearm) return L(`사용 ${timing.uses}회 · 재무장 ${num(Math.round(timing.rearm))}초`, `${timing.uses} uses · rearm ${num(Math.round(timing.rearm))} s`);
   return timing.cooldown ? L(`재사용 ${num(Math.round(timing.cooldown))}초`, `${num(Math.round(timing.cooldown))} s cooldown`) : '';
 }
 

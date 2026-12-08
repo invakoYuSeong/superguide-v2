@@ -619,6 +619,14 @@ eq(loadoutCoverage({ stratagems: ['orbital-smoke'] }, 'terminid').notComputable[
   ok(loadoutCoverage({ stratagems: ['eagle-cluster'] }, 'terminid', { shieldCleared: true }).rows.some(row => row.best?.defaultAssumed?.kind === 'bomblets'), 'cluster bombs count with the bomblet hit rate');
   ok(loadoutCoverage({ stratagems: ['orbital-laser'] }, 'automaton', { shieldCleared: true }).rows.some(row => row.best?.unit === '초'), 'the orbital laser counts in seconds');
   eq(resolveAttack('eagle-500kg').profile, null, 'other views keep support weapons only');
+  // Strikes count in calls (2026-12-08): the rocket pods put 6 rockets on the target per call; a random barrage that
+  // needs more than one shell on the Vox Engine is no answer, while one shell still kills a Trooper.
+  const vox = loadoutCoverage({ stratagems: ['orbital-120'] }, 'automaton', { shieldCleared: true }).rows;
+  ok(!vox.find(row => row.enemyId === 'vox-engine')?.best && vox.find(row => row.enemyId === 'vox-engine')?.perSlot[0].modes.some(mode => mode.barrageNeedsMore), 'the 120mm barrage is no single-target answer for the Vox Engine');
+  const trooper = vox.find(row => row.enemyId === 'trooper')?.best;
+  ok(trooper?.calls && trooper.hits === 1, 'one 120mm shell kills a Trooper: one call');
+  const rockets = loadoutCoverage({ stratagems: ['eagle-rockets'] }, 'automaton', { shieldCleared: true }).rows.find(row => row.enemyId === 'vox-engine')?.best;
+  ok(rockets?.calls && rockets.perCall === 6, 'the rocket pods count six rockets per call');
 }
 eq(decodeLoadout(encodeLoadout({ stratagems: [nonSupport.id] })).stratagems[0], nonSupport.id, 'noncombat stratagems carried');
 eq(loadoutCoverage({}, 'unknown').rows, []);

@@ -3,7 +3,7 @@ import { enemies } from '../data/combat-data.js';
 import { factionSides, factionGuides } from '../data/faction-data.js';
 import { stratagems, stratagemById } from './catalog.js';
 import { compareAttacks, resolveAttack } from './compare.js';
-import { stratagemCombatProfiles, NOT_DAMAGE } from './stratagem-combat.js';
+import { stratagemCombatProfiles, NOT_DAMAGE, callModel } from './stratagem-combat.js';
 // The enemy's wiki fire damage multiplier and ignition threshold, for held beams, flame streams and burning
 // (combat.js solveStream).
 import { enemyFireMult } from '../data/enemy-fire-mult.js';
@@ -100,11 +100,21 @@ function formatAnswer(answer, slot) {
     partId: answer.part?.id || null, unit: answer.mode?.unit || '발', resultLabel: answer.part?.resultLabel || null,
   };
 }
+// A call-in stratagem's count in calls (callModel): the hits it needs over the hits one call puts on the target. A random
+// barrage that needs more than one shell is no single-target answer (barrageNeedsMore, left unverified).
+function inCalls(answer) {
+  if (answer.kind !== 'stratagem' || answer.hits == null || answer.mode?.stream) return answer;
+  const model = callModel(answer.weaponId);
+  if (!model) return answer;
+  if (model.barrage && answer.hits > 1) return { ...answer, verified: false, barrageNeedsMore: true };
+  const calls = Math.ceil(answer.hits / (answer.mode?.hitCondition ? 1 : model.perCall));
+  return { ...answer, hits: calls, calls: true, perCall: model.perCall, oneShot: calls === 1 };
+}
 function answers(enemy, slot, options) {
   const resolved = resolveLoadoutAttack(slot.weaponId);
   const entries = resolved.profile?.modes.map(mode => ({ weaponId: slot.weaponId, modeId: mode.id })) || [{ weaponId: slot.weaponId }];
   return compareAttacks(enemy, entries, { ...options, ...LOADOUT_OPTIONS, fireMult: enemyFireMult[enemy?.id], ignition: ignitionOf(enemy?.id) })
-    .entries.map(answer => formatAnswer(answer, slot)).sort(rank);
+    .entries.map(answer => inCalls(formatAnswer(answer, slot))).sort(rank);
 }
 function bestVerifiedFor(enemy, weapons, slot, options) {
   const enemyOpts = { ...options, _readonly: true, fireMult: enemyFireMult[enemy?.id], ignition: ignitionOf(enemy?.id) };

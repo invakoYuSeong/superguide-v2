@@ -58,7 +58,7 @@ const KINDS = categories.flatMap(cat => [
 ]);
 const kindOf = id => KINDS.find(kind => kind.id === id);
 const matchKinds = (item, ids = state.c) => !ids.length || ids.some(id => kindOf(id).test(item));
-// Categories with nothing in the picked type are let go (they are hidden under it).
+// Categories with nothing in the picked type are let go (they are dimmed under it).
 const keepKindsInPermit = () => { if (state.p) state.c = state.c.filter(id => stratagems.some(item => kindOf(id).test(item) && permitOf(item) === state.p)); };
 // AP bands offered as filters ("unverified AP" is not one).
 const AP_FILTERS = apBands.filter(band => band.id !== 'unknown');
@@ -240,8 +240,8 @@ function showTab() {
 
 function renderList() {
   const items = visibleItems();
-  // The type (permit) comes first: the categories under it count only its stratagems, and a category with none of
-  // them is hidden (user request 2026-11-27).
+  // The type (permit) comes first: the categories under it count only its stratagems (user request 2026-11-27); a
+  // category with none of them stays, dimmed with 0, so the chips do not move (user decision 2026-12-08).
   const catCounts = new Map();
   let total = 0, catAll = 0;
   for (const item of stratagems) {
@@ -253,7 +253,7 @@ function renderList() {
   for (const chip of $$('[data-cat]', root)) {
     const n = chip.dataset.cat ? (catCounts.get(chip.dataset.cat) || 0) : catAll;
     chip.querySelector('.count').textContent = n;
-    chip.hidden = !n;
+    chip.classList.toggle('is-empty', !n);
   }
   $('#arsenal-count').innerHTML = html`<span>${L(html`<b>${items.length}</b>개 표시 · 전체 ${total}개`, html`Showing <b>${items.length}</b> of ${total}`)}</span>`.toString();
   render($('#arsenal-grid'), items.length ? items.map(card) : html`<div class="empty" style="grid-column:1/-1"><h3>${L('맞는 스트라타젬이 없습니다', 'No matching stratagems')}</h3><p>${L('검색어를 줄이거나 필터를 해제해 보세요.', 'Try a shorter search or clear the filters.')}</p><button class="button" type="button" data-reset>${L('필터 초기화', 'Reset filters')}</button></div>`);
@@ -936,6 +936,8 @@ export function mount(container, context) {
     if (target.dataset.tabPick) { state.tab = target.dataset.tabPick; showTab(); syncUrl(); return; }
     if (target.dataset.cat != null) {
       const id = target.dataset.cat;
+      // A dimmed category (none of it under the picked type) lets the type go, as the gear browser's chips do.
+      if (id && target.classList.contains('is-empty')) state.p = '';
       state.c = !id ? [] : state.c.includes(id) ? state.c.filter(c => c !== id) : [...state.c, id];
       renderList(); syncUrl();
     }
