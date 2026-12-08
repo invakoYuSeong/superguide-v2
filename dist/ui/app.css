@@ -1204,6 +1204,13 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .armor-tools { display: grid; gap: 10px; }
 /* The weight buttons and the base stats' armor weight buttons only as wide as their labels, as the gear groups. */
 #armor-filters > .segmented, .armor-base-body > .segmented { justify-self: start; width: fit-content; max-width: 100%; }
+/* Helldiver base stats (2026-12-08): the three grids join into one table, the seven speeds on one line. */
+.armor-base-grids > .detail-grid { margin: 0; }
+.armor-base-grids > .detail-grid + .detail-grid { border-top: 0; }
+.detail-grid.armor-speeds { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.detail-grid.armor-speeds:not(.wb-info) > div:last-child:nth-child(odd) { grid-column: auto; }
+@container page (max-width: 820px) { .detail-grid.armor-speeds { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container page (max-width: 480px) { .detail-grid.armor-speeds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .armor-passive-filter { flex-wrap: wrap; }
 .armor-passive-filter .chip { height: 32px; padding: 0 12px; font-size: 13px; }
 .armor-passives { display: grid; gap: 16px; }

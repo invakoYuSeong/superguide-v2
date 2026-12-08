@@ -141,14 +141,22 @@ function helldiverRows(weight) {
   // A part's share of a hit times the armor's damage taken; armor of 100 or less leaves the head at its share (wiki
   // Helldiver page, Full Armor Table: the head stays 150% at 50 and 100, 112.5% at 150).
   const [head, body, arm] = [d.parts.head, d.parts.body, d.parts.arm].map(([, share]) => share);
+  // The seven ways of moving, one cell each on one line (user request 2026-12-08), in place of the cells that put two or
+  // three speeds together.
+  const side = L(`옆·뒤로 ${num(sp.direction_factor)}배`, `x${num(sp.direction_factor)} sideways or back`);
+  const speeds = [
+    [L('질주', 'Sprint'), sp.sprint, L(`속도 배율 ×${num(speedMul)}`, `speed multiplier ×${num(speedMul)}`)],
+    // Its own cell (user request 2026-12-03), no longer a note under Sprint.
+    [L('지쳤을 때 질주', 'Sprint when exhausted'), sp.sprint_exhausted, L('기력이 다한 뒤', 'once stamina runs out')],
+    [L('조깅', 'Jog'), sp.jog, side],
+    [L('걷기', 'Walk'), sp.walk, side],
+    [L('앉아서', 'Crouched'), sp.crouch_walk, L(`앉아서 질주 ${num(sp.crouch_sprint)}`, `crouched sprint ${num(sp.crouch_sprint)}`)],
+    [L('엎드려', 'Prone'), sp.prone, ''],
+    [L('수영', 'Swimming'), sp.swim, ''],
+  ];
   const rows = [
     [L('받는 피해', 'Damage taken'), `×${num(taken)}`, '', L(`장갑 등급 ${rating}`, `armor rating ${rating}`)],
     [L('부위별 받는 피해', 'Damage taken by part'), `${pc(head * Math.min(1, taken))} · ${pc(body * taken)} · ${pc(arm * taken)} · ${pc(d.explosive * taken)}`, '', L('머리 · 몸 · 팔다리 · 폭발. 엎드리거나 쓰러져 있으면 폭발 피해가 90% 줄어듭니다', 'head · body · arms and legs · explosions. Prone or ragdolled, explosive damage drops by 90%')],
-    [L('질주', 'Sprint'), num(sp.sprint), 'm/s', L(`속도 배율 ×${num(speedMul)}`, `speed multiplier ×${num(speedMul)}`)],
-    // Its own row (user request 2026-12-03), no longer a note under Sprint.
-    [L('지쳤을 때 질주', 'Sprint when exhausted'), num(sp.sprint_exhausted), 'm/s', L('기력이 다한 뒤', 'once stamina runs out')],
-    [L('조깅 · 걷기', 'Jog · walk'), `${num(sp.jog)} · ${num(sp.walk)}`, 'm/s', L(`옆이나 뒤로는 ${num(sp.direction_factor)}배`, `x${num(sp.direction_factor)} sideways or back`)],
-    [L('앉아서 · 엎드려 · 수영', 'Crouched · prone · swimming'), `${num(sp.crouch_walk)} · ${num(sp.prone)} · ${num(sp.swim)}`, 'm/s', L(`앉아서 질주 ${num(sp.crouch_sprint)}`, `crouched sprint ${num(sp.crouch_sprint)}`)],
     [L('기력(질주)', 'Stamina (sprint)'), rt(st.sprint_duration), L('초', 's'), L(`점프 ${pc(st.cost_jump)} · 다이브 ${pc(st.cost_dodge)} · 슬라이드 ${pc(st.cost_slide)}`, `jump ${pc(st.cost_jump)} · dive ${pc(st.cost_dodge)} · slide ${pc(st.cost_slide)}`)],
     [L('기력 회복', 'Stamina regen'), `${rt(st.recover_time_standing)} · ${rt(st.recover_time_crouching)} · ${rt(st.recover_time_prone)}`, L('초', 's'), L(`서서 · 앉아서 · 엎드려, 다 차는 시간(${num(st.recover_delay)}초 쉰 뒤부터). 기력이 닳는 속도와 차는 속도 ×${num(staminaMul)}`, `standing · crouched · prone, to full (after a ${num(st.recover_delay)} s pause). stamina drains and refills at ×${num(staminaMul)}`)],
     [L('체력', 'Health'), num(d.health), '', L('화염 피해 50% · 가스 피해 130%', 'fire damage 50% · gas damage 130%')],
@@ -157,8 +165,13 @@ function helldiverRows(weight) {
     [L('부위가 부서지면', 'When a part breaks'), L('몸 출혈 초당 10', 'body bleeds 10/s'), '', L('머리는 사망합니다. 몸은 각성제를 쓸 때까지 피를 흘리고, 팔은 조준이 더 흔들리며(오른팔은 투척 거리도 줄어듦), 다리는 느려지고 기력이 0이 된 채 차지 않습니다', 'head: death; body: bleeds until a stim; arm: more sway (the right arm also throws shorter); leg: slower, stamina at 0 and not regenerating')],
     [L('보급품의 각성제', 'Stims per supply'), num(d.stimsFromSupply), L('개', ''), ''],
   ];
+  const cell = ([label, value, unit, caption]) => html`<div><dt>${label}</dt><dd>${value}${unit ? html`<small>${unit}</small>` : ''}</dd>${caption ? html`<div class="caption">${caption}</div>` : ''}</div>`;
   return html`<div class="segmented" role="group" aria-label="${L('방어구 무게', 'Armor weight')}">${BASE_WEIGHTS.map(([id, label, a, s, r]) => html`<button type="button" data-base-weight="${id}" aria-pressed="${id === weight}">${label}(${a}/${s}/${r})</button>`)}</div>
-    <dl class="detail-grid">${rows.map(([label, value, unit, caption]) => html`<div><dt>${label}</dt><dd>${value}${unit ? html`<small>${unit}</small>` : ''}</dd>${caption ? html`<div class="caption">${caption}</div>` : ''}</div>`)}</dl>`;
+    <div class="armor-base-grids">
+      <dl class="detail-grid">${rows.slice(0, 2).map(cell)}</dl>
+      <dl class="detail-grid armor-speeds" aria-label="${L('이동 속도', 'Movement speed')}">${speeds.map(([label, value, caption]) => cell([label, num(value), 'm/s', caption]))}</dl>
+      <dl class="detail-grid">${rows.slice(2).map(cell)}</dl>
+    </div>`;
 }
 function helldiverBase() {
   return html`<details class="disclosure armor-base"><summary>${L('헬다이버 기본 수치', 'Helldiver base stats')}</summary><div class="armor-base-body">${helldiverRows(baseWeight)}</div></details>`;
