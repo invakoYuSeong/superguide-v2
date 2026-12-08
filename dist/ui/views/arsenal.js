@@ -14,6 +14,8 @@ import { modeIcon } from '../mode-icons.js';
 import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { stratagemRanges, stratagemTurrets } from '../../data/game-catalog.js';
 import { supportProjectileRecords, propelledModes } from '../../data/support-records.js';
+// Count units the English edition leaves out ('4 uses' reads as '4'); seconds become 's'.
+const UNIT_EN = { '발': '', '회': '', '개': '', '초': 's' };
 // Emplacements' rounds for the detailed stats only (user request 2026-11-26), not for the combat range falloff: the
 // Grenadier Battlement fires the Grenade Launcher's round, the other two their game data sheet round (ballistics.js).
 const DETAIL_RECORDS = { 'hmg-emplacement': { standard: 'E/MG-101_P' }, 'at-emplacement': { standard: 'E/AT-12_P' }, 'grenadier-battlement': { standard: 'GL-21_P' } };
@@ -76,7 +78,7 @@ function stats(item) {
   const value = (number, text, zero) => text ? { text } : none ? { text: '—', dim: true } : number == null ? { text: L('미확인', 'Unverified'), dim: true } : number === 0 && zero ? { text: zero, dim: true } : { text: num(number), unit: dps && zero == null ? '/s' : '' };
   // Where the game's targeting range (data/game-catalog.js, user decision 2026-12-02) is not the range shown (the Tesla
   // Tower's arc reach, the Flame Sentry's spray), the caption adds it.
-  const detect = stratagemRanges[item.id], reachCaption = detect != null && detect !== item.range ? L(`${item.rangeType ?? ''} · 표적 탐지 ${num(detect)} m`, `${item.rangeType ?? ''} · targets from ${num(detect)} m`) : item.rangeType;
+  const detect = stratagemRanges[item.id], reachCaption = detect != null && detect !== item.range ? L(`${item.rangeType ?? ''} · 표적 탐지 ${num(detect)} m`, `${T(item.rangeType ?? '')} · targets from ${num(detect)} m`) : item.rangeType;
   const reach = item.range != null ? { text: num(item.range), unit: 'm', label: L('사거리', 'Range'), caption: reachCaption }
     // With both radii known, the full-damage core is the headline and the falloff edge the caption (user decision 2026-11-23).
     : item.radius != null && item.innerRadius != null ? { text: num(item.innerRadius), unit: 'm', label: L('반경', 'Radius'), caption: blastCaption(item) }
@@ -135,7 +137,7 @@ function utilityCells(item) {
   const guard = item.defense?.type === 'energy' ? { label: L('보호막 용량', 'Shield capacity'), value: item.defense.shield?.capacity }
     : item.defense?.type === 'ballistic' ? { label: L('방패 체력', 'Shield health'), value: item.defense.body?.hp } : null;
   return [
-    ...(item.extraStats ?? []).filter(stat => typeof stat.value === 'number').slice(0, 2).map(stat => ({ label: T(stat.label), text: num(stat.value), unit: T(stat.unit ?? '') })),
+    ...(item.extraStats ?? []).filter(stat => typeof stat.value === 'number').slice(0, 2).map(stat => ({ label: T(stat.label), text: num(stat.value), unit: lang === 'en' ? UNIT_EN[stat.unit] ?? T(stat.unit ?? '') : stat.unit ?? '' })),
     ...(recharge != null ? [{ label: L('재충전', 'Recharge'), text: num(recharge), unit: L('초', 's') }] : []),
     ...(guard?.value != null ? [{ label: guard.label, text: num(guard.value) }] : []),
     ...(timing?.callIn > 0 ? [{ label: L('호출', 'Call-in'), text: num(timing.callIn), unit: L('초', 's') }] : []),
@@ -675,7 +677,6 @@ const statGrid = (item, effects = [], expanded = false) => {
   // Extra cells from the data (numbers the stats above have no slot for), placed with their group.
   // A count that a ship module raises (modules: More Guns +1 salvo on the 380 and 120, XXL Weapons Bay +1 bomb)
   // follows the list's ship module choice, on by default (user decision 2026-11-28).
-  const UNIT_EN = { '발': '', '회': '', '개': '', '초': 's' };
   const withModules = cell => cell.modules != null && modulesOn();
   const extra = after => (item.extraStats ?? []).filter(cell => (cell.after ?? 'damage') === after)
     .map(cell => statCell({ label: FEAR_SLOW.has(item.id) && cell.label === '입자 피해' ? tipLabel(cell.label, FEAR_SLOW_NOTE()) : cell.label, icon: cell.icon, text: withModules(cell) ? num(cell.modules) : typeof cell.value === 'number' ? num(cell.value) : cell.value, unit: lang === 'en' ? UNIT_EN[cell.unit] ?? cell.unit : cell.unit,

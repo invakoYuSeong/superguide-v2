@@ -1845,5 +1845,8 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .wb-grid > .card { content-visibility: auto; contain-intrinsic-size: auto 340px; }
 .gear-grid > .card { content-visibility: auto; contain-intrinsic-size: auto 250px; }
 #arsenal-grid > .card { content-visibility: auto; contain-intrinsic-size: auto 220px; }
-.armor-passives > * { content-visibility: auto; contain-intrinsic-size: auto 320px; }
+.armor-passives > * { content-visibility: auto; contain-intrinsic-size: auto 400px; }
+/* A passive's card averages 400 px wide and 730 px on a phone (measured 12-08; the old 320 px let the page grow by
+   thousands of pixels while scrolling down): a closer guess keeps the scrollbar steady. */
+@media (max-width: 560px) { .armor-passives > * { contain-intrinsic-size: auto 730px; } }
 .picker-list > .picker-item { content-visibility: auto; contain-intrinsic-size: auto 44px; }
