@@ -108,7 +108,11 @@ RENDER_OF = {"il_teslatower": "il_teslatower_active", "il_laser_tower": "il_lase
 STATUE = {"front": "back", "side": "side_left", "q34": "back_q34", "eye45": "back_eye45"}
 VIEW_FROM = {"il_scrambler_battery": {"front": "side_left", "side": "front", "q34": "q34_left", "eye45": "eye45_left"},
              "statue_01": STATUE, "statue_02": STATUE, "statue_03": STATUE}
-EXTRA_MODELS = {"warp-gate": ["il_spawner_fx.glb"], "warp-ship": ["il_encounter_ship_landed_active.glb"]}
+# The Infested Tower also in its two taller builds, as models 2 and 3 (user request 2026-12-08).
+EXTRA_MODELS = {"warp-gate": ["il_spawner_fx.glb"], "warp-ship": ["il_encounter_ship_landed_active.glb"],
+                "infested-tower": ["city_bug_spawner_shrieker_74m.glb", "city_bug_spawner_shrieker_108m.glb"]}
+# A thumbnail from another model's quarter view: the Stalker Lair's from the stalker spawner (user request 2026-12-08).
+THUMB_FROM = {"stalker-lair": "bug_spawner_stalker"}
 # The Stalker Lair's mounds: only the close view into the burrow, from its entrance side (hole), the quarter view turned
 # and zoomed in on the bug hole (user request 2026-12-07).
 ONLY_VIEWS = {f"bug_tac_stalkerlair_0{n}": ["hole"] for n in (1, 2, 3)}
@@ -152,7 +156,7 @@ for structure, files in structures.items():
             # The structure panel's thumbnail (user decision 2026-12-03, as on the enemy page): the first model's
             # quarter view at 280 px.
             if not models and view == (only[0] if only else "q34" if turned.get("q34", "q34") else "front") and structure not in thumbs:
-                thumb = image.copy()
+                thumb = trimmed(Image.open(hd2 / ORIGINALS / f"{THUMB_FROM[structure]}_q34.png").convert("RGBA")) if structure in THUMB_FROM else image.copy()
                 thumb.thumbnail((THUMB_SIDE, THUMB_SIDE), Image.LANCZOS)
                 small = io.BytesIO()
                 thumb.save(small, "WEBP", quality=88, method=6)
