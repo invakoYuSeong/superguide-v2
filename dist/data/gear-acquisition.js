@@ -21,7 +21,7 @@ export const gearAcquisition = {
   "source": "Super Citizen Edition"
  },
  "constitution": {
-  "kind": "event",
+  "kind": "starter",
   "source": "Liberty Day"
  },
  "hyena": {

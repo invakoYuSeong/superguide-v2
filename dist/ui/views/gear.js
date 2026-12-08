@@ -657,8 +657,8 @@ function openDetail(id, keepScroll = false) {
 // --- Loadout -----------------------------------------------------------------------
 const SLOT_OF = { primary: 'p', secondary: 's', throwable: 'g' };
 const slotOf = w => SLOT_OF[w.category];
-const loadout = { p: '', s: '', g: '', ar: '', b: '', st: ['', '', '', ''], f: '' };
-function loadoutQuery() { return { p: loadout.p, s: loadout.s, g: loadout.g, ar: loadout.ar, b: loadout.b, st: loadout.st.some(Boolean) ? loadout.st.join(',') : '', f: loadout.f }; }
+const loadout = { p: '', s: '', g: '', ar: '', st: ['', '', '', ''], f: '' };
+function loadoutQuery() { return { p: loadout.p, s: loadout.s, g: loadout.g, ar: loadout.ar, st: loadout.st.some(Boolean) ? loadout.st.join(',') : '', f: loadout.f }; }
 function loadoutHref(patch) {
   const query = new URLSearchParams(Object.entries({ tab: 'loadout', ...loadoutQuery(), ...patch }).filter(([, v]) => v));
   return `#/gear?${query}`;
@@ -882,7 +882,7 @@ export function update(route) {
     $('#gear-sort', root).value = state.sort;
   } else {
     const valid = (id, cat) => weaponById.get(id)?.category === cat ? id : '';
-    Object.assign(loadout, { p: valid(q.p, 'primary'), s: valid(q.s, 'secondary'), g: valid(q.g, 'throwable'), ar: /^[a-z0-9-]+$/.test(q.ar || '') ? q.ar : '', b: /^[a-z0-9-]+$/.test(q.b || '') ? q.b : '', f: q.f || '' });
+    Object.assign(loadout, { p: valid(q.p, 'primary'), s: valid(q.s, 'secondary'), g: valid(q.g, 'throwable'), ar: /^[a-z0-9-]+$/.test(q.ar || '') ? q.ar : '', f: q.f || '' });
     loadout.st = [...String(q.st || '').split(',').slice(0, 4), '', '', '', ''].slice(0, 4);
   }
   showTab();

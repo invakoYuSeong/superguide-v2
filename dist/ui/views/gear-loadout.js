@@ -57,8 +57,6 @@ const ACQUISITION_GROUPS = [
 const ARMOR_OTHER = { 'Starter equipment': 'starter', 'Super Citizen Edition': 'edition', 'Pre-order bonus': 'extra', 'Downloadable content': 'extra' };
 const sourceOf = id => warbondSources[`gear/${id}`] || warbondSources[`arsenal/${id}`] || null;
 function acquisitionOf(id) {
-  const booster = boosterById.get(id);
-  if (booster) return booster.warbondId ? { kind: 'warbond', key: booster.warbondId } : null;
   const armor = armorById.get(id);
   let kind;
   if (armor) {
@@ -108,8 +106,6 @@ const SLOTS = [
   { key: 'g', label: L('투척', 'Throwable'), group: 'throwable' },
   // Armor (user request 2026-12-08): part of the loadout and its picture, not of the enemy count.
   { key: 'ar', label: L('방어구', 'Armor'), group: 'armor' },
-  // Booster (user request 2026-12-08): part of the loadout and its picture, not of the enemy count.
-  { key: 'b', label: L('부스터', 'Booster'), group: 'booster' },
   ...[0, 1, 2, 3].map(index => ({ key: `st${index}`, label: `${L('스트라타젬', 'Stratagem')} ${index + 1}`, stratagem: index })),
 ];
 
@@ -126,12 +122,15 @@ const armorSrc = id => armorImages[armorById.get(id)?.image]?.src;
 const boosterById = new Map(boosters.map(booster => [booster.id, booster]));
 const boosterSrc = id => (boosterGameIcons[id] ?? boosterById.get(id)?.icon)?.src;
 const boosterText = booster => lang === 'en' ? booster.descriptionEn : booster.description;
+// The booster shown with an armor (user decision 2026-12-08): the one its warbond holds (the first by the warbond's
+// order where it holds several); none for armor from no warbond, or a warbond with no booster.
+const boosterOfArmor = id => { const armor = armorById.get(id); return armor?.source?.kind === 'warbond' ? boosters.find(booster => booster.warbondId === armor.source.warbondId) || null : null; };
 const itemOf = id => weaponById.get(id) || stratagemById.get(id) || armorById.get(id) || boosterById.get(id) || null;
 const nameOf = id => { const item = itemOf(id); return item ? (weaponById.has(id) ? displayName(item) : armorById.has(id) ? armorName(item) : boosterById.has(id) ? L(item.name, item.en || item.name) : item.name) : id; };
 const slotValue = slot => slot.stratagem != null ? env.loadout.st[slot.stratagem] : env.loadout[slot.key];
 
 export function thumb(id, size = 40) {
-  const image = weaponImages[id]?.src || armorSrc(id) || boosterSrc(id);
+  const image = weaponImages[id]?.src || armorSrc(id);
   if (image) return html`<span class="lo-thumb" style="width:${size}px;height:${size}px"><img src="${image}" alt="" loading="lazy" decoding="async"></span>`;
   const iconSrc = stratagemIcons[id]?.src;
   return iconSrc ? html`<img class="strat-icon" src="${iconSrc}" alt="" width="${size}" height="${size}" style="width:${size}px;height:${size}px" loading="lazy">` : html`<span class="lo-thumb empty" style="width:${size}px;height:${size}px">${icon('plus', 16)}</span>`;
@@ -139,9 +138,8 @@ export function thumb(id, size = 40) {
 
 // A slot card (user request 2026-12-08): its name on a head line with the clear button, a large picture, the
 // item's name, code and kind, its chips, and a link to its full page; an empty slot is one big 'choose' button.
-const KIND_NAMES = { primary: L('주무기', 'Primary'), secondary: L('보조무기', 'Secondary'), throwable: L('투척', 'Throwable'), armor: L('방어구', 'Armor'), booster: L('부스터', 'Booster') };
+const KIND_NAMES = { primary: L('주무기', 'Primary'), secondary: L('보조무기', 'Secondary'), throwable: L('투척', 'Throwable'), armor: L('방어구', 'Armor') };
 function slotArt(id) {
-  if (boosterById.has(id)) return html`<span class="lo-slot-art" data-art="booster">${boosterSrc(id) ? html`<img src="${boosterSrc(id)}" alt="" loading="lazy" decoding="async">` : ''}</span>`;
   if (armorById.has(id)) return html`<span class="lo-slot-art" data-art="armor">${armorSrc(id) ? html`<img src="${armorSrc(id)}" alt="" loading="lazy" decoding="async">` : ''}</span>`;
   const image = weaponImages[id];
   if (image) return html`<span class="lo-slot-art" data-art="${weaponById.get(id)?.category}"><img src="${image.src}" alt="" loading="lazy" decoding="async"></span>`;
@@ -149,7 +147,6 @@ function slotArt(id) {
   return html`<span class="lo-slot-art" data-art="stratagem">${iconSrc ? html`<img class="strat-icon" src="${iconSrc}" alt="" loading="lazy" decoding="async">` : ''}</span>`;
 }
 function slotSub(id) {
-  if (boosterById.has(id)) return boosterText(boosterById.get(id)) || '';
   const armor = armorById.get(id);
   if (armor) return L(`${WEIGHT_NAMES[armor.weight] || ''} · 장갑 ${armor.armorRating}`, `${WEIGHT_NAMES[armor.weight] || ''} · armor ${armor.armorRating}`);
   const weapon = weaponById.get(id), item = weapon || stratagemById.get(id);
@@ -169,18 +166,20 @@ function slotTile(slot) {
     <button type="button" class="lo-slot-pick" data-slot="${slot.key}" aria-label="${slot.label} ${item ? L(`${nameOf(id)} 바꾸기`, `change ${T(nameOf(id))}`) : L('고르기', 'choose')}" title="${item ? L('눌러서 바꾸기', 'Tap to change') : ''}">
       ${item ? html`${slotArt(id)}
         <span class="lo-slot-text"><b>${nameOf(id)}</b><small>${slotSub(id)}</small>
-          ${!armorById.has(id) && !boosterById.has(id) && !core.computable(id) ? html`<em>${L('계산 대상 아님', 'Not calculated')}</em>` : ''}</span>
+          ${!armorById.has(id) && !core.computable(id) ? html`<em>${L('계산 대상 아님', 'Not calculated')}</em>` : ''}</span>
         ${slotChips(id)}`
       : html`<span class="lo-slot-add">${icon('plus', 20)}</span><span class="lo-slot-hint">${slot.stratagem != null ? L('스트라타젬 고르기', 'Choose a stratagem') : L(`${KIND_NAMES[slot.group]} 고르기`, `Choose a ${KIND_NAMES[slot.group].toLowerCase()}`)}</span>`}
     </button>
+    ${item && boosterOfArmor(id) ? boosterLine(boosterOfArmor(id)) : ''}
   </div>`;
 }
+// The armor's booster under its card (user decision 2026-12-08); it opens the booster's detail.
+const boosterLine = booster => html`<button type="button" class="lo-slot-booster" data-lo-detail="${booster.id}" title="${L('부스터 상세 보기', 'Booster details')}"><img src="${boosterSrc(booster.id)}" alt="" width="22" height="22" loading="lazy"><span>${L('부스터', 'Booster')} · ${nameOf(booster.id)}</span></button>`;
 
 // The chips of a filled slot (user request 2026-12-08): its penetration band, damage traits, and a stratagem's
 // cooldown as the stratagem list shows it (with or without ship modules, as chosen there).
 const ELEMENT_CHIPS = { fire: L('인화성', 'Incendiary'), gas: L('부식성', 'Caustic'), arc: L('아크', 'Arc') };
 function slotChips(id) {
-  if (boosterById.has(id)) return '';
   if (armorById.has(id)) return html`<span class="lo-slot-chips">${badge(passiveName(armorById.get(id)), 'accent')}</span>`;
   const weapon = weaponById.get(id), item = weapon || stratagemById.get(id);
   const ap = item.ap ?? item.splashAp;
@@ -200,7 +199,6 @@ function slotChips(id) {
 
 // --- Slot picker sheet -------------------------------------------------------------
 // Candidates grouped by kind: weapon subtypes (data order) or stratagem categories.
-const boosterFields = booster => ({ names: [booster.name, booster.en].filter(Boolean), text: [booster.description, booster.descriptionEn].filter(Boolean) });
 const armorFields = armor => { const passive = passiveById.get(armor.passive); return { names: [armor.name, armor.en, armor.code].filter(Boolean), text: [passive?.name, passive?.en].filter(Boolean) }; };
 const weaponFields = w => ({ names: personalNames(w), text: [typeName(w.type)], keywords: collabKeywords(warbondSources[`gear/${w.id}`]?.id) });
 function pickerGroups(slot, { ignoreFilters = false } = {}) {
@@ -214,7 +212,6 @@ function pickerGroups(slot, { ignoreFilters = false } = {}) {
       .filter(group => group.items.length);
   }
   // Armor by weight, in the armor tab's order.
-  if (slot.group === 'booster') return [{ id: 'booster', name: L('부스터', 'Booster'), fields: boosterFields, items: boosters.filter(booster => owned(booster.id)) }];
   if (slot.group === 'armor') {
     const list = armors.filter(armor => owned(armor.id));
     return armorWeights.map(weight => ({ id: weight.id, name: WEIGHT_NAMES[weight.id], fields: armorFields, items: list.filter(armor => armor.weight === weight.id) }));
@@ -237,7 +234,7 @@ const passesFilters = (w, skip = '') => PICK_FILTERS.every(filter => filter.key 
 // A filter shows only where it splits the slot's gear (every secondary is one-handed: no chip); its count follows the
 // chosen kind and the other filter.
 function filterChips(slot) {
-  if (slot.stratagem != null || slot.group === 'armor' || slot.group === 'booster') return '';
+  if (slot.stratagem != null || slot.group === 'armor') return '';
   const owned = ownedFilter() || (() => true);
   const list = personalWeapons.filter(w => w.category === slot.group && owned(w.id));
   const inKind = w => !picker.kind || (picker.kind === FAVORITES ? prefs.favorites.has(w.id) : w.type === picker.kind);
@@ -248,7 +245,6 @@ function filterChips(slot) {
 }
 
 function choiceButton(slot, item) {
-  if (boosterById.has(item.id)) return choiceRow(slot, item, nameOf(item.id), boosterText(item) || '');
   if (armorById.has(item.id)) return choiceRow(slot, item, armorName(item), L(`${passiveName(item)} · 장갑 ${item.armorRating}`, `${passiveName(item)} · armor ${item.armorRating}`));
   const personal = weaponById.has(item.id);
   const counted = !personal && core.computable(item.id);
@@ -266,7 +262,7 @@ function choiceRow(slot, item, name, sub) {
 // The starred picks of this slot, across every kind.
 const favoriteGroup = slot => {
   const items = pickerGroups(slot).flatMap(group => group.items.filter(item => prefs.favorites.has(item.id)));
-  return items.length ? { id: FAVORITES, name: L('즐겨찾기', 'Favorites'), fields: item => (weaponById.has(item.id) ? weaponFields(item) : armorById.has(item.id) ? armorFields(item) : boosterById.has(item.id) ? boosterFields(item) : stratagemFields(item)), items } : null;
+  return items.length ? { id: FAVORITES, name: L('즐겨찾기', 'Favorites'), fields: item => (weaponById.has(item.id) ? weaponFields(item) : armorById.has(item.id) ? armorFields(item) : stratagemFields(item)), items } : null;
 };
 
 function pickerList(slot, q) {
@@ -307,7 +303,6 @@ function openPicker(slot) {
     <div class="sheet-content lo-picker">
       <h2 id="sheet-title" style="font-size:20px">${slot.label}</h2>
       ${slot.stratagem != null ? stratagemStrip(slot) : ''}
-      ${slot.stratagem != null ? html`<p class="muted">${L('폭격·센트리·지뢰·탈것도 적 대응 계산에 들어갑니다. 폭격은 호출 횟수로 세고, 넓은 범위에 무작위로 떨어지는 포격은 한 발로 처치되는 적만 셉니다. 센트리·지뢰·탈것은 탄 수로 세고, 자탄과 파편은 20%가 맞는다고 가정합니다. 연막·가스·기절과 피해 없는 배낭은 계산하지 않습니다.', 'Strikes, sentries, mines and vehicles count too. Strikes count in calls, and barrages that scatter shells over an area count only where one shell kills. Sentries, mines and vehicles count rounds, with 20% of submunitions and fragments assumed to hit. Smoke, gas, stun and backpacks with no damage are not counted.')}</p>` : ''}
       ${prefs.ownedOnly ? html`<p class="muted">${L('\'보유 장비만\'이 켜져 있어 체크한 채권과 항목의 장비만 나옵니다.', '\'Owned gear only\' is on: only what is ticked is listed.')}</p>` : ''}
       <label class="field">${icon('search', 16)}<span class="sr-only">${L('검색', 'Search')}</span><input class="input" id="lo-q" type="search" placeholder="${L('이름·코드 검색 — 초성도 됩니다', 'Search by name or code')}" autocomplete="off"></label>
       <div class="chips lo-kinds" id="lo-kinds" role="group" aria-label="${L('종류', 'Kind')}">${kindChips(slot)}</div>
@@ -372,7 +367,7 @@ function setSlot(slot, id) {
 // --- Undo (user request 2026-12-08): the loadout before each change, newest last; the button and Ctrl+Z step back.
 const undoStack = [];
 const MAX_HISTORY = 50;
-const snapshotOf = loadout => ({ p: loadout.p, s: loadout.s, g: loadout.g, ar: loadout.ar || '', b: loadout.b || '', st: [...loadout.st], f: loadout.f });
+const snapshotOf = loadout => ({ p: loadout.p, s: loadout.s, g: loadout.g, ar: loadout.ar || '', st: [...loadout.st], f: loadout.f });
 const sameLoadout = (a, b) => JSON.stringify(snapshotOf(a)) === JSON.stringify(snapshotOf(b));
 function remember() {
   const now = snapshotOf(env.loadout);
@@ -402,10 +397,7 @@ async function rollRandom() {
   // Armor has no rule to meet: any owned set, unless pinned.
   const armorPool = armors.filter(armor => (ownedFilter() || (() => true))(armor.id));
   const ar = pins.has('ar') && env.loadout.ar ? env.loadout.ar : armorPool[Math.floor(Math.random() * armorPool.length)]?.id || '';
-  // A booster neither: any owned one, unless pinned.
-  const boosterPool = boosters.filter(booster => (ownedFilter() || (() => true))(booster.id));
-  const b = pins.has('b') && env.loadout.b ? env.loadout.b : boosterPool[Math.floor(Math.random() * boosterPool.length)]?.id || '';
-  Object.assign(env.loadout, { p: drawn.p, s: drawn.s, g: drawn.g, ar, b, st: drawn.st });
+  Object.assign(env.loadout, { p: drawn.p, s: drawn.s, g: drawn.g, ar, st: drawn.st });
   env.onChange();
   if (drawn.problems.length) env.ctx.toast(L(`고정한 칸 때문에 ${drawn.problems.map(problem => PROBLEM_NAMES[problem]).join(', ')} 조건을 맞추지 못했습니다.`, `With the pinned slots, the ${drawn.problems.map(problem => PROBLEM_NAMES[problem]).join(', ')} rule could not be met.`));
   else if (drawn.gaps) env.ctx.toast(L(`공백 없는 조합을 찾지 못해 공백이 가장 적은 조합(${drawn.gaps}종)을 골랐습니다.`, `No set without gaps turned up; this one has the fewest (${drawn.gaps}).`));
@@ -423,7 +415,7 @@ function loadSaved(item) {
   remember();
   const st = listOf(item.st).slice(0, 4);
   Object.assign(env.loadout, {
-    p: known(item.p, personalIn('primary')), s: known(item.s, personalIn('secondary')), g: known(item.g, personalIn('throwable')), ar: known(item.ar, id => armorById.has(id)), b: known(item.b, id => boosterById.has(id)),
+    p: known(item.p, personalIn('primary')), s: known(item.s, personalIn('secondary')), g: known(item.g, personalIn('throwable')), ar: known(item.ar, id => armorById.has(id)),
     st: [0, 1, 2, 3].map(index => known(st[index], id => stratagemById.has(id))),
     f: typeof item.f === 'string' ? item.f : env.loadout.f,
   });
@@ -578,12 +570,9 @@ async function saveImage(faction, result) {
       c.beginPath(); c.roundRect(x, y, boxW, BOX_H, 12); c.fill(); c.stroke();
       c.fillStyle = color('--text-3', '#77766f'); c.font = `600 15px ${font}`;
       c.fillText(fitText(c, T(slot.label), boxW - 28), x + 14, y + 28);
-      const weaponSrc = id && (weaponImages[id]?.src || armorSrc(id) || boosterSrc(id)), iconSrc = id && !weaponSrc && stratagemIcons[id]?.src;
+      const weaponSrc = id && (weaponImages[id]?.src || armorSrc(id)), iconSrc = id && !weaponSrc && stratagemIcons[id]?.src;
       const image = weaponSrc || iconSrc ? await loadImage(weaponSrc || iconSrc) : null;
-      if (image && boosterById.has(id)) {
-        const size = 100;
-        c.drawImage(image, x + (boxW - size) / 2, y + 47, size, size);
-      } else if (image && iconSrc) {
+      if (image && iconSrc) {
         // A stratagem icon sits on the dark tile the site gives it (.strat-icon).
         const size = 104, ix = x + (boxW - size) / 2, iy = y + 45;
         c.fillStyle = '#141714'; c.beginPath(); c.roundRect(ix, iy, size, size, 6); c.fill();
@@ -596,12 +585,20 @@ async function saveImage(faction, result) {
       c.fillStyle = id ? color('--text', '#1d1d1b') : color('--text-3', '#77766f'); c.font = `700 18px ${font}`; c.textAlign = 'center';
       c.fillText(fitText(c, id ? T(nameOf(id)) : L('비어 있음', 'Empty'), boxW - 24), x + boxW / 2, y + BOX_H - 24);
       c.textAlign = 'left';
+      // The armor's booster in the corner of its box.
+      const booster = id && boosterOfArmor(id), boosterImage = booster ? await loadImage(boosterSrc(booster.id)) : null;
+      if (boosterImage) {
+        c.drawImage(boosterImage, x + boxW - 46, y + 12, 32, 32);
+        c.fillStyle = color('--text-3', '#77766f'); c.font = `600 13px ${font}`; c.textAlign = 'right';
+        c.fillText(fitText(c, T(nameOf(booster.id)), boxW - 60), x + boxW - 14, y + BOX_H - 50);
+        c.textAlign = 'left';
+      }
     }
   }
   if (needs.length) {
     c.fillStyle = color('--text-2', '#4a4a45'); c.font = `600 16px ${font}`;
     const names = needs.map(({ source }) => `${warbondName(source)}${source.id === FREE_WARBOND ? L(' (무료)', ' (free)') : ''}`).join(' · ');
-    c.fillText(fitText(c, `${L('필요한 채권', 'Warbonds needed')}: ${names}`, W - PAD * 2), PAD, HEAD + BOX_H * 2 + GAP + 30);
+    c.fillText(fitText(c, `${L('필요한 채권·항목', 'Warbonds and items needed')}: ${names}`, W - PAD * 2), PAD, HEAD + BOX_H * 2 + GAP + 30);
   }
   const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
   if (!blob) { env.ctx.toast(L('그림을 만들지 못했습니다.', 'Could not make the picture.')); return; }
@@ -825,7 +822,6 @@ export async function renderLoadout(panel, options) {
   const factions = core.loadoutFactions;
   if (!factions.some(f => f.id === env.loadout.f)) env.loadout.f = factions[0].id;
   if (env.loadout.ar && !armorById.has(env.loadout.ar)) env.loadout.ar = '';
-  if (env.loadout.b && !boosterById.has(env.loadout.b)) env.loadout.b = '';
   prunePins();
   const faction = factions.find(f => f.id === env.loadout.f);
   const anyPicked = ['p', 's', 'g'].some(key => env.loadout[key]) || env.loadout.st.some(Boolean);
@@ -892,7 +888,7 @@ function bind(panel) {
     else if (target.dataset.clear) setSlot(slot, '');
     else if (target.dataset.fixSlot) setSlot(slot, target.dataset.fixId);
     else if (target.dataset.loFaction) { remember(); env.loadout.f = target.dataset.loFaction; env.onChange(); }
-    else if (target.hasAttribute('data-lo-reset')) { remember(); Object.assign(env.loadout, { p: '', s: '', g: '', ar: '', b: '', st: ['', '', '', ''] }); env.onChange(); }
+    else if (target.hasAttribute('data-lo-reset')) { remember(); Object.assign(env.loadout, { p: '', s: '', g: '', ar: '', st: ['', '', '', ''] }); env.onChange(); }
     else if (target.hasAttribute('data-lo-undo')) undo();
     else if (target.hasAttribute('data-lo-random')) rollRandom();
     else if (target.dataset.pin) { if (pins.has(target.dataset.pin)) pins.delete(target.dataset.pin); else pins.add(target.dataset.pin); renderLoadout(panelEl, env); }

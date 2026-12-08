@@ -25,7 +25,10 @@ for (const weapon of personalWeapons) {
   const source = field.replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, '$1').trim();
   // The link target decides the kind ([[Campaigns#Celestial Fence|Celestial Fence]] is a campaign); the label is shown.
   const target = field.replace(/\[\[([^|\]]*)(?:\|[^\]]*)?\]\]/g, '$1').trim();
-  const kind = KINDS.find(([test]) => test.test(target))?.[1];
+  // Gear the wiki says went to every Helldiver for good ('all present and future Helldivers', the Constitution) is
+  // owned by all, like starter gear (user decision 2026-12-08).
+  const forEveryone = /all present and future Helldivers/i.test(wikitext.replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, '$1'));
+  const kind = forEveryone ? 'starter' : KINDS.find(([test]) => test.test(target))?.[1];
   if (!kind) throw new Error(`${weapon.id}: unknown source "${source}"`);
   acquisition[weapon.id] = { kind, source };
 }

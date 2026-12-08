@@ -1439,18 +1439,18 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .lo-builder { padding: 14px; display: grid; gap: 12px; }
 /* Slot cards (2026-12-08): the three weapons on a wide row, the four stratagems under them; a head line with the slot
    name and the clear button, a large picture, the name, code and kind, chips, and a link to the item's page. */
-/* Five slots on the first line (weapons, armor, booster), four stratagems on the second: 20 columns. */
-.lo-slots { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 10px; }
-.lo-slot { grid-column: span 4; position: relative; min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); overflow: hidden; }
+.lo-slots { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px; }
+.lo-slot { grid-column: span 3; position: relative; min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); overflow: hidden; }
 .lo-slot:not(.filled) { border-style: dashed; border-color: var(--line-strong); background: transparent; }
 .lo-slot[data-slot-kind="primary"] { box-shadow: inset 0 3px 0 var(--g-primary); }
 .lo-slot[data-slot-kind="secondary"] { box-shadow: inset 0 3px 0 var(--g-secondary); }
 .lo-slot[data-slot-kind="throwable"] { box-shadow: inset 0 3px 0 var(--g-throwable); }
 .lo-slot[data-slot-kind="stratagem"] { box-shadow: inset 0 3px 0 var(--kill); }
 .lo-slot[data-slot-kind="armor"] { box-shadow: inset 0 3px 0 var(--text-3); }
-.lo-slot[data-slot-kind="booster"] { box-shadow: inset 0 3px 0 var(--accent); }
-.lo-slot[data-slot-kind="stratagem"] { grid-column: span 5; }
-.lo-slot-art[data-art="booster"] img { width: 60px; height: 60px; }
+/* The armor's booster under its card (2026-12-08). */
+.lo-slot-booster { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 8px 8px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text-2); font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; min-width: 0; }
+.lo-slot-booster span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lo-slot-booster:hover { color: var(--text); border-color: var(--text-3); }
 .lo-booster-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
 .lo-strip { display: flex; gap: 8px; margin: 2px 0 10px; }
 .lo-strip-slot { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 1px dashed var(--line-strong); border-radius: 8px; background: var(--surface-2); cursor: pointer; }
@@ -1486,6 +1486,8 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .lo-thumb.empty { color: var(--text-3); background: transparent; border: 1px dashed var(--line-strong); }
 .lo-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .lo-actions .segmented button[data-side][aria-pressed="true"] { color: var(--fc); }
+/* The Terminids' orange is faint on the pressed yellow: a darker shade of it (user request 2026-12-08). */
+.lo-actions .segmented button[data-side="terminid"][aria-pressed="true"] { color: color-mix(in srgb, var(--terminid) 55%, #000); }
 .lo-empty { margin-top: 16px; }
 .lo-summary { display: flex; align-items: center; gap: 16px; margin-top: 18px; padding: 14px 16px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
 .lo-score { display: flex; align-items: baseline; gap: 4px; flex: none; }
@@ -1601,7 +1603,7 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 @container page (max-width: 820px) {
   .gear-tabs, .store-tabs { gap: 16px; }
   .gear-tabs button, .store-tabs a { font-size: 22px; }
-  .lo-slot, .lo-slot[data-slot-kind="stratagem"] { grid-column: span 10; }
+  .lo-slot, .lo-slot[data-slot-kind="stratagem"] { grid-column: span 6; }
   .lo-rows { grid-template-columns: 1fr; }
   .lo-row { grid-template-columns: 84px minmax(0, 1fr); }
   .lo-enemy img, .lo-enemy > span { width: 60px; height: 48px; }
@@ -1665,8 +1667,8 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
   .gear-card .en { font-size: 11.5px; }
   .gear-card .stat-row dd { font-size: 13.5px; }
   .gear-traits .badge { height: 20px; padding: 0 6px; font-size: 11px; }
-  .lo-slot, .lo-slot[data-slot-kind="stratagem"] { grid-column: span 10; }
-  .lo-slot[data-slot-kind="primary"] { grid-column: span 20; }
+  .lo-slot, .lo-slot[data-slot-kind="stratagem"] { grid-column: span 6; }
+  .lo-slot[data-slot-kind="primary"] { grid-column: span 12; }
   .stat-row { grid-template-columns: repeat(2, 1fr); }
   .stat-row > div:nth-child(3) { border-left: 0; }
   .stat-row > div:nth-child(n+3) { border-top: 1px solid var(--line); }
