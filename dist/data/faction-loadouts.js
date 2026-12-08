@@ -172,7 +172,7 @@ export const factionLoadouts = {
   'noxious-scavenger': [
     { ...pick('flamethrower', null, '공식 공지 추천 · 근거리 화염', '공식 공지가 녹셔스 스캐빈저에 화염방사기를 권합니다. 물리기 전에 몰려오는 무리를 태우세요.'), adviceOnly: true, fireMultFrom: 'scavenger',
       source: 'https://store.steampowered.com/news/app/553850/view/708913061799398450',
-      limitation: '포자 스캐빈저처럼 참고 시간을 보여 줍니다. 화염 피해 배율은 몸체가 같은 일반 스캐빈저의 배율(0.5)로 계산했습니다. 산탄총과 수류탄도 효과적입니다.' },
+      limitation: '스포어 버스트 스캐빈저처럼 참고 시간을 보여 줍니다. 화염 피해 배율은 몸체가 같은 일반 스캐빈저의 배율(0.5)로 계산했습니다. 산탄총과 수류탄도 효과적입니다.' },
     pick('stalwart', 'body', '몸통 연사 · 이동 재장전', '무리를 넓게 쓸어내며 물러납니다. 물리면 독이 쌓이므로 거리를 유지하세요.'),
     pick('machine-gun', 'body', '몸통 연사 · 정지 재장전', '다가오기 전에 몸통에 연사합니다. 재장전할 때 멈추므로 엄폐를 확보하세요.'),
   ],
@@ -207,7 +207,7 @@ export const factionLoadouts = {
   'nursing-spewer': [
     pick('autocannon', 'head', '머리 직격 · 배낭 필요', '한 발씩 정확히 맞힙니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 합니다.'),
     pick('anti-materiel', 'head', '머리 정밀 · 정지 재장전', '정밀하게 한 발씩 맞힙니다. 반동이 커서 연달아 맞히기 어렵고 재장전할 때 멈춰야 합니다.'),
-    pick('grenade-launcher', 'butt', '엉덩이 폭발 · 폭발 저항 없음', '폭발로 주변 적까지 함께 잡습니다. 포물선으로 날아가니 거리에 맞춰 조준하고, 가까이서는 쏘지 마세요.'),
+    pick('grenade-launcher', 'butt', '후방 복부 폭발 · 폭발 저항 없음', '폭발로 주변 적까지 함께 잡습니다. 포물선으로 날아가니 거리에 맞춰 조준하고, 가까이서는 쏘지 마세요.'),
   ],
   'stalker': [
     pick('autocannon', 'head', '머리 직격 · 배낭 필요', '한 발씩 정확히 맞힙니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 합니다.'),

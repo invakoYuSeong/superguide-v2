@@ -702,8 +702,8 @@
     "en": "It gains armor starting at Difficulty 6."
    },
    {
-    "ko": "엉덩이에 치명타를 맞으면 터져 주변 테르미니드와 헬다이버에게 피해를 줍니다. 엉덩이가 남은 채 죽은 개체도 피해를 더 주면 터질 수 있습니다.",
-    "en": "A lethal shot to its butt makes it explode, damaging nearby Terminids and Helldivers. A corpse with its butt intact can still explode with enough damage."
+    "ko": "후방 복부에 치명타를 맞으면 터져 주변 테르미니드와 헬다이버에게 피해를 줍니다. 죽은 개체의 후방 복부를 터트리면 터질 수 있습니다.",
+    "en": "A lethal shot to its rear abdomen makes it explode, damaging nearby Terminids and Helldivers. A corpse can still explode if its rear abdomen is burst."
    },
    {
     "ko": "다리를 부술 때마다 점점 더 느려집니다.",
@@ -734,7 +734,7 @@
     "en": "The head and mouth take bullets well and die to a few shots. The same approach as for the Nursing Spewer works."
    },
    {
-    "ko": "후방 복부(엉덩이)는 유탄이나 오토캐넌 같은 폭발 무기가 아니면 효율이 매우 낮으니 쏘지 마세요.",
+    "ko": "후방 복부는 유탄이나 오토캐넌 같은 폭발 무기가 아니면 효율이 매우 낮으니 쏘지 마세요.",
     "en": "Unless you have explosive weapons such as a grenade launcher or the Autocannon, the rear abdomen (butt) is very inefficient, so do not shoot it."
    }
   ]
@@ -847,7 +847,7 @@
     "en": "Up close it attacks with its front legs."
    },
    {
-    "ko": "엉덩이를 부수거나 몸통 장갑을 떼어 내면 느려지고 피를 흘리다 죽습니다.",
+    "ko": "후방 복부를 부수거나 몸통 장갑을 떼어 내면 느려지고 피를 흘리다 죽습니다.",
     "en": "Destroying its rear or blowing off its torso armor cripples it, slowing it and making it bleed out."
    }
   ],
@@ -2848,7 +2848,7 @@
     "en": "The head and mouth take bullets well and die to a few shots. The same approach as for the Nursing Spewer works."
    },
    {
-    "ko": "후방 복부(엉덩이)는 유탄이나 오토캐넌 같은 폭발 무기가 아니면 효율이 매우 낮으니 쏘지 마세요.",
+    "ko": "후방 복부는 유탄이나 오토캐넌 같은 폭발 무기가 아니면 효율이 매우 낮으니 쏘지 마세요.",
     "en": "Unless you have explosive weapons such as a grenade launcher or the Autocannon, the rear abdomen (butt) is very inefficient, so do not shoot it."
    }
   ]
@@ -2893,7 +2893,7 @@
     "en": "A well-placed grenade near or under it often kills it outright or nearly so. The Impact grenade is especially effective."
    },
    {
-    "ko": "후방 복부(엉덩이)는 내구도가 높아 총탄이 잘 통하지 않지만, 폭발 피해 저항이 없어 폭발·플라스마 무기는 잘 통합니다.",
+    "ko": "후방 복부는 내구도가 높아 총탄이 잘 통하지 않지만, 폭발 피해 저항이 없어 폭발·플라스마 무기는 잘 통합니다.",
     "en": "Its rear abdomen (butt) has high durability, so bullets do little, but it has no explosive damage resistance, so explosive and plasma weapons work well."
    },
    {
@@ -3332,7 +3332,7 @@
     "en": "The chest is armor 3, but the head and stomach are armor 1. A headshot from the Verdict or Diligence can kill it in one shot, and the stomach is a more consistent target."
    },
    {
-    "ko": "익스플로딩 크로스보우는 흉부에 2발이면 대개 처치하고, 폭발 무기로 엉덩이와 다리를 노리면 빠르게 부술 수 있습니다. 퍼니셔 계열로 계속 비틀거리게 하는 것도 좋습니다.",
+    "ko": "익스플로딩 크로스보우는 흉부에 2발이면 대개 처치하고, 폭발 무기로 후방 복부와 다리를 노리면 빠르게 부술 수 있습니다. 퍼니셔 계열로 계속 비틀거리게 하는 것도 좋습니다.",
     "en": "The Exploding Crossbow usually kills it with 2 shots to the chest, and explosive weapons aimed at the hips and legs take it apart quickly. Keeping it staggered with Punisher variants also works."
    }
   ]

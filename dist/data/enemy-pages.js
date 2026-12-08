@@ -666,7 +666,7 @@ export const enemyPages = {
   "tactics": [
    "약점은 머리입니다. 장갑이 가벼워 모든 무기로 피해를 줄 수 있고, 지원 무기로는 특히 빨리 처치합니다.",
    "몸 밑이나 가까이에 수류탄을 잘 던지면 한 번에 처치하거나 거의 죽일 수 있습니다. 충격 수류탄이 특히 효과적입니다.",
-   "후방 복부(엉덩이)는 내구도가 높아 총탄이 잘 통하지 않지만, 폭발 피해 저항이 없어 폭발·플라스마 무기는 잘 통합니다.",
+   "후방 복부는 내구도가 높아 총탄이 잘 통하지 않지만, 폭발 피해 저항이 없어 폭발·플라스마 무기는 잘 통합니다.",
    "퍼니셔나 아크 발사기처럼 경직을 주는 무기로 토하는 공격을 끊을 수 있습니다."
   ],
   "tacticsEn": [
@@ -700,14 +700,14 @@ export const enemyPages = {
    "다가오다가 11~20m에서 담즙을 뱉고, 10m에서는 앞다리로 공격합니다.",
    "난이도 6부터는 약 30m에서 담즙 폭탄 2발을 하늘로 쏘며, 헬다이버 위로 떨어져 터질 수 있습니다.",
    "난이도 6부터 장갑이 생깁니다.",
-   "엉덩이에 치명타를 맞으면 터져 주변 테르미니드와 헬다이버에게 피해를 줍니다. 엉덩이가 남은 채 죽은 개체도 피해를 더 주면 터질 수 있습니다.",
+   "후방 복부에 치명타를 맞으면 터져 주변 테르미니드와 헬다이버에게 피해를 줍니다. 죽은 개체의 후방 복부를 터트리면 터질 수 있습니다.",
    "다리를 부술 때마다 점점 더 느려집니다."
   ],
   "behaviorEn": [
    "Approaches and spits bile at 11~20m, switching to front-leg attacks at 10m.",
    "Starting at Difficulty 6, at around 30m it lobs two bile bombs into the air that can fall and explode on Helldivers.",
    "It gains armor starting at Difficulty 6.",
-   "A lethal shot to its butt makes it explode, damaging nearby Terminids and Helldivers. A corpse with its butt intact can still explode with enough damage.",
+   "A lethal shot to its rear abdomen makes it explode, damaging nearby Terminids and Helldivers. A corpse can still explode if its rear abdomen is burst.",
    "Each leg destroyed slows it down further."
   ],
   "tactics": [
@@ -724,7 +724,7 @@ export const enemyPages = {
   ],
   "tips": [
    "머리와 입은 총탄도 잘 박혀 몇 발이면 죽습니다. 너싱 스퓨어와 같은 방법이 통합니다.",
-   "후방 복부(엉덩이)는 유탄이나 오토캐넌 같은 폭발 무기가 아니면 효율이 매우 낮으니 쏘지 마세요."
+   "후방 복부는 유탄이나 오토캐넌 같은 폭발 무기가 아니면 효율이 매우 낮으니 쏘지 마세요."
   ],
   "tipsEn": [
    "The head and mouth take bullets well and die to a few shots. The same approach as for the Nursing Spewer works.",
@@ -798,7 +798,7 @@ export const enemyPages = {
   ],
   "tips": [
    "머리와 입은 총탄도 잘 박혀 몇 발이면 죽습니다. 너싱 스퓨어와 같은 방법이 통합니다.",
-   "후방 복부(엉덩이)는 유탄이나 오토캐넌 같은 폭발 무기가 아니면 효율이 매우 낮으니 쏘지 마세요."
+   "후방 복부는 유탄이나 오토캐넌 같은 폭발 무기가 아니면 효율이 매우 낮으니 쏘지 마세요."
   ],
   "tipsEn": [
    "The head and mouth take bullets well and die to a few shots. The same approach as for the Nursing Spewer works.",
@@ -908,7 +908,7 @@ export const enemyPages = {
    "버그 출몰에서 나온 개체는 바로 주변 헬다이버를 찾아 짓밟으려 합니다.",
    "한 번 돌진하면 헬다이버를 지나치거나 단단한 지형이나 다른 차저에 부딪힐 때까지 멈추지 않습니다. 맞으면 넘어지거나 날아가고, 충격 효과를 받는 경우가 많습니다.",
    "가까이 있으면 앞다리로 공격합니다.",
-   "엉덩이를 부수거나 몸통 장갑을 떼어 내면 느려지고 피를 흘리다 죽습니다."
+   "후방 복부를 부수거나 몸통 장갑을 떼어 내면 느려지고 피를 흘리다 죽습니다."
   ],
   "behaviorEn": [
    "Outside Bug Breaches it usually stands still and turns toward Helldiver movement or sounds. A roar signals its attack, often followed right away by a charge.",
@@ -2093,7 +2093,7 @@ export const enemyPages = {
    "멀리서도 정확하고 위험하며, 로켓에 쓰러지면 다른 오토마톤에게 무방비가 됩니다. 언제나 먼저 처치할 대상입니다.",
    "급할 때는 어떤 무기로든 로켓 포드를 부수면 일반 데버스테이터와 다름없어집니다. 두꺼운 엄폐물에서 들락날락하며 로켓을 낭비하게 할 수도 있습니다.",
    "흉부는 장갑 3이지만 머리와 복부는 장갑 1입니다. 버딕트·딜리전스로 머리를 맞히면 한 발에 처치할 수 있고, 복부를 노리면 더 안정적입니다.",
-   "익스플로딩 크로스보우는 흉부에 2발이면 대개 처치하고, 폭발 무기로 엉덩이와 다리를 노리면 빠르게 부술 수 있습니다. 퍼니셔 계열로 계속 비틀거리게 하는 것도 좋습니다."
+   "익스플로딩 크로스보우는 흉부에 2발이면 대개 처치하고, 폭발 무기로 후방 복부와 다리를 노리면 빠르게 부술 수 있습니다. 퍼니셔 계열로 계속 비틀거리게 하는 것도 좋습니다."
   ],
   "tacticsEn": [
    "It is accurate and deadly even at range, and being knocked down by its rockets leaves you open to other Automatons. Always treat it as a top priority.",
