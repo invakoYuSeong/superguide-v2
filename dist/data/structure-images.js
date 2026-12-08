@@ -154,6 +154,21 @@ export const pickerStructureImages = {
     "sha256": "233742a10ca247a3aae82e57074db41f3c228e9a757fa0d9a962443d2dfc845a",
     "kind": "game"
   },
+  "overship": {
+    "src": "./assets/pickers/structure-overship.svg",
+    "title": "Take Down Overship Mission Icon.svg",
+    "source": "https://helldivers.wiki.gg/wiki/File:Take_Down_Overship_Mission_Icon.svg",
+    "originalUrl": "https://helldivers.wiki.gg/images/Take_Down_Overship_Mission_Icon.svg?72af9c",
+    "assetUrl": "https://helldivers.wiki.gg/images/Take_Down_Overship_Mission_Icon.svg?72af9c",
+    "width": 512,
+    "height": 512,
+    "sha256": "fefb49f5b024accf29065d8d177610113c8cb74e0cd64f497368ed050d6cfedb",
+    "retrievedAt": "2026-12-09",
+    "uploader": "Dogo314",
+    "license": "",
+    "kind": "map",
+    "note": "임무 표식"
+  },
   "warp-ship": {
     "src": "./assets/pickers/faction-illuminate.svg",
     "title": "Illuminate Icon.svg",

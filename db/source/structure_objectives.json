@@ -19,6 +19,7 @@
   "terrorist-memorial": [{ "page": "Erase Terrorist Memorials", "game": "ERASE TERRORIST MEMORIALS", "kind": "tactical" }],
   "transmission-network": [{ "page": "Destroy Transmission Network", "game": "DESTROY TRANSMISSION NETWORK", "kind": "main" }, { "page": "Destroy Transmission Network", "game": "DESTROY TRANSMISSION NETWORK", "kind": "tactical" }],
   "cooling-tower": [{ "page": "Halt Cyborg Production", "game": "HALT CYBORG PRODUCTION", "kind": "main" }],
+  "overship": [{ "page": "Take Down Overship", "game": "TAKE DOWN OVERSHIP", "kind": "main" }],
   "warp-ship": [{ "page": "Blitz: Destroy Illuminate Warp Ships", "game": "DESTROY ILLUMINATE WARP SHIPS", "kind": "main", "keyword": "Warp Ship" }],
   "warp-gate": [{ "page": "Blitz: Destroy Illuminate Warp Gateways", "game": "DESTROY WARP GATEWAYS", "kind": "main" }],
   "disruptor-psu": [{ "page": "Cognitive Disruptor", "game": "COGNITIVE DISRUPTOR", "kind": "tactical", "keyword": "Cognitive Disruptor PSU" }],

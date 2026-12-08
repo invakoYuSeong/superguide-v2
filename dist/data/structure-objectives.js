@@ -264,6 +264,17 @@ export const structureObjectives = {
    "revision": 130623
   }
  ],
+ "overship": [
+  {
+   "name": "오버쉽 파괴",
+   "en": "TAKE DOWN OVERSHIP",
+   "kind": "main",
+   "min": 1,
+   "max": 10,
+   "wiki": "https://helldivers.wiki.gg/wiki/Take_Down_Overship",
+   "revision": 136576
+  }
+ ],
  "warp-ship": [
   {
    "name": "일루미닛 워프 함선 파괴하기",
