@@ -29,9 +29,10 @@
   --break: #95c8ec;      --break-soft: rgba(149, 200, 236, .13);
   --blocked: #f9947d;    --blocked-soft: rgba(249, 148, 125, .13);
   --unknown: #8f988c;    --unknown-soft: rgba(143, 152, 140, .13);
-  --terminid: #ffae3d;
-  --automaton: #ff5d55;
-  --illuminate: #ab8cff;
+  /* Faction colours as the Namu Wiki faction pages write them (user request 2026-12-08). */
+  --terminid: #ffc100;
+  --automaton: #fe6d72;
+  --illuminate: #da9fff;
   /* Stratagem categories in the hues of their in-game permit (offensive vermilion, defensive green, supply sky
      blue, mission yellow), shades apart within a family (user decision 2026-11-23). */
   --c-support: #5ab4ff; --c-orbital: #f0604a; --c-eagle: #ff9a7a; --c-defense: #8fd16a;
@@ -1060,6 +1061,9 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .structure-tiles .tile img { width: 48px; height: 48px; }
 .structure-tiles .tile b { font-size: 15px; white-space: nowrap; }
 .structure-tiles .tile small { font-size: 12.5px; white-space: nowrap; }
+/* The mission's Hellbomb, small at the tile's right (user request 2026-12-08). */
+.structure-tiles .tile:has(.tile-hellbomb) { grid-template-columns: 48px minmax(0, 1fr) 24px; }
+.structure-tiles .tile img.tile-hellbomb { width: 24px; height: 24px; padding: 2px; align-self: center; background: #1d1f1a; border-radius: 3px; }
 .tile { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; padding: 10px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
 .tile:hover { border-color: var(--line-strong); }
 .tile[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--accent-soft); }
