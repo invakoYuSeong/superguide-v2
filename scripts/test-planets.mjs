@@ -131,14 +131,15 @@ for (const [id, image] of Object.entries(hazardImages)) {
   const bytes = await readFile(new URL(`../dist/${image.src.slice(2)}`, import.meta.url));
   ok(bytes.length <= 12_000 && createHash('sha256').update(bytes).digest('hex') === image.sha256, `${id}: thumbnail changed or over 12 KB (run scripts/tools/fetch-hazard-images.py)`);
 }
-// Hazard model pictures (scripts/tools/hazard-renders.py): every one is for a listed hazard, has a small picture for its
-// card, and every file exists.
+// Hazard model pictures (scripts/tools/hazard-renders.py) and scene pictures (scripts/tools/hazard-scenes.py): every one
+// is for a listed hazard, has a small picture for its card, and every file exists.
 {
   const { hazardRenders, hazardThumbs } = await import('../dist/data/hazard-renders.js');
+  const { hazardScenes, sceneThumbs } = await import('../dist/data/hazard-scenes.js');
   const exists = src => readFile(new URL(`../dist/${src.slice(2)}`, import.meta.url)).then(() => true, () => false);
-  for (const [id, models] of Object.entries(hazardRenders)) {
+  for (const [renders, thumbs] of [[hazardRenders, hazardThumbs], [hazardScenes, sceneThumbs]]) for (const [id, models] of Object.entries(renders)) {
     ok(planets.hazards.some(hazard => hazard.id === id), `hazard-renders.js: unknown hazard ${id}`);
-    ok(hazardThumbs[id] && await exists(hazardThumbs[id][0]), `${id}: missing card picture`);
+    ok(thumbs[id] && await exists(thumbs[id][0]), `${id}: missing card picture`);
     for (const [model, shots] of models) for (const [view, src] of shots) ok(await exists(src), `${id} ${model} ${view}: missing ${src}`);
   }
 }

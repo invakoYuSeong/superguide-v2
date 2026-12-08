@@ -5,6 +5,7 @@ import { planetTimeScales } from '../../data/planet-time.js';
 import { biomeImages } from '../../data/biome-images.js';
 import { hazardImages } from '../../data/hazard-images.js';
 import { hazardRenders, hazardThumbs } from '../../data/hazard-renders.js';
+import { hazardScenes, sceneThumbs } from '../../data/hazard-scenes.js';
 import { html, render, raw, $, $$, badge, external, icon } from '../dom.js';
 import { L, T, lang } from '../../core/i18n.js';
 
@@ -43,8 +44,10 @@ const ICON_OF = {
 };
 // Environmental hazards show their game model's quarter view (hazard-renders.js, user request 2026-12-07), which opens
 // all the model's pictures large, or else a square photo from their wiki page (hazard-images.js), in the icon slot.
+// Lava and the Lava Geyser show game scenes instead (hazard-scenes.js, user request 2026-12-08), opened the same way.
+const thumbOf = id => sceneThumbs[id] ?? hazardThumbs[id];
 const hazardZoom = item => L(`${title(item)} 이미지 크게 보기`, `View ${title(item)} large`);
-const effectIcon = item => hazardThumbs[item.id] ? html`<button class="info-icon render" type="button" data-hazard-pictures="${item.id}" aria-label="${hazardZoom(item)}" title="${hazardZoom(item)}"><img src="${hazardThumbs[item.id][0]}" alt="" width="${hazardThumbs[item.id][1]}" height="${hazardThumbs[item.id][2]}" loading="lazy" decoding="async"><span class="zoom-mark" aria-hidden="true">${icon('expand', 12)}</span></button>`
+const effectIcon = item => thumbOf(item.id) ? html`<button class="info-icon render" type="button" data-hazard-pictures="${item.id}" aria-label="${hazardZoom(item)}" title="${hazardZoom(item)}"><img src="${thumbOf(item.id)[0]}" alt="" width="${thumbOf(item.id)[1]}" height="${thumbOf(item.id)[2]}" loading="lazy" decoding="async"><span class="zoom-mark" aria-hidden="true">${icon('expand', 12)}</span></button>`
   : hazardImages[item.id] ? html`<span class="info-icon photo"><img src="${hazardImages[item.id].src}" alt="" width="64" height="64" loading="lazy" decoding="async"></span>`
   : item.icon ? html`<span class="info-icon"><img src="${item.icon.src}" alt="" width="56" height="56" loading="lazy" decoding="async"></span>`
   : ICON_OF[item.id] ? html`<span class="info-icon drawn" aria-hidden="true">${icon(ICON_OF[item.id], 30)}</span>` : html`<span class="info-icon" aria-hidden="true"></span>`;
@@ -178,14 +181,14 @@ function statusTab() {
 // A hazard's pictures in the side sheet, as on the Demolition tab: one model and one view at a time by tabs. Views:
 // quarter view (45 degrees round, from above), front, side, half side (45 degrees round, eye level); the Lava Pits
 // have only the quarter view, and no view tabs.
-const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view') };
+const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view'), scene: L('장면', 'Scene') };
 function openPictures(item) {
-  const models = hazardRenders[item.id], name = title(item);
+  const scenes = hazardScenes[item.id], models = scenes ?? hazardRenders[item.id], name = title(item);
   const views = Object.keys(VIEW_NAMES).filter(view => models.some(([, shots]) => shots.some(shot => shot[0] === view))), first = views[0];
   ctx.openSheet(html`<div class="sheet-top"><span>${name} · ${L('2D 이미지', '2D images')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
     <div class="sheet-content image-viewer render-gallery"><h2 id="sheet-title" style="font-size:20px">${name}</h2>
       <div class="demo-images-body" data-model="0" data-view="${first}">
-        ${models.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${models.map((model, i) => html`<button type="button" data-render-model="${i}" aria-pressed="${i === 0}">${L(`모델 ${i + 1}`, `Model ${i + 1}`)}</button>`)}</div>` : ''}
+        ${models.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${models.map((model, i) => html`<button type="button" data-render-model="${i}" aria-pressed="${i === 0}">${scenes ? L(`장면 ${i + 1}`, `Scene ${i + 1}`) : L(`모델 ${i + 1}`, `Model ${i + 1}`)}</button>`)}</div>` : ''}
         ${views.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('구도', 'View')}">${views.map(view => html`<button type="button" data-render-view="${view}" aria-pressed="${view === first}">${VIEW_NAMES[view]}</button>`)}</div>` : ''}
         ${models.map(([, shots], i) => shots.map(([view, src, width, height]) => html`<figure data-model="${i}" data-view="${view}"${i === 0 && view === first ? '' : raw(' hidden')}><img src="${src}" alt="${name} · ${VIEW_NAMES[view]}" width="${width}" height="${height}" decoding="async"></figure>`))}
       </div></div>`, { wide: true, label: L(`${name} 2D 이미지`, `${name} 2D images`) });
