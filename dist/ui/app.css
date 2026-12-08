@@ -1063,8 +1063,10 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .structure-tiles .tile b { font-size: 15px; white-space: nowrap; }
 .structure-tiles .tile small { font-size: 12.5px; white-space: nowrap; }
 /* The mission's Hellbomb, small at the tile's right (user request 2026-12-08). */
-.structure-tiles .tile:has(.tile-hellbomb) { grid-template-columns: 48px minmax(0, 1fr) 24px; }
-.structure-tiles .tile img.tile-hellbomb { width: 24px; height: 24px; padding: 2px; align-self: center; background: #1d1f1a; border-radius: 3px; }
+/* At the bottom line, beside the short force line, so a long name above never runs into it. */
+.structure-tiles .tile:has(.tile-hellbomb) { grid-template-columns: 48px minmax(0, 1fr) 18px; }
+.tile-hellbomb { width: 18px; height: 18px; align-self: end; margin-bottom: 1px; background: var(--text-2);
+  -webkit-mask: url('../assets/icons/hellbomb-line.png') center / contain no-repeat; mask: url('../assets/icons/hellbomb-line.png') center / contain no-repeat; }
 .tile { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; padding: 10px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
 .tile:hover { border-color: var(--line-strong); }
 .tile[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--accent-soft); }
