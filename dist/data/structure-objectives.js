@@ -307,5 +307,16 @@ export const structureObjectives = {
    "wiki": "https://helldivers.wiki.gg/wiki/Destroy_Exospire",
    "revision": 142853
   }
+ ],
+ "void-blossom": [
+  {
+   "name": "독성 수분 억제하기",
+   "en": "SUPPRESS TOXIC POLLINATION",
+   "kind": "main",
+   "min": 3,
+   "max": 10,
+   "wiki": "https://helldivers.wiki.gg/wiki/Blitz:_Suppress_Toxic_Pollination",
+   "revision": 131914
+  }
  ]
 };
