@@ -114,12 +114,14 @@ class Model3d extends Base {
     if (this.built) return;
     this.built = true;
     const files = JSON.parse(this.dataset.files || '[]');
+    // Tab names given by the page (the enemy's states, user request 2026-12-08), else 'Type n'.
+    const names = JSON.parse(this.dataset.names || '[]');
     this.folder = this.dataset.folder || 'structure-models';
     this.ground = 'ground' in this.dataset;
     this.highlight = this.dataset.highlight ? new Set(JSON.parse(this.dataset.highlight)) : null;
     this.cover = new Set(JSON.parse(this.dataset.cover || '[]'));
     this.glass = new Set(JSON.parse(this.dataset.glass || '[]'));
-    this.innerHTML = `<div class="model-3d-head">${files.length > 1 ? `<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${files.map((_, i) => `<button type="button" data-model="${i}" aria-pressed="${i === 0}">${L(`모델 ${i + 1}`, `Model ${i + 1}`)}</button>`).join('')}</div>` : ''}
+    this.innerHTML = `<div class="model-3d-head">${files.length > 1 ? `<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${files.map((_, i) => `<button type="button" data-model="${i}" aria-pressed="${i === 0}">${names[i] ?? L(`타입 ${i + 1}`, `Type ${i + 1}`)}</button>`).join('')}</div>` : ''}
       <span class="caption">${L('좌클릭 드래그로 회전, 우클릭 드래그로 이동, 휠로 확대', 'Left-drag to rotate, right-drag to pan, wheel to zoom')}</span></div>
       <div class="model-3d-host"></div><p class="caption model-3d-note" hidden></p>`;
     const host = this.querySelector('.model-3d-host');

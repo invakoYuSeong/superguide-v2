@@ -8,9 +8,10 @@ import { enemyAnatomy } from '../../data/enemy-anatomy.js';
 import { enemyModelParts, enemyRowModels, enemyModelVariants } from '../../data/enemy-model-parts.js';
 import { rowPhoto } from '../../core/anatomy.js';
 import { num, pct, josa } from '../../core/explain.js';
-import { html, raw, icon, badge, external } from '../dom.js';
+import { html, raw, icon, badge, external, escape } from '../dom.js';
 import { tipLabel } from '../tips.js';
 import { L, T, lang } from '../../core/i18n.js';
+import { modelTabName } from './enemy-model-names.js';
 
 // "Part info": the enemy's wiki Anatomy table row for row (enemy-anatomy.js, built from the wiki
 // snapshot and checked against the calculation by scripts/test-enemy-anatomy.mjs), with the wiki's
@@ -306,7 +307,8 @@ function modelZones(enemy, layers, row) {
 // decision 2026-12-07); a part carried by another model shows that one alone.
 function filesAttr(enemy, file) {
   const looks = file === enemyModelParts[enemy.id]?.[0] ? enemyModelVariants[enemy.id] ?? [] : [];
-  return raw(` data-files='${JSON.stringify([file, ...looks])}'`);
+  const files = [file, ...looks];
+  return raw(` data-files='${JSON.stringify(files)}' data-names='${escape(JSON.stringify(files.map((_, i) => modelTabName(enemy.id, i))))}'`);
 }
 
 // Main rows painted green where the model's zones only feed the main health (user request 2026-12-03: the Stingray's
