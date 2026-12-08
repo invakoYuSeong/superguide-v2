@@ -125,7 +125,7 @@ export function partInfo(enemy, partsOpen = false) {
       <thead><tr><th scope="col">${L('위치', 'Location')}</th>${ANATOMY_COLUMNS.map(([, label, tip]) => html`<th scope="col">${tipLabel(label, tip)}</th>`)}</tr></thead>
       <tbody>${rows}</tbody>
     </table></div>
-    <p class="sources">${external(`${enemy.source}#Anatomy`, L('위키 Anatomy', 'Wiki Anatomy'))}</p>
+    ${table.game ? '' : html`<p class="sources">${external(`${enemy.source}#Anatomy`, L('위키 Anatomy', 'Wiki Anatomy'))}</p>`}
   </details>`;
 }
 
@@ -388,6 +388,6 @@ export function anatomySheet(enemy, index) {
         : html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${name} — 색칠된 영역이 이 부위`, `${T(enemy.name)} ${row.name} — the colored area is this part`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${external(photo.source, L('위키 원본 이미지', 'Original wiki image'))}</span></figure>`], ['model', L('3D 모델', '3D model'), anatomyModel(enemy, row)]])
         : html`${html`<p class="faint">${L('이 부위의 이미지가 없습니다.', 'No image of this part.')}</p>`}${anatomyModel(enemy, row)}`}
       <dl class="anatomy-facts">${ANATOMY_COLUMNS.slice(1).map(([key, label, tip]) => html`<div><dt>${label}</dt><dd><b>${cells[key]}</b><p>${tip}</p></dd></div>`)}</dl>
-      <p class="sources" style="margin-top:12px">${external(`${enemy.source}#Anatomy`, L('위키 Anatomy', 'Wiki Anatomy'))}</p></div>`,
+      ${enemyAnatomy[enemy.id]?.game ? '' : html`<p class="sources" style="margin-top:12px">${external(`${enemy.source}#Anatomy`, L('위키 Anatomy', 'Wiki Anatomy'))}</p>`}</div>`,
   };
 }

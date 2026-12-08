@@ -1,5 +1,14 @@
 #build	26926980
-#note	Official strings (US English -> Korean) of a newer game build that game_strings_ko.tsv does not have yet (game 8.0.0: the Helldrivers warbond's boosters). Read after game_strings_ko.tsv, only for strings it lacks; drop these lines once the table is imported from this build.
+#note	Official strings (US English -> Korean) of a newer game build that game_strings_ko.tsv does not have yet (game 8.0.0: the Helldrivers warbond, the new enemies and missions). Read after game_strings_ko.tsv, only for strings it lacks; drop these lines once the table is imported from this build.
 FRV Support: Gunner	고속 정찰 차량 지원: 포격
 FRV Support: Incinerator	고속 정찰 차량 지원: 소각형
 FRV Support: Supply	고속 정찰 차량 지원: 보급
+KDM-763 Pacesetter	KDM-763 페이스세터
+KDM-73 DRAGOON	KDM-73 용기병
+Shear	전단기
+Hive	하이브
+CYBORG HOUND	사이보그 하운드
+AUTONOMOUS STRAFER	자율 기총소사기
+Fleet Carrier	함대 항모
+TAKE DOWN FLEET CARRIERS	함대 항모 격추
+NEUTRALIZE COMMAND SITE	지휘 거점 무력화

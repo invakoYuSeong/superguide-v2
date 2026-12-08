@@ -4274,6 +4274,121 @@ export const enemyAnatomy = {
    }
   ]
  },
+ "cyborg-hound": {
+  "page": "Cyborg Hound",
+  "revision": null,
+  "game": true,
+  "rows": [
+   {
+    "name": "Main",
+    "role": "main",
+    "part": "body",
+    "hp": 420,
+    "armor": 0,
+    "durability": 40,
+    "exdr": 0,
+    "toMain": null,
+    "cap": null,
+    "bleed": null,
+    "fatal": "yes",
+    "images": []
+   },
+   {
+    "name": "Head",
+    "part": "head",
+    "hp": 150,
+    "armor": 2,
+    "durability": 0,
+    "exdr": 100,
+    "toMain": 100,
+    "cap": null,
+    "bleed": null,
+    "fatal": "yes",
+    "images": []
+   },
+   {
+    "name": "Torso",
+    "part": "torso",
+    "hp": 420,
+    "armor": 2,
+    "durability": 0,
+    "exdr": 100,
+    "toMain": 100,
+    "cap": null,
+    "bleed": null,
+    "fatal": "no",
+    "images": []
+   },
+   {
+    "name": "Spine",
+    "part": "spine",
+    "hp": 300,
+    "armor": 1,
+    "durability": 10,
+    "exdr": 100,
+    "toMain": 75,
+    "cap": null,
+    "bleed": null,
+    "fatal": "yes",
+    "images": []
+   },
+   {
+    "name": "Front Legs",
+    "count": 2,
+    "part": "front-leg",
+    "hp": 200,
+    "armor": 2,
+    "durability": 0,
+    "exdr": 100,
+    "toMain": 100,
+    "cap": null,
+    "bleed": null,
+    "fatal": "no",
+    "images": []
+   },
+   {
+    "name": "Rear Legs",
+    "count": 2,
+    "part": "rear-leg",
+    "hp": 200,
+    "armor": 2,
+    "durability": 0,
+    "exdr": 100,
+    "toMain": 100,
+    "cap": null,
+    "bleed": null,
+    "fatal": "no",
+    "images": []
+   },
+   {
+    "name": "Tail",
+    "part": "tail",
+    "hp": 10,
+    "armor": 2,
+    "durability": 0,
+    "exdr": 100,
+    "toMain": 100,
+    "cap": null,
+    "bleed": null,
+    "fatal": "no",
+    "images": []
+   },
+   {
+    "name": "Shoulder and Thigh Plates",
+    "count": 4,
+    "part": "pad",
+    "hp": 20,
+    "armor": 0,
+    "durability": 0,
+    "exdr": 100,
+    "toMain": 100,
+    "cap": null,
+    "bleed": null,
+    "fatal": "no",
+    "images": []
+   }
+  ]
+ },
  "commissar": {
   "page": "Commissar",
   "revision": 138835,
@@ -8001,6 +8116,67 @@ export const enemyAnatomy = {
      "Gunship Rear Engines 1.png",
      "Gunship Rear Engines 2.png"
     ]
+   }
+  ]
+ },
+ "autonomous-strafer": {
+  "page": "Autonomous Strafer",
+  "revision": null,
+  "game": true,
+  "rows": [
+   {
+    "name": "Main",
+    "role": "main",
+    "part": "body",
+    "hp": 1200,
+    "armor": 3,
+    "durability": 70,
+    "exdr": 0,
+    "toMain": null,
+    "cap": null,
+    "bleed": null,
+    "fatal": "yes",
+    "images": []
+   },
+   {
+    "name": "Fuselage",
+    "part": "fuselage",
+    "hp": 800,
+    "armor": 3,
+    "durability": 0,
+    "exdr": 100,
+    "toMain": 100,
+    "cap": null,
+    "bleed": null,
+    "fatal": "yes",
+    "images": []
+   },
+   {
+    "name": "Wings",
+    "count": 2,
+    "part": "wing",
+    "hp": 300,
+    "armor": 3,
+    "durability": 0,
+    "exdr": 100,
+    "toMain": 100,
+    "cap": null,
+    "bleed": null,
+    "fatal": "yes",
+    "images": []
+   },
+   {
+    "name": "Tail",
+    "part": "tail",
+    "hp": 500,
+    "armor": 3,
+    "durability": 0,
+    "exdr": 100,
+    "toMain": 100,
+    "cap": null,
+    "bleed": null,
+    "fatal": "yes",
+    "images": []
    }
   ]
  },

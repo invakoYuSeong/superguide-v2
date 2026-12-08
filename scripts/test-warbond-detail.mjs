@@ -57,7 +57,7 @@ for (const armor of armors.filter(a => a.source.kind === 'warbond')) {
   ok(content.includes('data-wb-item-close') && !content.includes('id="sheet-title"'), `${value}: shares the item-pane toolbar`);
   armorLinks++;
 }
-eq(armorLinks, 64, 'every warbond armor set opens in the item pane');
+eq(armorLinks, 66, 'every warbond armor set opens in the item pane');
 eq(resolveWarbondItem('helldivers-mobilize', 'armor/ac-2-obedient'), null, 'armor from another warbond is ignored');
 eq(resolveWarbondItem('castellans-creed', 'armor/tg-8-sharpshooter')?.id, 'tg-8-sharpshooter', 'tile names ending in " Armor" still match');
 eq(parseRoute('#/gear?tab=armor&a=tg-8-sharpshooter').query.a, 'tg-8-sharpshooter', 'armor focus survives the route');

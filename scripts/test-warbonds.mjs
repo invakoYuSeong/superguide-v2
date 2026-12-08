@@ -353,8 +353,7 @@ for (const warbond of warbonds) for (const p of warbond.pages) {
     // Armor tiles open the armor set from the same warbond with the same official name.
     const armor = item.kind === 'armor' ? armors.find(a => a.source.warbondId === warbond.id && a.en === item.name.replace(/ Armor$/, '')) : null;
     const link = item.ref ? `${item.ref.view}/${item.ref.id}` : armor ? `armor/${armor.id}` : null;
-    // The game 8.0.0 armor sets the armor tab does not have yet stay as plain tiles with their wiki link.
-    if (item.kind === 'armor' && !['KDM-763 Pacesetter', 'KDM-73 Dragoon'].includes(item.name)) ok(armor, `${warbond.id} p${p.number} ${item.name}: armor tile matches an armor set`);
+    if (item.kind === 'armor') ok(armor, `${warbond.id} p${p.number} ${item.name}: armor tile matches an armor set`);
     ok(link ? body.includes(`data-wb-item="${link}"`) : !body.includes('data-wb-item'), `${warbond.id} p${p.number} ${item.name}: detail link only for site entries`);
     if (!link && !['super-credits', 'title'].includes(item.kind)) ok(body.includes('href="https://helldivers.wiki.gg/wiki/'), `${warbond.id} p${p.number} ${item.name}: wiki link kept`);
     const unsure = item.costStatus !== 'confirmed' || item.nameStatus || item.pageStatus;
@@ -447,6 +446,8 @@ for (const { warbond, page, item } of tiles.filter(t => KOREAN_ITEM_KINDS.includ
   if (game) ok(item.ko === game, `${warbond.id} p${page.number} ${item.name}: shows ${item.ko}, the game says ${game} (run build-game-names and build-warbonds)`);
 }
 for (const { warbond, page, item } of tiles.filter(t => t.item.ko)) {
+  // Or a weapon the gear tab does not have yet: its code and the game's Korean name ("LAS-22 전단기").
+  if (item.kind === 'weapon') { ok(!item.ref && item.ko === `${item.name.split(' ')[0]} ${gameItems[item.name.replace(/^\S*\d\S*\s+/, '')]}`, `${warbond.id} p${page.number} ${item.name}: weapon tile named by the game (${item.ko})`); continue; }
   ok(KOREAN_ITEM_KINDS.includes(item.kind) && !item.ref, `${warbond.id} p${page.number} ${item.name}: Korean name only on a cosmetic or booster tile`);
   if (gameTileKeys(item).some(key => gameItems[key])) continue;
   const listed = { booster: namu.boosters, title: namu.titles }[item.kind]?.filter(r => r.en.toLowerCase() === item.name.toLowerCase()).map(r => r.name) ?? [];

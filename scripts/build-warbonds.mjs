@@ -148,6 +148,12 @@ export function buildWarbonds(snapshot, koreanNames, { weapons = personalWeapons
         };
       });
       if (koreanItem || gameNames) items.forEach((item, index) => {
+        // A weapon tile with no gear entry yet: its game Korean after its code ("LAS-22 전단기"), as the armor tiles read.
+        if (item.kind === 'weapon' && !item.ref) {
+          const game = gameNames && gameTileKeys(item).slice(1).map(key => gameNames[key]).find(Boolean), code = /^\S*\d\S*/.exec(item.name)?.[0];
+          if (game) items[index] = { name: item.name, ko: code ? `${code} ${game}` : game, ...item };
+          return;
+        }
         if (!KOREAN_ITEM_KINDS.includes(item.kind)) return;
         const game = gameNames && gameTileKeys(item).map(key => gameNames[key]).find(Boolean);
         const { ko, reason } = game ? { ko: game } : koreanItem ? koreanItem(name, p.number, item, items) : { reason: 'not in the game strings' };

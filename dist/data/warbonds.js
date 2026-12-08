@@ -259,7 +259,7 @@ export const warbonds = [
           {"name":"FRV Support: Incinerator","ko":"고속 정찰 차량 지원: 소각형","type":"Booster","kind":"booster","col":2,"row":1,"colspan":1,"rowspan":2,"image":"FRV Support Incinerator Booster Icon.svg","cost":45,"costStatus":"confirmed"},
           {"name":"KDM-763 Pacesetter","type":"Light Armor","kind":"armor","col":3,"row":1,"colspan":1,"rowspan":2,"image":"KDM-763 Pacesetter Armor Render.png","weight":"light","cost":45,"costStatus":"confirmed"},
           {"name":"KDM-763 Pacesetter","type":"Helmet","kind":"helmet","col":1,"row":3,"colspan":1,"rowspan":2,"image":"KDM-763 Pacesetter Helmet Render.png","cost":30,"costStatus":"confirmed"},
-          {"name":"LAS-22 Shear","type":"Energy Rifle","kind":"weapon","col":2,"row":3,"colspan":2,"rowspan":1,"image":"LAS-22 Shear Primary Render.png","cost":35,"costStatus":"confirmed"},
+          {"name":"LAS-22 Shear","ko":"LAS-22 전단기","type":"Energy Rifle","kind":"weapon","col":2,"row":3,"colspan":2,"rowspan":1,"image":"LAS-22 Shear Primary Render.png","cost":35,"costStatus":"confirmed"},
           {"name":"Vector of Victory","ko":"승리의 매개체","type":"Cape","kind":"cape","col":2,"row":4,"colspan":1,"rowspan":2,"image":"Vector of Victory Cape Render.png","cost":8,"costStatus":"confirmed"},
           {"name":"Vector of Victory","ko":"승리의 매개체","type":"Player Card","kind":"player-card","col":3,"row":4,"colspan":1,"rowspan":2,"image":"Vector of Victory Player Card Icon.png","cost":2,"costStatus":"confirmed"},
           {"name":"100 Super Credits","type":"Currency","kind":"super-credits","col":1,"row":5,"colspan":1,"rowspan":1,"image":"Super Credit.png","cost":7,"costStatus":"confirmed","superCredits":100}
@@ -275,7 +275,7 @@ export const warbonds = [
         "layoutStatus": "confirmed",
         "items": [
           {"name":"KDM-73 Dragoon","type":"Helmet","kind":"helmet","col":1,"row":1,"colspan":1,"rowspan":2,"image":"KDM-73 Dragoon Helmet Render.png","cost":45,"costStatus":"confirmed"},
-          {"name":"BE-3 Hive","type":"Throwable","kind":"weapon","col":2,"row":1,"colspan":2,"rowspan":2,"image":"BE-3 Hive Throwable Icon.png","cost":45,"costStatus":"confirmed"},
+          {"name":"BE-3 Hive","ko":"BE-3 하이브","type":"Throwable","kind":"weapon","col":2,"row":1,"colspan":2,"rowspan":2,"image":"BE-3 Hive Throwable Icon.png","cost":45,"costStatus":"confirmed"},
           {"name":"Helldriver","ko":"헬드라이버","type":"Title","kind":"title","col":1,"row":3,"colspan":1,"rowspan":1,"image":"Helldriver Title Icon.svg","cost":20,"costStatus":"confirmed"},
           {"name":"Podium of Prosperity","ko":"번영의 연단","type":"Cape","kind":"cape","col":2,"row":3,"colspan":1,"rowspan":2,"image":"Podium of Prosperity Cape Render.png","cost":25,"costStatus":"confirmed"},
           {"name":"KDM-73 Dragoon","type":"Medium Armor","kind":"armor","col":3,"row":3,"colspan":1,"rowspan":2,"image":"KDM-73 Dragoon Armor Render.png","weight":"medium","cost":55,"costStatus":"confirmed"},

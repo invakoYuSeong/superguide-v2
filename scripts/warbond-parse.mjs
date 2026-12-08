@@ -107,6 +107,8 @@ export function gameTileKeys(item) {
     keys.push(fromImage.replace(/ \w+ (Exosuit|Vehicle) Pattern$/, ' $1 Pattern'), fromImage.replace(/^(\w+)s /, '$1 '));
   }
   keys.push(item.name, item.name.replace(/ (Player Card|Pattern|Cape)$/, ''));
+  // A weapon the gear tab does not have yet (no ref): the game names it without its code ("LAS-22 Shear": "Shear").
+  if (item.kind === 'weapon') keys.push(item.name.replace(/^\S*\d\S*\s+/, ''));
   return [...new Set(keys)];
 }
 

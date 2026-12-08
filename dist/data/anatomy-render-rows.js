@@ -175,5 +175,141 @@ export const anatomyRenderRows = {
       "thumbnailHeight": 213,
       "kind": "capture"
     }
+  },
+  "cyborg-hound": {
+    "Main": {
+      "src": "./assets/anatomy/capture-cyborg-hound-main.webp",
+      "thumbnail": "./assets/anatomy/capture-cyborg-hound-main-thumb.webp",
+      "title": "capture-cyborg-hound-main.webp",
+      "source": "This site's 3D view of the HD2 project's game model",
+      "width": 800,
+      "height": 533,
+      "thumbnailWidth": 320,
+      "thumbnailHeight": 213,
+      "kind": "capture"
+    },
+    "Head": {
+      "src": "./assets/anatomy/capture-cyborg-hound-head.webp",
+      "thumbnail": "./assets/anatomy/capture-cyborg-hound-head-thumb.webp",
+      "title": "capture-cyborg-hound-head.webp",
+      "source": "This site's 3D view of the HD2 project's game model",
+      "width": 800,
+      "height": 533,
+      "thumbnailWidth": 320,
+      "thumbnailHeight": 213,
+      "kind": "capture"
+    },
+    "Torso": {
+      "src": "./assets/anatomy/capture-cyborg-hound-torso.webp",
+      "thumbnail": "./assets/anatomy/capture-cyborg-hound-torso-thumb.webp",
+      "title": "capture-cyborg-hound-torso.webp",
+      "source": "This site's 3D view of the HD2 project's game model",
+      "width": 800,
+      "height": 533,
+      "thumbnailWidth": 320,
+      "thumbnailHeight": 213,
+      "kind": "capture"
+    },
+    "Spine": {
+      "src": "./assets/anatomy/capture-cyborg-hound-spine.webp",
+      "thumbnail": "./assets/anatomy/capture-cyborg-hound-spine-thumb.webp",
+      "title": "capture-cyborg-hound-spine.webp",
+      "source": "This site's 3D view of the HD2 project's game model",
+      "width": 800,
+      "height": 533,
+      "thumbnailWidth": 320,
+      "thumbnailHeight": 213,
+      "kind": "capture"
+    },
+    "Front Legs": {
+      "src": "./assets/anatomy/capture-cyborg-hound-front-leg.webp",
+      "thumbnail": "./assets/anatomy/capture-cyborg-hound-front-leg-thumb.webp",
+      "title": "capture-cyborg-hound-front-leg.webp",
+      "source": "This site's 3D view of the HD2 project's game model",
+      "width": 800,
+      "height": 533,
+      "thumbnailWidth": 320,
+      "thumbnailHeight": 213,
+      "kind": "capture"
+    },
+    "Rear Legs": {
+      "src": "./assets/anatomy/capture-cyborg-hound-rear-leg.webp",
+      "thumbnail": "./assets/anatomy/capture-cyborg-hound-rear-leg-thumb.webp",
+      "title": "capture-cyborg-hound-rear-leg.webp",
+      "source": "This site's 3D view of the HD2 project's game model",
+      "width": 800,
+      "height": 533,
+      "thumbnailWidth": 320,
+      "thumbnailHeight": 213,
+      "kind": "capture"
+    },
+    "Tail": {
+      "src": "./assets/anatomy/capture-cyborg-hound-tail.webp",
+      "thumbnail": "./assets/anatomy/capture-cyborg-hound-tail-thumb.webp",
+      "title": "capture-cyborg-hound-tail.webp",
+      "source": "This site's 3D view of the HD2 project's game model",
+      "width": 800,
+      "height": 533,
+      "thumbnailWidth": 320,
+      "thumbnailHeight": 213,
+      "kind": "capture"
+    },
+    "Shoulder and Thigh Plates": {
+      "src": "./assets/anatomy/capture-cyborg-hound-pad.webp",
+      "thumbnail": "./assets/anatomy/capture-cyborg-hound-pad-thumb.webp",
+      "title": "capture-cyborg-hound-pad.webp",
+      "source": "This site's 3D view of the HD2 project's game model",
+      "width": 800,
+      "height": 533,
+      "thumbnailWidth": 320,
+      "thumbnailHeight": 213,
+      "kind": "capture"
+    }
+  },
+  "autonomous-strafer": {
+    "Main": {
+      "src": "./assets/anatomy/capture-autonomous-strafer-main.webp",
+      "thumbnail": "./assets/anatomy/capture-autonomous-strafer-main-thumb.webp",
+      "title": "capture-autonomous-strafer-main.webp",
+      "source": "This site's 3D view of the HD2 project's game model",
+      "width": 800,
+      "height": 533,
+      "thumbnailWidth": 320,
+      "thumbnailHeight": 213,
+      "kind": "capture"
+    },
+    "Fuselage": {
+      "src": "./assets/anatomy/capture-autonomous-strafer-fuselage.webp",
+      "thumbnail": "./assets/anatomy/capture-autonomous-strafer-fuselage-thumb.webp",
+      "title": "capture-autonomous-strafer-fuselage.webp",
+      "source": "This site's 3D view of the HD2 project's game model",
+      "width": 800,
+      "height": 533,
+      "thumbnailWidth": 320,
+      "thumbnailHeight": 213,
+      "kind": "capture"
+    },
+    "Wings": {
+      "src": "./assets/anatomy/capture-autonomous-strafer-wing.webp",
+      "thumbnail": "./assets/anatomy/capture-autonomous-strafer-wing-thumb.webp",
+      "title": "capture-autonomous-strafer-wing.webp",
+      "source": "This site's 3D view of the HD2 project's game model",
+      "width": 800,
+      "height": 533,
+      "thumbnailWidth": 320,
+      "thumbnailHeight": 213,
+      "kind": "capture"
+    },
+    "Tail": {
+      "src": "./assets/anatomy/capture-autonomous-strafer-tail.webp",
+      "thumbnail": "./assets/anatomy/capture-autonomous-strafer-tail-thumb.webp",
+      "title": "capture-autonomous-strafer-tail.webp",
+      "source": "This site's 3D view of the HD2 project's game model",
+      "width": 800,
+      "height": 533,
+      "thumbnailWidth": 320,
+      "thumbnailHeight": 213,
+      "kind": "capture"
+    }
   }
 };

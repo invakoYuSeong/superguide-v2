@@ -23,6 +23,7 @@
    "GS-11 Democracy's Deputy",
    "I-09 Heatseeker",
    "IE-57 Hell-Bent",
+   "KDM-763 Pacesetter",
    "O-3 Free Spirit",
    "PH-9 Predator",
    "RE-1861 Parade Commander",
@@ -70,6 +71,7 @@
    "I-92 Fire Fighter",
    "IE-12 Righteous",
    "IE-3 Martyr",
+   "KDM-73 Dragoon",
    "O-44 Bonded Pilot",
    "PH-56 Jaguar",
    "RE-2310 Honorary Guard",
@@ -705,6 +707,22 @@
    "revisionTimestamp": "2026-10-21T20:25:46Z",
    "retrievedAt": "2026-11-08",
    "wikitext": "{{Infobox Armor\n|title = {{PAGENAME}}\n|image = {{PAGENAME}} Armor Render.png\n|type = Heavy\n|armor = 150\n|speed = 450\n|stam_regen =50\n|passive =Kinetic Displacement Mitigation\n|source = [[Campaigns#Permanent Enclosure|Permanent Enclosure]]\n|cost = \n|helmet_image= {{PAGENAME}} Helmet Render.png\n|helmet_source=[[Campaigns#Lightning Intercept|Lightning Intercept]]\n|helmet_cost=\n|order = 105\n}}\n{{Quote|Ruggedized for extended operation beyond the reach of paved logistics. This armor's heavy plating is intended for the \"unpaving\" of hostile territory, providing a mobile bulkhead for Helldivers who don't know the meaning of \"environmental obstacles\".|[[Armory]] Description}}\n\n'''{{PAGENAME}}''' is a set of [[Armor#Heavy-0|Heavy Armor]] in ''[[Helldivers 2]]''.\n\n== Acquisition ==\nThe [[Armor#Helmet-0|helmet]] was awarded to all Helldivers who have participated in any stage of the [[Campaigns#Lightning Intercept|Lightning Intercept Campaign]] on July 27th, 2026. The body armor was given out to all Helldivers who participated in any stage of the [[Campaigns#Permanent Enclosure|Permanent Enclosure Campaign]] on August 11th, 2026.\n\n== Passive Ability ==\n{{Armor Passive Info Panel|Kinetic Displacement Mitigation}}\n\n== Trivia ==\n* The KDM-500 Outrider is the first armor set where the helmet and body armor were announced separately.\n** The Helmet was given as a reward for [[Campaigns#Lightning Intercept|Operation: Lightning Intercept]].\n** The Body Armor was given as a reward for [[Campaigns#Permanent Enclosure|Operation: Permanent Enclosure]].\n\n== Media ==\n<gallery mode=nolines>\nKDM-500 Outrider Promotional Image.png|Promotional image of the helmet.\nKDM-500 Outrider Promotional Image 2.png|Promotional image of the body armor.\nKDM-500 Outrider Armor Set Image.png|Armor set\n</gallery>\n\n== Change History ==\n{{Change History Head}}\n{{Change History Update|1.006.301|date=2026-07-28|changes=\nBody Armor announced<ref>[https://youtu.be/Afl_8m6Zl_E Helldivers 2 - Campaign Brief: Permanent Enclosure]</ref>\n}}\n{{Change History Update|1.006.301|date=2026-07-14|changes=\nHelmet announced<ref>[https://youtu.be/n7TqsET5yHM Helldivers 2 - Campaign Brief: Lightning Intercept]</ref>\n}}\n\n== References ==\n<references/>\n\n{{Nav Armor}}\n[[Category:Armor|3]]\n[[Category:Helmets]]\n[[Category:Heavy Armor]]"
+  },
+  "KDM-73 Dragoon": {
+   "source": "https://helldivers.wiki.gg/wiki/KDM-73_Dragoon",
+   "pageid": 23373,
+   "revision": 143663,
+   "revisionTimestamp": "2026-12-08T19:41:27Z",
+   "retrievedAt": "2026-12-09",
+   "wikitext": "{{WIP}}\n{{Upcoming feature|This article includes information that is from an upcoming feature in the game.}}\n{{DisambigMsg|the Helldriver medium armor|the flying Terminid Bile Titan|Dragonroach}}\n{{Infobox Armor\n|title = {{PAGENAME}}\n|image = {{PAGENAME}} Armor Render.png\n|type = Medium\n|armor = 100\n|speed = 500\n|stam_regen =100\n|passive =Kinetic Displacement Mitigation\n|source = [[Helldrivers Essential Warbond|Helldrivers]]\n|cost = {{Currency|Medals|55|notext}}\n|helmet_image= {{PAGENAME}} Helmet Render.png\n|helmet_source=[[Helldrivers Essential Warbond|Helldrivers]]\n|helmet_cost={{Currency|Medals|45|notext}}\n|order = 116\n}}\n{{Quote|The Dragoon is standard issue for the rapid-response enforcement wings of the Ministry of Prosperity. It provides the structural integrity needed for aggressive pursuit and the forceful redirection of traffic, whether that traffic is civilian, military, dissident or hostile.|PlayStation Blog}}\n\n'''{{PAGENAME}}''' is a set of [[Armor#Medium-0|Medium Armor]] in ''[[Helldivers 2]]''.\n\n== Acquisition ==\nBoth the [[body armor]] and [[helmet]] can be claimed from page 2 of the [[Helldrivers Essential Warbond|Helldrivers]] Essential [[Warbond]] for {{Currency|Medals|55}} and {{Currency|Medals|45}} , respectively.\n\n== Passive Ability ==\n{{Armor Passive Info Panel|Kinetic Displacement Mitigation}}\n\n== Media ==\n<gallery mode=nolines>\nKKDM-73 Dragoon Armor Set Image.png|Armor set\n</gallery>\n\n== Change History ==\n{{Change History Head}}\n{{Change History Update|1.008.000|date=2026-12-08|changes=Released}}\n{{Change History Update|1.007.203|date=2026-12-01|changes=\nAnnounced\n}}\n\n{{Nav Armor}}\n[[Category:Armor|2]]\n[[Category:Helmets]]\n[[Category:Medium Armor]]\n__FORCETOC__"
+  },
+  "KDM-763 Pacesetter": {
+   "source": "https://helldivers.wiki.gg/wiki/KDM-763_Pacesetter",
+   "pageid": 23372,
+   "revision": 143657,
+   "revisionTimestamp": "2026-12-08T19:37:17Z",
+   "retrievedAt": "2026-12-09",
+   "wikitext": "{{WIP}}\n{{Upcoming feature|This article includes information that is from an upcoming feature in the game.}}\n{{Infobox Armor\n|title = {{PAGENAME}}\n|image = {{PAGENAME}} Armor Render.png\n|type = Light\n|armor = 50\n|speed = 550\n|stam_regen =125\n|passive =Kinetic Displacement Mitigation\n|source = [[Helldrivers Essential Warbond|Helldrivers]]\n|cost = {{Currency|Medals|45|notext}}\n|helmet_image= {{PAGENAME}} Helmet Render.png\n|helmet_source=[[Helldrivers Essential Warbond|Helldrivers]]\n|helmet_cost={{Currency|Medals|30|notext}}\n|order = 115\n}}\n{{Quote|Streamlined for maximum velocity, the Pacesetter was inspired by long-distance couriers who put the delivery of ballots ahead of their own safety. Its reinforced joints are built to survive the violent transition from high-speed travel to an abrupt, unplanned stop.|PlayStation Blog}}\n\n'''{{PAGENAME}}''' is a set of [[Armor#Light-0|Light Armor]] in ''[[Helldivers 2]]''.\n\n== Acquisition ==\nBoth the [[body armor]] and [[helmet]] can be claimed from page 1 of the [[Helldrivers Essential Warbond|Helldrivers]] Essential [[Warbond]] for {{Currency|Medals|45}} and {{Currency|Medals|30}} , respectively.\n\n== Passive Ability ==\n{{Armor Passive Info Panel|Kinetic Displacement Mitigation}}\n\n== Media ==\n<gallery mode=nolines>\nKKDM-763 Pacesetter Armor Set Image.png|Armor set\n</gallery>\n\n== Change History ==\n{{Change History Head}}\n{{Change History Update|1.008.000|date=2026-12-08|changes=Released}}\n{{Change History Update|1.007.203|date=2026-12-01|changes=\nAnnounced\n}}\n\n{{Nav Armor}}\n[[Category:Armor|1]]\n[[Category:Helmets]]\n[[Category:Light Armor]]\n__FORCETOC__"
   },
   "O-2 Heavy Operator": {
    "source": "https://helldivers.wiki.gg/wiki/O-2_Heavy_Operator",

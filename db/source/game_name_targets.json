@@ -18,7 +18,9 @@
  },
  "armor": {
   "O-3 Free Spirit": { "game": "O-3 FREE SPIRIT" },
-  "O-44 Bonded Pilot": { "game": "O-44 BONDED PILOT" }
+  "O-44 Bonded Pilot": { "game": "O-44 BONDED PILOT" },
+  "KDM-763 Pacesetter": { "game": "KDM-763 Pacesetter" },
+  "KDM-73 Dragoon": { "game": "KDM-73 DRAGOON" }
  },
  "passives": {
   "Concussive Padding, Reinforced": { "game": "CONCUSSIVE PADDING, REINFORCED" },
@@ -26,6 +28,8 @@
   "Kinetic Displacement Mitigation": { "game": "KINETIC DISPLACEMENT MITIGATION" }
  },
  "enemies": {
+  "cyborg-hound": { "game": "CYBORG HOUND" },
+  "autonomous-strafer": { "game": "AUTONOMOUS STRAFER" },
   "behemoth": { "game": "CHARGER BEHEMOTH" },
   "assault-raider": { "game": "ASSAULT RAIDER" },
   "marauder": { "game": "MARAUDER" },
@@ -41,6 +45,7 @@
   "veracitor": { "game": "VERACITOR" }
  },
  "structures": {
+  "fleet-carrier": { "game": "Fleet Carrier" },
   "gunship-facility": { "game": "GUNSHIP FACILITY" },
   "warp-gate": { "game": "WARP GATEWAY" },
   "detector": { "game": "DETECTOR TOWER" },

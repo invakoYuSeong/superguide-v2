@@ -1668,5 +1668,209 @@ export const additionalEnemies = [
         "mainOnly": true
       }
     ]
+  },
+  {
+    "id": "cyborg-hound",
+    "name": "사이보그 하운드",
+    "faction": "오토마톤",
+    "source": "https://helldivers.wiki.gg/wiki/Cyborg_Hound",
+    "gameData": true,
+    "main": {
+      "hp": 420,
+      "armor": 0,
+      "durability": 40,
+      "exdr": 0,
+      "constitution": 0
+    },
+    "note": "무리 지어 빠르게 달려드는 네발 근접 적입니다. 머리와 척추가 치명 부위이고, 다리나 꼬리를 부숴도 죽지 않습니다.",
+    "spearLock": false,
+    "parts": [
+      {
+        "id": "body",
+        "name": "본체",
+        "hp": 420,
+        "armor": 0,
+        "durability": 40,
+        "exdr": 0,
+        "toMain": 100,
+        "overflowCap": true,
+        "effect": "kill",
+        "tip": "부위가 아닌 곳(관절 사이 등)을 맞혀 본체 체력을 깎는 경로입니다.",
+        "mainOnly": true,
+        "sourcePart": "Main"
+      },
+      {
+        "id": "head",
+        "name": "머리",
+        "hp": 150,
+        "armor": 2,
+        "durability": 0,
+        "exdr": 100,
+        "toMain": 100,
+        "overflowCap": null,
+        "effect": "kill",
+        "tip": "앞으로 내민 머리를 직접 맞히세요.",
+        "capUnverified": true,
+        "sourcePart": "Head"
+      },
+      {
+        "id": "torso",
+        "name": "몸통",
+        "hp": 420,
+        "armor": 2,
+        "durability": 0,
+        "exdr": 100,
+        "toMain": 100,
+        "overflowCap": null,
+        "effect": "break",
+        "tip": "드러난 살 몸통입니다. 부숴도 죽지 않지만 피해가 모두 본체로 전달됩니다.",
+        "capUnverified": true,
+        "sourcePart": "Torso"
+      },
+      {
+        "id": "spine",
+        "name": "척추",
+        "hp": 300,
+        "armor": 1,
+        "durability": 10,
+        "exdr": 100,
+        "toMain": 75,
+        "overflowCap": null,
+        "effect": "kill",
+        "tip": "몸통 가운데를 따라 이어진 척추입니다. 파괴하면 죽고, 피해의 75%가 본체로 전달됩니다.",
+        "capUnverified": true,
+        "sourcePart": "Spine"
+      },
+      {
+        "id": "front-leg",
+        "name": "앞다리 한쪽",
+        "hp": 200,
+        "armor": 2,
+        "durability": 0,
+        "exdr": 100,
+        "toMain": 100,
+        "overflowCap": null,
+        "effect": "break",
+        "tip": "앞다리 하나입니다. 부숴도 죽지 않습니다.",
+        "capUnverified": true,
+        "sourcePart": "Front Legs (2)"
+      },
+      {
+        "id": "rear-leg",
+        "name": "뒷다리 한쪽",
+        "hp": 200,
+        "armor": 2,
+        "durability": 0,
+        "exdr": 100,
+        "toMain": 100,
+        "overflowCap": null,
+        "effect": "break",
+        "tip": "뒷다리 하나입니다. 부숴도 죽지 않습니다.",
+        "capUnverified": true,
+        "sourcePart": "Rear Legs (2)"
+      },
+      {
+        "id": "tail",
+        "name": "꼬리",
+        "hp": 10,
+        "armor": 2,
+        "durability": 0,
+        "exdr": 100,
+        "toMain": 100,
+        "overflowCap": null,
+        "effect": "break",
+        "tip": "짧은 꼬리입니다. 부숴도 죽지 않습니다.",
+        "capUnverified": true,
+        "sourcePart": "Tail"
+      },
+      {
+        "id": "pad",
+        "name": "어깨·허벅지 판 한 개",
+        "hp": 20,
+        "armor": 0,
+        "durability": 0,
+        "exdr": 100,
+        "toMain": 100,
+        "overflowCap": null,
+        "effect": "break",
+        "tip": "어깨와 허벅지를 덮은 붉은 판 하나입니다. 부숴도 죽지 않습니다.",
+        "capUnverified": true,
+        "sourcePart": "Shoulder and Thigh Plates (4)"
+      }
+    ]
+  },
+  {
+    "id": "autonomous-strafer",
+    "name": "자율 기총소사기",
+    "faction": "오토마톤",
+    "source": "https://helldivers.wiki.gg/wiki/Autonomous_Strafer",
+    "gameData": true,
+    "main": {
+      "hp": 1200,
+      "armor": 3,
+      "durability": 70,
+      "exdr": 0,
+      "constitution": 0
+    },
+    "note": "공성 순양함에서 출격해 급강하하며 기총소사하는 비행 기체입니다. 동체, 날개, 꼬리 중 어느 부위를 부숴도 격추됩니다.",
+    "spearLock": false,
+    "parts": [
+      {
+        "id": "body",
+        "name": "본체",
+        "hp": 1200,
+        "armor": 3,
+        "durability": 70,
+        "exdr": 0,
+        "toMain": 100,
+        "overflowCap": true,
+        "effect": "kill",
+        "tip": "기체 어디든 맞혀 본체 체력을 깎는 경로입니다.",
+        "mainOnly": true,
+        "sourcePart": "Main"
+      },
+      {
+        "id": "fuselage",
+        "name": "동체",
+        "hp": 800,
+        "armor": 3,
+        "durability": 0,
+        "exdr": 100,
+        "toMain": 100,
+        "overflowCap": null,
+        "effect": "kill",
+        "tip": "가운데 긴 동체입니다. 파괴하면 격추됩니다.",
+        "capUnverified": true,
+        "sourcePart": "Fuselage"
+      },
+      {
+        "id": "wing",
+        "name": "날개 한쪽",
+        "hp": 300,
+        "armor": 3,
+        "durability": 0,
+        "exdr": 100,
+        "toMain": 100,
+        "overflowCap": null,
+        "effect": "kill",
+        "tip": "양옆 날개 하나입니다. 체력이 낮아 가장 빨리 격추할 수 있습니다.",
+        "capUnverified": true,
+        "sourcePart": "Wings (2)"
+      },
+      {
+        "id": "tail",
+        "name": "꼬리",
+        "hp": 500,
+        "armor": 3,
+        "durability": 0,
+        "exdr": 100,
+        "toMain": 100,
+        "overflowCap": null,
+        "effect": "kill",
+        "tip": "뒤쪽 꼬리입니다. 파괴하면 격추됩니다.",
+        "capUnverified": true,
+        "sourcePart": "Tail"
+      }
+    ]
   }
 ];

@@ -61,7 +61,7 @@ for (const [group, keys] of Object.entries(wanted)) {
 // Warbond tiles: every English string a tile may carry; only the ones the game table has are kept
 // (a tile without one keeps its Namu Wiki name or stays English).
 out.strings.warbondItems = {};
-for (const key of [...new Set(warbonds.flatMap(warbond => warbond.pages.flatMap(page => page.items)).filter(item => TILE_KINDS.includes(item.kind)).flatMap(gameTileKeys))].sort()) {
+for (const key of [...new Set(warbonds.flatMap(warbond => warbond.pages.flatMap(page => page.items)).filter(item => TILE_KINDS.includes(item.kind) || item.kind === 'weapon' && !item.ref).flatMap(gameTileKeys))].sort()) {
   const korean = exact.get(key) ?? folded.get(key.toLowerCase());
   if (korean) out.strings.warbondItems[key] = korean;
 }
