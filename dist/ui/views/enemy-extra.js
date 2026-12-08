@@ -263,14 +263,16 @@ const TORSO_INNER = { 'inner-flesh': 'torso-armor' };
 // The Chargers' Leg Flesh with their front leg armor and the Impaler's Tentacle Flesh with its tentacle armor: the wiki
 // pictures paint the whole front legs and tentacles; part masks that moved those texels to the flesh ate the armor
 // rows instead (12-08), so the armor is drawn see-through green over the flesh, as for the Inner Flesh.
+// Likewise (12-09) the Impaler's Leg Flesh with its front leg armor, the Crusher's Head with its helmet (the head under
+// it showed no green at all) and the Gatekeeper's broken arms with their arm armor.
 const CHARGER_FRONT_FLESH = { 'leg-flesh': 'front-leg' };
 // The Factory Strider's Armor Broken rows with the plate that broke: its model has no broken pieces, only thin bits of
 // body under each plate, so these rows showed almost no green where the wiki's pictures paint the opened hull (12-09).
 const STRIDER_BROKEN = { 'exposed-head': 'head-armor', 'exposed-neck': 'neck-armor', 'front-circuits': 'front-armor', 'side-circuits': 'side-armor',
   'rear-circuits': 'rear-armor', 'exposed-leg-assembly': 'leg-armor' };
-const FLESH_OVER = { 'factory-strider': STRIDER_BROKEN, 'bile-titan': { ...TITAN_LEGS, ...TORSO_INNER }, 'spore-burst-bile-titan': { ...TITAN_LEGS, ...TORSO_INNER }, impaler: { ...TORSO_INNER, tentacle: 'tentacle-armor' }, veracitor: { internals: 'carapace' },
+const FLESH_OVER = { 'factory-strider': STRIDER_BROKEN, 'bile-titan': { ...TITAN_LEGS, ...TORSO_INNER }, 'spore-burst-bile-titan': { ...TITAN_LEGS, ...TORSO_INNER }, impaler: { ...TORSO_INNER, tentacle: 'tentacle-armor', 'leg-flesh': ['l_middle_leg', 'r_middle_leg'] }, veracitor: { internals: 'carapace' },
   charger: CHARGER_FRONT_FLESH, behemoth: CHARGER_FRONT_FLESH, 'spore-charger': CHARGER_FRONT_FLESH, 'rupture-charger': CHARGER_FRONT_FLESH,
-  agitator: { head: 'helmet' },
+  agitator: { head: 'helmet' }, crusher: { 'exposed-head': 'helmet' }, gatekeeper: { 'exposed-arm': 'arm-armor' },
   overseer: OVERSEER_LIMBS, 'elevated-overseer': OVERSEER_LIMBS, 'crescent-overseer': OVERSEER_LIMBS };
 // Flesh zones a flesh row paints though the zones do not lie under its part (paint only, the calculation keeps them
 // apart): the Elevated Overseer's torso flesh, whose values differ from its Torso part's (user request 2026-12-07, so
