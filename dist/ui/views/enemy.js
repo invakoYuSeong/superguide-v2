@@ -608,8 +608,7 @@ function rangeTableBlock(enemy, mode) {
     ${rows.length ? html`<div class="compare-scroll" role="region" aria-label="${L('거리별 처치 횟수', 'Kill count by distance')}" tabindex="0"><table class="compare-table ballistic-table">
       <thead><tr><th scope="col">${L('사격 거리', 'Distance')}</th><th scope="col">${L('처치 횟수', 'To kill')}</th><th scope="col">${L('부위', 'Part')}</th></tr></thead>
       <tbody>${rows.map(row => html`<tr><th scope="row">${row.from === row.to ? `${row.from}m` : `${row.from}~${row.to}m`}</th><td>${row.kill ? count(row.kill) : L('경로 없음', 'No route')}</td><td>${row.kill?.part ?? ''}</td></tr>`)}</tbody>
-    </table></div>
-    <p class="faint" style="font-size:12.5px">${L(`0~${RANGE_MAX}m를 1m 간격으로 계산해, 처치 횟수와 부위가 같은 거리를 한 줄로 묶었습니다. 위의 명중 수 가정과 보호막 설정을 따릅니다.`, `Counted every metre from 0 to ${RANGE_MAX} m, with distances that need the same count on the same part merged into one row. Follows the hit assumption and shield setting above.`)}</p>` : ''}
+    </table></div>` : ''}
   </details>`;
 }
 
