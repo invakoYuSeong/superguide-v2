@@ -30,7 +30,7 @@ ORIGINALS = "작업공간/고화질모델_20261130/render2d"
 MODELS = {
     "contact-mine": ["cy_mine_01"],
     "barbed-wire": ["barbwire_01"],
-    "bug-mine": ["bug_cluster_01", "bug_cluster_02"],
+    "bug-mine": ["bug_mine_group"],
     "explosive-barrel": ["habs_barrel_fuel"],
     "automaton-barrel": ["cy_explosive_battery_01", "explosive_battery_stacked_01"],
     "illuminate-barrel": ["il_canister"],
@@ -38,18 +38,14 @@ MODELS = {
     "forklift": ["habs_forklift_01"],
     "cars": [f"city_car_0{n}" for n in range(1, 9)],
     "ice-plant": ["hazard_freezing_plant_01"],
-    "lava-pits": ["lava_pit"],
-    "moor-mushroom": ["moor_hazard_puffy_mushroom_01", "moor_hazard_puffy_mushroom_02"],
+    "moor-mushroom": ["moor_mushroom_group"],
     "spike-plant": ["hazard_spiky_cluster_01"],
     "volcano-plant": ["chimney_01"],
 }
 
-# The Lava Pits: only the quarter view, zoomed in on the pit and its rim rocks so the cut edge of the ground round it does
-# not show (user request 2026-12-07; the other views look at the cut side). Centre and share of the picture, by eye,
-# wholly on the ground (no transparent pixel); the picture with its smoke is 55 px taller, the ground drawn at the same
-# place.
-ONLY_VIEWS = {"lava_pit": ["q34"]}
-ZOOM = {"lava_pit": (0.43, 0.537, 0.5)}
+# The Lava Pits show their wiki photo again (user request 2026-12-08); no model here zooms or skips views.
+ONLY_VIEWS = {}
+ZOOM = {}
 
 root = pathlib.Path(__file__).resolve().parents[2]
 source = pathlib.Path(sys.argv[1])

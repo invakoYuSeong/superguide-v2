@@ -47,7 +47,7 @@ const ICON_OF = {
 // Lava and the Lava Geyser show game scenes instead (hazard-scenes.js, user request 2026-12-08), opened the same way.
 const thumbOf = id => sceneThumbs[id] ?? hazardThumbs[id];
 const hazardZoom = item => L(`${title(item)} 이미지 크게 보기`, `View ${title(item)} large`);
-const effectIcon = item => thumbOf(item.id) ? html`<button class="info-icon render" type="button" data-hazard-pictures="${item.id}" aria-label="${hazardZoom(item)}" title="${hazardZoom(item)}"><img src="${thumbOf(item.id)[0]}" alt="" width="${thumbOf(item.id)[1]}" height="${thumbOf(item.id)[2]}" loading="lazy" decoding="async"><span class="zoom-mark" aria-hidden="true">${icon('expand', 12)}</span></button>`
+const effectIcon = item => thumbOf(item.id) ? html`<button class="info-icon render${sceneThumbs[item.id] ? ' photo' : ''}" type="button" data-hazard-pictures="${item.id}" aria-label="${hazardZoom(item)}" title="${hazardZoom(item)}"><img src="${thumbOf(item.id)[0]}" alt="" width="${thumbOf(item.id)[1]}" height="${thumbOf(item.id)[2]}" loading="lazy" decoding="async"><span class="zoom-mark" aria-hidden="true">${icon('expand', 12)}</span></button>`
   : hazardImages[item.id] ? html`<span class="info-icon photo"><img src="${hazardImages[item.id].src}" alt="" width="64" height="64" loading="lazy" decoding="async"></span>`
   : item.icon ? html`<span class="info-icon"><img src="${item.icon.src}" alt="" width="56" height="56" loading="lazy" decoding="async"></span>`
   : ICON_OF[item.id] ? html`<span class="info-icon drawn" aria-hidden="true">${icon(ICON_OF[item.id], 30)}</span>` : html`<span class="info-icon" aria-hidden="true"></span>`;
@@ -90,7 +90,7 @@ function dssTab() {
 // Environmental hazards: a tab of their own beside the conditions (user request 2026-11-24).
 function hazardsTab() {
   return html`<p class="lede-note">${L('지형에 놓인 지뢰, 식물, 용암 같은 위험 요소입니다. 생물군계나 그 지역을 차지한 적에 따라 나옵니다.', 'Mines, plants, lava and other hazards in the terrain. Which ones appear depends on the biome or the enemy holding the area.')}</p>
-    <ul class="info-list">${hazards.map(effectCard)}</ul>`;
+    <ul class="info-list hazard-list">${hazards.map(effectCard)}</ul>`;
 }
 
 function modifiersTab() {

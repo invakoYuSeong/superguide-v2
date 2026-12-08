@@ -1807,6 +1807,9 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .info-icon.render { position: relative; padding: 4px; cursor: pointer; color: var(--text-3); font: inherit; }
 .info-icon.render:hover, .info-icon.render:focus-visible { border-color: var(--accent); color: var(--accent); }
 .info-icon.render .zoom-mark { position: absolute; right: 2px; bottom: 2px; display: grid; }
+/* Hazards: pictures on the page's own background; a scene fills its box like a photo (user request 2026-12-08). */
+.hazard-list .info-icon { background: transparent; }
+.info-icon.render.photo { padding: 0; overflow: hidden; }
 /* Off-screen card skipping: avoids painting drop-shadow filters and layout outside the viewport. */
 .wb-grid > .card { content-visibility: auto; contain-intrinsic-size: auto 340px; }
 .gear-grid > .card { content-visibility: auto; contain-intrinsic-size: auto 250px; }

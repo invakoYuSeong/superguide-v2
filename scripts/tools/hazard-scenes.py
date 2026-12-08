@@ -2,7 +2,7 @@
 2026-12-08, in place of the wiki photos of Lava and the Lava Geyser).
 
 Each scene is written as WebP to dist/assets/hazard-scenes/<hazard>-<n>.webp (at most 1600 px wide), and each hazard's
-card gets its first scene cut to 3:2 as a small picture (<hazard>-thumb.webp). dist/data/hazard-scenes.js lists them,
+card gets its first scene cut square as a small picture (<hazard>-thumb.webp). dist/data/hazard-scenes.js lists them,
 in the shape of hazard-renders.js (one 'model' per scene, its one view 'scene').
 
 Usage: python -Xutf8 scripts/tools/hazard-scenes.py "C:/HD2/보고서/게임조작/그림/화산지형_장면_20261208"
@@ -19,7 +19,7 @@ from PIL import Image
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 
 MAX_WIDTH = 1600
-THUMB = (128, 85)
+THUMB = (128, 128)
 QUALITY = 82
 # Site hazard id: its scenes, the first on the card.
 SCENES = {
