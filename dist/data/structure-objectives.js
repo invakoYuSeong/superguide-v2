@@ -128,9 +128,49 @@ export const structureObjectives = {
    "en": "NEUTRALIZE GROUND-TO-ORBIT DEFENSES",
    "kind": "main",
    "min": 4,
-   "max": 10,
+   "max": 6,
    "wiki": "https://helldivers.wiki.gg/wiki/Neutralize_Ground-to-Orbit_Defenses",
    "revision": 142461
+  },
+  {
+   "name": "지휘 거점 무력화",
+   "en": "NEUTRALIZE COMMAND SITE",
+   "kind": "main",
+   "min": 7,
+   "max": 10,
+   "wiki": "https://helldivers.wiki.gg/wiki/Neutralize_Command_Site",
+   "revision": 143708
+  }
+ ],
+ "command-bunker": [
+  {
+   "name": "지휘 벙커 파괴하기",
+   "en": "DESTROY COMMAND BUNKERS",
+   "kind": "main",
+   "min": 5,
+   "max": 6,
+   "wiki": "https://helldivers.wiki.gg/wiki/Destroy_Command_Bunkers",
+   "revision": 137723
+  },
+  {
+   "name": "지휘 거점 무력화",
+   "en": "NEUTRALIZE COMMAND SITE",
+   "kind": "main",
+   "min": 7,
+   "max": 10,
+   "wiki": "https://helldivers.wiki.gg/wiki/Neutralize_Command_Site",
+   "revision": 143708
+  }
+ ],
+ "fleet-carrier": [
+  {
+   "name": "함대 항모 격추",
+   "en": "TAKE DOWN FLEET CARRIERS",
+   "kind": "main",
+   "min": null,
+   "max": 10,
+   "wiki": "https://helldivers.wiki.gg/wiki/Take_Down_Fleet_Carriers",
+   "revision": 143644
   }
  ],
  "fuel-reserve": [
