@@ -121,12 +121,17 @@ for (const structure of [unverified, ...structures.filter(item => item.routes.so
   }
 }
 // A structure only its health brings down (the Command Bunker, user decision 2026-11-27): no force verdict, only health.
-for (const structure of structures.filter(item => item.routes.every(route => route.healthOnly))) {
+for (const structure of structures.filter(item => item.routes.every(route => route.healthOnly) && !item.outOfReach)) {
   for (const profile of Object.values(demolitionProfiles)) for (const mode of profile.modes) {
     const result = solveDemolition(structure, profile, mode, { shieldCleared: true, jammerDisabled: true });
     ok(result.method !== 'force' && result.routes.every(row => row.verdict !== 'pass' && row.verdict !== 'unknown'), `${structure.id}: no force route`);
   }
   ok(solveDemolition(structure, demolitionProfiles.hellbomb, demolitionProfiles.hellbomb.modes[0], { jammerDisabled: true }).outcome === 'health', `${structure.id}: the Hellbomb brings it down through health`);
+}
+// The Fleet Carrier flies above the clouds: no stratagem or gear reaches it, whatever its health says (2026-12-09).
+{
+  const carrier = byId.get('fleet-carrier');
+  ok(carrier?.outOfReach && Object.values(demolitionProfiles).every(profile => profile.modes.every(mode => solveDemolition(carrier, profile, mode, { jammerDisabled: true }).reason === 'out-of-reach')), 'fleet-carrier: out of every attack reach');
 }
 // Megafactory Gates (800% durability): durable share at 87.5% or less does nothing.
 const gate = byId.get('megafactory-gate');

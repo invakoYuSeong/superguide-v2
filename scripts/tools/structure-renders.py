@@ -134,6 +134,9 @@ ONLY_VIEWS = {f"bug_tac_stalkerlair_0{n}": ["hole"] for n in (1, 2, 3)}
 # Zoomed in on the mounds and their bug holes (user request 2026-12-07): centre and share of the 2048 px picture, set by
 # eye (the third has two mounds).
 ZOOM = {"bug_tac_stalkerlair_01": (0.515, 0.55, 0.55), "bug_tac_stalkerlair_02": (0.51, 0.52, 0.5), "bug_tac_stalkerlair_03": (0.49, 0.57, 0.75)}
+# The site render where the original is older (2026-12-09): the Stratagem Jammer's red pulse rings are only in the newer
+# site renders.
+SITE_RENDER = {"cyborg_strategem_blocker_base"}
 records, thumbs, missing, total = {}, {}, [], 0
 for structure, files in structures.items():
     models = []
@@ -147,7 +150,7 @@ for structure, files in structures.items():
                 continue
             original = hd2 / ORIGINALS / f"{name}_{src}.png"
             site = source / "철거" / f"{name}_{src}.webp"
-            file = original if original.exists() else site if site.exists() else None
+            file = site if name in SITE_RENDER and site.exists() else original if original.exists() else site if site.exists() else None
             if not file:
                 missing.append(f"{name}_{view}")
                 continue

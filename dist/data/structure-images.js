@@ -291,6 +291,22 @@ export const pickerStructureImages = {
     "sha256": "fedbd0349789be318f97ab5f3b39ed0ed3074fd045c22f2f37776795b99bd43f",
     "kind": "game"
   },
+  "fleet-carrier": {
+    "src": "./assets/pickers/faction-automaton.svg",
+    "title": "Automaton Icon.svg",
+    "source": "https://helldivers.wiki.gg/wiki/File:Automaton_Icon.svg",
+    "originalUrl": "https://helldivers.wiki.gg/images/Automaton_Icon.svg?fd6f50",
+    "assetUrl": "https://helldivers.wiki.gg/images/Automaton_Icon.svg?fd6f50",
+    "width": 512,
+    "height": 512,
+    "sha256": "1262ff04a994d7e8ee49ed900b2bf1d01c689c8e0c0fac1cbf606f3794357d1e",
+    "retrievedAt": "2026-09-16",
+    "uploader": "Tech Support Squid",
+    "author": "Dogo314",
+    "license": "Arrowhead",
+    "kind": "faction",
+    "note": "진영 공통 아이콘"
+  },
   "cooling-tower": {
     "src": "./assets/pickers/structure-cooling-tower.svg",
     "title": "Game UI texture 0x857aea964cef7224",
