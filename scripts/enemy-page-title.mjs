@@ -5,10 +5,14 @@ export const infoboxNumber = value => value != null && value !== '' && Number.is
 // How an enemy calls reinforcements, read from its wiki Behavior/Spawning text: Terminid pheromones that
 // cause a Bug Breach, an Automaton flare that calls a Bot Drop, an Illuminate holographic flare that calls
 // Warp Ships. null when the page says none of these (or says it cannot call reinforcements).
-export function reinforcementOf(page) {
+// tactics: the summary lines of its Tactical Information ({ ko, en }), for pages whose Behavior leaves it out.
+export function reinforcementOf(page, tactics = []) {
   const text = `${page?.behavior ?? ''}\n${page?.spawning ?? ''}`;
   if (/release a cloud of pheromones[^.]*Bug Breach/i.test(text)) return 'breach';
   if (/fire a flare to call in/i.test(text)) return 'dropship';
   if (/flares that call in \[\[Warp Ship/i.test(text)) return 'warp';
+  // The Jet Brigade's Behavior only says 'almost the same as the normal one'; its Tactical Information names the flare
+  // launcher that calls a Bot Drop (user request 2026-12-08).
+  if (tactics.some(line => /flare launcher[^.]*call in a Bot Drop/i.test(line.en))) return 'dropship';
   return null;
 }

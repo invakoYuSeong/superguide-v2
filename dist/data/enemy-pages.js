@@ -1417,6 +1417,7 @@ export const enemyPages = {
   "fireMult": 0.5,
   "arcMult": null,
   "staggerReq": 10,
+  "reinforcements": "dropship",
   "spawning": [
    "난이도 3 이상에서 나옵니다. 봇 투하·순찰대·오토마톤 제조소에서 나오고, 오토마톤 전초기지와 임무 목표를 지킵니다.",
    "난이도 4부터 소규모 관심 지점도 지킵니다.",
@@ -1588,6 +1589,7 @@ export const enemyPages = {
   "fireMult": 0.5,
   "arcMult": null,
   "staggerReq": 10,
+  "reinforcements": "dropship",
   "spawning": [
    "제트 여단이 침공·점령한 행성의 모든 난이도에서 나옵니다. 봇 투하, 순찰대 지휘, 오토마톤 전초기지·임무 목표 경비로 나오며, 다른 경량 오토마톤과 달리 오토마톤 제조소에서는 나오지 않습니다.",
    "난이도 4부터는 소규모 관심 지점도 지킵니다.",
@@ -1853,6 +1855,7 @@ export const enemyPages = {
   "fireMult": 0.5,
   "arcMult": null,
   "staggerReq": 10,
+  "reinforcements": "dropship",
   "spawning": [
    "난이도 2부터 나옵니다. 봇 투하·순찰대·오토마톤 제조소에서 나오고, 오토마톤 전초기지와 임무 목표를 지킵니다.",
    "난이도 4부터 소규모 관심 지점도 지킵니다.",

@@ -50,8 +50,9 @@ for (const enemy of enemies) {
   out[enemy.id] = {
     page: title, revision: page.revision, ...(summary && { summaryRevision: summary.revision }), subfaction,
     fireMult: wikiFire ?? measuredFire ?? null, ...(measuredFire != null && { fireMultFrom: 'measured' }), arcMult: infoboxNumber(page.arcMult ?? null), staggerReq: infoboxNumber(page.staggerReq),
-    // Calls reinforcements (wiki Behavior text): 'breach' | 'dropship' | 'warp'; left out when it does not.
-    ...(reinforcementOf(page) && { reinforcements: reinforcementOf(page) }),
+    // Calls reinforcements (wiki Behavior text, else its Tactical Information): 'breach' | 'dropship' | 'warp'; left out
+    // when it does not.
+    ...(reinforcementOf(page, lines('tactics')) && { reinforcements: reinforcementOf(page, lines('tactics')) }),
     spawning: lines('spawning').map(line => line.ko), spawningEn: lines('spawning').map(line => line.en),
     behavior: lines('behavior').map(line => line.ko), behaviorEn: lines('behavior').map(line => line.en),
     // Tactics (wiki Tactical Information of the same revision), written only for some large enemies; left out when none.
