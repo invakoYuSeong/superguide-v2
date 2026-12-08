@@ -85,6 +85,27 @@ export const subfactionIcons = {
   "source": "https://helldivers.wiki.gg/wiki/File:Invasion_Fleet_Enemy_Icon.svg",
   "sha256": "e49f40cf4feec7e809085f3926eadef75a0ee67d43cfded176dd0eed1eadd5a6"
  },
+ "terminid": {
+  "src": "./assets/subfactions/terminid.svg",
+  "page": "Terminids",
+  "revision": 141845,
+  "source": "https://helldivers.wiki.gg/wiki/File:Terminid_icon.svg",
+  "sha256": "5959341bc4ea2ad997fe473cc9387d7c094046c8a52bbd899245ba861e5ccb6c"
+ },
+ "automaton": {
+  "src": "./assets/subfactions/automaton.svg",
+  "page": "Automatons",
+  "revision": 142147,
+  "source": "https://helldivers.wiki.gg/wiki/File:Automaton_icon.svg",
+  "sha256": "1262ff04a994d7e8ee49ed900b2bf1d01c689c8e0c0fac1cbf606f3794357d1e"
+ },
+ "illuminate": {
+  "src": "./assets/subfactions/illuminate.svg",
+  "page": "Illuminate",
+  "revision": 141967,
+  "source": "https://helldivers.wiki.gg/wiki/File:Illuminate_icon.svg",
+  "sha256": "b8b11477f25aae1f881ffcf6a9f1346d55df7a2137470b6f38cf05c024a7d199"
+ },
  "dragonroach": {
   "src": "./assets/subfactions/dragonroach.svg",
   "page": "Dragonroach",
