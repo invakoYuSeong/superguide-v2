@@ -7,11 +7,11 @@ import { stratagemIcons } from '../../data/stratagem-icons.js';
 import { structureSpawns } from '../../data/game-catalog.js';
 import { stratagems, stratagemById, categories, categoryOf } from '../../core/catalog.js';
 import { solveDemolition, structureOverview, forceRange, hitCountOf } from '../../core/demolition.js';
+import { gearProfiles, HIT_KINDS } from '../../core/gear-demolition.js';
 import { stratagemStats } from '../../data/stratagem-stats.js';
 import { search, stratagemFields, collabKeywords } from '../../core/search.js';
 import { warbondSources } from '../../data/warbond-sources.js';
 import { personalWeapons } from '../../data/personal-weapons.js';
-import { personalProfiles, personalUnsupported } from '../../data/personal-profiles.js';
 import { weaponImages } from '../../data/weapon-images.js';
 import { GROUPS, groupOf, typeName, displayName } from '../gear-shared.js';
 import { personalNames } from '../../core/search.js';
@@ -27,58 +27,6 @@ const armed = stratagems.filter(item => demolitionProfiles[item.id]);
 const armedFields = item => ({ ...stratagemFields(item), keywords: collabKeywords(warbondSources[`arsenal/${item.id}`]?.id) });
 const confirmedCount = Object.values(demolitionProfiles).filter(profile => profile.modes.some(mode => !mode.forceUnknown)).length;
 
-// Gear (primaries, secondaries, throwables) as demolition profiles: each combat mode of personal-profiles.js with the
-// demolition force of its datamine record (personal-weapons.js `demolition` direct, `splashDemolition` blast). A mode
-// without a matching record takes the highest force among the weapon's records, as the gear browser's bug hole tag
-// does; a weapon without combat modes keeps its force with no structure damage. Both forces unknown = unverified.
-const records = w => w.variants?.length ? w.variants : [w];
-const maxOf = (list, key) => list.some(r => r[key] != null) ? Math.max(...list.map(r => r[key] ?? 0)) : null;
-// Gear that destroys the Grounded Warp Ship even with its shield up: the wiki page names the Thermite and the
-// Ultimatum (they reach the hull through the shield); the Breacher fires the same sticky thermite charge (user, 2026-11-23).
-const SHIELD_BYPASS = new Set(['thermite', 'ultimatum', 'breacher']);
-const gearMode = (w, mode) => {
-  const list = records(w);
-  const record = list.find(r => r.name === mode?.record) ?? (list.length === 1 ? list[0] : null);
-  // A charge that sticks and explodes later (the Breacher) is its own explosion record and mode.explosions entry.
-  const delayed = mode?.explosions ?? [];
-  const blastRecords = delayed.length ? list.filter(r => r.delivery === 'explosion') : [];
-  const direct = record ? record.demolition ?? null : maxOf(list, 'demolition');
-  const explosion = record ? maxOf([record, ...blastRecords], 'splashDemolition') : maxOf(list, 'splashDemolition');
-  const blast = [{ standard: mode?.explosion ?? 0, ap: mode?.explosionAp ?? 0, durable: mode?.explosionDurable ?? mode?.explosion ?? 0 }, ...delayed.map(e => ({ standard: e.standard, ap: e.ap, durable: e.durable ?? e.standard }))]
-    .reduce((best, e) => e.standard > best.standard ? e : best);
-  // The blast's radii for its reach (core/demolition.js blastReach): the mode's, else its record's; gear blasts are standard.
-  const radii = [mode, record].find(r => r?.radius != null && r?.innerRadius != null);
-  return {
-    id: mode?.id || 'standard', name: mode?.name || L('기본 공격', 'Basic attack'), direct, explosion, forceUnknown: direct == null && explosion == null,
-    ...(radii && explosion > 0 && { blast: { inner: radii.innerRadius, outer: radii.radius, wide: false } }),
-    damage: mode ? { standard: mode.standard ?? 0, durable: mode.durable ?? 0, ap: mode.ap ?? 0, explosion: blast.standard, explosionAp: blast.ap, explosionDurable: blast.durable } : null,
-    unit: mode?.unit || '발', ...(SHIELD_BYPASS.has(w.id) && { shieldBypass: true }),
-    ...(mode?.hitCondition && gearHits(w, mode)),
-  };
-};
-// Pellets and arcs (each is the mode's own hit, after a grenade that lets out the arcs), fragments and bomblets (the main
-// shot or blast once, then each fragment): counted by the hit rate (user request 2026-11-27).
-const gearHits = (w, mode) => {
-  const c = mode.hitCondition, own = { standard: mode.standard, durable: mode.durable, ap: mode.ap, explosion: mode.explosion ?? 0, explosionAp: mode.explosionAp ?? 0, explosionDurable: mode.explosionDurable };
-  const spread = ['pellets', 'arcs'].includes(c.kind);
-  return { hitKey: `gear:${w.id}/${mode.id}`, hits: { kind: c.kind, min: c.min, max: c.max, defaultPct: c.defaultPct ?? HIT_KINDS[c.kind].pct,
-    each: spread ? own : { explosion: 0, explosionAp: 0, ...mode.bomblet }, base: spread ? mode.carrier ?? null : own } };
-};
-// The hit rate's words and defaults, as on the enemy pages.
-const HIT_KINDS = {
-  pellets: { noun: L('펠릿', 'pellets'), unit: L('개', ''), pct: 50 },
-  arcs: { noun: L('아크', 'arcs'), unit: L('회', ''), pct: 100 },
-  bomblets: { noun: L('자탄', 'bomblets'), unit: L('개', ''), pct: 20 },
-  shrapnel: { noun: L('파편', 'fragments'), unit: L('개', ''), pct: 20 },
-};
-const shotModes = w => (personalProfiles[w.id]?.modes ?? []).filter(mode => !mode.stream);
-// Beams and flame streams wear health down in seconds, after a beam's warm-up, as the stratagems do (user request
-// 2026-11-27); the Immolation's fire pool is not counted on structures.
-const streamModes = w => (personalProfiles[w.id]?.modes ?? []).filter(mode => mode.stream && !mode.stream.burnOnly);
-const streamMode = (w, mode) => ({ ...gearMode(w, null), id: mode.id, name: mode.name, unit: '초',
-  damage: { standard: mode.standard, durable: mode.durable, ap: mode.ap, explosion: 0, explosionAp: 0, perSecond: true, ...(mode.stream.warmUp && { warmUp: mode.stream.warmUp }) } });
-// Gear that deals no damage (personal-profiles.js personalUnsupported says so), and why the others have no health path.
-const NO_DAMAGE = new Set(['stun', 'urchin', 'smoke', 'smokescreen', 'shield', 'stim-pistol']);
 // A structure's wiki links (user requests 2026-12-07): its own page once, as '위키 항목' (its wikiPage, else its source,
 // else the page its tactics come from, else its health's), and the wiki's shared Demolition page under its own name.
 // The tactics link went (it led to the same page), and so did the shared Damage page's (user request 2026-12-07).
@@ -88,12 +36,6 @@ function sourceLinks(structure) {
   const own = [structure.wikiPage, structure.source, tactics, structure.healthSource].find(url => url && !GENERIC_PAGES.has(url));
   return html`${structure.source === demolitionSource ? external(structure.source, L('시설 철거 조건', 'Demolition requirements')) : ''}${own ? external(own, L('위키 항목', 'Wiki page')) : ''}`;
 }
-const POOL_NOTE = L('불 웅덩이는 시설 체력 계산을 하지 않습니다.', 'The fire pool is left out of the structure health math.');
-const unshot = w => ({ ...gearMode(w, null), ...(NO_DAMAGE.has(w.id) ? { damage: { none: true } }
-  : { healthNote: personalProfiles[w.id]?.modes.some(mode => mode.stream?.burnOnly) ? POOL_NOTE : personalUnsupported[w.id] }) });
-const gearProfiles = Object.fromEntries(personalWeapons.map(w => [w.id, {
-  source: w.source, modes: [...shotModes(w).map(mode => gearMode(w, mode)), ...streamModes(w).map(mode => streamMode(w, mode))].concat(shotModes(w).length || streamModes(w).length ? [] : [unshot(w)]),
-}]));
 const gearById = new Map(personalWeapons.map(w => [w.id, w]));
 // The gear with a known demolition force, counted with the stratagems in the page head (user request 2026-12-03).
 const gearConfirmedCount = Object.values(gearProfiles).filter(profile => profile.modes.some(mode => !mode.forceUnknown)).length;
