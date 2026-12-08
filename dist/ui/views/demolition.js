@@ -34,6 +34,7 @@ const GENERIC_PAGES = new Set([demolitionSource, structureDamageSource]);
 // Structures whose missions hand out a Hellbomb (user request 2026-12-08: a small Hellbomb icon on their tile). From the
 // wiki mission pages (wiki_objectives.json): the Hellbomb 'available to call down' or the mission's own Hellbomb (the
 // Spore Lung's portable one); the Command Bunker by its own note. The Transmission Network's page says it has none.
+// The Shrieker Nest and the Fuel Reserve, whose pages only imply it, confirmed by the user in game (2026-12-08).
 const MISSION_HELLBOMB = new Set(['research', 'shrieker-nest', 'infested-tower', 'spore-lung', 'detector', 'jammer', 'gunship-facility', 'orbital-cannon',
   'fuel-reserve', 'bio-processor', 'command-bunker', 'cooling-tower', 'monolith', 'gazer-spire']);
 const hellbombMark = () => html`<img class="tile-hellbomb" src="${stratagemIcons.hellbomb.src}" alt="${L('임무에서 지옥폭탄 제공', 'Mission supplies a Hellbomb')}" title="${L('임무에서 지옥폭탄 제공', 'Mission supplies a Hellbomb')}" width="22" height="22" loading="lazy">`;
