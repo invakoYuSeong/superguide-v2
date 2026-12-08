@@ -1541,7 +1541,7 @@ export const personalProfiles = {
         unit: '발',
         magazine: 48,
         ammoPerShot: 1,
-        record: 'P-2_P',
+        record: 'StA-11_P',
       },
     ],
   },

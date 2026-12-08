@@ -4188,7 +4188,7 @@ export const personalWeapons = [
     statuses: [],
     splashElement: null,
     splashStatuses: [],
-    record: 'P-2_P',
+    record: 'StA-11_P',
     fuseType: null,
     fuseOptions: [],
     playerNotes: [],

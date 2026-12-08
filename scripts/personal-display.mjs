@@ -250,9 +250,12 @@ export const MEASURED = {
 // Game 8.0.0 values from the game data sheet (db/source/game_sheets/weapons.json, build 26926980) where the wiki still
 // has the old ones (user decision 2026-12-09): the Peacemaker's durable damage (standard_pistol 20 -> 32) and the
 // Senator's spare rounds (revolver_pistol 40 -> 42). On the site only, in the calculation too (db/weapons.js keeps the wiki).
+// Also the StA-11's round (smg_helghast: 9x20mm Full Metal Jacket, 320 -> 375 m/s, its damage unchanged), the game sheet's
+// record in dist/data/ballistics.js (StA-11_P, scripts/build-ballistics.mjs), as the patch notes left it out.
 export const GAME_VALUES = {
   peacemaker: { durable: 32 },
   senator: { spareRounds: 42 },
+  'smg-sta-11': { record: 'StA-11_P' },
 };
 
 // Wiki infobox traits shown as badges on the gear page, in this order.
