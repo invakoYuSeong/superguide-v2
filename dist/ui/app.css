@@ -1069,6 +1069,10 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .structure-tiles .tile:has(.tile-hellbomb) { grid-template-columns: 48px minmax(0, 1fr) 18px; }
 .tile-hellbomb { width: 18px; height: 18px; align-self: end; margin-bottom: 1px; background: var(--hellbomb);
   -webkit-mask: url('../assets/icons/hellbomb-line.png') center / contain no-repeat; mask: url('../assets/icons/hellbomb-line.png') center / contain no-repeat; }
+.demo-hellbomb { margin-left: auto; display: flex; gap: 10px; align-items: center; max-width: 300px; padding: 8px 12px; border: 1px solid var(--line); }
+.demo-hellbomb .tile-hellbomb { flex: none; width: 32px; height: 32px; margin: 0; align-self: center; }
+.demo-hellbomb b { display: block; font-size: 14px; }
+.demo-hellbomb small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.4; color: var(--text-3); }
 .tile { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; padding: 10px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
 .tile:hover { border-color: var(--line-strong); }
 .tile[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--accent-soft); }
