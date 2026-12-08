@@ -1447,11 +1447,10 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .lo-slot[data-slot-kind="throwable"] { box-shadow: inset 0 3px 0 var(--g-throwable); }
 .lo-slot[data-slot-kind="stratagem"] { box-shadow: inset 0 3px 0 var(--kill); }
 .lo-slot[data-slot-kind="armor"] { box-shadow: inset 0 3px 0 var(--text-3); }
-/* The armor's booster under its card (2026-12-08). */
-.lo-slot-booster { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 8px 8px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text-2); font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; min-width: 0; }
-.lo-slot-booster span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lo-slot-booster:hover { color: var(--text); border-color: var(--text-3); }
-.lo-booster-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+/* The armor's passive under its card (2026-12-08). */
+.lo-slot-passive { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 8px 8px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text-2); font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; min-width: 0; }
+.lo-slot-passive span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lo-slot-passive:hover { color: var(--text); border-color: var(--text-3); }
 .lo-strip { display: flex; gap: 8px; margin: 2px 0 10px; }
 .lo-strip-slot { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 1px dashed var(--line-strong); border-radius: 8px; background: var(--surface-2); cursor: pointer; }
 .lo-strip-slot[aria-current="true"] { border: 2px solid var(--accent); }

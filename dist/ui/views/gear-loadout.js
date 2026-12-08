@@ -11,7 +11,7 @@ import { search, stratagemFields, personalNames, collabKeywords } from '../../co
 import { warbondSources } from '../../data/warbond-sources.js';
 import { num, outcomeOf, unitText } from '../../core/explain.js';
 import { L, T, lang } from '../../core/i18n.js';
-import { html, raw, render, $, icon, badge, escape, external } from '../dom.js';
+import { html, raw, render, $, icon, badge, escape } from '../dom.js';
 import { weaponById, displayName, typeName, orderTypes, oneHanded, holeTier } from '../gear-shared.js';
 import { apBandOf } from '../../core/ap-bands.js';
 import { timingOf, modulesOn } from '../../core/modules.js';
@@ -24,8 +24,7 @@ import { armorImages } from '../../data/armor-images.js';
 import { subfactionIcons } from '../../data/subfaction-icons.js';
 import { gearAcquisition } from '../../data/gear-acquisition.js';
 import { gameErgonomics } from '../recoil-shared.js';
-import { boosters } from '../../data/boosters.js';
-import { boosterGameIcons } from '../../data/game-ui-icons.js';
+import { passiveGameIcons } from '../../data/game-ui-icons.js';
 import { ERGONOMICS_LOW } from '../item-detail.js';
 
 // Kept on this device (user request 2026-12-08): saved loadouts, favorite picks, owned warbonds and the owned-only filter.
@@ -119,14 +118,11 @@ const WEIGHT_NAMES = { light: L('경량', 'Light'), medium: L('일반', 'Medium'
 const armorName = armor => L(armor.name, armor.en || armor.name);
 const passiveName = armor => { const passive = passiveById.get(armor.passive); return passive ? L(passive.name, passive.en || passive.name) : ''; };
 const armorSrc = id => armorImages[armorById.get(id)?.image]?.src;
-const boosterById = new Map(boosters.map(booster => [booster.id, booster]));
-const boosterSrc = id => (boosterGameIcons[id] ?? boosterById.get(id)?.icon)?.src;
-const boosterText = booster => lang === 'en' ? booster.descriptionEn : booster.description;
-// The booster shown with an armor (user decision 2026-12-08): the one its warbond holds (the first by the warbond's
-// order where it holds several); none for armor from no warbond, or a warbond with no booster.
-const boosterOfArmor = id => { const armor = armorById.get(id); return armor?.source?.kind === 'warbond' ? boosters.find(booster => booster.warbondId === armor.source.warbondId) || null : null; };
-const itemOf = id => weaponById.get(id) || stratagemById.get(id) || armorById.get(id) || boosterById.get(id) || null;
-const nameOf = id => { const item = itemOf(id); return item ? (weaponById.has(id) ? displayName(item) : armorById.has(id) ? armorName(item) : boosterById.has(id) ? L(item.name, item.en || item.name) : item.name) : id; };
+// The armor's passive under its card (user decision 2026-12-08, in place of a booster): the game's icon, else the wiki's.
+const passiveOf = id => passiveById.get(armorById.get(id)?.passive) || null;
+const passiveSrc = passive => (passiveGameIcons[passive.id] ?? armorImages[passive.icon])?.src;
+const itemOf = id => weaponById.get(id) || stratagemById.get(id) || armorById.get(id) || null;
+const nameOf = id => { const item = itemOf(id); return item ? (weaponById.has(id) ? displayName(item) : armorById.has(id) ? armorName(item) : item.name) : id; };
 const slotValue = slot => slot.stratagem != null ? env.loadout.st[slot.stratagem] : env.loadout[slot.key];
 
 export function thumb(id, size = 40) {
@@ -170,17 +166,17 @@ function slotTile(slot) {
         ${slotChips(id)}`
       : html`<span class="lo-slot-add">${icon('plus', 20)}</span><span class="lo-slot-hint">${slot.stratagem != null ? L('스트라타젬 고르기', 'Choose a stratagem') : L(`${KIND_NAMES[slot.group]} 고르기`, `Choose a ${KIND_NAMES[slot.group].toLowerCase()}`)}</span>`}
     </button>
-    ${item && boosterOfArmor(id) ? boosterLine(boosterOfArmor(id)) : ''}
+    ${item && passiveOf(id) ? passiveLine(id) : ''}
   </div>`;
 }
-// The armor's booster under its card (user decision 2026-12-08); it opens the booster's detail.
-const boosterLine = booster => html`<button type="button" class="lo-slot-booster" data-lo-detail="${booster.id}" title="${L('부스터 상세 보기', 'Booster details')}"><img src="${boosterSrc(booster.id)}" alt="" width="22" height="22" loading="lazy"><span>${L('부스터', 'Booster')} · ${nameOf(booster.id)}</span></button>`;
+// It opens the armor's detail, where the passive's effects are.
+const passiveLine = id => { const passive = passiveOf(id); return html`<button type="button" class="lo-slot-passive" data-lo-detail="${id}" title="${L('패시브 효과 보기', 'Passive effects')}">${passiveSrc(passive) ? html`<img src="${passiveSrc(passive)}" alt="" width="22" height="22" loading="lazy">` : ''}<span>${L('패시브', 'Passive')} · ${passiveName(armorById.get(id))}</span></button>`; };
 
 // The chips of a filled slot (user request 2026-12-08): its penetration band, damage traits, and a stratagem's
 // cooldown as the stratagem list shows it (with or without ship modules, as chosen there).
 const ELEMENT_CHIPS = { fire: L('인화성', 'Incendiary'), gas: L('부식성', 'Caustic'), arc: L('아크', 'Arc') };
 function slotChips(id) {
-  if (armorById.has(id)) return html`<span class="lo-slot-chips">${badge(passiveName(armorById.get(id)), 'accent')}</span>`;
+  if (armorById.has(id)) return '';
   const weapon = weaponById.get(id), item = weapon || stratagemById.get(id);
   const ap = item.ap ?? item.splashAp;
   const band = ap != null ? apBandOf({ ap }) : null;
@@ -497,27 +493,6 @@ function openOwned() {
   });
 }
 
-// --- A booster's detail (the boosters tab has no sheet): its card, as the tab shows it, over the loadout ----------
-function openBooster(id) {
-  const booster = boosterById.get(id);
-  const warbond = WARBONDS.find(source => source.id === booster.warbondId);
-  const detail = lang === 'en' ? booster.detailEn : booster.detail;
-  const tips = (lang === 'en' ? booster.tipsEn : booster.tips) || [];
-  env.ctx.openSheet(html`<div class="sheet-top"><span>${L('부스터', 'Booster')} · ${L('상세', 'Details')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
-    <div class="sheet-content lo-booster">
-      <div class="lo-booster-head"><img src="${boosterSrc(id)}" alt="" width="72" height="72"><div><h2 id="sheet-title">${nameOf(id)}</h2>${lang === 'en' || booster.name === booster.en ? '' : html`<p class="faint">${booster.en}</p>`}</div></div>
-      ${boosterText(booster) ? html`<p>${boosterText(booster)}</p>` : ''}
-      ${detail ? html`<p class="muted">${detail}</p>` : ''}
-      ${tips.length ? html`<section class="block"><h3>${L('실전 팁', 'Field tips')}</h3><ul class="notes">${tips.map(line => html`<li>${line}</li>`)}</ul></section>` : ''}
-      <p class="muted">${warbond ? html`<button type="button" class="lo-warbond" data-lo-warbond-sheet="${warbond.id}">${raw(escape(warbondName(warbond)))}</button>` : ''}${booster.page ? L(` · ${booster.page}페이지`, ` · page ${booster.page}`) : ''}${booster.cost ? L(` · ${booster.cost} 메달`, ` · ${booster.cost} medals`) : ''}</p>
-      <div class="sources">${external(booster.wiki, L('위키 항목', 'Wiki page'))}</div>
-    </div>`, { label: `${T(nameOf(id))} ${L('상세', 'details')}` });
-  $('.lo-booster', $('#sheet'))?.addEventListener('click', event => {
-    const chip = event.target.closest('[data-lo-warbond-sheet]');
-    if (chip) env.showWarbond?.(chip.dataset.loWarbondSheet);
-  });
-}
-
 // --- Save as a picture (user request 2026-12-08): the seven slots and the coverage line on one PNG -------------
 const loadImage = src => new Promise(resolve => { const image = new Image(); image.onload = () => resolve(image); image.onerror = () => resolve(null); image.src = src; });
 function fitText(context, text, width) {
@@ -585,12 +560,12 @@ async function saveImage(faction, result) {
       c.fillStyle = id ? color('--text', '#1d1d1b') : color('--text-3', '#77766f'); c.font = `700 18px ${font}`; c.textAlign = 'center';
       c.fillText(fitText(c, id ? T(nameOf(id)) : L('비어 있음', 'Empty'), boxW - 24), x + boxW / 2, y + BOX_H - 24);
       c.textAlign = 'left';
-      // The armor's booster in the corner of its box.
-      const booster = id && boosterOfArmor(id), boosterImage = booster ? await loadImage(boosterSrc(booster.id)) : null;
-      if (boosterImage) {
-        c.drawImage(boosterImage, x + boxW - 46, y + 12, 32, 32);
+      // The armor's passive in the corner of its box.
+      const passive = id && passiveOf(id), passiveImage = passive && passiveSrc(passive) ? await loadImage(passiveSrc(passive)) : null;
+      if (passive) {
+        if (passiveImage) c.drawImage(passiveImage, x + boxW - 46, y + 12, 32, 32);
         c.fillStyle = color('--text-3', '#77766f'); c.font = `600 13px ${font}`; c.textAlign = 'right';
-        c.fillText(fitText(c, T(nameOf(booster.id)), boxW - 60), x + boxW - 14, y + BOX_H - 50);
+        c.fillText(fitText(c, T(passiveName(armorById.get(id))), boxW - 60), x + boxW - 14, y + BOX_H - 50);
         c.textAlign = 'left';
       }
     }
@@ -894,7 +869,6 @@ function bind(panel) {
     else if (target.hasAttribute('data-lo-undo')) undo();
     else if (target.hasAttribute('data-lo-random')) rollRandom();
     else if (target.dataset.pin) { if (pins.has(target.dataset.pin)) pins.delete(target.dataset.pin); else pins.add(target.dataset.pin); renderLoadout(panelEl, env); }
-    else if (target.dataset.loDetail && boosterById.has(target.dataset.loDetail)) openBooster(target.dataset.loDetail);
     else if (target.dataset.loDetail) env.showDetail?.(target.dataset.loDetail);
     else if (target.dataset.loWarbond) env.showWarbond?.(target.dataset.loWarbond);
     else if (target.dataset.loLoad) { const item = prefs.saved[Number(target.dataset.loLoad)]; if (item) loadSaved(item); }
