@@ -83,7 +83,7 @@ export const expandedEnemies = [
     "faction": "테르미니드",
     "source": "https://helldivers.wiki.gg/wiki/Alpha_Warrior",
     "sourceRevision": 135084,
-    "note": "알파 커맨더가 소환하는 빠른 워리어입니다. 머리의 본체 전달률은 50%, 사지는 각각 50%로 일반 고난도 워리어의 100%/40%와 다릅니다.",
+    "note": "알파 커맨더가 소환하는 빠른 워리어입니다.",
     "checkedAt": "2026-09-16",
     "anatomyRevision": 141592,
     "anatomyCheckedAt": "2026-11-08",

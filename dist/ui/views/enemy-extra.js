@@ -63,7 +63,7 @@ const bleedLines = row => {
 };
 const anatomyCells = (enemy, row) => {
   const hp = row.official ? num(row.official.hp)
-    : row.hp != null ? html`${num(row.hp)}${row.hpDefault != null ? html`<small>${L(`난이도 ${row.hpFrom}부터 · 기본 ${num(row.hpDefault)}`, `from difficulty ${row.hpFrom} · default ${num(row.hpDefault)}`)}</small>` : ''}`
+    : row.hp != null ? html`${num(row.hp)}${row.hpDefault != null ? html`<small>${L(`난이도 ${row.hpFrom - 1} 이하는 ${num(row.hpDefault)}`, `${num(row.hpDefault)} on difficulty ${row.hpFrom - 1} and below`)}</small>` : ''}`
     : row.hpText === 'main' ? L('본체', 'Main') : row.hpText === 'main-hull' ? L('본체(차체)', 'Main (Hull)') : row.hpText === 'main-turret' ? L('본체(포탑)', 'Main (Turret)') : row.hpText === 'infinite' ? L('무한', 'Infinite') : row.hpText;
   // The shown value alone, without where it came from (user request 2026-12-08).
   const game = (key, text) => text;
