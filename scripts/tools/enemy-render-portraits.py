@@ -239,6 +239,8 @@ MORE_MODELS = {
     "wretch": ["적/cha_bodyhorror_bladed_q34"],  # standing, its picture before the low pose
     # Attacking, its tentacles in the ground (user request 2026-12-07): GROUND_CUT hides them below the ground.
     "impaler": ["적_자세/cha_impaler__attack_q34"],
+    # The Caustic Spewer without its armor, as on difficulties 1 to 5 (user request 2026-12-08).
+    "bile-spewer-armored": ["적/cha_boomer_q34"],
 }
 
 # Poses whose render shows what the game hides under the ground (user request 2026-12-07: the Impaler's attack, its

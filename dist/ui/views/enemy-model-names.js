@@ -9,5 +9,7 @@ const NAMES = {
   overseer: [BASE, L('방패', 'Shield up')], harvester: [BASE, L('보호막', 'Shielded')],
   veracitor: [BASE, L('보호막 파괴', 'Shield destroyed')], gatekeeper: [BASE, L('보호막 파괴', 'Shield destroyed')],
   'warp-ship': [BASE, L('보호막', 'Shielded')], wretch: [BASE, L('공격', 'Attacking')], impaler: [BASE, L('공격', 'Attacking')],
+  // Armored from difficulty 6, plain below (user request 2026-12-08).
+  'bile-spewer-armored': [L('난이도 6 이상', 'Difficulty 6+'), L('난이도 1~5', 'Difficulty 1-5')],
 };
 export const modelTabName = (enemyId, i) => NAMES[enemyId]?.[i] ?? L(`타입 ${i + 1}`, `Type ${i + 1}`);
