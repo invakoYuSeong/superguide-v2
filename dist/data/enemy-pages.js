@@ -51,6 +51,7 @@ export const enemyPages = {
   "fireMult": 0.5,
   "arcMult": null,
   "staggerReq": 1,
+  "reinforcements": "breach",
   "spawning": [
    "스포어 버스트 변종 행성에만 나오며, 스캐빈저를 대신합니다."
   ],
@@ -280,6 +281,7 @@ export const enemyPages = {
   "fireMult": 0.7,
   "arcMult": null,
   "staggerReq": 15,
+  "reinforcements": "breach",
   "spawning": [
    "난이도 2부터 스포어 버스트 변종 행성에 나오며, 헌터를 모두 대신합니다.",
    "버그 출몰·순찰대·버그 구멍으로 나오고, 버그 둥지와 임무 목표를 지킵니다."
@@ -470,6 +472,7 @@ export const enemyPages = {
   "fireMult": 0.8,
   "arcMult": null,
   "staggerReq": 20,
+  "reinforcements": "breach",
   "spawning": [
    "난이도 2부터 스포어 버스트 변종 행성에 나오며, 워리어를 대신합니다. 브루드 커맨더가 부르는 워리어도 포함됩니다.",
    "버그 출몰·순찰대·버그 구멍으로 나오고, 버그 둥지와 임무 목표를 지킵니다."
