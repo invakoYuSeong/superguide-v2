@@ -8145,7 +8145,7 @@ export const enemyAnatomy = {
     "durability": 0,
     "exdr": 100,
     "toMain": 100,
-    "cap": null,
+    "cap": true,
     "bleed": null,
     "fatal": "yes",
     "images": []
@@ -8159,7 +8159,7 @@ export const enemyAnatomy = {
     "durability": 0,
     "exdr": 100,
     "toMain": 100,
-    "cap": null,
+    "cap": true,
     "bleed": null,
     "fatal": "yes",
     "images": []
@@ -8172,7 +8172,7 @@ export const enemyAnatomy = {
     "durability": 0,
     "exdr": 100,
     "toMain": 100,
-    "cap": null,
+    "cap": true,
     "bleed": null,
     "fatal": "yes",
     "images": []

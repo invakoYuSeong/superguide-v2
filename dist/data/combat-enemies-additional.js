@@ -1823,10 +1823,9 @@ export const additionalEnemies = [
         "durability": 0,
         "exdr": 100,
         "toMain": 100,
-        "overflowCap": null,
+        "overflowCap": true,
         "effect": "kill",
         "tip": "가운데 긴 동체입니다. 파괴하면 격추됩니다.",
-        "capUnverified": true,
         "sourcePart": "Fuselage"
       },
       {
@@ -1837,10 +1836,9 @@ export const additionalEnemies = [
         "durability": 0,
         "exdr": 100,
         "toMain": 100,
-        "overflowCap": null,
+        "overflowCap": true,
         "effect": "kill",
         "tip": "양옆 날개 하나입니다. 체력이 낮아 가장 빨리 격추할 수 있습니다.",
-        "capUnverified": true,
         "sourcePart": "Wings (2)"
       },
       {
@@ -1851,10 +1849,9 @@ export const additionalEnemies = [
         "durability": 0,
         "exdr": 100,
         "toMain": 100,
-        "overflowCap": null,
+        "overflowCap": true,
         "effect": "kill",
         "tip": "뒤쪽 꼬리입니다. 파괴하면 격추됩니다.",
-        "capUnverified": true,
         "sourcePart": "Tail"
       }
     ]

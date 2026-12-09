@@ -311,6 +311,47 @@
    }
   ]
  },
+ "Autonomous Strafer": {
+  "revision": 143805,
+  "spawning": [
+   {
+    "ko": "봇넷 편대가 있는 행성에서만 나옵니다. 임무 중 간간이 임무 지역 밖에서 날아 들어오며, 순찰대로 나오거나 임무를 시작하자마자 나오지는 않습니다.",
+    "en": "Appears only on planets where the Botnet Squadron is present. It flies in from beyond the mission area now and then during a mission; it never comes as part of a patrol or right at the start of a mission."
+   }
+  ],
+  "behavior": [
+   {
+    "ko": "평소에는 스팅레이처럼 800m 넘게 떨어져 매우 빠르게 지도를 돌며, 뒤에 남는 붉은 꼬리로 알아볼 수 있습니다. 공격하기 전에 지도를 2~3바퀴 돌고, 건물이나 높은 지형이 많으면 공격하기 좋은 자리를 찾을 때까지 돕니다.",
+    "en": "Normally it circles the map at great speed more than 800 m away, like a Stingray, and its red trail gives it away. It loops the map 2~3 times before attacking, and where buildings or high ground crowd the area it keeps circling until it finds a good spot."
+   },
+   {
+    "ko": "공격할 때는 속도를 줄이고 약 45도로 내려오며, 이글 기총소사처럼 나란한 레이저 두 줄을 쏩니다. 이글 기총소사보다 연사가 훨씬 느리고 오래갑니다. 다 쏘면 급히 기수를 들어 돌아 나가 다시 지도를 돕니다.",
+    "en": "To attack it slows down and dives at about 45 degrees, firing two parallel streams of lasers like an Eagle Strafing Run, much slower but much longer. When the burst ends it pulls up hard, loops back and resumes circling."
+   }
+  ],
+  "tactics": [
+   {
+    "ko": "공격 경로를 미리 알려 주는 빛은 없습니다. 급강하할 때 울리는 사이렌 소리로 알아차리세요.",
+    "en": "No light marks its strafing path: listen for the siren it sounds as it dives."
+   },
+   {
+    "ko": "가장 노리기 좋은 때는 급강하해 공격하는 순간이며, 관통 3 이상 무기라면 어느 것으로도 격추할 수 있습니다. 지도를 도는 동안에는 멀고 빨라 대부분의 무기로는 맞히기 어렵습니다. 그때는 레일건, 퀘이사 캐넌처럼 한 발 피해가 크고 탄이 빠르며 거리에 따른 피해 감소가 적은 무기나 레이저 캐넌을 쓰세요.",
+    "en": "It is most exposed during its dive: any weapon with armor penetration 3 or more can bring it down then. While circling it is too far and fast for most weapons; use one with big single-shot damage, fast rounds and little damage falloff, such as the Railgun or the Quasar Cannon, or the Laser Cannon."
+   },
+   {
+    "ko": "W.A.S.P. 발사기와 스피어의 유도 미사일은 쫓아가지만, 공격이 끝나 갈 때 쏘면 기체가 방향을 틀어 피할 수 있고, 지도를 도는 동안에는 미사일이 따라잡지 못합니다.",
+    "en": "The W.A.S.P. Launcher and the Spear home in on it, but fired near the end of its run the craft can out-turn them, and while it circles the missiles cannot catch it."
+   },
+   {
+    "ko": "스팅레이나 이글 기총소사와 달리 탄이 폭발하지 않아, 자리를 잘 잡으면 두 줄 사이에 서서 거의 피해 없이 버틸 수 있습니다. 그 틈에 자동 화기나 다루기 쉬운 무기로 격추하세요.",
+    "en": "Unlike a Stingray or an Eagle Strafing Run its rounds do not explode: placed well, you can stand between the two streams almost unharmed and shoot it down with an automatic or easy-handling weapon."
+   },
+   {
+    "ko": "높은 난이도에서는 여러 대가 잇달아 공격해 오니 주변을 더 살피세요. 가끔 두 대가 공중에서 부딪쳐 함께 부서지기도 합니다.",
+    "en": "On higher difficulties several attack in quick succession, so keep a closer watch; now and then two collide in mid-air and both break up."
+   }
+  ]
+ },
  "Barrager Tank": {
   "revision": 139879,
   "spawning": [
