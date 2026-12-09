@@ -103,6 +103,8 @@ const table = {
 };
 
 const notCompared = {
+  'engine:shield-piercer/standard': 'Game 8.0.0: no datamine record yet; the game data sheet\'s round.',
+  'engine:stone-burner/standard': 'Game 8.0.0: no datamine record yet; the game data sheet\'s blast.',
   'table:shield-piercer': 'Game 8.0.0: no datamine record yet; its numbers are the game data sheet\'s.',
   'table:stone-burner': 'Game 8.0.0: no datamine record yet; its blast is the game data sheet\'s.',
   'engine:expendable-napalm/standard': 'A burning time, not a shot; its missile and bomblets are checked against the datamine below.',

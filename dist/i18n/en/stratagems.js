@@ -778,4 +778,11 @@ export default {
   "목표 가까이 옮겨 터뜨리는 작고 강력한 휴대용 폭약.": "A small, powerful portable charge carried close to the target and set off.",
   "폭약을 목표 근처에 두고 충분히 떨어진 뒤 터뜨리세요.": "Leave the charge near the target and set it off from a safe distance.",
   "피해 반경이 40m로 넓습니다. 동료가 범위 밖에 있는지 알리고 터뜨리세요.": "Its damage radius is a wide 40 m. Warn your squad to stay out before setting it off.",
+  "미니 핵 · 주 폭발": "Mini-nuke · main blast",
+  "미사일": "Missile",
+  "조준해 쏜 폭발탄이 이 부위에 바로 맞는다고 보고 계산합니다.": "Counted as an aimed explosive round striking this part directly.",
+  "직격 50, 착탄 폭발(반경 3 m) 40, 0.8초 뒤 주 폭발 60입니다. 체력 계산에는 착탄 폭발 피해 100을 넣지 않습니다.": "Direct hit 50, impact blast (3 m radius) 40, main blast 0.8 s later 60. The health count leaves out the impact blast's 100 damage.",
+  "철거력 60은 반경 40 m 안의 값입니다.": "Demolition force 60 applies within the 40 m radius.",
+  "폭약 폭발": "Charge blast",
+  "폭약을 이 적 가까이에서 터뜨린다고 보고 계산합니다. 최대 피해가 들어가는 반경은 확인되지 않았습니다.": "Counted as the charge set off close to this enemy. The radius of full damage is not confirmed.",
 };

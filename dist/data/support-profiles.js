@@ -141,6 +141,11 @@ export const weaponProfiles = {
   'expendable-at': profile('EAT-17_Expendable_Anti-Tank', [shot('standard', '대전차탄', 2000, 2000, 6, 150, 3)]),
   'quasar': profile('LAS-99_Quasar_Cannon', [shot('standard', '충전 사격', 2000, 2000, 6, 150, 3)]),
   'nova': profile('LAS-44_Nova', [shot('standard', '충전 사격', 880, 880, 5, 0, 0)], '약 1.6초 충전한 뒤 나가는 한 발 기준이며, 거리로 피해가 줄지 않습니다.'),
+  // Game 8.0.0 (user request 2026-12-09): the game data sheet's rounds, no datamine record yet.
+  'shield-piercer': profile('DI-2_Shield_Piercer', [shot('standard', '폭발탄 1발', 1000, 1000, 6, 150, 3)], '조준해 쏜 폭발탄이 이 부위에 바로 맞는다고 보고 계산합니다.'),
+  'stone-burner': profile('BOM-30_Stone_Burner', [
+    shot('standard', '폭약 폭발', 0, 0, 0, 0, 0, { directKind: 'none', explosions: [{ id: 'main', name: '폭발', standard: 10000, durable: 10000, ap: 10, innerRadius: null, radius: 40 }] }),
+  ], '폭약을 이 적 가까이에서 터뜨린다고 보고 계산합니다. 최대 피해가 들어가는 반경은 확인되지 않았습니다.'),
   'commando': profile('MLS-4X_Commando', [shot('standard', '미사일 1발', 1100, 1100, 6, 150, 3)], '유도한 미사일이 이 부위에 바로 맞는다고 보고 계산합니다.'),
   'recoilless': profile('Recoilless', [
     shot('heat', '대전차 고폭탄(HEAT)', 3200, 3200, 6, 150, 3),

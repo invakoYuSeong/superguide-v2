@@ -70,6 +70,9 @@ export const demolitionProfiles = {
   'expendable-at': profile(shot(30, 30, { damage: combatDamage('expendable-at', 'standard') })),
   'quasar': profile(shot(30, 30, { damage: combatDamage('quasar', 'standard') })),
   'commando': profile(shot(30, 30, { damage: combatDamage('commando', 'standard') })),
+  // Game 8.0.0 (user request 2026-12-09): the game data sheet's demolition forces and damage.
+  'shield-piercer': profile(shot(30, 30, { damage: combatDamage('shield-piercer', 'standard') })),
+  'stone-burner': profile(shot(null, 60, { name: '폭약 폭발', damage: largestBlast('stone-burner', 'standard'), note: '철거력 60은 반경 40 m 안의 값입니다.' })),
   'anti-materiel': profile(shot(20, null, { damage: combatDamage('anti-materiel', 'standard') })),
   // Not yet in the wiki Demolition summary (revision 138005); the force is the
   // datamine's demo value, which matches that summary for the Anti-Materiel Rifle (20).
@@ -114,6 +117,12 @@ export const demolitionProfiles = {
   'orbital-smoke': callIn(shot(50, null, { name: '연막탄 탄체 직격', note: '연막이 아니라 떨어지는 탄체를 직접 맞혀야 합니다.' })),
   'eagle-airstrike': callIn(shot(40, 40, { name: '폭탄' })),
   'eagle-strafing': callIn(shot(30, 30, { name: '기총탄' })),
+  // The game 8.0.0 Buzzard: the game data sheet's demolition forces and damage (no datamine record yet).
+  'buzzard-napalm-barrage': callIn(shot(40, 30, { name: '폭탄', damage: damage(1500, 1500, 7, 250, 3), note: '화염의 지속 피해는 합산하지 않습니다.' })),
+  'buzzard-200kg-bombing-run': callIn(shot(50, 50, { name: '폭탄', damage: damage(2000, 2000, 7, 1500, 6) })),
+  'buzzard-mini-nuke-strike': callIn(shot(50, 60, { name: '미니 핵 · 주 폭발', damage: damage(2000, 2000, 7, 10000, 10), note: '직격 50, 착탄 폭발(반경 3 m) 40, 0.8초 뒤 주 폭발 60입니다. 체력 계산에는 착탄 폭발 피해 100을 넣지 않습니다.' })),
+  'buzzard-heavy-strafing-run': callIn(shot(30, 40, { name: '포탄', damage: damage(450, 450, 5, 150, 3) })),
+  'buzzard-pursuit-missile-strike': callIn(shot(50, 30, { name: '미사일', damage: damage(2000, 2000, 7, 600, 3) })),
   // The bomb splits in the air and never hits a structure itself (user request 2026-11-27): no direct force, as the
   // Orbital Airburst Strike's.
   'eagle-cluster': callIn(shot(null, 30, { name: '집속 폭발' }), { conditionalAim: true, note: '모탄은 공중에서 갈라져 시설에 직접 맞지 않으므로 자탄 폭발의 철거력만 봅니다.' }),
