@@ -2003,9 +2003,9 @@ export const warbonds = [
           {"name":"CE-96 Lasgun","type":"Energy-Based Primary","kind":"primary","col":2,"row":1,"colspan":1,"rowspan":1,"image":"CE-96 Lasgun Primary Render.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"ref":{"view":"gear","id":"lasgun"}},
           {"name":"PS-26 Death Commando","type":"Helmet","kind":"helmet","col":3,"row":1,"colspan":1,"rowspan":1,"image":"PS-26 Death Commando Helmet Render.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
           {"name":"PS-26 Death Commando","type":"Light Armor","kind":"armor","col":4,"row":1,"colspan":1,"rowspan":1,"image":"PS-26 Death Commando Armor Render.png","weight":"light","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
-          {"name":"Spice Gray Hellpod","type":"Pattern","kind":"pattern","col":5,"row":1,"colspan":1,"rowspan":1,"image":"Spice Gray Hellpod Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray Pattern"},
-          {"name":"Herald of Death","type":"Cape","kind":"cape","col":1,"row":2,"colspan":1,"rowspan":1,"image":"Herald of Death Cape Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
-          {"name":"Herald of Death","type":"Player Card","kind":"player-card","col":2,"row":2,"colspan":1,"rowspan":1,"image":"Herald of Death Player Card Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null}
+          {"name":"Spice Gray Hellpod","ko":"스파이스 그레이 헬포드 패턴","type":"Pattern","kind":"pattern","col":5,"row":1,"colspan":1,"rowspan":1,"image":"Spice Gray Hellpod Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray Pattern"},
+          {"name":"Herald of Death","ko":"죽음의 전령","type":"Cape","kind":"cape","col":1,"row":2,"colspan":1,"rowspan":1,"image":"Herald of Death Cape Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
+          {"name":"Herald of Death","ko":"죽음의 전령","type":"Player Card","kind":"player-card","col":2,"row":2,"colspan":1,"rowspan":1,"image":"Herald of Death Player Card Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null}
         ]
       },
       {
@@ -2022,10 +2022,10 @@ export const warbonds = [
           {"name":"PS-01 Interplanetary Soldier","type":"Helmet","kind":"helmet","col":3,"row":1,"colspan":1,"rowspan":1,"image":"PS-01 Interplanetary Soldier Helmet Render.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
           {"name":"PS-01 Interplanetary Soldier","type":"Medium Armor","kind":"armor","col":4,"row":1,"colspan":1,"rowspan":1,"image":"PS-01 Interplanetary Soldier Armor Render.png","weight":"medium","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
           {"name":"Spice Gray FRV","type":"Pattern","kind":"pattern","col":5,"row":1,"colspan":1,"rowspan":1,"image":"Spice Gray FRV Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray Pattern"},
-          {"name":"Spice Gray Exosuit","type":"Pattern","kind":"pattern","col":1,"row":2,"colspan":1,"rowspan":1,"image":"Spice Gray Exosuit Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray  Pattern"},
-          {"name":"Spice Gray Shuttle","type":"Pattern","kind":"pattern","col":2,"row":2,"colspan":1,"rowspan":1,"image":"Spice Gray Shuttle Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray Pattern"},
-          {"name":"Conqueror's Mantle","type":"Cape","kind":"cape","col":3,"row":2,"colspan":1,"rowspan":1,"image":"Conqueror's Mantle Cape Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
-          {"name":"Conqueror's Mantle","type":"Player Card","kind":"player-card","col":4,"row":2,"colspan":1,"rowspan":1,"image":"Conqueror's Mantle Player Card Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null}
+          {"name":"Spice Gray Exosuit","ko":"스파이스 그레이 엑소슈트 패턴","type":"Pattern","kind":"pattern","col":1,"row":2,"colspan":1,"rowspan":1,"image":"Spice Gray Exosuit Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray  Pattern"},
+          {"name":"Spice Gray Shuttle","ko":"스파이스 그레이 수송선 패턴","type":"Pattern","kind":"pattern","col":2,"row":2,"colspan":1,"rowspan":1,"image":"Spice Gray Shuttle Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray Pattern"},
+          {"name":"Conqueror's Mantle","ko":"정복자의 망토","type":"Cape","kind":"cape","col":3,"row":2,"colspan":1,"rowspan":1,"image":"Conqueror's Mantle Cape Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
+          {"name":"Conqueror's Mantle","ko":"정복자의 망토","type":"Player Card","kind":"player-card","col":4,"row":2,"colspan":1,"rowspan":1,"image":"Conqueror's Mantle Player Card Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null}
         ]
       },
       {
@@ -2041,7 +2041,7 @@ export const warbonds = [
           {"name":"BOM-30 Stone Burner","type":"Stratagems","kind":"stratagem","col":2,"row":1,"colspan":1,"rowspan":1,"image":"Stone Burner Stratagem Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":0,"ref":{"view":"arsenal","id":"stone-burner"}},
           {"name":"DI-2 Shield Piercer","type":"Support Weapon","kind":"stratagem","col":3,"row":1,"colspan":1,"rowspan":1,"image":"Shield Piercer Icon Background.svg","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"ref":{"view":"arsenal","id":"shield-piercer"}},
           {"name":"Spice Gray Tank","type":"Pattern","kind":"pattern","col":4,"row":1,"colspan":1,"rowspan":1,"image":"Spice Gray Tank Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray Pattern"},
-          {"name":"Long Live the Fighters","type":"Emote","kind":"emote","col":5,"row":1,"colspan":1,"rowspan":1,"image":"Long Live the Fighters Emote Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
+          {"name":"Long Live the Fighters","ko":"전사들이여, 만수무강하기를.","type":"Emote","kind":"emote","col":5,"row":1,"colspan":1,"rowspan":1,"image":"Long Live the Fighters Emote Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
           {"name":"Chosen One","type":"Title","kind":"title","col":1,"row":2,"colspan":1,"rowspan":1,"image":"Chosen One Title Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null}
         ]
       }
