@@ -7,7 +7,7 @@ import { stratagems } from '../dist/core/catalog.js';
 import { stratagemStats } from '../dist/data/stratagem-stats.js';
 import { shipModules, shipModulesSource } from '../dist/data/ship-modules.js';
 import { timingOf, setModulesOn, modulesOn } from '../dist/core/modules.js';
-import { CHARGE_UP, statsOf, field, value, datamineEntry, forcesOf, wreckForces, ergonomicsOf, swayOf, heatOf, reloadOf, timesOf, bodyOf, sentryOf, PERMIT_OVERRIDES, unlockOf, withGameCooldown, GAME_COOLDOWNS, gameCooldown, withGameForces, GAME_FORCES } from './stratagem-stats-parse.mjs';
+import { gameOnlyStats, CHARGE_UP, statsOf, field, value, datamineEntry, forcesOf, wreckForces, ergonomicsOf, swayOf, heatOf, reloadOf, timesOf, bodyOf, sentryOf, PERMIT_OVERRIDES, unlockOf, withGameCooldown, GAME_COOLDOWNS, gameCooldown, withGameForces, GAME_FORCES } from './stratagem-stats-parse.mjs';
 
 const source = JSON.parse(await readFile(new URL('../db/source/wiki_stratagem_stats.json', import.meta.url), 'utf8'));
 const strat = JSON.parse(await readFile(new URL('../db/source/stratagems_data.json', import.meta.url), 'utf8')).data;
@@ -22,6 +22,8 @@ const REVIEWED = new Set(['bullet-storm:cooldown_upgraded']);
 
 // --- Generated file = snapshot ----------------------------------------------------------
 for (const item of stratagems) {
+  // No wiki page yet (the game 8.0.0 Buzzard): every stat from the game data sheet.
+  if (item.gameOnly) { ok(JSON.stringify(stratagemStats[item.id]) === JSON.stringify(gameOnlyStats(item)), `${item.id}: game data sheet stats`); continue; }
   const entry = source.stratagems[item.id];
   ok(entry && !entry.missing, `${item.id}: no wiki page in db/source/wiki_stratagem_stats.json (run fetch-stratagem-stats)`);
   const found = datamineEntry(item.id, entry.title, strat, weaponData);
@@ -33,9 +35,10 @@ for (const item of stratagems) {
     if (forcesOf(found, strat, weaponData).length) console.warn(`CHECK ${item.id}: the wiki datamine now has forces too; the site keeps the game data sheet's`);
   }
   // Every weapon-type stratagem has stagger and push from the datamine.
-  if (['support', 'orbital', 'eagle'].includes(item.category) && !['orbital-railcannon'].includes(item.id)) ok(forces.length, `${item.id}: no stagger or push in the attack datamine`);
+  // The Desert Legionnaires stratagems have no datamine record yet (2026-12-09).
+  if (['support', 'orbital', 'eagle'].includes(item.category) && !['orbital-railcannon', 'shield-piercer', 'stone-burner'].includes(item.id)) ok(forces.length, `${item.id}: no stagger or push in the attack datamine`);
 }
-const TYPES = { support: ['Support Weapon'], orbital: ['Orbital'], eagle: ['Eagle'], defense: ['Sentry', 'Emplacement'], backpack: ['Backpack'], vehicle: ['Vehicle'], mission: ['Ship', 'Objective', null] };
+const TYPES = { support: ['Support Weapon'], orbital: ['Orbital'], eagle: ['Eagle'], buzzard: ['Buzzard'], defense: ['Sentry', 'Emplacement'], backpack: ['Backpack'], vehicle: ['Vehicle'], mission: ['Ship', 'Objective', null] };
 for (const item of stratagems) {
   const stats = stratagemStats[item.id];
   ok(TYPES[item.category].includes(stats.type), `${item.id}: wiki type ${stats.type} does not fit category ${item.category}`);
@@ -68,7 +71,7 @@ for (const item of stratagems) {
   if (on.cooldown != null) ok(on.cooldown < on.cooldownBase, `${item.id}: modules should shorten the cooldown (every stratagem gets 5%)`);
   const entry = source.stratagems[item.id];
   for (const [key, calc] of [['cooldown_upgraded', on.cooldown], ['rearm_time_upgraded', on.rearm], ['uses_upgraded', on.uses]]) {
-    const wiki = value(field(entry.statsTable, key));
+    const wiki = value(field(entry?.statsTable, key));
     if (typeof wiki !== 'number' || REVIEWED.has(`${item.id}:${key}`)) continue;
     if (key === 'cooldown_upgraded' && stratagemStats[item.id].cooldownSource === 'game') continue;
     // Most pages leave out Morale Augmentation (5% for all stratagems); that is the only gap allowed.

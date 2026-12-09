@@ -33,7 +33,8 @@ import { modeIcon } from '../mode-icons.js';
 
 const FACTIONS = ['테르미니드', '오토마톤', '일루미닛'];
 const DEFAULT_ENEMY = 'charger';
-const supportWeapons = stratagems.filter(item => item.category === 'support' && (weaponProfiles[item.id] || unsupportedWeapons[item.id]));
+// Support weapons, and the stratagems listed as not calculated (the carried charges, user request 2026-12-09).
+const supportWeapons = stratagems.filter(item => (item.category === 'support' && weaponProfiles[item.id]) || unsupportedWeapons[item.id]);
 const GROUPS = [
   { id: 'support', name: L('지원 무기', 'Support'), link: id => `#/arsenal/${id}`, linkLabel: L('도감에서 보기', 'Open in Stratagems') },
   { id: 'primary', name: L('주무기', 'Primary'), link: id => `#/gear/${id}`, linkLabel: L('장비에서 보기', 'Open in Gear') },
@@ -300,7 +301,7 @@ function hero(enemy) {
   </section>
   ${enemy.shield ? html`<label class="toggle" style="margin-top:12px"><input type="checkbox" data-shield ${state.shield ? raw('checked') : ''}>
     <div><b>${icon('shield', 16)} ${enemy.shield.label || (enemy.shield.kind === 'energy' ? L('보호막을 제거한 상태로 계산', 'Calculate with the shield down') : L('방패를 피해 부위에 닿는 상태로 계산', 'Calculate hits that get past the shield'))}</b>
-    <span>${enemy.shield.kind === 'energy' ? L('보호막', 'Shield') : L('방패', 'Shield')} ${enemy.shield.infiniteHealth ? L('파괴 불가', 'indestructible') : L(`체력 ${num(enemy.shield.hp)}`, `health ${num(enemy.shield.hp)}`)}${Number.isFinite(enemy.shield.armor) ? L(` · 장갑 ${enemy.shield.armor}`, ` · armor ${enemy.shield.armor}`) : ''}.${enemy.shield.note ? ` ${enemy.shield.note}` : ''}</span></div></label>` : ''}`;
+    <span>${enemy.shield.kind === 'energy' ? L('보호막', 'Shield') : L('방패', 'Shield')} ${enemy.shield.infiniteHealth ? L('파괴 불가', 'indestructible') : L(`체력 ${num(enemy.shield.hp)}`, `health ${num(enemy.shield.hp)}`)}${Number.isFinite(enemy.shield.armor) ? L(` · 장갑 ${enemy.shield.armor}`, ` · armor ${enemy.shield.armor}`) : ''}.${enemy.shield.note ? ` ${T(enemy.shield.note)}` : ''}</span></div></label>` : ''}`;
 }
 
 // The quickest kill that needs a prerequisite first (e.g. the Impaler's face
@@ -518,7 +519,7 @@ function verdict(enemy, weapon, mode, matchup, reference) {
     </div>`;
   }
   const allShield = matchup.rows.every(row => row.outcome === 'shield');
-  if (allShield) return html`<div class="verdict">${label}<h3>${L('보호막(방패)을 먼저 처리해야 합니다', 'Deal with the shield first')}</h3><p>${enemy.shield.note ? `${enemy.shield.note} ` : ''}${L('위의 체크를 켜면 제거한 뒤의 횟수를 보여 줍니다.', 'Tick the box above to see the count once it is out of the way.')}</p></div>`;
+  if (allShield) return html`<div class="verdict">${label}<h3>${L('보호막(방패)을 먼저 처리해야 합니다', 'Deal with the shield first')}</h3><p>${enemy.shield.note ? `${T(enemy.shield.note)} ` : ''}${L('위의 체크를 켜면 제거한 뒤의 횟수를 보여 줍니다.', 'Tick the box above to see the count once it is out of the way.')}</p></div>`;
   const pending = matchup.rows.some(row => row.outcome === 'unknown');
   const acc = !pending && noFatalPart(enemy) ? solveAccumulation(enemy, mode, { shieldCleared: state.shield, distance: rangeFor(mode) }) : null;
   if (acc) {

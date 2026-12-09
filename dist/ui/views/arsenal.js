@@ -14,6 +14,8 @@ import { modeIcon } from '../mode-icons.js';
 import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { stratagemRanges, stratagemTurrets } from '../../data/game-catalog.js';
 import { supportProjectileRecords, propelledModes } from '../../data/support-records.js';
+// Count units the English edition leaves out ('4 uses' reads as '4'); seconds become 's'.
+const UNIT_EN = { '발': '', '회': '', '개': '', '초': 's' };
 // Emplacements' rounds for the detailed stats only (user request 2026-11-26), not for the combat range falloff: the
 // Grenadier Battlement fires the Grenade Launcher's round, the other two their game data sheet round (ballistics.js).
 const DETAIL_RECORDS = { 'hmg-emplacement': { standard: 'E/MG-101_P' }, 'at-emplacement': { standard: 'E/AT-12_P' }, 'grenadier-battlement': { standard: 'GL-21_P' } };
@@ -50,7 +52,8 @@ const permitOf = item => stratagemStats[item.id]?.permit;
 // The category filter: each catalogue category, with two cuts of the support weapons after it (user request
 // 2026-11-27): those that come with a backpack, and the expendables the game files under EXPENDABLE ('소모품').
 // Several can be picked at once and show everything any of them takes in.
-const EXPENDABLE = new Set(['expendable-at', 'leveller', 'expendable-napalm', 'solo-silo', 'commando', 'bullet-storm']);
+// The Stone Burner: a portable charge, called in to be used up (user request 2026-12-09).
+const EXPENDABLE = new Set(['expendable-at', 'leveller', 'expendable-napalm', 'solo-silo', 'commando', 'bullet-storm', 'stone-burner']);
 const KINDS = categories.flatMap(cat => [
   { id: cat.id, name: cat.name, color: cat.color, test: item => item.category === cat.id },
   ...(cat.id === 'support' ? [
@@ -76,7 +79,7 @@ function stats(item) {
   const value = (number, text, zero) => text ? { text } : none ? { text: '—', dim: true } : number == null ? { text: L('미확인', 'Unverified'), dim: true } : number === 0 && zero ? { text: zero, dim: true } : { text: num(number), unit: dps && zero == null ? '/s' : '' };
   // Where the game's targeting range (data/game-catalog.js, user decision 2026-12-02) is not the range shown (the Tesla
   // Tower's arc reach, the Flame Sentry's spray), the caption adds it.
-  const detect = stratagemRanges[item.id], reachCaption = detect != null && detect !== item.range ? L(`${item.rangeType ?? ''} · 표적 탐지 ${num(detect)} m`, `${item.rangeType ?? ''} · targets from ${num(detect)} m`) : item.rangeType;
+  const detect = stratagemRanges[item.id], reachCaption = detect != null && detect !== item.range ? L(`${item.rangeType ?? ''} · 표적 탐지 ${num(detect)} m`, `${T(item.rangeType ?? '')} · targets from ${num(detect)} m`) : item.rangeType;
   const reach = item.range != null ? { text: num(item.range), unit: 'm', label: L('사거리', 'Range'), caption: reachCaption }
     // With both radii known, the full-damage core is the headline and the falloff edge the caption (user decision 2026-11-23).
     : item.radius != null && item.innerRadius != null ? { text: num(item.innerRadius), unit: 'm', label: L('반경', 'Radius'), caption: blastCaption(item) }
@@ -135,7 +138,7 @@ function utilityCells(item) {
   const guard = item.defense?.type === 'energy' ? { label: L('보호막 용량', 'Shield capacity'), value: item.defense.shield?.capacity }
     : item.defense?.type === 'ballistic' ? { label: L('방패 체력', 'Shield health'), value: item.defense.body?.hp } : null;
   return [
-    ...(item.extraStats ?? []).filter(stat => typeof stat.value === 'number').slice(0, 2).map(stat => ({ label: T(stat.label), text: num(stat.value), unit: T(stat.unit ?? '') })),
+    ...(item.extraStats ?? []).filter(stat => typeof stat.value === 'number').slice(0, 2).map(stat => ({ label: T(stat.label), text: num(stat.value), unit: lang === 'en' ? UNIT_EN[stat.unit] ?? T(stat.unit ?? '') : stat.unit ?? '' })),
     ...(recharge != null ? [{ label: L('재충전', 'Recharge'), text: num(recharge), unit: L('초', 's') }] : []),
     ...(guard?.value != null ? [{ label: guard.label, text: num(guard.value) }] : []),
     ...(timing?.callIn > 0 ? [{ label: L('호출', 'Call-in'), text: num(timing.callIn), unit: L('초', 's') }] : []),
@@ -434,7 +437,7 @@ function changesBlock(item, expanded = false) {
   if (!t || (t.cooldown == null && t.rearm == null && t.callIn == null)) return '';
   const lines = planetLines(t);
   const pct = factor => Math.round((1 - factor) * 100);
-  const effect = module => module.cooldown ? L(`재사용 -${pct(module.cooldown)}%`, `cooldown -${pct(module.cooldown)}%`)
+  const effect = module => module.cooldown ? L(`재사용 대기시간 -${pct(module.cooldown)}%`, `cooldown -${pct(module.cooldown)}%`)
     : module.rearm ? L(`재무장 -${pct(module.rearm)}%`, `rearm -${pct(module.rearm)}%`)
     : module.uses ? L(`사용 +${module.uses}회`, `+${module.uses} use`)
     : module.ammo ? L(`탄약 +${Math.round((module.ammo - 1) * 100)}%`, `ammo +${Math.round((module.ammo - 1) * 100)}%`)
@@ -675,7 +678,6 @@ const statGrid = (item, effects = [], expanded = false) => {
   // Extra cells from the data (numbers the stats above have no slot for), placed with their group.
   // A count that a ship module raises (modules: More Guns +1 salvo on the 380 and 120, XXL Weapons Bay +1 bomb)
   // follows the list's ship module choice, on by default (user decision 2026-11-28).
-  const UNIT_EN = { '발': '', '회': '', '개': '', '초': 's' };
   const withModules = cell => cell.modules != null && modulesOn();
   const extra = after => (item.extraStats ?? []).filter(cell => (cell.after ?? 'damage') === after)
     .map(cell => statCell({ label: FEAR_SLOW.has(item.id) && cell.label === '입자 피해' ? tipLabel(cell.label, FEAR_SLOW_NOTE()) : cell.label, icon: cell.icon, text: withModules(cell) ? num(cell.modules) : typeof cell.value === 'number' ? num(cell.value) : cell.value, unit: lang === 'en' ? UNIT_EN[cell.unit] ?? cell.unit : cell.unit,
@@ -774,7 +776,7 @@ export function stratagemDetail(item, { demolition = false, force = null, header
       ${compare ? html`<button class="button ghost" type="button" data-compare="${item.id}" aria-pressed="${inCompare}">${icon(inCompare ? 'check' : 'plus', 18)} ${inCompare ? L('비교에 담김', 'Added to compare') : L('비교에 담기', 'Add to compare')}</button>` : ''}
     </div>
     <div class="sources">
-      ${external(item.source, L('위키 항목', 'Wiki page'))}
+      ${item.source ? external(item.source, L('위키 항목', 'Wiki page')) : ''}
       ${stratagemIcons[item.id]?.source ? external(stratagemIcons[item.id].source, L('아이콘 원본', 'Icon source')) : ''}
       ${item.extraSource ? external(item.extraSource, L('추가 수치 근거', 'Extra source')) : ''}
     </div>
