@@ -32,7 +32,7 @@ function moduleItem(module, focus) {
       <h4>${L(module.name, module.en)}</h4>${lang === 'en' || module.name === module.en ? '' : html`<p class="en">${module.en}</p>`}
       <p class="info-desc">${lang === 'en' ? module.effectEn : module.effect}</p>
       <p class="module-cost">${costLine(module.cost)}</p>
-      ${module.stratagemModule ? html`<p class="module-applied"><a href="#/arsenal" aria-label="${L(`스트라타젬 도감의 재사용 시간에 반영 · ${module.name}`, `Applied to cooldowns in the stratagem catalogue · ${module.en}`)}">${L('스트라타젬 도감의 재사용 시간에 반영', 'Applied to cooldowns in the stratagem catalogue')}</a></p>` : ''}
+      ${module.stratagemModule ? html`<p class="module-applied"><a href="#/arsenal" aria-label="${L(`스트라타젬 도감의 재사용 대기시간에 반영 · ${module.name}`, `Applied to cooldowns in the stratagem catalogue · ${module.en}`)}">${L('스트라타젬 도감의 재사용 대기시간에 반영', 'Applied to cooldowns in the stratagem catalogue')}</a></p>` : ''}
       ${affectedList(module)}
     </div>
   </li>`;

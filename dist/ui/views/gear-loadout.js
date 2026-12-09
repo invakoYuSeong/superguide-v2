@@ -780,7 +780,7 @@ function callTime(id) {
   const timing = timingOf(stratagemById.get(id) || {});
   if (!timing) return '';
   if (typeof timing.uses === 'number' && timing.rearm) return L(`사용 ${timing.uses}회 · 재무장 ${num(Math.round(timing.rearm))}초`, `${timing.uses} uses · rearm ${num(Math.round(timing.rearm))} s`);
-  return timing.cooldown ? L(`재사용 ${num(Math.round(timing.cooldown))}초`, `${num(Math.round(timing.cooldown))} s cooldown`) : '';
+  return timing.cooldown ? L(`재사용 대기시간 ${num(Math.round(timing.cooldown))}초`, `${num(Math.round(timing.cooldown))} s cooldown`) : '';
 }
 
 function coveredCard(row) {
