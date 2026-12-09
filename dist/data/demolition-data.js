@@ -72,7 +72,9 @@ export const demolitionProfiles = {
   'commando': profile(shot(30, 30, { damage: combatDamage('commando', 'standard') })),
   // Game 8.0.0 (user request 2026-12-09): the game data sheet's demolition forces and damage.
   'shield-piercer': profile(shot(30, 30, { damage: combatDamage('shield-piercer', 'standard') })),
-  'stone-burner': profile(shot(null, 60, { name: '폭약 폭발', damage: largestBlast('stone-burner', 'standard'), note: '철거력 60은 반경 40 m 안의 값입니다.' })),
+  // A charge carried and set off, as the Portable Hellbomb: a call-in for the loadout check, not an enemy-page weapon
+  // (user decision 2026-12-09); its blast from the catalogue (below).
+  'stone-burner': profile(shot(null, 60, { name: '폭약 폭발', note: '철거력 60은 반경 40 m 안의 값입니다.' })),
   'anti-materiel': profile(shot(20, null, { damage: combatDamage('anti-materiel', 'standard') })),
   // Not yet in the wiki Demolition summary (revision 138005); the force is the
   // datamine's demo value, which matches that summary for the Anti-Materiel Rifle (20).
@@ -248,7 +250,7 @@ for (const [key, hits] of Object.entries(HITS)) {
   if (!each) throw new Error(`${key}: no per-hit damage for the hit rate`);
   Object.assign(target, { hitKey: `${id}/${target.id}`, hits: { kind: hits.kind, min: hits.min, max: hits.max, defaultPct: hits.defaultPct, each, base: hits.base ?? null } });
 }
-for (const id of ['hmg-emplacement', 'tesla-tower', 'k9', 'hellbomb', 'portable-hellbomb']) {
+for (const id of ['hmg-emplacement', 'tesla-tower', 'k9', 'hellbomb', 'portable-hellbomb', 'stone-burner']) {
   const item = stratagems.find(entry => entry.id === id), target = demolitionProfiles[id].modes[0];
   const direct = item.direct || 0;
   if (target.damage || (direct && item.durable == null)) throw new Error(`${id}: structure damage already set or durable damage missing`);
