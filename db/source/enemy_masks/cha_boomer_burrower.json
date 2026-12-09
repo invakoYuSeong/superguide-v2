@@ -1,0 +1,16 @@
+{
+ "file": "cha_boomer_burrower.glb",
+ "size": 2048,
+ "uv": "uv1",
+ "zones": [
+  "0288c8c4",
+  "6cbac927",
+  "a1681add",
+  "aa3cda46",
+  "default",
+  "hitzone_butt",
+  "hitzone_butt_plates",
+  "hitzone_head",
+  "hitzone_mouth"
+ ]
+}

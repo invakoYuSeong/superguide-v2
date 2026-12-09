@@ -178,7 +178,10 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   ok(sheet('Main').includes('<model-3d') && !sheet('Main').includes('data-highlight'), 'Charger Main: the raw model');
   ok(JSON.stringify(attr(sheet('Head'), 'highlight')) === '["head"]', 'Charger Head: the head in green');
   ok(JSON.stringify(attr(sheet('Inner Flesh'), 'highlight')) === '["torso_inside"]' && attr(sheet('Inner Flesh'), 'cover').length === 2, 'Charger Inner Flesh: the flesh in green through its torso armor');
-  ok(attr(sheet('Leg Flesh'), 'highlight').length === 4, 'Charger Leg Flesh: the flesh under all four leg armors');
+  // Leg Flesh: the flesh under all four leg armors, and the front leg armor see-through green over it, as the wiki's
+  // picture paints the whole front legs (12-08).
+  ok(['0ec77f6e', '4070cbb1', 'adcadbfc', 'f6d5750b'].every(zone => attr(sheet('Leg Flesh'), 'highlight').includes(zone)), 'Charger Leg Flesh: the flesh under all four leg armors');
+  ok(['l_middle_leg', 'r_middle_leg'].every(zone => attr(sheet('Leg Flesh'), 'highlight').includes(zone) && attr(sheet('Leg Flesh'), 'cover').includes(zone)), 'Charger Leg Flesh: the front leg armor see-through green');
   // Only the rows the user named (2026-12-03): the Charger's leg armor also paints the flesh between its plates, the
   // Bile Titan's leg flesh the armor over it, see-through.
   ok(JSON.stringify(attr(sheet('Front Leg Armor'), 'highlight').sort()) === '["4070cbb1","adcadbfc","l_middle_leg","r_middle_leg"]', 'Charger Front Leg Armor: the armor and the flesh between its plates');
