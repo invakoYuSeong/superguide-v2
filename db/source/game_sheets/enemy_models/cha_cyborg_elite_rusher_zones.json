@@ -1,7 +1,7 @@
 {
  "설명": "도구/enemy_models.py 가 만듦(직접 고치지 않음). 형식은 같은 폴더 README.md",
  "unit": "content/fac_cyborgs/cha_cyborg_elite/cha_cyborg_elite_rusher",
- "game_build": "26568081",
+ "game_build": "26926980",
  "적": [
   {
    "경로": "content/fac_cyborgs/cha_cyborg_elite/cha_cyborg_elite",
@@ -13,7 +13,7 @@
   }
  ],
  "glb": "cha_cyborg_elite_rusher.glb",
- "glb_바이트": 526620,
+ "glb_바이트": 653224,
  "삼각형": 23840,
  "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 포즈. 적_부위위치.json 틀로는 시트(x, y, z) = glTF(x, -z, y)",
  "부위_찾는_법": "glb 의 primitive(three.js 에서는 메시 하나)마다 재질 이름 = 적_부위위치.json 부위 '이름'. 기본_부위는 'default'",
@@ -360,5 +360,24 @@
   "게임_변수_발광": [
    "cy_eyes 0xfd51687514ec2572(게임 emissive [1.0, 0.237, 0.237] x 60)"
   ]
+ },
+ "칠하기_UV": {
+  "glTF": "TEXCOORD_1(이름 paint)",
+  "방식": "Blender Smart UV Project(66 도) + 섬 배치, 텍셀 밀도 고르게, 효과 조각 제외, 2.0 텍셀 미만 면은 홀로 섬으로 키움",
+  "여백_px": null,
+  "기준_px": 2048,
+  "측정(Draco 뒤)": {
+   "삼각형": 23840,
+   "1텍셀_미만": 0,
+   "가장_작은_텍셀": 1.942,
+   "덮은_텍셀": 1031968,
+   "겹친_텍셀": 0,
+   "겹침_비율_%": 0.0,
+   "0_1_밖": 0,
+   "사용률_%": 24.6
+  },
+  "메시_지문": "a689f01e0919",
+  "UV_지문": "179a4df02000",
+  "만든_도구": "도구/paint_uv.py"
  }
 }

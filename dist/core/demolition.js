@@ -78,6 +78,9 @@ export function healthDamage(structure, attack, { hitPct } = {}) {
  */
 export function solveDemolition(structure, profile, attack, { shieldCleared = false, jammerDisabled = false, hitPct } = {}) {
   const base = { structure, outcome: 'unknown', method: null, route: null, via: null, hits: null, unit: attack?.unit || '발', conditions: [], routes: [], health: null };
+  // A structure no Helldiver attack reaches (structure.outOfReach: the Fleet Carrier above the clouds, only the mission's
+  // defence cannon brings it down; user decision 2026-12-09).
+  if (structure.outOfReach) return { ...base, outcome: 'blocked', reason: 'out-of-reach' };
   if (!profile || !attack) return { ...base, reason: 'no-data' };
   // A structure the stratagem is known not to destroy, whatever its numbers say (profile.notOn).
   if (profile.notOn?.includes(structure.id)) return { ...base, outcome: 'blocked', reason: 'blocked-known' };
