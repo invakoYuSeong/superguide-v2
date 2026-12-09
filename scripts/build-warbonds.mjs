@@ -35,10 +35,11 @@ export const warbondId = title => baseTitle(title).toLowerCase().replace(/['’]
 /**
  * The warbond shown in the "latest release" banner: the newest ISO release date.
  * Tie-break (same date): the English title in plain code-unit order (A before B),
- * so the pick never depends on snapshot key order or locale. Undated warbonds are never picked.
+ * so the pick never depends on snapshot key order or locale. Undated warbonds are never picked, nor announced ones
+ * (their wiki page still the unreleased infobox).
  */
 export function pickLatest(list) {
-  const dated = list.filter(item => /^\d{4}-\d\d-\d\d$/.test(item.date || ''));
+  const dated = list.filter(item => /^\d{4}-\d\d-\d\d$/.test(item.date || '') && !item.unreleased);
   dated.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.en < b.en ? -1 : a.en > b.en ? 1 : 0));
   return dated[0]?.id ?? null;
 }
@@ -173,7 +174,7 @@ export function buildWarbonds(snapshot, koreanNames, { weapons = personalWeapons
       };
     });
     out.push({
-      id, name, en: parsed.name, tier: parsed.tier, date: parsed.date,
+      id, name, en: parsed.name, tier: parsed.tier, date: parsed.date, ...(parsed.unreleased && { unreleased: true }),
       price: parsed.price, creditClaim: parsed.creditClaim, creditClaimStatus: parsed.creditClaimStatus,
       allPages: parsed.allPages, allPagesStatus: parsed.allPagesStatus,
       totalCost: parsed.totalCost, totalStatus: parsed.totalStatus,

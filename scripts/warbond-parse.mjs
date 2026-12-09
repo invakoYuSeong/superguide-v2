@@ -204,7 +204,8 @@ export function layoutProblems(items, { cols, rows } = BOARD) {
 export function parseWarbondPage(wikitext, title) {
   const discrepancies = [];
   const flag = (record) => discrepancies.push({ warbond: title, ...record });
-  const infobox = findTemplates(wikitext, /Infobox[ _]Warbond/)[0];
+  // An announced warbond's page uses {{Infobox_Warbond_Unreleased}} (Desert Legionnaires, 2026-12-09).
+  const infobox = findTemplates(wikitext, /Infobox[ _]Warbond(?:[ _]Unreleased)?/)[0];
   if (!infobox) throw new Error(`${title}: no Infobox Warbond`);
   const info = templateParams(infobox.body).named;
   const price = parseCurrency(info.cost);
@@ -246,6 +247,10 @@ export function parseWarbondPage(wikitext, title) {
         rawCost: cost ?? null,
       };
     });
+    // An announced warbond's page may have only the item table, no board template (Desert Legionnaires, 2026-12-09):
+    // its rows become the items, one board cell each in reading order (the game's layout is not known yet).
+    if (!template) items.push(...parseTableRows(section).map((row, k) => ({ slot: k + 1, name: row.name, link: row.link, image: row.image,
+      row: Math.floor(k / 5) + 1, col: (k % 5) + 1, colspan: 1, rowspan: 1, cost: row.cost > 0 ? row.cost : null, rawCost: row.rawCost, fromTable: true })));
     const rawUnlock = params.spent_to_unlock;
     const unlockValue = /^\d[\d,]*$/.test((rawUnlock || '').trim()) ? Number(rawUnlock.replaceAll(',', '')) : null;
     const rows = parseTableRows(section);
@@ -376,6 +381,7 @@ export function parseWarbondPage(wikitext, title) {
     rawType: info.type ?? null,
     date,
     rawDate: info.date ?? null,
+    unreleased: /Infobox[ _]Warbond[ _]Unreleased/i.test(infobox.body),
     price: price.amount,
     rawPrice: info.cost ?? null,
     creditClaim: creditStatus !== 'confirmed' ? null : creditClaim.none ? 0 : creditClaim.amount,

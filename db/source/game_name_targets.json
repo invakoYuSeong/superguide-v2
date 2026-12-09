@@ -20,12 +20,15 @@
   "O-3 Free Spirit": { "game": "O-3 FREE SPIRIT" },
   "O-44 Bonded Pilot": { "game": "O-44 BONDED PILOT" },
   "KDM-763 Pacesetter": { "game": "KDM-763 Pacesetter" },
-  "KDM-73 Dragoon": { "game": "KDM-73 DRAGOON" }
+  "KDM-73 Dragoon": { "game": "KDM-73 DRAGOON" },
+  "PS-26 Death Commando": { "game": "PS-26 Death Commando" },
+  "PS-01 Interplanetary Soldier": { "game": "PS-01 Interplanetary Soldier" }
  },
  "passives": {
   "Concussive Padding, Reinforced": { "game": "CONCUSSIVE PADDING, REINFORCED" },
   "Oxygenator": { "game": "OXYGENATOR" },
-  "Kinetic Displacement Mitigation": { "game": "KINETIC DISPLACEMENT MITIGATION" }
+  "Kinetic Displacement Mitigation": { "game": "KINETIC DISPLACEMENT MITIGATION" },
+  "Personal Shield": { "game": "PERSONAL SHIELD" }
  },
  "enemies": {
   "cyborg-hound": { "game": "CYBORG HOUND" },

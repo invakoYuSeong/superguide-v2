@@ -111,7 +111,7 @@ export function tile(item, warbondId, { placed = true, cell = '', tier = '' } = 
 }
 
 // One page as the in-game 5×3 board. A page whose template layout does not fill the board
-// (layoutStatus 미확인 — none at the moment) falls back to one cell per item.
+// (layoutStatus 미확인: an announced warbond, Desert Legionnaires) falls back to one cell per item.
 export function pageBlock(page, warbond, tier = '') {
   const unlock = page.number === 1 ? L('처음부터 해금', 'Unlocked from the start')
     : page.unlock != null ? L(html`이 채권에서 메달 <b>${count(page.unlock)}</b>개 사용 시 해금`, html`Unlocks after spending <b>${count(page.unlock)}</b> medals in this warbond`)
