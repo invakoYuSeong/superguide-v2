@@ -399,7 +399,6 @@ export default {
   "탄약 걱정 없이 꾸준히 쏩니다. 같은 무기로 하부 포탑도 한 발에 부술 수 있습니다.": "Fires steadily without ammo worries. The same weapon destroys an underside turret in one shot.",
   "봇넷 편대": "Botnet Squadron",
   "자율 기총소사기가 급강하하며 헬다이버의 움직임을 묶고, 공성 순양함이 궤도 폭격을 퍼붓습니다. 하늘의 빠른 표적을 맞힐 무기를 준비하세요.": "Autonomous Strafers dive in to pin Helldivers down while Siege Cruisers rain orbital bombardment. Bring weapons that can hit fast targets in the sky.",
-  "자율 기총소사기를 안내합니다.": "Covers the Autonomous Strafer.",
   "공성 순양함에서 출격해 급강하하며 기총소사합니다. 동체, 날개, 꼬리 어느 부위를 부숴도 격추되니 체력이 가장 낮은 날개(300)를 노리세요.": "Launched from Siege Cruisers, it dives in to strafe. Destroying the fuselage, a wing or the tail brings it down, so aim for a wing, the part with the least health (300).",
   "날개 한 발 · 배낭 필요": "One shot to a wing · backpack needed",
   "날개 2발 · 반동 관리": "Two shots to a wing · manage recoil",

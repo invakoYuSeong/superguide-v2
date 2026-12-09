@@ -125,7 +125,6 @@ export const factionGuides = [
   // Strafers and the Siege Cruisers' orbital bombardment; only the Strafer is an enemy with health (user request 2026-12-09).
   { id: 'botnet', side: 'automaton', name: '봇넷 편대', en: 'Botnet Squadron', source: wiki('Botnet_Squadron'), checkedAt: '2026-12-09',
     intro: '자율 기총소사기가 급강하하며 헬다이버의 움직임을 묶고, 공성 순양함이 궤도 폭격을 퍼붓습니다. 하늘의 빠른 표적을 맞힐 무기를 준비하세요.',
-    coverage: '자율 기총소사기를 안내합니다.',
     units: [unit('autonomous-strafer', '공성 순양함에서 출격해 급강하하며 기총소사합니다. 동체, 날개, 꼬리 어느 부위를 부숴도 격추되니 체력이 가장 낮은 날개(300)를 노리세요.', ['wing'])] },
   { id: 'illuminate-base', side: 'illuminate', name: '기본', en: 'Standard', checklist: false, source: wiki('Illuminate'), checkedAt: '2026-11-23',
     intro: '무권자 무리와 보호막을 가진 대형 병기, 날아다니는 적이 섞여 나옵니다. 다수 대응 무기와 대형·비행 표적용 화력을 함께 준비하세요.',
