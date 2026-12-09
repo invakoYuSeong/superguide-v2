@@ -132,6 +132,6 @@ export const subfactionIcons = {
   "page": "Botnet Squadron",
   "kind": "game",
   "source": "Game texture 0x60025e1de0dc372e",
-  "sha256": "5b81a842d51319c69d55c90489af060d174b21a039c8bca7df675d431fa5c21d"
+  "sha256": "4f3c44278b7c4216f0867801aba8f7a6b5bc9052b7b6c6661184993d190c2562"
  }
 };
