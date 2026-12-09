@@ -179,7 +179,8 @@ const POI_LINKS = { container: [['벙커', 'bunker', 'bunker'], ['물자 포드'
 const POI_NAMES = { bunker: L('벙커', 'Bunker'), 'supply-pod': L('물자 포드', 'Supply pod') };
 // Model tabs (user requests 2026-12-08): the state where the models are one thing in two states, else 'Type n'.
 const CLOSED_OPEN = [L('닫힘', 'Closed'), L('열림', 'Open')];
-const MODEL_NAMES = { container: CLOSED_OPEN, 'warp-ship': [L('기본', 'Normal'), L('보호막', 'Shielded')], 'warp-gate': [L('포털 꺼짐', 'Portal off'), L('포털 켜짐', 'Portal on')] };
+const MODEL_NAMES = { container: CLOSED_OPEN, 'warp-ship': [L('기본', 'Normal'), L('보호막', 'Shielded')], 'warp-gate': [L('포털 꺼짐', 'Portal off'), L('포털 켜짐', 'Portal on')],
+  overship: [L('보호막', 'Shielded'), L('보호막 꺼짐', 'Shield down')] };
 function tipText(structure) {
   let parts = [T(structure.tip)];
   for (const [ko, en, id] of POI_LINKS[structure.id] ?? []) {

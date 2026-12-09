@@ -27,6 +27,7 @@ COLOURS = {
             "command-bunker",
             "cooling-tower",
             "fleet-carrier",
+            "overship",
             "gazer-spire",
             "infested-tower",
             "monolith",
@@ -62,7 +63,7 @@ source = pathlib.Path(sys.argv[1])
 notes = json.loads((source / "시설아이콘.json").read_text(encoding="utf-8"))["아이콘"]
 # Icons asked of the HD2 project and not made yet keep the site's picture until they come (2026-12-09: the Fleet
 # Carrier, the Automaton symbol until then).
-PENDING = {"fleet-carrier"}
+PENDING = set()
 if set(notes) - set(COLOURS) or set(COLOURS) - set(notes) - PENDING:
     sys.exit(f"icons differ from the list: {sorted(set(notes) ^ set(COLOURS))}")
 

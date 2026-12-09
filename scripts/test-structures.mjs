@@ -204,8 +204,8 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
     ok(byId.has(id), `pictures for ${id}: a demolition structure`);
     for (const [model, shots] of models) for (const [view, src] of shots) ok(await access(new URL(`../dist/${src.replace(/^\.\//, '')}`, import.meta.url)).then(() => true, () => false), `${id} ${model} ${view}: missing ${src}`);
   }
-  // The Overship waits for its model from the HD2 project (requested 2026-12-09): its icon stands in.
-  const AWAITING_PICTURES = new Set(['overship']);
+  // A structure waiting for its model from the HD2 project shows its icon until the pictures come (none now).
+  const AWAITING_PICTURES = new Set([]);
   ok(structures.every(item => structureRenders[item.id] || AWAITING_PICTURES.has(item.id)), 'every structure has pictures');
   ok([...AWAITING_PICTURES].every(id => !structureRenders[id]), 'a structure off the waiting list once its pictures come');
   const view = await readFile(new URL('../dist/ui/views/demolition.js', import.meta.url), 'utf8');

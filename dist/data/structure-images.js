@@ -156,18 +156,12 @@ export const pickerStructureImages = {
   },
   "overship": {
     "src": "./assets/pickers/structure-overship.svg",
-    "title": "Take Down Overship Mission Icon.svg",
-    "source": "https://helldivers.wiki.gg/wiki/File:Take_Down_Overship_Mission_Icon.svg",
-    "originalUrl": "https://helldivers.wiki.gg/images/Take_Down_Overship_Mission_Icon.svg?72af9c",
-    "assetUrl": "https://helldivers.wiki.gg/images/Take_Down_Overship_Mission_Icon.svg?72af9c",
-    "width": 512,
-    "height": 512,
-    "sha256": "fefb49f5b024accf29065d8d177610113c8cb74e0cd64f497368ed050d6cfedb",
-    "retrievedAt": "2026-12-09",
-    "uploader": "Dogo314",
-    "license": "",
-    "kind": "map",
-    "note": "임무 표식"
+    "title": "Game UI texture 0xe52be50a8329ea51",
+    "source": "HD2 game UI texture, traced by the HD2 analysis project",
+    "width": 256,
+    "height": 256,
+    "sha256": "5250edfc5aa88674eb0df1c3f36b61d9dc48842d0298be7d908799108c83ed2a",
+    "kind": "game"
   },
   "warp-ship": {
     "src": "./assets/pickers/faction-illuminate.svg",
@@ -307,20 +301,13 @@ export const pickerStructureImages = {
     "kind": "game"
   },
   "fleet-carrier": {
-    "src": "./assets/pickers/faction-automaton.svg",
-    "title": "Automaton Icon.svg",
-    "source": "https://helldivers.wiki.gg/wiki/File:Automaton_Icon.svg",
-    "originalUrl": "https://helldivers.wiki.gg/images/Automaton_Icon.svg?fd6f50",
-    "assetUrl": "https://helldivers.wiki.gg/images/Automaton_Icon.svg?fd6f50",
-    "width": 512,
-    "height": 512,
-    "sha256": "1262ff04a994d7e8ee49ed900b2bf1d01c689c8e0c0fac1cbf606f3794357d1e",
-    "retrievedAt": "2026-09-16",
-    "uploader": "Tech Support Squid",
-    "author": "Dogo314",
-    "license": "Arrowhead",
-    "kind": "faction",
-    "note": "진영 공통 아이콘"
+    "src": "./assets/pickers/structure-fleet-carrier.svg",
+    "title": "Game UI texture 0x3bbcfc9b12fe2503",
+    "source": "HD2 game UI texture, traced by the HD2 analysis project",
+    "width": 256,
+    "height": 256,
+    "sha256": "c9fd45574418eaea3049bf9714dee486ae05e54ef82c7cfdd10cf35419f47843",
+    "kind": "game"
   },
   "cooling-tower": {
     "src": "./assets/pickers/structure-cooling-tower.svg",
