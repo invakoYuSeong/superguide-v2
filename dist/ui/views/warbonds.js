@@ -254,7 +254,7 @@ export function mount(container, context) {
         <div><dt>Items</dt><dd>${count(items)}</dd></div>
         <div><dt>Pages</dt><dd>${warbonds.reduce((sum, item) => sum + item.pages.length, 0)}</dd></div>
         <div title="${L('모든 전쟁 채권 가격의 합', 'All warbond prices added up')}"><dt>Super Credits</dt><dd><img class="tally-icon" src="${currencyIcons['super-credit'].src}" alt="">${count(superCredits)}</dd></div>
-        <div title="${L('모든 항목을 사는 데 드는 메달의 합', 'Medals to buy every item, added up')}"><dt>Medals</dt><dd><img class="tally-icon" src="${currencyIcons.medal.src}" alt="">${count(medalTotal)}${warbonds.some(item => item.totalCost == null) ? '+' : ''}</dd></div>
+        <div title="${L('모든 항목을 사는 데 드는 메달의 합', 'Medals to buy every item, added up')}"><dt>Medals</dt><dd><img class="tally-icon" src="${currencyIcons.medal.src}" alt="">${count(medalTotal)}</dd></div>
       </dl></div>
     ${latestBanner()}
     <div class="wb-filters">
