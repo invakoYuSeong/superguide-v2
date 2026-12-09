@@ -239,7 +239,7 @@ export const warbonds = [
     "totalCost": 481,
     "totalStatus": "confirmed",
     "itemCount": 16,
-    "counts": {"weapons":0,"stratagems":0},
+    "counts": {"weapons":2,"stratagems":0},
     "cover": "Helldrivers Essential Warbond Cover.png",
     "board": {"cols":3,"rows":5},
     "source": "https://helldivers.wiki.gg/wiki/Helldrivers_Essential_Warbond",
@@ -259,7 +259,7 @@ export const warbonds = [
           {"name":"FRV Support: Incinerator","ko":"고속 정찰 차량 지원: 소각형","type":"Booster","kind":"booster","col":2,"row":1,"colspan":1,"rowspan":2,"image":"FRV Support Incinerator Booster Icon.svg","cost":45,"costStatus":"confirmed"},
           {"name":"KDM-763 Pacesetter","type":"Light Armor","kind":"armor","col":3,"row":1,"colspan":1,"rowspan":2,"image":"KDM-763 Pacesetter Armor Render.png","weight":"light","cost":45,"costStatus":"confirmed"},
           {"name":"KDM-763 Pacesetter","type":"Helmet","kind":"helmet","col":1,"row":3,"colspan":1,"rowspan":2,"image":"KDM-763 Pacesetter Helmet Render.png","cost":30,"costStatus":"confirmed"},
-          {"name":"LAS-22 Shear","ko":"LAS-22 전단기","type":"Energy Rifle","kind":"weapon","col":2,"row":3,"colspan":2,"rowspan":1,"image":"LAS-22 Shear Primary Render.png","cost":35,"costStatus":"confirmed"},
+          {"name":"LAS-22 Shear","type":"Energy Rifle","kind":"primary","col":2,"row":3,"colspan":2,"rowspan":1,"image":"LAS-22 Shear Primary Render.png","cost":35,"costStatus":"confirmed","ref":{"view":"gear","id":"shear"}},
           {"name":"Vector of Victory","ko":"승리의 매개체","type":"Cape","kind":"cape","col":2,"row":4,"colspan":1,"rowspan":2,"image":"Vector of Victory Cape Render.png","cost":8,"costStatus":"confirmed"},
           {"name":"Vector of Victory","ko":"승리의 매개체","type":"Player Card","kind":"player-card","col":3,"row":4,"colspan":1,"rowspan":2,"image":"Vector of Victory Player Card Icon.png","cost":2,"costStatus":"confirmed"},
           {"name":"100 Super Credits","type":"Currency","kind":"super-credits","col":1,"row":5,"colspan":1,"rowspan":1,"image":"Super Credit.png","cost":7,"costStatus":"confirmed","superCredits":100}
@@ -275,7 +275,7 @@ export const warbonds = [
         "layoutStatus": "confirmed",
         "items": [
           {"name":"KDM-73 Dragoon","type":"Helmet","kind":"helmet","col":1,"row":1,"colspan":1,"rowspan":2,"image":"KDM-73 Dragoon Helmet Render.png","cost":45,"costStatus":"confirmed"},
-          {"name":"BE-3 Hive","ko":"BE-3 하이브","type":"Throwable","kind":"weapon","col":2,"row":1,"colspan":2,"rowspan":2,"image":"BE-3 Hive Throwable Icon.png","cost":45,"costStatus":"confirmed"},
+          {"name":"BE-3 Hive","type":"Throwable","kind":"throwable","col":2,"row":1,"colspan":2,"rowspan":2,"image":"BE-3 Hive Throwable Icon.png","cost":45,"costStatus":"confirmed","ref":{"view":"gear","id":"hive"}},
           {"name":"Helldriver","ko":"헬드라이버","type":"Title","kind":"title","col":1,"row":3,"colspan":1,"rowspan":1,"image":"Helldriver Title Icon.svg","cost":20,"costStatus":"confirmed"},
           {"name":"Podium of Prosperity","ko":"번영의 연단","type":"Cape","kind":"cape","col":2,"row":3,"colspan":1,"rowspan":2,"image":"Podium of Prosperity Cape Render.png","cost":25,"costStatus":"confirmed"},
           {"name":"KDM-73 Dragoon","type":"Medium Armor","kind":"armor","col":3,"row":3,"colspan":1,"rowspan":2,"image":"KDM-73 Dragoon Armor Render.png","weight":"medium","cost":55,"costStatus":"confirmed"},
@@ -1984,7 +1984,7 @@ export const warbonds = [
     "totalCost": null,
     "totalStatus": "미확인",
     "itemCount": 22,
-    "counts": {"weapons":0,"stratagems":0},
+    "counts": {"weapons":2,"stratagems":0},
     "cover": "Helldivers 2 X Dune Legendary Warbond Cover.png",
     "source": "https://helldivers.wiki.gg/wiki/Desert_Legionnaires_Legendary_Warbond",
     "revision": 143735,
@@ -2000,7 +2000,7 @@ export const warbonds = [
         "layoutStatus": "미확인",
         "items": [
           {"name":"100 Super Credits","type":"Currency","kind":"super-credits","col":1,"row":1,"colspan":1,"rowspan":1,"image":"Super Credit.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":0,"superCredits":100,"link":"Super Credits"},
-          {"name":"CE-96 Lasgun","type":"Energy-Based Primary","kind":"weapon","col":2,"row":1,"colspan":1,"rowspan":1,"image":"CE-96 Lasgun Primary Render.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
+          {"name":"CE-96 Lasgun","type":"Energy-Based Primary","kind":"primary","col":2,"row":1,"colspan":1,"rowspan":1,"image":"CE-96 Lasgun Primary Render.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"ref":{"view":"gear","id":"lasgun"}},
           {"name":"PS-26 Death Commando","type":"Helmet","kind":"helmet","col":3,"row":1,"colspan":1,"rowspan":1,"image":"PS-26 Death Commando Helmet Render.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
           {"name":"PS-26 Death Commando","type":"Light Armor","kind":"armor","col":4,"row":1,"colspan":1,"rowspan":1,"image":"PS-26 Death Commando Armor Render.png","weight":"light","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
           {"name":"Spice Gray Hellpod","type":"Pattern","kind":"pattern","col":5,"row":1,"colspan":1,"rowspan":1,"image":"Spice Gray Hellpod Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray Pattern"},
@@ -2018,7 +2018,7 @@ export const warbonds = [
         "layoutStatus": "미확인",
         "items": [
           {"name":"100 Super Credits","type":"Currency","kind":"super-credits","col":1,"row":1,"colspan":1,"rowspan":1,"image":"Super Credit.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":0,"superCredits":100,"link":"Super Credits"},
-          {"name":"CQC-63 Crysknife","type":"Meele","kind":"weapon","col":2,"row":1,"colspan":1,"rowspan":1,"image":"CQC-63 Crysknife Render.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
+          {"name":"CQC-63 Crysknife","type":"Meele","kind":"secondary","col":2,"row":1,"colspan":1,"rowspan":1,"image":"CQC-63 Crysknife Render.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"ref":{"view":"gear","id":"crysknife"}},
           {"name":"PS-01 Interplanetary Soldier","type":"Helmet","kind":"helmet","col":3,"row":1,"colspan":1,"rowspan":1,"image":"PS-01 Interplanetary Soldier Helmet Render.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
           {"name":"PS-01 Interplanetary Soldier","type":"Medium Armor","kind":"armor","col":4,"row":1,"colspan":1,"rowspan":1,"image":"PS-01 Interplanetary Soldier Armor Render.png","weight":"medium","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
           {"name":"Spice Gray FRV","type":"Pattern","kind":"pattern","col":5,"row":1,"colspan":1,"rowspan":1,"image":"Spice Gray FRV Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray Pattern"},
@@ -2310,15 +2310,11 @@ export const warbondDiscrepancies = [
 ];
 
 export const warbondLinks = {
-  "weapons": 92,
+  "weapons": 96,
   "stratagems": 31,
   "unmatched": [
-    {"warbondId":"desert-legionnaires","page":1,"name":"CE-96 Lasgun","type":"Energy-Based Primary"},
-    {"warbondId":"desert-legionnaires","page":2,"name":"CQC-63 Crysknife","type":"Meele"},
     {"warbondId":"desert-legionnaires","page":3,"name":"BOM-30 Stone Burner","type":"Stratagems"},
-    {"warbondId":"desert-legionnaires","page":3,"name":"DI-2 Shield Piercer","type":"Support Weapon"},
-    {"warbondId":"helldrivers","page":1,"name":"LAS-22 Shear","type":"Energy Rifle"},
-    {"warbondId":"helldrivers","page":2,"name":"BE-3 Hive","type":"Throwable"}
+    {"warbondId":"desert-legionnaires","page":3,"name":"DI-2 Shield Piercer","type":"Support Weapon"}
   ],
   "matchedWithoutCode": [
     {"warbondId":"python-commandos","page":1,"name":"AX/FLAM-75 \"Guard Dog\" Hot Dog","type":"Backpack Weapon","matched":"AX/FLAM-75 Hot Dog","id":"hot-dog"},

@@ -183,7 +183,7 @@ ambiguousSizeSnapshot.categories.large.members.push(ambiguousSizeSnapshot.catego
 assert.throws(() => buildEnemySizes(ambiguousSizeSnapshot, enemies), /Duplicate or ambiguous/);
 
 eq(personalWeapons.map(w => w.id), weapons.map(w => w.id), 'complete source roster and stable order');
-eq(personalWeapons.length, 107);
+eq(personalWeapons.length, 111);
 eq(new Set([...personalWeapons, ...stratagems].map(w => w.id)).size, personalWeapons.length + stratagems.length, 'no personal/stratagem ID collisions');
 eq(personalGroups.map(g => g.id), ['primary', 'secondary', 'throwable']);
 ok(/^\d{4}-\d{2}-\d{2}$/.test(personalWeaponsCheckedAt), 'checkedAt format');

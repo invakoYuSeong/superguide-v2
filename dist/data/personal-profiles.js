@@ -603,6 +603,34 @@ export const personalProfiles = {
       },
     ],
   },
+  shear: {
+    source: 'https://helldivers.wiki.gg/wiki/LAS-22_Shear',
+    checkedAt: '2026-11-08',
+    sourceRevision: 143766,
+    note: '광선을 같은 부위에 계속 비출 때 걸리는 시간입니다. 광선이 쌓는 점화 수치가 적의 점화 기준치에 도달하면 불이 붙고, 그때부터 화상이 적의 화염 피해 배율을 곱해 본체 체력에 초당 100씩 들어갑니다. 발사 전 예열 시간은 더하고, 방열판 교체 시간은 넣지 않습니다.',
+    modes: [
+      {
+        id: 'standard',
+        name: '광선 유지',
+        standard: 350,
+        durable: 70,
+        ap: 2,
+        explosion: 0,
+        explosionDurable: 0,
+        explosionAp: 0,
+        innerRadius: null,
+        radius: null,
+        delivery: 'beam',
+        unit: '초',
+        magazine: null,
+        ammoPerShot: 1,
+        stream: {
+          burn: null,
+          capacity: { kind: 'heat', seconds: 4 },
+        },
+      },
+    ],
+  },
   scythe: {
     source: 'https://helldivers.wiki.gg/wiki/LAS-5_Scythe',
     checkedAt: '2026-11-08',
@@ -2935,8 +2963,11 @@ export const personalProfiles = {
   },
 };
 export const personalUnsupported = {
+  lasgun: '광선을 얼마나 오래 비추는지에 따라 피해가 달라져 발 단위로 계산하지 않습니다.',
   'double-edge-sickle': '총이 뜨거워지면 피해가 달라집니다. 피해가 바뀌는 정확한 조건을 확인하지 못해 계산하지 않습니다.',
+  crysknife: '피해량이 아직 확인되지 않아 계산하지 않습니다.',
   'stim-pistol': '치료용 장비입니다. 적에게 주는 피해를 확인하지 못해 처치 횟수는 계산하지 않습니다.',
+  hive: '던지면 초소형 미사일을 쏘는데, 미사일의 피해와 개수를 확인하지 못해 계산하지 않습니다.',
   urchin: '직접 주는 피해가 없는 지원 장비입니다. 적을 기절시키는 등의 효과를 피해로 바꿔 계산하지 않습니다.',
   caltrops: '땅에 떨어지면 작은 기절 지뢰 여러 개로 흩어져, 적이 몇 개를 밟는지 알 수 없어 계산하지 않습니다.',
   stun: '직접 주는 피해가 없는 지원 장비입니다. 적을 기절시키는 등의 효과를 피해로 바꿔 계산하지 않습니다.',

@@ -27,7 +27,7 @@ for (const weapon of weapons) {
   }
   for (const recorded of weapon.infoboxConflicts) assert(disagreements.some(c => JSON.stringify(c) === JSON.stringify(recorded)), `${weapon.en}: stale conflict record`);
 }
-console.log(`Infobox cross-check: 107 pages; ${disagreementCount} disagreements; ${unrecordedCount} unrecorded.`);
+console.log(`Infobox cross-check: 111 pages; ${disagreementCount} disagreements; ${unrecordedCount} unrecorded.`);
 assert.equal(unrecordedCount, 0, 'Unrecorded infobox drift; inspect the local sources and review each conflict.');
 const categories = categorySource.categories;
 const roster = { primary: 'Primary Weapons', secondary: 'Secondary Weapons', throwable: 'Throwables' };
@@ -82,7 +82,7 @@ function checkProjection(item, attack, type) {
   }
 }
 
-assert.equal(weapons.length, 107);
+assert.equal(weapons.length, 111);
 // Real-snapshot regression expectations, independent of the parser's own projection.
 const byCode = code => weapons.find(w => w.code === code);
 for (const [code, type] of Object.entries({ 'CB-9': 'explosives', 'GL-15': 'explosives', 'JAR-5': 'special', 'R-36': 'explosives', 'VG-70': 'special', 'FLAM-66': 'special' })) assert.equal(byCode(code).type, type);
@@ -108,7 +108,8 @@ assert.equal(byCode('SMG/FLAM-34').reloadDetails.find(d => d.field === 'reload_t
 assert.equal(byCode('AR/GL-21').name, '원-투');
 assert.equal(byCode('MA5C').name, '어썰트 라이플');
 assert.equal(byCode('SMG/FLAM-34').name, '스토커');
-assert.deepEqual(koreanMatches.unmatchedRoster.map(w => w.code).sort(), []);
+// The game 8.0.0 weapons are not on the Namu Wiki pages of the snapshot; they take the game's Korean (game_name_targets.json).
+assert.deepEqual(koreanMatches.unmatchedRoster.map(w => w.code).sort(), ['BE-3', 'CE-96', 'CQC-63', 'LAS-22']);
 assert.equal(byCode('AR-32').name, '퍼시파이어');
 assert.equal(byCode('CQC-73').name, '참호 도구');
 assert.equal(byCode('CQC-73').nameSource.matchedCode, 'CQC-72');
@@ -163,8 +164,9 @@ assert.deepEqual(chargeDamage('Uncharged: 100 bolt + 75 explosion; Charged: 200 
 assert.deepEqual(chargeDamage('Charged: 100–200 bolt'), []);
 assert.throws(() => chargeDamage('Charged: 100 bolt<br>200 bolt'), /Conflicting/);
 assert.deepEqual(Object.keys(pageSource.pages).sort(), weapons.map(w => w.en).sort());
-assert.equal(new Set(weapons.map(w => w.id)).size, 107);
-assert.deepEqual(count(weapons, 'category'), { primary: 57, secondary: 26, throwable: 24 });
+assert.equal(new Set(weapons.map(w => w.id)).size, 111);
+const NO_DATAMINE = new Set(['CE-96 Lasgun', 'BE-3 Hive', 'CQC-63 Crysknife']);
+assert.deepEqual(count(weapons, 'category'), { primary: 59, secondary: 27, throwable: 25 });
 assert.match(weaponsSource.retrievedAt, /^\d{4}-\d{2}-\d{2}$/);
 assert.equal(weaponsSource.retrievedAt, source.retrievedAt.slice(0, 10));
 assert.equal(weaponsSource.attacks, source.source);
@@ -214,6 +216,8 @@ for (const weapon of weapons) {
   assert.equal(weapon.code, designation?.[1] ?? null);
   const baseId = slug(designation?.[2] ?? weapon.en);
   assert(weapon.id === baseId || weapon.id.startsWith(`${baseId}-`));
+  // Game 8.0.0 weapons the wiki datamine does not have yet: shown with the game sheet's values (personal-display GAME_VALUES).
+  if (NO_DATAMINE.has(weapon.en)) { assert.equal(weapon.dataKey ?? null, null); continue; }
   assert(typeof weapon.dataKey === 'string' && Object.hasOwn(data.weapons, weapon.dataKey));
   if (weapon.en === 'CQC-73 Entrenchment Tool') {
     assert.equal(weapon.dataKey, 'CQC-72 ENTRENCHMENT TOOL');
@@ -283,7 +287,7 @@ for (let run = 1; run <= 2; run++) {
   const rebuilt = execFileSync(process.execPath, [fileURLToPath(new URL('scripts/build-weapons.mjs', root)), '--stdout'], { cwd: fileURLToPath(root), encoding: 'utf8' });
   assert.equal(rebuilt, committed, `Build ${run}: db/weapons.js is stale; run node scripts/build-weapons.mjs`);
 }
-console.log('Validated 107 weapons; source projections and two byte-identical rebuilds passed.');
+console.log('Validated 111 weapons; source projections and two byte-identical rebuilds passed.');
 console.log(`Category counts: ${JSON.stringify(count(weapons, 'category'))}`);
 console.log(`Type counts: ${JSON.stringify(count(weapons, 'type'))}`);
 const nullCounts = (items, fields) => Object.fromEntries(fields.map(field => [field, items.filter(item => item[field] === null).length]));
@@ -296,7 +300,7 @@ console.log(`Missing data keys: ${list(w => !w.dataKey)}`);
 console.log(`Empty attacks: ${list(w => !w.attacks.length)}`);
 console.log(`Missing damage links: ${list(w => w.notes.some(n => n.startsWith('피해 레코드 연결')))}`);
 console.log(`No subtype: ${list(w => w.type === null)}`);
-console.log(`Title/key mismatch: ${list(w => normalize(w.en) !== normalize(w.dataKey))}`);
+console.log(`Title/key mismatch: ${list(w => w.dataKey && normalize(w.en) !== normalize(w.dataKey))}`);
 console.log(`Charge interpretation gaps: ${list(w => w.charge !== null)}`);
 console.log(`Unresolved attack references: ${list(w => w.notes.some(n => n.startsWith('공격 참조 미확인')))}`);
 console.log(`Underbarrels: ${list(w => w.linkedAttacks.length > 0)}`);
@@ -307,6 +311,6 @@ console.log(`Gap fills: fuse ${weapons.filter(w => w.fuse !== null).length}/23; 
 console.log(`Unmatched Korean roster: ${koreanMatches.unmatchedRoster.map(w => `${w.title} (${w.reason})`).join('; ') || '(none)'}`);
 for (const page of koreanSource.pages) console.log(`Unmapped Namu headings [${decodeURIComponent(page.source).split('/w/')[1]}]: ${koreanMatches.unmappedHeadings.filter(h => h.source === page.source).map(h => h.heading).join('; ') || '(none)'}`);
 console.log(`Infobox charged variants: ${list(w => w.variants.some(v => v.id.startsWith('wiki-')))}`);
-console.log(`Unavailable page sources: ${Object.values(pageSource.pages).filter(p => p.wikitext === null).length}/107`);
+console.log(`Unavailable page sources: ${Object.values(pageSource.pages).filter(p => p.wikitext === null).length}/111`);
 console.log(`Infobox additions: ${JSON.stringify(Object.fromEntries(Object.entries({ infoboxConflicts: w => w.infoboxConflicts.length, dot: w => w.dot.raw !== null, heatCapacity: w => w.heatCapacity.raw !== null, swingsPerMinute: w => w.swingsPerMinute !== null, rpmModes: w => w.rpmModes.length, filledRpm: w => w.fieldSources.rpm !== null, filledSpareRounds: w => w.fieldSources.spareRounds !== null }).map(([field, predicate]) => [field, weapons.filter(predicate).length])))}`);
 console.log(`Type disagreements: ${list(w => w.notes.some(n => n.startsWith('유형 불일치:')))}`);

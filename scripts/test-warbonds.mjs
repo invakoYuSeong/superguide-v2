@@ -165,8 +165,8 @@ eq([...unconfirmedKeys].filter(key => !recordKeys.has(key)), [], 'every 미확�
 // An announced warbond's pages have no board template: recorded, shown as its unconfirmed layout.
 eq([...recordKeys].filter(key => !unconfirmedKeys.has(key) && !key.endsWith('credit-claim') && !key.endsWith(':template')), [], 'every discrepancy shows up as 미확인');
 // Links into the existing weapon/stratagem views.
-// The game 8.0.0 weapons the gear tab does not have yet (no wiki stat pages) stay as plain tiles.
-eq([warbondLinks.weapons, warbondLinks.stratagems, warbondLinks.unmatched.map(u => u.name)], [92, 31, ['CE-96 Lasgun', 'CQC-63 Crysknife', 'BOM-30 Stone Burner', 'DI-2 Shield Piercer', 'LAS-22 Shear', 'BE-3 Hive']], 'weapon/stratagem link counts');
+// The game 8.0.0 stratagems the stratagem tab does not have yet stay as plain tiles.
+eq([warbondLinks.weapons, warbondLinks.stratagems, warbondLinks.unmatched.map(u => u.name)], [96, 31, ['BOM-30 Stone Burner', 'DI-2 Shield Piercer']], 'weapon/stratagem link counts');
 ok(warbondLinks.matchedWithoutCode.every(m => personalWeapons.some(w => w.id === m.id) || stratagemById.has(m.id)), 'fallback matches point at real entries');
 // LAS-16 Trident (Siege Breakers p1) is the site's LAS-13 Trident: an explicit rename, backed by the weapon page.
 const trident = warbonds.find(w => w.id === 'siege-breakers').pages[0].items.find(i => i.name === 'LAS-16 Trident');

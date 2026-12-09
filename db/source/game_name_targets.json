@@ -14,7 +14,11 @@
  },
  "weapons": {
   "SG-8P": { "game": "PUNISHER PLASMA" },
-  "R/40-K": { "game": "HOT-SHOT MARKSMAN RIFLE" }
+  "R/40-K": { "game": "HOT-SHOT MARKSMAN RIFLE" },
+  "LAS-22": { "game": "Shear" },
+  "CE-96": { "game": "Lasgun" },
+  "BE-3": { "game": "Hive" },
+  "CQC-63": { "game": "CRYSKNIFE" }
  },
  "armor": {
   "O-3 Free Spirit": { "game": "O-3 FREE SPIRIT" },
