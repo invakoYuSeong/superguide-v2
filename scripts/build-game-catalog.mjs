@@ -18,18 +18,22 @@ if (sheet.game_build !== hf.game_build) throw new Error(`hf_catalog.json is from
 
 const modules = await Promise.all(['combat-data.js', 'combat-enemies-expanded.js', 'combat-enemies-additional.js'].map(f => import(new URL(`dist/data/${f}`, root))));
 const site = [...new Map(modules.flatMap(m => Object.values(m).filter(v => Array.isArray(v) && v[0]?.main && v[0]?.parts).flat()).map(e => [e.id, e])).values()];
-const unitOf = gameUnitFinder(sheet), hfByPath = new Map(hf.적.map(e => [e.엔티티, e.값]));
+// A unit named by its hash alone matches whatever case the catalog writes it in (the game 8.0.0 enemies: 0x6914D7705E2E23C5).
+const hashKey = path => (/^0x[0-9a-f]+$/i.test(path ?? '') ? path.toLowerCase() : path);
+const unitOf = gameUnitFinder(sheet), hfByPath = new Map(hf.적.map(e => [hashKey(e.엔티티), e.값]));
 const num = v => (Number.isFinite(v) ? v : undefined);
 
 const enemies = {}, unpaired = [];
 for (const s of site) {
-  const v = hfByPath.get(unitOf(s)?.경로);
+  const v = hfByPath.get(hashKey(unitOf(s)?.경로));
   if (!v) { unpaired.push(s.id); continue; }
   const min = num(v['status::fire.min_buildup']), sure = num(v['status::fire.sure_buildup']);
   const entry = {
     ...(sure != null && { ignition: [min ?? sure, sure] }),
     ...(num(v['status::stun.sure_buildup']) != null && { stun: v['status::stun.sure_buildup'] }),
-    ...(num(v['전투 속도_mps']) != null && { speed: [num(v['순찰 속도_mps']) ?? null, v['전투 속도_mps'], num(v['돌진 속도_mps']) ?? null] }),
+    // A patrol speed of 0 (the Cyborg Hound) is left out: the HD2 project could not tell it from a value the game never
+    // reads (user decision 2026-12-09: leave out what is not sure).
+    ...(num(v['전투 속도_mps']) != null && { speed: [num(v['순찰 속도_mps']) || null, v['전투 속도_mps'], num(v['돌진 속도_mps']) ?? null] }),
     ...(num(v['시야_m']) > 0 && { sight: v['시야_m'] }),
     ...(num(v['elements::fire.multiplier']) != null && { fire: v['elements::fire.multiplier'] }),
   };
