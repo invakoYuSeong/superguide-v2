@@ -289,6 +289,12 @@ export const factionLoadouts = {
     pick('quasar', 'engine', '뒤쪽 엔진 한 발 · 충전 대기', '탄약 보급이 필요 없습니다. 충전하는 동안 표적을 따라가야 하고 다음 발까지 냉각을 기다려야 합니다.'),
     pick('expendable-at', 'engine', '뒤쪽 엔진 한 발 · 일회용', '호출하면 두 개가 떨어져 바로 쓸 수 있습니다. 한 번 쏘면 버리니 쓸 곳을 미리 정해 호출하세요.'),
   ],
+  // The Cyborg Hound (game 8.0.0, Cyborg Legion): quick packs in melee; its head (150 health, armor 2) is fatal.
+  'cyborg-hound': [
+    pick('machine-gun', 'head', '머리 2발 · 정지 재장전', '달려드는 머리에 짧게 끊어 쏩니다. 무리로 오니 탄을 넉넉히 두고, 재장전할 때는 멈춰야 합니다.'),
+    pick('stalwart', 'head', '머리 3발 · 이동 재장전', '가볍게 들고 물러서며 머리에 연사합니다. 움직이면서 재장전할 수 있어 무리에 쫓길 때 좋습니다.'),
+    pick('grenade-launcher', 'body', '몸통 폭발 · 무리 처리', '다가오는 무리 한가운데에 쏘면 여러 마리를 함께 맞힙니다. 너무 가까우면 자신도 휘말리니 일찍 쏘세요.'),
+  ],
   // The Autonomous Strafer (game 8.0.0, Botnet Squadron): its wings (300 health, armor 3) are the weakest part.
   'autonomous-strafer': [
     pick('autocannon', 'wing', '날개 한 발 · 배낭 필요', '한 발씩 정확히 맞힙니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 합니다.'),
