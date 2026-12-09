@@ -444,6 +444,8 @@ ROW_CAPTURES = {
         "Legs": "leg",
     },
     "crescent-overseer": {"Backpack": "backpack"},
+    # The Warp Ship's shield has no wiki image (user request 2026-12-09).
+    "warp-ship": {"Shield": "shield"},
     # The game 8.0.0 enemies, whose rows have no wiki image yet (2026-12-09).
     "cyborg-hound": {
         "Main": "main",

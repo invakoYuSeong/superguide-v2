@@ -176,6 +176,19 @@ export const anatomyRenderRows = {
       "kind": "capture"
     }
   },
+  "warp-ship": {
+    "Shield": {
+      "src": "./assets/anatomy/capture-warp-ship-shield.webp",
+      "thumbnail": "./assets/anatomy/capture-warp-ship-shield-thumb.webp",
+      "title": "capture-warp-ship-shield.webp",
+      "source": "This site's 3D view of the HD2 project's game model",
+      "width": 800,
+      "height": 533,
+      "thumbnailWidth": 320,
+      "thumbnailHeight": 213,
+      "kind": "capture"
+    }
+  },
   "cyborg-hound": {
     "Main": {
       "src": "./assets/anatomy/capture-cyborg-hound-main.webp",

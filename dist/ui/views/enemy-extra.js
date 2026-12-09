@@ -198,7 +198,11 @@ function partPhotos(enemy, target) {
   const source = target.sourcePart?.replace(/\s*\(\d+\)$/, '');
   const rows = (enemyAnatomy[enemy.id]?.rows ?? []).filter(row => (row.part === target.id || row.name === source) && row.role !== 'main')
     .sort((a, b) => Number(b.name === source) - Number(a.name === source) || Number(/^Armor Broken/.test(a.name)) - Number(/^Armor Broken/.test(b.name)));
-  const photo = rows.map(row => rowPhoto(enemy.id, row)).find(Boolean);
+  // Else the main body's own row when its picture is this site's unpainted 3D view (user request 2026-12-09: the Cyborg
+  // Hound's main body showed no photo).
+  const main = (enemyAnatomy[enemy.id]?.rows ?? []).find(row => row.role === 'main' && row.part === target.id);
+  const mainPhoto = main && rowPhoto(enemy.id, main);
+  const photo = rows.map(row => rowPhoto(enemy.id, row)).find(Boolean) ?? (mainPhoto?.kind === 'capture' ? mainPhoto : null);
   return photo ? [{ ...photo, stage: 'initial' }] : [];
 }
 // The source line under a photo: the wiki image's link, or what a render or capture is.
