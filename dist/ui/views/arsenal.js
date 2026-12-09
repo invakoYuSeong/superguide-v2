@@ -775,7 +775,7 @@ export function stratagemDetail(item, { demolition = false, force = null, header
       ${compare ? html`<button class="button ghost" type="button" data-compare="${item.id}" aria-pressed="${inCompare}">${icon(inCompare ? 'check' : 'plus', 18)} ${inCompare ? L('비교에 담김', 'Added to compare') : L('비교에 담기', 'Add to compare')}</button>` : ''}
     </div>
     <div class="sources">
-      ${external(item.source, L('위키 항목', 'Wiki page'))}
+      ${item.source ? external(item.source, L('위키 항목', 'Wiki page')) : ''}
       ${stratagemIcons[item.id]?.source ? external(stratagemIcons[item.id].source, L('아이콘 원본', 'Icon source')) : ''}
       ${item.extraSource ? external(item.extraSource, L('추가 수치 근거', 'Extra source')) : ''}
     </div>

@@ -28,12 +28,14 @@ let checks = 0;
 const ok = (value, message) => { assert(value, message); checks++; };
 
 // --- Catalogue -------------------------------------------------------------------
-ok(stratagems.length === 114, 'catalogue keeps all 114 stratagems');
+ok(stratagems.length === 122, 'catalogue keeps all 122 stratagems');
 ok(new Set(stratagems.map(item => item.id)).size === stratagems.length, 'stratagem ids are unique');
 for (const item of stratagems) {
   ok(categories.some(cat => cat.id === item.category), `${item.id}: category`);
-  for (const key of ['name', 'en', 'summary', 'usage', 'source']) ok(typeof item[key] === 'string' && item[key].trim(), `${item.id}: ${key}`);
-  ok(new URL(item.source).hostname === 'helldivers.wiki.gg', `${item.id}: source host`);
+  for (const key of ['name', 'en', 'summary', 'usage']) ok(typeof item[key] === 'string' && item[key].trim(), `${item.id}: ${key}`);
+  // A stratagem with no wiki page yet (gameOnly, the game 8.0.0 Buzzard) links to none.
+  if (item.gameOnly) ok(item.source === null, `${item.id}: no wiki link`);
+  else ok(typeof item.source === 'string' && new URL(item.source).hostname === 'helldivers.wiki.gg', `${item.id}: source host`);
   ok(stratagemIcons[item.id]?.src, `${item.id}: icon`);
   ok(apBandOf(item), `${item.id}: every stratagem falls in one AP band`);
   ok(apBands.filter(band => band.test(item)).length === 1, `${item.id}: AP bands do not overlap`);

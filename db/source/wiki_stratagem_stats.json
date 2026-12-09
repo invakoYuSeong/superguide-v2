@@ -799,6 +799,20 @@
    "timestamp": "2026-10-20T13:05:14Z",
    "infobox": "{{Infobox Mission\n| title = {{PAGENAME}}\n| image_main = {{PAGENAME}} Mission Icon.svg\n| caption-image_main = \n| time_limit_main = 40 Minutes\n\n| faction_main = Illuminate\n| min_difficulty_main = 1\n| max_difficulty_main = 10\n}}",
    "statsTable": ""
+  },
+  "shield-piercer": {
+   "title": "DI-2 Shield Piercer",
+   "revision": 143734,
+   "timestamp": "2026-12-08T21:09:23Z",
+   "infobox": "{{Infobox Support Weapon\n| title = DI-2 Shield Piercer\n| stratagem_image = Support Weapon Stratagem Fallback Icon.svg\n| permit_type = Supply\n| unlock_level = \n| unlock_cost = \n| source= [[Desert Legionnaires Legendary Warbond|Desert Legionnaires]]\n| traits = Support Weapon {{*}} Guided\n| stratagem_code = \n| stratagem_type = Support Weapon\n| base_cooldown = \n| weapon_image = DI-2 Shield Piercer Support Render.png\n| damage = \n| penetration = \n| capacity = \n| fire_rate = \n| firing_modes = \n| weapon_category = Support Weapons\n| supply_box_refill = \n| ammo_box_refill = \n}}",
+   "statsTable": ""
+  },
+  "stone-burner": {
+   "title": "BOM-30 Stone Burner",
+   "revision": 143746,
+   "timestamp": "2026-12-08T21:47:33Z",
+   "infobox": "{{Infobox Stratagem\n |title          = BOM-30 Stone Burner\n |image          = Support Weapon Stratagem Fallback Icon.svg\n |permit_type    = Supply\n |unlock_cost    = {{Currency|Medals|}}\n |source    =  [[Desert Legionnaires Legendary Warbond|Desert Legionnaires]]\n |traits         = Hellpod {{*}} Explosive\n |stratagem_code = \n |stratagem_type = Support Weapon\n | base_cooldown = \n}}",
+   "statsTable": ""
   }
  },
  "shipModules": {

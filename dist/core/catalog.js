@@ -27,7 +27,8 @@ const groups = { support, orbital: orbitals, eagle: eagles, defense, backpack: b
 export const stratagems = Object.entries(groups).flatMap(([category, items]) => items.map(item => ({
   category,
   direct: null, splash: null, ap: null, range: null, radius: null,
-  source: wiki(item.en),
+  // A stratagem with no wiki page yet (gameOnly) links to none.
+  source: item.gameOnly ? null : wiki(item.en),
   ...item,
 })));
 export const stratagemById = new Map(stratagems.map(item => [item.id, item]));

@@ -1984,7 +1984,7 @@ export const warbonds = [
     "totalCost": null,
     "totalStatus": "미확인",
     "itemCount": 22,
-    "counts": {"weapons":2,"stratagems":0},
+    "counts": {"weapons":2,"stratagems":2},
     "cover": "Helldivers 2 X Dune Legendary Warbond Cover.png",
     "source": "https://helldivers.wiki.gg/wiki/Desert_Legionnaires_Legendary_Warbond",
     "revision": 143735,
@@ -2038,8 +2038,8 @@ export const warbonds = [
         "layoutStatus": "미확인",
         "items": [
           {"name":"100 Super Credits","type":"Currency","kind":"super-credits","col":1,"row":1,"colspan":1,"rowspan":1,"image":"Super Credit.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":0,"superCredits":100,"link":"Super Credits"},
-          {"name":"BOM-30 Stone Burner","type":"Stratagems","kind":"stratagem","col":2,"row":1,"colspan":1,"rowspan":1,"image":"Stone Burner Stratagem Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":0},
-          {"name":"DI-2 Shield Piercer","type":"Support Weapon","kind":"stratagem","col":3,"row":1,"colspan":1,"rowspan":1,"image":"Shield Piercer Icon Background.svg","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
+          {"name":"BOM-30 Stone Burner","type":"Stratagems","kind":"stratagem","col":2,"row":1,"colspan":1,"rowspan":1,"image":"Stone Burner Stratagem Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":0,"ref":{"view":"arsenal","id":"stone-burner"}},
+          {"name":"DI-2 Shield Piercer","type":"Support Weapon","kind":"stratagem","col":3,"row":1,"colspan":1,"rowspan":1,"image":"Shield Piercer Icon Background.svg","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"ref":{"view":"arsenal","id":"shield-piercer"}},
           {"name":"Spice Gray Tank","type":"Pattern","kind":"pattern","col":4,"row":1,"colspan":1,"rowspan":1,"image":"Spice Gray Tank Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray Pattern"},
           {"name":"Long Live the Fighters","type":"Emote","kind":"emote","col":5,"row":1,"colspan":1,"rowspan":1,"image":"Long Live the Fighters Emote Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
           {"name":"Chosen One","type":"Title","kind":"title","col":1,"row":2,"colspan":1,"rowspan":1,"image":"Chosen One Title Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null}
@@ -2311,11 +2311,8 @@ export const warbondDiscrepancies = [
 
 export const warbondLinks = {
   "weapons": 96,
-  "stratagems": 31,
-  "unmatched": [
-    {"warbondId":"desert-legionnaires","page":3,"name":"BOM-30 Stone Burner","type":"Stratagems"},
-    {"warbondId":"desert-legionnaires","page":3,"name":"DI-2 Shield Piercer","type":"Support Weapon"}
-  ],
+  "stratagems": 33,
+  "unmatched": [],
   "matchedWithoutCode": [
     {"warbondId":"python-commandos","page":1,"name":"AX/FLAM-75 \"Guard Dog\" Hot Dog","type":"Backpack Weapon","matched":"AX/FLAM-75 Hot Dog","id":"hot-dog"},
     {"warbondId":"servants-of-freedom","page":3,"name":"Portable Hellbomb","type":"Backpack","matched":"B-100 Portable Hellbomb","id":"portable-hellbomb"},

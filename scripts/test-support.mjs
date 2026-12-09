@@ -103,6 +103,8 @@ const table = {
 };
 
 const notCompared = {
+  'table:shield-piercer': 'Game 8.0.0: no datamine record yet; its numbers are the game data sheet\'s.',
+  'table:stone-burner': 'Game 8.0.0: no datamine record yet; its blast is the game data sheet\'s.',
   'engine:expendable-napalm/standard': 'A burning time, not a shot; its missile and bomblets are checked against the datamine below.',
   'engine:meltagun/max-range': 'The 40% falloff at 15 m comes from the wiki page; the datamine has no range falloff.',
   'engine:solo-silo/standard': 'A stratagem: its two blasts are checked against the stratagem datamine below.',

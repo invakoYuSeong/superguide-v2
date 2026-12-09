@@ -17,7 +17,8 @@ export const value = text => {
 // Charged before every shot though the wiki lists no Chargeup trait: the Nova, 1.6 s (user request 2026-11-30).
 export const CHARGE_UP = ['nova'];
 // Game 8.0.0 (build 26926980): the Expendable Napalm's 140 -> 100 s (user decision 2026-12-09).
-export const GAME_COOLDOWNS = ['reinforce', 'sos', 'eagle-rearm', 'seaf-artillery', 'cargo-container', 'hive-breaker', 'super-earth-flag', 'upload-data', 'aquifer-drill', 'expendable-napalm'];
+// The Desert Legionnaires stratagems: their wiki pages have no stats table yet (2026-12-09).
+export const GAME_COOLDOWNS = ['reinforce', 'sos', 'eagle-rearm', 'seaf-artillery', 'cargo-container', 'hive-breaker', 'super-earth-flag', 'upload-data', 'aquifer-drill', 'expendable-napalm', 'shield-piercer', 'stone-burner'];
 const ARROWS = { up: '↑', down: '↓', left: '←', right: '→' };
 const gameStratagems = JSON.parse(readFileSync(new URL('../db/source/game_sheets/stratagems.json', import.meta.url), 'utf8')).스트라타젬;
 // The game data sheet's cooldown, or null when the sheet has no such stratagem (or no cooldown for it).
@@ -29,6 +30,19 @@ export function gameCooldown(item) {
 }
 // Both sources stay usable, the game data sheet first (user decision 2026-11-25): a listed stratagem takes the
 // sheet's cooldown, and keeps the wiki's when the sheet lacks it.
+// A stratagem with no wiki page yet (gameOnly in the data, the game 8.0.0 Buzzard): every stat the game data sheet has.
+// Its call-in time is left unknown (the sheet's 0 is not a call-in time); a Buzzard strike's rearm is the Buzzard Rearm's
+// cooldown. Type 'Buzzard', not 'Eagle': whether the Eagle ship modules shorten it is not known, so only the modules for
+// every stratagem apply.
+export function gameOnlyStats(item) {
+  const find = (en, input) => gameStratagems.find(g => g.en.toLowerCase() === en.toLowerCase() && g.코드_en.map(a => ARROWS[a]).join('') === input);
+  const found = find(item.en, item.input);
+  if (!found) throw new Error(`${item.id}: not in db/source/game_sheets/stratagems.json`);
+  const strike = item.category === 'eagle';
+  const rearm = strike ? gameStratagems.find(g => g.en === 'Buzzard Rearm')?.재사용_대기_초 ?? null : null;
+  return { type: strike ? 'Buzzard' : 'Ship', permit: strike ? 'offensive' : 'mission', cooldown: found.재사용_대기_초, callIn: null, callInModules: null,
+    uses: found.사용_횟수 ?? 'unlimited', rearm, revision: null, ergonomics: null, sway: null, forces: [], cooldownSource: 'game', gameOnly: true };
+}
 export const withGameCooldown = (item, stats) => {
   const game = GAME_COOLDOWNS.includes(item.id) ? gameCooldown(item) : null;
   return game != null ? { ...stats, cooldown: game, cooldownSource: 'game' } : stats;

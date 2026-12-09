@@ -290,7 +290,7 @@ for (const expected of golden.demolition) {
 
 // Stratagems added after the legacy fixture was made. The legacy overviews list
 // the catalogue as it was then, so these are left out when replaying them.
-const addedAfterLegacy = new Set(['apex', 'nova', 'maelstrom', 'incinerator-frv']);
+const addedAfterLegacy = new Set(['apex', 'nova', 'maelstrom', 'incinerator-frv', 'shield-piercer', 'stone-burner', 'buzzard-napalm-barrage', 'buzzard-200kg-bombing-run', 'buzzard-mini-nuke-strike', 'buzzard-heavy-strafing-run', 'buzzard-pursuit-missile-strike', 'buzzard-rearm']);
 const legacyCatalogue = stratagems.filter(item => !addedAfterLegacy.has(item.id));
 assert.equal(legacyCatalogue.length, 110, 'legacy catalogue size');
 // Structures added after the legacy fixture (2026-11-09) are left out of the
