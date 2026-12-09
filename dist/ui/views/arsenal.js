@@ -436,7 +436,7 @@ function changesBlock(item, expanded = false) {
   if (!t || (t.cooldown == null && t.rearm == null && t.callIn == null)) return '';
   const lines = planetLines(t);
   const pct = factor => Math.round((1 - factor) * 100);
-  const effect = module => module.cooldown ? L(`재사용 -${pct(module.cooldown)}%`, `cooldown -${pct(module.cooldown)}%`)
+  const effect = module => module.cooldown ? L(`재사용 대기시간 -${pct(module.cooldown)}%`, `cooldown -${pct(module.cooldown)}%`)
     : module.rearm ? L(`재무장 -${pct(module.rearm)}%`, `rearm -${pct(module.rearm)}%`)
     : module.uses ? L(`사용 +${module.uses}회`, `+${module.uses} use`)
     : module.ammo ? L(`탄약 +${Math.round((module.ammo - 1) * 100)}%`, `ammo +${Math.round((module.ammo - 1) * 100)}%`)

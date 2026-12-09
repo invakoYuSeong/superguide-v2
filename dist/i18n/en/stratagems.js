@@ -719,7 +719,7 @@ export default {
   "방패 체력": "Shield health",
   "없음": "None",
   "연속 사격": "Volley",
-  "재사용 대기": "Cooldown",
+  "재사용 대기시간": "Cooldown",
   "점프할 때마다": "After each jump",
   "체공 시간": "Hover time",
   "떠오른 뒤 버티는 시간": "How long it holds you up",
