@@ -427,5 +427,65 @@ export const boosters = [
   },
   "wiki": "https://helldivers.wiki.gg/wiki/Integrated_Extinguishers",
   "revision": 138961
+ },
+ {
+  "id": "frv-support-gunner",
+  "name": "고속 정찰 차량 지원: 포격",
+  "en": "FRV Support: Gunner",
+  "description": null,
+  "descriptionEn": null,
+  "detail": "팀 전체가 포격 FRV 스트라타젬을 쓸 수 있게 됩니다.\n재사용 대기시간 : 1200초\n호출 코드 : ↓←↓→↓→↓↑↑",
+  "detailEn": "The whole squad can call in the Gunner FRV stratagem.\nCooldown: 1200 seconds\nCall-in code: ↓←↓→↓→↓↑↑",
+  "warbondId": "helldrivers",
+  "page": 1,
+  "cost": 45,
+  "order": 21,
+  "icon": {
+   "src": "./assets/boosters/frv-support-gunner.svg",
+   "source": "https://helldivers.wiki.gg/wiki/File:FRV_Support_Gunner_Booster_Icon.svg",
+   "sha256": "3c15200ba5d2f13b20b15302c2ac61f67965376bfa357017c09476d77c272552"
+  },
+  "wiki": "https://helldivers.wiki.gg/wiki/FRV_Support:_Gunner",
+  "revision": 143686
+ },
+ {
+  "id": "frv-support-incinerator",
+  "name": "고속 정찰 차량 지원: 소각형",
+  "en": "FRV Support: Incinerator",
+  "description": null,
+  "descriptionEn": null,
+  "detail": "팀 전체가 소각형 고속 정찰 차량 스트라타젬을 쓸 수 있게 됩니다.\n재사용 대기시간 : 1200초\n호출 코드 : ↓←↓→←↓↑↑↑",
+  "detailEn": "The whole squad can call in the Incinerator FRV stratagem.\nCooldown: 1200 seconds\nCall-in code: ↓←↓→←↓↑↑↑",
+  "warbondId": "helldrivers",
+  "page": 1,
+  "cost": 45,
+  "order": 21,
+  "icon": {
+   "src": "./assets/boosters/frv-support-incinerator.svg",
+   "source": "https://helldivers.wiki.gg/wiki/File:FRV_Support_Incinerator_Booster_Icon.svg",
+   "sha256": "23fbda26b9ba6117ef694ba4016ffe7cb62cd9c2f4d27d250eaa871b717f8e8d"
+  },
+  "wiki": "https://helldivers.wiki.gg/wiki/FRV_Support:_Incinerator",
+  "revision": 143688
+ },
+ {
+  "id": "frv-support-supply",
+  "name": "고속 정찰 차량 지원: 보급",
+  "en": "FRV Support: Supply",
+  "description": null,
+  "descriptionEn": null,
+  "detail": "팀 전체가 보급 고속 정찰 차량 스트라타젬을 쓸 수 있게 됩니다.\n재사용 대기시간 : 1200초\n호출 코드 : ↓←↓←←↓↑→↑",
+  "detailEn": "The whole squad can call in the Supply FRV stratagem.\nCooldown: 1200 seconds\nCall-in code: ↓←↓←←↓↑→↑",
+  "warbondId": "helldrivers",
+  "page": 2,
+  "cost": 55,
+  "order": 22,
+  "icon": {
+   "src": "./assets/boosters/frv-support-supply.svg",
+   "source": "https://helldivers.wiki.gg/wiki/File:FRV_Support_Supply_Booster_Icon.svg",
+   "sha256": "e3c4c1fa505fdc47660bece2f26fba5f71afde9aa24caf4c534841f0309dad1f"
+  },
+  "wiki": "https://helldivers.wiki.gg/wiki/FRV_Support:_Supply",
+  "revision": 143687
  }
 ];

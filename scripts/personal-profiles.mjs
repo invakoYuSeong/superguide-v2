@@ -17,6 +17,9 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
     smoke: '연막을 펼치는 장비입니다. 적에게 주는 피해를 확인하지 못해 처치 횟수는 계산하지 않습니다.',
     smokescreen: '연막을 펼치는 장비입니다. 적에게 주는 피해를 확인하지 못해 처치 횟수는 계산하지 않습니다.',
     shield: '방어막을 만드는 장비로, 처치 횟수는 계산하지 않습니다.',
+    // Game 8.0.0 (2026-12-09): the Hive's micro missiles and the Crysknife's damage are not in the data.
+    hive: '던지면 초소형 미사일을 쏘는데, 미사일의 피해와 개수를 확인하지 못해 계산하지 않습니다.',
+    crysknife: '피해량이 아직 확인되지 않아 계산하지 않습니다.',
   };
   const makeMode = (weapon, stats, id = 'standard', name = '기본 사격', magazine = weapon.magazine) => {
     const pureBlast = stats.delivery === 'explosion';

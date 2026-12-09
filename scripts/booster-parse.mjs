@@ -4,7 +4,8 @@ export function boosterFacts(text) {
   const field = key => new RegExp(`\\|\\s*${key}\\s*=\\s*([^\\n]*)`).exec(text)?.[1].trim() ?? '';
   const source = field('source');
   return {
-    warbond: /\|([^\]|]+)\]\]/.exec(source)?.[1].trim() ?? null,
+    // An essential warbond's link reads "Helldrivers Essential"; the warbond itself is "Helldrivers".
+    warbond: /\|([^\]|]+)\]\]/.exec(source)?.[1].trim().replace(/ Essential$/, '') ?? null,
     page: Number(/Tooltip\|P(\d+)/.exec(source)?.[1]) || null,
     cost: Number(/Medals\|(\d+)/i.exec(field('cost'))?.[1]) || null,
     order: Number(field('order')) || null,

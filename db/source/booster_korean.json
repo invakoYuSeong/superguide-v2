@@ -38,6 +38,12 @@
   "surplus-eat-allocation": { "name": "Surplus EAT Allocation", "description": "Grants two free uses of the Expendable Anti-Tank (EAT) Stratagem per mission; enough to grant a full squad one single-use rocket launcher each, provided squad members employ the proper equipment distribution protocol.",
    "detail": { "ko": "임무마다 EAT-17을 2번 무료로 부를 수 있어 4명이 1개씩 가질 수 있습니다.", "en": "Two free EAT-17 call-ins per mission, enough for one launcher each for 4 Helldivers." } },
   "integrated-extinguishers": { "name": "Integrated Extinguishers", "description": "Equips Helldiver uniforms with form-fitting, automated, rapid-response fire suppression systems. Significantly reduces the time it takes to naturally extinguish flames without conducting ground-aided smothering maneuvers.",
-   "detail": { "ko": "화상 지속 시간이 절반으로 줄어, 불이 저절로 꺼지기까지 걸리는 시간이 3초에서 1.5초가 됩니다.", "en": "Burning lasts half as long: it goes out by itself in 1.5 seconds instead of 3." } }
+   "detail": { "ko": "화상 지속 시간이 절반으로 줄어, 불이 저절로 꺼지기까지 걸리는 시간이 3초에서 1.5초가 됩니다.", "en": "Burning lasts half as long: it goes out by itself in 1.5 seconds instead of 3." } },
+  "frv-support-gunner": { "userNumbers": ["1200"], "name": "FRV Support: Gunner", "description": null,
+   "detail": { "ko": "팀 전체가 포격 FRV 스트라타젬을 쓸 수 있게 됩니다.\n재사용 대기시간 : 1200초\n호출 코드 : ↓←↓→↓→↓↑↑", "en": "The whole squad can call in the Gunner FRV stratagem.\nCooldown: 1200 seconds\nCall-in code: ↓←↓→↓→↓↑↑" } },
+  "frv-support-incinerator": { "userNumbers": ["1200"], "name": "FRV Support: Incinerator", "description": null,
+   "detail": { "ko": "팀 전체가 소각형 고속 정찰 차량 스트라타젬을 쓸 수 있게 됩니다.\n재사용 대기시간 : 1200초\n호출 코드 : ↓←↓→←↓↑↑↑", "en": "The whole squad can call in the Incinerator FRV stratagem.\nCooldown: 1200 seconds\nCall-in code: ↓←↓→←↓↑↑↑" } },
+  "frv-support-supply": { "userNumbers": ["1200"], "name": "FRV Support: Supply", "description": null,
+   "detail": { "ko": "팀 전체가 보급 고속 정찰 차량 스트라타젬을 쓸 수 있게 됩니다.\n재사용 대기시간 : 1200초\n호출 코드 : ↓←↓←←↓↑→↑", "en": "The whole squad can call in the Supply FRV stratagem.\nCooldown: 1200 seconds\nCall-in code: ↓←↓←←↓↑→↑" } }
  }
 }

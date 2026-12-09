@@ -54,6 +54,8 @@ export const reviewedConflicts = {
   'G-123 Thermite': [{ field: 'radius', db: [1.5, 2.5], infobox: 2, raw: '2 m' }],
   // Patch 1.007.200 raised spare magazines from 6 to 7; the datamine has it, the infobox not yet.
   'StA-52 Assault Rifle': [{ field: 'spareMags', db: 7, infobox: 6, raw: '6' }],
+  // Game 8.0.0 (2026-12-09): no datamine record for it yet, so no penetration on the data side.
+  'CQC-63 Crysknife': [{ field: 'penetration', db: [], infobox: 3, raw: '{{Armor|3|AP}}' }],
 };
 
 export function infoboxDisagreements(w, box, data) {

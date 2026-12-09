@@ -51,7 +51,8 @@ for (const [id, list] of Object.entries(weaponAttachments)) {
   ok(slots.every((slot, i) => i === 0 || slot >= slots[i - 1]), `${weapon.en}: rows grouped by slot`);
 }
 for (const weapon of PRIMARIES) {
-  const onPage = /\{\{\s*Attachments Table\s*\|/.test(weaponPages.pages[weapon.en]?.wikitext ?? '');
+  // The game 8.0.0 weapons the wiki's attachment module has no entry for yet (build-attachments.mjs).
+  const onPage = /\{\{\s*Attachments Table\s*\|/.test(weaponPages.pages[weapon.en]?.wikitext ?? '') && !['LAS-22 Shear', 'CE-96 Lasgun'].includes(weapon.en);
   ok(onPage === Boolean(weaponAttachments[weapon.id]), `${weapon.en}: data exactly when the wiki page has the attachments table`);
 }
 

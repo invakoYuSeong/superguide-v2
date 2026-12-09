@@ -1,6 +1,6 @@
 # Helldivers 2 무기 사양 DB
 
-주무기 55종·보조무기 25종·투척물 23종, 총 103종의 독립 ES 모듈입니다.
+주무기 59종·보조무기 27종·투척물 25종, 총 111종의 독립 ES 모듈입니다.
 `weapons.js`는 `scripts/build-weapons.mjs`가 로컬 JSON만 읽어 생성합니다.
 `weapons`와 `weaponsSource`를 export합니다. 같은 생성기가 배포용 `dist/data/`의 개인 무기 표시 데이터와 전투 프로필도 생성하며, 브라우저는 `db/` 원본을 가져오지 않습니다.
 
@@ -9,7 +9,7 @@
 생성 명령은 `node scripts/build-weapons.mjs`입니다. 아래 세 파일은 로컬 원본만으로 생성되고 LF·생성 헤더를 유지합니다. `--stdout <경로>`로 파일을 쓰지 않고 해당 출력만 재생성할 수 있습니다. 경로 생략 시 기존처럼 `db/weapons.js`를 출력합니다. `npm run check`의 `test-personal.mjs`가 세 출력 모두를 두 번 바이트 비교합니다.
 
 - `db/weapons.js`: 기존 전체 사양과 원본 연결을 보존합니다. 기존 출력 바이트는 바꾸지 않았습니다.
-- `dist/data/personal-weapons.js`: `personalWeaponsCheckedAt`, `personalWeaponsSource`, `personalWeapons`. 표시용 103종이며 공격 트리·충전 원문은 제외합니다. `image`는 인포박스 파일명이며 `{{PAGENAME}}`만 실제 위키 제목으로 치환합니다. `sourceRevision`은 페이지 revision입니다. 개별 사양과 variant의 null은 원본 공백 그대로입니다.
+- `dist/data/personal-weapons.js`: `personalWeaponsCheckedAt`, `personalWeaponsSource`, `personalWeapons`. 표시용 111종이며 공격 트리·충전 원문은 제외합니다. `image`는 인포박스 파일명이며 `{{PAGENAME}}`만 실제 위키 제목으로 치환합니다. `sourceRevision`은 페이지 revision입니다. 개별 사양과 variant의 null은 원본 공백 그대로입니다.
 - `dist/data/personal-profiles.js`: 생성된 `personalProfiles`, `personalUnsupported`. 공개 진입점 `dist/core/personal-combat.js`에서 재수출하며 `personalGroups = [{id:'primary',name:'주무기'}, {id:'secondary',name:'보조무기'}, {id:'throwable',name:'투척물'}]`도 제공합니다.
 
 ### 플레이어 표시 필드
@@ -23,17 +23,15 @@
 
 전투 프로필은 `{source, sourceRevision, note, checkedAt, modes}`이며 기존 `solveMatchup`에 그대로 전달합니다. 모드는 `{id,name,standard,durable,ap,explosion,explosionDurable,explosionAp,innerRadius,radius,delivery,unit,magazine,ammoPerShot}` 또는 `{id,name,unsupported}`입니다. 숫자를 확인하지 못한 모드를 정상 피해로 추정하지 않습니다. 원본에 충돌 폭발 연결 자체가 없는 탄체만 엔진상 폭발 0으로 표현하며, 폭발 연결은 있지만 수치가 없으면 미지원입니다.
 
-지원 86종에는 명중 수 조건이 필요한 무기도 포함됩니다. 미지원 17종은 다음과 같습니다.
+지원 100종에는 명중 수 조건이 필요한 무기도 포함됩니다. 미지원 11종은 다음과 같습니다.
 
 | 이유 | 무기 ID |
 | --- | --- |
-| 분사 빈도·접촉 시간 미확인 | torcher, crisper |
-| 빔 노출 시간·발 단위 미확인 | trident, scythe, dagger |
-| 충전별 최종 내구·관통·배율 미확인 | purifier, accelerator-rifle, loyalist |
+| 광선 한 발의 피해 적용 방식 미확인 | lasgun |
 | 열 단계 전환·탄체 연결 미확인 | double-edge-sickle |
+| 피해 미확인(게임 8.0.0 새 무기) | crysknife, hive |
 | 피해 없는 지원 장비 또는 공격 레코드 없음 | stim-pistol, urchin, stun, smoke, smokescreen, shield |
-| 아크 반복·부위 명중 수 미확인 | arc |
-| damage 항목의 투척 연결·타격 단위 미확인 | throwing-knife |
+| 흩어지는 지뢰의 밟는 개수 미확인 | caltrops |
 
 모든 피해는 동일 부위에 최대 피해가 닿는 이론값이며 AP는 ap1을 사용합니다. 거리·입사각·도탄·접근 가능성·시간·DoT·상태이상·여러 부위 동시 피해는 계산하지 않습니다. 근접은 엔진이 일반 타격을 표현할 수 있어 6종을 지원하되, 높은 부위/비행 적에게 실제 접근 가능한지는 보장하지 않습니다. Thermite 등은 확인된 폭발만, Breacher는 직격과 붙은 뒤 같은 부위에서 터지는 지연 폭발(2,000·AP7)을, Pyrotech/Melta Mine는 주폭발만 계산하며 제외 성분은 모드 note에 명시합니다.
 
@@ -190,7 +188,7 @@ type Accumulation = {
 
 - `source/weapons_data.json`: [위키 공격 모듈](https://helldivers.wiki.gg/wiki/Module:Decodedata-Attacks/weapons_data.json), revision **136739**, 수정 시각 **2026-09-25T22:34:05Z**, 수집일 **2026-09-27**.
 - `source/wiki_categories.json`: [위키 무기 분류](https://helldivers.wiki.gg/wiki/Category:Weapons), 수집일 **2026-09-27**. 분류 전체의 단일 revision은 없으며 각 멤버의 revision을 `sourceRevision`으로 보존합니다.
-- `source/wiki_pages.json`: 같은 로스터 103종의 MediaWiki 원문 스냅샷. `pages[영문 제목]`에 `source`, `revision`, `revisionTimestamp`, `retrievedAt`, `wikitext`를 보존합니다. 수집기는 지정 User-Agent로 Node fetch를 사용하고, 요청 사이 250ms를 기다리며 최대 50개 제목씩 순차 조회합니다. 실패하면 기존 원문을 보존하고 `attemptedAt`/`error`를 기록합니다. 이전 원문도 없으면 원문·리비전·수집일은 null입니다. 수집 실패를 성공으로 간주하지 않으며 명령은 종료 코드 1을 반환합니다.
+- `source/wiki_pages.json`: 같은 로스터 111종의 MediaWiki 원문 스냅샷. `pages[영문 제목]`에 `source`, `revision`, `revisionTimestamp`, `retrievedAt`, `wikitext`를 보존합니다. 수집기는 지정 User-Agent로 Node fetch를 사용하고, 요청 사이 250ms를 기다리며 최대 50개 제목씩 순차 조회합니다. 실패하면 기존 원문을 보존하고 `attemptedAt`/`error`를 기록합니다. 이전 원문도 없으면 원문·리비전·수집일은 null입니다. 수집 실패를 성공으로 간주하지 않으며 명령은 종료 코드 1을 반환합니다.
 - `source/korean_names.json`: [나무위키 무기 문서](https://namu.wiki/w/HELLDIVERS%202/%EB%AC%B4%EA%B8%B0)와 주 무기·보조·투척 하위 문서의 압축된 제목 증거입니다. 각 페이지에는 `source`, `status`, `modifiedAt`, `retrievedAt`, `headings`만 저장합니다. HTML이나 중복 이름 사전은 저장하지 않습니다. `fetch-weapons-source.mjs`의 `extractHeadings`/`compactKoreanPage`를 미래 수집과 기존 HTML의 일회성 로컬 변환에 동일하게 사용했습니다. HTML 태그 제거·엔티티 해독·숫자 절 번호와 `[편집]` 접미사 제거 후 h2–h6 절 제목을 순서대로 보존합니다. 수정 시각이 미제공이면 null입니다.
 - 한국어 이름은 빌드 시 제목 증거에서 제식 번호를 대소문자·공백 무시로 연결합니다. 번호 직후 공백이 없는 한글도 지원하며 이름의 영문·숫자·문장부호를 허용합니다. 이름 끝의 숫자 각주 표지만 제거하고 원래 제목은 `nameSource.evidence`에 보존합니다. 로스터 번호 중복·제목 중복은 동일한 이름이어도 거부하고, 모든 미연결 로스터와 미사용 제목(분류 제목 포함)을 검증 stdout에 보고합니다. 위키 제목으로 연결하지 못하면 확인된 `dataKey`의 제식 번호도 대조합니다. CQC-73은 데이터 키 `CQC-72 ENTRENCHMENT TOOL`을 통해 `CQC-72 참호 도구`와 연결하며 `nameSource.matchedCode`와 한국어 notes에 보정 근거를 남깁니다. 나무위키는 이름에만 사용하고 모든 사양은 Helldivers 위키 원문에서 가져옵니다.
 - 로스터는 Primary Weapons / Secondary Weapons / Throwables만 사용합니다. 하위 분류의 다른 무기를 추가하지 않습니다.
@@ -302,7 +300,7 @@ npm run check
 사이트 첫 화면(`#/warbonds`)의 데이터입니다. 무기 DB와 별개이며 브라우저는 `db/`를 읽지 않습니다.
 
 - `source/wiki_warbonds.json`: `node scripts/fetch-warbonds.mjs`가 [Category:Warbonds](https://helldivers.wiki.gg/wiki/Category:Warbonds)의 문서를 MediaWiki API로 받은 스냅샷입니다(네트워크 필요, 기본 도구 User-Agent). `pages[영문 제목]`에 `source`, `pageid`, `revision`, `revisionTimestamp`, `retrievedAt`, `wikitext`를 보존합니다. 분류에 함께 들어 있는 개요 문서 `Warbonds`는 인포박스가 없어 `skipped`에만 기록합니다.
-- `source/warbond_korean_names.json`: 전쟁 채권 26종의 한국어 이름(게임 내 표기). 이름만 담고 다른 항목은 두지 않습니다. 키는 문서 제목에서 ` Premium Warbond`/` Legendary Warbond`/` Warbond`를 뺀 이름입니다. 이름이 빠지거나 남으면 빌드가 실패합니다.
+- `source/warbond_korean_names.json`: 전쟁 채권 28종의 한국어 이름(게임 내 표기). 이름만 담고 다른 항목은 두지 않습니다. 키는 문서 제목에서 ` Premium Warbond`/` Legendary Warbond`/` Warbond`를 뺀 이름입니다. 이름이 빠지거나 남으면 빌드가 실패합니다.
 - `node scripts/build-warbonds.mjs [--stdout]`: 위 두 파일만 읽어 `dist/data/warbonds.js`를 생성합니다(LF, 네트워크·시각 의존 없음). 공통 파서는 `scripts/warbond-parse.mjs`입니다.
 - `python scripts/tools/fetch-warbond-covers.py`: 인포박스 표지를 240px WebP로 받아 `dist/assets/warbonds/`와 `dist/data/warbond-images.js`를 씁니다(네트워크, Pillow 필요). `--latest-large`는 작은 표지는 건드리지 않고 `latestWarbondId`(출시일이 가장 늦은 채권, 같은 날이면 영문 제목 순) 하나만 최대 1600px·120KB 이하로 받아 `<id>-large.webp`와 `dist/data/warbond-banner-images.js`를 씁니다. 원본보다 키우지 않습니다. 첫 화면의 '최신 출시 채권' 배너가 쓰며, 없으면 작은 표지로 대신합니다.
 
@@ -313,4 +311,4 @@ npm run check
 - 템플릿과 표가 다르면 그 값을 추정하지 않고 `null` + `'미확인'`으로 두고 `warbondDiscrepancies`에 `{warbondId, page, item, field, code, template, table|infobox}`를 남깁니다. 항목 비용 합계 ≠ `all-items`, 마지막 페이지 해금 ≠ `all-pages`, 표의 슈퍼 크레딧 합계 ≠ `credit-claim`도 같은 방식입니다. 해금 값이 없거나 `Unknown`인 페이지도 미확인입니다(1페이지는 처음부터 열림).
 - 무기·스트라타젬은 영문 이름(제식 번호 포함)으로 `personal-weapons.js`·`catalog.js`와 연결해 `ref: {view, id}`를 둡니다. 위키 전쟁 채권 문서에 남은 옛 이름은 `build-warbonds.mjs`의 `RENAMED`에 근거와 함께 명시합니다(LAS-16 Trident → LAS-13 Trident: 무기 문서 revision 140438의 출처가 Siege Breakers 1페이지·35메달이고, 1.006.003 변경 기록에 'LAS-16 Trident'에서 이름을 바꿨다고 적혀 있음). 그래도 일치하지 않으면 제식 번호와 따옴표 별칭을 뺀 이름이 사이트에서 하나뿐일 때만 연결하고 `warbondLinks.matchedWithoutCode`에 기록합니다. 방어구·외형 등 다른 항목 이름은 위키 영문 그대로 둡니다.
 
-`scripts/test-warbonds.mjs`(`npm run check`에 포함)가 파서 단위 검사, 합계 대조, 26종 한국어 이름, 연결 대상 존재, 미확인 값과 불일치 기록의 1:1 대응, 생성 파일 최신성·결정성·LF를 확인합니다.
+`scripts/test-warbonds.mjs`(`npm run check`에 포함)가 파서 단위 검사, 합계 대조, 28종 한국어 이름, 연결 대상 존재, 미확인 값과 불일치 기록의 1:1 대응, 생성 파일 최신성·결정성·LF를 확인합니다.
