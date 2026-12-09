@@ -21,11 +21,12 @@ for (const [id, entries] of Object.entries(map)) {
     const page = wiki.pages[entry.page];
     ok(page, `${id}: ${entry.page} not downloaded (run fetch-objectives)`);
     const keyword = entry.keyword ?? english[structure.name];
-    ok(page.text.includes(keyword), `${id}: the wiki page ${entry.page} does not mention ${keyword}`);
-    ok(['main', 'tactical'].includes(entry.kind) && wiki.cargo[entry.kind][entry.page], `${id}: ${entry.page} is not a ${entry.kind} objective in the wiki Cargo tables`);
+    // A patch entry (a game version's patch notes: a new mission the wiki page does not describe yet) needs no Cargo row.
+    if (!entry.patch) ok(page.text.includes(keyword), `${id}: the wiki page ${entry.page} does not mention ${keyword}`);
+    ok(['main', 'tactical'].includes(entry.kind) && (entry.patch || wiki.cargo[entry.kind][entry.page]), `${id}: ${entry.page} is not a ${entry.kind} objective in the wiki Cargo tables`);
     const built = structureObjectives[id][index];
-    const row = wiki.cargo[entry.kind][entry.page];
-    ok(built.name === game.strings.objectives[entry.game] && built.kind === entry.kind && built.min === row.min && built.max === row.max && built.revision === page.revision, `${id}: ${entry.page} is stale (run build-structure-objectives)`);
+    const row = wiki.cargo[entry.kind][entry.page] ?? {};
+    ok(built.name === game.strings.objectives[entry.game] && built.kind === entry.kind && built.min === (entry.min ?? row.min ?? null) && built.max === (entry.max ?? row.max ?? null) && built.revision === page.revision, `${id}: ${entry.page} is stale (run build-structure-objectives)`);
   });
 }
 console.log(`PASS structure objectives: ${checks} checks (${Object.keys(map).length} structures, ${Object.values(map).flat().length} missions, game build ${game.build}).`);

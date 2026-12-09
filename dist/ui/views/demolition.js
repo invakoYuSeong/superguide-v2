@@ -79,6 +79,7 @@ const REASON = {
   'blocked-armor': L('철거력과 장갑 관통이 모두 부족합니다.', 'Neither its demolition force nor its armor penetration is enough.'),
   'blocked-force': L('철거력이 부족합니다.', 'Not enough demolition force.'),
   'blocked-no-damage': L('피해를 주지 않는 장비이고, 철거력도 부족합니다.', 'It deals no damage, and its demolition force falls short.'),
+  'out-of-reach': L('하늘 높이 떠 있어 헬다이버의 공격이 닿지 않습니다.', 'It flies too high for any Helldiver attack to reach.'),
   'blocked-known': L('수치로는 가능해 보이지만, 실제로는 이 시설을 부수지 못하는 것으로 알려져 있습니다.', 'The numbers suggest it could, but in play it is known not to destroy this structure.'),
 };
 const forceText = (value, unknown) => {
@@ -178,7 +179,8 @@ const POI_LINKS = { container: [['벙커', 'bunker', 'bunker'], ['물자 포드'
 const POI_NAMES = { bunker: L('벙커', 'Bunker'), 'supply-pod': L('물자 포드', 'Supply pod') };
 // Model tabs (user requests 2026-12-08): the state where the models are one thing in two states, else 'Type n'.
 const CLOSED_OPEN = [L('닫힘', 'Closed'), L('열림', 'Open')];
-const MODEL_NAMES = { container: CLOSED_OPEN, 'warp-ship': [L('기본', 'Normal'), L('보호막', 'Shielded')], 'warp-gate': [L('포털 꺼짐', 'Portal off'), L('포털 켜짐', 'Portal on')] };
+const MODEL_NAMES = { container: CLOSED_OPEN, 'warp-ship': [L('기본', 'Normal'), L('보호막', 'Shielded')], 'warp-gate': [L('포털 꺼짐', 'Portal off'), L('포털 켜짐', 'Portal on')],
+  overship: [L('보호막', 'Shielded'), L('보호막 꺼짐', 'Shield down')] };
 function tipText(structure) {
   let parts = [T(structure.tip)];
   for (const [ko, en, id] of POI_LINKS[structure.id] ?? []) {
@@ -265,8 +267,8 @@ function structureResults(structure) {
   return html`
     ${conditionToggles(structure.condition === 'shield', needJammer)}
     <div class="verdict" data-tone="${overview.possible ? 'kill' : ''}"><span class="label">${structure.name} × ${L('모든 스트라타젬', 'every stratagem')}</span>
-      <h3>${overview.entries.length ? L(html`<span class="big">${overview.possible}</span>종 바로 가능 · 조건부 ${overview.conditional}종`, html`<span class="big">${overview.possible}</span> work outright · ${overview.conditional} conditional`) : L('파괴할 수 있는 스트라타젬이 아직 확인되지 않았습니다', 'No stratagem is verified to destroy it yet')}</h3>
-      ${overview.unknown ? html`<p>${L(`철거 자료가 없는 ${overview.unknown}종은 목록에서 뺐습니다. 파괴할 수 없다는 뜻은 아닙니다.`, `${overview.unknown} stratagems without demolition data are left off the list. That does not mean they cannot destroy it.`)}</p>` : ''}</div>
+      <h3>${structure.outOfReach ? L('헬다이버의 무기와 스트라타젬은 닿지 않습니다', 'No Helldiver weapon or stratagem reaches it') : overview.entries.length ? L(html`<span class="big">${overview.possible}</span>종 바로 가능 · 조건부 ${overview.conditional}종`, html`<span class="big">${overview.possible}</span> work outright · ${overview.conditional} conditional`) : L('파괴할 수 있는 스트라타젬이 아직 확인되지 않았습니다', 'No stratagem is verified to destroy it yet')}</h3>
+      ${overview.unknown && !structure.outOfReach ? html`<p>${L(`철거 자료가 없는 ${overview.unknown}종은 목록에서 뺐습니다. 파괴할 수 없다는 뜻은 아닙니다.`, `${overview.unknown} stratagems without demolition data are left off the list. That does not mean they cannot destroy it.`)}</p>` : ''}</div>
     <div class="result-groups">${groups.map(group => html`<section class="result-group"><h3>${badge(OUTCOME[group.outcome].label, OUTCOME[group.outcome].tone)} ${group.title} <span class="faint" style="font-weight:500;font-size:13px">${group.entries.length}${L('종', '')} · ${group.hint}</span></h3>
       <div class="result-list">${group.entries.map(entry => html`<a class="panel result-item" data-outcome="${OUTCOME[group.outcome].tone}" style="text-decoration:none" href="#/demolition?w=${entry.weapon.id}&m=${entry.attacks[0].mode.id}">
         <header>${weaponIcon(entry.weapon.id)}<div><b>${entry.weapon.name}</b><small>${categoryOf(entry.weapon.category).name}</small></div></header>

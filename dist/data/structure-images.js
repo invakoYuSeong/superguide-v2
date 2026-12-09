@@ -154,6 +154,15 @@ export const pickerStructureImages = {
     "sha256": "233742a10ca247a3aae82e57074db41f3c228e9a757fa0d9a962443d2dfc845a",
     "kind": "game"
   },
+  "overship": {
+    "src": "./assets/pickers/structure-overship.svg",
+    "title": "Game UI texture 0xe52be50a8329ea51",
+    "source": "HD2 game UI texture, traced by the HD2 analysis project",
+    "width": 256,
+    "height": 256,
+    "sha256": "5250edfc5aa88674eb0df1c3f36b61d9dc48842d0298be7d908799108c83ed2a",
+    "kind": "game"
+  },
   "warp-ship": {
     "src": "./assets/pickers/faction-illuminate.svg",
     "title": "Illuminate Icon.svg",
@@ -289,6 +298,15 @@ export const pickerStructureImages = {
     "width": 256,
     "height": 256,
     "sha256": "fedbd0349789be318f97ab5f3b39ed0ed3074fd045c22f2f37776795b99bd43f",
+    "kind": "game"
+  },
+  "fleet-carrier": {
+    "src": "./assets/pickers/structure-fleet-carrier.svg",
+    "title": "Game UI texture 0x3bbcfc9b12fe2503",
+    "source": "HD2 game UI texture, traced by the HD2 analysis project",
+    "width": 256,
+    "height": 256,
+    "sha256": "c9fd45574418eaea3049bf9714dee486ae05e54ef82c7cfdd10cf35419f47843",
     "kind": "game"
   },
   "cooling-tower": {

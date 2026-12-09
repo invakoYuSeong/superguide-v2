@@ -26,6 +26,8 @@ COLOURS = {
         for id in [
             "command-bunker",
             "cooling-tower",
+            "fleet-carrier",
+            "overship",
             "gazer-spire",
             "infested-tower",
             "monolith",
@@ -59,13 +61,19 @@ COLOURS = {
 root = pathlib.Path(__file__).resolve().parents[2]
 source = pathlib.Path(sys.argv[1])
 notes = json.loads((source / "시설아이콘.json").read_text(encoding="utf-8"))["아이콘"]
-if set(notes) != set(COLOURS):
+# Icons asked of the HD2 project and not made yet keep the site's picture until they come (2026-12-09: the Fleet
+# Carrier, the Automaton symbol until then).
+PENDING = set()
+if set(notes) - set(COLOURS) or set(COLOURS) - set(notes) - PENDING:
     sys.exit(f"icons differ from the list: {sorted(set(notes) ^ set(COLOURS))}")
 
 data_file = root / "dist" / "data" / "structure-images.js"
 text = data_file.read_bytes().decode("utf-8")
 pickers = root / "dist" / "assets" / "pickers"
 for id, colour in COLOURS.items():
+    if id not in notes:
+        print(f"{id}: no game icon yet, kept")
+        continue
     note = notes[id]
     svg = (source / note["svg"]).read_text(encoding="utf-8")
     if svg.count('fill="#fff"') != 1:
@@ -114,4 +122,4 @@ if '"mirrored": true' not in match.group(0):
     )
     print("gazer: mirrored")
 data_file.write_bytes(text.encode("utf-8"))
-print(f"{len(COLOURS)} icons")
+print(f"{len([id for id in COLOURS if id in notes])} icons")
