@@ -27,7 +27,12 @@ for (const line of lines.filter(line => line && !line.startsWith('#'))) {
   exact.set(english, korean);
   if (!folded.has(english.toLowerCase())) folded.set(english.toLowerCase(), korean);
 }
-
+// Official strings of a newer game build that the table does not have yet (db/source/game_strings_ko_newer.tsv, game
+// 8.0.0: the Helldrivers warbond's boosters, user request 2026-12-09), only for strings the table lacks.
+for (const line of (await readFile(new URL('../db/source/game_strings_ko_newer.tsv', import.meta.url), 'utf8')).split('\n').filter(line => line && !line.startsWith('#'))) {
+  const [english, korean] = line.split('\t');
+  if (!exact.has(english)) { exact.set(english, korean); folded.set(english.toLowerCase(), korean); }
+}
 // Every English string the site takes Korean from, grouped by where it is used.
 const boosters = Object.values((await source('booster_korean.json')).boosters);
 const objectives = Object.values((await source('structure_objectives.json')).structures).flat();
@@ -56,7 +61,7 @@ for (const [group, keys] of Object.entries(wanted)) {
 // Warbond tiles: every English string a tile may carry; only the ones the game table has are kept
 // (a tile without one keeps its Namu Wiki name or stays English).
 out.strings.warbondItems = {};
-for (const key of [...new Set(warbonds.flatMap(warbond => warbond.pages.flatMap(page => page.items)).filter(item => TILE_KINDS.includes(item.kind)).flatMap(gameTileKeys))].sort()) {
+for (const key of [...new Set(warbonds.flatMap(warbond => warbond.pages.flatMap(page => page.items)).filter(item => TILE_KINDS.includes(item.kind) || item.kind === 'weapon' && !item.ref).flatMap(gameTileKeys))].sort()) {
   const korean = exact.get(key) ?? folded.get(key.toLowerCase());
   if (korean) out.strings.warbondItems[key] = korean;
 }

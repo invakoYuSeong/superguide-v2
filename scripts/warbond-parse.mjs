@@ -107,6 +107,8 @@ export function gameTileKeys(item) {
     keys.push(fromImage.replace(/ \w+ (Exosuit|Vehicle) Pattern$/, ' $1 Pattern'), fromImage.replace(/^(\w+)s /, '$1 '));
   }
   keys.push(item.name, item.name.replace(/ (Player Card|Pattern|Cape)$/, ''));
+  // A weapon the gear tab does not have yet (no ref): the game names it without its code ("LAS-22 Shear": "Shear").
+  if (item.kind === 'weapon') keys.push(item.name.replace(/^\S*\d\S*\s+/, ''));
   return [...new Set(keys)];
 }
 
@@ -176,6 +178,9 @@ export function matchItems(items, rows, { typos = false, pairs = new Map() } = {
 
 // The in-game page board: 5 columns × 3 rows, every cell covered by exactly one tile.
 export const BOARD = { cols: 5, rows: 3 };
+// Essential warbonds' board: 3 columns × 5 rows (Helldrivers' pages and game screen, 2026-12-09).
+export const BOARDS = { essential: { cols: 3, rows: 5 } };
+export const boardOf = tier => BOARDS[tier] ?? BOARD;
 
 /** Problems with a page's tile layout (empty list = every cell filled once, nothing outside the board). */
 export function layoutProblems(items, { cols, rows } = BOARD) {
@@ -199,7 +204,8 @@ export function layoutProblems(items, { cols, rows } = BOARD) {
 export function parseWarbondPage(wikitext, title) {
   const discrepancies = [];
   const flag = (record) => discrepancies.push({ warbond: title, ...record });
-  const infobox = findTemplates(wikitext, /Infobox[ _]Warbond/)[0];
+  // An announced warbond's page uses {{Infobox_Warbond_Unreleased}} (Desert Legionnaires, 2026-12-09).
+  const infobox = findTemplates(wikitext, /Infobox[ _]Warbond(?:[ _]Unreleased)?/)[0];
   if (!infobox) throw new Error(`${title}: no Infobox Warbond`);
   const info = templateParams(infobox.body).named;
   const price = parseCurrency(info.cost);
@@ -207,8 +213,9 @@ export function parseWarbondPage(wikitext, title) {
   const allPages = parseCurrency(info['all-pages']);
   const allItems = parseCurrency(info['all-items']);
   const type = (info.type || '').trim().toLowerCase();
-  const tier = ['standard', 'premium', 'legendary'].includes(type) ? type
-    : /Legendary Warbond$/.test(title) ? 'legendary' : /Premium Warbond$/.test(title) ? 'premium' : price.free ? 'standard' : null;
+  // Essential: the tier between Standard and Premium since game 8.0.0 (Helldrivers, user request 2026-12-09).
+  const tier = ['standard', 'essential', 'premium', 'legendary'].includes(type) ? type
+    : /Legendary Warbond$/.test(title) ? 'legendary' : /Premium Warbond$/.test(title) ? 'premium' : /Essential Warbond$/.test(title) ? 'essential' : price.free ? 'standard' : null;
   if (!tier) flag({ page: null, item: null, field: 'tier', template: info.type ?? null, table: null, code: 'tier-unknown', reason: '등급을 확인하지 못했습니다.' });
   const date = parseDate(info.date);
   if (!date) flag({ page: null, item: null, field: 'date', template: info.date ?? null, table: null, code: 'date-unreadable', reason: '출시일을 해석하지 못했습니다.' });
@@ -226,7 +233,9 @@ export function parseWarbondPage(wikitext, title) {
       const cost = params[`${n}_cost`];
       return {
         slot: n,
-        name: plainText(params[`${n}_name`]) || null,
+        // Newer pages put the item type in the name ('Vector of Victory (Cape)', Helldrivers 2026-12): dropped, the
+        // table row gives the type as on the other pages.
+        name: plainText(params[`${n}_name`])?.replace(/\s*\([A-Z][A-Za-z ]*\)$/, '') || null,
         link: (params[`${n}_link`] || '').trim() || null,
         image: (params[`${n}_image`] || '').trim() || null,
         row: Number(params[`${n}_row`]) || null,
@@ -238,6 +247,10 @@ export function parseWarbondPage(wikitext, title) {
         rawCost: cost ?? null,
       };
     });
+    // An announced warbond's page may have only the item table, no board template (Desert Legionnaires, 2026-12-09):
+    // its rows become the items, one board cell each in reading order (the game's layout is not known yet).
+    if (!template) items.push(...parseTableRows(section).map((row, k) => ({ slot: k + 1, name: row.name, link: row.link, image: row.image,
+      row: Math.floor(k / 5) + 1, col: (k % 5) + 1, colspan: 1, rowspan: 1, cost: row.cost > 0 ? row.cost : null, rawCost: row.rawCost, fromTable: true })));
     const rawUnlock = params.spent_to_unlock;
     const unlockValue = /^\d[\d,]*$/.test((rawUnlock || '').trim()) ? Number(rawUnlock.replaceAll(',', '')) : null;
     const rows = parseTableRows(section);
@@ -347,7 +360,8 @@ export function parseWarbondPage(wikitext, title) {
     totalCost = null; totalStatus = UNCONFIRMED;
     flag({ page: null, item: null, field: 'all-items', template: templateSum, infobox: allItems.amount, code: 'all-items-differs', reason: '템플릿 비용 합계와 인포박스 all-items가 다릅니다.' });
   }
-  const credits = outPages.flatMap(page => page.items).filter(item => normalizeName(item.link || item.name) === 'supercredits');
+  // Newer pages link the tile as '100 Super Credits' (Helldrivers, 2026-12).
+  const credits = outPages.flatMap(page => page.items).filter(item => /^\d*supercredits$/.test(normalizeName(item.link || item.name)));
   const creditSum = credits.every(item => item.superCredits) ? credits.reduce((sum, item) => sum + item.superCredits, 0) : null;
   let creditStatus = creditClaim.amount == null && !creditClaim.none ? UNCONFIRMED : 'confirmed';
   if (creditClaim.amount != null && creditSum !== creditClaim.amount) {
@@ -367,6 +381,7 @@ export function parseWarbondPage(wikitext, title) {
     rawType: info.type ?? null,
     date,
     rawDate: info.date ?? null,
+    unreleased: /Infobox[ _]Warbond[ _]Unreleased/i.test(infobox.body),
     price: price.amount,
     rawPrice: info.cost ?? null,
     creditClaim: creditStatus !== 'confirmed' ? null : creditClaim.none ? 0 : creditClaim.amount,

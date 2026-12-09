@@ -1,0 +1,25 @@
+#build	26926980
+#note	Official strings (US English -> Korean) of a newer game build that game_strings_ko.tsv does not have yet (game 8.0.0: the Helldrivers and Desert Legionnaires warbonds, the new enemies and missions). Read after game_strings_ko.tsv, only for strings it lacks; drop these lines once the table is imported from this build.
+FRV Support: Gunner	고속 정찰 차량 지원: 포격
+FRV Support: Incinerator	고속 정찰 차량 지원: 소각형
+FRV Support: Supply	고속 정찰 차량 지원: 보급
+KDM-763 Pacesetter	KDM-763 페이스세터
+KDM-73 DRAGOON	KDM-73 용기병
+Shear	전단기
+Hive	하이브
+CYBORG HOUND	사이보그 하운드
+AUTONOMOUS STRAFER	자율 기총소사기
+Fleet Carrier	함대 항모
+TAKE DOWN FLEET CARRIERS	함대 항모 격추
+NEUTRALIZE COMMAND SITE	지휘 거점 무력화
+PS-26 Death Commando	PS-26 죽음의 특공대
+PS-01 Interplanetary Soldier	PS-01 행성간 병사
+PERSONAL SHIELD	개인 방어막
+Lasgun	라스건
+CRYSKNIFE	크리스나이프
+Herald of Death	죽음의 전령
+Conqueror's Mantle	정복자의 망토
+Long Live the Fighters	전사들이여, 만수무강하기를.
+SPICE GRAY HELLPOD PATTERN	스파이스 그레이 헬포드 패턴
+SPICE GRAY EXOSUIT PATTERN	스파이스 그레이 엑소슈트 패턴
+SPICE GRAY SHUTTLE PATTERN	스파이스 그레이 수송선 패턴

@@ -35,5 +35,7 @@ const table = (await readFile(new URL('../db/source/game_strings_ko.tsv', import
 ok(table[0] === `#build\t${game.build}`, 'game_names_ko.json and game_strings_ko.tsv come from the same game build (run build-game-names)');
 const exact = new Map(), folded = new Map();
 for (const line of table.filter(line => line && !line.startsWith('#'))) { const [en, ko] = line.split('\t'); exact.set(en, ko); if (!folded.has(en.toLowerCase())) folded.set(en.toLowerCase(), ko); }
+// Strings of a newer build the table lacks (db/source/game_strings_ko_newer.tsv), as build-game-names.mjs reads them.
+for (const line of (await readFile(new URL('../db/source/game_strings_ko_newer.tsv', import.meta.url), 'utf8')).split('\n').filter(line => line && !line.startsWith('#'))) { const [en, ko] = line.split('\t'); if (!exact.has(en)) { exact.set(en, ko); folded.set(en.toLowerCase(), ko); } }
 for (const [group, strings] of Object.entries(game.strings)) for (const [en, ko] of Object.entries(strings)) ok((exact.get(en) ?? folded.get(en.toLowerCase())) === ko, `${group}: "${en}" no longer matches db/source/game_strings_ko.tsv (run build-game-names)`);
 console.log(`PASS game names: ${checks} checks (${Object.values(targets).filter(value => typeof value === 'object').reduce((sum, group) => sum + Object.keys(group).length, 0)} names follow game build ${game.build}).`);

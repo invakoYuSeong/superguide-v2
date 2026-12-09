@@ -32,6 +32,7 @@
   "Kinetic Displacement Mitigation": { "name": null, "effects": ["화염 대미지에 대한 저항력을 50% 제공하여, 착용자에게 화염에 대한 자신감을 부여합니다.", "착용자가 50% 확률로 치명적인 사지 부상을 피할 수 있습니다.", "충격 및 충돌로 인한 손상을 30% 만큼 줄입니다."] },
   "True Grit": { "name": "진정한 위용", "effects": ["지원 무기의 재장전 속도가 30% 증가합니다.", "무기의 인체공학 설계를 약간 개선하여 무기 이동 시 항력을 줄입니다."], "exact": [null, ["인체공학형 +20", "Ergonomics +20"]] },
   "Blunt-Force Mitigation": { "name": "둔기 충격 완화", "effects": ["지니고 있으면 넘어짐에 대한 저항력이 높아집니다.", "충격 및 충돌로 인한 손상을 30% 만큼 줄입니다.", "더 높은 장갑 등급을 제공합니다."], "exact": [["받는 경직 30% 감소(경직치 36 미만 공격에는 넘어지지 않음)", "Incoming stagger -30% (attacks with a stagger value under 36 no longer knock you down)"], null, ["장갑 등급 +25", "Armor rating +25"]] },
-  "Stationary Shroud": { "name": "정적인 장막", "effects": ["조준 시 무기 흔들림이 35% 만큼 감소합니다.", "착용하면 이동 시 소음이 15% 만큼 줄어듭니다.", "나뭇잎과 유사한 은폐 효과를 통해 착용자가 움직이지 않고 웅크리거나 엎드린 자세를 유지하는 동안 적의 탐지 범위를 줄여줍니다."] }
+  "Stationary Shroud": { "name": "정적인 장막", "effects": ["조준 시 무기 흔들림이 35% 만큼 감소합니다.", "착용하면 이동 시 소음이 15% 만큼 줄어듭니다.", "나뭇잎과 유사한 은폐 효과를 통해 착용자가 움직이지 않고 웅크리거나 엎드린 자세를 유지하는 동안 적의 탐지 범위를 줄여줍니다."] },
+  "Personal Shield": { "name": "개인 방어막", "effects": ["개인 방어막은 탁월한 방어 성능을 자랑하지만, CE-96 라스건의 광선에 맞으면 의도치 않은 주파수 공명이 발생하여 헬다이버의 사지가 절단될 수 있습니다."], "exact": [["날아오는 투사체 피해를 막는 개인 방어막을 두릅니다. 아군의 CE-96 라스건 광선에 맞으면 크게 폭발해 착용자가 죽습니다.", "A personal shield blocks incoming projectile damage. Hit by an ally's CE-96 Lasgun beam, it explodes and kills the wearer."]] }
  }
 }

@@ -22,6 +22,7 @@
   --stripe-dark: var(--bg);
   --field: #070808;
   --tier-standard: #a3ab9f; --tier-standard-text: #a3ab9f;
+  --tier-essential: #b48cff; --tier-essential-text: #b48cff;
   --tier-premium: #f4e454; --tier-premium-text: #f4e454;
   --tier-legendary: #ff9f45; --tier-legendary-text: #ff9f45;
   --kill: #a6ce82;       --kill-soft: rgba(166, 206, 130, .14);
@@ -38,7 +39,7 @@
   --hellbomb: #c9b269;
   /* Stratagem categories in the hues of their in-game permit (offensive vermilion, defensive green, supply sky
      blue, mission yellow), shades apart within a family (user decision 2026-11-23). */
-  --c-support: #5ab4ff; --c-orbital: #f0604a; --c-eagle: #ff9a7a; --c-defense: #8fd16a;
+  --c-support: #5ab4ff; --c-orbital: #f0604a; --c-eagle: #ff9a7a; --c-buzzard: #ff5c7a; --c-defense: #8fd16a;
   --c-backpack: #93dcff; --c-vehicle: #6f8fff; --c-mission: #f2c230;
   --w-light: #5cc8ff; --w-medium: #8fd16a; --w-heavy: #ff7a59;
   --g-primary: #ffd400; --g-secondary: #6fb6ff; --g-throwable: #ff8a5c;
@@ -61,14 +62,14 @@
     --line: #d5d8cd; --line-strong: #959c8f;
     --text: #15170f; --text-2: #3c4138; --text-3: #5c6358;
     --accent-soft: rgba(244, 228, 84, .3); --accent-text: #6b5f00; --accent-hover: #ffea3d; --focus: #15170f; --stripe-dark: #15170f; --field: #ffffff;
-    --tier-standard: #8a9186; --tier-standard-text: #5c6358; --tier-premium-text: #6b5f00; --tier-legendary-text: #a14d06;
+    --tier-standard: #8a9186; --tier-standard-text: #5c6358; --tier-essential-text: #5b2fa8; --tier-premium-text: #6b5f00; --tier-legendary-text: #a14d06;
     --kill: #16904c; --kill-soft: rgba(22, 144, 76, .1);
     --bleed: #b8650a; --bleed-soft: rgba(184, 101, 10, .1);
     --break: #1f6fc2; --break-soft: rgba(31, 111, 194, .1);
     --blocked: #c93434; --blocked-soft: rgba(201, 52, 52, .09);
     --unknown: #66717b; --unknown-soft: rgba(102, 113, 123, .1);
     --terminid: #8a6800; --automaton: #dd0209; --illuminate: #a310ff; --hellbomb: #ac923e;
-    --c-support: #1f7fcf; --c-orbital: #c8402a; --c-eagle: #e0734f; --c-defense: #4b8f2a;
+    --c-support: #1f7fcf; --c-orbital: #c8402a; --c-eagle: #e0734f; --c-buzzard: #c42e4c; --c-defense: #4b8f2a;
     --c-backpack: #2fa0c8; --c-vehicle: #3a5cc0; --c-mission: #b88a00;
     --w-light: #1a86c2; --w-medium: #4b8f2a; --w-heavy: #d4492a;
     --g-primary: #b89800; --g-secondary: #1f6fc2; --g-throwable: #d4582a;
@@ -81,14 +82,14 @@
   --line: #d5d8cd; --line-strong: #959c8f;
   --text: #15170f; --text-2: #3c4138; --text-3: #5c6358;
   --accent-soft: rgba(244, 228, 84, .3); --accent-text: #6b5f00; --accent-hover: #ffea3d; --focus: #15170f; --stripe-dark: #15170f; --field: #ffffff;
-  --tier-standard: #8a9186; --tier-standard-text: #5c6358; --tier-premium-text: #6b5f00; --tier-legendary-text: #a14d06;
+  --tier-standard: #8a9186; --tier-standard-text: #5c6358; --tier-essential-text: #5b2fa8; --tier-premium-text: #6b5f00; --tier-legendary-text: #a14d06;
   --kill: #16904c; --kill-soft: rgba(22, 144, 76, .1);
   --bleed: #b8650a; --bleed-soft: rgba(184, 101, 10, .1);
   --break: #1f6fc2; --break-soft: rgba(31, 111, 194, .1);
   --blocked: #c93434; --blocked-soft: rgba(201, 52, 52, .09);
   --unknown: #66717b; --unknown-soft: rgba(102, 113, 123, .1);
   --terminid: #8a6800; --automaton: #dd0209; --illuminate: #a310ff; --hellbomb: #ac923e;
-  --c-support: #1f7fcf; --c-orbital: #c8402a; --c-eagle: #e0734f; --c-defense: #4b8f2a;
+  --c-support: #1f7fcf; --c-orbital: #c8402a; --c-eagle: #e0734f; --c-buzzard: #c42e4c; --c-defense: #4b8f2a;
   --c-backpack: #2fa0c8; --c-vehicle: #3a5cc0; --c-mission: #b88a00;
   --w-light: #1a86c2; --w-medium: #4b8f2a; --w-heavy: #d4492a;
   --g-primary: #b89800; --g-secondary: #1f6fc2; --g-throwable: #d4582a;
@@ -199,8 +200,9 @@ kbd { font: 600 11px/1 var(--mono); padding: 3px 5px; border: 1px solid var(--li
 .wb-latest-name h2 { font-size: 34px; font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; }
 .wb-latest-name .en { margin-top: 2px; font: 600 16px/1.2 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
 .wb-latest-cta { flex: none; height: 46px; padding: 0 22px 0 20px; font-size: 15px; font-weight: 800; }
-/* Tier colours: standard grey, premium yellow, legendary orange. */
+/* Tier colours: standard grey, essential purple (the game's bookmark), premium yellow, legendary orange. */
 [data-tier="standard"] { --tier: var(--tier-standard); --tier-text: var(--tier-standard-text); }
+[data-tier="essential"] { --tier: var(--tier-essential); --tier-text: var(--tier-essential-text); }
 [data-tier="premium"] { --tier: var(--tier-premium); --tier-text: var(--tier-premium-text); }
 [data-tier="legendary"] { --tier: var(--tier-legendary); --tier-text: var(--tier-legendary-text); }
 .tier-tag { display: inline-flex; align-items: center; gap: 7px; font: 700 12.5px/1 var(--font); letter-spacing: .04em; color: var(--tier-text, var(--text-3)); }
@@ -264,7 +266,7 @@ kbd { font: 600 11px/1 var(--mono); padding: 3px 5px; border: 1px solid var(--li
 /* Superstore: 3x2 pages with the warbond board's cell shape, two pages a row on wide screens. */
 .ss-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 8px 24px; }
 .ss-page .wb-board { aspect-ratio: 27 / 16; }
-.wb-board[data-tier="premium"], .wb-board[data-tier="legendary"] { --tile-bg: linear-gradient(to bottom, #001014, #003043); --tile-bg-hover: linear-gradient(to bottom, #00151a, #004466); --tile-hatch: #71f1fb; --pad-l: 20px; }
+.wb-board[data-tier="essential"], .wb-board[data-tier="premium"], .wb-board[data-tier="legendary"] { --tile-bg: linear-gradient(to bottom, #001014, #003043); --tile-bg-hover: linear-gradient(to bottom, #00151a, #004466); --tile-hatch: #71f1fb; --pad-l: 20px; }
 .wb-tile { position: relative; min-width: 0; min-height: 0; }
 /* The tile the search jumped to (f=). */
 .wb-tile[data-focus] { outline: 3px solid var(--accent); outline-offset: 2px; z-index: 1; }
@@ -291,7 +293,7 @@ a.wb-tile-body:hover .wb-tile-name b, .wb-tile-body[aria-current] .wb-tile-name 
 /* Narrow board (phones, ~360 px): keep image, price and SC reward amount; other text is still read out. */
 @container (max-width: 520px) {
   .wb-board { padding: 4px; gap: 3px; }
-  .wb-board[data-tier="premium"], .wb-board[data-tier="legendary"] { --pad-l: 9px; }
+  .wb-board[data-tier="essential"], .wb-board[data-tier="premium"], .wb-board[data-tier="legendary"] { --pad-l: 9px; }
   .wb-tile-body::before { top: 2px; bottom: 2px; left: 2px; width: 5px; background: repeating-linear-gradient(-45deg, var(--tile-hatch) 0 2px, transparent 2px 5px); }
   .wb-tile-kind, .wb-tile:not([data-kind="super-credits"]) .wb-tile-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .wb-tile[data-no-image] .wb-tile-name { width: auto; height: auto; clip: auto; inset: 16px 3px 3px var(--pad-l); white-space: normal; font-size: 9.5px; }
@@ -1845,5 +1847,8 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .wb-grid > .card { content-visibility: auto; contain-intrinsic-size: auto 340px; }
 .gear-grid > .card { content-visibility: auto; contain-intrinsic-size: auto 250px; }
 #arsenal-grid > .card { content-visibility: auto; contain-intrinsic-size: auto 220px; }
-.armor-passives > * { content-visibility: auto; contain-intrinsic-size: auto 320px; }
+.armor-passives > * { content-visibility: auto; contain-intrinsic-size: auto 400px; }
+/* A passive's card averages 400 px wide and 730 px on a phone (measured 12-08; the old 320 px let the page grow by
+   thousands of pixels while scrolling down): a closer guess keeps the scrollbar steady. */
+@media (max-width: 560px) { .armor-passives > * { contain-intrinsic-size: auto 730px; } }
 .picker-list > .picker-item { content-visibility: auto; contain-intrinsic-size: auto 44px; }
