@@ -104,7 +104,9 @@ RENDER_OF = {"il_teslatower": "il_teslatower_active", "il_laser_tower": "il_lase
              # The Disruptor battery with its energy beam, as the HD2 project's viewer shows it (user request 2026-12-08).
              "il_scrambler_battery": "il_scrambler_battery_default",
              # The Fabricators with their effects on, as the HD2 project's viewer shows them first (user request 2026-12-08).
-             "cyborg_spawner_factory": "cyborg_spawner_factory_active", "colony_cyborg_spawner": "colony_cyborg_spawner_active"}
+             "cyborg_spawner_factory": "cyborg_spawner_factory_active", "colony_cyborg_spawner": "colony_cyborg_spawner_active",
+             # The Fleet Carrier with its windows lit and its red searchlights on (user request 2026-12-09).
+             "0xe55d20ee3bd39ed4": "0xe55d20ee3bd39ed4_active"}
 # Models whose front is another side (user requests 2026-12-03): each view taken from the render named here (None: left
 # out). The Terrorist Memorials face their back, the quarter and three-quarter views rendered from behind by the HD2
 # project (2026-12-03).
@@ -137,10 +139,9 @@ ONLY_VIEWS = {f"bug_tac_stalkerlair_0{n}": ["hole"] for n in (1, 2, 3)}
 # eye (the third has two mounds).
 ZOOM = {"bug_tac_stalkerlair_01": (0.515, 0.55, 0.55), "bug_tac_stalkerlair_02": (0.51, 0.52, 0.5), "bug_tac_stalkerlair_03": (0.49, 0.57, 0.75)}
 # Models with an effect state whose 2048 px original is named <name>_default_<view> (the HD2 project's effect-state
-# step, 2026-12-09): the Stratagem Jammer with its pulse rings, the Overship with its shield and the Fleet Carrier with its lit
-# windows (its red searchlights, the active state, are left out). Until that original is
+# step, 2026-12-09): the Stratagem Jammer with its pulse rings and the Overship with its shield. Until that original is
 # here, the site render (which has the effect) stands in, not the effect-less original of the plain name.
-ORIGINAL_OF = {"cyborg_strategem_blocker_base": "cyborg_strategem_blocker_base_default", "il_mothership": "il_mothership_default", "0xe55d20ee3bd39ed4": "0xe55d20ee3bd39ed4_default"}
+ORIGINAL_OF = {"cyborg_strategem_blocker_base": "cyborg_strategem_blocker_base_default", "il_mothership": "il_mothership_default"}
 records, thumbs, missing, total = {}, {}, [], 0
 for structure, files in structures.items():
     models = []
