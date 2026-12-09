@@ -1542,6 +1542,18 @@ export const enemyPages = {
    "A flare launcher hidden in its left arm can call in a Bot Drop. Kill it before the flare finishes launching to stop the Bot Drop."
   ]
  },
+ "cyborg-hound": {
+  "page": "Cyborg Hound",
+  "revision": 143787,
+  "subfaction": "cyborgs",
+  "fireMult": null,
+  "arcMult": null,
+  "staggerReq": null,
+  "spawning": [],
+  "spawningEn": [],
+  "behavior": [],
+  "behaviorEn": []
+ },
  "commissar": {
   "page": "Commissar",
   "revision": 138835,
@@ -2946,6 +2958,18 @@ export const enemyPages = {
    "The Missile Pistol locks on and downs it in one shot, and the W.A.S.P. Launcher chases it by itself. The Laser Cannon needs about 2 seconds on an engine.",
    "The Railgun downs it with one shot to an engine even at about 70% charge in unsafe mode. Safe mode needs 2 shots."
   ]
+ },
+ "autonomous-strafer": {
+  "page": "Autonomous Strafer",
+  "revision": 143805,
+  "subfaction": "botnet",
+  "fireMult": null,
+  "arcMult": null,
+  "staggerReq": null,
+  "spawning": [],
+  "spawningEn": [],
+  "behavior": [],
+  "behaviorEn": []
  },
  "dropship": {
   "page": "Dropship",

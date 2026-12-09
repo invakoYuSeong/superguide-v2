@@ -21,7 +21,7 @@ const difficultyNames = Object.entries((await read('../db/source/game_names_ko.j
 // Wiki infobox `faction` -> faction picks guide id (the three main factions have none).
 const SUBFACTIONS = {
   'Predator Strain': 'predator', 'Spore Burst Strain': 'spore-burst', 'Rupture Strain': 'rupture', 'Caustic Strain': 'caustic', 'Noxious Strain': 'noxious',
-  'Jet Brigade': 'jet-brigade', 'Incineration Corps': 'incineration', 'Cyborg Legion': 'cyborgs',
+  'Jet Brigade': 'jet-brigade', 'Incineration Corps': 'incineration', 'Cyborg Legion': 'cyborgs', 'Botnet Squadron': 'botnet',
   'Vote Snatchers': 'vote-snatchers', 'Mindless Masses': 'mindless', 'Appropriators': 'appropriators', 'Invasion Fleet': 'invasion',
 };
 const MAIN = new Set(['Terminids', 'Automatons', 'Illuminate']);
