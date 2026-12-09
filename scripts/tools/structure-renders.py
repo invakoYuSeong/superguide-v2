@@ -137,9 +137,10 @@ ONLY_VIEWS = {f"bug_tac_stalkerlair_0{n}": ["hole"] for n in (1, 2, 3)}
 # eye (the third has two mounds).
 ZOOM = {"bug_tac_stalkerlair_01": (0.515, 0.55, 0.55), "bug_tac_stalkerlair_02": (0.51, 0.52, 0.5), "bug_tac_stalkerlair_03": (0.49, 0.57, 0.75)}
 # Models with an effect state whose 2048 px original is named <name>_default_<view> (the HD2 project's effect-state
-# step, 2026-12-09): the Stratagem Jammer with its pulse rings and the Overship with its shield. Until that original is
+# step, 2026-12-09): the Stratagem Jammer with its pulse rings, the Overship with its shield and the Fleet Carrier with its lit
+# windows (its red searchlights, the active state, are left out). Until that original is
 # here, the site render (which has the effect) stands in, not the effect-less original of the plain name.
-ORIGINAL_OF = {"cyborg_strategem_blocker_base": "cyborg_strategem_blocker_base_default", "il_mothership": "il_mothership_default"}
+ORIGINAL_OF = {"cyborg_strategem_blocker_base": "cyborg_strategem_blocker_base_default", "il_mothership": "il_mothership_default", "0xe55d20ee3bd39ed4": "0xe55d20ee3bd39ed4_default"}
 records, thumbs, missing, total = {}, {}, [], 0
 for structure, files in structures.items():
     models = []
