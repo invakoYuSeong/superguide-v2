@@ -69,7 +69,8 @@ const hazards = (text.hazards ?? []).map(item => {
     id: item.id, name: item.name ? ko(item.name) : item.ko, en: item.en, detail: item.detail.ko, detailEn: item.detail.en,
     // Field tips: player experience the wiki lacks, shown apart (Bug Mine flipping light vehicles, user request 2026-11-24).
     ...(item.tips && { tips: item.tips.ko, tipsEn: item.tips.en }),
-    biomes: [...new Set(named.map(slug))], wiki: wikiUrl(item.page), revision: wiki.hazardPages?.[item.page]?.revision ?? null,
+    // A hazard the wiki has no page for (the Terminid planets' pit, user request 2026-12-09) has no link.
+    biomes: [...new Set(named.map(slug))], wiki: item.page ? wikiUrl(item.page) : null, revision: item.page ? wiki.hazardPages?.[item.page]?.revision ?? null : null,
   };
 });
 const events = text.events.map(item => entry(item));
