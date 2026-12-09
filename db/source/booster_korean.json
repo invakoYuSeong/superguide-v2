@@ -39,11 +39,11 @@
    "detail": { "ko": "임무마다 EAT-17을 2번 무료로 부를 수 있어 4명이 1개씩 가질 수 있습니다.", "en": "Two free EAT-17 call-ins per mission, enough for one launcher each for 4 Helldivers." } },
   "integrated-extinguishers": { "name": "Integrated Extinguishers", "description": "Equips Helldiver uniforms with form-fitting, automated, rapid-response fire suppression systems. Significantly reduces the time it takes to naturally extinguish flames without conducting ground-aided smothering maneuvers.",
    "detail": { "ko": "화상 지속 시간이 절반으로 줄어, 불이 저절로 꺼지기까지 걸리는 시간이 3초에서 1.5초가 됩니다.", "en": "Burning lasts half as long: it goes out by itself in 1.5 seconds instead of 3." } },
-  "frv-support-gunner": { "userNumbers": ["1", "200"], "name": "FRV Support: Gunner", "description": null,
-   "detail": { "ko": "팀 전체가 포격 FRV 스트라타젬을 쓸 수 있게 됩니다. 이 부스터로 받는 스트라타젬은 재사용 대기가 1,200초이고, 호출 코드는 ↓←↓→↓→↓↑↑입니다.", "en": "The whole squad can call in the Gunner FRV stratagem. Called in through this booster, its cooldown is 1,200 seconds and its code ↓←↓→↓→↓↑↑." } },
-  "frv-support-incinerator": { "userNumbers": ["1", "200"], "name": "FRV Support: Incinerator", "description": null,
-   "detail": { "ko": "팀 전체가 소각형 고속 정찰 차량 스트라타젬을 쓸 수 있게 됩니다. 이 부스터로 받는 스트라타젬은 재사용 대기가 1,200초이고, 호출 코드는 ↓←↓→←↓↑↑↑입니다.", "en": "The whole squad can call in the Incinerator FRV stratagem. Called in through this booster, its cooldown is 1,200 seconds and its code ↓←↓→←↓↑↑↑." } },
-  "frv-support-supply": { "userNumbers": ["1", "200"], "name": "FRV Support: Supply", "description": null,
-   "detail": { "ko": "팀 전체가 보급 고속 정찰 차량 스트라타젬을 쓸 수 있게 됩니다. 이 부스터로 받는 스트라타젬은 재사용 대기가 1,200초이고, 호출 코드는 ↓←↓←←↓↑→↑입니다.", "en": "The whole squad can call in the Supply FRV stratagem. Called in through this booster, its cooldown is 1,200 seconds and its code ↓←↓←←↓↑→↑." } }
+  "frv-support-gunner": { "userNumbers": ["1200"], "name": "FRV Support: Gunner", "description": null,
+   "detail": { "ko": "팀 전체가 포격 FRV 스트라타젬을 쓸 수 있게 됩니다.\n재사용 대기 : 1200초\n호출 코드 : ↓←↓→↓→↓↑↑", "en": "The whole squad can call in the Gunner FRV stratagem.\nCooldown: 1200 seconds\nCall-in code: ↓←↓→↓→↓↑↑" } },
+  "frv-support-incinerator": { "userNumbers": ["1200"], "name": "FRV Support: Incinerator", "description": null,
+   "detail": { "ko": "팀 전체가 소각형 고속 정찰 차량 스트라타젬을 쓸 수 있게 됩니다.\n재사용 대기 : 1200초\n호출 코드 : ↓←↓→←↓↑↑↑", "en": "The whole squad can call in the Incinerator FRV stratagem.\nCooldown: 1200 seconds\nCall-in code: ↓←↓→←↓↑↑↑" } },
+  "frv-support-supply": { "userNumbers": ["1200"], "name": "FRV Support: Supply", "description": null,
+   "detail": { "ko": "팀 전체가 보급 고속 정찰 차량 스트라타젬을 쓸 수 있게 됩니다.\n재사용 대기 : 1200초\n호출 코드 : ↓←↓←←↓↑→↑", "en": "The whole squad can call in the Supply FRV stratagem.\nCooldown: 1200 seconds\nCall-in code: ↓←↓←←↓↑→↑" } }
  }
 }
