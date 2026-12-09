@@ -131,15 +131,6 @@ export const structureObjectives = {
    "max": 6,
    "wiki": "https://helldivers.wiki.gg/wiki/Neutralize_Ground-to-Orbit_Defenses",
    "revision": 142461
-  },
-  {
-   "name": "지휘 거점 무력화",
-   "en": "NEUTRALIZE COMMAND SITE",
-   "kind": "main",
-   "min": 7,
-   "max": 10,
-   "wiki": "https://helldivers.wiki.gg/wiki/Neutralize_Command_Site",
-   "revision": 143708
   }
  ],
  "command-bunker": [
