@@ -57,7 +57,10 @@
    "Surplus EAT Allocation": "초과 EAT 할당",
    "Grants two free uses of the Expendable Anti-Tank (EAT) Stratagem per mission; enough to grant a full squad one single-use rocket launcher each, provided squad members employ the proper equipment distribution protocol.": "임무 당 일회성 대전차 스트라타젬(EAT)을 무료로 두 번 사용할 수 있습니다. 분대원들이 적절한 장비 분배 규정을 준수한다면, 분대원 전원에게 일회용 로켓 발사기를 하나씩 지급하기에 충분합니다.",
    "Integrated Extinguishers": "통합 화재 진압기",
-   "Equips Helldiver uniforms with form-fitting, automated, rapid-response fire suppression systems. Significantly reduces the time it takes to naturally extinguish flames without conducting ground-aided smothering maneuvers.": "몸에 꼭 맞는 자동화된 화재 신속 진압 시스템을 탑재한 헬다이버 전투복입니다. 지상 지원으로 소화 작업을 하지 않아도 자연히 화염을 끄는 데 걸리는 시간을 크게 단축합니다."
+   "Equips Helldiver uniforms with form-fitting, automated, rapid-response fire suppression systems. Significantly reduces the time it takes to naturally extinguish flames without conducting ground-aided smothering maneuvers.": "몸에 꼭 맞는 자동화된 화재 신속 진압 시스템을 탑재한 헬다이버 전투복입니다. 지상 지원으로 소화 작업을 하지 않아도 자연히 화염을 끄는 데 걸리는 시간을 크게 단축합니다.",
+   "FRV Support: Gunner": "고속 정찰 차량 지원: 포격",
+   "FRV Support: Incinerator": "고속 정찰 차량 지원: 소각형",
+   "FRV Support: Supply": "고속 정찰 차량 지원: 보급"
   },
   "objectives": {
    "TERMINATE ILLEGAL BROADCAST": "불법 방송 종료하기",

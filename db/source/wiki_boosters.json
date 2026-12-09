@@ -87,6 +87,42 @@
     "sha256": "ddf1c5be0a3b452d2130d3c336e39252043a2b2044fe5fae1df2eb47fcab04de"
    }
   },
+  "frv-support-gunner": {
+   "title": "FRV Support: Gunner",
+   "revision": 143686,
+   "timestamp": "2026-12-08T20:06:11Z",
+   "text": "{{WIP}}\n{{Infobox Booster\n|title=FRV Support: Gunner\n|image=FRV_Support_Gunner_Booster_Icon.svg\n|description=Grants ?? free uses of the M-102 Gunner FRV Stratagem per mission.\n|source=[[Helldrivers Essential Warbond|Helldrivers Essential]] <small>{{Tooltip|P1|Page 1}}</small>\n|cost={{Currency|Medals|45}}\n|order=21\n}}\n\n'''{{PAGENAME}}''' is a [[Boosters|Booster]] in ''[[Helldivers 2]]''. When equipped, a Helldiver squad gets ?? free uses of the [[M-102 Gunner FRV]] vehicle per mission.\n\n== Description ==\nProvides ?? free uses of the M-102 Gunner FRV vehicle per mission.\n\n== Procurement ==\nThe {{PAGENAME}} Booster is unlocked on the 1st page of the [[Helldrivers Essential Warbond]] for {{Currency|Medals|45}}.\n\n== Tactical Information ==\n\n== Change History ==\n{{Change History Head}}\n{{Change History Update|1.008.000|date=2026-12-08|changes=Released}}\n{{Change History Update|1.007.203|date=2026-12-01|changes=\nAnnounced<ref>https://blog.playstation.com/2026/12/01/helldivers-2-announces-new-essential-warbond-helldrivers-out-dec-8/</ref>\n}}\n\n== References ==\n<references/>\n\n{{Nav Booster}}\n[[Category:Boosters]]",
+   "icon": {
+    "file": "frv-support-gunner.svg",
+    "title": "FRV_Support_Gunner_Booster_Icon.svg",
+    "source": "https://helldivers.wiki.gg/wiki/File:FRV_Support_Gunner_Booster_Icon.svg",
+    "sha256": "3c15200ba5d2f13b20b15302c2ac61f67965376bfa357017c09476d77c272552"
+   }
+  },
+  "frv-support-incinerator": {
+   "title": "FRV Support: Incinerator",
+   "revision": 143688,
+   "timestamp": "2026-12-08T20:06:26Z",
+   "text": "{{WIP}}\n{{Infobox Booster\n|title=FRV Support: Incinerator\n|image=FRV Support Incinerator Booster Icon.svg\n|description=Grants ?? free uses of the M-104 Incinerator FRV Stratagem per mission.\n|source=[[Helldrivers Essential Warbond|Helldrivers Essential]] <small>{{Tooltip|P??|Page ??}}</small>\n|cost={{Currency|Medals|??}}\n|order=21\n}}\n\n'''{{PAGENAME}}''' is a [[Boosters|Booster]] in ''[[Helldivers 2]]''. When equipped, a Helldiver squad gets ?? free uses of the [[M-104 Incinerator FRV]] vehicle per mission.\n\n== Description ==\nProvides ?? free uses of the M-104 Incinerator FRV vehicle per mission.\n\n== Procurement ==\nThe {{PAGENAME}} Booster is unlocked on the ## page of the [[Helldrivers Essential Warbond]] for {{Currency|Medals|??}}.\n\n== Tactical Information ==\n\n== Change History ==\n{{Change History Head}}\n{{Change History Update|1.007.203|date=2026-12-01|changes=\nAnnounced<ref>https://blog.playstation.com/2026/12/01/helldivers-2-announces-new-essential-warbond-helldrivers-out-dec-8/</ref>\n}}\n\n== References ==\n<references/>\n\n{{Nav Booster}}\n[[Category:Boosters]]",
+   "icon": {
+    "file": "frv-support-incinerator.svg",
+    "title": "FRV Support Incinerator Booster Icon.svg",
+    "source": "https://helldivers.wiki.gg/wiki/File:FRV_Support_Incinerator_Booster_Icon.svg",
+    "sha256": "23fbda26b9ba6117ef694ba4016ffe7cb62cd9c2f4d27d250eaa871b717f8e8d"
+   }
+  },
+  "frv-support-supply": {
+   "title": "FRV Support: Supply",
+   "revision": 143687,
+   "timestamp": "2026-12-08T20:06:18Z",
+   "text": "{{WIP}}\n{{Infobox Booster\n|title=FRV Support: Supply\n|image=FRV Support Supply Booster Icon.svg\n|description=Grants ?? free uses of the M-103 Supply FRV Stratagem per mission.\n|source=[[Helldrivers Essential Warbond|Helldrivers Essential]] <small>{{Tooltip|P??|Page ??}}</small>\n|cost={{Currency|Medals|??}}\n|order=22\n}}\n\n'''{{PAGENAME}}''' is a [[Boosters|Booster]] in ''[[Helldivers 2]]''. When equipped, a Helldiver squad gets ?? free uses of the [[M-103 Supply FRV]] vehicle per mission.\n\n== Description ==\nProvides ?? free uses of the M-103 Supply FRV vehicle per mission.\n\n== Procurement ==\nThe {{PAGENAME}} Booster is unlocked on the 2nd page of the [[Helldrivers Essential Warbond]] for {{Currency|Medals|??}}.\n\n== Tactical Information ==\n\n== Change History ==\n{{Change History Head}}\n{{Change History Update|1.007.203|date=2026-12-01|changes=\nAnnounced<ref>https://blog.playstation.com/2026/12/01/helldivers-2-announces-new-essential-warbond-helldrivers-out-dec-8/</ref>\n}}\n\n== References ==\n<references/>\n\n{{Nav Booster}}\n[[Category:Boosters]]",
+   "icon": {
+    "file": "frv-support-supply.svg",
+    "title": "FRV Support Supply Booster Icon.svg",
+    "source": "https://helldivers.wiki.gg/wiki/File:FRV_Support_Supply_Booster_Icon.svg",
+    "sha256": "e3c4c1fa505fdc47660bece2f26fba5f71afde9aa24caf4c534841f0309dad1f"
+   }
+  },
   "hellpod-space-optimization": {
    "title": "Hellpod Space Optimization",
    "revision": 137089,

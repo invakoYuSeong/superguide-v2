@@ -18,6 +18,8 @@ const boosters = Object.entries(wiki.boosters).map(([id, page]) => {
   const facts = boosterFacts(page.text);
   const warbondId = warbondByName.get(facts.warbond);
   if (!warbondId) throw new Error(`${id}: warbond "${facts.warbond}" is not in warbonds.js`);
+  // A new booster's page may leave its page and cost as '??' (Helldrivers, 2026-12-09): the warbond board's tile gives them.
+  const tile = warbonds.find(warbond => warbond.id === warbondId).pages.flatMap((items, index) => items.items.filter(item => item.kind === 'booster' && item.name === page.title).map(item => ({ ...item, page: index + 1 })))[0];
   const ko = key => {
     const value = game.strings.boosters[key];
     if (!value) throw new Error(`${id}: no game Korean for "${key}" (run scripts/build-game-names.mjs)`);
@@ -29,7 +31,7 @@ const boosters = Object.entries(wiki.boosters).map(([id, page]) => {
     descriptionEn: text.description ? gameText(text.description, text.value) : null,
     detail: text.detail?.ko ?? null, detailEn: text.detail?.en ?? null,
     ...(text.tips && { tips: text.tips.ko, tipsEn: text.tips.en }),
-    warbondId, page: facts.page, cost: facts.cost, order: facts.order,
+    warbondId, page: facts.page ?? tile?.page ?? null, cost: facts.cost ?? tile?.cost ?? null, order: facts.order,
     icon: { src: `./assets/boosters/${page.icon.file}`, source: page.icon.source, sha256: page.icon.sha256 },
     wiki: `https://helldivers.wiki.gg/wiki/${page.title.replaceAll(' ', '_')}`, revision: page.revision,
   };
