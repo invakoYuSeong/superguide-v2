@@ -52,7 +52,8 @@ const permitOf = item => stratagemStats[item.id]?.permit;
 // The category filter: each catalogue category, with two cuts of the support weapons after it (user request
 // 2026-11-27): those that come with a backpack, and the expendables the game files under EXPENDABLE ('소모품').
 // Several can be picked at once and show everything any of them takes in.
-const EXPENDABLE = new Set(['expendable-at', 'leveller', 'expendable-napalm', 'solo-silo', 'commando', 'bullet-storm']);
+// The Stone Burner: a portable charge, called in to be used up (user request 2026-12-09).
+const EXPENDABLE = new Set(['expendable-at', 'leveller', 'expendable-napalm', 'solo-silo', 'commando', 'bullet-storm', 'stone-burner']);
 const KINDS = categories.flatMap(cat => [
   { id: cat.id, name: cat.name, color: cat.color, test: item => item.category === cat.id },
   ...(cat.id === 'support' ? [

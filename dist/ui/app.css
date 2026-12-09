@@ -39,7 +39,7 @@
   --hellbomb: #c9b269;
   /* Stratagem categories in the hues of their in-game permit (offensive vermilion, defensive green, supply sky
      blue, mission yellow), shades apart within a family (user decision 2026-11-23). */
-  --c-support: #5ab4ff; --c-orbital: #f0604a; --c-eagle: #ff9a7a; --c-defense: #8fd16a;
+  --c-support: #5ab4ff; --c-orbital: #f0604a; --c-eagle: #ff9a7a; --c-buzzard: #ff5c7a; --c-defense: #8fd16a;
   --c-backpack: #93dcff; --c-vehicle: #6f8fff; --c-mission: #f2c230;
   --w-light: #5cc8ff; --w-medium: #8fd16a; --w-heavy: #ff7a59;
   --g-primary: #ffd400; --g-secondary: #6fb6ff; --g-throwable: #ff8a5c;
@@ -69,7 +69,7 @@
     --blocked: #c93434; --blocked-soft: rgba(201, 52, 52, .09);
     --unknown: #66717b; --unknown-soft: rgba(102, 113, 123, .1);
     --terminid: #8a6800; --automaton: #dd0209; --illuminate: #a310ff; --hellbomb: #ac923e;
-    --c-support: #1f7fcf; --c-orbital: #c8402a; --c-eagle: #e0734f; --c-defense: #4b8f2a;
+    --c-support: #1f7fcf; --c-orbital: #c8402a; --c-eagle: #e0734f; --c-buzzard: #c42e4c; --c-defense: #4b8f2a;
     --c-backpack: #2fa0c8; --c-vehicle: #3a5cc0; --c-mission: #b88a00;
     --w-light: #1a86c2; --w-medium: #4b8f2a; --w-heavy: #d4492a;
     --g-primary: #b89800; --g-secondary: #1f6fc2; --g-throwable: #d4582a;
@@ -89,7 +89,7 @@
   --blocked: #c93434; --blocked-soft: rgba(201, 52, 52, .09);
   --unknown: #66717b; --unknown-soft: rgba(102, 113, 123, .1);
   --terminid: #8a6800; --automaton: #dd0209; --illuminate: #a310ff; --hellbomb: #ac923e;
-  --c-support: #1f7fcf; --c-orbital: #c8402a; --c-eagle: #e0734f; --c-defense: #4b8f2a;
+  --c-support: #1f7fcf; --c-orbital: #c8402a; --c-eagle: #e0734f; --c-buzzard: #c42e4c; --c-defense: #4b8f2a;
   --c-backpack: #2fa0c8; --c-vehicle: #3a5cc0; --c-mission: #b88a00;
   --w-light: #1a86c2; --w-medium: #4b8f2a; --w-heavy: #d4492a;
   --g-primary: #b89800; --g-secondary: #1f6fc2; --g-throwable: #d4582a;

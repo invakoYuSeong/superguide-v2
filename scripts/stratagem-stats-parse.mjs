@@ -38,7 +38,7 @@ export function gameOnlyStats(item) {
   const find = (en, input) => gameStratagems.find(g => g.en.toLowerCase() === en.toLowerCase() && g.코드_en.map(a => ARROWS[a]).join('') === input);
   const found = find(item.en, item.input);
   if (!found) throw new Error(`${item.id}: not in db/source/game_sheets/stratagems.json`);
-  const strike = item.category === 'eagle';
+  const strike = item.category === 'buzzard';
   const rearm = strike ? gameStratagems.find(g => g.en === 'Buzzard Rearm')?.재사용_대기_초 ?? null : null;
   return { type: strike ? 'Buzzard' : 'Ship', permit: strike ? 'offensive' : 'mission', cooldown: found.재사용_대기_초, callIn: null, callInModules: null,
     uses: found.사용_횟수 ?? 'unlimited', rearm, revision: null, ergonomics: null, sway: null, forces: [], cooldownSource: 'game', gameOnly: true };
