@@ -972,7 +972,7 @@
   },
   "Cyborg Hound": {
    "title": "Cyborg Hound",
-   "revision": 143787,
+   "revision": 143835,
    "faction": "Cyborg Legion",
    "fireMult": null,
    "arcMult": null,
@@ -983,7 +983,7 @@
   },
   "Autonomous Strafer": {
    "title": "Autonomous Strafer",
-   "revision": 143805,
+   "revision": 143836,
    "faction": "Botnet Squadron",
    "fireMult": null,
    "arcMult": null,

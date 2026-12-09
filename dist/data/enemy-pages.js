@@ -1544,7 +1544,7 @@ export const enemyPages = {
  },
  "cyborg-hound": {
   "page": "Cyborg Hound",
-  "revision": 143787,
+  "revision": 143835,
   "subfaction": "cyborgs",
   "fireMult": 1,
   "arcMult": null,
@@ -2961,8 +2961,8 @@ export const enemyPages = {
  },
  "autonomous-strafer": {
   "page": "Autonomous Strafer",
-  "revision": 143805,
-  "summaryRevision": 143805,
+  "revision": 143836,
+  "summaryRevision": 143836,
   "subfaction": "botnet",
   "fireMult": 0,
   "arcMult": null,
@@ -2984,6 +2984,7 @@ export const enemyPages = {
   "tactics": [
    "공격 경로를 미리 알려 주는 빛은 없습니다. 급강하할 때 울리는 사이렌 소리로 알아차리세요.",
    "가장 노리기 좋은 때는 급강하해 공격하는 순간이며, 관통 3 이상 무기라면 어느 것으로도 격추할 수 있습니다. 지도를 도는 동안에는 멀고 빨라 대부분의 무기로는 맞히기 어렵습니다. 그때는 레일건, 퀘이사 캐넌처럼 한 발 피해가 크고 탄이 빠르며 거리에 따른 피해 감소가 적은 무기나 레이저 캐넌을 쓰세요.",
+   "기총소사를 마친 직후에는 임멜만 턴으로 기수를 들어 돌아 나가며, 이때는 느리고 움직임을 예측하기 쉬우며 넓은 면을 드러냅니다. 이 틈에는 탈론처럼 피해가 낮은 무기로도 빠르게 격추할 수 있습니다.",
    "W.A.S.P. 발사기와 스피어의 유도 미사일은 쫓아가지만, 공격이 끝나 갈 때 쏘면 기체가 방향을 틀어 피할 수 있고, 지도를 도는 동안에는 미사일이 따라잡지 못합니다.",
    "스팅레이나 이글 기총소사와 달리 탄이 폭발하지 않아, 자리를 잘 잡으면 두 줄 사이에 서서 거의 피해 없이 버틸 수 있습니다. 그 틈에 자동 화기나 다루기 쉬운 무기로 격추하세요.",
    "높은 난이도에서는 여러 대가 잇달아 공격해 오니 주변을 더 살피세요. 가끔 두 대가 공중에서 부딪쳐 함께 부서지기도 합니다."
@@ -2991,6 +2992,7 @@ export const enemyPages = {
   "tacticsEn": [
    "No light marks its strafing path: listen for the siren it sounds as it dives.",
    "It is most exposed during its dive: any weapon with armor penetration 3 or more can bring it down then. While circling it is too far and fast for most weapons; use one with big single-shot damage, fast rounds and little damage falloff, such as the Railgun or the Quasar Cannon, or the Laser Cannon.",
+   "Right after its strafing run it pulls an Immelmann turn, moving slowly and predictably and showing a large profile: even a lower-damage weapon like the Talon can bring it down quickly then.",
    "The W.A.S.P. Launcher and the Spear home in on it, but fired near the end of its run the craft can out-turn them, and while it circles the missiles cannot catch it.",
    "Unlike a Stingray or an Eagle Strafing Run its rounds do not explode: placed well, you can stand between the two streams almost unharmed and shoot it down with an automatic or easy-handling weapon.",
    "On higher difficulties several attack in quick succession, so keep a closer watch; now and then two collide in mid-air and both break up."

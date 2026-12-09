@@ -312,7 +312,7 @@
   ]
  },
  "Autonomous Strafer": {
-  "revision": 143805,
+  "revision": 143836,
   "spawning": [
    {
     "ko": "봇넷 편대가 있는 행성에서만 나옵니다. 임무 중 간간이 임무 지역 밖에서 날아 들어오며, 순찰대로 나오거나 임무를 시작하자마자 나오지는 않습니다.",
@@ -337,6 +337,10 @@
    {
     "ko": "가장 노리기 좋은 때는 급강하해 공격하는 순간이며, 관통 3 이상 무기라면 어느 것으로도 격추할 수 있습니다. 지도를 도는 동안에는 멀고 빨라 대부분의 무기로는 맞히기 어렵습니다. 그때는 레일건, 퀘이사 캐넌처럼 한 발 피해가 크고 탄이 빠르며 거리에 따른 피해 감소가 적은 무기나 레이저 캐넌을 쓰세요.",
     "en": "It is most exposed during its dive: any weapon with armor penetration 3 or more can bring it down then. While circling it is too far and fast for most weapons; use one with big single-shot damage, fast rounds and little damage falloff, such as the Railgun or the Quasar Cannon, or the Laser Cannon."
+   },
+   {
+    "ko": "기총소사를 마친 직후에는 임멜만 턴으로 기수를 들어 돌아 나가며, 이때는 느리고 움직임을 예측하기 쉬우며 넓은 면을 드러냅니다. 이 틈에는 탈론처럼 피해가 낮은 무기로도 빠르게 격추할 수 있습니다.",
+    "en": "Right after its strafing run it pulls an Immelmann turn, moving slowly and predictably and showing a large profile: even a lower-damage weapon like the Talon can bring it down quickly then."
    },
    {
     "ko": "W.A.S.P. 발사기와 스피어의 유도 미사일은 쫓아가지만, 공격이 끝나 갈 때 쏘면 기체가 방향을 틀어 피할 수 있고, 지도를 도는 동안에는 미사일이 따라잡지 못합니다.",
