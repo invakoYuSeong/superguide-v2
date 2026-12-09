@@ -284,7 +284,10 @@ const FLESH_OVER = { 'factory-strider': STRIDER_BROKEN, leviathan: LEVIATHAN_INN
 // The Factory Strider's face plate box (head_armor/face, its part mask), the wiki's Head Body spot: on the head armor, so
 // its Head Armor rows paint it as well (user request 12-09).
 const STRIDER_FACE = ['head_armor/face'];
-const FLESH_ALSO = { 'elevated-overseer': { torso: ['torso'] }, 'factory-strider': { head: STRIDER_FACE, 'head-armor': STRIDER_FACE, 'exposed-head': STRIDER_FACE } };
+// The Vox Engine's heatsink under its body (undercarriage/vent, its part mask: the model gives those faces to the
+// undercarriage) is one of its Vents (user request 12-09).
+const FLESH_ALSO = { 'elevated-overseer': { torso: ['torso'] }, 'factory-strider': { head: STRIDER_FACE, 'head-armor': STRIDER_FACE, 'exposed-head': STRIDER_FACE },
+  'vox-engine': { vent: ['undercarriage/vent'] } };
 // Wiki rows painted with zones of their own (user requests 2026-12-07), in place of their site part's: the Warp Ship's
 // Shield, its bubble an effect piece of the model, hidden by default; the Harvester's lower leg internals, its shins and
 // feet as the wiki's picture shows them (the site part is the lower thigh armor's flesh).
