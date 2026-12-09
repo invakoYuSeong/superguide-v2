@@ -103,6 +103,9 @@ const table = {
 };
 
 const notCompared = {
+  'engine:shield-piercer/standard': 'Game 8.0.0: no datamine record yet; the game data sheet\'s round.',
+  'table:shield-piercer': 'Game 8.0.0: no datamine record yet; its numbers are the game data sheet\'s.',
+  'table:stone-burner': 'Game 8.0.0: no datamine record yet; its blast is the game data sheet\'s.',
   'engine:expendable-napalm/standard': 'A burning time, not a shot; its missile and bomblets are checked against the datamine below.',
   'engine:meltagun/max-range': 'The 40% falloff at 15 m comes from the wiki page; the datamine has no range falloff.',
   'engine:solo-silo/standard': 'A stratagem: its two blasts are checked against the stratagem datamine below.',
@@ -122,6 +125,10 @@ const reviewed = {
   'table:grenade-launcher.hit.ap': { site: 3, datamine: 0, why: 'The table shows the explosion AP 3 for a weapon with no direct damage.' },
   'table:defoliation-tool.hit.ap': { site: 5, datamine: 3, why: 'AP rises from 3 to 5 over 0.5 s of contact (wiki page); the datamine holds the starting 3.' },
   'engine:defoliation-tool/standard.hit.ap': { site: 5, datamine: 3, why: 'AP rises from 3 to 5 over 0.5 s of contact (wiki page); the datamine holds the starting 3.' },
+  'table:defoliation-tool.hit.durable': { site: 325, datamine: 225, why: 'Game 8.0.0 patch notes raised it 225 -> 325 (user decision 2026-12-09); the datamine is older.' },
+  'engine:defoliation-tool/standard.hit.durable': { site: 325, datamine: 225, why: 'Game 8.0.0 patch notes raised it 225 -> 325 (user decision 2026-12-09); the datamine is older.' },
+  'table:breaching-hammer.blast.innerRadius': { site: 1.5, datamine: 0.5, why: 'Game 8.0.0 patch notes widened it 0.5 -> 1.5 m (user decision 2026-12-09); the datamine is older.' },
+  'engine:breaching-hammer/explosive.blast.innerRadius': { site: 1.5, datamine: 0.5, why: 'Game 8.0.0 patch notes widened it 0.5 -> 1.5 m (user decision 2026-12-09); the datamine is older.' },
 };
 
 // --- Comparison ----------------------------------------------------------------------------
@@ -213,7 +220,8 @@ for (const key of Object.keys(notCompared)) {
   const [weaponId, modeId] = rest.split('/');
   ok(kind === 'engine' ? weaponProfiles[weaponId]?.modes.some(mode => mode.id === modeId) : support.some(item => item.id === weaponId), `${key}: notCompared entry matches nothing; remove it`);
 }
-for (const id of Object.keys(unsupportedWeapons)) ok(support.some(item => item.id === id), `${id}: unsupported weapon has a table row`);
+// The Portable Hellbomb is a backpack listed among the weapons not calculated (2026-12-09), not a support weapon row.
+for (const id of Object.keys(unsupportedWeapons).filter(id => id !== 'portable-hellbomb')) ok(support.some(item => item.id === id), `${id}: unsupported weapon has a table row`);
 // Fire rates come from the wiki infobox and are optional. Only their shape is enforced. A datamine
 // base rate that no longer matches (one of the selectable rates, or the single rate) is printed as
 // a warning, so a refresh that moves a rate does not fail the check.

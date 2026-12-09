@@ -289,6 +289,18 @@ export const factionLoadouts = {
     pick('quasar', 'engine', '뒤쪽 엔진 한 발 · 충전 대기', '탄약 보급이 필요 없습니다. 충전하는 동안 표적을 따라가야 하고 다음 발까지 냉각을 기다려야 합니다.'),
     pick('expendable-at', 'engine', '뒤쪽 엔진 한 발 · 일회용', '호출하면 두 개가 떨어져 바로 쓸 수 있습니다. 한 번 쏘면 버리니 쓸 곳을 미리 정해 호출하세요.'),
   ],
+  // The Cyborg Hound (game 8.0.0, Cyborg Legion): quick packs in melee; its head (150 health, armor 2) is fatal.
+  'cyborg-hound': [
+    pick('machine-gun', 'head', '머리 2발 · 정지 재장전', '달려드는 머리에 짧게 끊어 쏩니다. 무리로 오니 탄을 넉넉히 두고, 재장전할 때는 멈춰야 합니다.'),
+    pick('stalwart', 'head', '머리 3발 · 이동 재장전', '가볍게 들고 물러서며 머리에 연사합니다. 움직이면서 재장전할 수 있어 무리에 쫓길 때 좋습니다.'),
+    pick('grenade-launcher', 'body', '몸통 폭발 · 무리 처리', '다가오는 무리 한가운데에 쏘면 여러 마리를 함께 맞힙니다. 너무 가까우면 자신도 휘말리니 일찍 쏘세요.'),
+  ],
+  // The Autonomous Strafer (game 8.0.0, Botnet Squadron): its wings (300 health, armor 3) are the weakest part.
+  'autonomous-strafer': [
+    pick('autocannon', 'wing', '날개 한 발 · 배낭 필요', '한 발씩 정확히 맞힙니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 합니다.'),
+    pick('heavy-machine-gun', 'wing', '날개 2발 · 반동 관리', '급강하하는 기체를 따라가며 날개에 연사합니다. 반동을 제어하고 정지 재장전도 관리하세요.'),
+    pick('railgun', 'wing', '날개 한 발 · 정밀 사격', '안전 모드로도 날개를 한 발에 부숩니다. 한 발씩 쏘니 다가올 때 정확히 맞히세요.'),
+  ],
   'gunship': [
     pick('nova', 'front-thruster', '추진기 한 발 · 짧은 충전', '탄약 보급이 필요 없고 충전이 짧습니다. 충전하는 동안 표적을 따라가야 하고, 쏜 뒤에는 잠시 냉각을 기다려야 합니다.'),
     pick('recoilless', 'front-thruster', '추진기 한 발 · 정지 재장전', '한 발 화력이 큽니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 하니 빗맞히지 않게 조준하세요.'),
@@ -335,7 +347,7 @@ export const factionLoadouts = {
       source: 'https://helldivers.wiki.gg/wiki/Dragonroach', limitation: '스트라타젬은 사이트의 전투 계산 대상이 아닙니다. 직격 피해 10,000(관통 7)이 머리 체력 1,500(장갑 4)보다 훨씬 커서 머리에 맞으면 한 발로 처치되며, 실전 경험과도 맞습니다. 다만 몸통 장갑에 맞으면 한 번에 처치되지 않을 수 있습니다.' },
   ],
   'hive-lord': [
-    { ...pick('eagle-strafing', null, '장갑판 깎기 · 짧은 재사용', '기총탄이 일렬로 쏟아져 같은 흉부 장갑을 여러 번 때립니다. 재사용 대기시간이 짧아 장갑을 떼어 낼 때까지 반복해서 부르기 좋습니다.'), adviceOnly: true,
+    { ...pick('eagle-strafing', null, '장갑판 깎기 · 짧은 재사용 대기시간', '기총탄이 일렬로 쏟아져 같은 흉부 장갑을 여러 번 때립니다. 재사용 대기시간이 짧아 장갑을 떼어 낼 때까지 반복해서 부르기 좋습니다.'), adviceOnly: true,
       source: 'https://helldivers.wiki.gg/wiki/Hive_Lord', limitation: '스트라타젬은 사이트의 전투 계산 대상이 아니라 처치 횟수를 표시하지 않습니다. 실전 경험에 따른 추천입니다.' },
     { ...pick('orbital-gatling', null, '연속 포격 · 누적 피해', '포탄이 잇달아 떨어져 큰 몸통에 피해를 쌓습니다. 하이브 로드가 땅 위로 올라와 있을 때 몸통 가까이 던지세요.'), adviceOnly: true,
       source: 'https://helldivers.wiki.gg/wiki/Hive_Lord', limitation: '스트라타젬은 사이트의 전투 계산 대상이 아니라 처치 횟수를 표시하지 않습니다. 실전 경험에 따른 추천입니다.' },

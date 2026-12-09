@@ -62,7 +62,7 @@ function effectCard(item) {
       ${(lang === 'en' ? item.detailEn : item.detail)?.map(line => html`<p class="info-detail">${line}</p>`) ?? ''}
       ${item.tips ? html`<p class="info-tips-label">${L('실전 팁', 'Field tips')}</p>${(lang === 'en' ? item.tipsEn : item.tips).map(line => html`<p class="info-detail">${line}</p>`)}` : ''}
       ${item.biomes?.length ? html`<p class="armor-source">${L('나오는 생물군계', 'Biomes')}: ${item.biomes.map((id, i) => html`${i ? ' · ' : ''}<a href="#/planets?tab=biomes&b=${id}">${biomeById.get(id) ? title(biomeById.get(id)) : id}</a>`)}</p>` : ''}
-      <p class="armor-source">${external(item.wiki, L('위키 항목', 'Wiki page'), String(title(item)))}</p>
+      ${item.wiki ? html`<p class="armor-source">${external(item.wiki, L('위키 항목', 'Wiki page'), String(title(item)))}</p>` : ''}
     </div>
   </li>`;
 }

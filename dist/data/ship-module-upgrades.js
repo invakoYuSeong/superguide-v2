@@ -49,7 +49,8 @@ export const shipModuleSections = [
      "airburst-launcher",
      "wasp",
      "meltagun",
-     "c4-pack"
+     "c4-pack",
+     "shield-piercer"
     ]
    },
    {
@@ -101,7 +102,9 @@ export const shipModuleSections = [
      "nova",
      "meltagun",
      "bullet-storm",
-     "solo-silo"
+     "solo-silo",
+     "shield-piercer",
+     "stone-burner"
     ]
    },
    {
@@ -707,7 +710,9 @@ export const shipModuleSections = [
      "quasar",
      "apex",
      "nova",
-     "bullet-storm"
+     "bullet-storm",
+     "shield-piercer",
+     "stone-burner"
     ]
    }
   ]

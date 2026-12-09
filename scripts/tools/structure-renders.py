@@ -104,7 +104,9 @@ RENDER_OF = {"il_teslatower": "il_teslatower_active", "il_laser_tower": "il_lase
              # The Disruptor battery with its energy beam, as the HD2 project's viewer shows it (user request 2026-12-08).
              "il_scrambler_battery": "il_scrambler_battery_default",
              # The Fabricators with their effects on, as the HD2 project's viewer shows them first (user request 2026-12-08).
-             "cyborg_spawner_factory": "cyborg_spawner_factory_active", "colony_cyborg_spawner": "colony_cyborg_spawner_active"}
+             "cyborg_spawner_factory": "cyborg_spawner_factory_active", "colony_cyborg_spawner": "colony_cyborg_spawner_active",
+             # The Fleet Carrier with its windows lit and its red searchlights on (user request 2026-12-09).
+             "0xe55d20ee3bd39ed4": "0xe55d20ee3bd39ed4_active"}
 # Models whose front is another side (user requests 2026-12-03): each view taken from the render named here (None: left
 # out). The Terrorist Memorials face their back, the quarter and three-quarter views rendered from behind by the HD2
 # project (2026-12-03).
@@ -113,6 +115,8 @@ STATUE = {"front": "back", "side": "side_left", "q34": "back_q34", "eye45": "bac
 VIEW_FROM = {"statue_01": STATUE, "statue_02": STATUE, "statue_03": STATUE}
 # The Infested Tower also in its two taller builds, as models 2 and 3 (user request 2026-12-08).
 EXTRA_MODELS = {"warp-gate": ["il_spawner_fx.glb"], "warp-ship": ["il_encounter_ship_landed_active.glb"],
+                # The Overship with its shield down (2026-12-09).
+                "overship": ["il_mothership_off.glb"],
                 "infested-tower": ["city_bug_spawner_shrieker_74m.glb", "city_bug_spawner_shrieker_108m.glb"]}
 # A thumbnail from another render (user requests 2026-12-08): the Stalker Lair's from the stalker spawner's quarter
 # view, the Shrieker Nest's and the Spore Spewer's from their spawners' back.
@@ -134,6 +138,10 @@ ONLY_VIEWS = {f"bug_tac_stalkerlair_0{n}": ["hole"] for n in (1, 2, 3)}
 # Zoomed in on the mounds and their bug holes (user request 2026-12-07): centre and share of the 2048 px picture, set by
 # eye (the third has two mounds).
 ZOOM = {"bug_tac_stalkerlair_01": (0.515, 0.55, 0.55), "bug_tac_stalkerlair_02": (0.51, 0.52, 0.5), "bug_tac_stalkerlair_03": (0.49, 0.57, 0.75)}
+# Models with an effect state whose 2048 px original is named <name>_default_<view> (the HD2 project's effect-state
+# step, 2026-12-09): the Stratagem Jammer with its pulse rings and the Overship with its shield. Until that original is
+# here, the site render (which has the effect) stands in, not the effect-less original of the plain name.
+ORIGINAL_OF = {"cyborg_strategem_blocker_base": "cyborg_strategem_blocker_base_default", "il_mothership": "il_mothership_default"}
 records, thumbs, missing, total = {}, {}, [], 0
 for structure, files in structures.items():
     models = []
@@ -145,7 +153,7 @@ for structure, files in structures.items():
             src = turned.get(view, view)
             if src is None:
                 continue
-            original = hd2 / ORIGINALS / f"{name}_{src}.png"
+            original = hd2 / ORIGINALS / f"{ORIGINAL_OF.get(name, name)}_{src}.png"
             site = source / "철거" / f"{name}_{src}.webp"
             file = original if original.exists() else site if site.exists() else None
             if not file:

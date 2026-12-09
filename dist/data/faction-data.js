@@ -119,8 +119,13 @@ export const factionGuides = [
     coverage: '파이로 트루퍼·소각대 로켓 레이더·데버스테이터 2종·헐크 파이어보머를 안내합니다.',
     units: [unit('pyro-trooper', '화염방사기로 접근을 압박합니다. 연료통과 착용자 체력은 별도이므로 확인된 몸통 처치를 우선 추천합니다.', ['torso'], 'trooper'), unit('incendiary-rocket-raider', '소이 로켓을 발사합니다. 머리·몸통·사지의 장갑과 체력은 기본 로켓 레이더와 같으며 화염 공격에 대비해 거리를 두세요.', ['torso'], 'rocket-raider'), unit('conflagration-devastator', '소이 산탄총과 방패를 사용합니다. 방패 위로 드러난 머리를 노리거나 측면에서 허리를 공격하세요. 일반 거대 데버스테이터의 배낭 약점은 없습니다.', ['head', 'stomach'], 'devastator'), unit('incendiary-mg-devastator', '소이 기관총과 방패로 압박합니다. 방패 정면을 계속 쏘기보다 위로 드러난 머리를 직접 맞히세요.', ['head'], 'heavy-devastator'), unit('hulk-firebomber', '소이 유탄과 화염방사기를 사용합니다. 정면에서는 작은 붉은 눈을 직접 맞히세요. 후방 방열판 파괴는 즉사와 다른 출혈 경로입니다.', ['head'], 'hulk-bruiser')] },
   { id: 'cyborgs', side: 'automaton', name: '사이보그', en: 'Cyborg Legion', source: wiki('Cyborg_Legion'),
-    intro: '래디컬·애지테이터가 스트라이더 계열을 대체하고, 고난이도에는 복스 엔진이 등장합니다. 보병 정밀 대응과 대형 표적용 화력을 함께 준비하세요.',
-    units: [unit('radical', '빠르게 접근하는 전용 보병입니다. 넓은 가슴에 연사하거나 몸통 주변에 폭발을 넣으세요.'), unit('agitator', '주변 병력을 지휘하는 전용 보병입니다. 골반·왼다리에 화력을 넣거나 가슴 외피를 벗겨 공격할 수 있습니다. 투구 제거 후 머리 공격은 별도 경로입니다.', ['helmet', 'torso-armor']), unit('vox-engine', '팩토리 스트라이더를 대체하는 대형 병기입니다. 양쪽 대포를 모두 부수면 처치됩니다. 뒤쪽 방열판 3개(아래 또는 위)를 부수면 열리는 해치에 투척 수류탄을 넣어도 처치됩니다(오토캐넌·유탄 같은 폭발탄은 해당하지 않음). 실전에서는 이글 기총소사 2회, 궤도 레일캐넌 타격 1회로도 처치합니다.', ['sarcophagus'])] },
+    intro: '래디컬·애지테이터가 스트라이더 계열을 대체하고, 사이보그 하운드가 무리 지어 달려들며, 고난이도에는 복스 엔진이 등장합니다. 보병 정밀 대응과 대형 표적용 화력을 함께 준비하세요.',
+    units: [unit('cyborg-hound', '무리 지어 빠르게 달려드는 네발 근접 적입니다. 머리(체력 150)를 노리거나 폭발로 무리를 한꺼번에 처리하세요. 다리나 꼬리를 부숴도 죽지 않습니다.', ['head']), unit('radical', '빠르게 접근하는 전용 보병입니다. 넓은 가슴에 연사하거나 몸통 주변에 폭발을 넣으세요.'), unit('agitator', '주변 병력을 지휘하는 전용 보병입니다. 골반·왼다리에 화력을 넣거나 가슴 외피를 벗겨 공격할 수 있습니다. 투구 제거 후 머리 공격은 별도 경로입니다.', ['helmet', 'torso-armor']), unit('vox-engine', '팩토리 스트라이더를 대체하는 대형 병기입니다. 양쪽 대포를 모두 부수면 처치됩니다. 뒤쪽 방열판 3개(아래 또는 위)를 부수면 열리는 해치에 투척 수류탄을 넣어도 처치됩니다(오토캐넌·유탄 같은 폭발탄은 해당하지 않음). 실전에서는 이글 기총소사 2회, 궤도 레일캐넌 타격 1회로도 처치합니다.', ['sarcophagus'])] },
+  // Botnet Squadron (game 8.0.0, galactic effect 1055 'BOTNET SQUADRON'): its game description names the Autonomous
+  // Strafers and the Siege Cruisers' orbital bombardment; only the Strafer is an enemy with health (user request 2026-12-09).
+  { id: 'botnet', side: 'automaton', name: '봇넷 편대', en: 'Botnet Squadron', source: wiki('Botnet_Squadron'), checkedAt: '2026-12-09',
+    intro: '자율 기총소사기가 급강하하며 헬다이버의 움직임을 묶고, 공성 순양함이 궤도 폭격을 퍼붓습니다. 하늘의 빠른 표적을 맞힐 무기를 준비하세요.',
+    units: [unit('autonomous-strafer', '공성 순양함에서 출격해 급강하하며 기총소사합니다. 동체, 날개, 꼬리 어느 부위를 부숴도 격추되니 체력이 가장 낮은 날개(300)를 노리세요.', ['wing'])] },
   { id: 'illuminate-base', side: 'illuminate', name: '기본', en: 'Standard', checklist: false, source: wiki('Illuminate'), checkedAt: '2026-11-23',
     intro: '무권자 무리와 보호막을 가진 대형 병기, 날아다니는 적이 섞여 나옵니다. 다수 대응 무기와 대형·비행 표적용 화력을 함께 준비하세요.',
     coverage: '일반 일루미닛 중 난이도 10에서 자주 만나는 7종입니다. 무권자·오버시어·고위 오버시어·플레시몹·하베스터 카드는 다른 세력 안내와 같습니다.',

@@ -125,7 +125,7 @@ export function partInfo(enemy, partsOpen = false) {
       <thead><tr><th scope="col">${L('위치', 'Location')}</th>${ANATOMY_COLUMNS.map(([, label, tip]) => html`<th scope="col">${tipLabel(label, tip)}</th>`)}</tr></thead>
       <tbody>${rows}</tbody>
     </table></div>
-    <p class="sources">${external(`${enemy.source}#Anatomy`, L('위키 Anatomy', 'Wiki Anatomy'))}</p>
+    ${table.game ? '' : html`<p class="sources">${external(`${enemy.source}#Anatomy`, L('위키 Anatomy', 'Wiki Anatomy'))}</p>`}
   </details>`;
 }
 
@@ -198,7 +198,11 @@ function partPhotos(enemy, target) {
   const source = target.sourcePart?.replace(/\s*\(\d+\)$/, '');
   const rows = (enemyAnatomy[enemy.id]?.rows ?? []).filter(row => (row.part === target.id || row.name === source) && row.role !== 'main')
     .sort((a, b) => Number(b.name === source) - Number(a.name === source) || Number(/^Armor Broken/.test(a.name)) - Number(/^Armor Broken/.test(b.name)));
-  const photo = rows.map(row => rowPhoto(enemy.id, row)).find(Boolean);
+  // Else the main body's own row when its picture is this site's unpainted 3D view (user request 2026-12-09: the Cyborg
+  // Hound's main body showed no photo).
+  const main = (enemyAnatomy[enemy.id]?.rows ?? []).find(row => row.role === 'main' && row.part === target.id);
+  const mainPhoto = main && rowPhoto(enemy.id, main);
+  const photo = rows.map(row => rowPhoto(enemy.id, row)).find(Boolean) ?? (mainPhoto?.kind === 'capture' ? mainPhoto : null);
   return photo ? [{ ...photo, stage: 'initial' }] : [];
 }
 // The source line under a photo: the wiki image's link, or what a render or capture is.
@@ -256,16 +260,44 @@ const TITAN_LEGS = { 'front-left-leg-flesh': 'front-left-leg', 'leg-flesh': 'leg
 // Torso row showed only a sliver of flesh at the waist, their chest being the armor's surface).
 const OVERSEER_LIMBS = { 'right-arm': ['66738fc8', '36401148'], 'left-arm': ['b42e50a8', '4d089c12', '883a865d'], leg: ['964546a2', '4854702a', '886011e7', '9e3bffac'],
   torso: ['torso_armor', 'hips_armor'] };
-const FLESH_OVER = { 'bile-titan': TITAN_LEGS, 'spore-burst-bile-titan': TITAN_LEGS, agitator: { head: 'helmet' },
+// The Bile Titans' and the Impaler's Inner Flesh with their torso armor: the flesh under it is a small hidden piece, so
+// the row showed almost no green where the wiki's picture paints the whole armored back (12-08). The Veracitor's
+// Internals likewise with its carapace.
+const TORSO_INNER = { 'inner-flesh': 'torso-armor' };
+// The Chargers' Leg Flesh with their front leg armor and the Impaler's Tentacle Flesh with its tentacle armor: the wiki
+// pictures paint the whole front legs and tentacles; part masks that moved those texels to the flesh ate the armor
+// rows instead (12-08), so the armor is drawn see-through green over the flesh, as for the Inner Flesh.
+// Likewise (12-09) the Impaler's Leg Flesh with its front leg armor, the Crusher's Head with its helmet (the head under
+// it showed no green at all) and the Gatekeeper's broken arms with their arm armor.
+const CHARGER_FRONT_FLESH = { 'leg-flesh': 'front-leg' };
+// The Factory Strider's Armor Broken rows with the plate that broke: its model has no broken pieces, only thin bits of
+// body under each plate, so these rows showed almost no green where the wiki's pictures paint the opened hull (12-09).
+// Its Neck row likewise with the plate over it (user request 12-09).
+const STRIDER_BROKEN = { 'exposed-head': 'head-armor', 'exposed-neck': 'neck-armor', 'front-circuits': 'front-armor', 'side-circuits': 'side-armor',
+  'rear-circuits': 'rear-armor', 'exposed-leg-assembly': 'leg-armor', neck: 'neck-armor' };
+// The Leviathan's Broken: Internals with its tail and every fin: the wiki's picture paints the tail's stump and the
+// stumps of the fins broken off along the body; the model has no broken pieces (user request 12-09).
+const LEVIATHAN_INNER = { internals: ['seg4_center', 'f4f9df00', '26059f72', '68a820d7', 'd3b36fe0', '3e5d3605', '26e83243', '63f3cb52', '4944c4d2'] };
+const FLESH_OVER = { 'factory-strider': STRIDER_BROKEN, leviathan: LEVIATHAN_INNER, 'bile-titan': { ...TITAN_LEGS, ...TORSO_INNER }, 'spore-burst-bile-titan': { ...TITAN_LEGS, ...TORSO_INNER }, impaler: { ...TORSO_INNER, tentacle: 'tentacle-armor', 'leg-flesh': ['l_middle_leg', 'r_middle_leg'] }, veracitor: { internals: 'carapace' },
+  charger: CHARGER_FRONT_FLESH, behemoth: CHARGER_FRONT_FLESH, 'spore-charger': CHARGER_FRONT_FLESH, 'rupture-charger': CHARGER_FRONT_FLESH,
+  agitator: { head: 'helmet' }, crusher: { 'exposed-head': 'helmet' }, gatekeeper: { 'exposed-arm': 'arm-armor' },
   overseer: OVERSEER_LIMBS, 'elevated-overseer': OVERSEER_LIMBS, 'crescent-overseer': OVERSEER_LIMBS };
 // Flesh zones a flesh row paints though the zones do not lie under its part (paint only, the calculation keeps them
 // apart): the Elevated Overseer's torso flesh, whose values differ from its Torso part's (user request 2026-12-07, so
 // its Torso row looks as the other Overseers').
-const FLESH_ALSO = { 'elevated-overseer': { torso: ['torso'] } };
+// The Factory Strider's face plate box (head_armor/face, its part mask), the wiki's Head Body spot: on the head armor, so
+// its Head Armor rows paint it as well (user request 12-09).
+const STRIDER_FACE = ['head_armor/face'];
+// The Vox Engine's heatsink under its body (undercarriage/vent, its part mask: the model gives those faces to the
+// undercarriage) is one of its Vents (user request 12-09).
+const FLESH_ALSO = { 'elevated-overseer': { torso: ['torso'] }, 'factory-strider': { head: STRIDER_FACE, 'head-armor': STRIDER_FACE, 'exposed-head': STRIDER_FACE },
+  'vox-engine': { vent: ['undercarriage/vent'] } };
 // Wiki rows painted with zones of their own (user requests 2026-12-07), in place of their site part's: the Warp Ship's
 // Shield, its bubble an effect piece of the model, hidden by default; the Harvester's lower leg internals, its shins and
 // feet as the wiki's picture shows them (the site part is the lower thigh armor's flesh).
-const ROW_PAINT = { 'warp-ship': { Shield: ['효과:보호막'] },
+// The Factory Strider's Head Body, the box low on its face plate as the wiki's picture marks it, with no see-through
+// head armor (user request 12-09).
+const ROW_PAINT = { 'warp-ship': { Shield: ['효과:보호막'] }, 'factory-strider': { 'Head Body': ['head_body', ...STRIDER_FACE] },
   harvester: { 'Armor Broken: Lower Leg Internals': ['39241507', 'ff9a5522', 'e3f951e2', 'left_lower_leg', 'right_lower_leg', 'back_lower_leg'] } };
 function modelZones(enemy, layers, row) {
   // A part carried only by another model of the enemy (the Factory Strider's Stratagem Scrambler, on the jammer Factory
@@ -315,11 +347,22 @@ function filesAttr(enemy, file) {
 // Main rows painted green where the model's zones only feed the main health (user request 2026-12-03: the Stingray's
 // Main row had no green; the wiki photo marks its hull and wings, all but the gun pods).
 const MAIN_ZONES = { stingray: ['back_body', 'l_wing', 'r_wing', 'default'] };
+// Health pool rows the wiki photo marks on a piece (12-08; the Scout Strider's Pilot: Main and the Shredder's Turret
+// Main show the word MAIN and stay plain): the Annihilator's turret top and barrel, the Barrager's turret box, the
+// Pyro Trooper's fuel tanks and the MG Raider's backpack.
+const POOL_ZONES = { 'annihilator-tank': { 'Turret Main': ['cyborg_tank_turret_cannon:default'] },
+  'barrager-tank': { 'Turret Main': ['cyborg_tank_turret_rocketlauncher:turret'] },
+  'pyro-trooper': { 'Fuel Tanks Main': ['conscript_backpack_flamer:88ba2914'] }, 'mg-raider': { 'Backpack Main': ['conscript_backpack_lmg:chest'] } };
 function anatomyModel(enemy, row) {
   if (!enemyModelParts[enemy.id]) return '';
   if (row.role === 'main' && MAIN_ZONES[enemy.id]) {
     const [file] = enemyModelParts[enemy.id];
     return html`<model-3d class="model-3d" data-folder="enemy-models" ${filesAttr(enemy, file)}${raw(` data-highlight='${JSON.stringify(MAIN_ZONES[enemy.id])}' data-cover='[]' data-glass='[]'`)}></model-3d>`;
+  }
+  const pool = row.role === 'pool' && POOL_ZONES[enemy.id]?.[row.name];
+  if (pool) {
+    const [file] = enemyModelParts[enemy.id];
+    return html`<model-3d class="model-3d" data-folder="enemy-models" ${filesAttr(enemy, file)}${raw(` data-highlight='${JSON.stringify(pool)}' data-cover='[]' data-glass='[]'`)}></model-3d>`;
   }
   const raw3d = row.role === 'main' || row.role === 'pool', { file, highlight, cover, glass } = modelZones(enemy, raw3d ? [] : anatomyLayers(enemy, row), raw3d ? null : row);
   return html`<model-3d class="model-3d" data-folder="enemy-models" ${filesAttr(enemy, file)}${raw3d ? '' : raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}' data-glass='${JSON.stringify(glass)}'`)}></model-3d>`;
@@ -352,6 +395,6 @@ export function anatomySheet(enemy, index) {
         : html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${name} — 색칠된 영역이 이 부위`, `${T(enemy.name)} ${row.name} — the colored area is this part`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${external(photo.source, L('위키 원본 이미지', 'Original wiki image'))}</span></figure>`], ['model', L('3D 모델', '3D model'), anatomyModel(enemy, row)]])
         : html`${html`<p class="faint">${L('이 부위의 이미지가 없습니다.', 'No image of this part.')}</p>`}${anatomyModel(enemy, row)}`}
       <dl class="anatomy-facts">${ANATOMY_COLUMNS.slice(1).map(([key, label, tip]) => html`<div><dt>${label}</dt><dd><b>${cells[key]}</b><p>${tip}</p></dd></div>`)}</dl>
-      <p class="sources" style="margin-top:12px">${external(`${enemy.source}#Anatomy`, L('위키 Anatomy', 'Wiki Anatomy'))}</p></div>`,
+      ${enemyAnatomy[enemy.id]?.game ? '' : html`<p class="sources" style="margin-top:12px">${external(`${enemy.source}#Anatomy`, L('위키 Anatomy', 'Wiki Anatomy'))}</p>`}</div>`,
   };
 }

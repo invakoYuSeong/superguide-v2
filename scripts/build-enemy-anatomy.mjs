@@ -41,6 +41,21 @@ function fatal(row) {
   return { fatal: /^Yes/.test(downs ?? clean(row.fatal)) ? 'yes' : 'no', ...(downs && { downs: true }) };
 }
 
+function gameTable(enemy) {
+  const row = (layer, link) => {
+    const count = Number(/\((\d+)\)$/.exec(layer.sourcePart ?? '')?.[1]) || 1;
+    return { name: (layer.sourcePart ?? 'Main').replace(/\s*\(\d+\)$/, ''), ...(count > 1 && { count }), ...link,
+      ...(link.role === 'main' ? { hp: enemy.main.hp } : layer.mainOnly ? { hp: null, hpText: 'main' } : { hp: layer.hp }),
+      armor: layer.armor, durability: layer.durability, exdr: layer.exdr, toMain: link.role === 'main' ? null : layer.toMain,
+      cap: typeof layer.overflowCap === 'boolean' && link.role !== 'main' ? layer.overflowCap : null, bleed: null,
+      fatal: link.role === 'main' || ['kill', 'bleed', 'down'].includes(layer.effect) ? 'yes' : 'no', images: [] };
+  };
+  const body = enemy.parts.find(part => part.mainOnly && part.sourcePart === 'Main');
+  const rows = [row(body ? { ...body, ...enemy.main } : { ...enemy.main, sourcePart: 'Main' }, { role: 'main', ...(body && { part: body.id }) }),
+    ...enemy.parts.filter(part => part !== body && part.sourcePart).map(part => row(part, { part: part.id }))];
+  return { page: titleOf(enemy), revision: null, game: true, rows };
+}
+
 const wikiKey = row => (row.count ? `${row.name} (${row.count})` : row.name).replace(/\s*\((\d+)\)$/, ' ($1)');
 
 export async function buildEnemyAnatomy() {
@@ -48,7 +63,9 @@ export async function buildEnemyAnatomy() {
   const out = {};
   for (const enemy of enemies) {
     const page = snapshot.pages[titleOf(enemy)];
-    if (!page) continue;
+    // An enemy the wiki has no Anatomy table for yet (gameData: its values from the game data sheet, user decision
+    // 2026-12-09): one row per site part, from the site's own numbers.
+    if (!page?.rows?.length) { if (enemy.gameData) out[enemy.id] = gameTable(enemy); continue; }
     // The same rows as scripts/test-anatomy.mjs: an extra tab's rows are "<tab>: <part>", and an enemy
     // that is one tab of a shared page (the Voteless builds) keeps to its own table.
     const home = enemy.anatomyTable ?? 0;

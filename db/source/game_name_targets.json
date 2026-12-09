@@ -14,18 +14,29 @@
  },
  "weapons": {
   "SG-8P": { "game": "PUNISHER PLASMA" },
-  "R/40-K": { "game": "HOT-SHOT MARKSMAN RIFLE" }
+  "R/40-K": { "game": "HOT-SHOT MARKSMAN RIFLE" },
+  "LAS-22": { "game": "Shear" },
+  "CE-96": { "game": "Lasgun" },
+  "BE-3": { "game": "Hive" },
+  "CQC-63": { "game": "CRYSKNIFE" }
  },
  "armor": {
   "O-3 Free Spirit": { "game": "O-3 FREE SPIRIT" },
-  "O-44 Bonded Pilot": { "game": "O-44 BONDED PILOT" }
+  "O-44 Bonded Pilot": { "game": "O-44 BONDED PILOT" },
+  "KDM-763 Pacesetter": { "game": "KDM-763 Pacesetter" },
+  "KDM-73 Dragoon": { "game": "KDM-73 DRAGOON" },
+  "PS-26 Death Commando": { "game": "PS-26 Death Commando" },
+  "PS-01 Interplanetary Soldier": { "game": "PS-01 Interplanetary Soldier" }
  },
  "passives": {
   "Concussive Padding, Reinforced": { "game": "CONCUSSIVE PADDING, REINFORCED" },
   "Oxygenator": { "game": "OXYGENATOR" },
-  "Kinetic Displacement Mitigation": { "game": "KINETIC DISPLACEMENT MITIGATION" }
+  "Kinetic Displacement Mitigation": { "game": "KINETIC DISPLACEMENT MITIGATION" },
+  "Personal Shield": { "game": "PERSONAL SHIELD" }
  },
  "enemies": {
+  "cyborg-hound": { "game": "CYBORG HOUND" },
+  "autonomous-strafer": { "game": "AUTONOMOUS STRAFER" },
   "behemoth": { "game": "CHARGER BEHEMOTH" },
   "assault-raider": { "game": "ASSAULT RAIDER" },
   "marauder": { "game": "MARAUDER" },
@@ -41,6 +52,7 @@
   "veracitor": { "game": "VERACITOR" }
  },
  "structures": {
+  "fleet-carrier": { "game": "Fleet Carrier" },
   "gunship-facility": { "game": "GUNSHIP FACILITY" },
   "warp-gate": { "game": "WARP GATEWAY" },
   "detector": { "game": "DETECTOR TOWER" },

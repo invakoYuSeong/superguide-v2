@@ -87,11 +87,13 @@ const EQUIPMENT = [
 // sac (its Lower Sac). Then the parts whose rows had no green (user request 2026-12-02): the Bile Titans' legs other
 // than the front left one (their Leg Armor and Leg Flesh rows), the Dragonroach's rear sac (Abdomen Sac), the Impaler's
 // rearmost torso plate (Rear Armor Plates), the Agitator's shoulder plates (Pauldrons) and the Factory Strider's front
-// plate, the game's front_armor (Front Armor). Only a part with the zone's values
+// plate, the game's front_armor (Front Armor); the Leviathan's fourth segment, seg3_center, went to a forward fin and
+// left Rear Vertebra unpainted (12-08). Only a part with the zone's values
 // is taken, so the blast sim's numbers stay the game's.
 const OTHER_LEGS = Object.fromEntries(['right_front_leg_armor', 'db99c998', '38f96f03', 'left_back_leg_armor', '67b95a64', 'd67bf0be', 'right_back_leg_armor', 'cd333e30', '56d79ff0'].map(zone => [zone, 'leg']));
 const ZONE_PART = {
-  leviathan: { seg1_center: 'forward-middle-vertebra', seg2_center: 'rearward-middle-vertebra', '3e5d3605': 'rearward-middle-fin', '26e83243': 'rearward-middle-fin' },
+  leviathan: { seg1_center: 'forward-middle-vertebra', seg2_center: 'rearward-middle-vertebra', '3e5d3605': 'rearward-middle-fin', '26e83243': 'rearward-middle-fin',
+    seg3_center: 'rear-vertebra' },
   harvester: { back_upper_leg_top: 'middle-upper-thigh', left_upper_leg: 'lower-thigh', right_upper_leg: 'lower-thigh', back_upper_leg: 'lower-thigh',
     '39241507': 'shin-armor', ff9a5522: 'shin-armor', e3f951e2: 'shin-armor', right_lower_leg: 'foot-armor', back_lower_leg: 'foot-armor' },
   'spore-burst-bile-titan': { '01479078': 'lower-sac', ...OTHER_LEGS, d4890690: 'leg-flesh', '11091c35': 'leg-flesh', '4929bf22': 'leg-flesh' },

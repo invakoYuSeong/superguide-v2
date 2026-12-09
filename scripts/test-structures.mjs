@@ -121,12 +121,17 @@ for (const structure of [unverified, ...structures.filter(item => item.routes.so
   }
 }
 // A structure only its health brings down (the Command Bunker, user decision 2026-11-27): no force verdict, only health.
-for (const structure of structures.filter(item => item.routes.every(route => route.healthOnly))) {
+for (const structure of structures.filter(item => item.routes.every(route => route.healthOnly) && !item.outOfReach)) {
   for (const profile of Object.values(demolitionProfiles)) for (const mode of profile.modes) {
     const result = solveDemolition(structure, profile, mode, { shieldCleared: true, jammerDisabled: true });
     ok(result.method !== 'force' && result.routes.every(row => row.verdict !== 'pass' && row.verdict !== 'unknown'), `${structure.id}: no force route`);
   }
   ok(solveDemolition(structure, demolitionProfiles.hellbomb, demolitionProfiles.hellbomb.modes[0], { jammerDisabled: true }).outcome === 'health', `${structure.id}: the Hellbomb brings it down through health`);
+}
+// The Fleet Carrier flies above the clouds: no stratagem or gear reaches it, whatever its health says (2026-12-09).
+{
+  const carrier = byId.get('fleet-carrier');
+  ok(carrier?.outOfReach && Object.values(demolitionProfiles).every(profile => profile.modes.every(mode => solveDemolition(carrier, profile, mode, { jammerDisabled: true }).reason === 'out-of-reach')), 'fleet-carrier: out of every attack reach');
 }
 // Megafactory Gates (800% durability): durable share at 87.5% or less does nothing.
 const gate = byId.get('megafactory-gate');
@@ -199,7 +204,10 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
     ok(byId.has(id), `pictures for ${id}: a demolition structure`);
     for (const [model, shots] of models) for (const [view, src] of shots) ok(await access(new URL(`../dist/${src.replace(/^\.\//, '')}`, import.meta.url)).then(() => true, () => false), `${id} ${model} ${view}: missing ${src}`);
   }
-  ok(structures.every(item => structureRenders[item.id]), 'every structure has pictures');
+  // A structure waiting for its model from the HD2 project shows its icon until the pictures come (none now).
+  const AWAITING_PICTURES = new Set([]);
+  ok(structures.every(item => structureRenders[item.id] || AWAITING_PICTURES.has(item.id)), 'every structure has pictures');
+  ok([...AWAITING_PICTURES].every(id => !structureRenders[id]), 'a structure off the waiting list once its pictures come');
   const view = await readFile(new URL('../dist/ui/views/demolition.js', import.meta.url), 'utf8');
   ok(Object.keys(structureRenders).every(id => structureThumbs[id]), 'every structure with pictures has a thumbnail');
   for (const [id, [src]] of Object.entries(structureThumbs)) ok(await access(new URL(`../dist/${src.replace(/^\.\//, '')}`, import.meta.url)).then(() => true, () => false), `${id}: missing thumbnail ${src}`);

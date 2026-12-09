@@ -39,9 +39,11 @@ BUCKETS = (160, 240, 320, 480, 640, 800, 1000, 1200, 1600, 2000)  # wiki thumbna
 
 
 def get(url):
-    # curl's default User-Agent works on wiki.gg; a Mozilla UA returns a block page.
-    return subprocess.run(['curl', '--fail', '--silent', '--show-error', '--location',
-                           '--max-time', '60', url], capture_output=True, check=True).stdout
+    # A plain tool User-Agent, as the other fetch scripts send: a Mozilla UA returns a block page, and since 2026-12
+    # curl's default one is answered 429.
+    return subprocess.run(['curl', '--fail', '--silent', '--show-error', '--location', '--max-time', '60',
+                           '-A', 'HD2FieldGuide/2.0 (fan site data check; contact via github modocracy)', url],
+                          capture_output=True, check=True).stdout
 
 
 def source_url(name):

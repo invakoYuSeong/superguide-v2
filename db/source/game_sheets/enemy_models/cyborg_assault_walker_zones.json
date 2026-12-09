@@ -9,7 +9,7 @@
   }
  ],
  "glb": "cyborg_assault_walker.glb",
- "glb_바이트": 549548,
+ "glb_바이트": 1040912,
  "삼각형": 40923,
  "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 포즈. 적_부위위치.json 틀로는 시트(x, y, z) = glTF(x, -z, y)",
  "부위_찾는_법": "glb 의 primitive(three.js 에서는 메시 하나)마다 재질 이름 = 적_부위위치.json 부위 '이름'. 기본_부위는 'default'",
@@ -378,5 +378,24 @@
   "게임_변수_발광": [
    "m_boteye textures/bot_emissive(게임 변수 basecoloremissive_intensity 1.601 x contrast 2.896, 색은 데버스테이터 눈 재질 placeholder_red_emissive 값(게임))"
   ]
+ },
+ "칠하기_UV": {
+  "glTF": "TEXCOORD_1(이름 paint)",
+  "방식": "Blender Smart UV Project(66 도) + 섬 배치, 텍셀 밀도 고르게, 효과 조각 제외, 2.0 텍셀 미만 면은 홀로 섬으로 키움",
+  "여백_px": null,
+  "기준_px": 2048,
+  "측정(Draco 뒤)": {
+   "삼각형": 40820,
+   "1텍셀_미만": 0,
+   "가장_작은_텍셀": 1.751,
+   "덮은_텍셀": 1670430,
+   "겹친_텍셀": 3,
+   "겹침_비율_%": 0.0,
+   "0_1_밖": 0,
+   "사용률_%": 39.8
+  },
+  "메시_지문": "19ca8ad62152",
+  "UV_지문": "1020a8b077cd",
+  "만든_도구": "도구/paint_uv.py"
  }
 }

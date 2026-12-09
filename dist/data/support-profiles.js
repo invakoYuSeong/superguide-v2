@@ -41,8 +41,9 @@ export const weaponProfiles = {
   ], '깃발 끝으로 이 부위를 찌르는 일반 공격 기준입니다. 깃발을 꽂는 동작과 방어구의 근접 피해 증가 효과는 빼고 계산합니다.'),
   // The Defoliation Tool's blade held on a part, in seconds (data audit, user request 2026-11-27): the datamine's
   // CQC-9 DEFOLIATION TOOL_dm 450 / durable 225 a second; AP 5, which the wiki page says it reaches after 0.5 s of contact
-  // (the datamine holds the starting 3). No burning.
-  'defoliation-tool': profile('CQC-9_Defoliation_Tool', [shot('standard', '톱날 유지', 450, 225, 5, 0, 0, { unit: '초', delivery: 'saw', magazine: null, stream: { burn: null } })],
+  // (the datamine holds the starting 3). No burning. Game 8.0.0 raised its durable damage 225 -> 325 (patch notes; user
+  // decision 2026-12-09, the game data sheet does not read melee weapons yet).
+  'defoliation-tool': profile('CQC-9_Defoliation_Tool', [shot('standard', '톱날 유지', 450, 325, 5, 0, 0, { unit: '초', delivery: 'saw', magazine: null, stream: { burn: null } })],
     '톱날을 같은 부위에 계속 대고 있을 때 걸리는 시간입니다. 관통은 0.5초 동안 닿은 뒤의 AP 5 기준이고, 처음 0.5초의 낮은 관통은 반영하지 않습니다.'),
   'speargun': reviewedImpact('S-11_Speargun', [
     // The spear's blast that lets out the gas: datamine S-11_P_E, 3 (AP 6), radii 2 / 5 m (user request 2026-11-27).
@@ -68,9 +69,10 @@ export const weaponProfiles = {
   'belt-fed-gl': reviewedExplosive('GL-28_Belt-Fed_Grenade_Launcher', [
     shot('standard', '기본 사격', 0, 0, 4, 150, 4, { explosionDurable: 150, innerRadius: 2, radius: 4 }),
   ], '유탄은 직접 맞아도 피해가 없고 폭발로만 피해를 줍니다. 제대로 터진 폭발이 이 부위에 최대 피해로 들어간다고 보고 계산합니다.'),
+  // Game 8.0.0 widened the charge's inner blast radius 0.5 -> 1.5 m (patch notes; user decision 2026-12-09).
   'breaching-hammer': reviewedExplosive('CQC-20_Breaching_Hammer', [
     shot('melee', '일반 타격 · 폭약 없음', 300, 150, 3, 0, 0, { unit: '회', delivery: 'melee', note: '폭약 없이 망치로 직접 타격합니다. 방어구의 근접 피해 증가 효과는 적용하지 않습니다.' }),
-    shot('explosive', '폭약 사용 · 타격과 기폭', 300, 150, 3, 2200, 6, { explosionDurable: 2200, innerRadius: 0.5, radius: 3, unit: '회', delivery: 'melee', note: '폭약 한 개를 장착한 타격 1회 기준입니다. 직접 타격과 폭발이 같은 부위에 들어오는 조건이며, 매번 폭약을 다시 장착해야 합니다.' }),
+    shot('explosive', '폭약 사용 · 타격과 기폭', 300, 150, 3, 2200, 6, { explosionDurable: 2200, innerRadius: 1.5, radius: 3, unit: '회', delivery: 'melee', note: '폭약 한 개를 장착한 타격 1회 기준입니다. 직접 타격과 폭발이 같은 부위에 들어오는 조건이며, 매번 폭약을 다시 장착해야 합니다.' }),
   ], '망치가 실제로 닿는 곳을 정면으로 치는 기준입니다. 휘두를 때 처음 닿은 부위만 맞고, 높은 부위나 날아다니는 적에게 닿을 수 있는지는 따지지 않습니다.'),
   'leveller': reviewedExplosive('EAT-411_Leveller', [
     shot('standard', '기본 사격', 1000, 1000, 6, 2500, 6, { explosionDurable: 2500, innerRadius: 10, radius: 25 }),
@@ -139,6 +141,8 @@ export const weaponProfiles = {
   'expendable-at': profile('EAT-17_Expendable_Anti-Tank', [shot('standard', '대전차탄', 2000, 2000, 6, 150, 3)]),
   'quasar': profile('LAS-99_Quasar_Cannon', [shot('standard', '충전 사격', 2000, 2000, 6, 150, 3)]),
   'nova': profile('LAS-44_Nova', [shot('standard', '충전 사격', 880, 880, 5, 0, 0)], '약 1.6초 충전한 뒤 나가는 한 발 기준이며, 거리로 피해가 줄지 않습니다.'),
+  // Game 8.0.0 (user request 2026-12-09): the game data sheet's rounds, no datamine record yet.
+  'shield-piercer': profile('DI-2_Shield_Piercer', [shot('standard', '폭발탄 1발', 1000, 1000, 6, 150, 3)], '조준해 쏜 폭발탄이 이 부위에 바로 맞는다고 보고 계산합니다.'),
   'commando': profile('MLS-4X_Commando', [shot('standard', '미사일 1발', 1100, 1100, 6, 150, 3)], '유도한 미사일이 이 부위에 바로 맞는다고 보고 계산합니다.'),
   'recoilless': profile('Recoilless', [
     shot('heat', '대전차 고폭탄(HEAT)', 3200, 3200, 6, 150, 3),
@@ -192,4 +196,7 @@ for (const [id, profile] of Object.entries(weaponProfiles)) {
 
 export const unsupportedWeapons = {
   'sterilizer': '가스의 지속 시간과 대상별 피해 조건이 필요합니다.',
+  // Charges carried and set off (user request 2026-12-09): listed on the enemy page among the weapons not calculated.
+  'stone-burner': '시설 파괴용 폭약이라 계산하지 않습니다.',
+  'portable-hellbomb': '시설 파괴용 폭약이라 계산하지 않습니다.',
 };

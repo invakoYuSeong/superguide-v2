@@ -16,7 +16,7 @@ const summary = [];
 const low = s => String(s ?? '').trim().toLowerCase();
 const pct = x => (x == null ? null : Math.round(x * 100));
 
-// --- 스트라타젬: 호출 코드, 재사용 대기
+// --- 스트라타젬: 호출 코드, 재사용 대기시간
 const ARROW = { up: '↑', right: '→', down: '↓', left: '←' };
 const gameStrat = new Map();
 for (const s of stratSheet.스트라타젬) if (s.en) (gameStrat.get(low(s.en)) ?? gameStrat.set(low(s.en), []).get(low(s.en))).push(s);
@@ -37,7 +37,7 @@ for (const s of siteStrats) {
   const g = cands[0];
   stratRows.push(`| ${s.name} (${s.en}) | ${s.input} / ${cd ?? '-'}초 | ${cands.map(c => `${c.코드_en.map(a => ARROW[a]).join('')} / ${c.재사용_대기_초}초`).join(', ')} |`);
 }
-lines.push('## 스트라타젬 (호출 코드 / 재사용 대기)', '', `같음 ${stratSame}, 다름 ${stratRows.length}, 게임 이름과 짝 없음 ${stratMissing}`, '');
+lines.push('## 스트라타젬 (호출 코드 / 재사용 대기시간)', '', `같음 ${stratSame}, 다름 ${stratRows.length}, 게임 이름과 짝 없음 ${stratMissing}`, '');
 if (stratRows.length) lines.push('| 사이트 | 사이트 값 | 게임 값 |', '|---|---|---|', ...stratRows, '');
 summary.push(`스트라타젬 같음 ${stratSame} 다름 ${stratRows.length}`);
 

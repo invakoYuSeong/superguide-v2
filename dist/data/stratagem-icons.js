@@ -680,6 +680,54 @@ const gameIcons = {
     "title": "Game texture 80083f2a80f0a521",
     "kind": "game",
     "sha256": "d6ac49f920029ffe582abaef7b30b2e1d05e2aa784df3b45273a7c8306e016fb"
+  },
+  "buzzard-napalm-barrage": {
+    "src": "./assets/stratagems-game/buzzard-napalm-barrage.svg",
+    "title": "Game texture 9f066b7b5617d0c3",
+    "kind": "game",
+    "sha256": "7e7fb84c4faee92b02a87b2fe89df91745f0d3d36a51332319fa6ed652efc7fc"
+  },
+  "buzzard-200kg-bombing-run": {
+    "src": "./assets/stratagems-game/buzzard-200kg-bombing-run.svg",
+    "title": "Game texture 36eda77175d3b678",
+    "kind": "game",
+    "sha256": "476e4a277dabba89428f86112c14a7786613394509a0939afe138469d5dd39b0"
+  },
+  "buzzard-mini-nuke-strike": {
+    "src": "./assets/stratagems-game/buzzard-mini-nuke-strike.svg",
+    "title": "Game texture a1434c9ef57b6055",
+    "kind": "game",
+    "sha256": "ae7609e152d8bd9044ad9b1607ed961bbffa0150cb035a8e5e124235ad70e879"
+  },
+  "buzzard-heavy-strafing-run": {
+    "src": "./assets/stratagems-game/buzzard-heavy-strafing-run.svg",
+    "title": "Game texture bd3bf0ad3af25798",
+    "kind": "game",
+    "sha256": "380242957532be525ecc0bdb340fac2d6c9926ada49005f2b9084d21c960340f"
+  },
+  "buzzard-pursuit-missile-strike": {
+    "src": "./assets/stratagems-game/buzzard-pursuit-missile-strike.svg",
+    "title": "Game texture dfc97b3a114d552a",
+    "kind": "game",
+    "sha256": "b6827df22ed6a5aa63e68893cdfe42cbfdb6d58046e3ed10ab004874f314f79e"
+  },
+  "buzzard-rearm": {
+    "src": "./assets/stratagems-game/buzzard-rearm.svg",
+    "title": "Game texture a585d499b10f1c53",
+    "kind": "game",
+    "sha256": "70c1e12bce0a935cf38f4797bdac9363a96db609a49064ca636ba34148324b7e"
+  },
+  "stone-burner": {
+    "src": "./assets/stratagems-game/stone-burner.svg",
+    "title": "Game texture f306fc1fe89043c5",
+    "kind": "game",
+    "sha256": "96ed16f3f7dbb74ceb33be015249630f0cb267ff350adcb23e21ebf7a3ce5fee"
+  },
+  "shield-piercer": {
+    "src": "./assets/stratagems-game/shield-piercer.svg",
+    "title": "Game texture f4863f36e8c94784",
+    "kind": "game",
+    "sha256": "0f7c8b32339c3ff58ef70272211f8c5fb404a13a37bee49b0c7ac70329c88e00"
   }
 };
 export const stratagemIcons = { ...wikiIcons, ...gameIcons };

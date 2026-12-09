@@ -14,7 +14,7 @@ import { parseRoute, formatRoute } from '../dist/core/route.js';
 import { parseInfobox } from './build-weapons.mjs';
 import { buildPersonalProfiles } from './personal-profiles.mjs';
 import { assumptionSummary, assumptionTag, assumptionText, unitOf, countText, aimText, attackStats, deliveryOf, routeNotes } from '../dist/core/explain.js';
-import { fuseDetails } from './personal-display.mjs';
+import { fuseDetails, GAME_VALUES } from './personal-display.mjs';
 import { enemySize, isLargeEnemy, SIZE_NAMES } from '../dist/core/enemy-size.js';
 import { enemySizes, enemySizeEvidence, unmappedEnemySizes, enemySizesCheckedAt } from '../dist/data/enemy-sizes.js';
 import { buildEnemySizes, gameSizesOf } from './build-enemy-sizes.mjs';
@@ -183,7 +183,7 @@ ambiguousSizeSnapshot.categories.large.members.push(ambiguousSizeSnapshot.catego
 assert.throws(() => buildEnemySizes(ambiguousSizeSnapshot, enemies), /Duplicate or ambiguous/);
 
 eq(personalWeapons.map(w => w.id), weapons.map(w => w.id), 'complete source roster and stable order');
-eq(personalWeapons.length, 107);
+eq(personalWeapons.length, 111);
 eq(new Set([...personalWeapons, ...stratagems].map(w => w.id)).size, personalWeapons.length + stratagems.length, 'no personal/stratagem ID collisions');
 eq(personalGroups.map(g => g.id), ['primary', 'secondary', 'throwable']);
 ok(/^\d{4}-\d{2}-\d{2}$/.test(personalWeaponsCheckedAt), 'checkedAt format');
@@ -251,7 +251,8 @@ for (const weapon of personalWeapons) {
   }
   ok(Boolean(profile) !== Boolean(reason), `${weapon.id}: exactly profile or reason`);
   eq(weapon.image, parseInfobox(pages[weapon.en].wikitext).image?.replace(/\{\{\s*PAGENAME\s*\}\}/gi, weapon.en) || null, `${weapon.id}: source image`);
-  for (const field of ['direct', 'durable', 'ap', 'splash', 'splashDurable', 'pellets', 'magazine', 'dot', 'notes', 'infoboxConflicts']) eq(weapon[field], source[field], `${weapon.id}.${field}`);
+  // The game sheet's newer values (GAME_VALUES) stand over the wiki source's.
+  for (const field of ['direct', 'durable', 'ap', 'splash', 'splashDurable', 'pellets', 'magazine', 'dot', 'notes', 'infoboxConflicts']) eq(weapon[field], GAME_VALUES[weapon.id]?.[field] ?? source[field], `${weapon.id}.${field}`);
   ok(!['attacks', 'linkedAttacks', 'charge', 'infoboxRaw', 'wikitext'].some(key => Object.hasOwn(weapon, key)), 'lean display projection');
   if (reason) { ok(/[가-힣]/.test(reason), 'Korean unsupported reason'); continue; }
   ok(profile.source.startsWith('https://') && profile.note && profile.checkedAt === personalWeaponsCheckedAt, 'profile provenance');

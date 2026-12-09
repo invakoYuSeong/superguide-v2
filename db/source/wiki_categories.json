@@ -74,6 +74,11 @@
     "revision": 141909
    },
    {
+    "title": "CE-96 Lasgun",
+    "pageid": 23455,
+    "revision": 143726
+   },
+   {
     "title": "DBS-2 Double Freedom",
     "pageid": 14884,
     "revision": 141910
@@ -112,6 +117,11 @@
     "title": "LAS-17 Double-Edge Sickle",
     "pageid": 10342,
     "revision": 141915
+   },
+   {
+    "title": "LAS-22 Shear",
+    "pageid": 23367,
+    "revision": 143766
    },
    {
     "title": "LAS-5 Scythe",
@@ -316,6 +326,11 @@
     "revision": 140470
    },
    {
+    "title": "CQC-63 Crysknife",
+    "pageid": 23448,
+    "revision": 143680
+   },
+   {
     "title": "CQC-73 Entrenchment Tool",
     "pageid": 17266,
     "revision": 140490
@@ -422,6 +437,11 @@
    }
   ],
   "Throwables": [
+   {
+    "title": "BE-3 Hive",
+    "pageid": 23369,
+    "revision": 143655
+   },
    {
     "title": "G-10 Incendiary",
     "pageid": 3269,
@@ -758,6 +778,11 @@
     "revision": 141907
    },
    {
+    "title": "CE-96 Lasgun",
+    "pageid": 23455,
+    "revision": 143726
+   },
+   {
     "title": "LAS-12 Sai",
     "pageid": 22325,
     "revision": 141912
@@ -776,6 +801,11 @@
     "title": "LAS-17 Double-Edge Sickle",
     "pageid": 10342,
     "revision": 141915
+   },
+   {
+    "title": "LAS-22 Shear",
+    "pageid": 23367,
+    "revision": 143766
    },
    {
     "title": "LAS-5 Scythe",
@@ -865,6 +895,11 @@
     "title": "CQC-5 Combat Hatchet",
     "pageid": 10371,
     "revision": 140470
+   },
+   {
+    "title": "CQC-63 Crysknife",
+    "pageid": 23448,
+    "revision": 143680
    },
    {
     "title": "CQC-72 Entrenchment Tool",
@@ -967,6 +1002,11 @@
    }
   ],
   "Special Throwables": [
+   {
+    "title": "BE-3 Hive",
+    "pageid": 23369,
+    "revision": 143655
+   },
    {
     "title": "G-109 Urchin",
     "pageid": 12733,

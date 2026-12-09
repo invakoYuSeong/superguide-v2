@@ -34,7 +34,8 @@ function combatMode(mode) {
 }
 
 export const stratagemCombatProfiles = Object.fromEntries(stratagems
-  .filter(item => item.category !== 'support' && !NOT_DAMAGE.has(item.id) && demolitionProfiles[item.id])
+  // The Stone Burner is a support stratagem but a charge set off once, like the Portable Hellbomb (user decision 2026-12-09).
+  .filter(item => (item.category !== 'support' || item.id === 'stone-burner') && !NOT_DAMAGE.has(item.id) && demolitionProfiles[item.id])
   .map(item => [item.id, { source: demolitionProfiles[item.id].source, modes: demolitionProfiles[item.id].modes.map(combatMode).filter(Boolean) }])
   .filter(([, profile]) => profile.modes.length));
 

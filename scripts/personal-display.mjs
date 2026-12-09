@@ -146,6 +146,8 @@ const CAUTIONS = {
   ],
   'melta-mine': [
     '일반 신관이 없어 던진 자리에 붙어 있다가 중형·대형 적이 밟으면 터집니다. 대부분의 표면에 붙고, 안전한 거리에서 쏘면 직접 터뜨릴 수 있습니다. 엑소슈트 같은 차량을 탄 아군이 밟아도 터지니 조심하세요.',
+    // Game 8.0.0 patch notes: its lingering fire now burns hot enough to deal damage (user decision 2026-12-09).
+    '터진 자리에 남는 불길도 그 위를 지나는 적에게 피해를 줍니다.',
   ],
   'double-edge-sickle': [
     // Measured in game by the HD2 project with Vitality Enhancement on (user decision 2026-11-30, over the wiki's 25/50/90%).
@@ -245,13 +247,36 @@ export const MEASURED = {
   // (user decision 2026-12-02).
 };
 
+// Game 8.0.0 values from the game data sheet (db/source/game_sheets/weapons.json, build 26926980) where the wiki still
+// has the old ones (user decision 2026-12-09): the Peacemaker's durable damage (standard_pistol 20 -> 32) and the
+// Senator's spare rounds (revolver_pistol 40 -> 42). On the site only, in the calculation too (db/weapons.js keeps the wiki).
+// Also the StA-11's round (smg_helghast: 9x20mm Full Metal Jacket, 320 -> 375 m/s, its damage unchanged), the game sheet's
+// record in dist/data/ballistics.js (StA-11_P, scripts/build-ballistics.mjs), as the patch notes left it out.
+export const GAME_VALUES = {
+  peacemaker: { durable: 32 },
+  senator: { spareRounds: 42 },
+  'smg-sta-11': { record: 'StA-11_P' },
+  // Game 8.0.0 weapons with no wiki numbers yet (user request 2026-12-09): the game sheet's (db/source/game_sheets/
+  // weapons.json, the HF catalog for the Hive). Shear: the Scythe's beam, 4 s to overheat. Lasgun: a 40 / 10 / AP 4 beam
+  // per shot, 55 shots to overheat, no heat sinks. Hive: 4 carried, 2-second fuse, its body's own blast (its micro
+  // missiles are not in the data).
+  shear: { direct: 350, durable: 70, ap: 2, apAll: [2, 2, 2, 0], demolition: 10, stun: 0, push: 0, delivery: 'beam', unit: '빔 1초', damageKind: 'dps', statuses: ['Fire'],
+    // Its beam sets fire as the Scythe's does (the same fire status in the sheet); no warm-up time in the sheet.
+    dot: { element: 'fire', perSecond: 100, duration: null, raw: null }, heatCapacity: { seconds: 4, shots: null, raw: '4s' } },
+  lasgun: { direct: 40, durable: 10, ap: 4, apAll: [4, 4, 4, 0], demolition: 10, stun: 10, push: 10, delivery: 'beam', unit: '광선 1발', ergonomics: 65, sway: 1,
+    fireModes: ['automatic'], heatCapacity: { seconds: null, shots: 55, raw: null } },
+  hive: { throwableCapacity: 4, fuse: 2, fuseType: 'timed', splash: 100, splashDurable: 100, splashAp: 0, splashApAll: [0, 0, 0, 0], splashDemolition: 10, splashStun: 10, splashPush: 7,
+    demolition: 10, stun: 10, push: 7, radius: 2, innerRadius: 1, delivery: 'explosion', unit: '폭발 1회', damageKind: 'per-hit' },
+};
+
 // Wiki infobox traits shown as badges on the gear page, in this order.
 // Charged before it fires though the wiki lists no Chargeup trait (user request 2026-11-30).
 const CHARGE_UP = ['accelerator-rifle'];
 const TRAIT_TAGS = { incendiary: 'fire', guided: 'guided', arc: 'arc', stun: 'stun', chargeup: 'charge-up', 'one handed': 'one-handed' };
 
 export function playerDetails(weapon, box) {
-  const fuse = fuseDetails(box.fuse, weapon.category);
+  // A game sheet fuse (GAME_VALUES, the Hive) over an empty wiki infobox.
+  const fuse = weapon.fuseType ? { fuseType: weapon.fuseType, fuseOptions: [] } : fuseDetails(box.fuse, weapon.category);
   const playerNotes = [];
   // How the fuse works and where the wiki page differs from the data are shown by the fuse row and the
   // wiki-difference callout of the gear sheet, so they are not repeated here (user decision 2026-11-20).
@@ -260,6 +285,8 @@ export function playerDetails(weapon, box) {
   if (weapon.pellets > 1) playerNotes.push('표시 피해는 펠릿 한 개 기준입니다. 기본 계산은 펠릿이 모두 맞는다고 가정하며, 명중률을 낮춰 다시 계산할 수 있습니다.');
   // G-31 Arc page rev 140502: damage '100 (x10)' in the infobox, and it lets out arcs 'a total of 5 times', bouncing
   // each time. The page does not say whether the x10 is per bounce or for the whole grenade, so neither is assumed.
+  // The Hive's damage shown is its body's blast; the micro missiles it fires are not in the data (2026-12-09).
+  if (weapon.id === 'hive') playerNotes.push('표시 피해는 2초 뒤 몸통이 터지는 폭발입니다. 던지면 초소형 미사일이 적을 쫓아가 때리지만, 미사일의 피해와 개수는 아직 확인하지 못했습니다.');
   if (weapon.id === 'arc') playerNotes.push('피해는 아크 1개당 100(x10)입니다. 던지면 땅에 잠시 머문 뒤, 작은 범위에서 튕기며 아크를 모두 5번 내뿜습니다.');
   if (weapon.id === 'blitzer') playerNotes.push('표시 피해는 아크 한 줄기 기준입니다. 기본은 다섯 줄기가 같은 부위에 모두 맞는다고 가정하며, 명중률을 낮춰 다시 계산할 수 있습니다. 실제로 모두 맞는다는 보장은 없습니다.');
   if ([weapon, ...weapon.variants].some(attack => attack.delivery === 'spray')) playerNotes.push('화염 분사는 불길에 닿은 시간에 따라 피해가 달라져 정확한 처치 탄수를 계산하지 않습니다.');

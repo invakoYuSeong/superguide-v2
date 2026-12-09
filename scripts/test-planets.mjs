@@ -87,8 +87,10 @@ ok(/single Modifier will appear on \{\{Difficulty\|5\}\}, increasing to two at \
 // lines on the hazard's wiki page, and every biome or archetype named on that page too.
 ok(planets.hazards.length === (text.hazards ?? []).length, 'hazards is stale (run build-planets)');
 (text.hazards ?? []).forEach((source, index) => {
-  const item = planets.hazards[index], page = wiki.hazardPages?.[source.page];
+  const item = planets.hazards[index], page = source.page ? wiki.hazardPages?.[source.page] : { text: '' };
+  // A hazard with no wiki page (the pit, user request 2026-12-09) states no numbers and names no biome.
   ok(page, `${source.id}: wiki page ${source.page} not downloaded (run fetch-planet-pages)`);
+  if (!source.page) ok(!item.wiki && !item.biomes.length, `${source.id}: no wiki page, so no link and no biome`);
   ok(item.id === source.id && item.name === (source.name ? game.strings.planets[source.name] : source.ko), `${source.id}: name is not the game's Korean or the site's (run build-game-names and build-planets)`);
   ok(item.detail.length === item.detailEn.length, `${source.id}: detail needs Korean and English line by line`);
   // Blast numbers come from the hazard's datamine attack records (hazardAttacks, the table the wiki page shows).

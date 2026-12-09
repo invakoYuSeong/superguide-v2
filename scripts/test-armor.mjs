@@ -6,7 +6,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { validateSvg } from './svg-safety.mjs';
 import { parseArmorPage, parsePassivePage, parseSource, parseCost, effectLines, numbersOf, UNCONFIRMED } from './armor-parse.mjs';
-import { generate, buildArmor } from './build-armor.mjs';
+import { generate, buildArmor, gameArmorNames } from './build-armor.mjs';
 import { armors, armorPassives, armorWeights, armorDiscrepancies } from '../dist/data/armor.js';
 import { armorImages, armorImagesMissing } from '../dist/data/armor-images.js';
 import { warbonds } from '../dist/data/warbonds.js';
@@ -18,6 +18,8 @@ const ok = (value, message) => { assert(value, message); checks++; };
 const eq = (actual, expected, message) => { assert.deepEqual(actual, expected, message); checks++; };
 const root = new URL('../', import.meta.url);
 const read = async file => JSON.parse(await readFile(new URL(file, root), 'utf8'));
+// Names the game's own Korean gives (a passive new in game 8.0.0 is on no Namu heading yet).
+const gameNames = await gameArmorNames(read);
 const snapshot = await read('db/source/wiki_armor.json');
 const namu = await read('db/source/namu_armor.json');
 const korean = await read('db/source/armor_passive_korean.json');
@@ -77,18 +79,18 @@ for (const armor of armors.filter(a => a.source.kind === 'warbond')) {
 // Build guards: wrong numbers, missing lines, unknown names and order independence.
 const broken = structuredClone(korean);
 broken.passives['Med-Kit'].effects[0] = '각성제의 초기 인벤토리와 소지 용량이 +3 증가합니다.';
-assert.throws(() => buildArmor(snapshot, namu, broken), /numbers differ/); checks++;
+assert.throws(() => buildArmor(snapshot, namu, broken, warbonds, gameNames), /numbers differ/); checks++;
 const short = structuredClone(korean);
 short.passives['Med-Kit'].effects.pop();
-assert.throws(() => buildArmor(snapshot, namu, short), /Korean effect lines/); checks++;
+assert.throws(() => buildArmor(snapshot, namu, short, warbonds, gameNames), /Korean effect lines/); checks++;
 const renamed = structuredClone(korean);
 renamed.passives['Scout'].name = '없는 이름';
 assert.throws(() => buildArmor(snapshot, namu, renamed), /not a Namu Wiki heading/); checks++;
 const extra = structuredClone(korean);
 extra.passives['Made Up'] = { name: null, effects: [] };
-assert.throws(() => buildArmor(snapshot, namu, extra), /without a wiki page/); checks++;
+assert.throws(() => buildArmor(snapshot, namu, extra, warbonds, gameNames), /without a wiki page/); checks++;
 const reversed = { ...snapshot, armors: Object.fromEntries(Object.entries(snapshot.armors).reverse()), passives: Object.fromEntries(Object.entries(snapshot.passives).reverse()) };
-const again = buildArmor(reversed, namu, korean);
+const again = buildArmor(reversed, namu, korean, warbonds, gameNames);
 eq([again.armors.map(a => a.id), again.passives.map(p => p.id)], [armors.map(a => a.id), armorPassives.map(p => p.id)], 'snapshot order does not matter');
 
 // Generated output is current, deterministic and LF only.

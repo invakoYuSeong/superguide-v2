@@ -20,6 +20,7 @@ export const enemySizes = {
   "alpha-warrior": "medium",
   "annihilator-tank": "large",
   "assault-raider": "small",
+  "autonomous-strafer": "large",
   "barrager-tank": "large",
   "behemoth": "large",
   "berserker": "medium",
@@ -35,6 +36,7 @@ export const enemySizes = {
   "conflagration-devastator": "medium",
   "crescent-overseer": "medium",
   "crusher": "large",
+  "cyborg-hound": "small",
   "devastator": "medium",
   "dragonroach": "massive",
   "dropship": "massive",
@@ -153,6 +155,14 @@ export const enemySizeEvidence = {
     "pageid": 7999,
     "revision": 138971,
     "gameSize": "small"
+  },
+  "autonomous-strafer": {
+    "title": "Autonomous Strafer",
+    "source": "https://helldivers.wiki.gg/wiki/Autonomous_Strafer",
+    "category": null,
+    "pageid": null,
+    "revision": null,
+    "gameSize": "large"
   },
   "barrager-tank": {
     "title": "Barrager Tank",
@@ -273,6 +283,14 @@ export const enemySizeEvidence = {
     "pageid": 20217,
     "revision": 141041,
     "gameSize": "large"
+  },
+  "cyborg-hound": {
+    "title": "Cyborg Hound",
+    "source": "https://helldivers.wiki.gg/wiki/Cyborg_Hound",
+    "category": null,
+    "pageid": null,
+    "revision": null,
+    "gameSize": "small"
   },
   "devastator": {
     "title": "Devastator",
@@ -660,7 +678,8 @@ export const enemySizeEvidence = {
     "source": "https://helldivers.wiki.gg/wiki/Shredder_Tank",
     "category": "Large Enemies",
     "pageid": 6515,
-    "revision": 139871
+    "revision": 139871,
+    "gameSize": "large"
   },
   "shrieker": {
     "title": "Shrieker",

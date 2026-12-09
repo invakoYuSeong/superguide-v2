@@ -47,7 +47,8 @@ for (const [file, mask] of Object.entries(enemyMasks)) {
   const { w, h, data } = decodeGrey(png);
   ok(w === mask.size && h === mask.size, `${file}: mask is ${w} x ${h}, not ${mask.size}`);
   ok(['uv', 'uv1'].includes(mask.uv), `${file}: mask UV ${mask.uv}`);
-  for (const zone of mask.zones) ok(names.has(zone) || zone === 'default', `${file}: mask zone ${zone} is not a piece of the model`);
+  // A zone 'piece/name' is a spot of that piece painted on its own (the Factory Strider's face box on its head armor).
+  for (const zone of mask.zones) ok(names.has(zone.split('/')[0]) || zone === 'default', `${file}: mask zone ${zone} is not a piece of the model`);
   let top = 0; for (const v of data) if (v > top) top = v;
   ok(top <= mask.zones.length, `${file}: mask value ${top} past its ${mask.zones.length} zones`);
 }

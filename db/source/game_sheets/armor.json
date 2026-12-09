@@ -1,6 +1,6 @@
 {
  "설명": "도구/game_sheets.py 가 게임 데이터 표에서 만듦(직접 고치지 않음). 칸 뜻은 소스/자료/게임시트/README.md",
- "game_build": "26568081",
+ "game_build": "26926980",
  "패시브": [
   {
    "id": 0,
@@ -683,6 +683,20 @@
      "값": 12.0,
      "en": "Mimics foliage-level concealment, reducing enemy detection range while the wearer remains stationary and crouched or prone.",
      "ko": "나뭇잎과 유사한 은폐 효과를 통해 착용자가 움직이지 않고 웅크리거나 엎드린 자세를 유지하는 동안 적의 탐지 범위를 줄여줍니다."
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "en": "Personal Shield",
+   "en_upper": "PERSONAL SHIELD",
+   "ko": "개인 방어막",
+   "효과": [
+    {
+     "방식": "고정",
+     "값": 0.0,
+     "en": "While the Personal Shield’s defensive capabilities are remarkable, hitting it with a beam from the CE-96 Lasgun triggers an undesired frequency harmonization that may cause Helldiver dismemberment.",
+     "ko": "개인 방어막은 탁월한 방어 성능을 자랑하지만, CE-96 라스건의 광선에 맞으면 의도치 않은 주파수 공명이 발생하여 헬다이버의 사지가 절단될 수 있습니다."
     }
    ]
   }
@@ -2219,6 +2233,36 @@
    "대표": true
   },
   {
+   "id": "6c1e0eec",
+   "세트": "03dd9cf3",
+   "종류": "몸통",
+   "en": "PS-01 Interplanetary Soldier",
+   "ko": "PS-01 행성간 병사",
+   "설명_en": "Designed for interplanetary conquest, this armor withstands the harsh conditions of distant worlds. How to properly wear the footstraps remains a source of ongoing controversy.",
+   "설명_ko": "행성 간 정복을 위해 설계된 이 방어구는 머나먼 행성의 혹독한 환경을 견뎌냅니다. 발 고정끈의 올바른 착용법은 지금도 논쟁의 대상입니다.",
+   "등급": "일반",
+   "무게": "중간",
+   "패시브": "개인 방어막",
+   "패시브_en": "Personal Shield",
+   "패시브_id": 43,
+   "대표": true
+  },
+  {
+   "id": "60b4236e",
+   "세트": "6c7ce1e5",
+   "종류": "몸통",
+   "en": "PS-26 Death Commando",
+   "ko": "PS-26 죽음의 특공대",
+   "설명_en": "To become an elite Death Commando is to face battle with the clearest mind, for fear is the mind-killer. ",
+   "설명_ko": "죽음의 특공대 정예가 된다는 것은 맑디맑은 정신으로 전투에 임한다는 뜻입니다. 공포는 정신을 해하기 때문입니다. ",
+   "등급": "일반",
+   "무게": "경량",
+   "패시브": "개인 방어막",
+   "패시브_en": "Personal Shield",
+   "패시브_id": 43,
+   "대표": true
+  },
+  {
    "id": "c71dbba4",
    "세트": "4a5a54fc",
    "종류": "몸통",
@@ -3104,6 +3148,51 @@
    "대표": false
   },
   {
+   "id": "1cfa87b7",
+   "세트": "00000000",
+   "종류": "망토",
+   "en": "",
+   "ko": "",
+   "설명_en": "",
+   "설명_ko": "",
+   "등급": "일반",
+   "무게": "",
+   "패시브": "",
+   "패시브_en": "",
+   "패시브_id": null,
+   "대표": false
+  },
+  {
+   "id": "6ae0d726",
+   "세트": "00000000",
+   "종류": "망토",
+   "en": "",
+   "ko": "",
+   "설명_en": "",
+   "설명_ko": "",
+   "등급": "일반",
+   "무게": "",
+   "패시브": "",
+   "패시브_en": "",
+   "패시브_id": null,
+   "대표": false
+  },
+  {
+   "id": "827db722",
+   "세트": "00000000",
+   "종류": "망토",
+   "en": "",
+   "ko": "",
+   "설명_en": "",
+   "설명_ko": "",
+   "등급": "일반",
+   "무게": "",
+   "패시브": "",
+   "패시브_en": "",
+   "패시브_id": null,
+   "대표": false
+  },
+  {
    "id": "5eb11243",
    "세트": "00000000",
    "종류": "망토",
@@ -3434,6 +3523,36 @@
    "대표": false
   },
   {
+   "id": "dc1d5ab5",
+   "세트": "37b36109",
+   "종류": "헬멧",
+   "en": "B-01 Tactical",
+   "ko": "B-01 전술",
+   "설명_en": "This armor is the Super Earth Standard Issue, made from the same titanium alloy as the Destroyer's hull.",
+   "설명_ko": "이 방어구는 슈퍼지구 표준 장비로, 구축함의 선체와 동일한 티타늄 합금으로 만들었습니다.",
+   "등급": "일반",
+   "무게": "",
+   "패시브": "",
+   "패시브_en": "",
+   "패시브_id": null,
+   "대표": false
+  },
+  {
+   "id": "4107d088",
+   "세트": "37b36109",
+   "종류": "헬멧",
+   "en": "B-01 Tactical",
+   "ko": "B-01 전술",
+   "설명_en": "This armor is the Super Earth Standard Issue, made from the same titanium alloy as the Destroyer's hull.",
+   "설명_ko": "이 방어구는 슈퍼지구 표준 장비로, 구축함의 선체와 동일한 티타늄 합금으로 만들었습니다.",
+   "등급": "일반",
+   "무게": "",
+   "패시브": "",
+   "패시브_en": "",
+   "패시브_id": null,
+   "대표": false
+  },
+  {
    "id": "261c4a52",
    "세트": "37b36109",
    "종류": "헬멧",
@@ -3582,21 +3701,6 @@
    "패시브_en": "",
    "패시브_id": null,
    "대표": false
-  },
-  {
-   "id": "7451baa3",
-   "세트": "37b36109",
-   "종류": "헬멧",
-   "en": "B-02 Gloom Warden",
-   "ko": "B-02 글룸 관리자",
-   "설명_en": "Commemorating the bold pioneers who first successfully navigated High Command’s newest tactical mechanisms. The distinctive replication of visor scarring represents a close-range ideological exchange with the Terminid scourge, proving that Managed Democracy shall remain unblinded by fascist aggression.",
-   "설명_ko": "하이 커맨드의 최신 전술 체계를 최초로 활용하는 데 성공했던 용감한 선구자들을 기리는 헬멧입니다. 헬멧 바이저에 새겨진 독특한 흉터는 테르미니드 재앙과의 이념적인 근거리 교류를 상징하며, 통제된 민주주의가 파시스트의 침략에 눈멀지 않을 것임을 증명합니다.",
-   "등급": "일반",
-   "무게": "",
-   "패시브": "",
-   "패시브_en": "",
-   "패시브_id": null,
-   "대표": true
   },
   {
    "id": "48226e8f",
@@ -4251,6 +4355,21 @@
    "ko": "뛰어난 지휘관",
    "설명_en": "The embroidered pattern uses aluminium from Automaton motherboards, granting the once-wretched metals a new and noble purpose.",
    "설명_ko": "오토마톤 마더보드의 알루미늄을 사용한 자수 무늬는 가치가 없던 금속에 새롭고 고귀한 목적을 부여합니다.",
+   "등급": "일반",
+   "무게": "",
+   "패시브": "",
+   "패시브_en": "",
+   "패시브_id": null,
+   "대표": true
+  },
+  {
+   "id": "d4ebea98",
+   "세트": "00000000",
+   "종류": "망토",
+   "en": "Conqueror's Mantle",
+   "ko": "정복자의 망토",
+   "설명_en": "Those who carry this symbol of power are united by a singular purpose: to bring peace to a thousand worlds, by whatever means necessary.",
+   "설명_ko": "이 힘의 상징을 지닌 이들은 단 하나의 목적으로 단결합니다. 바로 수단 방법을 가리지 않고 수백 수천 행성에 평화를 가져오는 것입니다.",
    "등급": "일반",
    "무게": "",
    "패시브": "",
@@ -5129,6 +5248,21 @@
    "대표": true
   },
   {
+   "id": "97c15b32",
+   "세트": "00000000",
+   "종류": "망토",
+   "en": "Herald of Death",
+   "ko": "죽음의 전령",
+   "설명_en": "Worn only by the most devoted and deadly. Those who see its symbol know death is upon them.",
+   "설명_ko": "가장 헌신적이며 강력한 이들만이 착용합니다. 그 상징을 보는 자들은 죽음이 임박했음을 깨닫습니다.",
+   "등급": "일반",
+   "무게": "",
+   "패시브": "",
+   "패시브_en": "",
+   "패시브_id": null,
+   "대표": true
+  },
+  {
    "id": "1b956264",
    "세트": "00000000",
    "종류": "망토",
@@ -5744,6 +5878,51 @@
    "대표": true
   },
   {
+   "id": "91edbbc7",
+   "세트": "03dd9cf3",
+   "종류": "헬멧",
+   "en": "PS-01 Interplanetary Soldier",
+   "ko": "PS-01 행성간 병사",
+   "설명_en": "Designed for interplanetary conquest, this armor withstands the harsh conditions of distant worlds. How to properly wear the footstraps remains a source of ongoing controversy.",
+   "설명_ko": "행성 간 정복을 위해 설계된 이 방어구는 머나먼 행성의 혹독한 환경을 견뎌냅니다. 발 고정끈의 올바른 착용법은 지금도 논쟁의 대상입니다.",
+   "등급": "일반",
+   "무게": "",
+   "패시브": "",
+   "패시브_en": "",
+   "패시브_id": null,
+   "대표": true
+  },
+  {
+   "id": "2605df5b",
+   "세트": "6c7ce1e5",
+   "종류": "헬멧",
+   "en": "PS-26 Death Commando",
+   "ko": "PS-26 죽음의 특공대",
+   "설명_en": "To become an elite Death Commando is to face battle with the clearest mind, for fear is the mind-killer. ",
+   "설명_ko": "죽음의 특공대 정예가 된다는 것은 맑디맑은 정신으로 전투에 임한다는 뜻입니다. 공포는 정신을 해하기 때문입니다. ",
+   "등급": "일반",
+   "무게": "",
+   "패시브": "",
+   "패시브_en": "",
+   "패시브_id": null,
+   "대표": true
+  },
+  {
+   "id": "fb9cd62d",
+   "세트": "53b07e5c",
+   "종류": "헬멧",
+   "en": "PS-26 Death Commando",
+   "ko": "PS-26 죽음의 특공대",
+   "설명_en": "To become an elite Death Commando is to face battle with the clearest mind, for fear is the mind-killer. ",
+   "설명_ko": "죽음의 특공대 정예가 된다는 것은 맑디맑은 정신으로 전투에 임한다는 뜻입니다. 공포는 정신을 해하기 때문입니다. ",
+   "등급": "일반",
+   "무게": "",
+   "패시브": "",
+   "패시브_en": "",
+   "패시브_id": null,
+   "대표": false
+  },
+  {
    "id": "099116e7",
    "세트": "00000000",
    "종류": "망토",
@@ -6081,6 +6260,21 @@
    "ko": "심판의 환호",
    "설명_en": "When facing the enemies of Freedom this Reckoningtide, keep up the festive spirit by recalling the opening line of A Vengeant Carol: \"They'll soon be dead, to begin with.\"",
    "설명_ko": "이 심판의 물결이 자유의 적들과 마주할 때, 복수의 캐럴의 첫 구절을 기억하며 즐거운 기분을 잃지 마십시오. \"우선, 그들은 곧 죽을 것이다.\"",
+   "등급": "일반",
+   "무게": "",
+   "패시브": "",
+   "패시브_en": "",
+   "패시브_id": null,
+   "대표": true
+  },
+  {
+   "id": "7b4389e0",
+   "세트": "00000000",
+   "종류": "망토",
+   "en": "Reckoning's Cheer Deluxe",
+   "ko": "심판의 환호 디럭스",
+   "설명_en": "A timeless Festival of Reckoning classic, boldly reimagined with a dignified nuance that ensures maximum festive splendor. Also available in Family size, so that loved ones may cuddle in its patriotic warmth while watching the traditional, annually televised destruction of our foes.",
+   "설명_ko": "시대를 초월하는 심판의 축제의 고전 의상이 품격 있는 분위기로 과감하게 재해석되어 최고의 축제 분위기를 선사합니다. 가족용 사이즈도 준비되어 있어 사랑하는 사람들과 함께 애국심이 가득한 따뜻한 온기를 나누며 매년 TV로 방영되는 적들의 몰락을 지켜볼 수 있습니다.",
    "등급": "일반",
    "무게": "",
    "패시브": "",

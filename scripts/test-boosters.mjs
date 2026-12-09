@@ -42,7 +42,7 @@ for (const booster of boosters) {
   ok(tile.warbondId === booster.warbondId && (tile.cost == null || tile.cost === booster.cost), `${booster.id}: warbond board says ${tile.warbondId} ${tile.cost}, wiki page ${booster.warbondId} ${booster.cost}`);
   ok(tile.page === booster.page, `${booster.id}: warbond board page ${tile.page}, booster page ${booster.page}`);
   ok(!tile.ko || tile.ko === booster.name, `${booster.id}: warbond tile is named ${tile.ko}, the game says ${booster.name}`);
-  ok(facts.page === booster.page, `${booster.id}: page parse`);
+  ok((facts.page ?? tile.page) === booster.page, `${booster.id}: page parse (or the board's, where the page says '??')`);
 }
 // The game's own icons (scripts/tools/import-ui-icons.mjs), shown in place of the wiki's: one per booster, each file its
 // record and safe.

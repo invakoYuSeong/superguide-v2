@@ -125,6 +125,9 @@ RENDERS = {
     "stingray": "적/illuminate_attack_ship_q34",  # its body lit (user request 2026-12-07)
     "warp-ship": "적/illuminate_dropship_q34",
     "leviathan": "조립/illuminate_war_machine_q34",
+    # The game 8.0.0 enemies the wiki has no portrait of yet (2026-12-09).
+    "cyborg-hound": "적/0x6914d7705e2e23c5_q34",
+    "autonomous-strafer": "적/0x4c9a462b334458e7_q34",
 }
 
 # The enemy page's large view (user request 2026-12-03): each enemy's render from four sides, as 512 px WebP in
@@ -441,6 +444,20 @@ ROW_CAPTURES = {
         "Legs": "leg",
     },
     "crescent-overseer": {"Backpack": "backpack"},
+    # The Warp Ship's shield has no wiki image (user request 2026-12-09).
+    "warp-ship": {"Shield": "shield"},
+    # The game 8.0.0 enemies, whose rows have no wiki image yet (2026-12-09).
+    "cyborg-hound": {
+        "Main": "main",
+        "Head": "head",
+        "Torso": "torso",
+        "Spine": "spine",
+        "Front Legs": "front-leg",
+        "Rear Legs": "rear-leg",
+        "Tail": "tail",
+        "Shoulder and Thigh Plates": "pad",
+    },
+    "autonomous-strafer": {"Main": "main", "Fuselage": "fuselage", "Wings": "wing", "Tail": "tail"},
 }
 for enemy, parts in ROW_CAPTURES.items():
     for row, part in parts.items():

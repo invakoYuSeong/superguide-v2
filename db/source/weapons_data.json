@@ -13429,6 +13429,67 @@
       "level": 1
      }
     ]
+   },
+   "LAS-22 SHEAR": {
+    "id": "LAS-22",
+    "name": "LAS-22 SHEAR",
+    "drift": {
+     "x": 0,
+     "y": 0
+    },
+    "climb": {
+     "x": 0,
+     "y": 0
+    },
+    "spread": {
+     "x": 10,
+     "y": 10
+    },
+    "spread_mods": {
+     "x": 1,
+     "y": 1
+    },
+    "sway": 1,
+    "ergonomics": 65,
+    "noise": "weapon_medium",
+    "barrels": 1,
+    "fire_modes": [
+     "automatic",
+     "none"
+    ],
+    "roundtype": "heat",
+    "magstart": 4,
+    "mags": 6,
+    "supply": 6,
+    "heatdata": {
+     "overheat_temp": 100,
+     "heat_per_shot": 0,
+     "heat_per_second": 30,
+     "heat_loss_per_second": 15,
+     "heat_loss_per_second_cold": 22.5,
+     "heat_loss_per_second_hot": 11.25,
+     "heat_loss_overheat": 2,
+     "heat_loss_overheat_cold": 3,
+     "heat_loss_overheat_hot": 1.5,
+     "charge_time": 0.3333333333333333,
+     "needs_reload": 1
+    },
+    "beam_fire_rate": 60,
+    "beams": 1,
+    "attacks": [
+     {
+      "type": "beam",
+      "name": "LAS-22 SHEAR_B",
+      "parent": "LAS-22 SHEAR",
+      "level": 1
+     },
+     {
+      "type": "status",
+      "name": "Fire",
+      "parent": "LAS-22 SHEAR_B",
+      "level": 2
+     }
+    ]
    }
   },
   "wep_version": "1.007.202"

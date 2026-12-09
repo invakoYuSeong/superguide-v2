@@ -38,6 +38,8 @@ MODELS = {
     "forklift": ["habs_forklift_01"],
     "cars": [f"city_car_0{n}" for n in range(1, 9)],
     "ice-plant": ["hazard_freezing_plant_01"],
+    # The Terminid planets' pit (user request 2026-12-09, no wiki page).
+    "bug-pit": ["bug_pit"],
     "moor-mushroom": ["moor_mushroom_group"],
     "spike-plant": ["hazard_spiky_cluster_01"],
     "volcano-plant": ["chimney_01"],
