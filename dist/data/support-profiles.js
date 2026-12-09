@@ -196,4 +196,7 @@ for (const [id, profile] of Object.entries(weaponProfiles)) {
 
 export const unsupportedWeapons = {
   'sterilizer': '가스의 지속 시간과 대상별 피해 조건이 필요합니다.',
+  // Charges carried and set off (user request 2026-12-09): listed on the enemy page among the weapons not calculated.
+  'stone-burner': '옮겨 내려놓고 터뜨리는 폭약이라 적 대응 순위에서는 계산하지 않습니다. 로드아웃 점검과 철거에서 계산합니다.',
+  'portable-hellbomb': '옮겨 내려놓고 터뜨리는 폭약이라 적 대응 순위에서는 계산하지 않습니다. 로드아웃 점검과 철거에서 계산합니다.',
 };

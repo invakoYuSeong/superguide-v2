@@ -784,4 +784,5 @@ export default {
   "직격 50, 착탄 폭발(반경 3 m) 40, 0.8초 뒤 주 폭발 60입니다. 체력 계산에는 착탄 폭발 피해 100을 넣지 않습니다.": "Direct hit 50, impact blast (3 m radius) 40, main blast 0.8 s later 60. The health count leaves out the impact blast's 100 damage.",
   "철거력 60은 반경 40 m 안의 값입니다.": "Demolition force 60 applies within the 40 m radius.",
   "폭약 폭발": "Charge blast",
+  "옮겨 내려놓고 터뜨리는 폭약이라 적 대응 순위에서는 계산하지 않습니다. 로드아웃 점검과 철거에서 계산합니다.": "A charge carried and set off, so it is not ranked here. The loadout check and demolition count it.",
 };

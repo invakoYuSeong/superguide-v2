@@ -220,7 +220,8 @@ for (const key of Object.keys(notCompared)) {
   const [weaponId, modeId] = rest.split('/');
   ok(kind === 'engine' ? weaponProfiles[weaponId]?.modes.some(mode => mode.id === modeId) : support.some(item => item.id === weaponId), `${key}: notCompared entry matches nothing; remove it`);
 }
-for (const id of Object.keys(unsupportedWeapons)) ok(support.some(item => item.id === id), `${id}: unsupported weapon has a table row`);
+// The Portable Hellbomb is a backpack listed among the weapons not calculated (2026-12-09), not a support weapon row.
+for (const id of Object.keys(unsupportedWeapons).filter(id => id !== 'portable-hellbomb')) ok(support.some(item => item.id === id), `${id}: unsupported weapon has a table row`);
 // Fire rates come from the wiki infobox and are optional. Only their shape is enforced. A datamine
 // base rate that no longer matches (one of the selectable rates, or the single rate) is printed as
 // a warning, so a refresh that moves a rate does not fail the check.

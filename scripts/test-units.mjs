@@ -69,7 +69,8 @@ for (const side of factionSides) ok(await exists(side.icon), `missing faction ic
 
 // --- Cross references ----------------------------------------------------------------
 const byId = new Map(stratagems.map(item => [item.id, item]));
-for (const id of [...Object.keys(weaponProfiles), ...Object.keys(unsupportedWeapons)]) ok(byId.get(id)?.category === 'support', `${id}: combat weapon is a support stratagem`);
+// The Portable Hellbomb (a backpack) is listed among the weapons not calculated, as the Stone Burner (2026-12-09).
+for (const id of [...Object.keys(weaponProfiles), ...Object.keys(unsupportedWeapons)]) ok(byId.get(id)?.category === 'support' || id === 'portable-hellbomb', `${id}: combat weapon is a support stratagem`);
 for (const id of Object.keys(demolitionProfiles)) ok(byId.has(id), `${id}: demolition profile has a stratagem`);
 for (const guide of factionGuides) for (const unit of guide.units) for (const choice of unit.weapons) {
   const pick = factionLoadouts[unit.enemy].find(item => item.weapon === choice);
