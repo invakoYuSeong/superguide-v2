@@ -261,7 +261,8 @@ export const GAME_VALUES = {
   // per shot, 55 shots to overheat, no heat sinks. Hive: 4 carried, 2-second fuse, its body's own blast (its micro
   // missiles are not in the data).
   shear: { direct: 350, durable: 70, ap: 2, apAll: [2, 2, 2, 0], demolition: 10, stun: 0, push: 0, delivery: 'beam', unit: '빔 1초', damageKind: 'dps', statuses: ['Fire'],
-    heatCapacity: { seconds: 4, shots: null, raw: null } },
+    // Its beam sets fire as the Scythe's does (the same fire status in the sheet); no warm-up time in the sheet.
+    dot: { element: 'fire', perSecond: 100, duration: null, raw: null }, heatCapacity: { seconds: 4, shots: null, raw: '4s' } },
   lasgun: { direct: 40, durable: 10, ap: 4, apAll: [4, 4, 4, 0], demolition: 10, stun: 10, push: 10, delivery: 'beam', unit: '광선 1발', ergonomics: 65, sway: 1,
     fireModes: ['automatic'], heatCapacity: { seconds: null, shots: 55, raw: null } },
   hive: { throwableCapacity: 4, fuse: 2, fuseType: 'timed', splash: 100, splashDurable: 100, splashAp: 0, splashApAll: [0, 0, 0, 0], splashDemolition: 10, splashStun: 10, splashPush: 7,
