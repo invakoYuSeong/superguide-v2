@@ -397,4 +397,13 @@ export default {
   "높이 떠 있는 표적을 잠가 맞힙니다. 꼬리를 부순 뒤 드러난 내부를 계속 노리세요.": "Locks onto the high-flying target. Break the tail, then keep hitting the inside it exposes.",
   "꼬리 · 탄약 보급 불필요": "Tail · no ammo resupply",
   "탄약 걱정 없이 꾸준히 쏩니다. 같은 무기로 하부 포탑도 한 발에 부술 수 있습니다.": "Fires steadily without ammo worries. The same weapon destroys an underside turret in one shot.",
+  "봇넷 편대": "Botnet Squadron",
+  "자율 기총소사기가 급강하하며 헬다이버의 움직임을 묶고, 공성 순양함이 궤도 폭격을 퍼붓습니다. 하늘의 빠른 표적을 맞힐 무기를 준비하세요.": "Autonomous Strafers dive in to pin Helldivers down while Siege Cruisers rain orbital bombardment. Bring weapons that can hit fast targets in the sky.",
+  "자율 기총소사기를 안내합니다.": "Covers the Autonomous Strafer.",
+  "공성 순양함에서 출격해 급강하하며 기총소사합니다. 동체, 날개, 꼬리 어느 부위를 부숴도 격추되니 체력이 가장 낮은 날개(300)를 노리세요.": "Launched from Siege Cruisers, it dives in to strafe. Destroying the fuselage, a wing or the tail brings it down, so aim for a wing, the part with the least health (300).",
+  "날개 한 발 · 배낭 필요": "One shot to a wing · backpack needed",
+  "날개 2발 · 반동 관리": "Two shots to a wing · manage recoil",
+  "급강하하는 기체를 따라가며 날개에 연사합니다. 반동을 제어하고 정지 재장전도 관리하세요.": "Track the diving craft and fire at a wing. Control the recoil and manage the stationary reload.",
+  "날개 한 발 · 정밀 사격": "One shot to a wing · precise fire",
+  "안전 모드로도 날개를 한 발에 부숩니다. 한 발씩 쏘니 다가올 때 정확히 맞히세요.": "Even in safe mode one shot breaks a wing. It fires one round at a time, so hit precisely as it closes in.",
 };

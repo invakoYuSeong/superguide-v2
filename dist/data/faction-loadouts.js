@@ -289,6 +289,12 @@ export const factionLoadouts = {
     pick('quasar', 'engine', '뒤쪽 엔진 한 발 · 충전 대기', '탄약 보급이 필요 없습니다. 충전하는 동안 표적을 따라가야 하고 다음 발까지 냉각을 기다려야 합니다.'),
     pick('expendable-at', 'engine', '뒤쪽 엔진 한 발 · 일회용', '호출하면 두 개가 떨어져 바로 쓸 수 있습니다. 한 번 쏘면 버리니 쓸 곳을 미리 정해 호출하세요.'),
   ],
+  // The Autonomous Strafer (game 8.0.0, Botnet Squadron): its wings (300 health, armor 3) are the weakest part.
+  'autonomous-strafer': [
+    pick('autocannon', 'wing', '날개 한 발 · 배낭 필요', '한 발씩 정확히 맞힙니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 합니다.'),
+    pick('heavy-machine-gun', 'wing', '날개 2발 · 반동 관리', '급강하하는 기체를 따라가며 날개에 연사합니다. 반동을 제어하고 정지 재장전도 관리하세요.'),
+    pick('railgun', 'wing', '날개 한 발 · 정밀 사격', '안전 모드로도 날개를 한 발에 부숩니다. 한 발씩 쏘니 다가올 때 정확히 맞히세요.'),
+  ],
   'gunship': [
     pick('nova', 'front-thruster', '추진기 한 발 · 짧은 충전', '탄약 보급이 필요 없고 충전이 짧습니다. 충전하는 동안 표적을 따라가야 하고, 쏜 뒤에는 잠시 냉각을 기다려야 합니다.'),
     pick('recoilless', 'front-thruster', '추진기 한 발 · 정지 재장전', '한 발 화력이 큽니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 하니 빗맞히지 않게 조준하세요.'),
