@@ -917,8 +917,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 166,
-    "sha256": "f27e6239317eb964ab0db7ad60910b82f1473473e46f33a5ee1348423472e672",
-    "sourceSha256": "dc3c1a9028d7fbb0d8b1c232451040f5b62462204fffe0d27b4e93216acd3800",
+    "sha256": "77d09026af6f0a0d208d7671a56593a935a025b90d819dc743cc0820b83ca295",
+    "sourceSha256": "914e7a4192965f22d726ac60a2aae27d85e1b0527f95c2927097cca12321d298",
     "kind": "render"
   }
 };
