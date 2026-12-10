@@ -145,7 +145,9 @@ for name, (tier, side, icon) in TIERS.items():
     tiers.append(
         {"id": tier, "side": side, "icon": f"./assets/outposts/tier-{icon}.png"}
     )
-# Numbered within the tier in file-name order, for the card titles.
+# The cave nest last among the top-tier nests (user request 2026-12-10), then numbered within the tier for the card titles.
+LAST = {"bug_cave_outpost_stronghold_01"}
+outposts.sort(key=lambda o: o["id"] in LAST)
 for t in tiers:
     for n, o in enumerate([o for o in outposts if o["tier"] == t["id"]], 1):
         o["n"] = n
