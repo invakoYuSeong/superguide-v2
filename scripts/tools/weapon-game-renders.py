@@ -5,8 +5,8 @@ Rules (user 2026-12-10): a primary or secondary shows its game default attachmen
 weapon assembly render (render2d/무기조립/<entity>, the weapon's WeaponCustomization defaults); a weapon with no attachment
 node is complete as its body render (render2d/무기/<model>); melee weapons are turned to lie with the handle on the left
 as the wiki's did. A throwable keeps the composition of the picture the site showed (the wiki's) with the game render's
-view closest to it (silhouette and shading compared, then checked by eye). Weapons not listed keep their wiki picture
-until the HD2 project renders them (loose ammunition next to the gun, a missing underbarrel, folded fins, a top view).
+view closest to it (silhouette and shading compared, then checked by eye). Every primary, secondary and throwable on the site is
+listed.
 
 Each is cut to the object, turned if asked, scaled to at most 480 px and written over dist/assets/weapons/<id>.webp; its
 record in dist/data/weapon-images.js is replaced (or added in id order), marked "game": true so
@@ -31,6 +31,18 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="repla
 SIDE = 480
 # Site weapon id: its render (folder/name_view, without extension) and the turn in degrees (negative = clockwise).
 GAME = {
+    # Redrawn by the HD2 project in the idle pose (loose ammunition inside, default underbarrels; folded fins; a top view),
+    # letter 2026-12-10 1647.
+    "arbitrator": ("무기조립/assault_rifle_risk_side", 0),
+    "halt": ("무기조립/pump_shotgun_stun_side", 0),
+    "cookout": ("무기조립/pump_shotgun_dragon_side", 0),
+    "slugger": ("무기조립/pump_shotgun_slug_side", 0),
+    "bushwhacker": ("무기/triple_barrel_breakshotgun_side", 0),
+    "veto": ("무기조립/pistol_broomhandle_side", 0),
+    "stoker": ("무기조립/smg_flamer_side", 0),
+    "seeker": ("무기/self_destruct_drone_side", 0),
+    "anti-tank-seeker": ("무기/at_self_destruct_drone_side", 0),
+    "melta-mine": ("무기/mine_shark_top", 0),
     "coyote": ("무기조립/assault_rifle_large_calibre_01_side", 0),
     "liberator": ("무기조립/assault_rifle_side", 0),
     "liberator-carbine": ("무기조립/assault_rifle_patriot_side", 0),
