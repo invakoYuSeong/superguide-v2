@@ -11,6 +11,7 @@ const VIEW_MODULES = {
   gear: () => import('./views/gear.js'),
   enemy: () => import('./views/enemy.js'),
   demolition: () => import('./views/demolition.js'),
+  outposts: () => import('./views/outposts.js'),
   factions: () => import('./views/factions.js'),
   planets: () => import('./views/planets.js'),
   superstore: () => import('./views/superstore.js'),
@@ -18,7 +19,7 @@ const VIEW_MODULES = {
 const TITLES = {
   warbonds: L('전쟁 채권', 'Warbonds'),
   arsenal: L('스트라타젬', 'Stratagems'), gear: L('장비', 'Gear'), enemy: L('적 대응', 'Enemies'),
-  demolition: L('철거', 'Demolition'), factions: L('팩션 추천', 'Faction picks'), planets: L('행성', 'Planets'),
+  demolition: L('철거', 'Demolition'), outposts: L('전초기지', 'Outposts'), factions: L('팩션 추천', 'Faction picks'), planets: L('행성', 'Planets'),
   superstore: L('슈퍼 스토어', 'Superstore'),
 };
 const SITE = L('HD2 필드 가이드', 'HD2 Field Guide');

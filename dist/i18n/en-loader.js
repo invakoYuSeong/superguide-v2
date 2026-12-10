@@ -76,6 +76,8 @@ const VIEW_SLICES = {
   enemy: { areas: ['area:enemies', 'area:gear', 'area:stratagems', 'area:factions'], names: ['names:stratagems', 'names:personal', 'names:factions', 'names:enemy-pages'] },
   'enemy-extra': { areas: ['area:enemies'], names: ['names:enemy-weapons'] },
   demolition: { areas: ['area:demolition', 'area:stratagems', 'area:gear', 'area:enemies'], names: ['names:stratagems', 'names:personal', 'names:objectives'] },
+  // Outposts: structure names (area:demolition) and the Anti-Air Emplacement (area:enemies).
+  outposts: { areas: ['area:demolition', 'area:enemies'], names: [] },
   factions: { areas: ['area:factions', 'area:enemies', 'area:stratagems', 'area:gear'], names: ['names:stratagems', 'names:personal', 'names:factions'] },
   planets: { areas: [], names: ['names:planets'] },
 };

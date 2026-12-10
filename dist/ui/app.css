@@ -1852,3 +1852,54 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
    thousands of pixels while scrolling down): a closer guess keeps the scrollbar steady. */
 @media (max-width: 560px) { .armor-passives > * { contain-intrinsic-size: auto 730px; } }
 .picker-list > .picker-item { content-visibility: auto; contain-intrinsic-size: auto 44px; }
+
+/* Outposts tab (2026-12-10): tier chips with the game's outpost icons in the faction colour, map cards, and the large map
+   in the side sheet that zooms and pans. */
+.op-tier-icon { display: inline-block; flex: none; background: var(--fc, var(--text-2)); -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; vertical-align: -4px; margin-right: 6px; }
+/* The Terminid nest icons in the game's yellow in both themes, the text keeping the faction colour (user request 2026-12-10). */
+[data-side="terminid"] .op-tier-icon { background: #ffc100; }
+.op-list { display: grid; gap: 22px; }
+.op-head { display: flex; align-items: center; font-size: 18px; letter-spacing: .02em; padding: 0 0 10px; }
+.op-head .faint { margin-left: 8px; font-weight: 600; }
+.op-grid { display: grid; grid-template-columns: repeat(auto-fill, var(--op-card)); gap: 10px;
+  /* The two rows of cards, the page head and the footer fit the window without scrolling (user request 2026-12-10): the
+     card's 3:2 picture (the south-east view) is half of what the window height leaves after them (about 660px), the
+     card 150 to 240px wide. */
+  --op-card: clamp(150px, calc((100dvh / var(--zoom) - 660px) * .75), 240px); }
+@container page (max-width: 560px) { .op-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.op-card { display: grid; align-content: start; text-decoration: none; color: inherit; overflow: hidden; padding: 0; border-color: var(--line); }
+.op-card:hover { border-color: var(--fc, var(--accent)); }
+.op-card img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: contain; background: #efe6d2; display: block; }
+.op-card-text { display: grid; gap: 4px; align-content: start; padding: 8px 10px 10px; }
+.op-card-text b { display: flex; align-items: center; font-size: 14.5px; }
+.op-card-text small { color: var(--text-2); font-size: 12.5px; line-height: 1.45; word-break: keep-all; }
+.op-card-text .badge { justify-self: start; }
+.op-obj { white-space: nowrap; }
+.op-step { display: inline-flex; gap: 4px; margin-left: auto; margin-right: 4px; }
+.sheet-top .sheet-top-button + .op-step { margin-left: 0; }
+.op-detail { display: grid; gap: 12px; }
+.op-detail h2 { display: flex; align-items: center; gap: 4px; font-size: 20px; }
+/* The view tabs with the zoom hint to their right (user request 2026-12-10). */
+.op-view-row { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+.op-view-row .note { margin: 0; flex: 1 1 260px; }
+/* The objectives sit under the map in a row and the map takes the full width (user requests 2026-12-10), as tall as
+   the window leaves after the header, title, view tabs, objectives and bottom padding (about 340px in the panel, 380px
+   in full screen, which keeps the other sheets' 1280px content width), so nothing scrolls (user requests 2026-12-10). */
+.op-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+.op-side { display: grid; gap: 8px; align-content: start; }
+.op-side-title { font-size: 14px; font-weight: 750; }
+/* At least 180px tall, so the zoom buttons stay reachable on a phone held sideways. Unzoomed, a swipe scrolls the sheet;
+   zoomed, it pans the map. */
+.op-map { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: #efe6d2; width: 100%; max-height: max(180px, calc(100dvh / var(--zoom) - 340px)); touch-action: pan-y; }
+.sheet.expanded .op-map { max-height: max(180px, calc(100dvh / var(--zoom) - 380px)); }
+.op-map.zoomed { touch-action: none; cursor: grab; }
+.op-map.dragging { cursor: grabbing; }
+.op-map:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.op-map img { width: 100%; height: 100%; object-fit: contain; display: block; transform-origin: 0 0; user-select: none; }
+.op-zoom { position: absolute; right: 8px; top: 8px; display: grid; gap: 4px; }
+.op-zoom .icon-button { background: var(--bg); border: 1px solid var(--line-strong); font-weight: 800; font-size: 18px; }
+.op-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.op-items a { display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: center; height: 100%; box-sizing: border-box; padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; color: inherit; }
+.op-items a:hover { border-color: var(--accent); }
+.op-items img { width: 36px; height: 36px; object-fit: contain; }
+.op-items small { display: block; }
