@@ -7,24 +7,19 @@ import { structures } from '../../data/demolition-data.js';
 import { pickerStructureImages, pickerEnemyImages } from '../../data/selector-images.js';
 import { num } from '../../core/explain.js';
 import { L } from '../../core/i18n.js';
-import { html, render, $, $$, icon } from '../dom.js';
+import { html, render, $, icon } from '../dom.js';
 import { demolitionTabs } from '../demolition-tabs.js';
-import { formatRoute } from '../../core/route.js';
 
 const structureById = new Map(structures.map(item => [item.id, item]));
 const byId = new Map(outposts.map(item => [item.id, item]));
 const SIDES = [['terminid', L('테르미니드', 'Terminids')], ['automaton', L('오토마톤', 'Automatons')], ['illuminate', L('일루미닛', 'Illuminate')]];
-// The game's names of the tiers (game strings: Stronghold, Heavy Nest, Fortress, Heavy Outpost); the Terminid top tier is
-// '최상급 둥지' in Korean, not the game's '거점' (user decision 2026-12-10).
-const TIER_NAMES = {
-  'bug-stronghold': L('최상급 둥지', 'Stronghold'), 'bug-heavy': L('상급 둥지', 'Heavy Nest'),
-  'bot-fortress': L('요새', 'Fortress'), 'bot-heavy': L('상급 전초기지', 'Heavy Outpost'), 'il-heavy': L('상급 전초기지', 'Heavy Outpost'),
-};
+// The game's names of the tiers (game strings: Stronghold, Fortress); the Terminid top tier is '최상급 둥지' in Korean, not
+// the game's '거점' (user decision 2026-12-10). Only these two tiers are shown, to save space (user decision 2026-12-10).
+const TIER_NAMES = { 'bug-stronghold': L('최상급 둥지', 'Stronghold'), 'bot-fortress': L('요새', 'Fortress') };
 const VARIANT_NAMES = { 'hive-world': L('하이브 월드', 'Hive World'), predator: L('프레데터 변종', 'Predator Strain') };
 const VIEW_NAMES = { plan: L('위에서', 'From above'), se: L('남동쪽', 'South-east'), n: L('북쪽', 'North'), e: L('동쪽', 'East'), s: L('남쪽', 'South'), w: L('서쪽', 'West'), nw: L('북서쪽', 'North-west') };
 const tierById = new Map(outpostTiers.map(item => [item.id, item]));
-// An outpost's address, keeping the tier chosen with the chips so the arrows stay within it.
-const outpostHref = id => formatRoute({ view: 'outposts', id, query: { t: state.tier || null } });
+const outpostHref = id => `#/outposts/${id}`;
 const titleOf = item => `${TIER_NAMES[item.tier]} ${item.n}`;
 const sideName = side => SIDES.find(([id]) => id === side)[1];
 
@@ -43,15 +38,7 @@ function objective([id, count]) {
 const tierIcon = (tier, size = 22) => html`<span class="op-tier-icon" style="--icon:url('${new URL(tierById.get(tier).icon, document.baseURI).href}');width:${size}px;height:${size}px" aria-hidden="true"></span>`;
 
 let root, ctx;
-const state = { tier: '', open: null, view: 'plan' };
-
-function chips() {
-  const count = tier => outposts.filter(item => !tier || item.tier === tier).length;
-  return html`<div class="chips op-tiers" role="group" aria-label="${L('전초기지 등급', 'Outpost tier')}">
-    <button class="chip" type="button" data-tier="" aria-pressed="${!state.tier}">${L('전체', 'All')} <span class="count">${count('')}</span></button>
-    ${outpostTiers.map(tier => html`<button class="chip" type="button" data-tier="${tier.id}" data-side="${tier.side}" aria-pressed="${state.tier === tier.id}">${tierIcon(tier.id)}<span class="faction-tag">${sideName(tier.side)}</span> ${TIER_NAMES[tier.id]} <span class="count">${count(tier.id)}</span></button>`)}
-  </div>`;
-}
+const state = { open: null, view: 'plan' };
 
 function card(item) {
   const [src, width, height] = item.thumb;
@@ -64,10 +51,9 @@ function card(item) {
 }
 
 function list() {
-  const shown = outpostTiers.filter(tier => !state.tier || tier.id === state.tier);
-  return shown.map(tier => {
+  return outpostTiers.map(tier => {
     const items = outposts.filter(item => item.tier === tier.id);
-    return html`<section><h2 class="picker-group op-head" data-side="${tier.side}">${tierIcon(tier.id, 20)}${sideName(tier.side)} · ${TIER_NAMES[tier.id]} <span class="faint">${items.length}</span></h2>
+    return html`<section><h2 class="picker-group op-head" data-side="${tier.side}">${tierIcon(tier.id, 26)}${sideName(tier.side)} · ${TIER_NAMES[tier.id]} <span class="faint">${items.length}</span></h2>
       <div class="op-grid">${items.map(card)}</div></section>`;
   });
 }
@@ -75,7 +61,7 @@ function list() {
 // The large view: the chosen picture inside a frame that zooms with the wheel or the + / − buttons and pans by dragging.
 function detail(item) {
   // The cards' order on the page: by tier, then by number within the tier (the data is in file-name order).
-  const order = outpostTiers.filter(tier => !state.tier || tier.id === state.tier).flatMap(tier => outposts.filter(o => o.tier === tier.id)),
+  const order = outpostTiers.flatMap(tier => outposts.filter(o => o.tier === tier.id)),
     at = order.indexOf(item);
   const prev = order[at - 1], next = order[at + 1];
   const view = item.views.find(v => v[0] === state.view) ?? item.views[0];
@@ -166,13 +152,9 @@ function openDetail(item, keepScroll = false) {
 }
 
 function syncUrl() {
-  ctx.replace({ view: 'outposts', id: state.open, query: { t: state.tier, v: state.open && state.view !== 'plan' ? state.view : null } });
+  ctx.replace({ view: 'outposts', id: state.open, query: { v: state.open && state.view !== 'plan' ? state.view : null } });
 }
 
-function renderPage() {
-  render($('#op-chips', root), chips());
-  render($('#op-list', root), list());
-}
 
 export function mount(container, context) {
   root = container; ctx = context;
@@ -180,23 +162,12 @@ export function mount(container, context) {
   render(root, html`<div class="page-head"><div><div class="eyebrow">Demolition</div><h1 class="sr-only">${L('전초기지', 'Outposts')}</h1>${demolitionTabs('outposts')}
       <p>${L('적 전초기지를 위에서 본 지도입니다. 목표 시설이 어디에 몇 개 있는지 보고, 시설을 누르면 부수는 방법으로 갑니다.', 'Maps of the enemy outposts from above. See where each objective stands and how many there are; pick one to see how to destroy it.')}</p></div>
     <span class="badge outline">${L(`전초기지 ${outposts.length}곳`, `${outposts.length} outposts`)}</span></div>
-    <div id="op-chips" style="margin-bottom:16px"></div>
     <div id="op-list" class="op-list"></div>`);
-  root.addEventListener('click', event => {
-    const chip = event.target.closest('[data-tier]');
-    if (!chip) return;
-    state.tier = chip.dataset.tier;
-    renderPage();
-    syncUrl();
-  });
+  render($('#op-list', root), list());
 }
 
 export function update(route) {
-  const tier = tierById.has(route.query.t) ? route.query.t : '';
   const item = byId.get(route.id) ?? null;
-  const changedTier = tier !== state.tier;
-  state.tier = tier;
-  if (changedTier || !$('#op-list', root).childElementCount) renderPage();
   if (item) {
     state.view = item.views.some(v => v[0] === route.query.v) ? route.query.v : 'plan';
     const fresh = state.open !== item.id;

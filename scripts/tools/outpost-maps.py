@@ -1,9 +1,9 @@
-"""Outposts page (a sub-tab of Demolition): the tactical maps of the enemy outposts (user request 2026-12-10: Outposts under Demolition,
-the heavy and top tiers first) from the HD2 project's HellDiview level viewer: a plan seen from above and quarter views
+"""Outposts page (a sub-tab of Demolition): the tactical maps of the enemy outposts (user request 2026-12-10: Outposts under Demolition;
+only the Terminid top-tier nests and the Automaton fortresses, to save space) from the HD2 project's HellDiview level viewer: a plan seen from above and quarter views
 of each outpost, drawn from the game's level files.
 
-Writes dist/assets/outposts/<level>.webp (plan, 1200 px), <level>_<view>.webp (quarter views, 1200 px),
-<level>-thumb.webp (plan, 400 px), the tier icons, and dist/data/outposts.js. Do not edit the outputs.
+Writes dist/assets/outposts/<level>.webp (plan, 1400 px), <level>_<view>.webp (quarter views, 1400 px),
+<level>-thumb.webp (plan, 480 px), the tier icons, and dist/data/outposts.js. Do not edit the outputs.
 
 Until the HD2 project sends the maps without their legend box (letter 2026-12-10 1557), the legend drawn in the bottom
 right corner (internal level names) is covered with the map's background colour; LEGEND_COVER switches that off.
@@ -23,17 +23,14 @@ from PIL import Image
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 
-FULL, THUMB = 1200, 400
+FULL, THUMB, QUALITY = 1400, 480, 82  # sharper than the first cut (user request 2026-12-10)
 LEGEND_COVER = True
 BACKGROUND = (239, 230, 210)  # the maps' paper colour
 LEGEND_EDGE = np.array([110, 100, 82])  # the legend box's outline
 # HellDiview category -> site tier id, side (faction) and the game HUD tier icon (HD2 tier_icons.py).
 TIERS = {
     "최상급 둥지": ("bug-stronghold", "terminid", "bug_4"),
-    "상급 둥지": ("bug-heavy", "terminid", "bug_3"),
     "요새": ("bot-fortress", "automaton", "bot_4"),
-    "상급 전초기지": ("bot-heavy", "automaton", "bot_3"),
-    "일루미닛 상급 전초기지": ("il-heavy", "illuminate", "il_3"),
 }
 # The objective named on the map -> the site's demolition structure, or an enemy page ('enemy:<id>').
 OBJECTS = {
@@ -86,7 +83,7 @@ def save(img, name, side):
     img = img.copy()
     img.thumbnail((side, side), Image.LANCZOS)
     path = out / f"{name}.webp"
-    img.save(path, "WEBP", quality=80, method=6)
+    img.save(path, "WEBP", quality=QUALITY, method=6)
     return [f"./assets/outposts/{path.name}", img.width, img.height]
 
 

@@ -1856,13 +1856,10 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 /* Outposts tab (2026-12-10): tier chips with the game's outpost icons in the faction colour, map cards, and the large map
    in the side sheet that zooms and pans. */
 .op-tier-icon { display: inline-block; flex: none; background: var(--fc, var(--text-2)); -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; vertical-align: -4px; margin-right: 6px; }
-.op-tiers .chip { gap: 4px; }
 /* The Terminid nest icons in the game's yellow in both themes, the text keeping the faction colour (user request 2026-12-10). */
 [data-side="terminid"] .op-tier-icon { background: #ffc100; }
-.op-tiers .chip[aria-pressed="true"] .op-tier-icon { background: var(--accent-ink); }
-.op-tiers .chip[aria-pressed="true"] .faction-tag { color: var(--accent-ink); }
 .op-list { display: grid; gap: 22px; }
-.op-head { display: flex; align-items: center; font-size: 13px; padding: 0 0 8px; }
+.op-head { display: flex; align-items: center; font-size: 18px; letter-spacing: .02em; padding: 0 0 10px; }
 .op-head .faint { margin-left: 8px; font-weight: 600; }
 .op-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .op-card { display: grid; text-decoration: none; color: inherit; overflow: hidden; padding: 0; border-color: var(--line); }
