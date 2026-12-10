@@ -1,14 +1,19 @@
-"""Personal weapon pictures from the HD2 project's 2D renders of the game models, in place of the wiki render (user
-request 2026-12-08: the G-8 Immolation from molotov_grenade, side view; 2026-12-10: the CE-96 Lasgun and the CQC-63
-Crysknife, which had no picture, from their game model renders, side view, the knife turned to lie like the other
-melee weapons; then the LAS-22 Shear and the BE-3 Hive too, the wiki's pictures of them being small).
+"""Personal weapon pictures from the HD2 project's 2D renders of the game models, in place of the wiki renders (user
+requests 2026-12-08: the G-8 Immolation; 2026-12-10: the new 8.0.0 weapons, then every primary, secondary and throwable).
+
+Rules (user 2026-12-10): a primary or secondary shows its game default attachments only, which is the HD2 project's
+weapon assembly render (render2d/무기조립/<entity>, the weapon's WeaponCustomization defaults); a weapon with no attachment
+node is complete as its body render (render2d/무기/<model>); melee weapons are turned to lie with the handle on the left
+as the wiki's did. A throwable keeps the composition of the picture the site showed (the wiki's) with the game render's
+view closest to it (silhouette and shading compared, then checked by eye). Weapons not listed keep their wiki picture
+until the HD2 project renders them (loose ammunition next to the gun, a missing underbarrel, folded fins, a top view).
 
 Each is cut to the object, turned if asked, scaled to at most 480 px and written over dist/assets/weapons/<id>.webp; its
 record in dist/data/weapon-images.js is replaced (or added in id order), marked "game": true so
 scripts/tools/fetch-weapon-images.py keeps it. A render found in none of the given folders is skipped.
 
 Usage: python -Xutf8 scripts/tools/weapon-game-renders.py [--only id,id] <render folder> [<render folder> ...]
-  --only: just these weapons (the 2D folder also holds a newer molotov render than the Immolation's), e.g. "C:/HD2/작업공간/고화질모델_20261130/render2d" (PNG) and "C:/HD2/소스/자료/게임시트/사이트용/2D_그림" (WebP)
+  the folder is the HD2 project's 2048 px originals, "C:/HD2/작업공간/고화질모델_20261130/render2d" (PNG)
 (requires Pillow with WebP)
 """
 
@@ -24,17 +29,109 @@ from PIL import Image
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 
 SIDE = 480
-# Site weapon id: its render (folder/model_view, without extension) and the turn in degrees (negative = clockwise).
+# Site weapon id: its render (folder/name_view, without extension) and the turn in degrees (negative = clockwise).
 GAME = {
-    "immolation": ("무기/molotov_grenade_side", 0),
+    "coyote": ("무기조립/assault_rifle_large_calibre_01_side", 0),
+    "liberator": ("무기조립/assault_rifle_side", 0),
+    "liberator-carbine": ("무기조립/assault_rifle_patriot_side", 0),
+    "liberator-concussive": ("무기조립/assault_rifle_exp_side", 0),
+    "liberator-legacy": ("무기조립/assault_rifle_legacy_side", 0),
+    "liberator-penetrator": ("무기조립/assault_rifle_ap_side", 0),
+    "pacifier": ("무기조립/assault_rifle_karbin_side", 0),
+    "suppressor": ("무기조립/assault_rifle_whisper_side", 0),
+    "tenderizer": ("무기조립/assault_rifle_rico_side", 0),
+    "one-two": ("무기조립/assault_rifle_grenadier_side", 0),
+    "blitzer": ("무기조립/arc_shotgun_side", 0),
+    "adjudicator": ("무기조립/battle_rifle_side", 0),
+    "exploding-crossbow": ("무기조립/crossbow_greyfax_side", 0),
     "lasgun": ("무기/0xf094af5abfe12731_side", 0),
-    # The render stands the knife up, blade on top; turned, the handle is on the left as the Machete's and Saber's.
+    "double-freedom": ("무기/shotgun_double_freedom_side", 0),
+    "torcher": ("무기조립/flamethrower_ripley_side", 0),
+    "evictor": ("무기조립/pump_grenade_launcher_side", 0),
+    "dominator": ("무기조립/jet_rifle_side", 0),
+    "sai": ("무기조립/laser_smg_blaster_side", 0),
+    "trident": ("무기조립/laser_shotgun_side", 0),
+    "sickle": ("무기조립/laser_rifle_long_side", 0),
+    "double-edge-sickle": ("무기조립/laser_rifle_long_hotshot_side", 0),
+    "shear": ("무기조립/laser_rifle_charge_side", 0),
+    "scythe": ("무기조립/laser_rifle_side", 0),
+    "smg": ("무기조립/smg_nacho_side", 0),
+    "shotgun": ("무기조립/shotgun_nacho_side", 0),
+    "assault-rifle": ("무기조립/assault_rifle_nacho_side", 0),
+    "knight": ("무기조립/smg_defender_side", 0),
+    "scorcher": ("무기조립/plasma_rifle_side", 0),
+    "purifier": ("무기조립/plasma_rifle_charge_side", 0),
+    "accelerator-rifle": ("무기조립/sniper_rifle_helghast_side", 0),
+    "amendment": ("무기조립/battle_rifle_ceremonial_side", 0),
+    "constitution": ("무기조립/bolt_action_rifle_side", 0),
+    "eruptor": ("무기조립/jet_rifle_phoenix_side", 0),
+    "hyena": ("무기조립/marksman_rifle_drake_side", 0),
+    "sightliner": ("무기조립/sniper_rifle_simo_side", 0),
+    "deadeye": ("무기조립/lever_action_rifle_01_side", 0),
+    "diligence": ("무기조립/marksman_rifle_vigilance_side", 0),
+    "diligence-counter-sniper": ("무기조립/marksman_rifle_vigilance_burst_side", 0),
+    "censor": ("무기조립/marksman_rifle_justice_side", 0),
+    "hot-shot-marksman-rifle": ("무기조립/marksman_rifle_shark_side", 0),
+    "breaker": ("무기조립/assault_shotgun_side", 0),
+    "breaker-incendiary": ("무기조립/assault_shotgun_incendiary_side", 0),
+    "breaker-spray-pray": ("무기조립/assault_shotgun_bir_side", 0),
+    "punisher": ("무기조립/pump_shotgun_side", 0),
+    "punisher-plasma": ("무기조립/pump_shotgun_plasma_side", 0),
+    "sweeper": ("무기조립/pump_shotgun_trench_side", 0),
+    "gallant": ("무기조립/smg_solvent_side", 0),
+    "reprimand": ("무기조립/smg_rhino_side", 0),
+    "defender": ("무기조립/personal_defense_weapon_side", 0),
+    "pummeler": ("무기조립/personal_defense_weapon_pepper_side", 0),
+    "smg-sta-11": ("무기조립/smg_helghast_side", 0),
+    "assault-rifle-sta-52": ("무기조립/assault_rifle_helghast_side", 0),
+    "variable": ("무기조립/volley_gun_side", 0),
+    "stun-lance": ("무기/stun_spear_side", -90),
+    "saber": ("무기/ceremonial_saber_side", -90),
+    "stun-baton": ("무기/electric_baton_side", -90),
+    "machete": ("무기/machete_side", -90),
+    "combat-hatchet": ("무기/hand_axe_side", -90),
     "crysknife": ("무기/0xc78fb856c54df9e3_side", -90),
-    # The wiki's pictures of these two are small (user request 2026-12-10: the newly received ones as game renders too).
-    # The Shear with its default heat sink and no other attachment (laser_rifle_charge_mag, user rule 2026-12-10: a weapon
-    # picture shows its default magazine; the scope may be left off).
-    "shear": ("무기조립/laser_rifle_charge_mag_side", 0),
+    "entrenchment-tool": ("무기/survival_shovel_side", -90),
+    "ultimatum": ("무기조립/pistol_cricket_side", 0),
+    "grenade-pistol": ("무기조립/grenade_pistol_side", 0),
+    "talon": ("무기조립/energy_revolver_side", 0),
+    "dagger": ("무기조립/laser_pistol_side", 0),
+    "pistol": ("무기조립/pistol_nacho_side", 0),
+    "stim-pistol": ("무기조립/stim_pistol_side", 0),
+    "verdict": ("무기조립/magnum_pistol_side", 0),
+    "redeemer": ("무기조립/automatic_pistol_side", 0),
+    "peacemaker": ("무기조립/standard_pistol_side", 0),
+    "missile-pistol": ("무기/smart_pistol_missile_side", 0),
+    "breacher": ("무기/hornet_pistol_side", 0),
+    "re-educator": ("무기조립/caustic_dart_gun_side", 0),
+    "senator": ("무기조립/revolver_pistol_side", 0),
+    "mist": ("무기조립/machine_pistol_bull_side", 0),
+    "crisper": ("무기조립/flamer_pistol_side", 0),
+    "warrant": ("무기조립/smart_pistol_side", 0),
+    "bolt-pistol": ("무기조립/pistol_shark_side", 0),
+    "loyalist": ("무기조립/plasma_pistol_side", 0),
     "hive": ("무기/0xe979a7ada13b26fd_side", 0),
+    "incendiary": ("무기/incendiary_grenade_side", 0),
+    "urchin": ("무기/sticky_stun_grenade_side", 0),
+    "caltrops": ("무기/caltrops_grenade_side", 0),
+    "high-explosive": ("무기/he_grenade_side", 0),
+    "thermite": ("무기/sticky_grenade_side", 0),
+    "incendiary-impact": ("무기/incendiary_impact_grenade_side", 0),
+    "pyrotech": ("무기/zipper_grenade_side_left", 0),
+    "impact": ("무기/impact_grenade_side", 0),
+    "stun": ("무기/flashbang_side", 0),
+    "smoke": ("무기/smoke_grenade_side", 0),
+    "arc": ("무기/arc_grenade_side", 0),
+    "gas": ("무기/gas_grenade_side", 0),
+    "giga-grenade": ("무기/at_explosive_grenade_side", 0),
+    "frag": ("무기/frag_grenade_side", 0),
+    "pineapple": ("무기/cluster_frag_grenade_side", 0),
+    "immolation": ("무기/molotov_grenade_side", 0),
+    "smokescreen": ("무기/impact_smoke_grenade_side", 0),
+    "shield": ("무기/energy_shield_grenade_bottom", 0),
+    "throwing-knife": ("무기/throwing_knife_side", 0),
+    "dynamite": ("무기/dynamite_side", 0),
+    "lure-mine": ("무기/luring_mine_back", 0),
 }
 
 root = pathlib.Path(__file__).resolve().parents[2]
