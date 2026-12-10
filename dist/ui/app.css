@@ -1128,11 +1128,9 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .mode-lines li b { color: var(--text); }
 
 /* --- Factions --------------------------------------------------------------------- */
-.faction-sides { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-.faction-side { all: unset; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 10px 16px 10px 10px; border: 1px solid var(--line); background: var(--surface); font-weight: 750; }
-.faction-side img { width: 28px; height: 28px; }
-.faction-side[aria-pressed="true"] { border-color: var(--fc); box-shadow: inset 0 -3px 0 var(--fc); }
-.faction-side:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* The faction switch is a segmented control like the planet tabs, keeping the faction icons (user request 2026-12-10). */
+.faction-sides { margin-bottom: 12px; }
+.faction-side img { width: 20px; height: 20px; }
 .strat-recs { padding: 16px 18px; display: grid; gap: 10px; margin: 0 0 14px; border-left: 3px solid var(--fc); }
 .panel.strat-recs > summary h2 { font-size: 18px; }
 .panel.strat-recs[open] > summary { margin-bottom: 0; }
