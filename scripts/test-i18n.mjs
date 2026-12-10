@@ -56,7 +56,7 @@ for (const [area, entries] of Object.entries(areas)) for (const text of Object.k
 ok(L('가', 'a') === '가' && T('차저') === '차저', 'Korean is the default and T leaves text alone');
 // The per-view English loader must give exactly en.js's dictionary, whichever screens are opened in whatever order.
 setLang('en');
-const VIEWS = ['warbonds', 'warbond-sheet', 'superstore', 'arsenal', 'gear', 'gear-armor', 'gear-boosters', 'gear-loadout', 'enemy', 'enemy-extra', 'demolition', 'factions', 'planets'];
+const VIEWS = ['warbonds', 'warbond-sheet', 'superstore', 'arsenal', 'gear', 'gear-armor', 'gear-boosters', 'gear-loadout', 'enemy', 'enemy-extra', 'demolition', 'outposts', 'factions', 'planets'];
 let freshLoaders = 0;
 // A new copy of the loader has its own memory of loaded slices but fills the same dictionary.
 const freshLoader = () => import(`../dist/i18n/en-loader.js?fresh=${++freshLoaders}`);

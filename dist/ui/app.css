@@ -1852,3 +1852,34 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
    thousands of pixels while scrolling down): a closer guess keeps the scrollbar steady. */
 @media (max-width: 560px) { .armor-passives > * { contain-intrinsic-size: auto 730px; } }
 .picker-list > .picker-item { content-visibility: auto; contain-intrinsic-size: auto 44px; }
+
+/* Outposts tab (2026-12-10): tier chips with the game's outpost icons in the faction colour, map cards, and the large map
+   in the side sheet that zooms and pans. */
+.op-tier-icon { display: inline-block; flex: none; background: var(--fc, var(--text-2)); -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; vertical-align: -4px; margin-right: 6px; }
+.op-tiers .chip { gap: 4px; }
+.op-tiers .chip[aria-pressed="true"] .op-tier-icon { background: var(--accent-ink); }
+.op-tiers .chip[aria-pressed="true"] .faction-tag { color: var(--accent-ink); }
+.op-list { display: grid; gap: 22px; }
+.op-head { display: flex; align-items: center; font-size: 13px; padding: 0 0 8px; }
+.op-head .faint { margin-left: 8px; font-weight: 600; }
+.op-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.op-card { display: grid; text-decoration: none; color: inherit; overflow: hidden; padding: 0; border-color: var(--line); }
+.op-card:hover { border-color: var(--fc, var(--accent)); }
+.op-card img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: #efe6d2; display: block; }
+.op-card-text { display: grid; gap: 4px; padding: 8px 10px 10px; }
+.op-card-text b { display: flex; align-items: center; font-size: 14.5px; }
+.op-card-text small { color: var(--text-2); font-size: 12.5px; }
+.op-card-text .badge { justify-self: start; }
+.op-step { display: inline-flex; gap: 4px; margin-left: auto; margin-right: 4px; }
+.op-detail { display: grid; gap: 12px; }
+.op-detail h2 { display: flex; align-items: center; gap: 4px; font-size: 20px; }
+.op-map { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: #efe6d2; aspect-ratio: 1; width: min(100%, 72vh); justify-self: center; touch-action: none; cursor: grab; }
+.op-map.dragging { cursor: grabbing; }
+.op-map img { width: 100%; height: 100%; object-fit: contain; display: block; transform-origin: 0 0; user-select: none; }
+.op-zoom { position: absolute; right: 8px; top: 8px; display: grid; gap: 4px; }
+.op-zoom .icon-button { background: var(--bg); border: 1px solid var(--line-strong); font-weight: 800; font-size: 18px; }
+.op-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.op-items a { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; color: inherit; }
+.op-items a:hover { border-color: var(--accent); }
+.op-items img { width: 40px; height: 40px; object-fit: contain; }
+.op-items small { display: block; }
