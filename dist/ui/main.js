@@ -74,6 +74,15 @@ const sheet = $('#sheet');
 const sheetBody = $('#sheet-body');
 let onSheetClose = null;
 let onSheetCollapse = null;
+// Back closes a sheet that opened without a history entry of its own (2D pictures, part info, ...; user request
+// 2026-12-10: phones close sheets with Back, which went back a page). Such a sheet, opened by a click or key press
+// outside a route change, pushes an entry with the same address; Back pops it and closes the sheet, any other close pops
+// it and keeps the address the sheet closed with (a pick made in it, like the loadout's, stays). A sheet a route opens,
+// at once or after loading (item details, an armor set, an outpost), already has its entry and pushes none.
+const USER_EVENTS = new Set(['click', 'keydown', 'keyup', 'pointerup', 'touchend', 'change', 'input', 'submit']);
+let routing = false;        // true while handle() hands a route to its view
+let sheetMark = 0;          // the entry the open sheet pushed, 0 when none
+let closingByRoute = false; // the sheet closes because the view changed: its entry stays
 // keepScroll: refresh an open sheet in place (e.g. after a setting inside it changes).
 export function openSheet(content, { wide = false, expanded = false, onClose = null, onCollapse = null, label = '', keepScroll = false } = {}) {
   const scrollTop = keepScroll ? sheetBody.scrollTop : 0;
@@ -84,16 +93,39 @@ export function openSheet(content, { wide = false, expanded = false, onClose = n
   if (label) sheet.setAttribute('aria-label', label);
   onSheetClose = onClose;
   onSheetCollapse = onCollapse;
-  if (!sheet.open) sheet.showModal();
+  if (!sheet.open) {
+    closingByRoute = false; // a close the view switch started is over once a sheet opens again
+    sheetMark = !routing && USER_EVENTS.has(window.event?.type) ? Date.now() : 0;
+    if (sheetMark) history.pushState({ sheetMark }, '');
+    sheet.showModal();
+  }
   sheetBody.scrollTop = scrollTop;
 }
 export const closeSheet = () => sheet.open && sheet.close();
+// A link inside such a sheet replaces its entry instead of leaving it behind as a dead Back step.
+sheet.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#/"]');
+  if (!link || !sheetMark || history.state?.sheetMark !== sheetMark || event.ctrlKey || event.metaKey || event.shiftKey || event.button) return;
+  event.preventDefault();
+  sheetMark = 0;
+  ctx.go(parseRoute(link.getAttribute('href')), { replace: true });
+});
+window.addEventListener('popstate', () => {
+  if (sheet.open && sheetMark && history.state?.sheetMark !== sheetMark) { sheetMark = 0; sheet.close(); }
+});
 // The dialog fires 'close' a moment after close(). When a view switch closes the sheet, the next
 // view may already have reopened it with its own handler by then: an event that arrives while the
 // sheet is open belongs to the earlier sheet and must not run the new handler.
 const sheetClosed = () => {
   if (sheet.open) return;
+  const mark = sheetMark, byRoute = closingByRoute;
+  sheetMark = 0; closingByRoute = false;
   const done = onSheetClose; onSheetClose = null; done?.();
+  if (mark && !byRoute && history.state?.sheetMark === mark) {
+    const keep = location.hash;
+    addEventListener('popstate', () => { if (location.hash !== keep) history.replaceState(history.state, '', keep); }, { once: true });
+    history.back();
+  }
 };
 sheet.addEventListener('close', sheetClosed);
 // Chromium can fire only 'toggle' (no 'close') when a mouse click closes the dialog: handle both,
@@ -178,15 +210,18 @@ async function handle() {
   current = { view: route.view, module, route };
   if (switched) {
     onSheetClose = null; // the leaving view's close handler must not navigate
+    if (sheet.open) closingByRoute = true;
     closeSheet();
     // A fresh container per visit, so a view's listeners never pile up.
     const container = document.createElement('div');
     root.replaceChildren(container);
-    module.mount(container, ctx);
+    routing = true;
+    try { module.mount(container, ctx); } finally { routing = false; }
     window.scrollTo({ top: 0 });
     track(route.view);
   }
-  module.update(route);
+  routing = true;
+  try { module.update(route); } finally { routing = false; }
   prefetchBlast();
 }
 window.addEventListener('hashchange', () => handle().catch(console.error));
