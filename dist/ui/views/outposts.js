@@ -38,7 +38,9 @@ function objective([id, count]) {
 const tierIcon = (tier, size = 22) => html`<span class="op-tier-icon" style="--icon:url('${new URL(tierById.get(tier).icon, document.baseURI).href}');width:${size}px;height:${size}px" aria-hidden="true"></span>`;
 
 let root, ctx;
-const state = { open: null, view: 'plan' };
+// expanded: the sheet in full screen, kept while one moves between outposts (as the gear and enemy sheets, user request
+// 2026-12-10); Esc or the button returns to the panel.
+const state = { open: null, view: 'plan', expanded: false };
 
 function card(item) {
   const [src, width, height] = item.thumb;
@@ -66,18 +68,21 @@ function detail(item) {
   const prev = order[at - 1], next = order[at + 1];
   const view = item.views.find(v => v[0] === state.view) ?? item.views[0];
   return html`<div class="sheet-top"><span>${sideName(item.side)} · ${L('전초기지', 'Outpost')}</span>
+      <button class="button ghost item-detail-toggle sheet-top-button" type="button" data-op-expand aria-expanded="${String(state.expanded)}">
+        <span class="item-detail-expand">${icon('expand', 16)} ${L('전체 화면', 'Full screen')}</span>
+        <span class="item-detail-collapse">${icon('collapse', 16)} ${L('패널로 돌아가기', 'Back to panel')}</span></button>
       <span class="op-step">${prev ? html`<a class="icon-button" href="${outpostHref(prev.id)}" aria-label="${L('이전 전초기지', 'Previous outpost')}" title="${L('이전 전초기지', 'Previous outpost')}">${icon('back', 18)}</a>` : ''}${next ? html`<a class="icon-button" href="${outpostHref(next.id)}" aria-label="${L('다음 전초기지', 'Next outpost')}" title="${L('다음 전초기지', 'Next outpost')}">${icon('arrow', 18)}</a>` : ''}</span>
       <button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
     <div class="sheet-content op-detail" data-side="${item.side}">
       <h2 id="sheet-title">${tierIcon(item.tier, 26)}${titleOf(item)}${item.variant ? html` <span class="badge outline">${VARIANT_NAMES[item.variant]}</span>` : ''}</h2>
-      ${item.views.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('구도', 'View')}">${item.views.map(([v]) => html`<button type="button" data-op-view="${v}" aria-pressed="${v === view[0]}">${v === 'plan' ? L('평면도', 'Plan') : VIEW_NAMES[v]}</button>`)}</div>` : ''}
+      <div class="op-view-row">${item.views.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('구도', 'View')}">${item.views.map(([v]) => html`<button type="button" data-op-view="${v}" aria-pressed="${v === view[0]}">${v === 'plan' ? L('평면도', 'Plan') : VIEW_NAMES[v]}</button>`)}</div>` : ''}
+        <p class="note">${L('휠이나 + / − 로 확대하고, 끌어서 옮깁니다. 지도의 번호와 표시는 목표 시설의 자리입니다.', 'Zoom with the wheel or + / −, drag to move. The numbered marks on the map are where the objectives stand.')}</p></div>
       <div class="op-body">
         <div class="op-map" data-op-map style="aspect-ratio:${view[2]} / ${view[3]}"><img src="${view[1]}" alt="${titleOf(item)} · ${view[0] === 'plan' ? L('평면도', 'Plan') : VIEW_NAMES[view[0]]}" width="${view[2]}" height="${view[3]}" decoding="async" draggable="false">
           <div class="op-zoom"><button class="icon-button" type="button" data-op-zoom="in" aria-label="${L('확대', 'Zoom in')}" title="${L('확대', 'Zoom in')}">+</button><button class="icon-button" type="button" data-op-zoom="out" aria-label="${L('축소', 'Zoom out')}" title="${L('축소', 'Zoom out')}">−</button><button class="icon-button" type="button" data-op-zoom="fit" aria-label="${L('맞춤', 'Fit')}" title="${L('맞춤', 'Fit')}">${icon('expand', 16)}</button></div></div>
         <aside class="op-side">
           <h3 class="op-side-title">${L('목표 시설', 'Objectives')}</h3>
           <ul class="op-items">${item.items.map(objective).map(o => html`<li><a href="${o.href}">${o.image ? html`<img src="${o.image}" alt="" width="40" height="40" loading="lazy" decoding="async">` : ''}<span><b>${o.name}</b> <span class="num">×${num(o.count)}</span>${o.force ? html`<small class="faint">${L(`철거력 ${o.force}`, `Demolition force ${o.force}`)}</small>` : ''}</span><span aria-hidden="true">→</span></a></li>`)}</ul>
-          <p class="note">${L('휠이나 + / − 로 확대하고, 끌어서 옮깁니다. 지도의 번호와 표시는 목표 시설의 자리입니다.', 'Zoom with the wheel or + / −, drag to move. The numbered marks on the map are where the objectives stand.')}</p>
         </aside>
       </div>
     </div>`;
@@ -108,7 +113,8 @@ function bindSheet() {
   sheet.addEventListener('click', event => {
     if (!mine()) return;
     const tab = event.target.closest('[data-op-view]'), zoomButton = event.target.closest('[data-op-zoom]');
-    if (tab) { state.view = tab.dataset.opView; openDetail(byId.get(state.open), true); syncUrl(); }
+    if (event.target.closest('[data-op-expand]')) setExpanded(!state.expanded);
+    else if (tab) { state.view = tab.dataset.opView; openDetail(byId.get(state.open), true); syncUrl(); }
     else if (zoomButton) {
       const frame = sheet.querySelector('[data-op-map]'), w = frame.clientWidth / 2, h = frame.clientHeight / 2;
       if (zoomButton.dataset.opZoom === 'fit') Object.assign(zoom, { scale: 1, x: 0, y: 0 });
@@ -149,10 +155,17 @@ function bindSheet() {
 
 function openDetail(item, keepScroll = false) {
   Object.assign(zoom, { scale: 1, x: 0, y: 0 });
-  ctx.openSheet(detail(item), { wide: true, keepScroll, label: L(`${titleOf(item)} 전술 지도`, `${titleOf(item)} tactical map`), onClose: () => {
-    state.open = null; state.view = 'plan';
+  ctx.openSheet(detail(item), { wide: true, expanded: state.expanded, keepScroll, label: L(`${titleOf(item)} 전술 지도`, `${titleOf(item)} tactical map`), onClose: () => {
+    state.open = null; state.view = 'plan'; state.expanded = false;
     syncUrl();
-  } });
+  }, onCollapse: () => setExpanded(false) });
+}
+function setExpanded(on) {
+  state.expanded = on;
+  const sheet = document.getElementById('sheet');
+  sheet.classList.toggle('expanded', on);
+  sheet.querySelector('[data-op-expand]')?.setAttribute('aria-expanded', String(on));
+  applyZoom(sheet.querySelector('[data-op-map]'));
 }
 
 function syncUrl() {
