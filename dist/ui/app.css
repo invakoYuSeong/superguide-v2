@@ -1883,10 +1883,9 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .op-view-row .note { margin: 0; flex: 1 1 260px; }
 /* The map and the objectives side by side, the map taking the width left beside a 260px objectives column and as tall
    as the window leaves (the header, title, view tabs and bottom padding take about 224px in the panel, 270px in full
-   screen), so nothing scrolls (user requests 2026-12-10); full screen uses up to 1680px of width; one column on a
-   narrow page. */
+   screen), so nothing scrolls (user requests 2026-12-10); full screen keeps the other sheets' 1280px content width;
+   one column on a narrow page. */
 .op-body { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; align-items: start; }
-.sheet.expanded > .sheet-body > .op-detail { width: min(100%, 1680px); }
 .op-side { display: grid; gap: 8px; align-content: start; }
 .op-side-title { font-size: 14px; font-weight: 750; }
 @container page (max-width: 820px) { .op-body { grid-template-columns: minmax(0, 1fr); } }
