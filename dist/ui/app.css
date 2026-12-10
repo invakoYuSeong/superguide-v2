@@ -1796,6 +1796,19 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .anatomy-facts dd > b { font: 800 20px/1.2 var(--cond); }
 .anatomy-facts dd small { display: block; color: var(--text-3); font: 500 12.5px/1.4 inherit; }
 .anatomy-facts dd p { margin: 6px 0 0; font-size: 13px; color: var(--text-2); line-height: 1.5; }
+/* Phones: the part's numbers two to a row without their explanations, which a button opens (one column then; user
+   request 2026-12-10: the part info sheet was a long column of cards). */
+.anatomy-tips-toggle { display: none; margin-top: 14px; }
+.anatomy-tips-toggle[aria-expanded="false"] .anatomy-tips-hide, .anatomy-tips-toggle[aria-expanded="true"] .anatomy-tips-show { display: none; }
+@container page (max-width: 560px) {
+  .anatomy-tips-toggle { display: inline-flex; }
+  .anatomy-tips-toggle + .anatomy-facts { margin-top: 8px; }
+  .anatomy-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .anatomy-facts > div { padding: 8px 10px; }
+  .anatomy-facts dd > b { font-size: 18px; }
+  .anatomy-facts:not(.show-tips) dd p { display: none; }
+  .anatomy-facts.show-tips { grid-template-columns: minmax(0, 1fr); }
+}
 /* Phones: smaller photos so more of the row shows before the table scrolls sideways. */
 @container page (max-width: 600px) {
   .enemy-part-table { min-width: 720px; font-size: 13px; }
