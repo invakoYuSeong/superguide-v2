@@ -66,6 +66,7 @@ function detail(item) {
   const order = outpostTiers.flatMap(tier => outposts.filter(o => o.tier === tier.id)),
     at = order.indexOf(item);
   const prev = order[at - 1], next = order[at + 1];
+  // The plan button sits last among the view tabs (user request 2026-12-10); it is still the view a sheet opens on.
   const view = item.views.find(v => v[0] === state.view) ?? item.views[0];
   return html`<div class="sheet-top"><span>${sideName(item.side)} · ${L('전초기지', 'Outpost')}</span>
       <button class="button ghost item-detail-toggle sheet-top-button" type="button" data-op-expand aria-expanded="${String(state.expanded)}">
@@ -75,8 +76,8 @@ function detail(item) {
       <button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
     <div class="sheet-content op-detail" data-side="${item.side}">
       <h2 id="sheet-title">${tierIcon(item.tier, 26)}${titleOf(item)}${item.variant ? html` <span class="badge outline">${VARIANT_NAMES[item.variant]}</span>` : ''}</h2>
-      <div class="op-view-row">${item.views.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('구도', 'View')}">${item.views.map(([v]) => html`<button type="button" data-op-view="${v}" aria-pressed="${v === view[0]}">${v === 'plan' ? L('평면도', 'Plan') : VIEW_NAMES[v]}</button>`)}</div>` : ''}
-        <p class="note">${L('휠이나 + / − 로 확대하고, 끌어서 옮깁니다. 지도의 번호와 표시는 목표 시설의 자리입니다.', 'Zoom with the wheel or + / −, drag to move. The numbered marks on the map are where the objectives stand.')}</p></div>
+      <div class="op-view-row">${item.views.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('구도', 'View')}">${[...item.views.filter(([v]) => v !== 'plan'), ...item.views.filter(([v]) => v === 'plan')].map(([v]) => html`<button type="button" data-op-view="${v}" aria-pressed="${v === view[0]}">${v === 'plan' ? L('평면도', 'Plan') : VIEW_NAMES[v]}</button>`)}</div>` : ''}
+        <p class="note">${L('휠이나 + / − 로 확대하고, 끌어서 옮깁니다.', 'Zoom with the wheel or + / −, drag to move.')}</p></div>
       <div class="op-body">
         <div class="op-map" data-op-map style="aspect-ratio:${view[2]} / ${view[3]}"><img src="${view[1]}" alt="${titleOf(item)} · ${view[0] === 'plan' ? L('평면도', 'Plan') : VIEW_NAMES[view[0]]}" width="${view[2]}" height="${view[3]}" decoding="async" draggable="false">
           <div class="op-zoom"><button class="icon-button" type="button" data-op-zoom="in" aria-label="${L('확대', 'Zoom in')}" title="${L('확대', 'Zoom in')}">+</button><button class="icon-button" type="button" data-op-zoom="out" aria-label="${L('축소', 'Zoom out')}" title="${L('축소', 'Zoom out')}">−</button><button class="icon-button" type="button" data-op-zoom="fit" aria-label="${L('맞춤', 'Fit')}" title="${L('맞춤', 'Fit')}">${icon('expand', 16)}</button></div></div>
@@ -177,7 +178,7 @@ export function mount(container, context) {
   root = container; ctx = context;
   bindSheet();
   render(root, html`<div class="page-head"><div><div class="eyebrow">Demolition</div><h1 class="sr-only">${L('전초기지', 'Outposts')}</h1>${demolitionTabs('outposts')}
-      <p>${L('적 전초기지를 위에서 본 지도입니다. 목표 시설이 어디에 몇 개 있는지 보고, 시설을 누르면 부수는 방법으로 갑니다.', 'Maps of the enemy outposts from above. See where each objective stands and how many there are; pick one to see how to destroy it.')}</p></div>
+      <p>${L('적 전초기지를 위에서 본 지도입니다. 목표 시설이 어디에 몇 개 있는지 보고, 시설을 누르면 철거 탭으로 이동합니다.', 'Maps of the enemy outposts from above. See where each objective stands and how many there are; pick one to open it in the Demolition tab.')}</p></div>
     <span class="badge outline">${L(`전초기지 ${outposts.length}곳`, `${outposts.length} outposts`)}</span></div>
     <div id="op-list" class="op-list"></div>`);
   render($('#op-list', root), list());
