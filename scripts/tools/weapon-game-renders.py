@@ -1,7 +1,7 @@
 """Personal weapon pictures from the HD2 project's 2D renders of the game models, in place of the wiki render (user
 request 2026-12-08: the G-8 Immolation from molotov_grenade, side view; 2026-12-10: the CE-96 Lasgun and the CQC-63
 Crysknife, which had no picture, from their game model renders, side view, the knife turned to lie like the other
-melee weapons).
+melee weapons; then the LAS-22 Shear and the BE-3 Hive too, the wiki's pictures of them being small).
 
 Each is cut to the object, turned if asked, scaled to at most 480 px and written over dist/assets/weapons/<id>.webp; its
 record in dist/data/weapon-images.js is replaced (or added in id order), marked "game": true so
@@ -30,6 +30,9 @@ GAME = {
     "lasgun": ("무기/0xf094af5abfe12731_side", 0),
     # The render stands the knife up, blade on top; turned, the handle is on the left as the Machete's and Saber's.
     "crysknife": ("무기/0xc78fb856c54df9e3_side", -90),
+    # The wiki's pictures of these two are small (user request 2026-12-10: the newly received ones as game renders too).
+    "shear": ("무기/laser_rifle_charge_side", 0),
+    "hive": ("무기/0xe979a7ada13b26fd_side", 0),
 }
 
 root = pathlib.Path(__file__).resolve().parents[2]
