@@ -50,6 +50,9 @@ OBJECTS = {
 }
 # Variants shown on the site: only those with a name the site already uses (hive world: the game's; predator: the faction page's).
 VARIANTS = {"하이브 월드": "hive-world", "프레데터": "predator"}
+# Left out to save space (user decision 2026-12-10): near copies of another top-tier nest, with the main bug holes in
+# the same places.
+SKIP = {"bug_city_outpost_stronghold_01", "bug_nature_outpost_stronghold_hiveworld_01"}
 VIEWS = {"남동": "se", "북": "n", "동": "e", "남": "s", "서": "w", "북서": "nw"}
 
 site = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else sys.exit(__doc__)
@@ -93,6 +96,8 @@ for level_id, m in sorted(maps.items(), key=lambda kv: kv[1][0]):
         continue
     tier, side, _ = TIERS[m[2]]
     stem = pathlib.Path(m[0]).stem
+    if stem in SKIP:
+        continue
     items = []
     for part in m[1].split(", "):
         name, count = part.rsplit(" ", 1)
