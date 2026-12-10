@@ -234,8 +234,8 @@ export const warbonds = [
     "price": 700,
     "creditClaim": 200,
     "creditClaimStatus": "confirmed",
-    "allPages": null,
-    "allPagesStatus": "미확인",
+    "allPages": 160,
+    "allPagesStatus": "confirmed",
     "totalCost": 481,
     "totalStatus": "confirmed",
     "itemCount": 16,
@@ -243,8 +243,8 @@ export const warbonds = [
     "cover": "Helldrivers Essential Warbond Cover.png",
     "board": {"cols":3,"rows":5},
     "source": "https://helldivers.wiki.gg/wiki/Helldrivers_Essential_Warbond",
-    "revision": 143613,
-    "revisionTimestamp": "2026-12-08T18:37:45Z",
+    "revision": 143950,
+    "revisionTimestamp": "2026-12-09T19:34:18Z",
     "pages": [
       {
         "number": 1,
@@ -267,16 +267,16 @@ export const warbonds = [
       },
       {
         "number": 2,
-        "unlock": null,
-        "unlockStatus": "미확인",
-        "unlockSource": null,
+        "unlock": 160,
+        "unlockStatus": "confirmed",
+        "unlockSource": "template",
         "cost": 264,
         "costStatus": "confirmed",
         "layoutStatus": "confirmed",
         "items": [
           {"name":"KDM-73 Dragoon","type":"Helmet","kind":"helmet","col":1,"row":1,"colspan":1,"rowspan":2,"image":"KDM-73 Dragoon Helmet Render.png","cost":45,"costStatus":"confirmed"},
           {"name":"BE-3 Hive","type":"Throwable","kind":"throwable","col":2,"row":1,"colspan":2,"rowspan":2,"image":"BE-3 Hive Throwable Icon.png","cost":45,"costStatus":"confirmed","ref":{"view":"gear","id":"hive"}},
-          {"name":"Helldriver","ko":"헬드라이버","type":"Title","kind":"title","col":1,"row":3,"colspan":1,"rowspan":1,"image":"Helldriver Title Icon.svg","cost":20,"costStatus":"confirmed"},
+          {"name":"Helldriver","ko":"헬드라이버","type":"Title","kind":"title","col":1,"row":3,"colspan":1,"rowspan":1,"image":"Helldriver Title Icon.png","cost":20,"costStatus":"confirmed"},
           {"name":"Podium of Prosperity","ko":"번영의 연단","type":"Cape","kind":"cape","col":2,"row":3,"colspan":1,"rowspan":2,"image":"Podium of Prosperity Cape Render.png","cost":25,"costStatus":"confirmed"},
           {"name":"KDM-73 Dragoon","type":"Medium Armor","kind":"armor","col":3,"row":3,"colspan":1,"rowspan":2,"image":"KDM-73 Dragoon Armor Render.png","weight":"medium","cost":55,"costStatus":"confirmed"},
           {"name":"FRV Support: Supply","ko":"고속 정찰 차량 지원: 보급","type":"Booster","kind":"booster","col":1,"row":4,"colspan":1,"rowspan":2,"image":"FRV Support Supply Booster Icon.svg","cost":55,"costStatus":"confirmed"},
@@ -2265,7 +2265,6 @@ export const warbonds = [
 ];
 
 export const warbondDiscrepancies = [
-  {"warbondId":"helldrivers","warbond":"Helldrivers Essential Warbond","page":2,"item":null,"field":"unlock","template":null,"code":"unlock-missing"},
   {"warbondId":"ironclad-democracy","warbond":"Ironclad Democracy Premium Warbond","page":3,"item":null,"field":"unlock","template":225,"infobox":360,"code":"unlock-vs-all-pages"},
   {"warbondId":"exo-experts","warbond":"Exo Experts Premium Warbond","page":2,"item":null,"field":"unlock","template":"Unknown","code":"unlock-missing"},
   {"warbondId":"entrenched-division","warbond":"Entrenched Division Premium Warbond","page":2,"item":null,"field":"unlock","template":"Unknown","code":"unlock-missing"},
