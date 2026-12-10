@@ -31,7 +31,9 @@ GAME = {
     # The render stands the knife up, blade on top; turned, the handle is on the left as the Machete's and Saber's.
     "crysknife": ("무기/0xc78fb856c54df9e3_side", -90),
     # The wiki's pictures of these two are small (user request 2026-12-10: the newly received ones as game renders too).
-    "shear": ("무기/laser_rifle_charge_side", 0),
+    # The Shear with its default heat sink and no other attachment (laser_rifle_charge_mag, user rule 2026-12-10: a weapon
+    # picture shows its default magazine; the scope may be left off).
+    "shear": ("무기조립/laser_rifle_charge_mag_side", 0),
     "hive": ("무기/0xe979a7ada13b26fd_side", 0),
 }
 
