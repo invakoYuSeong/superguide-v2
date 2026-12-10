@@ -17,8 +17,7 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
     smoke: '연막을 펼치는 장비입니다. 적에게 주는 피해를 확인하지 못해 처치 횟수는 계산하지 않습니다.',
     smokescreen: '연막을 펼치는 장비입니다. 적에게 주는 피해를 확인하지 못해 처치 횟수는 계산하지 않습니다.',
     shield: '방어막을 만드는 장비로, 처치 횟수는 계산하지 않습니다.',
-    // Game 8.0.0 (2026-12-09): the Hive's micro missiles and the Crysknife's damage are not in the data.
-    hive: '던지면 초소형 미사일을 쏘는데, 미사일의 피해와 개수를 확인하지 못해 계산하지 않습니다.',
+    // Game 8.0.0 (2026-12-09): the Crysknife's damage is not in the data.
     crysknife: '피해량이 아직 확인되지 않아 계산하지 않습니다.',
   };
   const makeMode = (weapon, stats, id = 'standard', name = '기본 사격', magazine = weapon.magazine) => {
@@ -81,12 +80,24 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
       note: beam ? '광선을 같은 부위에 계속 비출 때 걸리는 시간입니다. 광선이 쌓는 점화 수치가 적의 점화 기준치에 도달하면 불이 붙고, 그때부터 화상이 적의 화염 피해 배율을 곱해 본체 체력에 초당 100씩 들어갑니다. 발사 전 예열 시간은 더하고, 방열판 교체 시간은 넣지 않습니다.'
         : '불길을 같은 부위에 계속 맞힐 때 걸리는 시간입니다. 초당 피해는 불길이 모두 닿을 때의 값이라 실제로는 더 걸릴 수 있습니다. 불길이 쌓는 점화 수치가 적의 점화 기준치에 도달하면 불이 붙고, 그때부터 화상이 본체 체력에 초당 100씩 들어갑니다. 불길과 화상 모두 적의 화염 피해 배율을 곱합니다. 발사 전 점화 시간은 더하고, 재장전 시간은 넣지 않습니다.',
       modes: [{
-        id: 'standard', name: beam ? '광선 유지' : '불길 유지', standard: dps, durable, ap: weapon.ap,
+        id: 'standard', name: weapon.id === 'shear' ? '표준 방열판' : beam ? '광선 유지' : '불길 유지', standard: dps, durable, ap: weapon.ap,
         explosion: 0, explosionDurable: 0, explosionAp: 0, innerRadius: null, radius: null, delivery: weapon.delivery, unit: '초', magazine: null, ammoPerShot: 1,
         stream: { ...(beam ? {} : { fire: true }), burn: ignite ? BURN : null, ...(ignite ? { ignite } : {}),
           ...(Number.isFinite(seconds) ? { capacity: { kind: beam ? 'heat' : 'fuel', seconds } } : {}), ...(warmUp ? { warmUp } : {}) },
-      }],
+      }, ...(weapon.id === 'shear' ? [shearRapid(weapon)] : [])],
     };
+  };
+  // The Shear's Rapid Heatsink magazine (wiki datamine 2026-12-10, LAS-22 RAPID HEATSINK_B: 350 / 200, AP 4, Fire 1.5);
+  // how long it lasts before overheating is not in the data, so no heat limit.
+  const shearRapid = weapon => {
+    const beam = weapon.variants.find(v => v.id === 'beam-las-22-rapid-heatsink-b');
+    const record = data.damage[data.beam['LAS-22 RAPID HEATSINK_B']?.damage_id];
+    const slot = [1, 2, 3].find(n => record?.[`Status_Name_${n}`] === 'Fire');
+    if (!beam || !slot) throw new Error('shear: Rapid Heatsink beam or its Fire status missing');
+    return { id: 'rapid-heatsink', name: '급속 방열판', standard: beam.direct, durable: beam.durable, ap: beam.ap,
+      explosion: 0, explosionDurable: 0, explosionAp: 0, innerRadius: null, radius: null, delivery: 'beam', unit: '초', magazine: null, ammoPerShot: 1,
+      stream: { burn: BURN, ignite: record[`Status_Value_${slot}`] },
+      note: '급속 방열판을 단 광선입니다. 과열까지 걸리는 시간은 확인되지 않아 넣지 않습니다.' };
   };
   // A sticky thermite charge (G-123 Thermite, P-34 Breacher) burns on after its blast: the wiki infobox gives '150/s over
   // 6.5s' and '150/s over 4s', and the Thermite page says the burn goes straight to main health. Each grenade or shot adds
@@ -241,8 +252,20 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
         hitCondition: { kind: 'pellets', min: 1, max: weapon.magazine, projectileName: '탄환', defaultPct: 100 },
         note: `탄창이 가득 찬 상태(${weapon.magazine}발)에서 남은 탄을 모두 쏜다고 보고 계산합니다. 남은 탄이 적으면 피해도 그만큼 줄어듭니다.` },
     );
+    // The Hive (wiki datamine 2026-12-10): its body's blast (100, AP 0) lets out 6 micro missiles that home in and
+    // explode (400, AP 3). Counted as bomblets, 20% of them on the same part by default as the other bomblets
+    // (user decision 2026-11-26), with the body's blast; the missiles deal no impact damage of their own.
+    if (weapon.id === 'hive') {
+      const missile = weapon.variants.find(v => v.id === 'explosion-be-3-hive-missile-e');
+      if (!missile || !(weapon.shrapnelCount > 0)) throw new Error('hive: micro missile record or count missing');
+      const count = weapon.shrapnelCount;
+      Object.assign(modes[0], { delivery: 'cluster',
+        hitCondition: { kind: 'bomblets', min: 0, max: count, default: Math.round(count * 0.2), defaultPct: 20, defaultPrimaryHit: 'blast', defaultBombletDirect: false },
+        bomblet: { standard: 0, durable: 0, ap: 0, explosion: missile.splash, explosionDurable: missile.splashDurable, explosionAp: missile.splashAp, innerRadius: missile.innerRadius, radius: missile.radius },
+        note: `본체 폭발과, 초소형 미사일 ${count}발 중 고른 개수의 폭발이 같은 부위에 맞는다고 보고 계산합니다. 기본은 ${Math.round(count * 0.2)}발(20%)입니다. 미사일이 어느 적을 쫓아가는지는 정해져 있지 않습니다.` });
+    }
     // Shrapnel is part of this shot, never a selectable standalone mode.
-    if (weapon.shrapnelCount > 0) {
+    else if (weapon.shrapnelCount > 0) {
       const fragment = weapon.variants.find(v => v.id === 'shrapnel');
       if (!fragment) throw new Error(`Missing shrapnel: ${weapon.id}`);
       // Fragments fly from the explosion, not the muzzle: no range falloff from the shooter.

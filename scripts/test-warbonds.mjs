@@ -11,6 +11,7 @@ import { parseBoosters, parseTitles, parseBoards, BOARD_KINDS } from './fetch-na
 import { warbonds, warbondTiers, warbondBoard, warbondDiscrepancies, warbondLinks, latestWarbondId } from '../dist/data/warbonds.js';
 import { warbondImages } from '../dist/data/warbond-images.js';
 import { warbondItemImages, warbondItemImagesMissing } from '../dist/data/warbond-item-images.js';
+import { weaponImages } from '../dist/data/weapon-images.js';
 import { wikiIcons } from '../dist/data/wiki-icons.js';
 import { warbondBannerImages } from '../dist/data/warbond-banner-images.js';
 import { personalWeapons } from '../dist/data/personal-weapons.js';
@@ -358,7 +359,8 @@ for (const warbond of warbonds) for (const p of warbond.pages) {
   p.items.forEach((item, index) => {
     const [, attrs, body] = tiles[index];
     if (p.layoutStatus === 'confirmed') ok(attrs.includes(`style="grid-column: ${item.col} / span ${item.colspan}; grid-row: ${item.row} / span ${item.rowspan}"`), `${warbond.id} p${p.number} ${item.name}: placed with grid spans`);
-    const image = warbondItemImages[item.image];
+    // A weapon whose gear picture is its game model's render shows that picture instead (warbond-sheet.js tile).
+    const image = item.ref?.view === 'gear' && weaponImages[item.ref.id]?.game ? weaponImages[item.ref.id] : warbondItemImages[item.image];
     ok(image ? body.includes(`src="${image.src}"`) && body.includes('loading="lazy"') && !body.includes('srcset=') : !body.includes('wb-tile-img') && attrs.includes('data-no-image'), `${warbond.id} p${p.number} ${item.name}: single lazy image or name-only tile`);
     // Armor tiles open the armor set from the same warbond with the same official name.
     const armor = item.kind === 'armor' ? armors.find(a => a.source.warbondId === warbond.id && a.en === item.name.replace(/ Armor$/, '')) : null;
@@ -490,14 +492,15 @@ for (const { warbond, page, item } of tiles.filter(t => !t.item.ref && t.item.ki
 ok(tiles.some(t => t.item.kind === 'helmet' && koreanTileName(t.item, t.warbond.id)), 'helmets show Korean set names');
 setLang('ko');
 const css = await readFile(new URL('dist/ui/app.css', root), 'utf8');
-ok(/\.wb-board\s*\{[^}]*grid-template-columns:\s*repeat\(var\(--wb-cols, 5\)/.test(css) && /@container \(max-width: 520px\)/.test(css), 'board CSS: 5-column grid with a narrow (container) layout');
+ok(/\.wb-board\s*\{[^}]*grid-template-columns:\s*repeat\(var\(--wb-cols, 5\)/.test(css) && /@container wb-page \(max-width: 520px\)/.test(css), 'board CSS: 5-column grid with a narrow (container) layout');
 ok(/\.wb-board\[data-tier="premium"\], \.wb-board\[data-tier="legendary"\]\s*\{[^}]*--tile-hatch: #71f1fb/.test(css), 'premium and legendary share the teal hatch until more in-game evidence is available');
 ok(/\.wb-tile-img\s*\{[^}]*object-fit:\s*contain/.test(css), 'raster and SVG tiles preserve their aspect ratio');
 ok(/\.wb-tile\[data-kind="title"\] \.wb-tile-img\s*\{[^}]*drop-shadow/.test(css) && !/\.wb-tile\[data-kind="title"\] \.wb-tile-img\s*\{[^}]*(?:brightness|invert|grayscale)/.test(css), 'title badges keep their colours, with a dark shadow on black and teal tiles');
 
 // CSS/markup contract: SC rewards have no detail link, so their amount must stay
 // visible on touch screens. Keep the compact treatment inside the narrow query.
-const narrowBoardCss = css.match(/@container \(max-width: 520px\) \{([\s\S]*?)\n\}/)?.[1];
+// The board's container is named (wb-page): its tiles are size containers too (wb-tile).
+const narrowBoardCss = css.match(/@container wb-page \(max-width: 520px\) \{([\s\S]*?)\n\}/)?.[1];
 ok(narrowBoardCss, 'narrow board CSS exists for the SC visibility contract');
 const hiddenNameSelectors = [...narrowBoardCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
   .filter(([, selector, rules]) => selector.includes('.wb-tile-name') && /clip:\s*rect\(/.test(rules))

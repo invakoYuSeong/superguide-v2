@@ -1674,7 +1674,10 @@ export const additionalEnemies = [
     "name": "사이보그 하운드",
     "faction": "오토마톤",
     "source": "https://helldivers.wiki.gg/wiki/Cyborg_Hound",
-    "gameData": true,
+    "sourceRevision": 143888,
+    "checkedAt": "2026-12-10",
+    "anatomyRevision": 143888,
+    "anatomyCheckedAt": "2026-12-10",
     "main": {
       "hp": 420,
       "armor": 0,
@@ -1683,6 +1686,9 @@ export const additionalEnemies = [
       "constitution": 0
     },
     "note": "무리 지어 빠르게 달려드는 네발 근접 적입니다. 머리와 척추가 치명 부위이고, 다리나 꼬리를 부숴도 죽지 않습니다.",
+    "anatomyMerged": {
+      "Hips(2)": "pad"
+    },
     "spearLock": false,
     "parts": [
       {
@@ -1707,10 +1713,9 @@ export const additionalEnemies = [
         "durability": 0,
         "exdr": 100,
         "toMain": 100,
-        "overflowCap": null,
+        "overflowCap": true,
         "effect": "kill",
         "tip": "앞으로 내민 머리를 직접 맞히세요.",
-        "capUnverified": true,
         "sourcePart": "Head"
       },
       {
@@ -1721,10 +1726,9 @@ export const additionalEnemies = [
         "durability": 0,
         "exdr": 100,
         "toMain": 100,
-        "overflowCap": null,
+        "overflowCap": true,
         "effect": "break",
         "tip": "드러난 살 몸통입니다. 부숴도 죽지 않지만 피해가 모두 본체로 전달됩니다.",
-        "capUnverified": true,
         "sourcePart": "Torso"
       },
       {
@@ -1735,11 +1739,10 @@ export const additionalEnemies = [
         "durability": 10,
         "exdr": 100,
         "toMain": 75,
-        "overflowCap": null,
+        "overflowCap": true,
         "effect": "kill",
         "tip": "몸통 가운데를 따라 이어진 척추입니다. 파괴하면 죽고, 피해의 75%가 본체로 전달됩니다.",
-        "capUnverified": true,
-        "sourcePart": "Spine"
+        "sourcePart": "Back"
       },
       {
         "id": "front-leg",
@@ -1749,11 +1752,10 @@ export const additionalEnemies = [
         "durability": 0,
         "exdr": 100,
         "toMain": 100,
-        "overflowCap": null,
+        "overflowCap": false,
         "effect": "break",
         "tip": "앞다리 하나입니다. 부숴도 죽지 않습니다.",
-        "capUnverified": true,
-        "sourcePart": "Front Legs (2)"
+        "sourcePart": "Forelegs(2)"
       },
       {
         "id": "rear-leg",
@@ -1763,11 +1765,10 @@ export const additionalEnemies = [
         "durability": 0,
         "exdr": 100,
         "toMain": 100,
-        "overflowCap": null,
+        "overflowCap": false,
         "effect": "break",
         "tip": "뒷다리 하나입니다. 부숴도 죽지 않습니다.",
-        "capUnverified": true,
-        "sourcePart": "Rear Legs (2)"
+        "sourcePart": "Hind Legs(2)"
       },
       {
         "id": "tail",
@@ -1777,10 +1778,9 @@ export const additionalEnemies = [
         "durability": 0,
         "exdr": 100,
         "toMain": 100,
-        "overflowCap": null,
+        "overflowCap": true,
         "effect": "break",
         "tip": "짧은 꼬리입니다. 부숴도 죽지 않습니다.",
-        "capUnverified": true,
         "sourcePart": "Tail"
       },
       {
@@ -1791,11 +1791,10 @@ export const additionalEnemies = [
         "durability": 0,
         "exdr": 100,
         "toMain": 100,
-        "overflowCap": null,
+        "overflowCap": true,
         "effect": "break",
         "tip": "어깨와 허벅지를 덮은 붉은 판 하나입니다. 부숴도 죽지 않습니다.",
-        "capUnverified": true,
-        "sourcePart": "Shoulder and Thigh Plates (4)"
+        "sourcePart": "Shoulders(2)"
       }
     ]
   },
@@ -1804,7 +1803,10 @@ export const additionalEnemies = [
     "name": "자율 기총소사기",
     "faction": "오토마톤",
     "source": "https://helldivers.wiki.gg/wiki/Autonomous_Strafer",
-    "gameData": true,
+    "sourceRevision": 143910,
+    "checkedAt": "2026-12-10",
+    "anatomyRevision": 143910,
+    "anatomyCheckedAt": "2026-12-10",
     "main": {
       "hp": 1200,
       "armor": 3,
@@ -1839,7 +1841,7 @@ export const additionalEnemies = [
         "overflowCap": true,
         "effect": "kill",
         "tip": "양옆 날개 하나입니다. 체력이 낮아 가장 빨리 격추할 수 있습니다.",
-        "sourcePart": "Wings (2)"
+        "sourcePart": "Wings(2)"
       },
       {
         "id": "tail",

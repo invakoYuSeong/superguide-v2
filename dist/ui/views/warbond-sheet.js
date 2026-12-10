@@ -5,6 +5,7 @@ import { warbonds, warbondTiers, warbondBoard } from '../../data/warbonds.js';
 import { armors } from '../../data/armor.js';
 import { warbondImages } from '../../data/warbond-images.js';
 import { warbondItemImages } from '../../data/warbond-item-images.js';
+import { weaponImages } from '../../data/weapon-images.js';
 import { personalWeapons } from '../../data/personal-weapons.js';
 import { formatRoute } from '../../core/route.js';
 import { stratagemById } from '../../core/catalog.js';
@@ -87,7 +88,10 @@ export function tile(item, warbondId, { placed = true, cell = '', tier = '' } = 
   // Official English directly (not via the dictionary: a Korean name can be shared, e.g. 스토커).
   const shownName = target ? L(target.name || target.en, target.en || target.name) : item.kind === 'super-credits' && item.superCredits ? `${count(item.superCredits)} SC` : ko ? L(ko, item.name) : item.name;
   const sub = lang === 'en' ? '' : target ? (target.name && target.name !== target.en ? target.en : '') : ko ? item.name : '';
-  const image = item.image ? warbondItemImages[item.image] : null;
+  // A weapon whose gear picture is its game model's render (weapon-images.js "game") shows that picture on its tile
+  // too (user request 2026-12-10: the wiki's pictures of the new weapons are small or missing).
+  const gamePicture = ref?.view === 'gear' && weaponImages[ref.id]?.game ? weaponImages[ref.id] : null;
+  const image = gamePicture ?? (item.image ? warbondItemImages[item.image] : null);
   const notes = [];
   if (item.costStatus !== 'confirmed') notes.push(L(`비용 미확인: 템플릿 ${item.templateCost ?? '—'} · 표 ${item.tableCost ?? '—'}`, `Cost unconfirmed: template ${item.templateCost ?? '—'} · table ${item.tableCost ?? '—'}`));
   if (item.pageStatus) notes.push(L(`페이지 미확인: 표에는 ${item.tablePage}페이지`, `Page unconfirmed: the table puts it on page ${item.tablePage}`));

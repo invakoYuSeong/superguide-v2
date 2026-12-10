@@ -165,7 +165,7 @@ assert.deepEqual(chargeDamage('Charged: 100–200 bolt'), []);
 assert.throws(() => chargeDamage('Charged: 100 bolt<br>200 bolt'), /Conflicting/);
 assert.deepEqual(Object.keys(pageSource.pages).sort(), weapons.map(w => w.en).sort());
 assert.equal(new Set(weapons.map(w => w.id)).size, 111);
-const NO_DATAMINE = new Set(['CE-96 Lasgun', 'BE-3 Hive', 'CQC-63 Crysknife']);
+const NO_DATAMINE = new Set(['CE-96 Lasgun', 'CQC-63 Crysknife']);
 assert.deepEqual(count(weapons, 'category'), { primary: 59, secondary: 27, throwable: 25 });
 assert.match(weaponsSource.retrievedAt, /^\d{4}-\d{2}-\d{2}$/);
 assert.equal(weaponsSource.retrievedAt, source.retrievedAt.slice(0, 10));

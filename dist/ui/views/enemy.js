@@ -1052,6 +1052,10 @@ function onClick(event) {
   else if (target.hasAttribute('data-compare-open')) { compare.part = ''; openCompare(); }
   else if (target.hasAttribute('data-matchup-back')) showMatchupSheet();
   else if (target.hasAttribute('data-sheet-expand')) setSheetExpanded(!sheetExpanded);
+  else if (target.hasAttribute('data-anatomy-tips')) {
+    const on = $('#sheet .anatomy-facts')?.classList.toggle('show-tips');
+    target.setAttribute('aria-expanded', String(Boolean(on)));
+  }
 }
 const resetAssumption = () => { state.assume = { ...DEFAULT_ASSUME }; };
 // The sheet lives outside the page: its buttons and inputs reach the same handlers from here.

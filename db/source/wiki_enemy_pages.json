@@ -972,25 +972,25 @@
   },
   "Cyborg Hound": {
    "title": "Cyborg Hound",
-   "revision": 143835,
+   "revision": 143888,
    "faction": "Cyborg Legion",
    "fireMult": null,
    "arcMult": null,
    "staggerReq": null,
    "minDifficulty": "1",
-   "spawning": "",
-   "behavior": ""
+   "spawning": "{{empty section}}",
+   "behavior": "{{empty section}}"
   },
   "Autonomous Strafer": {
    "title": "Autonomous Strafer",
-   "revision": 143836,
+   "revision": 143910,
    "faction": "Botnet Squadron",
    "fireMult": null,
    "arcMult": null,
    "staggerReq": null,
    "minDifficulty": null,
-   "spawning": "{{PAGENAME}} spawn intermittently throughout a mission, coming into range from beyond the mission area. They are unable to naturally spawn as part of an enemy patrol, and cannot spawn at the beginning of a mission.\n\nThey can only spawn on planets where the botnet squadron is present.",
-   "behavior": "{{PAGENAME}}s passively fly around the map at blinding speeds, encircling Helldivers at distances of over 800+ meters, similar [[Stingray]]s. They can be spotted while flying thanks to red trails that follow behind them. They initially fly 2-3 loops around the entire map before engaging enemies. This can change, however, if the density of buildings or high-rise terrain is too great. This will cause the Strafer to orbit the battlefield in search for a good spot for a strafing run. \n\nThey attack by slowing down and descending at approximately a 45 degree angle while firing twin bursts of lasers in parallel to each other similar to an [[Eagle Strafing Run]]. However, the firing speed is significantly slower, and it lasts much longer.\n\nWhen the unit has finished its burst, it will then rapidly pull up and loop back on its self before flipping over and continuing the encirclement of the battlefield."
+   "spawning": "{{PAGENAME}} spawn intermittently throughout a mission, coming into range from beyond the mission area. They are unable to naturally spawn as part of an enemy patrol, and cannot spawn at the beginning of a mission.\n\nThey can only spawn on planets where the Botnet Squadron is present.",
+   "behavior": "{{PAGENAME}}s passively fly around the map at blinding speeds, encircling Helldivers at distances of over 800+ meters, similar [[Stingray]]s. They can be spotted while flying thanks to red trails that follow behind them. They initially fly 2-3 loops around the entire map before engaging enemies. This can change, however, if the density of buildings or high-rise terrain is too great. This will cause the Strafer to orbit the battlefield in search of a good spot for a strafing run. \n\nThey attack by slowing down and descending at approximately a 45-degree angle while firing twin bursts of lasers in parallel to each other similar to an [[Eagle Strafing Run]]. However, the firing speed is significantly slower, and it lasts much longer.\n\nWhen the unit has finished its burst, it will then rapidly pull up and loop back on itself before flipping over and continuing the encirclement of the battlefield."
   }
  }
 }

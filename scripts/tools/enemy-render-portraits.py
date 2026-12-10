@@ -446,16 +446,18 @@ ROW_CAPTURES = {
     "crescent-overseer": {"Backpack": "backpack"},
     # The Warp Ship's shield has no wiki image (user request 2026-12-09).
     "warp-ship": {"Shield": "shield"},
-    # The game 8.0.0 enemies, whose rows have no wiki image yet (2026-12-09).
+    # The game 8.0.0 enemies, whose rows have no wiki image yet (2026-12-09), by their wiki row names (2026-12-10);
+    # the Hips plates are in the same capture as the Shoulders.
     "cyborg-hound": {
         "Main": "main",
         "Head": "head",
         "Torso": "torso",
-        "Spine": "spine",
-        "Front Legs": "front-leg",
-        "Rear Legs": "rear-leg",
+        "Back": "spine",
+        "Forelegs": "front-leg",
+        "Hind Legs": "rear-leg",
         "Tail": "tail",
-        "Shoulder and Thigh Plates": "pad",
+        "Shoulders": "pad",
+        "Hips": "pad",
     },
     "autonomous-strafer": {"Main": "main", "Fuselage": "fuselage", "Wings": "wing", "Tail": "tail"},
 }

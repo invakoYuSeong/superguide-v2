@@ -30,7 +30,7 @@ const ANATOMY_COLUMNS = [
 ];
 // Wiki rows with no site part of their own.
 const ANATOMY_NAMES = { 'Hull Main': '차체 본체', 'Turret Main': '포탑 본체', 'Fuel Tanks Main': '연료통 본체', 'Backpack Main': '전원 팩 본체', 'Pilot: Main': '조종사 본체', Pilot: '조종사', Rockets: '로켓',
-  'Lower Sac': '뒤쪽 담즙낭', 'Armor Broken: Damaged Chassis': '손상된 몸통', Arms: '팔', Legs: '다리', 'Broken: Damaged Rearward- Middle Vertebra': '손상된 뒤쪽 중간 척추 외피' };
+  'Lower Sac': '뒤쪽 담즙낭', 'Armor Broken: Damaged Chassis': '손상된 몸통', Arms: '팔', Legs: '다리', Hips: '허벅지 판', 'Broken: Damaged Rearward- Middle Vertebra': '손상된 뒤쪽 중간 척추 외피' };
 const wikiKey = text => text.replace(/\s*\((\d+)\)$/, ' ($1)');
 function anatomyLayers(enemy, row) {
   const part = enemy.parts.find(item => item.id === row.part);
@@ -394,6 +394,7 @@ export function anatomySheet(enemy, index) {
         ? html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} 게임 모델 · ${name}`, `${T(enemy.name)} game model · ${row.name}`)}" width="${photo.width}" height="${photo.height}" decoding="async"></figure>`
         : html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${name} — 색칠된 영역이 이 부위`, `${T(enemy.name)} ${row.name} — the colored area is this part`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${external(photo.source, L('위키 원본 이미지', 'Original wiki image'))}</span></figure>`], ['model', L('3D 모델', '3D model'), anatomyModel(enemy, row)]])
         : html`${html`<p class="faint">${L('이 부위의 이미지가 없습니다.', 'No image of this part.')}</p>`}${anatomyModel(enemy, row)}`}
+      <button class="button small ghost anatomy-tips-toggle" type="button" data-anatomy-tips aria-expanded="false"><span class="anatomy-tips-show">${L('수치 설명 보기', 'What the numbers mean')}</span><span class="anatomy-tips-hide">${L('수치 설명 접기', 'Hide the explanations')}</span></button>
       <dl class="anatomy-facts">${ANATOMY_COLUMNS.slice(1).map(([key, label, tip]) => html`<div><dt>${label}</dt><dd><b>${cells[key]}</b><p>${tip}</p></dd></div>`)}</dl>
       ${enemyAnatomy[enemy.id]?.game ? '' : html`<p class="sources" style="margin-top:12px">${external(`${enemy.source}#Anatomy`, L('위키 Anatomy', 'Wiki Anatomy'))}</p>`}</div>`,
   };

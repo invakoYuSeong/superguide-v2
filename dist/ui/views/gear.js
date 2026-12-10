@@ -291,7 +291,10 @@ function detailRows(w) {
   const extra = after => (w.extraStats ?? []).filter(cell => cell.after === after && cell.label !== '반동')
     .forEach(cell => add(cell.label, typeof cell.value === 'number' ? num(cell.value) : cell.value, lang === 'en' ? UNIT_EN[cell.unit] ?? cell.unit : cell.unit, cell.caption));
   if (apOf(w) != null) add(tipLabel(L('관통', 'Penetration'), AP_NOTE), apText(w), '', apBandOf({ ap: apOf(w) })?.name);
-  if (w.shrapnelCount) add(L('파편', 'Fragments'), num(w.shrapnelCount), L('개', ''), L('폭발 1회당 · 다 맞지는 않음', 'Per explosion · not all of them hit'));
+  // The Hive's blast lets out homing micro missiles, not fragments (datamine BE-3 HIVE MISSILE_E).
+  const missile = w.id === 'hive' && w.variants?.find(v => v.id === 'explosion-be-3-hive-missile-e');
+  if (missile) add(L('초소형 미사일', 'Micro missiles'), num(w.shrapnelCount), L('발', ''), L(`1발당 폭발 피해 ${num(missile.splash)} · AP ${missile.splashAp}`, `${num(missile.splash)} explosive damage each · AP ${missile.splashAp}`));
+  else if (w.shrapnelCount) add(L('파편', 'Fragments'), num(w.shrapnelCount), L('개', ''), L('폭발 1회당 · 다 맞지는 않음', 'Per explosion · not all of them hit'));
   extra('damage');
   // A flame spray's wiki damage is its spray (above), so its burn is the Fire status instead.
   if (w.dot?.perSecond != null && kind !== 'spray') add(L(`${ELEMENTS[w.dot.element] || '지속'} 피해`, `${ELEMENTS[w.dot.element] || 'Over-time'} damage`), num(w.dot.perSecond), perSecond, w.dot.duration != null ? L(`${num(w.dot.duration)}초 동안`, `For ${num(w.dot.duration)}s`) : w.dot.element === 'gas' ? L('중독되어 있는 동안', 'While poisoned') : L('불이 붙어 있는 동안', 'While it burns'));
