@@ -26,6 +26,13 @@ export function variantDisplayName(weapon, variant, index) {
   if (variant.attack?.parent?.startsWith('Underbarrel_')) return ({
     arbitrator: '하부 산탄총', 'one-two': '하부 유탄 발사기', stoker: '하부 화염방사기',
   })[weapon.id] || '하부 부착 무기';
+  // The Shear's attacks by its magazine attachment (wiki: damage and heat depend on it; the game names them
+  // '표준 방열판' and '급속 방열판'), and the burst it lets out when it fully overheats.
+  if (weapon.id === 'shear') return ({
+    'beam-las-5-scythe-b': '표준 방열판 광선', 'beam-las-22-rapid-heatsink-b': '급속 방열판 광선',
+    'projectile-las-22-overheat-p': '과열 폭발 · 표준 방열판', 'projectile-las-22-overheat-rapid-p': '과열 폭발 · 급속 방열판',
+  })[variant.id] ?? '기본 사격';
+  if (weapon.id === 'hive') return variant.id === 'explosion-be-3-hive-missile-e' ? '초소형 미사일 1발' : '본체 폭발';
   if (weapon.id === 'halt') return variant.id === 'projectile-sg-20-p1' ? '기절탄' : '플레셰트탄';
   if (variant.delivery === 'explosion') return weapon.id === 'breacher' ? '지연 폭발' : '폭발';
   if (variant.delivery === 'spray') return '화염 분사';
@@ -95,6 +102,18 @@ export function modeDetails(weapon, data, wikitext, warn = message => console.wa
     const modeNotes = [...(same ? ['피해는 비유도 사격과 같습니다.'] : []), ...notes,
       ...note('유도 사격은 약점이 아니라 몸 중앙을 노립니다. 약점을 노리려면 비유도로 쏘세요.', /center mass/i)];
     if (same || modeNotes.length) details.guided = { ...(same ? damageOf(weapon) : {}), modeNotes };
+  }
+  // The Shear's two magazine attachments as its two modes (personal-profiles.mjs): both beams burn, the Rapid Heatsink's
+  // heat limit is not in the data, and each lets out its own burst when it fully overheats (datamine LAS-22 OVERHEAT_P
+  // and OVERHEAT RAPID_P, both with the LAS-22 OVERHEAT_P_E blast).
+  if (weapon.id === 'shear') {
+    const burst = id => {
+      const v = weapon.variants.find(item => item.id === id);
+      if (!v) throw new Error(`shear: overheat burst ${id} missing`);
+      return `완전히 과열되면 에너지 폭발을 내뿜습니다(직격 피해 ${v.direct}, 관통 ${v.ap} · 폭발 피해 ${v.splash}, 관통 ${v.splashAp}).`;
+    };
+    details.standard = { dot: weapon.dot, modeNotes: [burst('projectile-las-22-overheat-p')] };
+    details['rapid-heatsink'] = { dot: weapon.dot, heatCapacity: { seconds: null, shots: null, raw: null }, modeNotes: [burst('projectile-las-22-overheat-rapid-p')] };
   }
   if (weapon.id === 'variable') {
     if (/all remaining (?:ammunition|ammo|rounds)/i.test(wikitext)) details.total = { ...damageOf(weapon), ammoAll: true,
@@ -257,16 +276,14 @@ export const GAME_VALUES = {
   senator: { spareRounds: 42 },
   'smg-sta-11': { record: 'StA-11_P' },
   // Game 8.0.0 weapons with no wiki numbers yet (user request 2026-12-09): the game sheet's (db/source/game_sheets/
-  // weapons.json, the HF catalog for the Hive). Shear: the Scythe's beam, 4 s to overheat. Lasgun: a 40 / 10 / AP 4 beam
-  // per shot, 55 shots to overheat, no heat sinks. Hive: 4 carried, 2-second fuse, its body's own blast (its micro
-  // missiles are not in the data).
-  shear: { direct: 350, durable: 70, ap: 2, apAll: [2, 2, 2, 0], demolition: 10, stun: 0, push: 0, delivery: 'beam', unit: '빔 1초', damageKind: 'dps', statuses: ['Fire'],
-    // Its beam sets fire as the Scythe's does (the same fire status in the sheet); no warm-up time in the sheet.
-    dot: { element: 'fire', perSecond: 100, duration: null, raw: null }, heatCapacity: { seconds: 4, shots: null, raw: '4s' } },
+  // weapons.json, the HF catalog for the Hive). The wiki datamine now has the Shear's and the Hive's attacks (picked in
+  // 2026-12-10, revision 143864); what its infobox still leaves empty stays the sheet's. Shear: 4 s to overheat with the
+  // standard heat sink, and its beam burns as the Scythe's. Lasgun: a 40 / 10 / AP 4 beam per shot, 55 shots to
+  // overheat, no heat sinks. Hive: a 2-second fuse.
+  shear: { dot: { element: 'fire', perSecond: 100, duration: null, raw: null }, heatCapacity: { seconds: 4, shots: null, raw: '4s' } },
   lasgun: { direct: 40, durable: 10, ap: 4, apAll: [4, 4, 4, 0], demolition: 10, stun: 10, push: 10, delivery: 'beam', unit: '광선 1발', ergonomics: 65, sway: 1,
     fireModes: ['automatic'], heatCapacity: { seconds: null, shots: 55, raw: null } },
-  hive: { throwableCapacity: 4, fuse: 2, fuseType: 'timed', splash: 100, splashDurable: 100, splashAp: 0, splashApAll: [0, 0, 0, 0], splashDemolition: 10, splashStun: 10, splashPush: 7,
-    demolition: 10, stun: 10, push: 7, radius: 2, innerRadius: 1, delivery: 'explosion', unit: '폭발 1회', damageKind: 'per-hit' },
+  hive: { fuse: 2, fuseType: 'timed' },
 };
 
 // Wiki infobox traits shown as badges on the gear page, in this order.
@@ -281,12 +298,15 @@ export function playerDetails(weapon, box) {
   // How the fuse works and where the wiki page differs from the data are shown by the fuse row and the
   // wiki-difference callout of the gear sheet, so they are not repeated here (user decision 2026-11-20).
   if (weapon.category === 'throwable' && fuse.fuseType === null) playerNotes.push('신관 작동 방식은 아직 확인하지 못했습니다.');
-  if (weapon.shrapnelCount > 0) playerNotes.push('기본은 파편의 20%를 반올림한 개수가 같은 부위에 맞는다고 가정합니다. 명중률을 바꿔 다시 계산할 수 있으며, 파편 0개를 고르면 파편 피해는 제외합니다.');
+  // The Hive's micro missiles are counted as bomblets, with their own note (personal-profiles.mjs).
+  if (weapon.shrapnelCount > 0 && weapon.id !== 'hive') playerNotes.push('기본은 파편의 20%를 반올림한 개수가 같은 부위에 맞는다고 가정합니다. 명중률을 바꿔 다시 계산할 수 있으며, 파편 0개를 고르면 파편 피해는 제외합니다.');
   if (weapon.pellets > 1) playerNotes.push('표시 피해는 펠릿 한 개 기준입니다. 기본 계산은 펠릿이 모두 맞는다고 가정하며, 명중률을 낮춰 다시 계산할 수 있습니다.');
   // G-31 Arc page rev 140502: damage '100 (x10)' in the infobox, and it lets out arcs 'a total of 5 times', bouncing
   // each time. The page does not say whether the x10 is per bounce or for the whole grenade, so neither is assumed.
-  // The Hive's damage shown is its body's blast; the micro missiles it fires are not in the data (2026-12-09).
-  if (weapon.id === 'hive') playerNotes.push('표시 피해는 2초 뒤 몸통이 터지는 폭발입니다. 던지면 초소형 미사일이 적을 쫓아가 때리지만, 미사일의 피해와 개수는 아직 확인하지 못했습니다.');
+  // The Hive: its body's blast lets out 6 micro missiles (datamine BE-3 HIVE_E shrapnel BE-3 HIVE MISSILE_E, 6 of them).
+  if (weapon.id === 'hive') playerNotes.push('표시 피해는 2초 뒤 몸통이 터지는 폭발입니다. 이때 초소형 미사일 6발이 나와 스스로 적을 쫓아가 터집니다.');
+  // The Shear: the wiki page says its damage and heat depend on the magazine attachment.
+  if (weapon.id === 'shear') playerNotes.push('피해와 발열은 탄창 부착물(표준 방열판, 급속 방열판)에 따라 달라집니다. 완전히 과열되면 강력한 에너지 폭발을 내뿜은 뒤 방열판을 갈아야 합니다.');
   if (weapon.id === 'arc') playerNotes.push('피해는 아크 1개당 100(x10)입니다. 던지면 땅에 잠시 머문 뒤, 작은 범위에서 튕기며 아크를 모두 5번 내뿜습니다.');
   if (weapon.id === 'blitzer') playerNotes.push('표시 피해는 아크 한 줄기 기준입니다. 기본은 다섯 줄기가 같은 부위에 모두 맞는다고 가정하며, 명중률을 낮춰 다시 계산할 수 있습니다. 실제로 모두 맞는다는 보장은 없습니다.');
   if ([weapon, ...weapon.variants].some(attack => attack.delivery === 'spray')) playerNotes.push('화염 분사는 불길에 닿은 시간에 따라 피해가 달라져 정확한 처치 탄수를 계산하지 않습니다.');
