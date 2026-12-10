@@ -1544,7 +1544,7 @@ export const enemyPages = {
  },
  "cyborg-hound": {
   "page": "Cyborg Hound",
-  "revision": 143835,
+  "revision": 143888,
   "subfaction": "cyborgs",
   "fireMult": 1,
   "arcMult": null,
@@ -2961,8 +2961,8 @@ export const enemyPages = {
  },
  "autonomous-strafer": {
   "page": "Autonomous Strafer",
-  "revision": 143836,
-  "summaryRevision": 143836,
+  "revision": 143910,
+  "summaryRevision": 143910,
   "subfaction": "botnet",
   "fireMult": 0,
   "arcMult": null,

@@ -4276,8 +4276,7 @@ export const enemyAnatomy = {
  },
  "cyborg-hound": {
   "page": "Cyborg Hound",
-  "revision": null,
-  "game": true,
+  "revision": 143888,
   "rows": [
    {
     "name": "Main",
@@ -4294,19 +4293,6 @@ export const enemyAnatomy = {
     "images": []
    },
    {
-    "name": "Head",
-    "part": "head",
-    "hp": 150,
-    "armor": 2,
-    "durability": 0,
-    "exdr": 100,
-    "toMain": 100,
-    "cap": null,
-    "bleed": null,
-    "fatal": "yes",
-    "images": []
-   },
-   {
     "name": "Torso",
     "part": "torso",
     "hp": 420,
@@ -4314,26 +4300,40 @@ export const enemyAnatomy = {
     "durability": 0,
     "exdr": 100,
     "toMain": 100,
-    "cap": null,
+    "cap": true,
     "bleed": null,
     "fatal": "no",
     "images": []
    },
    {
-    "name": "Spine",
-    "part": "spine",
-    "hp": 300,
-    "armor": 1,
-    "durability": 10,
+    "name": "Head",
+    "part": "head",
+    "hp": 150,
+    "armor": 2,
+    "durability": 0,
     "exdr": 100,
-    "toMain": 75,
-    "cap": null,
+    "toMain": 100,
+    "cap": true,
     "bleed": null,
     "fatal": "yes",
     "images": []
    },
    {
-    "name": "Front Legs",
+    "name": "Shoulders",
+    "count": 2,
+    "part": "pad",
+    "hp": 20,
+    "armor": 0,
+    "durability": 0,
+    "exdr": 100,
+    "toMain": 100,
+    "cap": true,
+    "bleed": null,
+    "fatal": "no",
+    "images": []
+   },
+   {
+    "name": "Forelegs",
     "count": 2,
     "part": "front-leg",
     "hp": 200,
@@ -4341,13 +4341,13 @@ export const enemyAnatomy = {
     "durability": 0,
     "exdr": 100,
     "toMain": 100,
-    "cap": null,
+    "cap": false,
     "bleed": null,
     "fatal": "no",
     "images": []
    },
    {
-    "name": "Rear Legs",
+    "name": "Hind Legs",
     "count": 2,
     "part": "rear-leg",
     "hp": 200,
@@ -4355,9 +4355,36 @@ export const enemyAnatomy = {
     "durability": 0,
     "exdr": 100,
     "toMain": 100,
-    "cap": null,
+    "cap": false,
     "bleed": null,
     "fatal": "no",
+    "images": []
+   },
+   {
+    "name": "Hips",
+    "count": 2,
+    "merged": "pad",
+    "hp": 20,
+    "armor": 0,
+    "durability": 0,
+    "exdr": 100,
+    "toMain": 100,
+    "cap": true,
+    "bleed": null,
+    "fatal": "no",
+    "images": []
+   },
+   {
+    "name": "Back",
+    "part": "spine",
+    "hp": 300,
+    "armor": 1,
+    "durability": 10,
+    "exdr": 100,
+    "toMain": 75,
+    "cap": true,
+    "bleed": null,
+    "fatal": "yes",
     "images": []
    },
    {
@@ -4368,21 +4395,7 @@ export const enemyAnatomy = {
     "durability": 0,
     "exdr": 100,
     "toMain": 100,
-    "cap": null,
-    "bleed": null,
-    "fatal": "no",
-    "images": []
-   },
-   {
-    "name": "Shoulder and Thigh Plates",
-    "count": 4,
-    "part": "pad",
-    "hp": 20,
-    "armor": 0,
-    "durability": 0,
-    "exdr": 100,
-    "toMain": 100,
-    "cap": null,
+    "cap": true,
     "bleed": null,
     "fatal": "no",
     "images": []
@@ -8121,8 +8134,7 @@ export const enemyAnatomy = {
  },
  "autonomous-strafer": {
   "page": "Autonomous Strafer",
-  "revision": null,
-  "game": true,
+  "revision": 143910,
   "rows": [
    {
     "name": "Main",

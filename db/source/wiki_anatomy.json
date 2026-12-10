@@ -446,6 +446,63 @@
     }
    ]
   },
+  "Autonomous Strafer": {
+   "source": "https://helldivers.wiki.gg/wiki/Autonomous_Strafer",
+   "revision": 143910,
+   "rows": [
+    {
+     "part_name": "Main",
+     "health": "1,200",
+     "av": "3",
+     "front_image": "",
+     "durability": "70%",
+     "percent_to_main": "-",
+     "dmg_cap_main": "-",
+     "bleed": "None",
+     "fatal": "Yes",
+     "exdr": "0%"
+    },
+    {
+     "part_name": "Fuselage",
+     "health": "800",
+     "av": "3",
+     "front_image": "",
+     "side_image": "",
+     "durability": "0%",
+     "percent_to_main": "100%",
+     "dmg_cap_main": "Yes",
+     "bleed": "None",
+     "fatal": "Yes",
+     "exdr": "100%"
+    },
+    {
+     "part_name": "Wings(2)",
+     "health": "300",
+     "av": "3",
+     "front_image": "",
+     "side_image": "",
+     "durability": "0%",
+     "percent_to_main": "100%",
+     "dmg_cap_main": "Yes",
+     "bleed": "None",
+     "fatal": "Yes",
+     "exdr": "100%"
+    },
+    {
+     "part_name": "Tail",
+     "health": "500",
+     "av": "3",
+     "rear_image": "",
+     "side_image": "",
+     "durability": "0%",
+     "percent_to_main": "100%",
+     "dmg_cap_main": "Yes",
+     "bleed": "None",
+     "fatal": "Yes",
+     "exdr": "100%"
+    }
+   ]
+  },
   "Barrager Tank": {
    "source": "https://helldivers.wiki.gg/wiki/Barrager_Tank",
    "revision": 139879,
@@ -2040,6 +2097,128 @@
      "bleed": "None",
      "fatal": "Yes",
      "exdr": "70%"
+    }
+   ]
+  },
+  "Cyborg Hound": {
+   "source": "https://helldivers.wiki.gg/wiki/Cyborg_Hound",
+   "revision": 143888,
+   "rows": [
+    {
+     "part_name": "Main",
+     "health": "420",
+     "av": "0",
+     "front_image": "Anatomy Placeholder.png",
+     "durability": "40%",
+     "percent_to_main": "-",
+     "dmg_cap_main": "-",
+     "bleed": "None",
+     "fatal": "Yes",
+     "exdr": "0%"
+    },
+    {
+     "part_name": "Torso",
+     "health": "420",
+     "av": "2",
+     "front_image": "Anatomy Placeholder.png",
+     "side_image": "Anatomy Placeholder.png",
+     "durability": "0%",
+     "percent_to_main": "100%",
+     "dmg_cap_main": "Yes",
+     "bleed": "None",
+     "fatal": "No",
+     "exdr": "100%"
+    },
+    {
+     "part_name": "Head",
+     "health": "150",
+     "av": "2",
+     "front_image": "Anatomy Placeholder.png",
+     "side_image": "Anatomy Placeholder.png",
+     "durability": "0%",
+     "percent_to_main": "100%",
+     "dmg_cap_main": "Yes",
+     "bleed": "None",
+     "fatal": "Yes",
+     "exdr": "100%"
+    },
+    {
+     "part_name": "Shoulders(2)",
+     "health": "20",
+     "av": "0",
+     "front_image": "Anatomy Placeholder.png",
+     "side_image": "Anatomy Placeholder.png",
+     "durability": "0%",
+     "percent_to_main": "100%",
+     "dmg_cap_main": "Yes",
+     "bleed": "None",
+     "fatal": "No",
+     "exdr": "100%"
+    },
+    {
+     "part_name": "Forelegs(2)",
+     "health": "200",
+     "av": "2",
+     "front_image": "Anatomy Placeholder.png",
+     "side_image": "Anatomy Placeholder.png",
+     "durability": "0%",
+     "percent_to_main": "100%",
+     "dmg_cap_main": "No",
+     "bleed": "None",
+     "fatal": "No",
+     "exdr": "100%"
+    },
+    {
+     "part_name": "Hind Legs(2)",
+     "health": "200",
+     "av": "2",
+     "rear_image": "Anatomy Placeholder.png",
+     "side_image": "Anatomy Placeholder.png",
+     "durability": "0%",
+     "percent_to_main": "100%",
+     "dmg_cap_main": "No",
+     "bleed": "None",
+     "fatal": "No",
+     "exdr": "100%"
+    },
+    {
+     "part_name": "Hips(2)",
+     "health": "20",
+     "av": "0",
+     "rear_image": "Anatomy Placeholder.png",
+     "side_image": "Anatomy Placeholder.png",
+     "durability": "0%",
+     "percent_to_main": "100%",
+     "dmg_cap_main": "Yes",
+     "bleed": "None",
+     "fatal": "No",
+     "exdr": "100%"
+    },
+    {
+     "part_name": "Back",
+     "health": "300",
+     "av": "1",
+     "rear_image": "Anatomy Placeholder.png",
+     "side_image": "Anatomy Placeholder.png",
+     "durability": "10%",
+     "percent_to_main": "75%",
+     "dmg_cap_main": "Yes",
+     "bleed": "None",
+     "fatal": "Yes",
+     "exdr": "100%"
+    },
+    {
+     "part_name": "Tail",
+     "health": "10",
+     "av": "2",
+     "rear_image": "Anatomy Placeholder.png",
+     "side_image": "Anatomy Placeholder.png",
+     "durability": "0%",
+     "percent_to_main": "100%",
+     "dmg_cap_main": "Yes",
+     "bleed": "None",
+     "fatal": "No",
+     "exdr": "100%"
     }
    ]
   },
@@ -5601,6 +5780,76 @@
     }
    ]
   },
+  "Marauder": {
+   "source": "https://helldivers.wiki.gg/wiki/Marauder",
+   "revision": 138973,
+   "rows": [
+    {
+     "part_name": "Main",
+     "health": "125",
+     "av": "0",
+     "front_image": "Marauder Main.png",
+     "durability": "0%",
+     "percent_to_main": "-",
+     "dmg_cap_main": "-",
+     "bleed": "None",
+     "fatal": "Yes",
+     "exdr": "0%"
+    },
+    {
+     "part_name": "Head",
+     "health": "40",
+     "av": "0",
+     "front_image": "Marauder Head Front.png",
+     "side_image": "Marauder Head Side.png",
+     "durability": "0%",
+     "percent_to_main": "100%",
+     "dmg_cap_main": "Yes",
+     "bleed": "None",
+     "fatal": "Yes",
+     "exdr": "100%"
+    },
+    {
+     "part_name": "Torso",
+     "health": "100",
+     "av": "2",
+     "front_image": "Marauder Torso Front.png",
+     "side_image": "Marauder Torso Side.png",
+     "durability": "0%",
+     "percent_to_main": "100%",
+     "dmg_cap_main": "Yes",
+     "bleed": "None",
+     "fatal": "Yes",
+     "exdr": "100%"
+    },
+    {
+     "part_name": "Arms (2)",
+     "health": "65",
+     "av": "0",
+     "front_image": "Marauder Arms Front.png",
+     "side_image": "Marauder Arms Side.png",
+     "durability": "0%",
+     "percent_to_main": "50%",
+     "dmg_cap_main": "No",
+     "bleed": "None",
+     "fatal": "No",
+     "exdr": "100%"
+    },
+    {
+     "part_name": "Legs (2)",
+     "health": "90",
+     "av": "0",
+     "front_image": "Marauder Legs Front.png",
+     "side_image": "Marauder Legs Side.png",
+     "durability": "0%",
+     "percent_to_main": "65%",
+     "dmg_cap_main": "Yes",
+     "bleed": "None",
+     "fatal": "Yes",
+     "exdr": "100%"
+    }
+   ]
+  },
   "MG Raider": {
    "source": "https://helldivers.wiki.gg/wiki/MG_Raider",
    "revision": 138978,
@@ -5660,76 +5909,6 @@
      "part_name": "Torso",
      "health": "100",
      "av": "0",
-     "front_image": "Marauder Torso Front.png",
-     "side_image": "Marauder Torso Side.png",
-     "durability": "0%",
-     "percent_to_main": "100%",
-     "dmg_cap_main": "Yes",
-     "bleed": "None",
-     "fatal": "Yes",
-     "exdr": "100%"
-    },
-    {
-     "part_name": "Arms (2)",
-     "health": "65",
-     "av": "0",
-     "front_image": "Marauder Arms Front.png",
-     "side_image": "Marauder Arms Side.png",
-     "durability": "0%",
-     "percent_to_main": "50%",
-     "dmg_cap_main": "No",
-     "bleed": "None",
-     "fatal": "No",
-     "exdr": "100%"
-    },
-    {
-     "part_name": "Legs (2)",
-     "health": "90",
-     "av": "0",
-     "front_image": "Marauder Legs Front.png",
-     "side_image": "Marauder Legs Side.png",
-     "durability": "0%",
-     "percent_to_main": "65%",
-     "dmg_cap_main": "Yes",
-     "bleed": "None",
-     "fatal": "Yes",
-     "exdr": "100%"
-    }
-   ]
-  },
-  "Marauder": {
-   "source": "https://helldivers.wiki.gg/wiki/Marauder",
-   "revision": 138973,
-   "rows": [
-    {
-     "part_name": "Main",
-     "health": "125",
-     "av": "0",
-     "front_image": "Marauder Main.png",
-     "durability": "0%",
-     "percent_to_main": "-",
-     "dmg_cap_main": "-",
-     "bleed": "None",
-     "fatal": "Yes",
-     "exdr": "0%"
-    },
-    {
-     "part_name": "Head",
-     "health": "40",
-     "av": "0",
-     "front_image": "Marauder Head Front.png",
-     "side_image": "Marauder Head Side.png",
-     "durability": "0%",
-     "percent_to_main": "100%",
-     "dmg_cap_main": "Yes",
-     "bleed": "None",
-     "fatal": "Yes",
-     "exdr": "100%"
-    },
-    {
-     "part_name": "Torso",
-     "health": "100",
-     "av": "2",
      "front_image": "Marauder Torso Front.png",
      "side_image": "Marauder Torso Side.png",
      "durability": "0%",

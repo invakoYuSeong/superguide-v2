@@ -223,7 +223,7 @@ export const anatomyRenderRows = {
       "thumbnailHeight": 213,
       "kind": "capture"
     },
-    "Spine": {
+    "Back": {
       "src": "./assets/anatomy/capture-cyborg-hound-spine.webp",
       "thumbnail": "./assets/anatomy/capture-cyborg-hound-spine-thumb.webp",
       "title": "capture-cyborg-hound-spine.webp",
@@ -234,7 +234,7 @@ export const anatomyRenderRows = {
       "thumbnailHeight": 213,
       "kind": "capture"
     },
-    "Front Legs": {
+    "Forelegs": {
       "src": "./assets/anatomy/capture-cyborg-hound-front-leg.webp",
       "thumbnail": "./assets/anatomy/capture-cyborg-hound-front-leg-thumb.webp",
       "title": "capture-cyborg-hound-front-leg.webp",
@@ -245,7 +245,7 @@ export const anatomyRenderRows = {
       "thumbnailHeight": 213,
       "kind": "capture"
     },
-    "Rear Legs": {
+    "Hind Legs": {
       "src": "./assets/anatomy/capture-cyborg-hound-rear-leg.webp",
       "thumbnail": "./assets/anatomy/capture-cyborg-hound-rear-leg-thumb.webp",
       "title": "capture-cyborg-hound-rear-leg.webp",
@@ -267,7 +267,18 @@ export const anatomyRenderRows = {
       "thumbnailHeight": 213,
       "kind": "capture"
     },
-    "Shoulder and Thigh Plates": {
+    "Shoulders": {
+      "src": "./assets/anatomy/capture-cyborg-hound-pad.webp",
+      "thumbnail": "./assets/anatomy/capture-cyborg-hound-pad-thumb.webp",
+      "title": "capture-cyborg-hound-pad.webp",
+      "source": "This site's 3D view of the HD2 project's game model",
+      "width": 800,
+      "height": 533,
+      "thumbnailWidth": 320,
+      "thumbnailHeight": 213,
+      "kind": "capture"
+    },
+    "Hips": {
       "src": "./assets/anatomy/capture-cyborg-hound-pad.webp",
       "thumbnail": "./assets/anatomy/capture-cyborg-hound-pad-thumb.webp",
       "title": "capture-cyborg-hound-pad.webp",
