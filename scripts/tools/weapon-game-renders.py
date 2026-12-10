@@ -65,7 +65,9 @@ GAME = {
     "trident": ("무기조립/laser_shotgun_side", 0),
     "sickle": ("무기조립/laser_rifle_long_side", 0),
     "double-edge-sickle": ("무기조립/laser_rifle_long_hotshot_side", 0),
-    "shear": ("무기조립/laser_rifle_charge_side", 0),
+    # The Shear with its heat sink and no scope (laser_rifle_charge_mag; user request 2026-12-10, until the HD2 project
+    # redraws the primaries with their scopes seated right, letter 2026-12-10 1818).
+    "shear": ("무기조립/laser_rifle_charge_mag_side", 0),
     "scythe": ("무기조립/laser_rifle_side", 0),
     "smg": ("무기조립/smg_nacho_side", 0),
     "shotgun": ("무기조립/shotgun_nacho_side", 0),
@@ -146,6 +148,68 @@ GAME = {
     "lure-mine": ("무기/luring_mine_back", 0),
 }
 
+# Primaries back on their wiki pictures until the HD2 project's redraw (scopes sunk into the gun, silver too bright; user
+# request 2026-12-10, letter 2026-12-10 1818): skipped unless named with --only, which then writes their game picture.
+WIKI_FOR_NOW = {
+    "accelerator-rifle",
+    "adjudicator",
+    "amendment",
+    "arbitrator",
+    "assault-rifle",
+    "assault-rifle-sta-52",
+    "blitzer",
+    "breaker",
+    "breaker-incendiary",
+    "breaker-spray-pray",
+    "censor",
+    "constitution",
+    "cookout",
+    "coyote",
+    "deadeye",
+    "defender",
+    "diligence",
+    "diligence-counter-sniper",
+    "dominator",
+    "double-edge-sickle",
+    "double-freedom",
+    "eruptor",
+    "evictor",
+    "exploding-crossbow",
+    "gallant",
+    "halt",
+    "hot-shot-marksman-rifle",
+    "hyena",
+    "knight",
+    "liberator",
+    "liberator-carbine",
+    "liberator-concussive",
+    "liberator-legacy",
+    "liberator-penetrator",
+    "one-two",
+    "pacifier",
+    "pummeler",
+    "punisher",
+    "punisher-plasma",
+    "purifier",
+    "reprimand",
+    "sai",
+    "scorcher",
+    "scythe",
+    "shotgun",
+    "sickle",
+    "sightliner",
+    "slugger",
+    "smg",
+    "smg-sta-11",
+    "stoker",
+    "suppressor",
+    "sweeper",
+    "tenderizer",
+    "torcher",
+    "trident",
+    "variable",
+}
+
 root = pathlib.Path(__file__).resolve().parents[2]
 args = sys.argv[1:]
 only = None
@@ -158,6 +222,8 @@ module = root / "dist" / "data" / "weapon-images.js"
 text = module.read_text(encoding="utf-8")
 for weapon, (name, turn) in GAME.items():
     if only and weapon not in only:
+        continue
+    if not only and weapon in WIKI_FOR_NOW:
         continue
     found = next(
         (
