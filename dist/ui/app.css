@@ -1862,17 +1862,18 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .op-head .faint { margin-left: 8px; font-weight: 600; }
 .op-grid { display: grid; grid-template-columns: repeat(auto-fill, var(--op-card)); gap: 10px;
   /* The two rows of cards, the page head and the footer fit the window without scrolling (user request 2026-12-10): the
-     card's square picture is half of what the window height leaves after them (about 660px), 150 to 240px wide;
-     the objectives line keeps room for two lines so every card is as tall. */
-  --op-card: clamp(150px, calc((100dvh / var(--zoom) - 660px) / 2), 240px); }
+     card's 3:2 picture (the south-east view) is half of what the window height leaves after them (about 660px), the
+     card 150 to 240px wide; the objectives line keeps room for two lines so every card is as tall. */
+  --op-card: clamp(150px, calc((100dvh / var(--zoom) - 660px) * .75), 240px); }
 @container page (max-width: 560px) { .op-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .op-card { display: grid; text-decoration: none; color: inherit; overflow: hidden; padding: 0; border-color: var(--line); }
 .op-card:hover { border-color: var(--fc, var(--accent)); }
-.op-card img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: #efe6d2; display: block; }
+.op-card img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: contain; background: #efe6d2; display: block; }
 .op-card-text { display: grid; gap: 4px; padding: 8px 10px 10px; }
 .op-card-text b { display: flex; align-items: center; font-size: 14.5px; }
 .op-card-text small { color: var(--text-2); font-size: 12.5px; line-height: 1.45; min-height: 2.9em; word-break: keep-all; }
 .op-card-text .badge { justify-self: start; }
+.op-obj { white-space: nowrap; }
 .op-step { display: inline-flex; gap: 4px; margin-left: auto; margin-right: 4px; }
 .op-detail { display: grid; gap: 12px; }
 .op-detail h2 { display: flex; align-items: center; gap: 4px; font-size: 20px; }

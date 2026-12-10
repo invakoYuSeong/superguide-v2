@@ -3,7 +3,7 @@ only the Terminid top-tier nests and the Automaton fortresses, to save space) fr
 of each outpost, drawn from the game's level files.
 
 Writes dist/assets/outposts/<level>.webp (plan, 1400 px), <level>_<view>.webp (quarter views, 1400 px),
-<level>-thumb.webp (plan, 480 px), the tier icons, and dist/data/outposts.js. Do not edit the outputs.
+<level>-thumb.webp (south-east view, else the plan, 480 px), the tier icons, and dist/data/outposts.js. Do not edit the outputs.
 
 Until the HD2 project sends the maps without their legend box (letter 2026-12-10 1557), the legend drawn in the bottom
 right corner (internal level names) is covered with the map's background colour; LEGEND_COVER switches that off.
@@ -122,7 +122,8 @@ for level_id, m in sorted(maps.items(), key=lambda kv: kv[1][0]):
         views.append(
             [view, *save(img, stem if view == "plan" else f"{stem}_{view}", FULL)]
         )
-        if view == "plan":
+        # The card shows the south-east view (user request 2026-12-10), the plan when there is none.
+        if view == "se" or (view == "plan" and not any(v == "se" for v, _ in shots)):
             thumb = save(img, f"{stem}-thumb", THUMB)
     outposts.append(
         {

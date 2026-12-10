@@ -45,7 +45,7 @@ function card(item) {
   return html`<a class="panel op-card" href="${outpostHref(item.id)}" data-side="${item.side}" aria-label="${sideName(item.side)} ${titleOf(item)}">
     <img src="${src}" alt="" width="${width}" height="${height}" loading="lazy" decoding="async">
     <div class="op-card-text"><b>${tierIcon(item.tier, 18)}${titleOf(item)}</b>
-      <small>${item.items.map(entry => objective(entry)).map((o, i) => html`${i ? ' · ' : ''}${o.name} ${num(o.count)}`)}</small>
+      <small>${item.items.map(entry => objective(entry)).map((o, i) => html`${i ? ' · ' : ''}<span class="op-obj">${o.name} ${num(o.count)}</span>`)}</small>
       ${item.variant ? html`<span class="badge outline">${VARIANT_NAMES[item.variant]}</span>` : ''}</div>
   </a>`;
 }
@@ -70,7 +70,7 @@ function detail(item) {
       <button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
     <div class="sheet-content op-detail" data-side="${item.side}">
       <h2 id="sheet-title">${tierIcon(item.tier, 26)}${titleOf(item)}${item.variant ? html` <span class="badge outline">${VARIANT_NAMES[item.variant]}</span>` : ''}</h2>
-      ${item.views.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('구도', 'View')}">${item.views.map(([v]) => html`<button type="button" data-op-view="${v}" aria-pressed="${v === view[0]}">${v === 'plan' ? L('평면도', 'Plan') : L(`쿼터뷰 · ${VIEW_NAMES[v]}`, `Quarter view · ${VIEW_NAMES[v]}`)}</button>`)}</div>` : ''}
+      ${item.views.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('구도', 'View')}">${item.views.map(([v]) => html`<button type="button" data-op-view="${v}" aria-pressed="${v === view[0]}">${v === 'plan' ? L('평면도', 'Plan') : VIEW_NAMES[v]}</button>`)}</div>` : ''}
       <div class="op-body">
         <div class="op-map" data-op-map style="aspect-ratio:${view[2]} / ${view[3]}"><img src="${view[1]}" alt="${titleOf(item)} · ${view[0] === 'plan' ? L('평면도', 'Plan') : VIEW_NAMES[view[0]]}" width="${view[2]}" height="${view[3]}" decoding="async" draggable="false">
           <div class="op-zoom"><button class="icon-button" type="button" data-op-zoom="in" aria-label="${L('확대', 'Zoom in')}" title="${L('확대', 'Zoom in')}">+</button><button class="icon-button" type="button" data-op-zoom="out" aria-label="${L('축소', 'Zoom out')}" title="${L('축소', 'Zoom out')}">−</button><button class="icon-button" type="button" data-op-zoom="fit" aria-label="${L('맞춤', 'Fit')}" title="${L('맞춤', 'Fit')}">${icon('expand', 16)}</button></div></div>
