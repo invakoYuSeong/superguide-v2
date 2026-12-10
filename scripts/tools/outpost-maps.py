@@ -137,43 +137,10 @@ for level_id, m in sorted(maps.items(), key=lambda kv: kv[1][0]):
     )
     print(stem, m[2], len(views))
 
-# The Terminid top tier's game icon has its emblem low and right of the shield's middle (user request 2026-12-10: centre
-# it): the emblem, a hole in the shield, moves by these pixels so its centre of mass sits where the Fortress emblem's does.
-LOGO_SHIFT = {"bug_4": (-2, -2)}
-
-
-def shift_logo(img, dx, dy):
-    """Move the hole drawn inside a filled shield by (dx, dy) pixels, keeping the shield's outline."""
-    a = np.asarray(img.getchannel("A")).astype(float)
-    solid = a > 127
-    outside = np.zeros_like(solid)
-    stack = [(y, x) for y in range(a.shape[0]) for x in (0, a.shape[1] - 1)] + [(y, x) for x in range(a.shape[1]) for y in (0, a.shape[0] - 1)]
-    while stack:
-        y, x = stack.pop()
-        if 0 <= y < a.shape[0] and 0 <= x < a.shape[1] and not outside[y, x] and not solid[y, x]:
-            outside[y, x] = True
-            stack += [(y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)]
-    inside = ~outside
-    # The outline's soft edge (pixels touching the outside, two deep) stays as it is; only the hole inside moves.
-    edge = outside.copy()
-    for _ in range(2):
-        edge = edge | np.roll(edge, 1, 0) | np.roll(edge, -1, 0) | np.roll(edge, 1, 1) | np.roll(edge, -1, 1)
-    core = inside & ~edge
-    hole = np.where(core, 255 - a, 0)
-    moved = np.roll(np.roll(hole, dy, axis=0), dx, axis=1)
-    shield = np.where(core, 255, a)
-    alpha = np.clip(shield - moved, 0, 255).astype(np.uint8)
-    out = img.copy()
-    out.putalpha(Image.fromarray(alpha))
-    return out
-
-
 tiers = []
 for name, (tier, side, icon) in TIERS.items():
-    picture = Image.open(site / "lib" / "tier" / f"{icon}.png").convert("RGBA")
-    if icon in LOGO_SHIFT:
-        picture = shift_logo(picture, *LOGO_SHIFT[icon])
-    picture.save(out / f"tier-{icon}.png", optimize=True)
+    # HellDiview's icons, the Terminid top tier's emblem already centred there (HD2 letter 2026-12-10 1623).
+    Image.open(site / "lib" / "tier" / f"{icon}.png").convert("RGBA").save(out / f"tier-{icon}.png", optimize=True)
     tiers.append(
         {"id": tier, "side": side, "icon": f"./assets/outposts/tier-{icon}.png"}
     )
