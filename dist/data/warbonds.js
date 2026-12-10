@@ -1987,8 +1987,8 @@ export const warbonds = [
     "counts": {"weapons":2,"stratagems":2},
     "cover": "Helldivers 2 X Dune Legendary Warbond Cover.png",
     "source": "https://helldivers.wiki.gg/wiki/Desert_Legionnaires_Legendary_Warbond",
-    "revision": 143735,
-    "revisionTimestamp": "2026-12-08T21:09:33Z",
+    "revision": 144005,
+    "revisionTimestamp": "2026-12-10T01:26:39Z",
     "pages": [
       {
         "number": 1,
@@ -2024,8 +2024,8 @@ export const warbonds = [
           {"name":"Spice Gray FRV","type":"Pattern","kind":"pattern","col":5,"row":1,"colspan":1,"rowspan":1,"image":"Spice Gray FRV Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray Pattern"},
           {"name":"Spice Gray Exosuit","ko":"스파이스 그레이 엑소슈트 패턴","type":"Pattern","kind":"pattern","col":1,"row":2,"colspan":1,"rowspan":1,"image":"Spice Gray Exosuit Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray  Pattern"},
           {"name":"Spice Gray Shuttle","ko":"스파이스 그레이 수송선 패턴","type":"Pattern","kind":"pattern","col":2,"row":2,"colspan":1,"rowspan":1,"image":"Spice Gray Shuttle Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray Pattern"},
-          {"name":"Conqueror's Mantle","ko":"정복자의 망토","type":"Cape","kind":"cape","col":3,"row":2,"colspan":1,"rowspan":1,"image":"Conqueror's Mantle Cape Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
-          {"name":"Conqueror's Mantle","ko":"정복자의 망토","type":"Player Card","kind":"player-card","col":4,"row":2,"colspan":1,"rowspan":1,"image":"Conqueror's Mantle Player Card Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null}
+          {"name":"Conqueror's Mantle","ko":"정복자의 망토","type":"Cape","kind":"cape","col":3,"row":2,"colspan":1,"rowspan":1,"image":"Conquerors Mantle Cape Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
+          {"name":"Conqueror's Mantle","ko":"정복자의 망토","type":"Player Card","kind":"player-card","col":4,"row":2,"colspan":1,"rowspan":1,"image":"Conquerors Mantle Player Card Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null}
         ]
       },
       {
@@ -2039,7 +2039,7 @@ export const warbonds = [
         "items": [
           {"name":"100 Super Credits","type":"Currency","kind":"super-credits","col":1,"row":1,"colspan":1,"rowspan":1,"image":"Super Credit.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":0,"superCredits":100,"link":"Super Credits"},
           {"name":"BOM-30 Stone Burner","type":"Stratagems","kind":"stratagem","col":2,"row":1,"colspan":1,"rowspan":1,"image":"Stone Burner Stratagem Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":0,"ref":{"view":"arsenal","id":"stone-burner"}},
-          {"name":"DI-2 Shield Piercer","type":"Support Weapon","kind":"stratagem","col":3,"row":1,"colspan":1,"rowspan":1,"image":"Shield Piercer Icon Background.svg","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"ref":{"view":"arsenal","id":"shield-piercer"}},
+          {"name":"DI-2 Shield Piercer","type":"Support Weapon","kind":"stratagem","col":3,"row":1,"colspan":1,"rowspan":1,"image":"Shield Piercer Stratagem Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"ref":{"view":"arsenal","id":"shield-piercer"}},
           {"name":"Spice Gray Tank","type":"Pattern","kind":"pattern","col":4,"row":1,"colspan":1,"rowspan":1,"image":"Spice Gray Tank Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray Pattern"},
           {"name":"Long Live the Fighters","ko":"전사들이여, 만수무강하기를.","type":"Emote","kind":"emote","col":5,"row":1,"colspan":1,"rowspan":1,"image":"Long Live the Fighters Emote Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
           {"name":"Chosen One","type":"Title","kind":"title","col":1,"row":2,"colspan":1,"rowspan":1,"image":"Chosen One Title Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null}
