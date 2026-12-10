@@ -58,7 +58,9 @@ const gearConfirmedCount = Object.values(gearProfiles).filter(profile => profile
 const gearFields = w => ({ names: personalNames(w), text: [typeName(w.type), groupOf(w.category).name], keywords: collabKeywords(warbondSources[`gear/${w.id}`]?.id) });
 const gearIcon = (w, size = 40) => weaponImages[w.id]?.src ? html`<img src="${weaponImages[w.id].src}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" style="width:${size}px;height:${size}px;object-fit:contain">` : '';
 
-let root, ctx, renderedBy = null;
+// arrived: the first update after the view mounts; a link that names a structure, stratagem or gear (from the Outposts
+// page's objectives, the search) then scrolls to its result (user request 2026-12-10).
+let root, ctx, renderedBy = null, arrived = false;
 // tacticsOpen: the Tactics fold starts open and keeps the player's choice across structures.
 const state = { hitPct: {}, by: 'structure', structure: null, weapon: null, gear: null, mode: null, shieldCleared: false, jammerDisabled: false, q: '', gearQ: '', tacticsOpen: true };
 
@@ -441,7 +443,7 @@ function syncUrl(push = false) {
 const scrollToResult = () => requestAnimationFrame(() => $('#demo-result', root)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
 
 export function mount(container, context) {
-  root = container; ctx = context; renderedBy = null;
+  root = container; ctx = context; renderedBy = null; arrived = true;
   bindSheetTabs();
   bindTips();
   render(root, html`<div class="page-head"><div><div class="eyebrow">Demolition</div><h1 class="sr-only">${L('철거', 'Demolition')}</h1>${demolitionTabs('demolition')}<p>${L('시설마다 필요한 ‘철거력’이 있고, 한 번의 명중·폭발이 그 값을 넘어야 무너집니다. 일부 시설은 체력을 깎아서도 부술 수 있습니다.', 'Every structure needs a certain demolition force, and a single hit or explosion has to reach it. Some structures can also be destroyed by wearing down their health.')}
@@ -488,4 +490,6 @@ export function update(route) {
   // A stratagem link from the catalogue without demolition data explains itself.
   if (q.w && !weapon && stratagemById.has(q.w)) ctx.toast(L(`${stratagemById.get(q.w).name}의 철거 자료는 아직 없습니다.`, `No demolition data for ${T(stratagemById.get(q.w).name)} yet.`));
   renderView();
+  if (arrived && (structure || weapon || gear)) requestAnimationFrame(() => $('#demo-result', root)?.scrollIntoView({ block: 'start' }));
+  arrived = false;
 }
