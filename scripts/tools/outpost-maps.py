@@ -50,6 +50,7 @@ VARIANTS = {"하이브 월드": "hive-world", "프레데터": "predator"}
 # Left out to save space (user decision 2026-12-10): near copies of another top-tier nest, with the main bug holes in
 # the same places.
 SKIP = {"bug_city_outpost_stronghold_01", "bug_nature_outpost_stronghold_hiveworld_01"}
+THUMB_TO_3_2 = {"bug_nature_outpost_stronghold_02", "bug_cave_outpost_stronghold_01"}
 VIEWS = {"남동": "se", "북": "n", "동": "e", "남": "s", "서": "w", "북서": "nw"}
 
 site = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else sys.exit(__doc__)
@@ -124,7 +125,12 @@ for level_id, m in sorted(maps.items(), key=lambda kv: kv[1][0]):
         )
         # The card shows the south-east view (user request 2026-12-10), the plan when there is none.
         if view == "se" or (view == "plan" and not any(v == "se" for v, _ in shots)):
-            thumb = save(img, f"{stem}-thumb", THUMB)
+            card = img
+            # A tall spire or wall makes these pictures nearly square, so the ground disc shows small on the 3:2 card:
+            # their card picture keeps the bottom 3:2 of it, the disc as wide as the other nests' (user request 2026-12-10).
+            if stem in THUMB_TO_3_2 and img.width / img.height < 1.5:
+                card = img.crop((0, img.height - round(img.width / 1.5), img.width, img.height))
+            thumb = save(card, f"{stem}-thumb", THUMB)
     outposts.append(
         {
             "id": stem,
