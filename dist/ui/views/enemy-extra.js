@@ -30,7 +30,7 @@ const ANATOMY_COLUMNS = [
 ];
 // Wiki rows with no site part of their own.
 const ANATOMY_NAMES = { 'Hull Main': '차체 본체', 'Turret Main': '포탑 본체', 'Fuel Tanks Main': '연료통 본체', 'Backpack Main': '전원 팩 본체', 'Pilot: Main': '조종사 본체', Pilot: '조종사', Rockets: '로켓',
-  'Lower Sac': '뒤쪽 담즙낭', 'Armor Broken: Damaged Chassis': '손상된 몸통', Arms: '팔', Legs: '다리', 'Broken: Damaged Rearward- Middle Vertebra': '손상된 뒤쪽 중간 척추 외피' };
+  'Lower Sac': '뒤쪽 담즙낭', 'Armor Broken: Damaged Chassis': '손상된 몸통', Arms: '팔', Legs: '다리', Hips: '허벅지 판', 'Broken: Damaged Rearward- Middle Vertebra': '손상된 뒤쪽 중간 척추 외피' };
 const wikiKey = text => text.replace(/\s*\((\d+)\)$/, ' ($1)');
 function anatomyLayers(enemy, row) {
   const part = enemy.parts.find(item => item.id === row.part);
