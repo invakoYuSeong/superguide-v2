@@ -40,7 +40,9 @@ const tierIcon = (tier, size = 22) => html`<span class="op-tier-icon" style="--i
 let root, ctx;
 // expanded: the sheet in full screen, kept while one moves between outposts (as the gear and enemy sheets, user request
 // 2026-12-10); Esc or the button returns to the panel.
-const state = { open: null, view: 'plan', expanded: false };
+const state = { open: null, view: 'se', expanded: false };
+// A sheet opens on the south-east view (user request 2026-12-10), the plan when an outpost has none.
+const firstView = item => (item.views.some(v => v[0] === 'se') ? 'se' : 'plan');
 
 function card(item) {
   const [src, width, height] = item.thumb;
@@ -66,7 +68,7 @@ function detail(item) {
   const order = outpostTiers.flatMap(tier => outposts.filter(o => o.tier === tier.id)),
     at = order.indexOf(item);
   const prev = order[at - 1], next = order[at + 1];
-  // The plan button sits last among the view tabs (user request 2026-12-10); it is still the view a sheet opens on.
+  // The plan button sits last among the view tabs (user request 2026-12-10).
   const view = item.views.find(v => v[0] === state.view) ?? item.views[0];
   return html`<div class="sheet-top"><span>${sideName(item.side)} · ${L('전초기지', 'Outpost')}</span>
       <button class="button ghost item-detail-toggle sheet-top-button" type="button" data-op-expand aria-expanded="${String(state.expanded)}">
@@ -157,7 +159,7 @@ function bindSheet() {
 function openDetail(item, keepScroll = false) {
   Object.assign(zoom, { scale: 1, x: 0, y: 0 });
   ctx.openSheet(detail(item), { wide: true, expanded: state.expanded, keepScroll, label: L(`${titleOf(item)} 전술 지도`, `${titleOf(item)} tactical map`), onClose: () => {
-    state.open = null; state.view = 'plan'; state.expanded = false;
+    state.open = null; state.view = 'se'; state.expanded = false;
     syncUrl();
   }, onCollapse: () => setExpanded(false) });
 }
@@ -170,7 +172,7 @@ function setExpanded(on) {
 }
 
 function syncUrl() {
-  ctx.replace({ view: 'outposts', id: state.open, query: { v: state.open && state.view !== 'plan' ? state.view : null } });
+  ctx.replace({ view: 'outposts', id: state.open, query: { v: state.open && state.view !== firstView(byId.get(state.open)) ? state.view : null } });
 }
 
 
@@ -187,7 +189,7 @@ export function mount(container, context) {
 export function update(route) {
   const item = byId.get(route.id) ?? null;
   if (item) {
-    state.view = item.views.some(v => v[0] === route.query.v) ? route.query.v : 'plan';
+    state.view = item.views.some(v => v[0] === route.query.v) ? route.query.v : firstView(item);
     const fresh = state.open !== item.id;
     state.open = item.id;
     openDetail(item, !fresh);
