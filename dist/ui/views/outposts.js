@@ -71,11 +71,15 @@ function detail(item) {
     <div class="sheet-content op-detail" data-side="${item.side}">
       <h2 id="sheet-title">${tierIcon(item.tier, 26)}${titleOf(item)}${item.variant ? html` <span class="badge outline">${VARIANT_NAMES[item.variant]}</span>` : ''}</h2>
       ${item.views.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('구도', 'View')}">${item.views.map(([v]) => html`<button type="button" data-op-view="${v}" aria-pressed="${v === view[0]}">${v === 'plan' ? L('평면도', 'Plan') : L(`쿼터뷰 · ${VIEW_NAMES[v]}`, `Quarter view · ${VIEW_NAMES[v]}`)}</button>`)}</div>` : ''}
-      <div class="op-map" data-op-map><img src="${view[1]}" alt="${titleOf(item)} · ${view[0] === 'plan' ? L('평면도', 'Plan') : VIEW_NAMES[view[0]]}" width="${view[2]}" height="${view[3]}" decoding="async" draggable="false">
-        <div class="op-zoom"><button class="icon-button" type="button" data-op-zoom="in" aria-label="${L('확대', 'Zoom in')}" title="${L('확대', 'Zoom in')}">+</button><button class="icon-button" type="button" data-op-zoom="out" aria-label="${L('축소', 'Zoom out')}" title="${L('축소', 'Zoom out')}">−</button><button class="icon-button" type="button" data-op-zoom="fit" aria-label="${L('맞춤', 'Fit')}" title="${L('맞춤', 'Fit')}">${icon('expand', 16)}</button></div></div>
-      <p class="note">${L('휠이나 + / − 로 확대하고, 끌어서 옮깁니다. 지도의 번호와 표시는 목표 시설의 자리입니다.', 'Zoom with the wheel or + / −, drag to move. The numbered marks on the map are where the objectives stand.')}</p>
-      <div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('목표 시설', 'Objectives')}</div>
-        <ul class="op-items">${item.items.map(objective).map(o => html`<li><a href="${o.href}">${o.image ? html`<img src="${o.image}" alt="" width="40" height="40" loading="lazy" decoding="async">` : ''}<span><b>${o.name}</b> <span class="num">×${num(o.count)}</span>${o.force ? html`<small class="faint">${L(`철거력 ${o.force}`, `Demolition force ${o.force}`)}</small>` : ''}</span><span aria-hidden="true">→</span></a></li>`)}</ul></div>
+      <div class="op-body">
+        <div class="op-map" data-op-map style="aspect-ratio:${view[2]} / ${view[3]}"><img src="${view[1]}" alt="${titleOf(item)} · ${view[0] === 'plan' ? L('평면도', 'Plan') : VIEW_NAMES[view[0]]}" width="${view[2]}" height="${view[3]}" decoding="async" draggable="false">
+          <div class="op-zoom"><button class="icon-button" type="button" data-op-zoom="in" aria-label="${L('확대', 'Zoom in')}" title="${L('확대', 'Zoom in')}">+</button><button class="icon-button" type="button" data-op-zoom="out" aria-label="${L('축소', 'Zoom out')}" title="${L('축소', 'Zoom out')}">−</button><button class="icon-button" type="button" data-op-zoom="fit" aria-label="${L('맞춤', 'Fit')}" title="${L('맞춤', 'Fit')}">${icon('expand', 16)}</button></div></div>
+        <aside class="op-side">
+          <h3 class="op-side-title">${L('목표 시설', 'Objectives')}</h3>
+          <ul class="op-items">${item.items.map(objective).map(o => html`<li><a href="${o.href}">${o.image ? html`<img src="${o.image}" alt="" width="40" height="40" loading="lazy" decoding="async">` : ''}<span><b>${o.name}</b> <span class="num">×${num(o.count)}</span>${o.force ? html`<small class="faint">${L(`철거력 ${o.force}`, `Demolition force ${o.force}`)}</small>` : ''}</span><span aria-hidden="true">→</span></a></li>`)}</ul>
+          <p class="note">${L('휠이나 + / − 로 확대하고, 끌어서 옮깁니다. 지도의 번호와 표시는 목표 시설의 자리입니다.', 'Zoom with the wheel or + / −, drag to move. The numbered marks on the map are where the objectives stand.')}</p>
+        </aside>
+      </div>
     </div>`;
 }
 

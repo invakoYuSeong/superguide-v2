@@ -79,6 +79,17 @@ def cover_legend(img):
     raise SystemExit("legend box not found")
 
 
+def trim(img):
+    """Cut the empty paper around the drawing (about a tenth on each side of a plan, a fifth under a quarter view), keeping
+    a thin margin, so the map fills its frame (user request 2026-12-10: tighter spacing)."""
+    a = np.asarray(img).astype(int)
+    ink = np.abs(a - np.array(BACKGROUND)).sum(axis=2) > 40
+    xs = np.where(ink.sum(axis=0) > 3)[0]
+    ys = np.where(ink.sum(axis=1) > 3)[0]
+    pad = round(max(img.size) * 0.015)
+    return img.crop((max(0, xs[0] - pad), max(0, ys[0] - pad), min(img.width, xs[-1] + 1 + pad), min(img.height, ys[-1] + 1 + pad)))
+
+
 def save(img, name, side):
     img = img.copy()
     img.thumbnail((side, side), Image.LANCZOS)
@@ -107,6 +118,7 @@ for level_id, m in sorted(maps.items(), key=lambda kv: kv[1][0]):
         img = Image.open(site / file).convert("RGB")
         if LEGEND_COVER:
             img = cover_legend(img)
+        img = trim(img)
         views.append(
             [view, *save(img, stem if view == "plan" else f"{stem}_{view}", FULL)]
         )
