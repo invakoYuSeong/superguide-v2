@@ -234,8 +234,8 @@ export const warbonds = [
     "price": 700,
     "creditClaim": 200,
     "creditClaimStatus": "confirmed",
-    "allPages": null,
-    "allPagesStatus": "미확인",
+    "allPages": 160,
+    "allPagesStatus": "confirmed",
     "totalCost": 481,
     "totalStatus": "confirmed",
     "itemCount": 16,
@@ -243,8 +243,8 @@ export const warbonds = [
     "cover": "Helldrivers Essential Warbond Cover.png",
     "board": {"cols":3,"rows":5},
     "source": "https://helldivers.wiki.gg/wiki/Helldrivers_Essential_Warbond",
-    "revision": 143613,
-    "revisionTimestamp": "2026-12-08T18:37:45Z",
+    "revision": 143950,
+    "revisionTimestamp": "2026-12-09T19:34:18Z",
     "pages": [
       {
         "number": 1,
@@ -267,16 +267,16 @@ export const warbonds = [
       },
       {
         "number": 2,
-        "unlock": null,
-        "unlockStatus": "미확인",
-        "unlockSource": null,
+        "unlock": 160,
+        "unlockStatus": "confirmed",
+        "unlockSource": "template",
         "cost": 264,
         "costStatus": "confirmed",
         "layoutStatus": "confirmed",
         "items": [
           {"name":"KDM-73 Dragoon","type":"Helmet","kind":"helmet","col":1,"row":1,"colspan":1,"rowspan":2,"image":"KDM-73 Dragoon Helmet Render.png","cost":45,"costStatus":"confirmed"},
           {"name":"BE-3 Hive","type":"Throwable","kind":"throwable","col":2,"row":1,"colspan":2,"rowspan":2,"image":"BE-3 Hive Throwable Icon.png","cost":45,"costStatus":"confirmed","ref":{"view":"gear","id":"hive"}},
-          {"name":"Helldriver","ko":"헬드라이버","type":"Title","kind":"title","col":1,"row":3,"colspan":1,"rowspan":1,"image":"Helldriver Title Icon.svg","cost":20,"costStatus":"confirmed"},
+          {"name":"Helldriver","ko":"헬드라이버","type":"Title","kind":"title","col":1,"row":3,"colspan":1,"rowspan":1,"image":"Helldriver Title Icon.png","cost":20,"costStatus":"confirmed"},
           {"name":"Podium of Prosperity","ko":"번영의 연단","type":"Cape","kind":"cape","col":2,"row":3,"colspan":1,"rowspan":2,"image":"Podium of Prosperity Cape Render.png","cost":25,"costStatus":"confirmed"},
           {"name":"KDM-73 Dragoon","type":"Medium Armor","kind":"armor","col":3,"row":3,"colspan":1,"rowspan":2,"image":"KDM-73 Dragoon Armor Render.png","weight":"medium","cost":55,"costStatus":"confirmed"},
           {"name":"FRV Support: Supply","ko":"고속 정찰 차량 지원: 보급","type":"Booster","kind":"booster","col":1,"row":4,"colspan":1,"rowspan":2,"image":"FRV Support Supply Booster Icon.svg","cost":55,"costStatus":"confirmed"},
@@ -1987,8 +1987,8 @@ export const warbonds = [
     "counts": {"weapons":2,"stratagems":2},
     "cover": "Helldivers 2 X Dune Legendary Warbond Cover.png",
     "source": "https://helldivers.wiki.gg/wiki/Desert_Legionnaires_Legendary_Warbond",
-    "revision": 143735,
-    "revisionTimestamp": "2026-12-08T21:09:33Z",
+    "revision": 144005,
+    "revisionTimestamp": "2026-12-10T01:26:39Z",
     "pages": [
       {
         "number": 1,
@@ -2024,8 +2024,8 @@ export const warbonds = [
           {"name":"Spice Gray FRV","type":"Pattern","kind":"pattern","col":5,"row":1,"colspan":1,"rowspan":1,"image":"Spice Gray FRV Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray Pattern"},
           {"name":"Spice Gray Exosuit","ko":"스파이스 그레이 엑소슈트 패턴","type":"Pattern","kind":"pattern","col":1,"row":2,"colspan":1,"rowspan":1,"image":"Spice Gray Exosuit Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray  Pattern"},
           {"name":"Spice Gray Shuttle","ko":"스파이스 그레이 수송선 패턴","type":"Pattern","kind":"pattern","col":2,"row":2,"colspan":1,"rowspan":1,"image":"Spice Gray Shuttle Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray Pattern"},
-          {"name":"Conqueror's Mantle","ko":"정복자의 망토","type":"Cape","kind":"cape","col":3,"row":2,"colspan":1,"rowspan":1,"image":"Conqueror's Mantle Cape Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
-          {"name":"Conqueror's Mantle","ko":"정복자의 망토","type":"Player Card","kind":"player-card","col":4,"row":2,"colspan":1,"rowspan":1,"image":"Conqueror's Mantle Player Card Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null}
+          {"name":"Conqueror's Mantle","ko":"정복자의 망토","type":"Cape","kind":"cape","col":3,"row":2,"colspan":1,"rowspan":1,"image":"Conquerors Mantle Cape Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
+          {"name":"Conqueror's Mantle","ko":"정복자의 망토","type":"Player Card","kind":"player-card","col":4,"row":2,"colspan":1,"rowspan":1,"image":"Conquerors Mantle Player Card Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null}
         ]
       },
       {
@@ -2039,7 +2039,7 @@ export const warbonds = [
         "items": [
           {"name":"100 Super Credits","type":"Currency","kind":"super-credits","col":1,"row":1,"colspan":1,"rowspan":1,"image":"Super Credit.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":0,"superCredits":100,"link":"Super Credits"},
           {"name":"BOM-30 Stone Burner","type":"Stratagems","kind":"stratagem","col":2,"row":1,"colspan":1,"rowspan":1,"image":"Stone Burner Stratagem Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":0,"ref":{"view":"arsenal","id":"stone-burner"}},
-          {"name":"DI-2 Shield Piercer","type":"Support Weapon","kind":"stratagem","col":3,"row":1,"colspan":1,"rowspan":1,"image":"Shield Piercer Icon Background.svg","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"ref":{"view":"arsenal","id":"shield-piercer"}},
+          {"name":"DI-2 Shield Piercer","type":"Support Weapon","kind":"stratagem","col":3,"row":1,"colspan":1,"rowspan":1,"image":"Shield Piercer Stratagem Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"ref":{"view":"arsenal","id":"shield-piercer"}},
           {"name":"Spice Gray Tank","type":"Pattern","kind":"pattern","col":4,"row":1,"colspan":1,"rowspan":1,"image":"Spice Gray Tank Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray Pattern"},
           {"name":"Long Live the Fighters","ko":"전사들이여, 만수무강하기를.","type":"Emote","kind":"emote","col":5,"row":1,"colspan":1,"rowspan":1,"image":"Long Live the Fighters Emote Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
           {"name":"Chosen One","type":"Title","kind":"title","col":1,"row":2,"colspan":1,"rowspan":1,"image":"Chosen One Title Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null}
@@ -2265,7 +2265,6 @@ export const warbonds = [
 ];
 
 export const warbondDiscrepancies = [
-  {"warbondId":"helldrivers","warbond":"Helldrivers Essential Warbond","page":2,"item":null,"field":"unlock","template":null,"code":"unlock-missing"},
   {"warbondId":"ironclad-democracy","warbond":"Ironclad Democracy Premium Warbond","page":3,"item":null,"field":"unlock","template":225,"infobox":360,"code":"unlock-vs-all-pages"},
   {"warbondId":"exo-experts","warbond":"Exo Experts Premium Warbond","page":2,"item":null,"field":"unlock","template":"Unknown","code":"unlock-missing"},
   {"warbondId":"entrenched-division","warbond":"Entrenched Division Premium Warbond","page":2,"item":null,"field":"unlock","template":"Unknown","code":"unlock-missing"},
