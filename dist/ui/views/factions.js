@@ -125,11 +125,11 @@ function renderView() {
   const side = factionSides.find(item => item.id === guide.side);
   render($('#faction-body', root), html`
     <div class="segmented faction-sides" role="group" aria-label="${L('진영', 'Faction')}">${factionSides.map(item => html`<button class="faction-side" type="button" data-side="${item.id}" aria-pressed="${item.id === side.id}"><img src="${item.icon}" alt="">${item.name}</button>`)}</div>
-    ${stratagemPicks(side)}
     <div class="chips" role="group" aria-label="${L('세력', 'Enemy force')}">${factionGuides.filter(item => item.side === side.id).map(item => html`<button class="chip subfaction-chip" type="button" data-guide="${item.id}" aria-pressed="${item.id === guide.id}">${guideLabel(item)}</button>`)}</div>
     <section class="panel guide-intro" data-side="${side.id}">${lang === 'en' ? '' : html`<span class="en">${guide.en}</span>`}<h2>${guideLabel(guide, true)}</h2><p>${guide.intro}</p>
       ${guide.coverage ? html`<p class="note">${guide.coverage}</p>` : ''}
       <p class="sources">${external(guide.source, L('위키 항목', 'Wiki page'))}<span>${L(`주요 유닛 ${guide.units.length}종`, `${guide.units.length} key units`)}</span></p></section>
+    ${stratagemPicks(side)}
     <div class="units">${guide.units.map(unitCard)}</div>`);
 }
 
