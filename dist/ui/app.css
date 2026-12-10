@@ -254,7 +254,7 @@ kbd { font: 600 11px/1 var(--mono); padding: 3px 5px; border: 1px solid var(--li
 /* Page board: the in-game 5×3 tile layout (positions/spans from the wiki Acquisitions Page template).
    Always dark like the game, in both themes. Standard = black; premium = teal hatch.
    Legendary uses teal too until its in-game appearance is confirmed. */
-.wb-page { container-type: inline-size; }
+.wb-page { container: wb-page / inline-size; }
 .wb-board {
   --tile-bg: #030404; --tile-bg-hover: #141716; --tile-line: rgba(255, 255, 255, .16); --tile-hatch: transparent; --pad-l: 8px;
   --unknown: #a3ab9f; --unknown-soft: rgba(163, 171, 159, .2); --tile-accent: #f4e454;
@@ -267,7 +267,7 @@ kbd { font: 600 11px/1 var(--mono); padding: 3px 5px; border: 1px solid var(--li
 .ss-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 8px 24px; }
 .ss-page .wb-board { aspect-ratio: 27 / 16; }
 .wb-board[data-tier="essential"], .wb-board[data-tier="premium"], .wb-board[data-tier="legendary"] { --tile-bg: linear-gradient(to bottom, #001014, #003043); --tile-bg-hover: linear-gradient(to bottom, #00151a, #004466); --tile-hatch: #71f1fb; --pad-l: 20px; }
-.wb-tile { position: relative; min-width: 0; min-height: 0; }
+.wb-tile { position: relative; min-width: 0; min-height: 0; container: wb-tile / size; }
 /* The tile the search jumped to (f=). */
 .wb-tile[data-focus] { outline: 3px solid var(--accent); outline-offset: 2px; z-index: 1; }
 .wb-tile-body { position: absolute; inset: 0; display: block; overflow: hidden; background: var(--tile-bg); border: 1px solid var(--tile-line); color: inherit; text-decoration: none; }
@@ -290,8 +290,15 @@ a.wb-tile-body:hover .wb-tile-name b, .wb-tile-body[aria-current] .wb-tile-name 
 .wb-tile-flag { position: absolute; z-index: 1; top: 20px; left: var(--pad-l); }
 .wb-tile[data-no-image] .wb-tile-name { top: 24px; bottom: 6px; justify-content: center; }
 .wb-tile[data-no-image] .wb-tile-name b { -webkit-line-clamp: 4; }
-/* Narrow board (phones, ~360 px): keep image, price and SC reward amount; other text is still read out. */
-@container (max-width: 520px) {
+/* A short, wide tile (a one-row cell on a five-row page, like the Helldriver title, user request 2026-12-10) gives the
+   picture its full height, the price and name over it, instead of the strip left between them. Before the narrow-board
+   rules, which keep their own picture box. */
+@container wb-tile (max-height: 110px) and (min-aspect-ratio: 2 / 1) {
+  .wb-tile-img { top: 6px; height: calc(100% - 12px); }
+}
+/* Narrow board (phones, ~360 px): keep image, price and SC reward amount; other text is still read out. The tiles are
+   size containers too (above), so the board's own container is named. */
+@container wb-page (max-width: 520px) {
   .wb-board { padding: 4px; gap: 3px; }
   .wb-board[data-tier="essential"], .wb-board[data-tier="premium"], .wb-board[data-tier="legendary"] { --pad-l: 9px; }
   .wb-tile-body::before { top: 2px; bottom: 2px; left: 2px; width: 5px; background: repeating-linear-gradient(-45deg, var(--tile-hatch) 0 2px, transparent 2px 5px); }
@@ -306,6 +313,12 @@ a.wb-tile-body:hover .wb-tile-name b, .wb-tile-body[aria-current] .wb-tile-name 
   .wb-tile-img { top: 15px; left: calc(var(--pad-l) - 2px); width: calc(100% - var(--pad-l)); height: calc(100% - 18px); }
   .wb-tile[data-kind="super-credits"] .wb-tile-img { height: calc(100% - 32px); }
   .wb-tile-flag { top: auto; bottom: 2px; left: auto; right: 2px; }
+}
+/* On the narrow board too a short, wide tile's picture takes its full height (user request 2026-12-10). */
+@container wb-page (max-width: 520px) {
+  @container wb-tile (max-height: 110px) and (min-aspect-ratio: 2 / 1) {
+    .wb-tile-img { top: 3px; height: calc(100% - 6px); }
+  }
 }
 /* Both panes live inside the same modal, so the left detail remains interactive. */
 .wb-workspace { display: grid; grid-template-columns: minmax(0, 1fr); height: 100%; overflow: hidden; }
