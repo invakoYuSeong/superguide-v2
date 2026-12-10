@@ -91,6 +91,16 @@ def trim(img):
     return img.crop((max(0, xs[0] - pad), max(0, ys[0] - pad), min(img.width, xs[-1] + 1 + pad), min(img.height, ys[-1] + 1 + pad)))
 
 
+def disc_band(img):
+    """The 3:2 band of a quarter view centred on its ground disc: the rows whose drawing spans most of the width."""
+    a = np.asarray(img).astype(int)
+    ink = np.abs(a - np.array(BACKGROUND)).sum(axis=2) > 40
+    wide = [y for y in range(img.height) if ink[y].any() and np.ptp(ink[y].nonzero()[0]) > 0.6 * img.width]
+    h = round(img.width / 1.5)
+    top = min(max(0, (wide[0] + wide[-1]) // 2 - h // 2), img.height - h)
+    return img.crop((0, top, img.width, top + h))
+
+
 def save(img, name, side):
     img = img.copy()
     img.thumbnail((side, side), Image.LANCZOS)
@@ -126,10 +136,11 @@ for level_id, m in sorted(maps.items(), key=lambda kv: kv[1][0]):
         # The card shows the south-east view (user request 2026-12-10), the plan when there is none.
         if view == "se" or (view == "plan" and not any(v == "se" for v, _ in shots)):
             card = img
-            # A tall spire or wall makes these pictures nearly square, so the ground disc shows small on the 3:2 card:
-            # their card picture keeps the bottom 3:2 of it, the disc as wide as the other nests' (user request 2026-12-10).
+            # A tall spire, wall or a pillar under the ground makes these pictures nearly square, so the ground disc shows
+            # small on the 3:2 card: their card picture is the 3:2 band with the disc in its middle, as wide as the other
+            # nests' (user requests 2026-12-10).
             if stem in THUMB_TO_3_2 and img.width / img.height < 1.5:
-                card = img.crop((0, img.height - round(img.width / 1.5), img.width, img.height))
+                card = disc_band(img)
             thumb = save(card, f"{stem}-thumb", THUMB)
     outposts.append(
         {
