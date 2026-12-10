@@ -9,6 +9,7 @@ import { num } from '../../core/explain.js';
 import { L } from '../../core/i18n.js';
 import { html, render, $, $$, icon } from '../dom.js';
 import { demolitionTabs } from '../demolition-tabs.js';
+import { formatRoute } from '../../core/route.js';
 
 const structureById = new Map(structures.map(item => [item.id, item]));
 const byId = new Map(outposts.map(item => [item.id, item]));
@@ -22,6 +23,8 @@ const TIER_NAMES = {
 const VARIANT_NAMES = { 'hive-world': L('하이브 월드', 'Hive World'), predator: L('프레데터 변종', 'Predator Strain') };
 const VIEW_NAMES = { plan: L('위에서', 'From above'), se: L('남동쪽', 'South-east'), n: L('북쪽', 'North'), e: L('동쪽', 'East'), s: L('남쪽', 'South'), w: L('서쪽', 'West'), nw: L('북서쪽', 'North-west') };
 const tierById = new Map(outpostTiers.map(item => [item.id, item]));
+// An outpost's address, keeping the tier chosen with the chips so the arrows stay within it.
+const outpostHref = id => formatRoute({ view: 'outposts', id, query: { t: state.tier || null } });
 const titleOf = item => `${TIER_NAMES[item.tier]} ${item.n}`;
 const sideName = side => SIDES.find(([id]) => id === side)[1];
 
@@ -52,7 +55,7 @@ function chips() {
 
 function card(item) {
   const [src, width, height] = item.thumb;
-  return html`<a class="panel op-card" href="#/outposts/${item.id}" data-side="${item.side}" aria-label="${sideName(item.side)} ${titleOf(item)}">
+  return html`<a class="panel op-card" href="${outpostHref(item.id)}" data-side="${item.side}" aria-label="${sideName(item.side)} ${titleOf(item)}">
     <img src="${src}" alt="" width="${width}" height="${height}" loading="lazy" decoding="async">
     <div class="op-card-text"><b>${tierIcon(item.tier, 18)}${titleOf(item)}</b>
       <small>${item.items.map(entry => objective(entry)).map((o, i) => html`${i ? ' · ' : ''}${o.name} ${num(o.count)}`)}</small>
@@ -71,11 +74,13 @@ function list() {
 
 // The large view: the chosen picture inside a frame that zooms with the wheel or the + / − buttons and pans by dragging.
 function detail(item) {
-  const order = outposts.filter(o => !state.tier || o.tier === state.tier), at = order.indexOf(item);
+  // The cards' order on the page: by tier, then by number within the tier (the data is in file-name order).
+  const order = outpostTiers.filter(tier => !state.tier || tier.id === state.tier).flatMap(tier => outposts.filter(o => o.tier === tier.id)),
+    at = order.indexOf(item);
   const prev = order[at - 1], next = order[at + 1];
   const view = item.views.find(v => v[0] === state.view) ?? item.views[0];
   return html`<div class="sheet-top"><span>${sideName(item.side)} · ${L('전초기지', 'Outpost')}</span>
-      <span class="op-step">${prev ? html`<a class="icon-button" href="#/outposts/${prev.id}" aria-label="${L('이전 전초기지', 'Previous outpost')}" title="${L('이전 전초기지', 'Previous outpost')}">${icon('back', 18)}</a>` : ''}${next ? html`<a class="icon-button" href="#/outposts/${next.id}" aria-label="${L('다음 전초기지', 'Next outpost')}" title="${L('다음 전초기지', 'Next outpost')}">${icon('arrow', 18)}</a>` : ''}</span>
+      <span class="op-step">${prev ? html`<a class="icon-button" href="${outpostHref(prev.id)}" aria-label="${L('이전 전초기지', 'Previous outpost')}" title="${L('이전 전초기지', 'Previous outpost')}">${icon('back', 18)}</a>` : ''}${next ? html`<a class="icon-button" href="${outpostHref(next.id)}" aria-label="${L('다음 전초기지', 'Next outpost')}" title="${L('다음 전초기지', 'Next outpost')}">${icon('arrow', 18)}</a>` : ''}</span>
       <button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
     <div class="sheet-content op-detail" data-side="${item.side}">
       <h2 id="sheet-title">${tierIcon(item.tier, 26)}${titleOf(item)}${item.variant ? html` <span class="badge outline">${VARIANT_NAMES[item.variant]}</span>` : ''}</h2>
