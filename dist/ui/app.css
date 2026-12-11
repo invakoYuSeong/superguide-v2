@@ -527,6 +527,9 @@ details > summary::-webkit-details-marker { display: none; }
 /* The mode panel's 'Key stats' title reads like the key stats title of a weapon without modes: same size and the
    same space down to the grid (user request 2026-11-25). */
 .variant-panel > .variant-panel-title { font-size: 14px; font-weight: 750; margin: 8px 0 -12px; }
+/* A key stats title with tabs on its right (the Shear's beam and burst), spaced like the plain title. */
+.variant-panel > .variant-tabs { margin: 8px 0 -4px; }
+.part-tabs-row { justify-content: flex-end; }
 .firing-modes { display: grid; gap: inherit; }
 .variant-note { font-size: 13.5px; color: var(--text-2); }
 .compare-modes { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }

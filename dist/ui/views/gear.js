@@ -442,8 +442,8 @@ function modeView(w, m) {
 
 // An attachment's attacks as tabs of its key stats (the Shear: its beam and the burst when it fully overheats; user
 // request 2026-12-11, as the Airburst Rocket Launcher's missile and bomblets): each tab its own damage, penetration
-// and effect cells.
-function partTabs(stats, w) {
+// and effect cells. The tabs sit on the right of the key stats title (user request 2026-12-11).
+function partViews(stats, w) {
   const beam = w.variants.find(v => v.id === stats.parts.beam), burst = w.variants.find(v => v.id === stats.parts.burst);
   const beamView = { ...stats, apAll: beam.apAll };
   const burstView = { direct: burst.direct, durable: burst.durable, ap: burst.ap, apAll: burst.apAll, splash: burst.splash, splashAp: burst.splashAp,
@@ -452,13 +452,14 @@ function partTabs(stats, w) {
     ['beam', L('광선', 'Beam'), statsWithEffects(beamView, { variants: [beam] })],
     ['burst', L('과열 폭발', 'Overheat burst'), html`${statsWithEffects(burstView, { variants: [burst] })}${blastFigure(burstView)}`],
   ];
-  return html`<div class="part-tabs" data-part-tabs><div class="segmented" role="group" aria-label="${L('공격 선택', 'Attack')}">${parts.map(([id, name], i) => html`<button type="button" data-part="${id}" aria-pressed="${String(!i)}">${name}</button>`)}</div>
-    ${parts.map(([id, , content], i) => html`<div class="variant-panel" data-part-panel="${id}" ${i ? raw('hidden') : ''}>${content}</div>`)}</div>`;
+  return parts;
 }
-// The part buttons switch only their own block.
+const partButtons = parts => html`<div class="segmented" role="group" aria-label="${L('공격 선택', 'Attack')}">${parts.map(([id, name], i) => html`<button type="button" data-part="${id}" aria-pressed="${String(!i)}">${name}</button>`)}</div>`;
+const partPanels = parts => parts.map(([id, , content], i) => html`<div class="variant-panel" data-part-panel="${id}" ${i ? raw('hidden') : ''}>${content}</div>`);
+// The part buttons switch only their own block: the attachment's panel, or its column in full screen.
 globalThis.document?.addEventListener('click', event => {
   const pick = event.target.closest?.('[data-part]');
-  const group = pick?.closest('[data-part-tabs]');
+  const group = pick?.closest('[data-variant-panel], .item-detail-mode');
   if (!group) return;
   for (const button of group.querySelectorAll('[data-part]')) button.setAttribute('aria-pressed', String(button === pick));
   for (const panel of group.querySelectorAll('[data-part-panel]')) panel.hidden = panel.dataset.partPanel !== pick.dataset.part;
@@ -466,7 +467,8 @@ globalThis.document?.addEventListener('click', event => {
 
 function modeStats({ mode, stats }, w) {
   if (!stats) return html`<p class="variant-note">${mode.unsupported}</p>`;
-  if (stats.parts) return partTabs(stats, w);
+  // Full screen: no key stats title in a column, so the tabs get a row of their own, on the right.
+  if (stats.parts) { const parts = partViews(stats, w); return html`<div class="variant-tabs part-tabs-row">${partButtons(parts)}</div>${partPanels(parts)}`; }
   return html`${statsWithEffects(stats, w)}${blastFigure(stats)}
     ${stats.modeNotes?.length ? html`<ul class="notes">${stats.modeNotes.map(note => html`<li>${note}</li>`)}</ul>` : ''}`;
 }
@@ -485,7 +487,11 @@ const modeName = (w, mode, index) => byMagazine(w) && index === 0 ? L(`${mode.na
 // Modes the player switches between get tabs in the compact panel.
 function modeTabs(w, modes, current) {
   return html`<div class="variant-tabs"><h3>${modeTitle(w)}</h3><div class="segmented" role="group" aria-label="${byMagazine(w) ? L('부착물 선택', 'Attachment') : L('모드 선택', 'Mode')}">${modes.map(({ mode }, index) => html`<button type="button" data-variant="${mode.id}" aria-pressed="${String(mode === current)}">${modeIcon(`gear/${w.id}`, mode.id)}${modeName(w, mode, index)}</button>`)}</div></div>
-    ${modes.map(entry => itemVariantPanel(entry.mode.id, current.id, modeStats(entry, w)))}`;
+    ${modes.map(entry => {
+      if (!entry.stats?.parts) return itemVariantPanel(entry.mode.id, current.id, modeStats(entry, w));
+      const parts = partViews(entry.stats, w);
+      return itemVariantPanel(entry.mode.id, current.id, partPanels(parts), partButtons(parts));
+    })}`;
 }
 
 // Customization (primary weapons): every attachment per slot with its unlock level,
