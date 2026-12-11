@@ -328,16 +328,12 @@ function detailRows(w) {
   extra('ammo');
   if (heat) {
     // A beam that warms up before it fires (wiki page text, else the game sheet: Scythe 0.25 s, Dagger 0.25 s; user requests 2026-11-26, 2026-12-12).
+    // The caption holds only the warm-up; the spare heat sinks are a cell of their own, '예비 탄창' (user request 2026-12-12).
     const warm = w.warmUp != null ? L(`발사 전 예열 ${num(w.warmUp)}초`, `${num(w.warmUp)} s warm-up before firing`) : '';
-    // The Shear's heat sink is its magazine attachment: its spare heat sinks get a cell of their own, in each
-    // attachment's tab (user request 2026-12-11).
-    const ownSpare = w.parts && w.magazine == null && w.spareMags != null;
-    // The parts joined with ' · ', so a caption that starts with the warm-up has no leading dot (user request 2026-12-12).
-    const heatsinks = [ownSpare ? '' : w.magazine == null && w.spareMags != null ? L(`예비 방열판 ${num(w.spareMags)}개`, `${num(w.spareMags)} spare heatsinks`) : L('방열판 교체로 재장전', 'Reload by swapping the heatsink'), warm].filter(Boolean).join(' · ');
     // A count of shots (Talon): only that many in a row overheats it; fewer, and it cools down between them.
-    if (w.heatCapacity.seconds == null && w.heatCapacity.shots != null) add(L('과열까지', 'Until overheat'), num(w.heatCapacity.shots), L('발', ' shots'), L('연달아 쏠 때 · ', 'Firing nonstop · ') + heatsinks);
-    else add(L('과열까지', 'Until overheat'), w.heatCapacity.seconds != null ? num(w.heatCapacity.seconds) : w.heatCapacity.raw, w.heatCapacity.seconds != null ? s : '', w.heatCapacity.shots ? L(`약 ${w.heatCapacity.shots}발 · `, `About ${w.heatCapacity.shots} shots · `) + heatsinks : heatsinks);
-    if (ownSpare) add(L('예비 탄창', 'Spare magazines'), num(w.spareMags), L('개', ''), L('방열판', 'Heatsinks'));
+    if (w.heatCapacity.seconds == null && w.heatCapacity.shots != null) add(L('과열까지', 'Until overheat'), num(w.heatCapacity.shots), L('발', ' shots'), warm);
+    else add(L('과열까지', 'Until overheat'), w.heatCapacity.seconds != null ? num(w.heatCapacity.seconds) : w.heatCapacity.raw, w.heatCapacity.seconds != null ? s : '', [w.heatCapacity.shots ? L(`약 ${w.heatCapacity.shots}발`, `About ${w.heatCapacity.shots} shots`) : '', warm].filter(Boolean).join(' · '));
+    if (w.magazine == null && w.spareMags != null) add(L('예비 탄창', 'Spare magazines'), num(w.spareMags), L('개', ''));
   }
   // A bolt or pump worked after every shot (wiki firing_modes, user request 2026-11-26) is why the rate is low.
   const cycle = { bolt: L(' · 쏠 때마다 볼트를 당겨 한 발씩 장전', ' · the bolt is worked after every shot'), pump: L(' · 쏠 때마다 펌프를 당겨 한 발씩 장전', ' · the pump is worked after every shot') }[w.action] ?? '';
