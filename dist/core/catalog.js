@@ -15,7 +15,7 @@ export const categories = [
   { id: 'eagle', name: L('이글', 'Eagles'), hint: L('짧은 간격의 근접 항공 지원', 'Close air support on short cooldowns'), color: 'var(--c-eagle)' },
   // The game 8.0.0 Buzzard bomber, next to the Eagles in a red of its own (user request 2026-12-09).
   { id: 'buzzard', name: L('버저드', 'Buzzard'), hint: L('버저드 폭격기의 융단폭격과 공습', 'Carpet bombing and strikes from the Buzzard bomber'), color: 'var(--c-buzzard)' },
-  { id: 'defense', name: L('방어 설비', 'Defensive'), hint: L('센트리·설치 무기·보호막', 'Sentries, emplacements, shields'), color: 'var(--c-defense)' },
+  { id: 'defense', name: L('방어', 'Defensive'), hint: L('센트리·설치 무기·보호막', 'Sentries, emplacements, shields'), color: 'var(--c-defense)' },
   { id: 'support', name: L('지원 무기', 'Support Weapons'), hint: L('직접 들고 싸우는 세 번째 무기', 'The third weapon you carry into the fight'), color: 'var(--c-support)' },
   // Game 8.0.0: the stratagems whose detonator or designator is a Utility Item (보조 아이템, game strings) left the support
   // weapon slot for the Combat Belt's two utility slots, which take the same one twice too (user decision 2026-12-11).
