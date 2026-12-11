@@ -36,9 +36,9 @@ for (const item of stratagems) {
   }
   // Every weapon-type stratagem has stagger and push from the datamine.
   // The Desert Legionnaires stratagems have no datamine record yet (2026-12-09).
-  if (['support', 'orbital', 'eagle'].includes(item.category) && !['orbital-railcannon', 'shield-piercer', 'stone-burner'].includes(item.id)) ok(forces.length, `${item.id}: no stagger or push in the attack datamine`);
+  if (['support', 'belt', 'orbital', 'eagle'].includes(item.category) && !['orbital-railcannon', 'shield-piercer', 'stone-burner'].includes(item.id)) ok(forces.length, `${item.id}: no stagger or push in the attack datamine`);
 }
-const TYPES = { support: ['Support Weapon'], orbital: ['Orbital'], eagle: ['Eagle'], buzzard: ['Buzzard'], defense: ['Sentry', 'Emplacement'], backpack: ['Backpack'], vehicle: ['Vehicle'], mission: ['Ship', 'Objective', null] };
+const TYPES = { support: ['Support Weapon'], belt: ['Support Weapon', 'Utility Item'], orbital: ['Orbital'], eagle: ['Eagle'], buzzard: ['Buzzard'], defense: ['Sentry', 'Emplacement'], backpack: ['Backpack'], vehicle: ['Vehicle'], mission: ['Ship', 'Objective', null] };
 for (const item of stratagems) {
   const stats = stratagemStats[item.id];
   ok(TYPES[item.category].includes(stats.type), `${item.id}: wiki type ${stats.type} does not fit category ${item.category}`);

@@ -1,5 +1,5 @@
 // Stratagem catalogue: filter, sort, detail sheet and side-by-side comparison.
-import { stratagems, stratagemById, categories, categoryOf, apBands, apBandOf, withVariant, variantOf } from '../../core/catalog.js';
+import { stratagems, stratagemById, categories, categoryOf, isCarried, apBands, apBandOf, withVariant, variantOf } from '../../core/catalog.js';
 import { search, stratagemFields, collabKeywords } from '../../core/search.js';
 import { warbondSources } from '../../data/warbond-sources.js';
 import { num, strongest } from '../../core/explain.js';
@@ -35,7 +35,8 @@ import { vehicleDurability } from '../../data/vehicle-durability.js';
 
 const SORTS = [
   { id: '', name: L('기본 순서', 'Default order') },
-  { id: 'direct', name: L('직격 피해 순', 'Direct damage'), value: item => chargeTop(item).direct },
+  // A first cell that is a blast of its own (directLabel, the Solo Silo's impact) is no direct hit to sort by.
+  { id: 'direct', name: L('직격 피해 순', 'Direct damage'), value: item => item.directLabel ? null : chargeTop(item).direct },
   { id: 'splash', name: L('폭발 피해 순', 'Blast damage'), value: item => chargeTop(item).splash },
   { id: 'ap', name: L('관통력 순', 'Penetration'), value: item => chargeTop(item).ap },
   { id: 'reach', name: L('사거리·반경 순', 'Range / radius'), value: item => item.range ?? item.innerRadius ?? item.radius },
@@ -51,14 +52,21 @@ const PERMITS = [
 const permitOf = item => stratagemStats[item.id]?.permit;
 // The category filter: each catalogue category, with two cuts of the support weapons after it (user request
 // 2026-11-27): those that come with a backpack, and the expendables the game files under EXPENDABLE ('소모품').
+// Each stratagem belongs to one filter only (user request 2026-12-11): '지원 무기' keeps the support weapons that are
+// neither, and the Utility Items (Solo Silo, Stone Burner) are under '벨트', not '소모품'. The one exception: a Utility
+// Item that needs a backpack (the C4 Pack) is under '배낭 필요' too, as it takes that slot as well (user request 2026-12-11).
 // Several can be picked at once and show everything any of them takes in.
-// The Stone Burner: a portable charge, called in to be used up (user request 2026-12-09).
-const EXPENDABLE = new Set(['expendable-at', 'leveller', 'expendable-napalm', 'solo-silo', 'commando', 'bullet-storm', 'stone-burner']);
+const EXPENDABLE = new Set(['expendable-at', 'leveller', 'expendable-napalm', 'commando', 'bullet-storm']);
+const withBackpack = item => (item.category === 'support' || item.category === 'belt') && item.tags?.includes('배낭 필요');
+const expendable = item => item.category === 'support' && EXPENDABLE.has(item.id);
 const KINDS = categories.flatMap(cat => [
-  { id: cat.id, name: cat.name, color: cat.color, test: item => item.category === cat.id },
+  // The Utility Items filter reads '벨트' (user request 2026-12-11); its chip keeps the game's name.
+  { id: cat.id, name: cat.id === 'belt' ? L('벨트', 'Belt') : cat.name, color: cat.color,
+    test: cat.id === 'support' ? item => item.category === 'support' && !withBackpack(item) && !expendable(item) : item => item.category === cat.id },
   ...(cat.id === 'support' ? [
-    { id: 'support-backpack', name: L('지원 배낭', 'With backpack'), color: cat.color, test: item => item.category === 'support' && item.tags?.includes('배낭 필요') },
-    { id: 'expendable', name: L('소모품', 'Expendable'), color: cat.color, test: item => EXPENDABLE.has(item.id) },
+    // '배낭 필요', as its chip reads ('지원 배낭' sounded like support for others, user request 2026-12-11).
+    { id: 'support-backpack', name: L('배낭 필요', 'Needs backpack'), color: cat.color, test: withBackpack },
+    { id: 'expendable', name: L('소모품', 'Expendable'), color: cat.color, test: expendable },
   ] : []),
 ]);
 const kindOf = id => KINDS.find(kind => kind.id === id);
@@ -87,9 +95,11 @@ function stats(item) {
     : { text: item.rangeLabel || L('미확인', 'Unverified'), dim: !item.rangeLabel || item.rangeLabel === '미확인', label: L('범위', 'Area'), caption: item.rangeNoteShort };
   const kind = hitKind(item);
   const hitName = dps ? (kind === 'beam' ? L('광선 피해', 'Beam damage') : kind === 'spray' && streamOf(item) === 'fire' ? L('화염 피해', 'Fire damage') : L('지속 피해', 'Damage/s'))
-    : { arc: L('아크 피해', 'Arc damage'), spray: L('입자 피해', 'Particle damage'), beam: L('광선 피해', 'Beam damage') }[kind] ?? L('직격 피해', 'Direct damage');
+    : { arc: L('아크 피해', 'Arc damage'), spray: L('입자 피해', 'Particle damage'), beam: L('광선 피해', 'Beam damage') }[kind] ?? (item.directLabel ? T(item.directLabel) : L('직격 피해', 'Direct damage'));
   // Arc and beam hits carry their damage icon, as the continuous ones do (user request 2026-11-26).
-  const hitIcon = dps ? streamOf(item) : { arc: 'arc', beam: 'laser', spray: '' }[kind] ?? (item.direct > 0 ? 'ballistic' : '');
+  // With no projectile hit, the first cell can hold a smaller blast of its own (the Solo Silo's impact, user request
+  // 2026-12-11): its name and the blast icon.
+  const hitIcon = dps ? streamOf(item) : { arc: 'arc', beam: 'laser', spray: '' }[kind] ?? (item.directLabel ? 'blast' : item.direct > 0 ? 'ballistic' : '');
   // A grenade whose burst is a ring of arcs (De-Escalator) names its second cell for them.
   const splashName = item.splashKind === 'arc' ? L('아크 피해', 'Arc damage') : L('폭발 피해', 'Blast damage');
   return [
@@ -667,7 +677,7 @@ const statGrid = (item, effects = [], expanded = false) => {
   ].filter(Boolean);
   const absent = stat => stat.dim && (stat.text === '—' || stat.text === L('없음', 'None'));
   // A support weapon with no known reach leaves the area cell out instead of showing 미확인 (user request 2026-11-23).
-  const unverifiedArea = item.category === 'support' && reach.dim && reach.text === L('미확인', 'Unverified');
+  const unverifiedArea = isCarried(item) && reach.dim && reach.text === L('미확인', 'Unverified');
   const handling = [
     // Support weapons take no attachments: below 30 only the armor passives are named.
     ...(ergonomics == null ? [] : [{ label: ergonomics < ERGONOMICS_LOW ? tipLabel(L('인체공학형', 'Ergonomics'), ergonomicsNote(false)) : L('인체공학형', 'Ergonomics'), text: num(ergonomics), caption: L('높을수록 조준이 빠름', 'Higher = faster aim') }]),
@@ -689,8 +699,9 @@ const statGrid = (item, effects = [], expanded = false) => {
   // The Flame Sentry's particles and the Meltagun's beam frighten and slow (the Flamethrower's, Cremator's and
   // Incinerator FRV's particle cell is an extra stat, above).
   if (FEAR_SLOW.has(item.id) && !item.extraStats?.some(cell => cell.label === '입자 피해')) direct.label = tipLabel(direct.label, FEAR_SLOW_NOTE());
-  // Direct, durable, then blast damage (user request 2026-11-26).
-  return html`<dl class="detail-grid">${absent(direct) ? '' : statCell(direct)}${durable}${absent(blast) ? '' : statCell(blast)}${absent(ap) ? '' : statCell(ap)}${extra('damage')}${unverifiedArea || item.noReach ? '' : statCell(reach)}${extra('reach')}${turretCells(item)}${ammo}${extra('ammo')}${rateCell(item)}${reloadCell(item)}${sentryCells.map(statCell)}${timeCells.map(statCell)}${bodyCells.map(statCell)}${handling.map(statCell)}${effects}</dl>`;
+  // Direct, durable, then blast damage (user request 2026-11-26). A bomb with no hit at all (noDirect: Stone Burner,
+  // Hellbombs) leaves the direct cell out (user request 2026-12-11).
+  return html`<dl class="detail-grid">${absent(direct) || item.noDirect ? '' : statCell(direct)}${durable}${absent(blast) ? '' : statCell(blast)}${absent(ap) ? '' : statCell(ap)}${extra('damage')}${unverifiedArea || item.noReach ? '' : statCell(reach)}${extra('reach')}${turretCells(item)}${ammo}${extra('ammo')}${rateCell(item)}${reloadCell(item)}${sentryCells.map(statCell)}${timeCells.map(statCell)}${bodyCells.map(statCell)}${handling.map(statCell)}${effects}</dl>`;
 };
 
 // Weapons whose shot grows with the charge rather than switching modes (user request 2026-11-25): no mode tabs; the
@@ -711,17 +722,25 @@ export function stratagemDetail(item, { demolition = false, force = null, header
   const charge = CHARGE_RANGE.has(item.id) && item.variants?.length > 1 ? [withVariant(item, item.variants[0]), withVariant(item, item.variants.at(-1))] : null;
   const variants = item.variants?.length > 1 && !charge ? item.variants : null;
   const current = variantOf(item, variant);
-  const combat = item.category === 'support';
+  const combat = isCarried(item);
   // Every vehicle comes down with a Pelican that fires on enemies nearby (game sheet shuttle_gunship_turret_hmg: 500
   // rounds, 300 a minute, 40mm shell 450 AP 5, blast 150 out to 6 m; the in-game meter saw 3-shot bursts about 2 s apart,
   // 39 shells from 3 Pelicans in about 15 s, HD2 project 2026-11-29; user decision 2026-11-30).
   const pelican = item.category === 'vehicle' ? L('탈것을 내려 주는 펠리컨이 주변 적을 쏩니다. 40mm 포탄(피해 450, 관통 5, 폭발 150, 반경 6 m)을 약 2초마다 3발씩 쏩니다.', 'The Pelican that drops the vehicle fires on enemies nearby: 40mm shells (450 damage, AP 5, 150 blast out to 6 m) in bursts of 3 about every 2 seconds.') : '';
-  const notes = [item.rangeNote, item.notes, pelican, ...(item.modes || [])].filter(Boolean);
+  // The Combat Belt's two utility slots (user decision 2026-12-11). The C4 Pack reloads its charges from the backpack, so
+  // a second detonator alone is no use: it says the backpack is needed instead (user request 2026-12-11). The Stone
+  // Burner's detonator goes on the belt but the charge itself is carried in both hands (user request 2026-12-11).
+  const belt = item.category !== 'belt' ? null : item.tags?.includes('배낭 필요')
+    ? L('기폭 장치는 전투 벨트에 넣지만, 폭약은 배낭에서 재장전하므로 배낭을 메고 있어야 합니다.', 'The detonator goes on the Combat Belt, but the charges reload from the backpack, so you need to wear it.')
+    : item.tags?.includes('양손 운반')
+    ? L('기폭 장치는 전투 벨트에 넣지만, 폭약 본체는 양손으로 들고 옮겨야 합니다.', 'The detonator goes on the Combat Belt, but the charge itself has to be carried in both hands.')
+    : L('전투 벨트에 2개까지 넣을 수 있으며, 같은 것을 2개 넣을 수도 있습니다.', 'The Combat Belt holds two Utility Items, and both slots can hold the same one.');
+  const notes = [belt, item.rangeNote, item.notes, pelican, ...(item.modes || [])].filter(Boolean);
   const inCompare = state.compare.has(item.id);
   const variantStats = variants?.map(mode => ({ mode, stats: withVariant(item, mode) }));
   const effectsByMode = variants?.some(v => v.record);
   const modeTitle = item.variantLabel || L('발사 모드', 'Firing mode');
-  const modeStats = ({ mode, stats }) => html`${statsWithEffects(stats, specialCells(item, force, effectsByMode ? mode : null, mode.noForces ?? []), expanded)}${blastFigure(stats)}${mode.note ? html`<p class="variant-note">${mode.note}</p>` : ''}`;
+  const modeStats = ({ mode, stats }) => html`${statsWithEffects(stats, specialCells(item, force, effectsByMode ? mode : null, mode.noForces ?? []), expanded)}${blastFigure(stats, null, `arsenal/${item.id}`)}${mode.note ? html`<p class="variant-note">${mode.note}</p>` : ''}`;
   let base;
   if (variantStats) {
     base = expanded
@@ -737,7 +756,7 @@ export function stratagemDetail(item, { demolition = false, force = null, header
   } else {
     base = html`<section class="block item-detail-key-stats"><h3>${L('기본 수치', 'Key stats')}</h3>${statsWithEffects(item, specialCells(item, force), expanded)}</section>`;
   }
-  const blasts = variantStats ? '' : charge ? blastFigure(charge[1], charge[0]) : blastFigure(item);
+  const blasts = variantStats ? '' : charge ? blastFigure(charge[1], charge[0], `arsenal/${item.id}`) : blastFigure(item, null, `arsenal/${item.id}`);
   const spread = spreadBlock(item);
   const timing = timingBlock(item, expanded);
   const durability = durabilityBlock(item);
@@ -810,6 +829,8 @@ function stratagemChips(item, charge) {
     chip('class', categoryOf(item.category).name), placed('source', warbondChip('arsenal', item.id)), ap && chip('pen', ap),
     ...item.tags.map(tag => tag === '폭발' ? chip('element', L('폭발성', 'Explosive'), { tone: '' }) : TAG_ELEMENTS.has(tag) ? chip('element', tag) : tag === '한손무기' ? chip('trait', L('한손', 'One-handed')) : chip('trait', tag)),
     stats.oneHanded && chip('trait', L('한손', 'One-handed')), stats.chargeUp && chip('trait', L('차지업', 'Charge-up')),
+    // A weapon fed straight from its backpack never reloads (user request 2026-12-11: Cremator, Belt-Fed Grenade Launcher, Maxigun).
+    item.noReload === 'backpack' && chip('trait', L('재장전 없음', 'No reload')),
     r?.stationary && chip('trait', L('정지 재장전', 'Stationary reload')), (r?.assisted != null || r?.assistedPerClip != null) && chip('trait', L('장전 지원', 'Assisted reload')),
     holeTag(item), lowErgonomicsChip(gameErgonomics(`arsenal/${item.id}`) ?? stats.ergonomics),
   ];
@@ -842,7 +863,7 @@ function openCompare() {
   const best = (pick) => { const values = items.map(pick).filter(Number.isFinite); return values.length > 1 ? Math.max(...values) : null; };
   const numericRow = (label, index, pick) => {
     const top = best(pick);
-    return html`<tr><th scope="row">${label}</th>${items.map(item => { const stat = stats(item)[index]; return html`<td class="${top != null && pick(item) === top ? 'best' : ''}">${stat.text}${stat.unit || ''}${stat.caption ? html`<small>${stat.caption}</small>` : ''}</td>`; })}</tr>`;
+    return html`<tr><th scope="row">${label}</th>${items.map(item => { const stat = stats(item)[index]; return html`<td class="${top != null && pick(item) === top ? 'best' : ''}">${index === 0 && item.directLabel ? html`<small>${stat.label}</small>` : ''}${stat.text}${stat.unit || ''}${stat.caption ? html`<small>${stat.caption}</small>` : ''}</td>`; })}</tr>`;
   };
   const textRow = (label, pick) => html`<tr><th scope="row">${label}</th>${items.map(item => html`<td>${pick(item) || html`<span class="faint">—</span>`}</td>`)}</tr>`;
   ctx.openSheet(html`<div class="sheet-top"><span>${L('나란히 비교', 'Side by side')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
@@ -851,7 +872,7 @@ function openCompare() {
     <div class="compare-scroll" role="region" aria-label="${L('비교표', 'Comparison table')}" tabindex="0"><table class="compare-table">
       <thead><tr><th></th>${items.map(item => html`<th scope="col"><div style="display:flex;gap:10px;align-items:center">${iconOf(item)}<div>${item.name}<small class="faint" style="display:block;font-weight:500;font-size:12px">${categoryOf(item.category).name}</small></div></div></th>`)}</tr></thead>
       <tbody>
-        ${numericRow(items[0].damageKind === 'dps' ? L('직격 / 지속 피해', 'Direct / per-second damage') : L('직격 피해', 'Direct damage'), 0, item => item.direct)}
+        ${numericRow(items[0].damageKind === 'dps' ? L('직격 / 지속 피해', 'Direct / per-second damage') : L('직격 피해', 'Direct damage'), 0, item => item.directLabel ? null : item.direct)}
         ${numericRow(L('폭발 피해', 'Blast damage'), 1, item => item.splash)}
         ${numericRow(L('관통', 'Penetration'), 2, item => item.ap)}
         ${numericRow(L('사거리·반경', 'Range / radius'), 3, item => item.range ?? item.innerRadius ?? item.radius)}

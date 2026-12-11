@@ -23,16 +23,44 @@ const outpostHref = id => `#/outposts/${id}`;
 const titleOf = item => `${TIER_NAMES[item.tier]} ${item.n}`;
 const sideName = side => SIDES.find(([id]) => id === side)[1];
 
-// An objective: a demolition structure, or the Anti-Air Emplacement on the Enemies page.
-function objective([id, count]) {
-  if (id.startsWith('enemy:')) {
-    const enemy = id.slice(6);
-    return { name: L('대공 거치포', 'Anti-Air Emplacement'), count, href: `#/enemy/${enemy}`, image: pickerEnemyImages[enemy]?.src, force: null };
+// The maps carry no legend: each row of the list under the map shows its marker (user request 2026-12-10: every legend
+// structure, and the high-value items). Names of the rows that are not a demolition structure (the game's names; the
+// large bug hole is the site's name for the larger marker of the same structure).
+const NAMES = {
+  hole_l: L('큰 버그 구멍', 'Large Bug Hole'), aa: L('대공 거치포', 'Anti-Air Emplacement'), bunker_turret: L('벙커 포탑', 'Bunker Turret'),
+  mortar: L('박격포 거치포', 'Mortar Emplacement'), cannon: L('캐넌 포탑', 'Cannon Turret'), bunker: L('벙커', 'Bunker'), mine: L('지뢰', 'Mine'),
+  mutated_egg: L('돌연변이 알', 'Mutated Egg'), confidential: L('기밀 데이터', 'Confidential Data'),
+};
+const pickupSource = 'https://helldivers.wiki.gg/wiki/High-Value_Pickup';
+const markerSrc = key => `./assets/outposts/marker-${key}.png`;
+// A legend row: a demolition structure, an enemy (the turrets and emplacements), or a row with no page on the site.
+function objective({ key, to, count }) {
+  if (!to) return { key, name: NAMES[key], count, href: null, image: null, force: null };
+  if (to.startsWith('enemy:')) {
+    const enemy = to.slice(6);
+    return { key, name: NAMES[key], count, href: `#/enemy/${enemy}`, image: pickerEnemyImages[enemy]?.src, force: null };
   }
-  const structure = structureById.get(id);
+  const structure = structureById.get(to);
   const route = structure.routes[0];
-  return { name: structure.name, count, href: `#/demolition?s=${id}`, image: pickerStructureImages[id]?.src,
+  return { key, name: NAMES[key] ?? structure.name, count, href: `#/demolition?s=${to}`, image: pickerStructureImages[to]?.src,
     force: route.healthOnly ? null : route.threshold };
+}
+// The card names the rows that have a page on the site, those of one structure added up (bug holes of both sizes).
+function cardObjectives(item) {
+  const counts = new Map();
+  for (const row of item.items.filter(row => row.to)) counts.set(row.to, (counts.get(row.to) ?? 0) + row.count);
+  return [...counts].map(([to, count]) => ({ count,
+    name: to.startsWith('enemy:') ? NAMES[item.items.find(row => row.to === to).key] : structureById.get(to).name }));
+}
+function objectiveRow(o) {
+  const body = html`<img class="op-marker" src="${markerSrc(o.key)}" alt="" width="24" height="24" decoding="async">${o.image ? html`<img src="${o.image}" alt="" width="40" height="40" loading="lazy" decoding="async">` : ''}<span><b>${o.name}</b> <span class="num">×${num(o.count)}</span>${o.force ? html`<small class="faint">${L(`철거력 ${o.force}`, `Demolition force ${o.force}`)}</small>` : ''}</span>`;
+  return html`<li class="${o.image ? '' : 'op-no-pic'}">${o.href ? html`<a href="${o.href}">${body}<span aria-hidden="true">→</span></a>` : html`<div>${body}</div>`}</li>`;
+}
+// A high-value item, last in the same list so the sheet does not scroll: one of its candidate places is used in a mission
+// ('1개 · 후보 3곳 중 무작위', user request 2026-12-10).
+function pickupRow(row) {
+  const count = row.candidates ? L(`1개 · 후보 ${row.count}곳 중 무작위`, `1 · random among ${row.count} places`) : `×${num(row.count)}`;
+  return html`<li class="op-no-pic"><a href="${pickupSource}" target="_blank" rel="noopener noreferrer" aria-label="${NAMES[row.key]} · ${count} · ${L('위키 항목', 'Wiki page')} ${L('(새 탭)', '(new tab)')}"><img class="op-marker" src="${markerSrc(row.key)}" alt="" width="24" height="24" decoding="async"><span><b>${NAMES[row.key]}</b><small class="faint">${count}</small></span><span aria-hidden="true">↗</span></a></li>`;
 }
 // A url() in a custom property resolves against the stylesheet that uses it (ui/app.css): give it the full address.
 const tierIcon = (tier, size = 22) => html`<span class="op-tier-icon" style="--icon:url('${new URL(tierById.get(tier).icon, document.baseURI).href}');width:${size}px;height:${size}px" aria-hidden="true"></span>`;
@@ -49,7 +77,7 @@ function card(item) {
   return html`<a class="panel op-card" href="${outpostHref(item.id)}" data-op-open="${item.id}" data-side="${item.side}" aria-label="${sideName(item.side)} ${titleOf(item)}">
     <img src="${src}" alt="" width="${width}" height="${height}" loading="lazy" decoding="async">
     <div class="op-card-text"><b>${tierIcon(item.tier, 18)}${titleOf(item)}</b>
-      <small>${item.items.map(entry => objective(entry)).map((o, i) => html`${i ? ' · ' : ''}<span class="op-obj">${o.name} ${num(o.count)}</span>`)}</small>
+      <small>${cardObjectives(item).map((o, i) => html`${i ? ' · ' : ''}<span class="op-obj">${o.name} ${num(o.count)}</span>`)}</small>
       ${item.variant ? html`<span class="badge outline">${VARIANT_NAMES[item.variant]}</span>` : ''}</div>
   </a>`;
 }
@@ -84,8 +112,8 @@ function detail(item) {
         <div class="op-map" data-op-map tabindex="0" role="group" aria-label="${L('지도: 방향키로 옮기고 + / − 로 확대, 0 으로 맞춤', 'Map: arrow keys move it, + / − zoom, 0 fits')}" style="aspect-ratio:${view[2]} / ${view[3]}"><img src="${view[1]}" alt="${titleOf(item)} · ${view[0] === 'plan' ? L('평면도', 'Plan') : VIEW_NAMES[view[0]]}" width="${view[2]}" height="${view[3]}" decoding="async" draggable="false">
           <div class="op-zoom"><button class="icon-button" type="button" data-op-zoom="in" aria-label="${L('확대', 'Zoom in')}" title="${L('확대', 'Zoom in')}">+</button><button class="icon-button" type="button" data-op-zoom="out" aria-label="${L('축소', 'Zoom out')}" title="${L('축소', 'Zoom out')}">−</button><button class="icon-button" type="button" data-op-zoom="fit" aria-label="${L('맞춤', 'Fit')}" title="${L('맞춤', 'Fit')}">${icon('expand', 16)}</button></div></div>
         <aside class="op-side">
-          <h3 class="op-side-title">${L('목표 시설', 'Objectives')}</h3>
-          <ul class="op-items">${item.items.map(objective).map(o => html`<li><a href="${o.href}">${o.image ? html`<img src="${o.image}" alt="" width="40" height="40" loading="lazy" decoding="async">` : ''}<span><b>${o.name}</b> <span class="num">×${num(o.count)}</span>${o.force ? html`<small class="faint">${L(`철거력 ${o.force}`, `Demolition force ${o.force}`)}</small>` : ''}</span><span aria-hidden="true">→</span></a></li>`)}</ul>
+          <h3 class="op-side-title">${item.items.some(row => row.pickup) ? L('목표 시설 · 고가치 아이템', 'Objectives · High-value items') : L('목표 시설', 'Objectives')}</h3>
+          <ul class="op-items">${item.items.filter(row => !row.pickup).map(row => objectiveRow(objective(row)))}${item.items.filter(row => row.pickup).map(pickupRow)}</ul>
         </aside>
       </div>
     </div>`;

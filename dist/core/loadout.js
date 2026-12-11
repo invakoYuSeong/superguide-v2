@@ -1,7 +1,7 @@
 import { personalWeapons } from '../data/personal-weapons.js';
 import { enemies } from '../data/combat-data.js';
 import { factionSides, factionGuides } from '../data/faction-data.js';
-import { stratagems, stratagemById } from './catalog.js';
+import { stratagems, stratagemById, isCarried } from './catalog.js';
 import { compareAttacks, resolveAttack } from './compare.js';
 import { stratagemCombatProfiles, NOT_DAMAGE, callModel } from './stratagem-combat.js';
 // The enemy's wiki fire damage multiplier and ignition threshold, for held beams, flame streams and burning
@@ -22,7 +22,7 @@ const baseline = {
 };
 const enemyById = new Map(enemies.map(enemy => [enemy.id, enemy]));
 const personalById = new Map(personalWeapons.map(weapon => [weapon.id, weapon]));
-const supportWeapons = stratagems.filter(w => w.category === 'support');
+const supportWeapons = stratagems.filter(isCarried);
 const personalByCategory = {
   primary: personalWeapons.filter(w => w.category === 'primary'),
   secondary: personalWeapons.filter(w => w.category === 'secondary'),

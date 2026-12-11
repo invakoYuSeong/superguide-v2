@@ -608,6 +608,7 @@ export const personalProfiles = {
     checkedAt: '2026-11-08',
     sourceRevision: 143861,
     note: '광선을 같은 부위에 계속 비출 때 걸리는 시간입니다. 광선이 쌓는 점화 수치가 적의 점화 기준치에 도달하면 불이 붙고, 그때부터 화상이 적의 화염 피해 배율을 곱해 본체 체력에 초당 100씩 들어갑니다. 발사 전 예열 시간은 더하고, 방열판 교체 시간은 넣지 않습니다.',
+    modesAre: 'magazine',
     modes: [
       {
         id: 'standard',
@@ -648,8 +649,9 @@ export const personalProfiles = {
         stream: {
           burn: { perSecond: 100, ap: 4 },
           ignite: 1.5,
+          capacity: { kind: 'heat', seconds: 1.5 },
         },
-        note: '급속 방열판을 단 광선입니다. 과열까지 걸리는 시간은 확인되지 않아 넣지 않습니다.',
+        note: '급속 방열판을 단 광선입니다.',
       },
     ],
   },

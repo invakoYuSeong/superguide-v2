@@ -65,9 +65,9 @@ GAME = {
     "trident": ("무기조립/laser_shotgun_side", 0),
     "sickle": ("무기조립/laser_rifle_long_side", 0),
     "double-edge-sickle": ("무기조립/laser_rifle_long_hotshot_side", 0),
-    # The Shear with its heat sink and no scope (laser_rifle_charge_mag; user request 2026-12-10, until the HD2 project
-    # redraws the primaries with their scopes seated right, letter 2026-12-10 1818).
-    "shear": ("무기조립/laser_rifle_charge_mag_side", 0),
+    # The Shear with every game default part, its scope included, now that the scopes sit on their rails (user request
+    # 2026-12-11).
+    "shear": ("무기조립/laser_rifle_charge_side", 0),
     "scythe": ("무기조립/laser_rifle_side", 0),
     "smg": ("무기조립/smg_nacho_side", 0),
     "shotgun": ("무기조립/shotgun_nacho_side", 0),
@@ -116,7 +116,7 @@ GAME = {
     "redeemer": ("무기조립/automatic_pistol_side", 0),
     "peacemaker": ("무기조립/standard_pistol_side", 0),
     "missile-pistol": ("무기/smart_pistol_missile_side", 0),
-    "breacher": ("무기/hornet_pistol_side", 0),
+    "breacher": ("무기조립/hornet_pistol_side", 0),
     "re-educator": ("무기조립/caustic_dart_gun_side", 0),
     "senator": ("무기조립/revolver_pistol_side", 0),
     "mist": ("무기조립/machine_pistol_bull_side", 0),
@@ -142,73 +142,16 @@ GAME = {
     "pineapple": ("무기/cluster_frag_grenade_side", 0),
     "immolation": ("무기/molotov_grenade_side", 0),
     "smokescreen": ("무기/impact_smoke_grenade_side", 0),
-    "shield": ("무기/energy_shield_grenade_bottom", 0),
+    "shield": ("무기/energy_shield_grenade_bottom", -90),  # turned so the skull stands upright (user request 2026-12-11)
     "throwing-knife": ("무기/throwing_knife_side", 0),
     "dynamite": ("무기/dynamite_side", 0),
     "lure-mine": ("무기/luring_mine_back", 0),
 }
 
-# Primaries back on their wiki pictures until the HD2 project's redraw (scopes sunk into the gun, silver too bright; user
-# request 2026-12-10, letter 2026-12-10 1818): skipped unless named with --only, which then writes their game picture.
-WIKI_FOR_NOW = {
-    "accelerator-rifle",
-    "adjudicator",
-    "amendment",
-    "arbitrator",
-    "assault-rifle",
-    "assault-rifle-sta-52",
-    "blitzer",
-    "breaker",
-    "breaker-incendiary",
-    "breaker-spray-pray",
-    "censor",
-    "constitution",
-    "cookout",
-    "coyote",
-    "deadeye",
-    "defender",
-    "diligence",
-    "diligence-counter-sniper",
-    "dominator",
-    "double-edge-sickle",
-    "double-freedom",
-    "eruptor",
-    "evictor",
-    "exploding-crossbow",
-    "gallant",
-    "halt",
-    "hot-shot-marksman-rifle",
-    "hyena",
-    "knight",
-    "liberator",
-    "liberator-carbine",
-    "liberator-concussive",
-    "liberator-legacy",
-    "liberator-penetrator",
-    "one-two",
-    "pacifier",
-    "pummeler",
-    "punisher",
-    "punisher-plasma",
-    "purifier",
-    "reprimand",
-    "sai",
-    "scorcher",
-    "scythe",
-    "shotgun",
-    "sickle",
-    "sightliner",
-    "slugger",
-    "smg",
-    "smg-sta-11",
-    "stoker",
-    "suppressor",
-    "sweeper",
-    "tenderizer",
-    "torcher",
-    "trident",
-    "variable",
-}
+# Primaries kept on their wiki pictures, skipped unless named with --only. Since the HD2 project's redraw with the scopes
+# seated and less silver (letter 2026-12-11 0332) only the Stoker, whose game render lacks the underbarrel flamer's fuel
+# tank, until the HD2 project bakes it again (user request 2026-12-11).
+WIKI_FOR_NOW = {"stoker"}
 
 root = pathlib.Path(__file__).resolve().parents[2]
 args = sys.argv[1:]

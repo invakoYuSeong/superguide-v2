@@ -1011,7 +1011,7 @@ export const personalWeapons = [
     magazine: null,
     spareMags: null,
     spareRounds: null,
-    rpm: null,
+    rpm: 800,
     rpmModes: [],
     ergonomics: 65,
     sway: 1,
@@ -1743,12 +1743,12 @@ export const personalWeapons = [
     modeDetails: {
       standard: {
         dot: { element: 'fire', perSecond: 100, duration: null, raw: null },
-        modeNotes: ['완전히 과열되면 에너지 폭발을 내뿜습니다(직격 피해 700, 관통 5 · 폭발 피해 300, 관통 3).'],
+        parts: { beam: 'beam-las-5-scythe-b', burst: 'projectile-las-22-overheat-p' },
       },
       'rapid-heatsink': {
         dot: { element: 'fire', perSecond: 100, duration: null, raw: null },
-        heatCapacity: { seconds: null, shots: null, raw: null },
-        modeNotes: ['완전히 과열되면 에너지 폭발을 내뿜습니다(직격 피해 1200, 관통 5 · 폭발 피해 300, 관통 3).'],
+        heatCapacity: { seconds: 1.5, shots: null, raw: '1.5s' },
+        parts: { beam: 'beam-las-22-rapid-heatsink-b', burst: 'projectile-las-22-overheat-rapid-p' },
       },
     },
     image: 'LAS-22 Shear Primary Render.png',
@@ -8150,7 +8150,7 @@ export const personalWeapons = [
     record: null,
     fuseType: 'impact',
     fuseOptions: [],
-    playerNotes: [],
+    playerNotes: ['다른 투척 무기와 달리, 던지면 손에 들고 있던 SSSD 하드 드라이브 같은 운반 물품을 떨어뜨립니다.'],
     traitTags: ['fire'],
     extraStats: [
       { label: '불 지속 시간', value: 27, unit: '초', caption: '넓은 불 웅덩이', after: 'reach' },

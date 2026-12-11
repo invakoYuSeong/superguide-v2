@@ -79,6 +79,9 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
       source: weapon.source, checkedAt, sourceRevision: pages[weapon.en].revision,
       note: beam ? '광선을 같은 부위에 계속 비출 때 걸리는 시간입니다. 광선이 쌓는 점화 수치가 적의 점화 기준치에 도달하면 불이 붙고, 그때부터 화상이 적의 화염 피해 배율을 곱해 본체 체력에 초당 100씩 들어갑니다. 발사 전 예열 시간은 더하고, 방열판 교체 시간은 넣지 않습니다.'
         : '불길을 같은 부위에 계속 맞힐 때 걸리는 시간입니다. 초당 피해는 불길이 모두 닿을 때의 값이라 실제로는 더 걸릴 수 있습니다. 불길이 쌓는 점화 수치가 적의 점화 기준치에 도달하면 불이 붙고, 그때부터 화상이 본체 체력에 초당 100씩 들어갑니다. 불길과 화상 모두 적의 화염 피해 배율을 곱합니다. 발사 전 점화 시간은 더하고, 재장전 시간은 넣지 않습니다.',
+      // The Shear's two are its magazine attachments, picked before the mission, not modes switched in the field (user
+      // decision 2026-12-11): the pages name them so.
+      ...(weapon.id === 'shear' ? { modesAre: 'magazine' } : {}),
       modes: [{
         id: 'standard', name: weapon.id === 'shear' ? '표준 방열판' : beam ? '광선 유지' : '불길 유지', standard: dps, durable, ap: weapon.ap,
         explosion: 0, explosionDurable: 0, explosionAp: 0, innerRadius: null, radius: null, delivery: weapon.delivery, unit: '초', magazine: null, ammoPerShot: 1,
@@ -88,7 +91,7 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
     };
   };
   // The Shear's Rapid Heatsink magazine (wiki datamine 2026-12-10, LAS-22 RAPID HEATSINK_B: 350 / 200, AP 4, Fire 1.5);
-  // how long it lasts before overheating is not in the data, so no heat limit.
+  // it overheats in 1.5 s, the user's value (user decision 2026-12-11; neither the wiki nor the game sheet has it).
   const shearRapid = weapon => {
     const beam = weapon.variants.find(v => v.id === 'beam-las-22-rapid-heatsink-b');
     const record = data.damage[data.beam['LAS-22 RAPID HEATSINK_B']?.damage_id];
@@ -96,8 +99,8 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
     if (!beam || !slot) throw new Error('shear: Rapid Heatsink beam or its Fire status missing');
     return { id: 'rapid-heatsink', name: '급속 방열판', standard: beam.direct, durable: beam.durable, ap: beam.ap,
       explosion: 0, explosionDurable: 0, explosionAp: 0, innerRadius: null, radius: null, delivery: 'beam', unit: '초', magazine: null, ammoPerShot: 1,
-      stream: { burn: BURN, ignite: record[`Status_Value_${slot}`] },
-      note: '급속 방열판을 단 광선입니다. 과열까지 걸리는 시간은 확인되지 않아 넣지 않습니다.' };
+      stream: { burn: BURN, ignite: record[`Status_Value_${slot}`], capacity: { kind: 'heat', seconds: 1.5 } },
+      note: '급속 방열판을 단 광선입니다.' };
   };
   // A sticky thermite charge (G-123 Thermite, P-34 Breacher) burns on after its blast: the wiki infobox gives '150/s over
   // 6.5s' and '150/s over 4s', and the Thermite page says the burn goes straight to main health. Each grenade or shot adds
