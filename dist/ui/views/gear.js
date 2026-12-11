@@ -442,7 +442,7 @@ function modeView(w, m) {
 
 function modeStats({ mode, stats }, w) {
   if (!stats) return html`<p class="variant-note">${mode.unsupported}</p>`;
-  return html`${statsWithEffects(stats, w)}${blastFigure(stats)}
+  return html`${statsWithEffects(stats, w)}${blastFigure(stats, null, `gear/${w.id}`)}
     ${stats.modeNotes?.length ? html`<ul class="notes">${stats.modeNotes.map(note => html`<li>${note}</li>`)}</ul>` : ''}`;
 }
 
@@ -618,7 +618,7 @@ export function weaponDetail(w, { header = null, titleId = 'sheet-title', varian
       ? html`<section class="block item-detail-key-stats"><h3>${L('기본 수치', 'Key stats')}</h3>${raw(rangeGrid(String(statsWithEffects(range[0], w)), String(statsWithEffects(range[1], w))))}
         ${STATE_RANGE[w.id] ? html`<p class="faint" style="font-size:12.5px;margin-top:8px">${STATE_RANGE[w.id]}</p>` : ''}</section>`
       : html`<section class="block item-detail-key-stats"><h3>${L('기본 수치', 'Key stats')}</h3>${statsWithEffects(v, v)}</section>`;
-    const blast = range ? blastFigure(range[1], range[0]) : blastFigure(v);
+    const blast = range ? blastFigure(range[1], range[0], `gear/${w.id}`) : blastFigure(v, null, `gear/${w.id}`);
     stats = expanded
       ? html`${blast ? detailColumns(base, blast) : base}${variantTable(v)}`
       : html`${base}${blast}${variantTable(v)}`;

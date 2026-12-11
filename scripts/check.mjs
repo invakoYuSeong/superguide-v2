@@ -30,3 +30,4 @@ await import('./test-enemy-pages.mjs');
 await import('./test-game-names.mjs');
 await import('./test-i18n.mjs');
 await import('./test-search-data.mjs');
+await import('./test-blast-shock.mjs');

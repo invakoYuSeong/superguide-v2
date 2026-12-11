@@ -736,7 +736,7 @@ export function stratagemDetail(item, { demolition = false, force = null, header
   const variantStats = variants?.map(mode => ({ mode, stats: withVariant(item, mode) }));
   const effectsByMode = variants?.some(v => v.record);
   const modeTitle = item.variantLabel || L('발사 모드', 'Firing mode');
-  const modeStats = ({ mode, stats }) => html`${statsWithEffects(stats, specialCells(item, force, effectsByMode ? mode : null, mode.noForces ?? []), expanded)}${blastFigure(stats)}${mode.note ? html`<p class="variant-note">${mode.note}</p>` : ''}`;
+  const modeStats = ({ mode, stats }) => html`${statsWithEffects(stats, specialCells(item, force, effectsByMode ? mode : null, mode.noForces ?? []), expanded)}${blastFigure(stats, null, `arsenal/${item.id}`)}${mode.note ? html`<p class="variant-note">${mode.note}</p>` : ''}`;
   let base;
   if (variantStats) {
     base = expanded
@@ -752,7 +752,7 @@ export function stratagemDetail(item, { demolition = false, force = null, header
   } else {
     base = html`<section class="block item-detail-key-stats"><h3>${L('기본 수치', 'Key stats')}</h3>${statsWithEffects(item, specialCells(item, force), expanded)}</section>`;
   }
-  const blasts = variantStats ? '' : charge ? blastFigure(charge[1], charge[0]) : blastFigure(item);
+  const blasts = variantStats ? '' : charge ? blastFigure(charge[1], charge[0], `arsenal/${item.id}`) : blastFigure(item, null, `arsenal/${item.id}`);
   const spread = spreadBlock(item);
   const timing = timingBlock(item, expanded);
   const durability = durabilityBlock(item);
