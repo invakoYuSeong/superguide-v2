@@ -142,15 +142,16 @@ GAME = {
     "pineapple": ("무기/cluster_frag_grenade_side", 0),
     "immolation": ("무기/molotov_grenade_side", 0),
     "smokescreen": ("무기/impact_smoke_grenade_side", 0),
-    "shield": ("무기/energy_shield_grenade_bottom", 0),
+    "shield": ("무기/energy_shield_grenade_bottom", -90),  # turned so the skull stands upright (user request 2026-12-11)
     "throwing-knife": ("무기/throwing_knife_side", 0),
     "dynamite": ("무기/dynamite_side", 0),
     "lure-mine": ("무기/luring_mine_back", 0),
 }
 
-# Primaries kept on their wiki pictures, skipped unless named with --only: none since the HD2 project's redraw with the
-# scopes seated and less silver (letter 2026-12-11 0332).
-WIKI_FOR_NOW = set()
+# Primaries kept on their wiki pictures, skipped unless named with --only. Since the HD2 project's redraw with the scopes
+# seated and less silver (letter 2026-12-11 0332) only the Stoker, whose game render lacks the underbarrel flamer's fuel
+# tank, until the HD2 project bakes it again (user request 2026-12-11).
+WIKI_FOR_NOW = {"stoker"}
 
 root = pathlib.Path(__file__).resolve().parents[2]
 args = sys.argv[1:]
