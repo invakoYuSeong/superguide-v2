@@ -281,8 +281,10 @@ export const GAME_VALUES = {
   // standard heat sink, and its beam burns as the Scythe's. Lasgun: a 40 / 10 / AP 4 beam per shot, 55 shots to
   // overheat, no heat sinks. Hive: a 2-second fuse.
   shear: { dot: { element: 'fire', perSecond: 100, duration: null, raw: null }, heatCapacity: { seconds: 4, shots: null, raw: '4s' } },
+  // Its fire rate, 800 a minute, is in neither the wiki nor the game sheet: an exception to the rule that community values
+  // stay out of the stat fields (user decision 2026-12-11), until the wiki or the game data gives one.
   lasgun: { direct: 40, durable: 10, ap: 4, apAll: [4, 4, 4, 0], demolition: 10, stun: 10, push: 10, delivery: 'beam', unit: '광선 1발', ergonomics: 65, sway: 1,
-    fireModes: ['automatic'], heatCapacity: { seconds: null, shots: 55, raw: null } },
+    fireModes: ['automatic'], heatCapacity: { seconds: null, shots: 55, raw: null }, rpm: 800 },
   hive: { fuse: 2, fuseType: 'timed' },
 };
 
@@ -307,6 +309,9 @@ export function playerDetails(weapon, box) {
   if (weapon.id === 'hive') playerNotes.push('표시 피해는 2초 뒤 몸통이 터지는 폭발입니다. 이때 초소형 미사일 6발이 나와 스스로 적을 쫓아가 터집니다.');
   // The Shear: the wiki page says its damage and heat depend on the magazine attachment.
   if (weapon.id === 'shear') playerNotes.push('피해와 발열은 탄창 부착물(표준 방열판, 급속 방열판)에 따라 달라집니다. 완전히 과열되면 강력한 에너지 폭발을 내뿜은 뒤 방열판을 갈아야 합니다.');
+  // The Immolation: G-8 page, Tactical Information: unlike most grenades, throwing it drops a carried SSSD Hard Drive (user
+  // request 2026-12-11; the user sees the same with other carried items, and no other throwable page says so).
+  if (weapon.id === 'immolation') playerNotes.push('다른 투척 무기와 달리, 던지면 손에 들고 있던 SSSD 하드 드라이브 같은 운반 물품을 떨어뜨립니다.');
   if (weapon.id === 'arc') playerNotes.push('피해는 아크 1개당 100(x10)입니다. 던지면 땅에 잠시 머문 뒤, 작은 범위에서 튕기며 아크를 모두 5번 내뿜습니다.');
   if (weapon.id === 'blitzer') playerNotes.push('표시 피해는 아크 한 줄기 기준입니다. 기본은 다섯 줄기가 같은 부위에 모두 맞는다고 가정하며, 명중률을 낮춰 다시 계산할 수 있습니다. 실제로 모두 맞는다는 보장은 없습니다.');
   if ([weapon, ...weapon.variants].some(attack => attack.delivery === 'spray')) playerNotes.push('화염 분사는 불길에 닿은 시간에 따라 피해가 달라져 정확한 처치 탄수를 계산하지 않습니다.');
