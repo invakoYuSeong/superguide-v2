@@ -610,8 +610,7 @@ export const personalProfiles = {
     note: '맞는 각도와 도탄, 화상 같은 지속 피해, 기절 같은 효과는 빼고 계산하며, 여러 부위에 함께 들어가는 폭발은 게임의 부위 위치로 센 같은 부위만 더합니다. 연사·점사도 한 발씩 셉니다.',
     modesAre: 'magazine',
     modes: [
-      { id: 'standard', name: '표준 방열판', unsupported: '적 대응 계산은 급속 방열판으로만 합니다.' },
-      { id: 'high-capacity-heatsink', name: '고용량 방열판', unsupported: '적 대응 계산은 급속 방열판으로만 합니다.' },
+      { id: 'standard', name: '표준·고용량 방열판', unsupported: '적 대응 계산은 급속 방열판으로만 합니다.' },
       {
         id: 'rapid-heatsink',
         name: '급속 방열판',

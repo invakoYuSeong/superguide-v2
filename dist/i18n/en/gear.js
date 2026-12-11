@@ -220,6 +220,7 @@ export default {
   "신관 시간 미확인 또는 비시간식: 인포박스 fuse=(필드 또는 원문 없음). 숫자를 추정하지 않습니다.": "Fuse time unconfirmed or not timed: infobox fuse=(no field or text). No number is guessed.",
   "급속 방열판": "Rapid Heatsink",
   "고용량 방열판": "High Capacity Heatsink",
+  "표준·고용량 방열판": "Standard / High Capacity Heatsink",
   "적 대응 계산은 급속 방열판으로만 합니다.": "The enemy calculator counts the Rapid Heatsink only.",
   "1발은 과열될 때까지 2초 동안 같은 부위에 비춘 광선(피해 700, 내구 피해 400, 관통 4)과 과열 폭발(직격 1,200, 관통 5, 폭발 300)을 더한 피해입니다. 화상, 발사 전 예열, 방열판 교체 시간은 넣지 않습니다.": "One shot is the beam held on the same part for 2 s until it overheats (700 damage, 400 durable damage, AP 4) plus the overheat burst (1,200 direct, AP 5, 300 blast). Burning, the warm-up and the heat sink swap are left out.",
   "본체 폭발과, 초소형 미사일 6발 중 고른 개수의 폭발이 같은 부위에 맞는다고 보고 계산합니다. 기본은 1발(20%)입니다. 미사일이 어느 적을 쫓아가는지는 정해져 있지 않습니다.": "Counts the body's blast and the blasts of the chosen number of its 6 micro missiles hitting the same part. The default is 1 (20%). Which enemy each missile homes in on is not fixed.",

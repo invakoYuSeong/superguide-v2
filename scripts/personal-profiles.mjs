@@ -104,8 +104,8 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
     return {
       source: weapon.source, checkedAt, sourceRevision: pages[weapon.en].revision, note: COMMON_NOTE, modesAre: 'magazine',
       modes: [
-        { id: 'standard', name: '표준 방열판', unsupported: only },
-        { id: 'high-capacity-heatsink', name: '고용량 방열판', unsupported: only },
+        // The Standard and High Capacity heat sinks share one tab (same beam and burst; user request 2026-12-12).
+        { id: 'standard', name: '표준·고용량 방열판', unsupported: only },
         { id: 'rapid-heatsink', name: '급속 방열판', standard: burst.direct, durable: burst.durable, ap: burst.ap,
           explosion: burst.splash, explosionDurable: burst.splashDurable, explosionAp: burst.splashAp, innerRadius: burst.innerRadius, radius: burst.radius,
           extraDirect: extra, delivery: 'projectile', unit: '발', magazine: null, ammoPerShot: 1,

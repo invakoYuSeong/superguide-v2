@@ -1368,9 +1368,9 @@ export const personalWeapons = [
     playerNotes: [],
     traitTags: ['one-handed'],
     heatsinkHeat: [
-      { name: 'Standard Heatsink', ko: '표준 방열판', seconds: 4.6, shots: 62 },
-      { name: 'High Capacity Heatsink', ko: '고용량 방열판', seconds: 6.7, shots: 90 },
-      { name: 'High Dissipation Heatsink', ko: '고효율 방열판', seconds: 5.4, shots: 73 },
+      { name: 'Standard Heatsink', ko: '표준 방열판', seconds: 4.6, shots: 62, spare: 5 },
+      { name: 'High Capacity Heatsink', ko: '고용량 방열판', seconds: 6.7, shots: 90, spare: 4 },
+      { name: 'High Dissipation Heatsink', ko: '고효율 방열판', seconds: 5.4, shots: 73, spare: 5 },
     ],
     image: 'LAS-12 Sai Primary Render.png',
     sourceRevision: 141912,
@@ -1746,6 +1746,10 @@ export const personalWeapons = [
     modeDetails: {
       standard: {
         dot: { element: 'fire', perSecond: 100, duration: null, raw: null },
+        heatsinkHeat: [
+          { name: 'Standard Heatsink', ko: '표준 방열판', seconds: 4, shots: null, spare: 6 },
+          { name: 'High Capacity Heatsink', ko: '고용량 방열판', seconds: 6.9, shots: null, spare: 5 },
+        ],
         parts: { beam: 'beam-las-5-scythe-b', burst: 'projectile-las-22-overheat-p' },
       },
       'rapid-heatsink': {
@@ -1754,13 +1758,6 @@ export const personalWeapons = [
         warmUp: 0.5,
         spareMags: 9,
         parts: { beam: 'beam-las-22-rapid-heatsink-b', burst: 'projectile-las-22-overheat-rapid-p' },
-      },
-      'high-capacity-heatsink': {
-        dot: { element: 'fire', perSecond: 100, duration: null, raw: null },
-        heatCapacity: { seconds: 6.9, shots: null, raw: '6.9s' },
-        warmUp: 0.33,
-        spareMags: 5,
-        parts: { beam: 'beam-las-5-scythe-b', burst: 'projectile-las-22-overheat-p' },
       },
     },
     warmUp: 0.33,
@@ -1952,9 +1949,9 @@ export const personalWeapons = [
     traitTags: [],
     warmUp: 0.25,
     heatsinkHeat: [
-      { name: 'Standard Heatsink', ko: '표준 방열판', seconds: 8, shots: null },
-      { name: 'High Capacity Heatsink', ko: '고용량 방열판', seconds: 12, shots: null },
-      { name: 'High Dissipation Heatsink', ko: '고효율 방열판', seconds: 4.8, shots: null },
+      { name: 'Standard Heatsink', ko: '표준 방열판', seconds: 8, shots: null, spare: 4 },
+      { name: 'High Capacity Heatsink', ko: '고용량 방열판', seconds: 12, shots: null, spare: 3 },
+      { name: 'High Dissipation Heatsink', ko: '고효율 방열판', seconds: 4.8, shots: null, spare: 4 },
     ],
     image: 'LAS-5 Scythe Primary Render.png',
     sourceRevision: 141916,

@@ -112,16 +112,17 @@ export function modeDetails(weapon, data, wikitext, warn = message => console.wa
       if (!weapon.variants.some(item => item.id === id)) throw new Error(`shear: attack ${id} missing`);
       return id;
     };
-    details.standard = { dot: weapon.dot, parts: { beam: part('beam-las-5-scythe-b'), burst: part('projectile-las-22-overheat-p') } };
+    // The Standard and High Capacity heat sinks fire the same beam and burst, so they share one tab, their times to
+    // overheat and spare heat sinks side by side (user request 2026-12-12; game sheet 25 and 14.5 heat a second).
+    details.standard = { dot: weapon.dot, heatsinkHeat: [
+      { name: 'Standard Heatsink', ko: '표준 방열판', seconds: 4, shots: null, spare: 6 },
+      { name: 'High Capacity Heatsink', ko: '고용량 방열판', seconds: 6.9, shots: null, spare: 5 },
+    ], parts: { beam: part('beam-las-5-scythe-b'), burst: part('projectile-las-22-overheat-p') } };
     // Each heat sink's heat from the game sheet (build 27243501, 부착물 바꾸는_값.열; user decision 2026-12-12): overheat at
     // 100 by its heat a second (standard 25, rapid 50, high capacity 14.5), its warm-up (100 charge at 300 or 200 a
     // second) and its spare heat sinks (방열판_최대: 6, 9, 5).
     details['rapid-heatsink'] = { dot: weapon.dot, heatCapacity: { seconds: 2, shots: null, raw: '2s' }, warmUp: 0.5, spareMags: 9,
       parts: { beam: part('beam-las-22-rapid-heatsink-b'), burst: part('projectile-las-22-overheat-rapid-p') } };
-    // The High Capacity Heatsink (in the game, not on the wiki): the standard heat sink's beam and burst, its own heat
-    // (user decision 2026-12-12).
-    details['high-capacity-heatsink'] = { dot: weapon.dot, heatCapacity: { seconds: 6.9, shots: null, raw: '6.9s' }, warmUp: 0.33, spareMags: 5,
-      parts: { beam: part('beam-las-5-scythe-b'), burst: part('projectile-las-22-overheat-p') } };
   }
   if (weapon.id === 'variable') {
     if (/all remaining (?:ammunition|ammo|rounds)/i.test(wikitext)) details.total = { ...damageOf(weapon), ammoAll: true,
@@ -327,7 +328,9 @@ export function heatsinkHeat(weapon, sheet, attachments) {
     const gap = 60 / rpm, shots = Math.floor(overheat / ((e.heatPerShot ?? heat.발사당_열) - (e.cooldown ?? heat.초당_냉각) * gap));
     return { seconds: round1(shots * gap), shots };
   };
-  return { heatsinkHeat: list.map(item => ({ name: item.part.name, ...(item.part.ko ? { ko: item.part.ko } : {}), ...one(item) })) };
+  // Each heat sink's spare heat sinks (the attachment table's max magazines; user request 2026-12-12), else the weapon's.
+  const spare = item => item.level === 1 && item.cost === 0 ? weapon.spareMags : item.part.effects?.maxMags ?? weapon.spareMags;
+  return { heatsinkHeat: list.map(item => ({ name: item.part.name, ...(item.part.ko ? { ko: item.part.ko } : {}), ...one(item), spare: spare(item) })) };
 }
 
 // Wiki infobox traits shown as badges on the gear page, in this order.
