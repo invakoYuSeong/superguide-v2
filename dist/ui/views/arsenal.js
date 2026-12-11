@@ -1,5 +1,5 @@
 // Stratagem catalogue: filter, sort, detail sheet and side-by-side comparison.
-import { stratagems, stratagemById, categories, categoryOf, apBands, apBandOf, withVariant, variantOf } from '../../core/catalog.js';
+import { stratagems, stratagemById, categories, categoryOf, isCarried, apBands, apBandOf, withVariant, variantOf } from '../../core/catalog.js';
 import { search, stratagemFields, collabKeywords } from '../../core/search.js';
 import { warbondSources } from '../../data/warbond-sources.js';
 import { num, strongest } from '../../core/explain.js';
@@ -667,7 +667,7 @@ const statGrid = (item, effects = [], expanded = false) => {
   ].filter(Boolean);
   const absent = stat => stat.dim && (stat.text === '—' || stat.text === L('없음', 'None'));
   // A support weapon with no known reach leaves the area cell out instead of showing 미확인 (user request 2026-11-23).
-  const unverifiedArea = item.category === 'support' && reach.dim && reach.text === L('미확인', 'Unverified');
+  const unverifiedArea = isCarried(item) && reach.dim && reach.text === L('미확인', 'Unverified');
   const handling = [
     // Support weapons take no attachments: below 30 only the armor passives are named.
     ...(ergonomics == null ? [] : [{ label: ergonomics < ERGONOMICS_LOW ? tipLabel(L('인체공학형', 'Ergonomics'), ergonomicsNote(false)) : L('인체공학형', 'Ergonomics'), text: num(ergonomics), caption: L('높을수록 조준이 빠름', 'Higher = faster aim') }]),
@@ -711,12 +711,14 @@ export function stratagemDetail(item, { demolition = false, force = null, header
   const charge = CHARGE_RANGE.has(item.id) && item.variants?.length > 1 ? [withVariant(item, item.variants[0]), withVariant(item, item.variants.at(-1))] : null;
   const variants = item.variants?.length > 1 && !charge ? item.variants : null;
   const current = variantOf(item, variant);
-  const combat = item.category === 'support';
+  const combat = isCarried(item);
   // Every vehicle comes down with a Pelican that fires on enemies nearby (game sheet shuttle_gunship_turret_hmg: 500
   // rounds, 300 a minute, 40mm shell 450 AP 5, blast 150 out to 6 m; the in-game meter saw 3-shot bursts about 2 s apart,
   // 39 shells from 3 Pelicans in about 15 s, HD2 project 2026-11-29; user decision 2026-11-30).
   const pelican = item.category === 'vehicle' ? L('탈것을 내려 주는 펠리컨이 주변 적을 쏩니다. 40mm 포탄(피해 450, 관통 5, 폭발 150, 반경 6 m)을 약 2초마다 3발씩 쏩니다.', 'The Pelican that drops the vehicle fires on enemies nearby: 40mm shells (450 damage, AP 5, 150 blast out to 6 m) in bursts of 3 about every 2 seconds.') : '';
-  const notes = [item.rangeNote, item.notes, pelican, ...(item.modes || [])].filter(Boolean);
+  // The utility belt's two slots (user decision 2026-12-11).
+  const belt = item.category === 'belt' ? L('유틸 벨트 칸은 2개이며, 같은 것을 2개 넣을 수도 있습니다. 손에는 격발기를 듭니다.', 'The utility belt has two slots, and both can hold the same one. You hold the detonator in your hand.') : null;
+  const notes = [belt, item.rangeNote, item.notes, pelican, ...(item.modes || [])].filter(Boolean);
   const inCompare = state.compare.has(item.id);
   const variantStats = variants?.map(mode => ({ mode, stats: withVariant(item, mode) }));
   const effectsByMode = variants?.some(v => v.record);

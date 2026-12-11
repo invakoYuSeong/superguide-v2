@@ -266,7 +266,7 @@ if (caltrops) {
   const { stratagems } = await import('../dist/core/catalog.js');
   const { num } = await import('../dist/core/explain.js');
   const shows = (content, label, text) => untip(content).includes(`<dt>${label}</dt><dd>${text}`);
-  for (const item of stratagems.filter(s => s.category === 'support')) {
+  for (const item of stratagems.filter(s => s.category === 'support' || s.category === 'belt')) {
     // The stat grid, not a firing-mode panel's grid or the cooldown block above it.
     const statsHtml = String(stratagemDetail(item)).replace(/<div class="variant-panel" data-fire-mode-panel[\s\S]*?<\/dl>/g, '')
       .replace(/<section class="block"><h3>재사용 대기시간과 호출<\/h3>[\s\S]*?<\/section>/, '');

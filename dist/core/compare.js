@@ -1,4 +1,4 @@
-import { stratagemById } from './catalog.js';
+import { stratagemById, isCarried } from './catalog.js';
 import { personalWeapons } from '../data/personal-weapons.js';
 import { personalProfiles, personalUnsupported } from './personal-combat.js';
 import { weaponProfiles, unsupportedWeapons } from '../data/support-profiles.js';
@@ -12,7 +12,7 @@ const own = (object, id) => Object.hasOwn(object, id) ? object[id] : null;
 export function resolveAttack(weaponId) {
   const weapon = personalById.get(weaponId) || stratagemById.get(weaponId) || null;
   const kind = personalById.has(weaponId) ? 'personal' : weapon ? 'support' : null;
-  const profile = kind === 'personal' ? own(personalProfiles, weaponId) : weapon?.category === 'support' ? own(weaponProfiles, weaponId) : null;
+  const profile = kind === 'personal' ? own(personalProfiles, weaponId) : isCarried(weapon) ? own(weaponProfiles, weaponId) : null;
   const unsupported = profile ? null : kind === 'personal' ? own(personalUnsupported, weaponId)
     : own(unsupportedWeapons, weaponId) || (weapon ? L('지원 무기 외 스트라타젬은 전투 계산 대상이 아닙니다.', 'Only support weapon stratagems are combat-calculated.') : L('알 수 없는 무기 ID입니다.', 'Unknown weapon ID.'));
   return { weapon, kind, profile, unsupported };

@@ -6,7 +6,7 @@
 // Left out: stratagems whose purpose is not damage (smoke, gas, stun; their data holds only the shell's impact) and
 // attacks with no damage data (flame sprays). Only the loadout check uses these (core/loadout.js resolveLoadoutAttack).
 import { demolitionProfiles } from '../data/demolition-data.js';
-import { stratagems } from './catalog.js';
+import { stratagems, isCarried } from './catalog.js';
 import { strikeSim } from '../data/strike-sim.js';
 
 export const NOT_DAMAGE = new Set(['orbital-gas', 'orbital-ems', 'orbital-smoke', 'eagle-smoke', 'eagle-gas', 'ems-mortar', 'gas-mortar', 'gas-mines']);
@@ -34,8 +34,8 @@ function combatMode(mode) {
 }
 
 export const stratagemCombatProfiles = Object.fromEntries(stratagems
-  // The Stone Burner is a support stratagem but a charge set off once, like the Portable Hellbomb (user decision 2026-12-09).
-  .filter(item => (item.category !== 'support' || item.id === 'stone-burner') && !NOT_DAMAGE.has(item.id) && demolitionProfiles[item.id])
+  // The Stone Burner is carried but a charge set off once, like the Portable Hellbomb (user decision 2026-12-09).
+  .filter(item => (!isCarried(item) || item.id === 'stone-burner') && !NOT_DAMAGE.has(item.id) && demolitionProfiles[item.id])
   .map(item => [item.id, { source: demolitionProfiles[item.id].source, modes: demolitionProfiles[item.id].modes.map(combatMode).filter(Boolean) }])
   .filter(([, profile]) => profile.modes.length));
 

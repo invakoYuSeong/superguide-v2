@@ -417,7 +417,7 @@ async function rollRandom() {
   if (drawn.problems.length) env.ctx.toast(L(`고정한 칸 때문에 ${drawn.problems.map(problem => PROBLEM_NAMES[problem]).join(', ')} 조건을 맞추지 못했습니다.`, `With the pinned slots, the ${drawn.problems.map(problem => PROBLEM_NAMES[problem]).join(', ')} rule could not be met.`));
   else if (drawn.gaps) env.ctx.toast(L(`공백 없는 조합을 찾지 못해 공백이 가장 적은 조합(${drawn.gaps}종)을 골랐습니다.`, `No set without gaps turned up; this one has the fewest (${drawn.gaps}).`));
 }
-const PROBLEM_NAMES = { support: L('지원 무기 1개', 'one support weapon'), backpack: L('배낭 칸 1개', 'one backpack slot'), vehicle: L('탈것 1개', 'one vehicle'), 'anti-tank': L('대전차 장비', 'anti-tank gear'), spawner: L('기본 시설 파괴', 'spawner destruction') };
+const PROBLEM_NAMES = { support: L('지원 무기 1개', 'one support weapon'), backpack: L('배낭 칸 1개', 'one backpack slot'), belt: L('유틸 벨트 2개 이하', 'at most two utility belt items'), vehicle: L('탈것 1개', 'one vehicle'), 'anti-tank': L('대전차 장비', 'anti-tank gear'), spawner: L('기본 시설 파괴', 'spawner destruction') };
 // Pinned slots (user request 2026-12-08): kept by Random; a slot that empties drops its pin.
 const pins = new Set();
 const prunePins = () => { for (const slot of SLOTS) if (!slotValue(slot)) pins.delete(slot.key); };

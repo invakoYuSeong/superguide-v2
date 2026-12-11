@@ -17,17 +17,22 @@ export const categories = [
   { id: 'buzzard', name: L('버저드', 'Buzzard'), hint: L('버저드 폭격기의 융단폭격과 공습', 'Carpet bombing and strikes from the Buzzard bomber'), color: 'var(--c-buzzard)' },
   { id: 'defense', name: L('방어 설비', 'Defensive'), hint: L('센트리·설치 무기·보호막', 'Sentries, emplacements, shields'), color: 'var(--c-defense)' },
   { id: 'support', name: L('지원 무기', 'Support Weapons'), hint: L('직접 들고 싸우는 세 번째 무기', 'The third weapon you carry into the fight'), color: 'var(--c-support)' },
+  // Game 8.0.0: the stratagems set off with a detonator left the support weapon slot for the utility belt, two slots that
+  // take the same one twice too (user decision 2026-12-11). Their data stays in data-support.js, marked belt.
+  { id: 'belt', name: L('유틸 벨트', 'Utility Belt'), hint: L('격발기로 터뜨리는 폭약과 미사일', 'Charges and missiles set off with a detonator'), color: 'var(--c-support)' },
   { id: 'backpack', name: L('배낭', 'Backpacks'), hint: L('생존·기동·보급', 'Survival, mobility, supply'), color: 'var(--c-backpack)' },
   { id: 'vehicle', name: L('탈것', 'Vehicles & Exosuits'), hint: L('타고 싸우는 장비', 'Gear you ride into battle'), color: 'var(--c-vehicle)' },
   { id: 'mission', name: L('임무·공용', 'Mission & Common'), hint: L('보급과 임무 목표', 'Resupply and objectives'), color: 'var(--c-mission)' },
 ];
 export const categoryOf = id => categories.find(item => item.id === id);
+// A stratagem one carries and fires or sets off: a support weapon or a utility belt item.
+export const isCarried = item => item?.category === 'support' || item?.category === 'belt';
 
 const wiki = title => `https://helldivers.wiki.gg/wiki/${title.replaceAll(' ', '_')}`;
 const groups = { support, orbital: orbitals, eagle: eagles, buzzard: buzzards, defense, backpack: backpacks, vehicle: vehicles, mission: missions };
 
 export const stratagems = Object.entries(groups).flatMap(([category, items]) => items.map(item => ({
-  category,
+  category: item.belt ? 'belt' : category,
   direct: null, splash: null, ap: null, range: null, radius: null,
   // A stratagem with no wiki page yet (gameOnly) links to none.
   source: item.gameOnly ? null : wiki(item.en),
