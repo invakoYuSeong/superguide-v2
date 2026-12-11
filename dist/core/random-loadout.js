@@ -22,7 +22,7 @@ const structureById = new Map(structures.map(item => [item.id, item]));
 export const usesBackpack = item => item.category === 'backpack' || Boolean(item.tags?.includes('배낭 필요'));
 export const antiTank = item => Math.max(item.ap ?? -1, item.splashAp ?? -1) >= ANTI_TANK_AP;
 const isSupport = item => item.category === 'support';
-// The utility belt holds two (game 8.0.0, user decision 2026-12-11); the C4 Pack also takes the backpack slot.
+// The Combat Belt holds two Utility Items (game 8.0.0, user decision 2026-12-11); the C4 Pack also takes the backpack slot.
 const BELT_SLOTS = 2;
 const isBelt = item => item.category === 'belt';
 const isVehicle = item => item.category === 'vehicle';

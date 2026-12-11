@@ -716,8 +716,8 @@ export function stratagemDetail(item, { demolition = false, force = null, header
   // rounds, 300 a minute, 40mm shell 450 AP 5, blast 150 out to 6 m; the in-game meter saw 3-shot bursts about 2 s apart,
   // 39 shells from 3 Pelicans in about 15 s, HD2 project 2026-11-29; user decision 2026-11-30).
   const pelican = item.category === 'vehicle' ? L('탈것을 내려 주는 펠리컨이 주변 적을 쏩니다. 40mm 포탄(피해 450, 관통 5, 폭발 150, 반경 6 m)을 약 2초마다 3발씩 쏩니다.', 'The Pelican that drops the vehicle fires on enemies nearby: 40mm shells (450 damage, AP 5, 150 blast out to 6 m) in bursts of 3 about every 2 seconds.') : '';
-  // The utility belt's two slots (user decision 2026-12-11).
-  const belt = item.category === 'belt' ? L('유틸 벨트 칸은 2개이며, 같은 것을 2개 넣을 수도 있습니다. 손에는 격발기를 듭니다.', 'The utility belt has two slots, and both can hold the same one. You hold the detonator in your hand.') : null;
+  // The Combat Belt's two utility slots (user decision 2026-12-11).
+  const belt = item.category === 'belt' ? L('전투 벨트에 2개까지 넣을 수 있으며, 같은 것을 2개 넣을 수도 있습니다.', 'The Combat Belt holds two Utility Items, and both slots can hold the same one.') : null;
   const notes = [belt, item.rangeNote, item.notes, pelican, ...(item.modes || [])].filter(Boolean);
   const inCompare = state.compare.has(item.id);
   const variantStats = variants?.map(mode => ({ mode, stats: withVariant(item, mode) }));
