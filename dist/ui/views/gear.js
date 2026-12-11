@@ -23,7 +23,7 @@ import { recoilSimBlock } from '../recoil-sim.js';
 import { modeIcon } from '../mode-icons.js';
 import { detailColumns, detailDisclosure, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { warbondChip } from '../warbond-chip.js';
-import { bindTips, tipLabel } from '../tips.js';
+import { bindTips, tipLabel, heatSwapCaption } from '../tips.js';
 import { GROUPS, groupOf, typeName, weaponById, displayName, orderTypes, oneHanded, holeTier, HOLE_OUTER, HOLE_INNER, HOLE_CONDITIONS } from '../gear-shared.js';
 import { recoilStats, gameErgonomics } from '../recoil-shared.js';
 import { chip, placed, chipRow, lowErgonomicsChip } from '../chips.js';
@@ -353,7 +353,7 @@ function detailRows(w) {
   // fills the gap when its reload matches the weapon's (user request 2026-11-25).
   const r = withDefaultMagazineReload(w);
   if (r.reload != null) add(L('재장전', 'Reload'), num(r.reload), s, roundsText ? roundsText : r.reloadTactical == null ? L('탄창을 비웠을 때', 'From empty')
-    : r.reload < r.reloadTactical ? (w.heatCapacity?.raw ? L(`과열됐을 때 · 과열 전에 교체하면 ${num(r.reloadTactical)}초(방열판이 저절로 빠져 과열됐을 때가 더 빠름)`, `When overheated · ${num(r.reloadTactical)}s before that (the heat sink pops out by itself, so overheated is faster)`)
+    : r.reload < r.reloadTactical ? (w.heatCapacity?.raw ? heatSwapCaption(num(r.reloadTactical))
       : L(`탄창을 비웠을 때 · 전술 재장전 ${num(r.reloadTactical)}초(비우고 장전하는 쪽이 더 빠름)`, `From empty · tactical reload ${num(r.reloadTactical)}s (emptying first is faster)`))
     // The same time with rounds left: there is no faster tactical reload (user request 2026-11-24).
     : r.reloadTactical === r.reload ? L('전술 재장전 없음', 'No tactical reload') : L(`전술 재장전 ${num(r.reloadTactical)}초`, `Tactical reload ${num(r.reloadTactical)}s`));

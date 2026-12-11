@@ -20,7 +20,7 @@ const UNIT_EN = { '발': '', '회': '', '개': '', '초': 's' };
 // Grenadier Battlement fires the Grenade Launcher's round, the other two their game data sheet round (ballistics.js).
 const DETAIL_RECORDS = { 'hmg-emplacement': { standard: 'E/MG-101_P' }, 'at-emplacement': { standard: 'E/AT-12_P' }, 'grenadier-battlement': { standard: 'GL-21_P' } };
 import { warbondChip } from '../warbond-chip.js';
-import { bindTips, tipLabel } from '../tips.js';
+import { bindTips, tipLabel, heatSwapCaption } from '../tips.js';
 import { recoilStats, gameErgonomics } from '../recoil-shared.js';
 import { chip, placed, chipRow, lowErgonomicsChip } from '../chips.js';
 import { HOLE_CONDITIONS, HOLE_TAGS, stratagemHoleTier } from '../hole-tags.js';
@@ -381,13 +381,13 @@ function reloadCell(item) {
   const parts = [
     !on ? L('함선 모듈 미적용', 'Without ship modules') : '',
     // Emptying first is faster on a heat weapon: an overheated heat sink pops out by itself (Laser Cannon).
-    r.time != null && r.tactical != null && r.time < r.tactical ? (stratagemStats[item.id]?.heat ? L(`과열됐을 때 · 과열 전에 교체하면 ${num(v('tactical'))}초(방열판이 저절로 빠져 과열됐을 때가 더 빠름)`, `When overheated · ${num(v('tactical'))}s before that (the heat sink pops out by itself, so overheated is faster)`)
+    r.time != null && r.tactical != null && r.time < r.tactical ? (stratagemStats[item.id]?.heat ? heatSwapCaption(num(v('tactical')))
       : L(`탄창을 비웠을 때 · 전술 재장전 ${num(v('tactical'))}초(비우고 장전하는 쪽이 더 빠름)`, `From empty · tactical reload ${num(v('tactical'))}s (emptying first is faster)`))
     : r.time != null && r.tactical != null ? (r.time === r.tactical ? L('전술 재장전 없음', 'No tactical reload') : L(`전술 재장전 ${num(v('tactical'))}초`, `Tactical reload ${num(v('tactical'))}s`)) : r.time == null ? L('전술 재장전', 'Tactical reload') : L('탄창을 비웠을 때', 'From empty'),
     r.clipFirst != null ? L(`클립 하나씩 장전 ${num(v('clipFirst'))}초, 다음 클립 ${num(v('clipRest'))}초`, `Clip by clip: ${num(v('clipFirst'))}s, then ${num(v('clipRest'))}s each`) : '',
     r.assisted != null ? L(`동료가 장전하면 ${num(r.assisted)}초`, `${num(r.assisted)}s when a teammate loads it`) : r.assistedPerClip != null ? L(`동료가 장전하면 클립당 ${num(r.assistedPerClip)}초`, `${num(r.assistedPerClip)}s a clip when a teammate loads it`) : '',
     // Stationary reload is a chip already (reloadBadges), not repeated here (user request 2026-11-27).
-  ].filter(Boolean).join(' · ');
+  ].filter(Boolean).map((part, i) => i ? [' · ', part] : part); // an array, so the tooltip's markup stays markup
   const note = reloadModuleNote(item);
   return html`<div><dt>${note ? tipLabel(L('재장전', 'Reload'), note) : L('재장전', 'Reload')}</dt><dd>${num(v(main))}<small>${s}</small></dd><div class="caption">${parts}</div></div>`;
 }
