@@ -53,7 +53,7 @@ const permitOf = item => stratagemStats[item.id]?.permit;
 // 2026-11-27): those that come with a backpack, and the expendables the game files under EXPENDABLE ('소모품').
 // Each stratagem belongs to one filter only (user request 2026-12-11): '지원 무기' keeps the support weapons that are
 // neither, and the Utility Items (Solo Silo, Stone Burner) are under '벨트', not '소모품'. The one exception: a Utility
-// Item that needs a backpack (the C4 Pack) is under '지원 배낭' too, as it takes that slot as well (user request 2026-12-11).
+// Item that needs a backpack (the C4 Pack) is under '배낭 필요' too, as it takes that slot as well (user request 2026-12-11).
 // Several can be picked at once and show everything any of them takes in.
 const EXPENDABLE = new Set(['expendable-at', 'leveller', 'expendable-napalm', 'commando', 'bullet-storm']);
 const withBackpack = item => (item.category === 'support' || item.category === 'belt') && item.tags?.includes('배낭 필요');
@@ -63,7 +63,8 @@ const KINDS = categories.flatMap(cat => [
   { id: cat.id, name: cat.id === 'belt' ? L('벨트', 'Belt') : cat.name, color: cat.color,
     test: cat.id === 'support' ? item => item.category === 'support' && !withBackpack(item) && !expendable(item) : item => item.category === cat.id },
   ...(cat.id === 'support' ? [
-    { id: 'support-backpack', name: L('지원 배낭', 'With backpack'), color: cat.color, test: withBackpack },
+    // '배낭 필요', as its chip reads ('지원 배낭' sounded like support for others, user request 2026-12-11).
+    { id: 'support-backpack', name: L('배낭 필요', 'Needs backpack'), color: cat.color, test: withBackpack },
     { id: 'expendable', name: L('소모품', 'Expendable'), color: cat.color, test: expendable },
   ] : []),
 ]);
