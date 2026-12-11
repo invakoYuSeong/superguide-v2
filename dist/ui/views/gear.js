@@ -140,7 +140,7 @@ const SOUND = {
 const soundOf = w => SOUND[w.id] ?? (w.type === 'melee' ? [SILENT, L('근접 공격은 소리를 내지 않습니다.', 'Melee attacks make no noise.')] : null);
 
 // The weapon's chips by role (chips.js orders them).
-function traitChips(w) {
+function traitChips(w, { detail = false } = {}) {
   const list = [];
   const sound = soundOf(w);
   if (sound) list.push(chip('trait', sound[0], { title: sound[1] }));
@@ -150,8 +150,8 @@ function traitChips(w) {
   if (w.dot?.element) list.push(chip('element', w.dot.element === 'fire' ? TRAIT_BADGES.fire : w.dot.element === 'gas' ? L('부식성', 'Caustic') : ELEMENTS[w.dot.element] || w.dot.element));
   // Wiki infobox traits (traitTags); not repeated when the over-time damage badge already shows that effect.
   const dotTag = { fire: 'fire', arc: 'arc', electric: 'arc' }[w.dot?.element];
-  // Every secondary is one-handed, so it does not say so (user request 2026-11-27).
-  for (const tag of w.traitTags || []) if (tag !== dotTag && !(tag === 'one-handed' && w.category === 'secondary')) list.push(chip(tag === 'fire' || tag === 'arc' ? 'element' : 'trait', TRAIT_BADGES[tag]));
+  // Every secondary is one-handed, so the list does not say so (user request 2026-11-27); its details do (2026-12-11).
+  for (const tag of w.traitTags || []) if (tag !== dotTag && !(tag === 'one-handed' && w.category === 'secondary' && !detail)) list.push(chip(tag === 'fire' || tag === 'arc' ? 'element' : 'trait', TRAIT_BADGES[tag]));
   // Weapons of the explosive type already say so with their type badge, so only the others get this one.
   if (w.category !== 'throwable' && w.type !== 'explosives' && w.splash > 0) list.push(chip('element', L('폭발성', 'Explosive'), { tone: '' }));
   if (w.heatCapacity?.raw) list.push(chip('trait', L('과열식', 'Heat-based')));
@@ -631,7 +631,7 @@ export function weaponDetail(w, { header = null, titleId = 'sheet-title', varian
     : ballisticsBlock([...modes.map(m => ({ label: T(m.name), record: m.record })), { label: L('기본 사격', 'Standard shot'), record: w.record }, ...(w.variants || []).filter(v => v.id !== 'shrapnel').map(v => ({ label: v.displayName, record: v.record }))], expanded, recoilCells(w));
   const art = weaponArt(w, 'gear-art large');
   const identity = html`<div class="detail-id gear-id${expandable ? ' item-detail-actions' : ''}"><div><h2 id="${titleId}">${displayName(w)}</h2><p>${lang === 'en' ? '' : w.en}</p>
-      <div class="chips" style="margin-top:6px">${chipRow([chip('class', group.name), chip('class', typeName(w.type)), placed('source', warbondChip('gear', w.id)), placed('pen', apBadge(w)), ...traitChips(w)])}</div>${holeTier(w) === 'conditional' ? html`<p class="note" style="margin-top:6px">${HOLE_CONDITIONS[w.id]}</p>` : ''}</div>
+      <div class="chips" style="margin-top:6px">${chipRow([chip('class', group.name), chip('class', typeName(w.type)), placed('source', warbondChip('gear', w.id)), placed('pen', apBadge(w)), ...traitChips(w, { detail: true })])}</div>${holeTier(w) === 'conditional' ? html`<p class="note" style="margin-top:6px">${HOLE_CONDITIONS[w.id]}</p>` : ''}</div>
       ${expandable ? itemDetailToggle(expanded) : ''}</div>`;
   return html`${header ?? html`<div class="sheet-top"><span>${group.name} · ${L('상세', 'Details')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>`}
   <div class="sheet-content">
