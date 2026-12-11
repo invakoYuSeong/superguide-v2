@@ -23,7 +23,7 @@ import { recoilSimBlock } from '../recoil-sim.js';
 import { modeIcon } from '../mode-icons.js';
 import { detailColumns, detailDisclosure, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { warbondChip } from '../warbond-chip.js';
-import { bindTips, tipLabel } from '../tips.js';
+import { bindTips, tipLabel, heatSwapCaption } from '../tips.js';
 import { GROUPS, groupOf, typeName, weaponById, displayName, orderTypes, oneHanded, holeTier, HOLE_OUTER, HOLE_INNER, HOLE_CONDITIONS } from '../gear-shared.js';
 import { recoilStats, gameErgonomics } from '../recoil-shared.js';
 import { chip, placed, chipRow, lowErgonomicsChip } from '../chips.js';
@@ -160,7 +160,8 @@ function traitChips(w, { detail = false } = {}) {
   // Selectable firing modes only: variants are damage components (an impact
   // and its delayed explosion), not modes the player switches between.
   const modes = personalProfiles[w.id]?.modes.length ?? 0;
-  if (modes > 1) list.push(chip('trait', byMagazine(w) ? L(`부착물 ${modes}`, `${modes} attachments`) : L(`모드 ${modes}`, `${modes} modes`)));
+  // A weapon whose tabs are magazine attachments (the Shear) gets no count chip (user request 2026-12-12).
+  if (modes > 1 && !byMagazine(w)) list.push(chip('trait', L(`모드 ${modes}`, `${modes} modes`)));
   return list;
 }
 
@@ -327,16 +328,21 @@ function detailRows(w) {
   else if (w.spareMags != null && !heat) add(L('예비 탄창', 'Spare magazines'), num(w.spareMags), L('개', ''), L('최대 보유', 'Maximum carried'));
   extra('ammo');
   if (heat) {
-    // A beam that warms up before it fires (wiki page text: Scythe 0.3 s, Dagger 0.25 s; user request 2026-11-26).
-    const warm = w.warmUp != null ? L(` · 발사 전 예열 ${num(w.warmUp)}초`, ` · ${num(w.warmUp)} s warm-up before firing`) : '';
-    // The Shear's heat sink is its magazine attachment: its spare heat sinks get a cell of their own, in each
-    // attachment's tab (user request 2026-12-11).
-    const ownSpare = w.parts && w.magazine == null && w.spareMags != null;
-    const heatsinks = (ownSpare ? '' : w.magazine == null && w.spareMags != null ? L(`예비 방열판 ${num(w.spareMags)}개`, `${num(w.spareMags)} spare heatsinks`) : L('방열판 교체로 재장전', 'Reload by swapping the heatsink')) + warm;
+    // A beam that warms up before it fires (wiki page text, else the game sheet: Scythe 0.25 s, Dagger 0.25 s; user requests 2026-11-26, 2026-12-12).
+    // The caption holds only the warm-up; the spare heat sinks are a cell of their own, '예비 탄창' (user request 2026-12-12).
+    const warm = w.warmUp != null ? L(`발사 전 예열 ${num(w.warmUp)}초`, `${num(w.warmUp)} s warm-up before firing`) : '';
+    // Each heat sink of the attachment table in one cell, its name in small type (the Sai, the Scythe; user request
+    // 2026-12-12, as the Helldiver base stats' damage taken by part).
+    const sinks = w.heatsinkHeat;
+    const sinkName = sink => L(sink.ko?.replace(/ 방열판$/, '') ?? sink.name, sink.name.replace(/ Heatsink$/, ''));
+    if (sinks?.length > 1) add(L('과열까지', 'Until overheat'), html`${sinks.map((sink, i) => html`${i ? ' · ' : ''}<small class="dd-name">${sinkName(sink)}</small>${num(sink.seconds)}`)}`, s,
+      [sinks.every(sink => sink.shots != null) ? L(`약 ${sinks.map(sink => num(sink.shots)).join(' · ')}발`, `About ${sinks.map(sink => num(sink.shots)).join(' · ')} shots`) : '', warm].filter(Boolean).join(' · '));
     // A count of shots (Talon): only that many in a row overheats it; fewer, and it cools down between them.
-    if (w.heatCapacity.seconds == null && w.heatCapacity.shots != null) add(L('과열까지', 'Until overheat'), num(w.heatCapacity.shots), L('발', ' shots'), L('연달아 쏠 때 · ', 'Firing nonstop · ') + heatsinks);
-    else add(L('과열까지', 'Until overheat'), w.heatCapacity.seconds != null ? num(w.heatCapacity.seconds) : w.heatCapacity.raw, w.heatCapacity.seconds != null ? s : '', w.heatCapacity.shots ? L(`약 ${w.heatCapacity.shots}발 · `, `About ${w.heatCapacity.shots} shots · `) + heatsinks : heatsinks);
-    if (ownSpare) add(L('예비 탄창', 'Spare magazines'), num(w.spareMags), L('개', ''), L('방열판 · 최대 보유', 'Heatsinks · maximum carried'));
+    else if (w.heatCapacity.seconds == null && w.heatCapacity.shots != null) add(L('과열까지', 'Until overheat'), num(w.heatCapacity.shots), L('발', ' shots'), warm);
+    else add(L('과열까지', 'Until overheat'), w.heatCapacity.seconds != null ? num(w.heatCapacity.seconds) : w.heatCapacity.raw, w.heatCapacity.seconds != null ? s : '', [w.heatCapacity.shots ? L(`약 ${w.heatCapacity.shots}발`, `About ${w.heatCapacity.shots} shots`) : '', warm].filter(Boolean).join(' · '));
+    // Heat sinks that each carry their own spares (the Shear's shared tab) name them in one cell too.
+    if (sinks?.length > 1 && sinks.every(sink => sink.spare != null)) add(L('예비 탄창', 'Spare magazines'), html`${sinks.map((sink, i) => html`${i ? ' · ' : ''}<small class="dd-name">${sinkName(sink)}</small>${num(sink.spare)}`)}`, L('개', ''));
+    else if (w.magazine == null && w.spareMags != null) add(L('예비 탄창', 'Spare magazines'), num(w.spareMags), L('개', ''));
   }
   // A bolt or pump worked after every shot (wiki firing_modes, user request 2026-11-26) is why the rate is low.
   const cycle = { bolt: L(' · 쏠 때마다 볼트를 당겨 한 발씩 장전', ' · the bolt is worked after every shot'), pump: L(' · 쏠 때마다 펌프를 당겨 한 발씩 장전', ' · the pump is worked after every shot') }[w.action] ?? '';
@@ -356,7 +362,7 @@ function detailRows(w) {
   // fills the gap when its reload matches the weapon's (user request 2026-11-25).
   const r = withDefaultMagazineReload(w);
   if (r.reload != null) add(L('재장전', 'Reload'), num(r.reload), s, roundsText ? roundsText : r.reloadTactical == null ? L('탄창을 비웠을 때', 'From empty')
-    : r.reload < r.reloadTactical ? (w.heatCapacity?.raw ? L(`과열됐을 때 · 과열 전에 교체하면 ${num(r.reloadTactical)}초(방열판이 저절로 빠져 과열됐을 때가 더 빠름)`, `When overheated · ${num(r.reloadTactical)}s before that (the heat sink pops out by itself, so overheated is faster)`)
+    : r.reload < r.reloadTactical ? (w.heatCapacity?.raw ? heatSwapCaption(num(r.reloadTactical))
       : L(`탄창을 비웠을 때 · 전술 재장전 ${num(r.reloadTactical)}초(비우고 장전하는 쪽이 더 빠름)`, `From empty · tactical reload ${num(r.reloadTactical)}s (emptying first is faster)`))
     // The same time with rounds left: there is no faster tactical reload (user request 2026-11-24).
     : r.reloadTactical === r.reload ? L('전술 재장전 없음', 'No tactical reload') : L(`전술 재장전 ${num(r.reloadTactical)}초`, `Tactical reload ${num(r.reloadTactical)}s`));
@@ -449,7 +455,10 @@ function modeView(w, m) {
 // and effect cells. The tabs sit on the right of the key stats title (user request 2026-12-11).
 function partViews(stats, w) {
   const beam = w.variants.find(v => v.id === stats.parts.beam), burst = w.variants.find(v => v.id === stats.parts.burst);
-  const beamView = { ...stats, apAll: beam.apAll };
+  // The beam tab shows the beam's own numbers, not the calculator's shot (the Shear's Rapid Heatsink counts beam and
+  // burst as one shot; user decision 2026-12-12).
+  const beamView = { ...stats, direct: beam.direct, durable: beam.durable, ap: beam.ap, apAll: beam.apAll, splash: null, splashAp: null,
+    radius: null, innerRadius: null, pellets: 1, delivery: beam.delivery, damageKind: beam.damageKind };
   const burstView = { direct: burst.direct, durable: burst.durable, ap: burst.ap, apAll: burst.apAll, splash: burst.splash, splashAp: burst.splashAp,
     radius: burst.radius, innerRadius: burst.innerRadius, pellets: 1, delivery: burst.delivery, damageKind: burst.damageKind };
   const parts = [
@@ -458,15 +467,25 @@ function partViews(stats, w) {
   ];
   return parts;
 }
-const partButtons = parts => html`<div class="segmented" role="group" aria-label="${L('공격 선택', 'Attack')}">${parts.map(([id, name], i) => html`<button type="button" data-part="${id}" aria-pressed="${String(!i)}">${name}</button>`)}</div>`;
-const partPanels = parts => parts.map(([id, , content], i) => html`<div class="variant-panel" data-part-panel="${id}" ${i ? raw('hidden') : ''}>${content}</div>`);
-// The part buttons switch only their own block: the attachment's panel, or its column in full screen.
+// The part picked last (beam or burst) stays picked when another attachment is chosen and when the sheet is drawn again
+// (user request 2026-12-12).
+let pickedPart = null;
+const shownPart = parts => parts.some(([id]) => id === pickedPart) ? pickedPart : parts[0][0];
+const partButtons = parts => html`<div class="segmented" role="group" aria-label="${L('공격 선택', 'Attack')}">${parts.map(([id, name]) => html`<button type="button" data-part="${id}" aria-pressed="${String(id === shownPart(parts))}">${name}</button>`)}</div>`;
+const partPanels = parts => parts.map(([id, , content]) => html`<div class="variant-panel" data-part-panel="${id}" ${id === shownPart(parts) ? '' : raw('hidden')}>${content}</div>`);
+// In the panel a part button switches every attachment's panel alike; in full screen only its own column.
 globalThis.document?.addEventListener('click', event => {
   const pick = event.target.closest?.('[data-part]');
-  const group = pick?.closest('[data-variant-panel], .item-detail-mode');
+  const column = pick?.closest('.item-detail-mode');
+  const group = column ?? pick?.closest('[data-variant-panel]')?.parentElement;
   if (!group) return;
-  for (const button of group.querySelectorAll('[data-part]')) button.setAttribute('aria-pressed', String(button === pick));
-  for (const panel of group.querySelectorAll('[data-part-panel]')) panel.hidden = panel.dataset.partPanel !== pick.dataset.part;
+  pickedPart = pick.dataset.part;
+  const blocks = column ? [column] : [...group.querySelectorAll(':scope > [data-variant-panel]')];
+  for (const block of blocks) {
+    if (![...block.querySelectorAll('[data-part]')].some(button => button.dataset.part === pickedPart)) continue;
+    for (const button of block.querySelectorAll('[data-part]')) button.setAttribute('aria-pressed', String(button.dataset.part === pickedPart));
+    for (const panel of block.querySelectorAll('[data-part-panel]')) panel.hidden = panel.dataset.partPanel !== pickedPart;
+  }
 });
 
 function modeStats({ mode, stats }, w) {

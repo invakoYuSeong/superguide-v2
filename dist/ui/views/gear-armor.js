@@ -155,7 +155,7 @@ function helldiverRows(weight) {
     [L('수영', 'Swimming'), sp.swim, ''],
   ];
   // Several values in one cell, each with its name in small type (user request 2026-12-08): '서서7초 · 앉아서6초'.
-  const named = (items, unit = '') => html`${items.map(([label, value], i) => html`${i ? ' · ' : ''}<small>${label}</small>${value}${unit ? html`<small>${unit}</small>` : ''}`)}`;
+  const named = (items, unit = '') => html`${items.map(([label, value], i) => html`${i ? ' · ' : ''}<small class="dd-name">${label}</small>${value}${unit ? html`<small>${unit}</small>` : ''}`)}`;
   // Laid out by topic (user request 2026-12-08): health and damage taken side by side, overall over by part; then what an
   // injury does, across; then movement; then stamina.
   const rows = [
