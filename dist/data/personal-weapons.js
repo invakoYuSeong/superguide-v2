@@ -1743,12 +1743,16 @@ export const personalWeapons = [
     modeDetails: {
       standard: {
         dot: { element: 'fire', perSecond: 100, duration: null, raw: null },
-        modeNotes: ['완전히 과열되면 에너지 폭발을 내뿜습니다(직격 피해 700, 관통 5 · 폭발 피해 300, 관통 3).'],
+        extraStats: [
+          { label: '과열 폭발', value: 700, caption: '완전히 과열될 때 · 관통 5 · 폭발 피해 300, 관통 3', after: 'damage' },
+        ],
       },
       'rapid-heatsink': {
         dot: { element: 'fire', perSecond: 100, duration: null, raw: null },
         heatCapacity: { seconds: null, shots: null, raw: null },
-        modeNotes: ['완전히 과열되면 에너지 폭발을 내뿜습니다(직격 피해 1200, 관통 5 · 폭발 피해 300, 관통 3).'],
+        extraStats: [
+          { label: '과열 폭발', value: 1200, caption: '완전히 과열될 때 · 관통 5 · 폭발 피해 300, 관통 3', after: 'damage' },
+        ],
       },
     },
     image: 'LAS-22 Shear Primary Render.png',
