@@ -621,6 +621,8 @@ html:has(dialog:modal), html:has(dialog:modal) body { overflow: hidden; }
 .detail-grid dt { font-size: 12px; color: var(--text-3); font-weight: 600; }
 .detail-grid dd { margin: 2px 0 0; font: 700 24px/1.2 var(--cond); letter-spacing: .01em; }
 .detail-grid dd small { font-size: 12.5px; color: var(--text-3); font-weight: 600; margin-left: 2px; }
+/* A name before its value in a cell of several values (heat sinks, body parts): no gap before it, a small one after. */
+.detail-grid dd small.dd-name { margin: 0 2px 0 0; }
 .detail-grid dd.dim { font: 650 15px/1.4 var(--font); color: var(--text-2); }
 .detail-grid .caption { font-size: 12px; color: var(--text-3); margin-top: 3px; line-height: 1.4; }
 
@@ -924,7 +926,9 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .sources { font-size: 12.5px; color: var(--text-3); display: flex; gap: 6px 14px; flex-wrap: wrap; }
 
 /* Compare table */
-.compare-scroll { overflow-x: auto; border: 1px solid var(--line); }
+/* position: the screen-reader text (.sr-only, absolute) in a wide table stays inside the scroll box, so it does not
+   widen the page on a phone (user request 2026-12-12). */
+.compare-scroll { overflow-x: auto; position: relative; border: 1px solid var(--line); }
 .compare-table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; }
 .compare-table th, .compare-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .compare-table thead th { background: var(--surface-2); font-size: 15px; border-bottom: 2px solid var(--accent); }
@@ -987,7 +991,7 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .enemy-hero img { width: 140px; height: 110px; object-fit: contain; }
 .enemy-hero h1 { font-size: 26px; font-weight: 800; margin: 2px 0 6px; }
 .enemy-hero .note { max-width: none; }
-.enemy-lore { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 8px 28px; padding: 16px 18px; }
+.enemy-lore { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 8px 28px; padding: 16px 18px; }
 .enemy-lore h2 { font-size: 15px; font-weight: 800; margin: 0 0 6px; }
 .enemy-lore .notes { margin: 0; }
 .enemy-lore .wide { grid-column: 1 / -1; }

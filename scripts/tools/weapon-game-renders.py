@@ -148,10 +148,9 @@ GAME = {
     "lure-mine": ("무기/luring_mine_back", 0),
 }
 
-# Primaries kept on their wiki pictures, skipped unless named with --only. Since the HD2 project's redraw with the scopes
-# seated and less silver (letter 2026-12-11 0332) only the Stoker, whose game render lacks the underbarrel flamer's fuel
-# tank, until the HD2 project bakes it again (user request 2026-12-11).
-WIKI_FOR_NOW = {"stoker"}
+# Primaries kept on their wiki pictures, skipped unless named with --only. Empty since the Stoker's render has the
+# underbarrel flamer's fuel tank (2026-12-11).
+WIKI_FOR_NOW = set()
 
 root = pathlib.Path(__file__).resolve().parents[2]
 args = sys.argv[1:]

@@ -72,7 +72,10 @@ export const attachmentParts = {
   "standard-heatsink": {"slot":"magazine","name":"Standard Heatsink","ko":"표준 방열판","effects":{"overheat":100,"cooldown":8.5,"startMags":3,"maxMags":4,"reload":1.8,"reloadTactical":3},"source":"https://helldivers.wiki.gg/wiki/Standard_Heatsink","revision":140184},
   "standard-heatsink-2": {"slot":"magazine","name":"Standard Heatsink","ko":"표준 방열판","effects":{"startMags":4,"maxMags":5,"reload":2,"reloadTactical":2},"source":"https://helldivers.wiki.gg/wiki/Standard_Heatsink","revision":140184},
   "triple-lens": {"slot":"muzzle","name":"Triple Lens","ko":"삼중 렌즈","effects":{},"source":"https://helldivers.wiki.gg/wiki/Triple_Lens","revision":140185},
-  "vertical-foregrip": {"slot":"underbarrel","name":"Vertical Foregrip","ko":"수직 전방 손잡이","effects":{"ergonomics":-5,"verticalRecoil":"-20%"},"source":"https://helldivers.wiki.gg/wiki/Vertical_Foregrip","revision":140726}
+  "vertical-foregrip": {"slot":"underbarrel","name":"Vertical Foregrip","ko":"수직 전방 손잡이","effects":{"ergonomics":-5,"verticalRecoil":"-20%"},"source":"https://helldivers.wiki.gg/wiki/Vertical_Foregrip","revision":140726},
+  "standard-heatsink-shear": {"slot":"magazine","name":"Standard Heatsink","ko":"표준 방열판","game":true,"effects":{"cooldown":15,"maxMags":6}},
+  "high-capacity-heatsink-shear": {"slot":"magazine","name":"High Capacity Heatsink","ko":"고용량 방열판","game":true,"effects":{"cooldown":7.5,"maxMags":5}},
+  "rapid-heatsink-shear": {"slot":"magazine","name":"Rapid Heatsink","ko":"급속 방열판","game":true,"effects":{"cooldown":15,"maxMags":9}}
 };
 
 // Weapon id -> attachments in slot / unlock level order. level, cost: null = unconfirmed;
@@ -751,6 +754,22 @@ export const weaponAttachments = {
     {"part":"holographic-sight","level":13,"cost":7000},
     {"part":"1-5x-tube-red-dot","level":18,"cost":7000},
     {"part":"4x-combat-scope","level":23,"cost":25000}
+  ],
+  "shear": [
+    {"part":"2x-tube-red-dot","level":1,"cost":0},
+    {"part":"1-5x-tube-red-dot","level":null,"cost":null},
+    {"part":"reflex-sight","level":null,"cost":null},
+    {"part":"reflex-sight-mk2","level":null,"cost":null},
+    {"part":"holographic-sight","level":18,"cost":null},
+    {"part":"4x-combat-scope","level":21,"cost":null},
+    {"part":"laser-sight-w-flashlight","level":1,"cost":0},
+    {"part":"no-underbarrel","level":1,"cost":0},
+    {"part":"angled-foregrip","level":null,"cost":null},
+    {"part":"laser-sight","level":null,"cost":null},
+    {"part":"laser-sight-angled-foregrip","level":17,"cost":null},
+    {"part":"standard-heatsink-shear","level":1,"cost":0},
+    {"part":"high-capacity-heatsink-shear","level":13,"cost":null},
+    {"part":"rapid-heatsink-shear","level":24,"cost":null}
   ]
 };
 

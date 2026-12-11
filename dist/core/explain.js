@@ -149,6 +149,8 @@ export function attackStats(mode, { distance = 0 } = {}) {
   }
   const burnOn = mode.mainDot ? [{ label: L('붙은 뒤 타는 피해', 'Burn after sticking'), icon: 'fire', value: num(mode.mainDot.total), note: L(`초당 ${num(mode.mainDot.perSecond)} × ${num(mode.mainDot.duration)}초 · 본체 체력`, `${num(mode.mainDot.perSecond)}/s × ${num(mode.mainDot.duration)} s · main health`) }] : [];
   const stats = [];
+  // A beam carried by the shot before its direct hit (combat.js extraDirect: the Shear's beam until it overheats).
+  if (mode.extraDirect) stats.push({ label: L('광선 피해', 'Beam damage'), icon: 'laser', value: num(mode.extraDirect.standard), note: `${durable(num(mode.extraDirect.durable))} · AP ${mode.extraDirect.ap}` });
   if (mode.directKind !== 'none' && !(mode.standard === 0 && mode.durable === 0)) {
     const arc = mode.delivery === 'arc';
     const hit = deliveryOf(mode).hit;

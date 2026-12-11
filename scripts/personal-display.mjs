@@ -112,10 +112,16 @@ export function modeDetails(weapon, data, wikitext, warn = message => console.wa
       if (!weapon.variants.some(item => item.id === id)) throw new Error(`shear: attack ${id} missing`);
       return id;
     };
-    details.standard = { dot: weapon.dot, parts: { beam: part('beam-las-5-scythe-b'), burst: part('projectile-las-22-overheat-p') } };
-    // The Rapid Heatsink's time to overheat is in neither the wiki (its heat data 'will come later') nor the game sheet
-    // (the attachment changes no listed value): 1.5 s, the user's value (user decision 2026-12-11).
-    details['rapid-heatsink'] = { dot: weapon.dot, heatCapacity: { seconds: 1.5, shots: null, raw: '1.5s' },
+    // The Standard and High Capacity heat sinks fire the same beam and burst, so they share one tab, their times to
+    // overheat and spare heat sinks side by side (user request 2026-12-12; game sheet 25 and 14.5 heat a second).
+    details.standard = { dot: weapon.dot, heatsinkHeat: [
+      { name: 'Standard Heatsink', ko: '표준 방열판', seconds: 4, shots: null, spare: 6 },
+      { name: 'High Capacity Heatsink', ko: '고용량 방열판', seconds: 6.9, shots: null, spare: 5 },
+    ], parts: { beam: part('beam-las-5-scythe-b'), burst: part('projectile-las-22-overheat-p') } };
+    // Each heat sink's heat from the game sheet (build 27243501, 부착물 바꾸는_값.열; user decision 2026-12-12): overheat at
+    // 100 by its heat a second (standard 25, rapid 50, high capacity 14.5), its warm-up (100 charge at 300 or 200 a
+    // second) and its spare heat sinks (방열판_최대: 6, 9, 5).
+    details['rapid-heatsink'] = { dot: weapon.dot, heatCapacity: { seconds: 2, shots: null, raw: '2s' }, warmUp: 0.5, spareMags: 9,
       parts: { beam: part('beam-las-22-rapid-heatsink-b'), burst: part('projectile-las-22-overheat-rapid-p') } };
   }
   if (weapon.id === 'variable') {
@@ -212,9 +218,6 @@ export const EXTRA_STATS = {
   torcher: [{ label: '연속 분사', value: 12.4, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
   crisper: [{ label: '연속 분사', value: 6.1, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
   stoker: [{ label: '연속 분사', value: 6.1, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '하부 화염방사기 · 첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
-  // Measured in game by the HD2 project (2026-11-28 and 11-29; user decision 2026-11-29: numbers
-  // the site has no field for go in the stats area). Sai: from 0 heat, firing nonstop, by heat sink.
-  sai: [{ label: '고용량 방열판', value: 6.7, unit: '초', caption: '과열까지 · 90발', after: 'ammo' }, { label: '고효율 방열판', value: 5.4, unit: '초', caption: '과열까지 · 73발', after: 'ammo' }],
   'missile-pistol': [{ label: '최대 사거리', value: 200, unit: 'm', caption: '맞지 않으면 3초 뒤 폭발', after: 'reach' }],
   breacher: [{ label: '지연 폭발', value: 6, unit: '초', caption: '쏜 뒤 붙은 탄이 터질 때까지', after: 'damage' }],
   // In-game measurement, current build, 2026-11-28: five blasts exactly 2.00 s apart in all nine records, each 3-8 m from the
@@ -283,13 +286,52 @@ export const GAME_VALUES = {
   // 2026-12-10, revision 143864); what its infobox still leaves empty stays the sheet's. Shear: 4 s to overheat with the
   // standard heat sink, and its beam burns as the Scythe's. Lasgun: a 40 / 10 / AP 4 beam per shot, 55 shots to
   // overheat, no heat sinks. Hive: a 2-second fuse.
-  shear: { dot: { element: 'fire', perSecond: 100, duration: null, raw: null }, heatCapacity: { seconds: 4, shots: null, raw: '4s' } },
-  // Its fire rate, 800 a minute, is in neither the wiki nor the game sheet: an exception to the rule that community values
-  // stay out of the stat fields (user decision 2026-12-11), until the wiki or the game data gives one.
+  // The game sheet (build 27243501) also gives the warm-up before a beam fires (열.예열.예열_초, 100 charge at 300 a
+  // second; user decision 2026-12-12 to use the sheet's warm-ups), where the wiki page names none.
+  shear: { dot: { element: 'fire', perSecond: 100, duration: null, raw: null }, heatCapacity: { seconds: 4, shots: null, raw: '4s' }, warmUp: 0.33 },
+  // Its fire rate, 800 a minute (빔.분당_발사), and 55 shots to overheat in 4.12 s (열.과열까지_초) from the game sheet
+  // (build 27243501; user decision 2026-12-12).
   lasgun: { direct: 40, durable: 10, ap: 4, apAll: [4, 4, 4, 0], demolition: 10, stun: 10, push: 10, delivery: 'beam', unit: '광선 1발', ergonomics: 65, sway: 1,
-    fireModes: ['automatic'], heatCapacity: { seconds: null, shots: 55, raw: null }, rpm: 800 },
+    fireModes: ['automatic'], heatCapacity: { seconds: 4.12, shots: 55, raw: '4.12s (55)' }, rpm: 800 },
+  // The Scythe's warm-up is the game sheet's 0.25 s, not the wiki's 0.3 s (user decision 2026-12-12).
+  scythe: { warmUp: 0.25 },
+  sickle: { warmUp: 0.33 },
+  'double-edge-sickle': { warmUp: 0.33 },
+  // The Crysknife's swing (근접, damage row 580; user decision 2026-12-12): the Saber's numbers.
+  crysknife: { direct: 188, durable: 98, ap: 3, apAll: [3, 0, 0, 0], demolition: 10, stun: 25, push: 30, delivery: 'melee' },
   hive: { fuse: 2, fuseType: 'timed' },
 };
+
+// Overheating with each heat sink of a weapon's attachment table (user request 2026-12-12: the Sai, the Scythe), shown in
+// one cell. From the game sheet's heat values (db/source/game_sheets/weapons.json, the weapon's row with the Standard
+// Heatsink fitted) and each heat sink's changes in the attachment table (overheat point, heat per shot, cooling): a beam
+// heats by its heat a second (the sheet's own time to overheat is the overheat point over it); a gun gains its heat per
+// shot less what cools between two shots, counted in whole shots. The default heat sink keeps the weapon's own value.
+// The Shear's heat sinks are its tabs instead (modeDetails).
+const round1 = value => Math.round(value * 10 + 1e-9) / 10;
+// Measured in game (2026-11-28 and 11-29, user decision 2026-11-29; once cells of their own): the Sai from 0 heat, firing
+// nonstop. They go before the computed values.
+const MEASURED_SINKS = { sai: { 'High Capacity Heatsink': { seconds: 6.7, shots: 90 }, 'High Dissipation Heatsink': { seconds: 5.4, shots: 73 } } };
+export function heatsinkHeat(weapon, sheet, attachments) {
+  const list = (attachments.weaponAttachments[weapon.id] ?? []).map(item => ({ ...item, part: attachments.attachmentParts[item.part] }))
+    .filter(item => item.part.slot === 'magazine' && / Heatsink$/.test(item.part.name));
+  if (list.length < 2 || weapon.id === 'shear') return {};
+  const row = sheet.무기.find(r => r.코드 === weapon.code && r.열 && (r.기본_부착물 ?? []).includes('표준 방열판'));
+  if (!row) throw new Error(`${weapon.id}: no game sheet heat row with the Standard Heatsink`);
+  const heat = row.열, rpm = row.분당_발사?.[0];
+  const one = item => {
+    const measured = MEASURED_SINKS[weapon.id]?.[item.part.name];
+    if (measured) return measured;
+    if (item.level === 1 && item.cost === 0) return { seconds: weapon.heatCapacity.seconds, shots: weapon.heatCapacity.shots };
+    const e = item.part.effects ?? {}, overheat = e.overheat ?? heat.과열_온도;
+    if (heat.초당_열 > 0) return { seconds: round1(overheat / heat.초당_열), shots: null };
+    const gap = 60 / rpm, shots = Math.floor(overheat / ((e.heatPerShot ?? heat.발사당_열) - (e.cooldown ?? heat.초당_냉각) * gap));
+    return { seconds: round1(shots * gap), shots };
+  };
+  // Each heat sink's spare heat sinks (the attachment table's max magazines; user request 2026-12-12), else the weapon's.
+  const spare = item => item.level === 1 && item.cost === 0 ? weapon.spareMags : item.part.effects?.maxMags ?? weapon.spareMags;
+  return { heatsinkHeat: list.map(item => ({ name: item.part.name, ...(item.part.ko ? { ko: item.part.ko } : {}), ...one(item), spare: spare(item) })) };
+}
 
 // Wiki infobox traits shown as badges on the gear page, in this order.
 // Charged before it fires though the wiki lists no Chargeup trait (user request 2026-11-30).
@@ -311,7 +353,7 @@ export function playerDetails(weapon, box) {
   // The Hive: its body's blast lets out 6 micro missiles (datamine BE-3 HIVE_E shrapnel BE-3 HIVE MISSILE_E, 6 of them).
   if (weapon.id === 'hive') playerNotes.push('표시 피해는 2초 뒤 몸통이 터지는 폭발입니다. 이때 초소형 미사일 6발이 나와 스스로 적을 쫓아가 터집니다.');
   // The Shear: the wiki page says its damage and heat depend on the magazine attachment.
-  if (weapon.id === 'shear') playerNotes.push('피해와 발열은 탄창 부착물(표준 방열판, 급속 방열판)에 따라 달라집니다. 완전히 과열되면 강력한 에너지 폭발을 내뿜은 뒤 방열판을 갈아야 합니다.');
+  if (weapon.id === 'shear') playerNotes.push('피해와 발열은 탄창 부착물(표준 방열판, 급속 방열판, 고용량 방열판)에 따라 달라집니다. 완전히 과열되면 강력한 에너지 폭발을 내뿜은 뒤 방열판을 갈아야 합니다.');
   // The Immolation: G-8 page, Tactical Information: unlike most grenades, throwing it drops a carried SSSD Hard Drive (user
   // request 2026-12-11; the user sees the same with other carried items, and no other throwable page says so).
   if (weapon.id === 'immolation') playerNotes.push('다른 투척 무기와 달리, 던지면 손에 들고 있던 SSSD 하드 드라이브 같은 운반 물품을 떨어뜨립니다.');
