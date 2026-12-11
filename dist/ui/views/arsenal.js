@@ -51,15 +51,19 @@ const PERMITS = [
 const permitOf = item => stratagemStats[item.id]?.permit;
 // The category filter: each catalogue category, with two cuts of the support weapons after it (user request
 // 2026-11-27): those that come with a backpack, and the expendables the game files under EXPENDABLE ('소모품').
+// Each stratagem belongs to one filter only (user request 2026-12-11): '지원 무기' keeps the support weapons that are
+// neither, and the Utility Items (Solo Silo, Stone Burner) are under '벨트', not '소모품'.
 // Several can be picked at once and show everything any of them takes in.
-// The Stone Burner: a portable charge, called in to be used up (user request 2026-12-09).
-const EXPENDABLE = new Set(['expendable-at', 'leveller', 'expendable-napalm', 'solo-silo', 'commando', 'bullet-storm', 'stone-burner']);
+const EXPENDABLE = new Set(['expendable-at', 'leveller', 'expendable-napalm', 'commando', 'bullet-storm']);
+const withBackpack = item => item.category === 'support' && item.tags?.includes('배낭 필요');
+const expendable = item => item.category === 'support' && EXPENDABLE.has(item.id);
 const KINDS = categories.flatMap(cat => [
   // The Utility Items filter reads '벨트' (user request 2026-12-11); its chip keeps the game's name.
-  { id: cat.id, name: cat.id === 'belt' ? L('벨트', 'Belt') : cat.name, color: cat.color, test: item => item.category === cat.id },
+  { id: cat.id, name: cat.id === 'belt' ? L('벨트', 'Belt') : cat.name, color: cat.color,
+    test: cat.id === 'support' ? item => item.category === 'support' && !withBackpack(item) && !expendable(item) : item => item.category === cat.id },
   ...(cat.id === 'support' ? [
-    { id: 'support-backpack', name: L('지원 배낭', 'With backpack'), color: cat.color, test: item => item.category === 'support' && item.tags?.includes('배낭 필요') },
-    { id: 'expendable', name: L('소모품', 'Expendable'), color: cat.color, test: item => EXPENDABLE.has(item.id) },
+    { id: 'support-backpack', name: L('지원 배낭', 'With backpack'), color: cat.color, test: withBackpack },
+    { id: 'expendable', name: L('소모품', 'Expendable'), color: cat.color, test: expendable },
   ] : []),
 ]);
 const kindOf = id => KINDS.find(kind => kind.id === id);
