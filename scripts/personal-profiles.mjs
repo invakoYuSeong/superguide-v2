@@ -91,7 +91,7 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
     };
   };
   // The Shear's Rapid Heatsink magazine (wiki datamine 2026-12-10, LAS-22 RAPID HEATSINK_B: 350 / 200, AP 4, Fire 1.5);
-  // how long it lasts before overheating is not in the data, so no heat limit.
+  // it overheats in 1.5 s, the user's value (user decision 2026-12-11; neither the wiki nor the game sheet has it).
   const shearRapid = weapon => {
     const beam = weapon.variants.find(v => v.id === 'beam-las-22-rapid-heatsink-b');
     const record = data.damage[data.beam['LAS-22 RAPID HEATSINK_B']?.damage_id];
@@ -99,8 +99,8 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
     if (!beam || !slot) throw new Error('shear: Rapid Heatsink beam or its Fire status missing');
     return { id: 'rapid-heatsink', name: '급속 방열판', standard: beam.direct, durable: beam.durable, ap: beam.ap,
       explosion: 0, explosionDurable: 0, explosionAp: 0, innerRadius: null, radius: null, delivery: 'beam', unit: '초', magazine: null, ammoPerShot: 1,
-      stream: { burn: BURN, ignite: record[`Status_Value_${slot}`] },
-      note: '급속 방열판을 단 광선입니다. 과열까지 걸리는 시간은 확인되지 않아 넣지 않습니다.' };
+      stream: { burn: BURN, ignite: record[`Status_Value_${slot}`], capacity: { kind: 'heat', seconds: 1.5 } },
+      note: '급속 방열판을 단 광선입니다.' };
   };
   // A sticky thermite charge (G-123 Thermite, P-34 Breacher) burns on after its blast: the wiki infobox gives '150/s over
   // 6.5s' and '150/s over 4s', and the Thermite page says the burn goes straight to main health. Each grenade or shot adds

@@ -222,7 +222,7 @@ export default {
   "인포박스 수치 불일치: penetration DB=[], 인포박스=3 (원문: {{Armor|3|AP}}; 페이지 revision 143680). 최신 데이터마이닝 값을 유지합니다.": "Infobox value mismatch: penetration DB=[], infobox=3 (source: {{Armor|3|AP}}; page revision 143680). The latest datamine value is kept.",
   "신관 시간 미확인 또는 비시간식: 인포박스 fuse=(필드 또는 원문 없음). 숫자를 추정하지 않습니다.": "Fuse time unconfirmed or not timed: infobox fuse=(no field or text). No number is guessed.",
   "급속 방열판": "Rapid Heatsink",
-  "급속 방열판을 단 광선입니다. 과열까지 걸리는 시간은 확인되지 않아 넣지 않습니다.": "The beam with the Rapid Heatsink. Its time to overheat is unconfirmed, so it is not included.",
+  "급속 방열판을 단 광선입니다.": "The beam with the Rapid Heatsink.",
   "본체 폭발과, 초소형 미사일 6발 중 고른 개수의 폭발이 같은 부위에 맞는다고 보고 계산합니다. 기본은 1발(20%)입니다. 미사일이 어느 적을 쫓아가는지는 정해져 있지 않습니다.": "Counts the body's blast and the blasts of the chosen number of its 6 micro missiles hitting the same part. The default is 1 (20%). Which enemy each missile homes in on is not fixed.",
   "피해와 발열은 탄창 부착물(표준 방열판, 급속 방열판)에 따라 달라집니다. 완전히 과열되면 강력한 에너지 폭발을 내뿜은 뒤 방열판을 갈아야 합니다.": "Damage and heat depend on the magazine attachment (Standard Heatsink, Rapid Heatsink). When it fully overheats it lets out a powerful energy burst, and then the heat sink must be replaced.",
   "표준 방열판 광선": "Standard Heatsink beam",

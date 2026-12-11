@@ -649,8 +649,9 @@ export const personalProfiles = {
         stream: {
           burn: { perSecond: 100, ap: 4 },
           ignite: 1.5,
+          capacity: { kind: 'heat', seconds: 1.5 },
         },
-        note: '급속 방열판을 단 광선입니다. 과열까지 걸리는 시간은 확인되지 않아 넣지 않습니다.',
+        note: '급속 방열판을 단 광선입니다.',
       },
     ],
   },

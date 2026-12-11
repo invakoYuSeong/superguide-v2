@@ -113,7 +113,9 @@ export function modeDetails(weapon, data, wikitext, warn = message => console.wa
       return id;
     };
     details.standard = { dot: weapon.dot, parts: { beam: part('beam-las-5-scythe-b'), burst: part('projectile-las-22-overheat-p') } };
-    details['rapid-heatsink'] = { dot: weapon.dot, heatCapacity: { seconds: null, shots: null, raw: null },
+    // The Rapid Heatsink's time to overheat is in neither the wiki (its heat data 'will come later') nor the game sheet
+    // (the attachment changes no listed value): 1.5 s, the user's value (user decision 2026-12-11).
+    details['rapid-heatsink'] = { dot: weapon.dot, heatCapacity: { seconds: 1.5, shots: null, raw: '1.5s' },
       parts: { beam: part('beam-las-22-rapid-heatsink-b'), burst: part('projectile-las-22-overheat-rapid-p') } };
   }
   if (weapon.id === 'variable') {

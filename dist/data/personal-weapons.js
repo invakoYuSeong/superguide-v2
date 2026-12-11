@@ -1747,7 +1747,7 @@ export const personalWeapons = [
       },
       'rapid-heatsink': {
         dot: { element: 'fire', perSecond: 100, duration: null, raw: null },
-        heatCapacity: { seconds: null, shots: null, raw: null },
+        heatCapacity: { seconds: 1.5, shots: null, raw: '1.5s' },
         parts: { beam: 'beam-las-22-rapid-heatsink-b', burst: 'projectile-las-22-overheat-rapid-p' },
       },
     },
