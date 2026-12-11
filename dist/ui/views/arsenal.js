@@ -35,7 +35,8 @@ import { vehicleDurability } from '../../data/vehicle-durability.js';
 
 const SORTS = [
   { id: '', name: L('기본 순서', 'Default order') },
-  { id: 'direct', name: L('직격 피해 순', 'Direct damage'), value: item => chargeTop(item).direct },
+  // A first cell that is a blast of its own (directLabel, the Solo Silo's impact) is no direct hit to sort by.
+  { id: 'direct', name: L('직격 피해 순', 'Direct damage'), value: item => item.directLabel ? null : chargeTop(item).direct },
   { id: 'splash', name: L('폭발 피해 순', 'Blast damage'), value: item => chargeTop(item).splash },
   { id: 'ap', name: L('관통력 순', 'Penetration'), value: item => chargeTop(item).ap },
   { id: 'reach', name: L('사거리·반경 순', 'Range / radius'), value: item => item.range ?? item.innerRadius ?? item.radius },
@@ -94,9 +95,11 @@ function stats(item) {
     : { text: item.rangeLabel || L('미확인', 'Unverified'), dim: !item.rangeLabel || item.rangeLabel === '미확인', label: L('범위', 'Area'), caption: item.rangeNoteShort };
   const kind = hitKind(item);
   const hitName = dps ? (kind === 'beam' ? L('광선 피해', 'Beam damage') : kind === 'spray' && streamOf(item) === 'fire' ? L('화염 피해', 'Fire damage') : L('지속 피해', 'Damage/s'))
-    : { arc: L('아크 피해', 'Arc damage'), spray: L('입자 피해', 'Particle damage'), beam: L('광선 피해', 'Beam damage') }[kind] ?? L('직격 피해', 'Direct damage');
+    : { arc: L('아크 피해', 'Arc damage'), spray: L('입자 피해', 'Particle damage'), beam: L('광선 피해', 'Beam damage') }[kind] ?? (item.directLabel ? T(item.directLabel) : L('직격 피해', 'Direct damage'));
   // Arc and beam hits carry their damage icon, as the continuous ones do (user request 2026-11-26).
-  const hitIcon = dps ? streamOf(item) : { arc: 'arc', beam: 'laser', spray: '' }[kind] ?? (item.direct > 0 ? 'ballistic' : '');
+  // With no projectile hit, the first cell can hold a smaller blast of its own (the Solo Silo's impact, user request
+  // 2026-12-11): its name and the blast icon.
+  const hitIcon = dps ? streamOf(item) : { arc: 'arc', beam: 'laser', spray: '' }[kind] ?? (item.directLabel ? 'blast' : item.direct > 0 ? 'ballistic' : '');
   // A grenade whose burst is a ring of arcs (De-Escalator) names its second cell for them.
   const splashName = item.splashKind === 'arc' ? L('아크 피해', 'Arc damage') : L('폭발 피해', 'Blast damage');
   return [
@@ -696,8 +699,9 @@ const statGrid = (item, effects = [], expanded = false) => {
   // The Flame Sentry's particles and the Meltagun's beam frighten and slow (the Flamethrower's, Cremator's and
   // Incinerator FRV's particle cell is an extra stat, above).
   if (FEAR_SLOW.has(item.id) && !item.extraStats?.some(cell => cell.label === '입자 피해')) direct.label = tipLabel(direct.label, FEAR_SLOW_NOTE());
-  // Direct, durable, then blast damage (user request 2026-11-26).
-  return html`<dl class="detail-grid">${absent(direct) ? '' : statCell(direct)}${durable}${absent(blast) ? '' : statCell(blast)}${absent(ap) ? '' : statCell(ap)}${extra('damage')}${unverifiedArea || item.noReach ? '' : statCell(reach)}${extra('reach')}${turretCells(item)}${ammo}${extra('ammo')}${rateCell(item)}${reloadCell(item)}${sentryCells.map(statCell)}${timeCells.map(statCell)}${bodyCells.map(statCell)}${handling.map(statCell)}${effects}</dl>`;
+  // Direct, durable, then blast damage (user request 2026-11-26). A bomb with no hit at all (noDirect: Stone Burner,
+  // Hellbombs) leaves the direct cell out (user request 2026-12-11).
+  return html`<dl class="detail-grid">${absent(direct) || item.noDirect ? '' : statCell(direct)}${durable}${absent(blast) ? '' : statCell(blast)}${absent(ap) ? '' : statCell(ap)}${extra('damage')}${unverifiedArea || item.noReach ? '' : statCell(reach)}${extra('reach')}${turretCells(item)}${ammo}${extra('ammo')}${rateCell(item)}${reloadCell(item)}${sentryCells.map(statCell)}${timeCells.map(statCell)}${bodyCells.map(statCell)}${handling.map(statCell)}${effects}</dl>`;
 };
 
 // Weapons whose shot grows with the charge rather than switching modes (user request 2026-11-25): no mode tabs; the
@@ -859,7 +863,7 @@ function openCompare() {
   const best = (pick) => { const values = items.map(pick).filter(Number.isFinite); return values.length > 1 ? Math.max(...values) : null; };
   const numericRow = (label, index, pick) => {
     const top = best(pick);
-    return html`<tr><th scope="row">${label}</th>${items.map(item => { const stat = stats(item)[index]; return html`<td class="${top != null && pick(item) === top ? 'best' : ''}">${stat.text}${stat.unit || ''}${stat.caption ? html`<small>${stat.caption}</small>` : ''}</td>`; })}</tr>`;
+    return html`<tr><th scope="row">${label}</th>${items.map(item => { const stat = stats(item)[index]; return html`<td class="${top != null && pick(item) === top ? 'best' : ''}">${index === 0 && item.directLabel ? html`<small>${stat.label}</small>` : ''}${stat.text}${stat.unit || ''}${stat.caption ? html`<small>${stat.caption}</small>` : ''}</td>`; })}</tr>`;
   };
   const textRow = (label, pick) => html`<tr><th scope="row">${label}</th>${items.map(item => html`<td>${pick(item) || html`<span class="faint">—</span>`}</td>`)}</tr>`;
   ctx.openSheet(html`<div class="sheet-top"><span>${L('나란히 비교', 'Side by side')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
@@ -868,7 +872,7 @@ function openCompare() {
     <div class="compare-scroll" role="region" aria-label="${L('비교표', 'Comparison table')}" tabindex="0"><table class="compare-table">
       <thead><tr><th></th>${items.map(item => html`<th scope="col"><div style="display:flex;gap:10px;align-items:center">${iconOf(item)}<div>${item.name}<small class="faint" style="display:block;font-weight:500;font-size:12px">${categoryOf(item.category).name}</small></div></div></th>`)}</tr></thead>
       <tbody>
-        ${numericRow(items[0].damageKind === 'dps' ? L('직격 / 지속 피해', 'Direct / per-second damage') : L('직격 피해', 'Direct damage'), 0, item => item.direct)}
+        ${numericRow(items[0].damageKind === 'dps' ? L('직격 / 지속 피해', 'Direct / per-second damage') : L('직격 피해', 'Direct damage'), 0, item => item.directLabel ? null : item.direct)}
         ${numericRow(L('폭발 피해', 'Blast damage'), 1, item => item.splash)}
         ${numericRow(L('관통', 'Penetration'), 2, item => item.ap)}
         ${numericRow(L('사거리·반경', 'Range / radius'), 3, item => item.range ?? item.innerRadius ?? item.radius)}

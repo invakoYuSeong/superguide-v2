@@ -291,7 +291,7 @@ for (const message of ammoWarnings) console.warn(`warning: support ammo: ${messa
   same(explosions.find(item => item.id === 'impact'), impact, 'impact blast');
   same(explosions.find(item => item.id === 'main'), main, 'main blast');
   const card = support.find(item => item.id === 'solo-silo');
-  ok(card.splash === main.dmg && card.splashAp === main.ap1 && card.innerRadius === main.r1 && card.radius === main.r2 && card.extraStats[0].value === impact.dmg, 'table:solo-silo: card blasts match the datamine');
+  ok(card.splash === main.dmg && card.splashAp === main.ap1 && card.innerRadius === main.r1 && card.radius === main.r2 && card.direct === impact.dmg && card.ap === impact.ap1 && card.directNoteShort === `반경 ${impact.r1}–${impact.r2}m`, 'table:solo-silo: card blasts match the datamine');
 }
 
 assert(!failures.length, `${failures.length} support weapon checks failed:\n  ${failures.join('\n  ')}`);

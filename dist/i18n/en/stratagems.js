@@ -615,7 +615,7 @@ export default {
   "AP 0 · 폭발 50(AP 3)": "AP 0 · blast 50 (AP 3)",
   "AP 3 · 반경 1–3 m": "AP 3 · radius 1–3 m",
   "AP 4 · 별도 효과": "AP 4 · separate effect",
-  "AP 9 · 반경 3–6 m": "AP 9 · radius 3–6 m",
+  "반경 3–6m": "3–6 m radius",
   "가스 지속 시간": "Gas duration",
   "가스장 초기 3 · AP 6 · 중심 2 m": "Cloud initial 3 · AP 6 · inner 2 m",
   "거리에 따른 피해 감소가 없습니다.": "Its damage does not drop off with distance.",
