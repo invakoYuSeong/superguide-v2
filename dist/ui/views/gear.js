@@ -478,15 +478,14 @@ function modeStats({ mode, stats }, w) {
 // one of these is picked.
 const NO_RECOIL_SIM = ['underbarrel', 'all-barrels', 'volley', 'total'];
 
-// A weapon whose choices are magazine attachments (the Shear) names them so, and marks the default (user decision
-// 2026-12-11); the others' are firing modes.
+// A weapon whose choices are magazine attachments (the Shear) names them so (user decision 2026-12-11); the others'
+// are firing modes.
 const byMagazine = w => personalProfiles[w.id]?.modesAre === 'magazine';
 const modeTitle = w => byMagazine(w) ? L('탄창 부착물', 'Magazine attachment') : L('발사 모드', 'Firing mode');
-const modeName = (w, mode, index) => byMagazine(w) && index === 0 ? L(`${mode.name} (기본)`, `${T(mode.name)} (default)`) : mode.name;
 
 // Modes the player switches between get tabs in the compact panel.
 function modeTabs(w, modes, current) {
-  return html`<div class="variant-tabs"><h3>${modeTitle(w)}</h3><div class="segmented" role="group" aria-label="${byMagazine(w) ? L('부착물 선택', 'Attachment') : L('모드 선택', 'Mode')}">${modes.map(({ mode }, index) => html`<button type="button" data-variant="${mode.id}" aria-pressed="${String(mode === current)}">${modeIcon(`gear/${w.id}`, mode.id)}${modeName(w, mode, index)}</button>`)}</div></div>
+  return html`<div class="variant-tabs"><h3>${modeTitle(w)}</h3><div class="segmented" role="group" aria-label="${byMagazine(w) ? L('부착물 선택', 'Attachment') : L('모드 선택', 'Mode')}">${modes.map(({ mode }) => html`<button type="button" data-variant="${mode.id}" aria-pressed="${String(mode === current)}">${modeIcon(`gear/${w.id}`, mode.id)}${mode.name}</button>`)}</div></div>
     ${modes.map(entry => {
       if (!entry.stats?.parts) return itemVariantPanel(entry.mode.id, current.id, modeStats(entry, w));
       const parts = partViews(entry.stats, w);
@@ -646,7 +645,7 @@ export function weaponDetail(w, { header = null, titleId = 'sheet-title', varian
   let stats;
   if (modeDetails.length) {
     const byMode = expanded
-      ? detailModeList(modeTitle(w), modeDetails.map((entry, index) => ({ name: html`${modeIcon(`gear/${w.id}`, entry.mode.id)}${modeName(w, entry.mode, index)}`, content: modeStats(entry, w) })))
+      ? detailModeList(modeTitle(w), modeDetails.map(entry => ({ name: html`${modeIcon(`gear/${w.id}`, entry.mode.id)}${entry.mode.name}`, content: modeStats(entry, w) })))
       : modeTabs(w, modeDetails, current);
     stats = byMode;
   } else {
