@@ -724,9 +724,12 @@ export function stratagemDetail(item, { demolition = false, force = null, header
   // 39 shells from 3 Pelicans in about 15 s, HD2 project 2026-11-29; user decision 2026-11-30).
   const pelican = item.category === 'vehicle' ? L('탈것을 내려 주는 펠리컨이 주변 적을 쏩니다. 40mm 포탄(피해 450, 관통 5, 폭발 150, 반경 6 m)을 약 2초마다 3발씩 쏩니다.', 'The Pelican that drops the vehicle fires on enemies nearby: 40mm shells (450 damage, AP 5, 150 blast out to 6 m) in bursts of 3 about every 2 seconds.') : '';
   // The Combat Belt's two utility slots (user decision 2026-12-11). The C4 Pack reloads its charges from the backpack, so
-  // a second detonator alone is no use: it says the backpack is needed instead (user request 2026-12-11).
+  // a second detonator alone is no use: it says the backpack is needed instead (user request 2026-12-11). The Stone
+  // Burner's detonator goes on the belt but the charge itself is carried in both hands (user request 2026-12-11).
   const belt = item.category !== 'belt' ? null : item.tags?.includes('배낭 필요')
     ? L('기폭 장치는 전투 벨트에 넣지만, 폭약은 배낭에서 재장전하므로 배낭을 메고 있어야 합니다.', 'The detonator goes on the Combat Belt, but the charges reload from the backpack, so you need to wear it.')
+    : item.tags?.includes('양손 운반')
+    ? L('기폭 장치는 전투 벨트에 넣지만, 폭약 본체는 양손으로 들고 옮겨야 합니다.', 'The detonator goes on the Combat Belt, but the charge itself has to be carried in both hands.')
     : L('전투 벨트에 2개까지 넣을 수 있으며, 같은 것을 2개 넣을 수도 있습니다.', 'The Combat Belt holds two Utility Items, and both slots can hold the same one.');
   const notes = [belt, item.rangeNote, item.notes, pelican, ...(item.modes || [])].filter(Boolean);
   const inCompare = state.compare.has(item.id);
