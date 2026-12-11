@@ -282,8 +282,10 @@ export const GAME_VALUES = {
   // standard heat sink, and its beam burns as the Scythe's. Lasgun: a 40 / 10 / AP 4 beam per shot, 55 shots to
   // overheat, no heat sinks. Hive: a 2-second fuse.
   shear: { dot: { element: 'fire', perSecond: 100, duration: null, raw: null }, heatCapacity: { seconds: 4, shots: null, raw: '4s' } },
+  // Its fire rate, 800 a minute, is in neither the wiki nor the game sheet: an exception to the rule that community values
+  // stay out of the stat fields (user decision 2026-12-11), until the wiki or the game data gives one.
   lasgun: { direct: 40, durable: 10, ap: 4, apAll: [4, 4, 4, 0], demolition: 10, stun: 10, push: 10, delivery: 'beam', unit: '광선 1발', ergonomics: 65, sway: 1,
-    fireModes: ['automatic'], heatCapacity: { seconds: null, shots: 55, raw: null } },
+    fireModes: ['automatic'], heatCapacity: { seconds: null, shots: 55, raw: null }, rpm: 800 },
   hive: { fuse: 2, fuseType: 'timed' },
 };
 

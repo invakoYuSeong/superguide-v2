@@ -1011,7 +1011,7 @@ export const personalWeapons = [
     magazine: null,
     spareMags: null,
     spareRounds: null,
-    rpm: null,
+    rpm: 800,
     rpmModes: [],
     ergonomics: 65,
     sway: 1,
