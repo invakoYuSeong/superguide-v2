@@ -77,7 +77,15 @@ function blastAt(blast, distance) {
   return { factor: blastFalloff((distance - blast.innerRadius) / (blast.radius - blast.innerRadius)), ap: known(blast.ap) ? Math.max(2, blast.ap - 1) : null };
 }
 
+// A second direct hit carried by the same shot, with its own AP and no loss over range (extraDirect: the Shear's beam
+// held on the part until it overheats, before the overheat burst; user decision 2026-12-12), is added to the first.
 function directDamage(attack, part, directHit, distance = 0) {
+  const first = oneDirect(attack, part, directHit, distance);
+  if (!attack.extraDirect) return first;
+  const extra = oneDirect(attack.extraDirect, part, directHit, 0);
+  return known(first) && known(extra) ? first + extra : null;
+}
+function oneDirect(attack, part, directHit, distance = 0) {
   if (!directHit || attack.standard === 0 && attack.durable === 0) return 0;
   if (known(attack.ap) && attack.ap < part.armor) return 0;
   if (![attack.ap, part.durability, part.armor].every(known)) return null;
@@ -601,7 +609,7 @@ export const atDistance = (attack, distance) => {
   return { ...attack, standard: floor(attack.standard * range), durable: floor(attack.durable * range) };
 };
 // A blast route also counts the round's direct hit (user request 2026-11-30), so its key adds the direct damage.
-export const routeSignature = attack => `${attack.standard || 0}/${attack.durable || 0}/${attack.ap || 0}#${blastSignature(attack)}`;
+export const routeSignature = attack => `${attack.standard || 0}/${attack.durable || 0}/${attack.ap || 0}${attack.extraDirect ? `+${attack.extraDirect.standard}/${attack.extraDirect.durable}/${attack.extraDirect.ap}` : ''}#${blastSignature(attack)}`;
 const positionPieces = (enemy, part, attack) => blastData.pieces[enemy.id]?.[blastSignature(attack)]?.[part.id] ?? 1;
 export const isFatal = row => !row.conditional && FATAL.includes(row.outcome) && row.hits != null;
 const byFewestHits = (a, b) => a.hits - b.hits || Number(a.outcome !== 'kill') - Number(b.outcome !== 'kill');

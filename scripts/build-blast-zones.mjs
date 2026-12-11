@@ -428,7 +428,7 @@ async function piecesText(zones) {
       if (Object.keys(counts).length) (out[id] ??= {})[key] = counts;
     }
     for (const [key, mode] of routes) {
-      const attack = { standard: mode.standard || 0, durable: mode.durable || 0, ap: mode.ap || 0, explosions: explosionsOf(mode).filter(b => b.radius > 0 && b.durable > 0) };
+      const attack = { standard: mode.standard || 0, durable: mode.durable || 0, ap: mode.ap || 0, ...(mode.extraDirect ? { extraDirect: mode.extraDirect } : {}), explosions: explosionsOf(mode).filter(b => b.radius > 0 && b.durable > 0) };
       const byPart = new Map();
       for (const [zone, p] of aims) (byPart.get(zone.part) ?? byPart.set(zone.part, []).get(zone.part)).push(blastAt(enemy, attack, p, { skipCond: true }).kill);
       const parts = {};
