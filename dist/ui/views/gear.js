@@ -160,7 +160,8 @@ function traitChips(w, { detail = false } = {}) {
   // Selectable firing modes only: variants are damage components (an impact
   // and its delayed explosion), not modes the player switches between.
   const modes = personalProfiles[w.id]?.modes.length ?? 0;
-  if (modes > 1) list.push(chip('trait', byMagazine(w) ? L(`부착물 ${modes}`, `${modes} attachments`) : L(`모드 ${modes}`, `${modes} modes`)));
+  // A weapon whose tabs are magazine attachments (the Shear) gets no count chip (user request 2026-12-12).
+  if (modes > 1 && !byMagazine(w)) list.push(chip('trait', L(`모드 ${modes}`, `${modes} modes`)));
   return list;
 }
 
