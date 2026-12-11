@@ -52,10 +52,11 @@ const permitOf = item => stratagemStats[item.id]?.permit;
 // The category filter: each catalogue category, with two cuts of the support weapons after it (user request
 // 2026-11-27): those that come with a backpack, and the expendables the game files under EXPENDABLE ('소모품').
 // Each stratagem belongs to one filter only (user request 2026-12-11): '지원 무기' keeps the support weapons that are
-// neither, and the Utility Items (Solo Silo, Stone Burner) are under '벨트', not '소모품'.
+// neither, and the Utility Items (Solo Silo, Stone Burner) are under '벨트', not '소모품'. The one exception: a Utility
+// Item that needs a backpack (the C4 Pack) is under '지원 배낭' too, as it takes that slot as well (user request 2026-12-11).
 // Several can be picked at once and show everything any of them takes in.
 const EXPENDABLE = new Set(['expendable-at', 'leveller', 'expendable-napalm', 'commando', 'bullet-storm']);
-const withBackpack = item => item.category === 'support' && item.tags?.includes('배낭 필요');
+const withBackpack = item => (item.category === 'support' || item.category === 'belt') && item.tags?.includes('배낭 필요');
 const expendable = item => item.category === 'support' && EXPENDABLE.has(item.id);
 const KINDS = categories.flatMap(cat => [
   // The Utility Items filter reads '벨트' (user request 2026-12-11); its chip keeps the game's name.
