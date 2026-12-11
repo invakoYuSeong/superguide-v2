@@ -450,7 +450,10 @@ function modeView(w, m) {
 // and effect cells. The tabs sit on the right of the key stats title (user request 2026-12-11).
 function partViews(stats, w) {
   const beam = w.variants.find(v => v.id === stats.parts.beam), burst = w.variants.find(v => v.id === stats.parts.burst);
-  const beamView = { ...stats, apAll: beam.apAll };
+  // The beam tab shows the beam's own numbers, not the calculator's shot (the Shear's Rapid Heatsink counts beam and
+  // burst as one shot; user decision 2026-12-12).
+  const beamView = { ...stats, direct: beam.direct, durable: beam.durable, ap: beam.ap, apAll: beam.apAll, splash: null, splashAp: null,
+    radius: null, innerRadius: null, pellets: 1, delivery: beam.delivery, damageKind: beam.damageKind };
   const burstView = { direct: burst.direct, durable: burst.durable, ap: burst.ap, apAll: burst.apAll, splash: burst.splash, splashAp: burst.splashAp,
     radius: burst.radius, innerRadius: burst.innerRadius, pellets: 1, delivery: burst.delivery, damageKind: burst.damageKind };
   const parts = [

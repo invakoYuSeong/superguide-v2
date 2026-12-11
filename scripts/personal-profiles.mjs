@@ -80,33 +80,39 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
       stream: { ...(beam ? {} : { fire: true }), burn: ignite ? BURN : null, ...(ignite ? { ignite } : {}),
         ...(Number.isFinite(seconds) ? { capacity: { kind: beam ? 'heat' : 'fuel', seconds } } : {}), ...(warmUp ? { warmUp } : {}) },
     };
+    // The Shear is counted in shots (user decision 2026-12-12): see shearShot.
+    if (weapon.id === 'shear') return shearProfile(weapon);
     return {
       source: weapon.source, checkedAt, sourceRevision: pages[weapon.en].revision,
       note: beam ? '광선을 같은 부위에 계속 비출 때 걸리는 시간입니다. 광선이 쌓는 점화 수치가 적의 점화 기준치에 도달하면 불이 붙고, 그때부터 화상이 적의 화염 피해 배율을 곱해 본체 체력에 초당 100씩 들어갑니다. 발사 전 예열 시간은 더하고, 방열판 교체 시간은 넣지 않습니다.'
         : '불길을 같은 부위에 계속 맞힐 때 걸리는 시간입니다. 초당 피해는 불길이 모두 닿을 때의 값이라 실제로는 더 걸릴 수 있습니다. 불길이 쌓는 점화 수치가 적의 점화 기준치에 도달하면 불이 붙고, 그때부터 화상이 본체 체력에 초당 100씩 들어갑니다. 불길과 화상 모두 적의 화염 피해 배율을 곱합니다. 발사 전 점화 시간은 더하고, 재장전 시간은 넣지 않습니다.',
-      // The Shear's two are its magazine attachments, picked before the mission, not modes switched in the field (user
-      // decision 2026-12-11): the pages name them so.
-      ...(weapon.id === 'shear' ? { modesAre: 'magazine' } : {}),
-      modes: [standard, ...(weapon.id === 'shear' ? [shearHighCapacity(standard), shearRapid(weapon)] : [])],
+      modes: [standard],
     };
   };
-  // The Shear's Rapid Heatsink magazine (wiki datamine 2026-12-10, LAS-22 RAPID HEATSINK_B: 350 / 200, AP 4, Fire 1.5);
-  // it overheats in 2 s and warms up in 0.5 s, the game sheet's (build 27243501, user decision 2026-12-12).
-  const shearRapid = weapon => {
-    const beam = weapon.variants.find(v => v.id === 'beam-las-22-rapid-heatsink-b');
-    const record = data.damage[data.beam['LAS-22 RAPID HEATSINK_B']?.damage_id];
-    const slot = [1, 2, 3].find(n => record?.[`Status_Name_${n}`] === 'Fire');
-    if (!beam || !slot) throw new Error('shear: Rapid Heatsink beam or its Fire status missing');
-    return { id: 'rapid-heatsink', name: '급속 방열판', standard: beam.direct, durable: beam.durable, ap: beam.ap,
-      explosion: 0, explosionDurable: 0, explosionAp: 0, innerRadius: null, radius: null, delivery: 'beam', unit: '초', magazine: null, ammoPerShot: 1,
-      stream: { burn: BURN, ignite: record[`Status_Value_${slot}`], capacity: { kind: 'heat', seconds: 2 }, warmUp: 0.5 },
-      note: '급속 방열판을 단 광선입니다.' };
+  // The Shear (user decision 2026-12-12): counted in shots, and only with the Rapid Heatsink. One shot is the beam held on
+  // the part until the heat sink overheats (LAS-22 RAPID HEATSINK_B, 350 / 200 AP 4 a second, for 2 s, the game sheet's)
+  // and then the overheat burst (LAS-22 OVERHEAT RAPID_P: 1,200 / 1,200 AP 5, its blast 300 AP 3 within 2~4 m). The beam
+  // rides along as a second direct hit with its own AP (combat.js extraDirect). The burn, the warm-up and the heat sink
+  // swap are left out. The other two heat sinks stay on the gear page only; they are its magazine attachments, picked
+  // before the mission (user decision 2026-12-11), in the order standard, high capacity, rapid (2026-12-12).
+  const SHEAR_RAPID_SECONDS = 2;
+  const shearProfile = weapon => {
+    const part = id => weapon.variants.find(v => v.id === id) ?? (() => { throw new Error(`shear: attack ${id} missing`); })();
+    const beam = part('beam-las-22-rapid-heatsink-b'), burst = part('projectile-las-22-overheat-rapid-p');
+    const only = '적 대응 계산은 급속 방열판으로만 합니다.';
+    const extra = { standard: beam.direct * SHEAR_RAPID_SECONDS, durable: beam.durable * SHEAR_RAPID_SECONDS, ap: beam.ap };
+    return {
+      source: weapon.source, checkedAt, sourceRevision: pages[weapon.en].revision, note: COMMON_NOTE, modesAre: 'magazine',
+      modes: [
+        { id: 'standard', name: '표준 방열판', unsupported: only },
+        { id: 'high-capacity-heatsink', name: '고용량 방열판', unsupported: only },
+        { id: 'rapid-heatsink', name: '급속 방열판', standard: burst.direct, durable: burst.durable, ap: burst.ap,
+          explosion: burst.splash, explosionDurable: burst.splashDurable, explosionAp: burst.splashAp, innerRadius: burst.innerRadius, radius: burst.radius,
+          extraDirect: extra, delivery: 'projectile', unit: '발', magazine: null, ammoPerShot: 1,
+          note: `1발은 과열될 때까지 ${SHEAR_RAPID_SECONDS}초 동안 같은 부위에 비춘 광선(피해 ${extra.standard}, 내구 피해 ${extra.durable}, 관통 ${extra.ap})과 과열 폭발(직격 ${burst.direct.toLocaleString('en')}, 관통 ${burst.ap}, 폭발 ${burst.splash})을 더한 피해입니다. 화상, 발사 전 예열, 방열판 교체 시간은 넣지 않습니다.` },
+      ],
+    };
   };
-  // The tabs go standard, high capacity, rapid (user request 2026-12-12).
-  // The High Capacity Heatsink (in the game, not on the wiki) fires the standard heat sink's beam and lets out the same
-  // burst; only its heat differs: 6.9 s to overheat (user decision 2026-12-12; game sheet 14.5 heat a second).
-  const shearHighCapacity = standard => ({ ...standard, id: 'high-capacity-heatsink', name: '고용량 방열판',
-    stream: { ...standard.stream, capacity: { kind: 'heat', seconds: 6.9 } }, note: '고용량 방열판을 단 광선입니다. 광선은 표준 방열판과 같고 과열까지 시간만 다릅니다.' });
   // A sticky thermite charge (G-123 Thermite, P-34 Breacher) burns on after its blast: the wiki infobox gives '150/s over
   // 6.5s' and '150/s over 4s', and the Thermite page says the burn goes straight to main health. Each grenade or shot adds
   // that total to main health (mainDot; data audit, user request 2026-11-27).
