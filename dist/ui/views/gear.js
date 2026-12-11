@@ -440,8 +440,33 @@ function modeView(w, m) {
   return { ...w, dot: null, ...(m.id === 'underbarrel' ? GUN_FIELDS : {}), ...own, ...extra };
 }
 
+// An attachment's attacks as tabs of its key stats (the Shear: its beam and the burst when it fully overheats; user
+// request 2026-12-11, as the Airburst Rocket Launcher's missile and bomblets): each tab its own damage, penetration
+// and effect cells.
+function partTabs(stats, w) {
+  const beam = w.variants.find(v => v.id === stats.parts.beam), burst = w.variants.find(v => v.id === stats.parts.burst);
+  const beamView = { ...stats, apAll: beam.apAll };
+  const burstView = { direct: burst.direct, durable: burst.durable, ap: burst.ap, apAll: burst.apAll, splash: burst.splash, splashAp: burst.splashAp,
+    radius: burst.radius, innerRadius: burst.innerRadius, pellets: 1, delivery: burst.delivery, damageKind: burst.damageKind };
+  const parts = [
+    ['beam', L('광선', 'Beam'), statsWithEffects(beamView, { variants: [beam] })],
+    ['burst', L('과열 폭발', 'Overheat burst'), html`${statsWithEffects(burstView, { variants: [burst] })}${blastFigure(burstView)}`],
+  ];
+  return html`<div class="part-tabs" data-part-tabs><div class="segmented" role="group" aria-label="${L('공격 선택', 'Attack')}">${parts.map(([id, name], i) => html`<button type="button" data-part="${id}" aria-pressed="${String(!i)}">${name}</button>`)}</div>
+    ${parts.map(([id, , content], i) => html`<div class="variant-panel" data-part-panel="${id}" ${i ? raw('hidden') : ''}>${content}</div>`)}</div>`;
+}
+// The part buttons switch only their own block.
+globalThis.document?.addEventListener('click', event => {
+  const pick = event.target.closest?.('[data-part]');
+  const group = pick?.closest('[data-part-tabs]');
+  if (!group) return;
+  for (const button of group.querySelectorAll('[data-part]')) button.setAttribute('aria-pressed', String(button === pick));
+  for (const panel of group.querySelectorAll('[data-part-panel]')) panel.hidden = panel.dataset.partPanel !== pick.dataset.part;
+});
+
 function modeStats({ mode, stats }, w) {
   if (!stats) return html`<p class="variant-note">${mode.unsupported}</p>`;
+  if (stats.parts) return partTabs(stats, w);
   return html`${statsWithEffects(stats, w)}${blastFigure(stats)}
     ${stats.modeNotes?.length ? html`<ul class="notes">${stats.modeNotes.map(note => html`<li>${note}</li>`)}</ul>` : ''}`;
 }

@@ -228,8 +228,6 @@ export default {
   "표준 방열판 광선": "Standard Heatsink beam",
   "급속 방열판 광선": "Rapid Heatsink beam",
   "과열 폭발 · 표준 방열판": "Overheat burst \u00b7 Standard Heatsink",
-  "과열 폭발": "Overheat burst",
-  "완전히 과열될 때 · 관통 5 · 폭발 피해 300, 관통 3": "When it fully overheats \u00b7 AP 5 \u00b7 300 explosive damage, AP 3",
   "과열 폭발 · 급속 방열판": "Overheat burst \u00b7 Rapid Heatsink",
   "표시 피해는 2초 뒤 몸통이 터지는 폭발입니다. 이때 초소형 미사일 6발이 나와 스스로 적을 쫓아가 터집니다.": "The damage shown is its body's blast 2 seconds after the throw. The blast lets out 6 micro missiles that home in on enemies by themselves and explode.",
   "본체 폭발": "Body blast",

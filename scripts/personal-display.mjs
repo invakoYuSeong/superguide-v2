@@ -105,16 +105,16 @@ export function modeDetails(weapon, data, wikitext, warn = message => console.wa
   }
   // The Shear's two magazine attachments as its two modes (personal-profiles.mjs): both beams burn, the Rapid Heatsink's
   // heat limit is not in the data, and each lets out its own burst when it fully overheats (datamine LAS-22 OVERHEAT_P
-  // and OVERHEAT RAPID_P, both with the LAS-22 OVERHEAT_P_E blast). The burst is a cell of the stats, with the damage rows
-  // (user request 2026-12-11).
+  // and OVERHEAT RAPID_P, both with the LAS-22 OVERHEAT_P_E blast). The gear sheet shows the beam and the burst as two
+  // tabs of each attachment's key stats, as the Airburst Rocket Launcher's missile and bomblets (user request 2026-12-11).
   if (weapon.id === 'shear') {
-    const burst = id => {
-      const v = weapon.variants.find(item => item.id === id);
-      if (!v) throw new Error(`shear: overheat burst ${id} missing`);
-      return [{ label: '과열 폭발', value: v.direct, caption: `완전히 과열될 때 · 관통 ${v.ap} · 폭발 피해 ${v.splash}, 관통 ${v.splashAp}`, after: 'damage' }];
+    const part = id => {
+      if (!weapon.variants.some(item => item.id === id)) throw new Error(`shear: attack ${id} missing`);
+      return id;
     };
-    details.standard = { dot: weapon.dot, extraStats: burst('projectile-las-22-overheat-p') };
-    details['rapid-heatsink'] = { dot: weapon.dot, heatCapacity: { seconds: null, shots: null, raw: null }, extraStats: burst('projectile-las-22-overheat-rapid-p') };
+    details.standard = { dot: weapon.dot, parts: { beam: part('beam-las-5-scythe-b'), burst: part('projectile-las-22-overheat-p') } };
+    details['rapid-heatsink'] = { dot: weapon.dot, heatCapacity: { seconds: null, shots: null, raw: null },
+      parts: { beam: part('beam-las-22-rapid-heatsink-b'), burst: part('projectile-las-22-overheat-rapid-p') } };
   }
   if (weapon.id === 'variable') {
     if (/all remaining (?:ammunition|ammo|rounds)/i.test(wikitext)) details.total = { ...damageOf(weapon), ammoAll: true,
