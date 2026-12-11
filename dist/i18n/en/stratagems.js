@@ -169,8 +169,6 @@ export default {
   "아크 1개 · 내구 피해 70": "Per arc · Durable damage 70",
   "적 대응 계산은 유탄 직격 1번과 고른 개수만큼의 아크 피해를 더합니다.": "Shots to kill adds one grenade hit to the arcs you pick.",
   "완전 충전": "Full charge",
-  "별도 충돌 폭발": "Separate impact explosion",
-  "상세에서 구성 확인": "See details for breakdown",
   "탄체 직격": "Projectile impact",
   "포탄 1발": "Per shell",
   "분사 입자 1개": "Per spray particle",
