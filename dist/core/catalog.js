@@ -23,7 +23,7 @@ export const categories = [
   { id: 'belt', name: L('보조 아이템', 'Utility Items'), hint: L('전투 벨트에 넣고 기폭 장치나 지시기로 쓰는 폭약과 미사일', 'Charges and missiles used from the Combat Belt with a detonator or designator'), color: 'var(--c-support)' },
   { id: 'backpack', name: L('배낭', 'Backpacks'), hint: L('생존·기동·보급', 'Survival, mobility, supply'), color: 'var(--c-backpack)' },
   { id: 'vehicle', name: L('탈것', 'Vehicles & Exosuits'), hint: L('타고 싸우는 장비', 'Gear you ride into battle'), color: 'var(--c-vehicle)' },
-  { id: 'mission', name: L('임무·공용', 'Mission & Common'), hint: L('보급과 임무 목표', 'Resupply and objectives'), color: 'var(--c-mission)' },
+  { id: 'mission', name: L('임무', 'Mission'), hint: L('보급과 임무 목표', 'Resupply and objectives'), color: 'var(--c-mission)' },
 ];
 export const categoryOf = id => categories.find(item => item.id === id);
 // A stratagem one carries and fires or sets off: a support weapon or a utility item.
