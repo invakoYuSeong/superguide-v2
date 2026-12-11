@@ -321,7 +321,9 @@ for (const expected of golden.selections) {
     const profile = legacyProfiles[expected.weapon];
     const mode = profile?.modes.find(item => item.id === expected.mode);
     const targets = expected.structure === 'all' ? legacyStructures : [structure];
-    assert.deepEqual(weaponOverview(targets, profile, mode, options).map(row => [row.structure.id, row.outcome]), expected.rows.map(([id, outcome]) => [id, knownNot(expected.weapon, id) ? 'blocked' : outcome]), label);
+    // The structure order changed on purpose (user decision 2026-12-11), so compare as sets.
+    const byId = (a, b) => a[0].localeCompare(b[0]);
+    assert.deepEqual(weaponOverview(targets, profile, mode, options).map(row => [row.structure.id, row.outcome]).sort(byId), expected.rows.map(([id, outcome]) => [id, knownNot(expected.weapon, id) ? 'blocked' : outcome]).sort(byId), label);
   }
 }
 
