@@ -454,7 +454,7 @@ function partViews(stats, w) {
     radius: burst.radius, innerRadius: burst.innerRadius, pellets: 1, delivery: burst.delivery, damageKind: burst.damageKind };
   const parts = [
     ['beam', L('광선', 'Beam'), statsWithEffects(beamView, { variants: [beam] })],
-    ['burst', L('과열 폭발', 'Overheat burst'), html`${statsWithEffects(burstView, { variants: [burst] })}${blastFigure(burstView)}`],
+    ['burst', L('과열 폭발', 'Overheat burst'), html`${statsWithEffects(burstView, { variants: [burst] })}${blastFigure(burstView, null, `gear/${w.id}`)}`],
   ];
   return parts;
 }
@@ -473,7 +473,7 @@ function modeStats({ mode, stats }, w) {
   if (!stats) return html`<p class="variant-note">${mode.unsupported}</p>`;
   // Full screen: no key stats title in a column, so the tabs get a row of their own, on the right.
   if (stats.parts) { const parts = partViews(stats, w); return html`<div class="variant-tabs part-tabs-row">${partButtons(parts)}</div>${partPanels(parts)}`; }
-  return html`${statsWithEffects(stats, w)}${blastFigure(stats)}
+  return html`${statsWithEffects(stats, w)}${blastFigure(stats, null, `gear/${w.id}`)}
     ${stats.modeNotes?.length ? html`<ul class="notes">${stats.modeNotes.map(note => html`<li>${note}</li>`)}</ul>` : ''}`;
 }
 
@@ -658,7 +658,7 @@ export function weaponDetail(w, { header = null, titleId = 'sheet-title', varian
       ? html`<section class="block item-detail-key-stats"><h3>${L('기본 수치', 'Key stats')}</h3>${raw(rangeGrid(String(statsWithEffects(range[0], w)), String(statsWithEffects(range[1], w))))}
         ${STATE_RANGE[w.id] ? html`<p class="faint" style="font-size:12.5px;margin-top:8px">${STATE_RANGE[w.id]}</p>` : ''}</section>`
       : html`<section class="block item-detail-key-stats"><h3>${L('기본 수치', 'Key stats')}</h3>${statsWithEffects(v, v)}</section>`;
-    const blast = range ? blastFigure(range[1], range[0]) : blastFigure(v);
+    const blast = range ? blastFigure(range[1], range[0], `gear/${w.id}`) : blastFigure(v, null, `gear/${w.id}`);
     stats = expanded
       ? html`${blast ? detailColumns(base, blast) : base}${variantTable(v)}`
       : html`${base}${blast}${variantTable(v)}`;
