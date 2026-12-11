@@ -79,6 +79,9 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
       source: weapon.source, checkedAt, sourceRevision: pages[weapon.en].revision,
       note: beam ? '광선을 같은 부위에 계속 비출 때 걸리는 시간입니다. 광선이 쌓는 점화 수치가 적의 점화 기준치에 도달하면 불이 붙고, 그때부터 화상이 적의 화염 피해 배율을 곱해 본체 체력에 초당 100씩 들어갑니다. 발사 전 예열 시간은 더하고, 방열판 교체 시간은 넣지 않습니다.'
         : '불길을 같은 부위에 계속 맞힐 때 걸리는 시간입니다. 초당 피해는 불길이 모두 닿을 때의 값이라 실제로는 더 걸릴 수 있습니다. 불길이 쌓는 점화 수치가 적의 점화 기준치에 도달하면 불이 붙고, 그때부터 화상이 본체 체력에 초당 100씩 들어갑니다. 불길과 화상 모두 적의 화염 피해 배율을 곱합니다. 발사 전 점화 시간은 더하고, 재장전 시간은 넣지 않습니다.',
+      // The Shear's two are its magazine attachments, picked before the mission, not modes switched in the field (user
+      // decision 2026-12-11): the pages name them so.
+      ...(weapon.id === 'shear' ? { modesAre: 'magazine' } : {}),
       modes: [{
         id: 'standard', name: weapon.id === 'shear' ? '표준 방열판' : beam ? '광선 유지' : '불길 유지', standard: dps, durable, ap: weapon.ap,
         explosion: 0, explosionDurable: 0, explosionAp: 0, innerRadius: null, radius: null, delivery: weapon.delivery, unit: '초', magazine: null, ammoPerShot: 1,
