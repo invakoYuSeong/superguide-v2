@@ -1,14 +1,14 @@
 """Outposts page (a sub-tab of Demolition): the tactical maps of the enemy outposts (user request 2026-12-10: Outposts under Demolition;
-only the Terminid top-tier nests and the Automaton fortresses, to save space) from the HD2 project's HellDiview level viewer: a plan seen from above and quarter views
-of each outpost, drawn from the game's level files.
+only the Terminid top-tier nests and the Automaton fortresses, to save space) from the HD2 project's outpost maps: a plan seen
+from above and quarter views of each outpost, drawn from the game's level files without a legend, and the legend as data
+(전초기지_목록.json: each map's legend rows with their marker, count and the game object they stand for).
 
 Writes dist/assets/outposts/<level>.webp (plan, 1400 px), <level>_<view>.webp (quarter views, 1400 px),
-<level>-thumb.webp (south-east view, else the plan, 480 px), the tier icons, and dist/data/outposts.js. Do not edit the outputs.
+<level>-thumb.webp (south-east view, else the plan, 480 px), marker-<key>.png (the legend markers drawn on the maps), and
+dist/data/outposts.js. Do not edit the outputs. The tier icons (tier-*.png) were copied once from the HD2 project's level
+viewer and are kept as they are.
 
-Until the HD2 project sends the maps without their legend box (letter 2026-12-10 1557), the legend drawn in the bottom
-right corner (internal level names) is covered with the map's background colour; LEGEND_COVER switches that off.
-
-Usage: python -Xutf8 scripts/tools/outpost-maps.py "C:/HD2/보기도구/site"
+Usage: python -Xutf8 scripts/tools/outpost-maps.py "C:/HD2/소스/자료/게임시트/사이트용/전초기지"
 (requires Pillow with WebP and numpy)
 """
 
@@ -23,27 +23,39 @@ from PIL import Image
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 
-FULL, THUMB, QUALITY = 1400, 480, 82  # sharper than the first cut (user request 2026-12-10)
-LEGEND_COVER = True
+FULL, THUMB, QUALITY = (
+    1400,
+    480,
+    82,
+)  # sharper than the first cut (user request 2026-12-10)
 BACKGROUND = (239, 230, 210)  # the maps' paper colour
-LEGEND_EDGE = np.array([110, 100, 82])  # the legend box's outline
-# HellDiview category -> site tier id, side (faction) and the game HUD tier icon (HD2 tier_icons.py).
+# The map's category -> site tier id, side (faction) and the tier icon.
 TIERS = {
     "최상급 둥지": ("bug-stronghold", "terminid", "bug_4"),
     "요새": ("bot-fortress", "automaton", "bot_4"),
 }
-# The objective named on the map -> the site's demolition structure, or an enemy page ('enemy:<id>').
-OBJECTS = {
-    "버그 구멍": "bug-hole",
-    "타이탄 버그 구멍": "titan-hole",
-    "스토커 둥지": "stalker-lair",
-    "포자 스퓨어": "spore-spewer",
-    "오토마톤 제조소": "fabricator",
-    "대형 제조소": "bulk-fabricator",
-    "탐지 탑": "detector",
-    "대공 거치포": "enemy:aa-emplacement",
-    "착륙한 워프 함선": "warp-ship",
-    "워프 게이트웨이": "warp-gate",
+SIDES = {"테르미니드": "terminid", "오토마톤": "automaton", "일루미닛": "illuminate"}
+# A legend row's marker -> the site page it links to: a demolition structure, an enemy ('enemy:<id>'), or none (no page on
+# the site). Every row of the legend is listed under the map (user request 2026-12-10: the bunker and cannon turrets, the
+# mortar and the other legend structures too).
+TARGETS = {
+    "hole_s": "bug-hole",
+    "hole_m": "bug-hole",
+    "hole_l": "bug-hole",
+    "titan": "titan-hole",
+    "stalker_lair": "stalker-lair",
+    "spewer": "spore-spewer",
+    "fab": "fabricator",
+    "fab_l": "bulk-fabricator",
+    "detector": "detector",
+    "aa": "enemy:aa-emplacement",
+    "bunker_turret": "enemy:bunker-turret",
+    "mortar": "enemy:mortar-emplacement",
+    "cannon": None,
+    "bunker": None,
+    "mine": None,
+    "mutated_egg": None,
+    "confidential": None,
 }
 # Variants shown on the site: only those with a name the site already uses (hive world: the game's; predator: the faction page's).
 VARIANTS = {"하이브 월드": "hive-world", "프레데터": "predator"}
@@ -51,33 +63,12 @@ VARIANTS = {"하이브 월드": "hive-world", "프레데터": "predator"}
 # the same places.
 SKIP = {"bug_city_outpost_stronghold_01", "bug_nature_outpost_stronghold_hiveworld_01"}
 THUMB_TO_3_2 = {"bug_nature_outpost_stronghold_02", "bug_cave_outpost_stronghold_01"}
-VIEWS = {"남동": "se", "북": "n", "동": "e", "남": "s", "서": "w", "북서": "nw"}
 
-site = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else sys.exit(__doc__)
+src = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else sys.exit(__doc__)
 root = pathlib.Path(__file__).resolve().parents[2]
 out = root / "dist" / "assets" / "outposts"
 out.mkdir(parents=True, exist_ok=True)
-text = (site / "lv" / "index.js").read_text(encoding="utf-8")
-maps, _ = json.JSONDecoder().raw_decode(text[text.index('"maps":') + 7 :])
-
-
-def cover_legend(img):
-    """Paint the legend box (outline, title, internal names) over with the paper colour."""
-    a = np.asarray(img).astype(int)
-    edge = np.abs(a[..., :3] - LEGEND_EDGE).sum(axis=2) < 45
-    for y in range(int(img.height * 0.65), img.height - 15):
-        xs = np.where(edge[y, img.width // 2 :])[0]
-        if len(xs) < 300:
-            continue
-        cuts = np.where(np.diff(xs) > 3)[0]
-        starts, ends = np.r_[0, cuts + 1], np.r_[cuts, len(xs) - 1]
-        k = int(np.argmax(xs[ends] - xs[starts]))
-        x0, x1 = xs[starts[k]] + img.width // 2, xs[ends[k]] + img.width // 2
-        if x1 - x0 >= 350 and x1 >= img.width - 50:
-            img = img.copy()
-            img.paste(BACKGROUND, (int(x0) - 40, y - 12, img.width, img.height))  # past the rounded corner and the shadow
-            return img
-    raise SystemExit("legend box not found")
+maps = json.loads((src / "전초기지_목록.json").read_text(encoding="utf-8"))["지도"]
 
 
 def trim(img):
@@ -88,14 +79,25 @@ def trim(img):
     xs = np.where(ink.sum(axis=0) > 3)[0]
     ys = np.where(ink.sum(axis=1) > 3)[0]
     pad = round(max(img.size) * 0.015)
-    return img.crop((max(0, xs[0] - pad), max(0, ys[0] - pad), min(img.width, xs[-1] + 1 + pad), min(img.height, ys[-1] + 1 + pad)))
+    return img.crop(
+        (
+            max(0, xs[0] - pad),
+            max(0, ys[0] - pad),
+            min(img.width, xs[-1] + 1 + pad),
+            min(img.height, ys[-1] + 1 + pad),
+        )
+    )
 
 
 def disc_band(img):
     """The 3:2 band of a quarter view centred on its ground disc: the rows whose drawing spans most of the width."""
     a = np.asarray(img).astype(int)
     ink = np.abs(a - np.array(BACKGROUND)).sum(axis=2) > 40
-    wide = [y for y in range(img.height) if ink[y].any() and np.ptp(ink[y].nonzero()[0]) > 0.6 * img.width]
+    wide = [
+        y
+        for y in range(img.height)
+        if ink[y].any() and np.ptp(ink[y].nonzero()[0]) > 0.6 * img.width
+    ]
     h = round(img.width / 1.5)
     top = min(max(0, (wide[0] + wide[-1]) // 2 - h // 2), img.height - h)
     return img.crop((0, top, img.width, top + h))
@@ -109,27 +111,29 @@ def save(img, name, side):
     return [f"./assets/outposts/{path.name}", img.width, img.height]
 
 
-outposts = []
-for level_id, m in sorted(maps.items(), key=lambda kv: kv[1][0]):
-    if m[2] not in TIERS:
+outposts, markers = [], set()
+for m in sorted(maps, key=lambda m: m["이름"]):
+    stem = m["이름"]
+    if m["분류"] not in TIERS or stem in SKIP:
         continue
-    tier, side, _ = TIERS[m[2]]
-    stem = pathlib.Path(m[0]).stem
-    if stem in SKIP:
-        continue
+    tier = TIERS[m["분류"]][0]
     items = []
-    for part in m[1].split(", "):
-        name, count = part.rsplit(" ", 1)
-        if name not in OBJECTS:
-            raise SystemExit(f"{stem}: unknown objective {name}")
-        items.append([OBJECTS[name], int(count.rstrip("개"))])
-    shots = [("plan", m[0])] + [(VIEWS[d], f) for f, d in (m[4] or [])]
+    for row in m["범례"]:
+        key = row["키"]
+        if key not in TARGETS:
+            raise SystemExit(f"{stem}: unknown legend marker {key} ({row['이름']})")
+        markers.add(key)
+        item = {"key": key, "to": TARGETS[key], "count": row["개수"]}
+        # A high-value pickup (mutated egg, confidential data): one of its candidate places in the game (count = places).
+        if row.get("고가치_아이템"):
+            item["pickup"] = True
+        if row.get("후보"):
+            item["candidates"] = True
+        items.append(item)
+    shots = [("plan", m["평면도"])] + [(q["방향"], q["그림"]) for q in m["쿼터뷰"]]
     views = []
     for view, file in shots:
-        img = Image.open(site / file).convert("RGB")
-        if LEGEND_COVER:
-            img = cover_legend(img)
-        img = trim(img)
+        img = trim(Image.open(src / file).convert("RGB"))
         views.append(
             [view, *save(img, stem if view == "plan" else f"{stem}_{view}", FULL)]
         )
@@ -146,33 +150,36 @@ for level_id, m in sorted(maps.items(), key=lambda kv: kv[1][0]):
         {
             "id": stem,
             "tier": tier,
-            "side": side,
-            "variant": VARIANTS.get(m[3]),
+            "side": SIDES[m["진영"]],
+            "variant": VARIANTS.get(m["변형"]),
             "items": items,
             "views": views,
             "thumb": thumb,
         }
     )
-    print(stem, m[2], len(views))
+    print(stem, m["분류"], len(views), len(items))
 
-tiers = []
-for name, (tier, side, icon) in TIERS.items():
-    # HellDiview's icons, the Terminid top tier's emblem already centred there (HD2 letter 2026-12-10 1623).
-    Image.open(site / "lib" / "tier" / f"{icon}.png").convert("RGBA").save(out / f"tier-{icon}.png", optimize=True)
-    tiers.append(
-        {"id": tier, "side": side, "icon": f"./assets/outposts/tier-{icon}.png"}
+for key in sorted(markers):
+    Image.open(src / "범례표지" / f"{key}.png").convert("RGBA").save(
+        out / f"marker-{key}.png", optimize=True
     )
+
+tiers = [
+    {"id": tier, "side": side, "icon": f"./assets/outposts/tier-{icon}.png"}
+    for tier, side, icon in TIERS.values()
+]
 # The cave nest last among the top-tier nests (user request 2026-12-10), then numbered within the tier for the card titles.
 LAST = {"bug_cave_outpost_stronghold_01"}
-outposts.sort(key=lambda o: o["id"] in LAST)
+outposts.sort(key=lambda o: (o["tier"] != "bug-stronghold", o["id"] in LAST))
 for t in tiers:
     for n, o in enumerate([o for o in outposts if o["tier"] == t["id"]], 1):
         o["n"] = n
 
 body = (
     "// Generated by scripts/tools/outpost-maps.py from the HD2 project's tactical maps of the outposts. Do not edit.\n"
-    "// tier: the outpost's tier; items: [structure id (or 'enemy:<id>'), count] of its objectives; views: [view, src, width, height]\n"
-    "// (plan from above, quarter views by direction); thumb: [src, width, height].\n"
+    "// tier: the outpost's tier; items: the map's legend rows {key: marker (assets/outposts/marker-<key>.png), to: the site\n"
+    "// page (structure id, 'enemy:<id>' or null), count, pickup: a high-value item, candidates: one of count places};\n"
+    "// views: [view, src, width, height] (plan from above, quarter views by direction); thumb: [src, width, height].\n"
     f"export const outpostTiers = {json.dumps(tiers, ensure_ascii=False)};\n"
     "export const outposts = [\n"
     + ",\n".join("  " + json.dumps(o, ensure_ascii=False) for o in outposts)

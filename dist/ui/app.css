@@ -1908,23 +1908,26 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .op-view-row { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
 .op-view-row .note { margin: 0; flex: 1 1 260px; }
 /* The objectives sit under the map in a row and the map takes the full width (user requests 2026-12-10), as tall as
-   the window leaves after the header, title, view tabs, objectives and bottom padding (about 340px in the panel, 380px
-   in full screen, which keeps the other sheets' 1280px content width), so nothing scrolls (user requests 2026-12-10). */
+   the window leaves after the header, title, view tabs, two rows of objectives and bottom padding (about 400px in the
+   panel, 440px in full screen, which keeps the other sheets' 1280px content width), so nothing scrolls (user requests 2026-12-10). */
 .op-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
 .op-side { display: grid; gap: 8px; align-content: start; }
 .op-side-title { font-size: 14px; font-weight: 750; }
 /* At least 180px tall, so the zoom buttons stay reachable on a phone held sideways. Unzoomed, a swipe scrolls the sheet;
    zoomed, it pans the map. */
-.op-map { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: #efe6d2; width: 100%; max-height: max(180px, calc(100dvh / var(--zoom) - 340px)); touch-action: pan-y; }
-.sheet.expanded .op-map { max-height: max(180px, calc(100dvh / var(--zoom) - 380px)); }
+.op-map { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: #efe6d2; width: 100%; max-height: max(180px, calc(100dvh / var(--zoom) - 400px)); touch-action: pan-y; }
+.sheet.expanded .op-map { max-height: max(180px, calc(100dvh / var(--zoom) - 440px)); }
 .op-map.zoomed { touch-action: none; cursor: grab; }
 .op-map.dragging { cursor: grabbing; }
 .op-map:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .op-map img { width: 100%; height: 100%; object-fit: contain; display: block; transform-origin: 0 0; user-select: none; }
 .op-zoom { position: absolute; right: 8px; top: 8px; display: grid; gap: 4px; }
 .op-zoom .icon-button { background: var(--bg); border: 1px solid var(--line-strong); font-weight: 800; font-size: 18px; }
-.op-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
-.op-items a { display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: center; height: 100%; box-sizing: border-box; padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; color: inherit; }
+.op-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+/* A row: the map's marker (the legend), the structure's picture, its name and count. A row with no page is not a link. */
+.op-items a, .op-items li > div { display: grid; grid-template-columns: 24px 32px 1fr auto; gap: 8px; align-items: center; height: 100%; box-sizing: border-box; padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; color: inherit; }
 .op-items a:hover { border-color: var(--accent); }
-.op-items img { width: 36px; height: 36px; object-fit: contain; }
-.op-items small { display: block; }
+.op-items .op-no-pic > * { grid-template-columns: 24px 1fr auto; }
+.op-items img { width: 32px; height: 32px; object-fit: contain; }
+.op-items img.op-marker { width: 24px; height: 24px; }
+.op-items small { display: block; word-break: keep-all; }
