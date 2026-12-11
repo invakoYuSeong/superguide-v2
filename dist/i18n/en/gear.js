@@ -92,6 +92,7 @@ export default {
   "인포박스 아크 피해 250은 본문에 명시된 50 피해 아크 5개의 합계입니다. DB는 아크당 피해를 유지합니다.": "The infobox arc damage of 250 is the total of the five 50-damage arcs stated in the article body. The DB keeps per-arc damage.",
   "재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).": "Reload time unverified: infobox reload_time=(no field or source text).",
   "피해는 아크 1개당 100(x10)입니다. 던지면 땅에 잠시 머문 뒤, 작은 범위에서 튕기며 아크를 모두 5번 내뿜습니다.": "It deals 100 damage per arc (x10). Once thrown, it rests on the ground for a moment, then bounces in a small area, letting out arcs a total of 5 times.",
+  "다른 투척 무기와 달리, 던지면 손에 들고 있던 SSSD 하드 드라이브 같은 운반 물품을 떨어뜨립니다.": "Unlike other throwables, throwing it drops a carried item you hold, such as an SSSD Hard Drive.",
   "아크 1회 기준입니다. 다중 방출·연쇄 대상의 피해를 합산하지 않습니다.": "Based on a single arc. Damage from multiple discharges or chained targets is not combined.",
   "표시 피해는 아크 한 줄기 기준입니다. 기본은 다섯 줄기가 같은 부위에 모두 맞는다고 가정하며, 명중률을 낮춰 다시 계산할 수 있습니다. 실제로 모두 맞는다는 보장은 없습니다.": "Displayed damage is per arc. By default, all five arcs are assumed to hit the same part; lower the hit rate to recalculate. There is no guarantee that all of them actually hit.",
   "최대 약 400 m 떨어진 착륙한 워프 함선도 맞혀 한 발에 부술 수 있습니다.": "It can hit a Grounded Warp Ship as far as about 400 m away and destroy it in one shot.",

@@ -8150,7 +8150,7 @@ export const personalWeapons = [
     record: null,
     fuseType: 'impact',
     fuseOptions: [],
-    playerNotes: [],
+    playerNotes: ['다른 투척 무기와 달리, 던지면 손에 들고 있던 SSSD 하드 드라이브 같은 운반 물품을 떨어뜨립니다.'],
     traitTags: ['fire'],
     extraStats: [
       { label: '불 지속 시간', value: 27, unit: '초', caption: '넓은 불 웅덩이', after: 'reach' },
