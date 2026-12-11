@@ -55,7 +55,8 @@ const permitOf = item => stratagemStats[item.id]?.permit;
 // The Stone Burner: a portable charge, called in to be used up (user request 2026-12-09).
 const EXPENDABLE = new Set(['expendable-at', 'leveller', 'expendable-napalm', 'solo-silo', 'commando', 'bullet-storm', 'stone-burner']);
 const KINDS = categories.flatMap(cat => [
-  { id: cat.id, name: cat.name, color: cat.color, test: item => item.category === cat.id },
+  // The Utility Items filter reads '벨트' (user request 2026-12-11); its chip keeps the game's name.
+  { id: cat.id, name: cat.id === 'belt' ? L('벨트', 'Belt') : cat.name, color: cat.color, test: item => item.category === cat.id },
   ...(cat.id === 'support' ? [
     { id: 'support-backpack', name: L('지원 배낭', 'With backpack'), color: cat.color, test: item => item.category === 'support' && item.tags?.includes('배낭 필요') },
     { id: 'expendable', name: L('소모품', 'Expendable'), color: cat.color, test: item => EXPENDABLE.has(item.id) },
