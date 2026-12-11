@@ -822,6 +822,8 @@ function stratagemChips(item, charge) {
     chip('class', categoryOf(item.category).name), placed('source', warbondChip('arsenal', item.id)), ap && chip('pen', ap),
     ...item.tags.map(tag => tag === '폭발' ? chip('element', L('폭발성', 'Explosive'), { tone: '' }) : TAG_ELEMENTS.has(tag) ? chip('element', tag) : tag === '한손무기' ? chip('trait', L('한손', 'One-handed')) : chip('trait', tag)),
     stats.oneHanded && chip('trait', L('한손', 'One-handed')), stats.chargeUp && chip('trait', L('차지업', 'Charge-up')),
+    // A weapon fed straight from its backpack never reloads (user request 2026-12-11: Cremator, Belt-Fed Grenade Launcher, Maxigun).
+    item.noReload === 'backpack' && chip('trait', L('재장전 없음', 'No reload')),
     r?.stationary && chip('trait', L('정지 재장전', 'Stationary reload')), (r?.assisted != null || r?.assistedPerClip != null) && chip('trait', L('장전 지원', 'Assisted reload')),
     holeTag(item), lowErgonomicsChip(gameErgonomics(`arsenal/${item.id}`) ?? stats.ergonomics),
   ];
