@@ -118,10 +118,10 @@ export function modeDetails(weapon, data, wikitext, warn = message => console.wa
     // second) and its spare heat sinks (방열판_최대: 6, 9, 5).
     details['rapid-heatsink'] = { dot: weapon.dot, heatCapacity: { seconds: 2, shots: null, raw: '2s' }, warmUp: 0.5, spareMags: 9,
       parts: { beam: part('beam-las-22-rapid-heatsink-b'), burst: part('projectile-las-22-overheat-rapid-p') } };
-    // The High Capacity Heatsink is in the game, not on the wiki: its beam and burst are not known.
-    details['high-capacity-heatsink'] = { heatCapacity: { seconds: 6.9, shots: null, raw: '6.9s' }, warmUp: 0.33, spareMags: 5,
-      element: null, statuses: [], demolition: null, stun: null, push: null,
-      modeNotes: ['광선과 과열 폭발의 피해는 아직 확인되지 않았습니다.'] };
+    // The High Capacity Heatsink (in the game, not on the wiki): the standard heat sink's beam and burst, its own heat
+    // (user decision 2026-12-12).
+    details['high-capacity-heatsink'] = { dot: weapon.dot, heatCapacity: { seconds: 6.9, shots: null, raw: '6.9s' }, warmUp: 0.33, spareMags: 5,
+      parts: { beam: part('beam-las-5-scythe-b'), burst: part('projectile-las-22-overheat-p') } };
   }
   if (weapon.id === 'variable') {
     if (/all remaining (?:ammunition|ammo|rounds)/i.test(wikitext)) details.total = { ...damageOf(weapon), ammoAll: true,
@@ -295,6 +295,8 @@ export const GAME_VALUES = {
   // (build 27243501; user decision 2026-12-12).
   lasgun: { direct: 40, durable: 10, ap: 4, apAll: [4, 4, 4, 0], demolition: 10, stun: 10, push: 10, delivery: 'beam', unit: '광선 1발', ergonomics: 65, sway: 1,
     fireModes: ['automatic'], heatCapacity: { seconds: 4.12, shots: 55, raw: '4.12s (55)' }, rpm: 800 },
+  // The Scythe's warm-up is the game sheet's 0.25 s, not the wiki's 0.3 s (user decision 2026-12-12).
+  scythe: { warmUp: 0.25 },
   sickle: { warmUp: 0.33 },
   'double-edge-sickle': { warmUp: 0.33 },
   // The Crysknife's swing (근접, damage row 580; user decision 2026-12-12): the Saber's numbers.

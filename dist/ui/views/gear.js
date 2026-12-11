@@ -327,16 +327,17 @@ function detailRows(w) {
   else if (w.spareMags != null && !heat) add(L('예비 탄창', 'Spare magazines'), num(w.spareMags), L('개', ''), L('최대 보유', 'Maximum carried'));
   extra('ammo');
   if (heat) {
-    // A beam that warms up before it fires (wiki page text: Scythe 0.3 s, Dagger 0.25 s; user request 2026-11-26).
-    const warm = w.warmUp != null ? L(` · 발사 전 예열 ${num(w.warmUp)}초`, ` · ${num(w.warmUp)} s warm-up before firing`) : '';
+    // A beam that warms up before it fires (wiki page text, else the game sheet: Scythe 0.25 s, Dagger 0.25 s; user requests 2026-11-26, 2026-12-12).
+    const warm = w.warmUp != null ? L(`발사 전 예열 ${num(w.warmUp)}초`, `${num(w.warmUp)} s warm-up before firing`) : '';
     // The Shear's heat sink is its magazine attachment: its spare heat sinks get a cell of their own, in each
     // attachment's tab (user request 2026-12-11).
     const ownSpare = w.parts && w.magazine == null && w.spareMags != null;
-    const heatsinks = (ownSpare ? '' : w.magazine == null && w.spareMags != null ? L(`예비 방열판 ${num(w.spareMags)}개`, `${num(w.spareMags)} spare heatsinks`) : L('방열판 교체로 재장전', 'Reload by swapping the heatsink')) + warm;
+    // The parts joined with ' · ', so a caption that starts with the warm-up has no leading dot (user request 2026-12-12).
+    const heatsinks = [ownSpare ? '' : w.magazine == null && w.spareMags != null ? L(`예비 방열판 ${num(w.spareMags)}개`, `${num(w.spareMags)} spare heatsinks`) : L('방열판 교체로 재장전', 'Reload by swapping the heatsink'), warm].filter(Boolean).join(' · ');
     // A count of shots (Talon): only that many in a row overheats it; fewer, and it cools down between them.
     if (w.heatCapacity.seconds == null && w.heatCapacity.shots != null) add(L('과열까지', 'Until overheat'), num(w.heatCapacity.shots), L('발', ' shots'), L('연달아 쏠 때 · ', 'Firing nonstop · ') + heatsinks);
     else add(L('과열까지', 'Until overheat'), w.heatCapacity.seconds != null ? num(w.heatCapacity.seconds) : w.heatCapacity.raw, w.heatCapacity.seconds != null ? s : '', w.heatCapacity.shots ? L(`약 ${w.heatCapacity.shots}발 · `, `About ${w.heatCapacity.shots} shots · `) + heatsinks : heatsinks);
-    if (ownSpare) add(L('예비 탄창', 'Spare magazines'), num(w.spareMags), L('개', ''), L('방열판 · 최대 보유', 'Heatsinks · maximum carried'));
+    if (ownSpare) add(L('예비 탄창', 'Spare magazines'), num(w.spareMags), L('개', ''), L('방열판', 'Heatsinks'));
   }
   // A bolt or pump worked after every shot (wiki firing_modes, user request 2026-11-26) is why the rate is low.
   const cycle = { bolt: L(' · 쏠 때마다 볼트를 당겨 한 발씩 장전', ' · the bolt is worked after every shot'), pump: L(' · 쏠 때마다 펌프를 당겨 한 발씩 장전', ' · the pump is worked after every shot') }[w.action] ?? '';
@@ -458,24 +459,32 @@ function partViews(stats, w) {
   ];
   return parts;
 }
-const partButtons = parts => html`<div class="segmented" role="group" aria-label="${L('공격 선택', 'Attack')}">${parts.map(([id, name], i) => html`<button type="button" data-part="${id}" aria-pressed="${String(!i)}">${name}</button>`)}</div>`;
-const partPanels = parts => parts.map(([id, , content], i) => html`<div class="variant-panel" data-part-panel="${id}" ${i ? raw('hidden') : ''}>${content}</div>`);
-// The part buttons switch only their own block: the attachment's panel, or its column in full screen.
+// The part picked last (beam or burst) stays picked when another attachment is chosen and when the sheet is drawn again
+// (user request 2026-12-12).
+let pickedPart = null;
+const shownPart = parts => parts.some(([id]) => id === pickedPart) ? pickedPart : parts[0][0];
+const partButtons = parts => html`<div class="segmented" role="group" aria-label="${L('공격 선택', 'Attack')}">${parts.map(([id, name]) => html`<button type="button" data-part="${id}" aria-pressed="${String(id === shownPart(parts))}">${name}</button>`)}</div>`;
+const partPanels = parts => parts.map(([id, , content]) => html`<div class="variant-panel" data-part-panel="${id}" ${id === shownPart(parts) ? '' : raw('hidden')}>${content}</div>`);
+// In the panel a part button switches every attachment's panel alike; in full screen only its own column.
 globalThis.document?.addEventListener('click', event => {
   const pick = event.target.closest?.('[data-part]');
-  const group = pick?.closest('[data-variant-panel], .item-detail-mode');
+  const column = pick?.closest('.item-detail-mode');
+  const group = column ?? pick?.closest('[data-variant-panel]')?.parentElement;
   if (!group) return;
-  for (const button of group.querySelectorAll('[data-part]')) button.setAttribute('aria-pressed', String(button === pick));
-  for (const panel of group.querySelectorAll('[data-part-panel]')) panel.hidden = panel.dataset.partPanel !== pick.dataset.part;
+  pickedPart = pick.dataset.part;
+  const blocks = column ? [column] : [...group.querySelectorAll(':scope > [data-variant-panel]')];
+  for (const block of blocks) {
+    if (![...block.querySelectorAll('[data-part]')].some(button => button.dataset.part === pickedPart)) continue;
+    for (const button of block.querySelectorAll('[data-part]')) button.setAttribute('aria-pressed', String(button.dataset.part === pickedPart));
+    for (const panel of block.querySelectorAll('[data-part-panel]')) panel.hidden = panel.dataset.partPanel !== pickedPart;
+  }
 });
 
 function modeStats({ mode, stats }, w) {
   if (!stats) return html`<p class="variant-note">${mode.unsupported}</p>`;
   // Full screen: no key stats title in a column, so the tabs get a row of their own, on the right.
   if (stats.parts) { const parts = partViews(stats, w); return html`<div class="variant-tabs part-tabs-row">${partButtons(parts)}</div>${partPanels(parts)}`; }
-  // A mode whose damage is not known (the Shear's High Capacity Heatsink) borrows no effects from the weapon's attacks.
-  const unknown = stats.direct == null && stats.splash == null;
-  return html`${statsWithEffects(stats, unknown ? { ...stats, variants: [] } : w)}${blastFigure(stats, null, `gear/${w.id}`)}
+  return html`${statsWithEffects(stats, w)}${blastFigure(stats, null, `gear/${w.id}`)}
     ${stats.modeNotes?.length ? html`<ul class="notes">${stats.modeNotes.map(note => html`<li>${note}</li>`)}</ul>` : ''}`;
 }
 
