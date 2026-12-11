@@ -113,10 +113,15 @@ export function modeDetails(weapon, data, wikitext, warn = message => console.wa
       return id;
     };
     details.standard = { dot: weapon.dot, parts: { beam: part('beam-las-5-scythe-b'), burst: part('projectile-las-22-overheat-p') } };
-    // The Rapid Heatsink's time to overheat is in neither the wiki (its heat data 'will come later') nor the game sheet
-    // (the attachment changes no listed value): 1.5 s, the user's value (user decision 2026-12-11).
-    details['rapid-heatsink'] = { dot: weapon.dot, heatCapacity: { seconds: 1.5, shots: null, raw: '1.5s' },
+    // Each heat sink's heat from the game sheet (build 27243501, 부착물 바꾸는_값.열; user decision 2026-12-12): overheat at
+    // 100 by its heat a second (standard 25, rapid 50, high capacity 14.5), its warm-up (100 charge at 300 or 200 a
+    // second) and its spare heat sinks (방열판_최대: 6, 9, 5).
+    details['rapid-heatsink'] = { dot: weapon.dot, heatCapacity: { seconds: 2, shots: null, raw: '2s' }, warmUp: 0.5, spareMags: 9,
       parts: { beam: part('beam-las-22-rapid-heatsink-b'), burst: part('projectile-las-22-overheat-rapid-p') } };
+    // The High Capacity Heatsink is in the game, not on the wiki: its beam and burst are not known.
+    details['high-capacity-heatsink'] = { heatCapacity: { seconds: 6.9, shots: null, raw: '6.9s' }, warmUp: 0.33, spareMags: 5,
+      element: null, statuses: [], demolition: null, stun: null, push: null,
+      modeNotes: ['광선과 과열 폭발의 피해는 아직 확인되지 않았습니다.'] };
   }
   if (weapon.id === 'variable') {
     if (/all remaining (?:ammunition|ammo|rounds)/i.test(wikitext)) details.total = { ...damageOf(weapon), ammoAll: true,
@@ -283,11 +288,17 @@ export const GAME_VALUES = {
   // 2026-12-10, revision 143864); what its infobox still leaves empty stays the sheet's. Shear: 4 s to overheat with the
   // standard heat sink, and its beam burns as the Scythe's. Lasgun: a 40 / 10 / AP 4 beam per shot, 55 shots to
   // overheat, no heat sinks. Hive: a 2-second fuse.
-  shear: { dot: { element: 'fire', perSecond: 100, duration: null, raw: null }, heatCapacity: { seconds: 4, shots: null, raw: '4s' } },
-  // Its fire rate, 800 a minute, is in neither the wiki nor the game sheet: an exception to the rule that community values
-  // stay out of the stat fields (user decision 2026-12-11), until the wiki or the game data gives one.
+  // The game sheet (build 27243501) also gives the warm-up before a beam fires (열.예열.예열_초, 100 charge at 300 a
+  // second; user decision 2026-12-12 to use the sheet's warm-ups), where the wiki page names none.
+  shear: { dot: { element: 'fire', perSecond: 100, duration: null, raw: null }, heatCapacity: { seconds: 4, shots: null, raw: '4s' }, warmUp: 0.33 },
+  // Its fire rate, 800 a minute (빔.분당_발사), and 55 shots to overheat in 4.12 s (열.과열까지_초) from the game sheet
+  // (build 27243501; user decision 2026-12-12).
   lasgun: { direct: 40, durable: 10, ap: 4, apAll: [4, 4, 4, 0], demolition: 10, stun: 10, push: 10, delivery: 'beam', unit: '광선 1발', ergonomics: 65, sway: 1,
-    fireModes: ['automatic'], heatCapacity: { seconds: null, shots: 55, raw: null }, rpm: 800 },
+    fireModes: ['automatic'], heatCapacity: { seconds: 4.12, shots: 55, raw: '4.12s (55)' }, rpm: 800 },
+  sickle: { warmUp: 0.33 },
+  'double-edge-sickle': { warmUp: 0.33 },
+  // The Crysknife's swing (근접, damage row 580; user decision 2026-12-12): the Saber's numbers.
+  crysknife: { direct: 188, durable: 98, ap: 3, apAll: [3, 0, 0, 0], demolition: 10, stun: 25, push: 30, delivery: 'melee' },
   hive: { fuse: 2, fuseType: 'timed' },
 };
 
@@ -311,7 +322,7 @@ export function playerDetails(weapon, box) {
   // The Hive: its body's blast lets out 6 micro missiles (datamine BE-3 HIVE_E shrapnel BE-3 HIVE MISSILE_E, 6 of them).
   if (weapon.id === 'hive') playerNotes.push('표시 피해는 2초 뒤 몸통이 터지는 폭발입니다. 이때 초소형 미사일 6발이 나와 스스로 적을 쫓아가 터집니다.');
   // The Shear: the wiki page says its damage and heat depend on the magazine attachment.
-  if (weapon.id === 'shear') playerNotes.push('피해와 발열은 탄창 부착물(표준 방열판, 급속 방열판)에 따라 달라집니다. 완전히 과열되면 강력한 에너지 폭발을 내뿜은 뒤 방열판을 갈아야 합니다.');
+  if (weapon.id === 'shear') playerNotes.push('피해와 발열은 탄창 부착물(표준 방열판, 급속 방열판, 고용량 방열판)에 따라 달라집니다. 완전히 과열되면 강력한 에너지 폭발을 내뿜은 뒤 방열판을 갈아야 합니다.');
   // The Immolation: G-8 page, Tactical Information: unlike most grenades, throwing it drops a carried SSSD Hard Drive (user
   // request 2026-12-11; the user sees the same with other carried items, and no other throwable page says so).
   if (weapon.id === 'immolation') playerNotes.push('다른 투척 무기와 달리, 던지면 손에 들고 있던 SSSD 하드 드라이브 같은 운반 물품을 떨어뜨립니다.');

@@ -358,6 +358,8 @@ const personalWeapons = siteWeapons.map(weapon => ({
   ...playerDetails(weapon, parseInfobox(pagesSource.pages[weapon.en].wikitext)),
   ...modeDetails(weapon, data, pagesSource.pages[weapon.en].wikitext),
   ...throwChoices(weapon, pagesSource.pages[weapon.en].wikitext),
+  // A game sheet warm-up (GAME_VALUES) unless the wiki page gives one.
+  ...(weapon.warmUp != null ? { warmUp: weapon.warmUp } : {}),
   ...actionDetails(parseInfobox(pagesSource.pages[weapon.en].wikitext), pagesSource.pages[weapon.en].wikitext),
   // In-game measurements over the wiki values, on the site only (db/weapons.js keeps the wiki).
   ...MEASURED[weapon.id],

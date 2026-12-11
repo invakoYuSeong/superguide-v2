@@ -473,7 +473,9 @@ function modeStats({ mode, stats }, w) {
   if (!stats) return html`<p class="variant-note">${mode.unsupported}</p>`;
   // Full screen: no key stats title in a column, so the tabs get a row of their own, on the right.
   if (stats.parts) { const parts = partViews(stats, w); return html`<div class="variant-tabs part-tabs-row">${partButtons(parts)}</div>${partPanels(parts)}`; }
-  return html`${statsWithEffects(stats, w)}${blastFigure(stats, null, `gear/${w.id}`)}
+  // A mode whose damage is not known (the Shear's High Capacity Heatsink) borrows no effects from the weapon's attacks.
+  const unknown = stats.direct == null && stats.splash == null;
+  return html`${statsWithEffects(stats, unknown ? { ...stats, variants: [] } : w)}${blastFigure(stats, null, `gear/${w.id}`)}
     ${stats.modeNotes?.length ? html`<ul class="notes">${stats.modeNotes.map(note => html`<li>${note}</li>`)}</ul>` : ''}`;
 }
 

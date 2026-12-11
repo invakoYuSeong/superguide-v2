@@ -4,7 +4,7 @@
 // from the data, so a wiki refresh does not need test edits.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { buildAttachments, formatModule, SLOTS, PRIMARIES, MAJORITY_ACCEPTED, USER_NAMED } from './build-attachments.mjs';
+import { buildAttachments, formatModule, SLOTS, PRIMARIES, MAJORITY_ACCEPTED, USER_NAMED, GAME_SCREEN } from './build-attachments.mjs';
 import { attachmentParts, weaponAttachments, attachmentDiscrepancies, weaponAttachmentsSource } from '../dist/data/weapon-attachments.js';
 import { personalWeapons } from '../dist/data/personal-weapons.js';
 import { weaponDetail, attachmentEffects } from '../dist/ui/views/gear.js';
@@ -35,6 +35,13 @@ const cargoFor = title => snapshot.cargo.rows.filter(row => row.available_on.spl
 for (const [id, list] of Object.entries(weaponAttachments)) {
   const weapon = personalWeapons.find(w => w.id === id);
   ok(weapon?.category === 'primary', `${id}: a primary weapon`);
+  // Read from the game's customization screen (build-attachments.mjs GAME_SCREEN), not the wiki.
+  const screen = GAME_SCREEN[weapon.en];
+  if (screen) {
+    ok(JSON.stringify(list) === JSON.stringify(screen.list.map(([part, level = null, cost = null]) => ({ part, level, cost }))), `${weapon.en}: rows as read from the game screen`);
+    ok(Object.keys(screen.parts).every(part => JSON.stringify(attachmentParts[part]) === JSON.stringify(screen.parts[part])), `${weapon.en}: its own parts as given`);
+    continue;
+  }
   const entry = costs[weapon.en.toUpperCase()] ?? {};
   const fixed = attachmentDiscrepancies.filter(item => item.weapon === weapon.en && /read as|priced in/.test(item.issue)).length;
   ok(list.length === cargoFor(weapon.en).length + fixed, `${weapon.en}: one row per wiki attachment row`);
@@ -53,7 +60,7 @@ for (const [id, list] of Object.entries(weaponAttachments)) {
 for (const weapon of PRIMARIES) {
   // The game 8.0.0 weapons the wiki's attachment module has no entry for yet (build-attachments.mjs).
   const onPage = /\{\{\s*Attachments Table\s*\|/.test(weaponPages.pages[weapon.en]?.wikitext ?? '') && !['LAS-22 Shear', 'CE-96 Lasgun'].includes(weapon.en);
-  ok(onPage === Boolean(weaponAttachments[weapon.id]), `${weapon.en}: data exactly when the wiki page has the attachments table`);
+  ok((onPage || Boolean(GAME_SCREEN[weapon.en])) === Boolean(weaponAttachments[weapon.id]), `${weapon.en}: data exactly when the wiki page has the attachments table`);
 }
 
 // --- Korean names match the Namu Wiki tables --------------------------------------------
@@ -90,6 +97,8 @@ for (const part of Object.values(attachmentParts)) {
   const found = namuNames.get(part.name);
   const ranked = [...(namuVotes.get(part.name) ?? [])].sort((a, b) => b[1] - a[1]);
   if (gameAttachmentNames[part.name]) ok(part.ko === gameAttachmentNames[part.name], `${part.name}: official game Korean name ${gameAttachmentNames[part.name]}`);
+  // A part read from the game (GAME_SCREEN) carries the game sheet's Korean name.
+  else if (part.game) ok(Boolean(part.ko), `${part.name}: the game sheet's Korean name`);
   else if (USER_NAMED[part.name]) ok(part.ko === USER_NAMED[part.name], `${part.name}: the user's Korean name ${USER_NAMED[part.name]}`);
   else if (part.ko && MAJORITY_ACCEPTED.includes(part.name)) ok(ranked[0]?.[0] === part.ko && (ranked.length === 1 || ranked[0][1] > ranked[1][1]), `${part.name}: Korean name ${part.ko} is the Namu majority (${ranked.map(([ko, n]) => `${ko} ${n}`).join(' / ')})`);
   else if (part.ko) ok(found?.size === 1 && found.has(part.ko), `${part.name}: Korean name ${part.ko} is the only one Namu rows give (${[...(found ?? [])].join(' / ') || 'none'})`);
@@ -117,7 +126,7 @@ const flip = disagree.weapons.find(entry => entry.code === liberator.code && ent
 flip.name = `${named.ko} X`;
 const rebuilt = buildAttachments(snapshot, weaponPages, disagree);
 ok(Object.values(rebuilt.parts).every(part => part.name !== named.name || !part.ko) && rebuilt.koreanGaps.some(gap => gap.name === named.name), 'disagreeing Namu rows leave the attachment in English');
-ok(Object.values(buildAttachments(snapshot, weaponPages).parts).every(part => !part.ko), 'no Namu data, no Korean names');
+ok(Object.values(buildAttachments(snapshot, weaponPages).parts).every(part => !part.ko || part.game), 'no Namu data, no Korean names (but the game sheet\'s on parts read from the game)');
 const badValue = clone(snapshot);
 badValue.cargo.rows.find(row => row.ergonomics).ergonomics = 'lots';
 assert.throws(() => buildAttachments(badValue, weaponPages), /unexpected ergonomics/); checks++;
