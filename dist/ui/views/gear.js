@@ -330,8 +330,14 @@ function detailRows(w) {
     // A beam that warms up before it fires (wiki page text, else the game sheet: Scythe 0.25 s, Dagger 0.25 s; user requests 2026-11-26, 2026-12-12).
     // The caption holds only the warm-up; the spare heat sinks are a cell of their own, '예비 탄창' (user request 2026-12-12).
     const warm = w.warmUp != null ? L(`발사 전 예열 ${num(w.warmUp)}초`, `${num(w.warmUp)} s warm-up before firing`) : '';
+    // Each heat sink of the attachment table in one cell, its name in small type (the Sai, the Scythe; user request
+    // 2026-12-12, as the Helldiver base stats' damage taken by part).
+    const sinks = w.heatsinkHeat;
+    const sinkName = sink => L(sink.ko?.replace(/ 방열판$/, '') ?? sink.name, sink.name.replace(/ Heatsink$/, ''));
+    if (sinks?.length > 1) add(L('과열까지', 'Until overheat'), html`${sinks.map((sink, i) => html`${i ? ' · ' : ''}<small class="dd-name">${sinkName(sink)}</small>${num(sink.seconds)}`)}`, s,
+      [sinks.every(sink => sink.shots != null) ? L(`약 ${sinks.map(sink => num(sink.shots)).join(' · ')}발`, `About ${sinks.map(sink => num(sink.shots)).join(' · ')} shots`) : '', warm].filter(Boolean).join(' · '));
     // A count of shots (Talon): only that many in a row overheats it; fewer, and it cools down between them.
-    if (w.heatCapacity.seconds == null && w.heatCapacity.shots != null) add(L('과열까지', 'Until overheat'), num(w.heatCapacity.shots), L('발', ' shots'), warm);
+    else if (w.heatCapacity.seconds == null && w.heatCapacity.shots != null) add(L('과열까지', 'Until overheat'), num(w.heatCapacity.shots), L('발', ' shots'), warm);
     else add(L('과열까지', 'Until overheat'), w.heatCapacity.seconds != null ? num(w.heatCapacity.seconds) : w.heatCapacity.raw, w.heatCapacity.seconds != null ? s : '', [w.heatCapacity.shots ? L(`약 ${w.heatCapacity.shots}발`, `About ${w.heatCapacity.shots} shots`) : '', warm].filter(Boolean).join(' · '));
     if (w.magazine == null && w.spareMags != null) add(L('예비 탄창', 'Spare magazines'), num(w.spareMags), L('개', ''));
   }

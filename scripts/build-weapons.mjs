@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { matchKoreanNames } from './fetch-weapons-source.mjs';
 import { infoboxExtras, infoboxDisagreements, reviewedConflicts } from './weapon-infobox.mjs';
 import { buildPersonalProfiles } from './personal-profiles.mjs';
-import { playerDetails, variantDisplayName, modeDetails, throwChoices, actionDetails, MEASURED, GAME_VALUES } from './personal-display.mjs';
+import { playerDetails, variantDisplayName, modeDetails, throwChoices, actionDetails, heatsinkHeat, MEASURED, GAME_VALUES } from './personal-display.mjs';
+import * as weaponAttachmentData from '../dist/data/weapon-attachments.js';
 
 const root = new URL('../', import.meta.url);
 const read = async path => JSON.parse(await readFile(new URL(path, root), 'utf8'));
@@ -19,6 +20,7 @@ export const gameWeaponName = code => {
   return key ? { name: gameNames.strings.names[key], game: key, build: gameNames.build } : null;
 };
 const koreanSource = await read('db/source/korean_names.json');
+const gameWeaponSheet = await read('db/source/game_sheets/weapons.json');
 const data = source.data;
 // The datamine sometimes renames a weapon's attack reference without renaming the
 // record it points to (revision 139350: P-34 BREACHER refers to "P-34_BREACHER_E",
@@ -363,6 +365,7 @@ const personalWeapons = siteWeapons.map(weapon => ({
   ...(weapon.warmUp != null ? { warmUp: weapon.warmUp } : {}),
   // In-game measurements over the wiki values, on the site only (db/weapons.js keeps the wiki).
   ...MEASURED[weapon.id],
+  ...heatsinkHeat({ ...weapon, ...MEASURED[weapon.id] }, gameWeaponSheet, weaponAttachmentData),
   image: parseInfobox(pagesSource.pages[weapon.en].wikitext).image?.replace(/\{\{\s*PAGENAME\s*\}\}/gi, weapon.en) || null,
   sourceRevision: pagesSource.pages[weapon.en].revision,
   variants: weapon.variants.map((variant, index) => ({ ...pick(variant, ['id', 'name', ...perHitFields]), displayName: variantDisplayName(weapon, variant, index) })),

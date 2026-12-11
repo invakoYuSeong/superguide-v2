@@ -1367,9 +1367,10 @@ export const personalWeapons = [
     fuseOptions: [],
     playerNotes: [],
     traitTags: ['one-handed'],
-    extraStats: [
-      { label: '고용량 방열판', value: 6.7, unit: '초', caption: '과열까지 · 90발', after: 'ammo' },
-      { label: '고효율 방열판', value: 5.4, unit: '초', caption: '과열까지 · 73발', after: 'ammo' },
+    heatsinkHeat: [
+      { name: 'Standard Heatsink', ko: '표준 방열판', seconds: 4.6, shots: 62 },
+      { name: 'High Capacity Heatsink', ko: '고용량 방열판', seconds: 6.7, shots: 90 },
+      { name: 'High Dissipation Heatsink', ko: '고효율 방열판', seconds: 5.4, shots: 73 },
     ],
     image: 'LAS-12 Sai Primary Render.png',
     sourceRevision: 141912,
@@ -1950,6 +1951,11 @@ export const personalWeapons = [
     playerNotes: ['표시 피해는 빔이 1초 동안 닿는 기준입니다. 한 발의 피해나 처치 탄수로 환산하지 않습니다.', '불붙거나 가스에 노출된 뒤 이어지는 지속 피해는 처치 탄수에 더하지 않습니다.'],
     traitTags: [],
     warmUp: 0.25,
+    heatsinkHeat: [
+      { name: 'Standard Heatsink', ko: '표준 방열판', seconds: 8, shots: null },
+      { name: 'High Capacity Heatsink', ko: '고용량 방열판', seconds: 12, shots: null },
+      { name: 'High Dissipation Heatsink', ko: '고효율 방열판', seconds: 4.8, shots: null },
+    ],
     image: 'LAS-5 Scythe Primary Render.png',
     sourceRevision: 141916,
     variants: [],

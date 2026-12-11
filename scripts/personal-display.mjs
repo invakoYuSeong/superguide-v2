@@ -217,9 +217,6 @@ export const EXTRA_STATS = {
   torcher: [{ label: '연속 분사', value: 12.4, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
   crisper: [{ label: '연속 분사', value: 6.1, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
   stoker: [{ label: '연속 분사', value: 6.1, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '하부 화염방사기 · 첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
-  // Measured in game by the HD2 project (2026-11-28 and 11-29; user decision 2026-11-29: numbers
-  // the site has no field for go in the stats area). Sai: from 0 heat, firing nonstop, by heat sink.
-  sai: [{ label: '고용량 방열판', value: 6.7, unit: '초', caption: '과열까지 · 90발', after: 'ammo' }, { label: '고효율 방열판', value: 5.4, unit: '초', caption: '과열까지 · 73발', after: 'ammo' }],
   'missile-pistol': [{ label: '최대 사거리', value: 200, unit: 'm', caption: '맞지 않으면 3초 뒤 폭발', after: 'reach' }],
   breacher: [{ label: '지연 폭발', value: 6, unit: '초', caption: '쏜 뒤 붙은 탄이 터질 때까지', after: 'damage' }],
   // In-game measurement, current build, 2026-11-28: five blasts exactly 2.00 s apart in all nine records, each 3-8 m from the
@@ -303,6 +300,35 @@ export const GAME_VALUES = {
   crysknife: { direct: 188, durable: 98, ap: 3, apAll: [3, 0, 0, 0], demolition: 10, stun: 25, push: 30, delivery: 'melee' },
   hive: { fuse: 2, fuseType: 'timed' },
 };
+
+// Overheating with each heat sink of a weapon's attachment table (user request 2026-12-12: the Sai, the Scythe), shown in
+// one cell. From the game sheet's heat values (db/source/game_sheets/weapons.json, the weapon's row with the Standard
+// Heatsink fitted) and each heat sink's changes in the attachment table (overheat point, heat per shot, cooling): a beam
+// heats by its heat a second (the sheet's own time to overheat is the overheat point over it); a gun gains its heat per
+// shot less what cools between two shots, counted in whole shots. The default heat sink keeps the weapon's own value.
+// The Shear's heat sinks are its tabs instead (modeDetails).
+const round1 = value => Math.round(value * 10 + 1e-9) / 10;
+// Measured in game (2026-11-28 and 11-29, user decision 2026-11-29; once cells of their own): the Sai from 0 heat, firing
+// nonstop. They go before the computed values.
+const MEASURED_SINKS = { sai: { 'High Capacity Heatsink': { seconds: 6.7, shots: 90 }, 'High Dissipation Heatsink': { seconds: 5.4, shots: 73 } } };
+export function heatsinkHeat(weapon, sheet, attachments) {
+  const list = (attachments.weaponAttachments[weapon.id] ?? []).map(item => ({ ...item, part: attachments.attachmentParts[item.part] }))
+    .filter(item => item.part.slot === 'magazine' && / Heatsink$/.test(item.part.name));
+  if (list.length < 2 || weapon.id === 'shear') return {};
+  const row = sheet.무기.find(r => r.코드 === weapon.code && r.열 && (r.기본_부착물 ?? []).includes('표준 방열판'));
+  if (!row) throw new Error(`${weapon.id}: no game sheet heat row with the Standard Heatsink`);
+  const heat = row.열, rpm = row.분당_발사?.[0];
+  const one = item => {
+    const measured = MEASURED_SINKS[weapon.id]?.[item.part.name];
+    if (measured) return measured;
+    if (item.level === 1 && item.cost === 0) return { seconds: weapon.heatCapacity.seconds, shots: weapon.heatCapacity.shots };
+    const e = item.part.effects ?? {}, overheat = e.overheat ?? heat.과열_온도;
+    if (heat.초당_열 > 0) return { seconds: round1(overheat / heat.초당_열), shots: null };
+    const gap = 60 / rpm, shots = Math.floor(overheat / ((e.heatPerShot ?? heat.발사당_열) - (e.cooldown ?? heat.초당_냉각) * gap));
+    return { seconds: round1(shots * gap), shots };
+  };
+  return { heatsinkHeat: list.map(item => ({ name: item.part.name, ...(item.part.ko ? { ko: item.part.ko } : {}), ...one(item) })) };
+}
 
 // Wiki infobox traits shown as badges on the gear page, in this order.
 // Charged before it fires though the wiki lists no Chargeup trait (user request 2026-11-30).
