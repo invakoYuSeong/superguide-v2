@@ -160,7 +160,7 @@ function traitChips(w, { detail = false } = {}) {
   // Selectable firing modes only: variants are damage components (an impact
   // and its delayed explosion), not modes the player switches between.
   const modes = personalProfiles[w.id]?.modes.length ?? 0;
-  if (modes > 1) list.push(chip('trait', L(`모드 ${modes}`, `${modes} modes`)));
+  if (modes > 1) list.push(chip('trait', byMagazine(w) ? L(`부착물 ${modes}`, `${modes} attachments`) : L(`모드 ${modes}`, `${modes} modes`)));
   return list;
 }
 
@@ -329,10 +329,14 @@ function detailRows(w) {
   if (heat) {
     // A beam that warms up before it fires (wiki page text: Scythe 0.3 s, Dagger 0.25 s; user request 2026-11-26).
     const warm = w.warmUp != null ? L(` · 발사 전 예열 ${num(w.warmUp)}초`, ` · ${num(w.warmUp)} s warm-up before firing`) : '';
-    const heatsinks = (w.magazine == null && w.spareMags != null ? L(`예비 방열판 ${num(w.spareMags)}개`, `${num(w.spareMags)} spare heatsinks`) : L('방열판 교체로 재장전', 'Reload by swapping the heatsink')) + warm;
+    // The Shear's heat sink is its magazine attachment: its spare heat sinks get a cell of their own, in each
+    // attachment's tab (user request 2026-12-11).
+    const ownSpare = w.parts && w.magazine == null && w.spareMags != null;
+    const heatsinks = (ownSpare ? '' : w.magazine == null && w.spareMags != null ? L(`예비 방열판 ${num(w.spareMags)}개`, `${num(w.spareMags)} spare heatsinks`) : L('방열판 교체로 재장전', 'Reload by swapping the heatsink')) + warm;
     // A count of shots (Talon): only that many in a row overheats it; fewer, and it cools down between them.
     if (w.heatCapacity.seconds == null && w.heatCapacity.shots != null) add(L('과열까지', 'Until overheat'), num(w.heatCapacity.shots), L('발', ' shots'), L('연달아 쏠 때 · ', 'Firing nonstop · ') + heatsinks);
     else add(L('과열까지', 'Until overheat'), w.heatCapacity.seconds != null ? num(w.heatCapacity.seconds) : w.heatCapacity.raw, w.heatCapacity.seconds != null ? s : '', w.heatCapacity.shots ? L(`약 ${w.heatCapacity.shots}발 · `, `About ${w.heatCapacity.shots} shots · `) + heatsinks : heatsinks);
+    if (ownSpare) add(L('예비 탄창', 'Spare magazines'), num(w.spareMags), L('개', ''), L('방열판 · 최대 보유', 'Heatsinks · maximum carried'));
   }
   // A bolt or pump worked after every shot (wiki firing_modes, user request 2026-11-26) is why the rate is low.
   const cycle = { bolt: L(' · 쏠 때마다 볼트를 당겨 한 발씩 장전', ' · the bolt is worked after every shot'), pump: L(' · 쏠 때마다 펌프를 당겨 한 발씩 장전', ' · the pump is worked after every shot') }[w.action] ?? '';
@@ -440,8 +444,35 @@ function modeView(w, m) {
   return { ...w, dot: null, ...(m.id === 'underbarrel' ? GUN_FIELDS : {}), ...own, ...extra };
 }
 
+// An attachment's attacks as tabs of its key stats (the Shear: its beam and the burst when it fully overheats; user
+// request 2026-12-11, as the Airburst Rocket Launcher's missile and bomblets): each tab its own damage, penetration
+// and effect cells. The tabs sit on the right of the key stats title (user request 2026-12-11).
+function partViews(stats, w) {
+  const beam = w.variants.find(v => v.id === stats.parts.beam), burst = w.variants.find(v => v.id === stats.parts.burst);
+  const beamView = { ...stats, apAll: beam.apAll };
+  const burstView = { direct: burst.direct, durable: burst.durable, ap: burst.ap, apAll: burst.apAll, splash: burst.splash, splashAp: burst.splashAp,
+    radius: burst.radius, innerRadius: burst.innerRadius, pellets: 1, delivery: burst.delivery, damageKind: burst.damageKind };
+  const parts = [
+    ['beam', L('광선', 'Beam'), statsWithEffects(beamView, { variants: [beam] })],
+    ['burst', L('과열 폭발', 'Overheat burst'), html`${statsWithEffects(burstView, { variants: [burst] })}${blastFigure(burstView, null, `gear/${w.id}`)}`],
+  ];
+  return parts;
+}
+const partButtons = parts => html`<div class="segmented" role="group" aria-label="${L('공격 선택', 'Attack')}">${parts.map(([id, name], i) => html`<button type="button" data-part="${id}" aria-pressed="${String(!i)}">${name}</button>`)}</div>`;
+const partPanels = parts => parts.map(([id, , content], i) => html`<div class="variant-panel" data-part-panel="${id}" ${i ? raw('hidden') : ''}>${content}</div>`);
+// The part buttons switch only their own block: the attachment's panel, or its column in full screen.
+globalThis.document?.addEventListener('click', event => {
+  const pick = event.target.closest?.('[data-part]');
+  const group = pick?.closest('[data-variant-panel], .item-detail-mode');
+  if (!group) return;
+  for (const button of group.querySelectorAll('[data-part]')) button.setAttribute('aria-pressed', String(button === pick));
+  for (const panel of group.querySelectorAll('[data-part-panel]')) panel.hidden = panel.dataset.partPanel !== pick.dataset.part;
+});
+
 function modeStats({ mode, stats }, w) {
   if (!stats) return html`<p class="variant-note">${mode.unsupported}</p>`;
+  // Full screen: no key stats title in a column, so the tabs get a row of their own, on the right.
+  if (stats.parts) { const parts = partViews(stats, w); return html`<div class="variant-tabs part-tabs-row">${partButtons(parts)}</div>${partPanels(parts)}`; }
   return html`${statsWithEffects(stats, w)}${blastFigure(stats, null, `gear/${w.id}`)}
     ${stats.modeNotes?.length ? html`<ul class="notes">${stats.modeNotes.map(note => html`<li>${note}</li>`)}</ul>` : ''}`;
 }
@@ -451,10 +482,19 @@ function modeStats({ mode, stats }, w) {
 // one of these is picked.
 const NO_RECOIL_SIM = ['underbarrel', 'all-barrels', 'volley', 'total'];
 
+// A weapon whose choices are magazine attachments (the Shear) names them so (user decision 2026-12-11); the others'
+// are firing modes.
+const byMagazine = w => personalProfiles[w.id]?.modesAre === 'magazine';
+const modeTitle = w => byMagazine(w) ? L('탄창 부착물', 'Magazine attachment') : L('발사 모드', 'Firing mode');
+
 // Modes the player switches between get tabs in the compact panel.
 function modeTabs(w, modes, current) {
-  return html`<div class="variant-tabs"><h3>${L('발사 모드', 'Firing mode')}</h3><div class="segmented" role="group" aria-label="${L('모드 선택', 'Mode')}">${modes.map(({ mode }) => html`<button type="button" data-variant="${mode.id}" aria-pressed="${String(mode === current)}">${modeIcon(`gear/${w.id}`, mode.id)}${mode.name}</button>`)}</div></div>
-    ${modes.map(entry => itemVariantPanel(entry.mode.id, current.id, modeStats(entry, w)))}`;
+  return html`<div class="variant-tabs"><h3>${modeTitle(w)}</h3><div class="segmented" role="group" aria-label="${byMagazine(w) ? L('부착물 선택', 'Attachment') : L('모드 선택', 'Mode')}">${modes.map(({ mode }) => html`<button type="button" data-variant="${mode.id}" aria-pressed="${String(mode === current)}">${modeIcon(`gear/${w.id}`, mode.id)}${mode.name}</button>`)}</div></div>
+    ${modes.map(entry => {
+      if (!entry.stats?.parts) return itemVariantPanel(entry.mode.id, current.id, modeStats(entry, w));
+      const parts = partViews(entry.stats, w);
+      return itemVariantPanel(entry.mode.id, current.id, partPanels(parts), partButtons(parts));
+    })}`;
 }
 
 // Customization (primary weapons): every attachment per slot with its unlock level,
@@ -609,7 +649,7 @@ export function weaponDetail(w, { header = null, titleId = 'sheet-title', varian
   let stats;
   if (modeDetails.length) {
     const byMode = expanded
-      ? detailModeList(L('발사 모드', 'Firing mode'), modeDetails.map(entry => ({ name: html`${modeIcon(`gear/${w.id}`, entry.mode.id)}${entry.mode.name}`, content: modeStats(entry, w) })))
+      ? detailModeList(modeTitle(w), modeDetails.map(entry => ({ name: html`${modeIcon(`gear/${w.id}`, entry.mode.id)}${entry.mode.name}`, content: modeStats(entry, w) })))
       : modeTabs(w, modeDetails, current);
     stats = byMode;
   } else {
