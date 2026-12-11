@@ -70,13 +70,13 @@ for (const side of factionSides) ok(await exists(side.icon), `missing faction ic
 // --- Cross references ----------------------------------------------------------------
 const byId = new Map(stratagems.map(item => [item.id, item]));
 // The Portable Hellbomb (a backpack) is listed among the weapons not calculated, as the Stone Burner (2026-12-09).
-for (const id of [...Object.keys(weaponProfiles), ...Object.keys(unsupportedWeapons)]) ok(byId.get(id)?.category === 'support' || id === 'portable-hellbomb', `${id}: combat weapon is a support stratagem`);
+for (const id of [...Object.keys(weaponProfiles), ...Object.keys(unsupportedWeapons)]) ok(['support', 'belt'].includes(byId.get(id)?.category) || id === 'portable-hellbomb', `${id}: combat weapon is a support weapon or utility item stratagem`);
 for (const id of Object.keys(demolitionProfiles)) ok(byId.has(id), `${id}: demolition profile has a stratagem`);
 for (const guide of factionGuides) for (const unit of guide.units) for (const choice of unit.weapons) {
   const pick = factionLoadouts[unit.enemy].find(item => item.weapon === choice);
   ok(pick?.label && pick.note, `${unit.enemy}/${choice}: editorial label and note`);
   // Calculated picks are support weapons; other stratagems come only as advice (Dragonroach and Hive Lord guide).
-  ok(byId.get(choice.split(':')[0])?.category === 'support' || pick?.adviceOnly && byId.has(choice), `${choice}: faction picks are support weapons, or stratagems as advice`);
+  ok(['support', 'belt'].includes(byId.get(choice.split(':')[0])?.category) || pick?.adviceOnly && byId.has(choice), `${choice}: faction picks are support weapons, or stratagems as advice`);
   const result = recommend(unit, choice);
   // A pick with no aim point takes the quickest route, and one on an enemy with no fatal part the cumulative one.
   const anyAim = !pick.targets.some(Boolean) || result.route?.accumulated;

@@ -16,7 +16,7 @@ import { ignitionOf } from '../../data/enemy-ignition.js';
 import { enemyGameStats, helldiverStats } from '../../data/game-catalog.js';
 import { difficultyIcons } from '../../data/difficulty-icons.js';
 import { factionGuides } from '../../data/faction-data.js';
-import { stratagems, stratagemById } from '../../core/catalog.js';
+import { stratagems, stratagemById, isCarried } from '../../core/catalog.js';
 import { solveMatchup, withHitAssumption, spearCannotLock, partPool, isFatal, FATAL, explosionsOf, ROUTE_DISTANCES } from '../../core/combat.js';
 import { blastZoneIds } from '../../data/blast-zone-ids.js';
 import { compareAttacks } from '../../core/compare.js';
@@ -34,7 +34,7 @@ import { modeIcon } from '../mode-icons.js';
 const FACTIONS = ['테르미니드', '오토마톤', '일루미닛'];
 const DEFAULT_ENEMY = 'charger';
 // Support weapons, and the stratagems listed as not calculated (the carried charges, user request 2026-12-09).
-const supportWeapons = stratagems.filter(item => (item.category === 'support' && weaponProfiles[item.id]) || unsupportedWeapons[item.id]);
+const supportWeapons = stratagems.filter(item => (isCarried(item) && weaponProfiles[item.id]) || unsupportedWeapons[item.id]);
 const GROUPS = [
   { id: 'support', name: L('지원 무기', 'Support'), link: id => `#/arsenal/${id}`, linkLabel: L('도감에서 보기', 'Open in Stratagems') },
   { id: 'primary', name: L('주무기', 'Primary'), link: id => `#/gear/${id}`, linkLabel: L('장비에서 보기', 'Open in Gear') },

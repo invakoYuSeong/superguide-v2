@@ -22,6 +22,9 @@ const structureById = new Map(structures.map(item => [item.id, item]));
 export const usesBackpack = item => item.category === 'backpack' || Boolean(item.tags?.includes('배낭 필요'));
 export const antiTank = item => Math.max(item.ap ?? -1, item.splashAp ?? -1) >= ANTI_TANK_AP;
 const isSupport = item => item.category === 'support';
+// The Combat Belt holds two Utility Items (game 8.0.0, user decision 2026-12-11); the C4 Pack also takes the backpack slot.
+const BELT_SLOTS = 2;
+const isBelt = item => item.category === 'belt';
 const isVehicle = item => item.category === 'vehicle';
 export function destroys(structure, id) {
   const profile = demolitionProfiles[id] || gearProfiles[id];
@@ -34,6 +37,7 @@ export function loadoutProblems(items, factionId) {
   const st = items.filter(item => PICKS.includes(item));
   if (st.filter(isSupport).length !== 1) problems.push('support');
   if (st.filter(usesBackpack).length > 1) problems.push('backpack');
+  if (st.filter(isBelt).length > BELT_SLOTS) problems.push('belt');
   if (st.filter(isVehicle).length > 1) problems.push('vehicle');
   if (!items.some(antiTank)) problems.push('anti-tank');
   const spawner = structureById.get(SPAWNERS[factionId]);
@@ -60,6 +64,7 @@ export function randomLoadout(factionId, { random = Math.random, allowed = null,
   const unavoidable = new Set([
     ...(pinned.filter(isSupport).length > 1 ? ['support'] : []),
     ...(pinned.filter(usesBackpack).length > 1 ? ['backpack'] : []),
+    ...(pinned.filter(isBelt).length > BELT_SLOTS ? ['belt'] : []),
     ...(pinned.filter(isVehicle).length > 1 ? ['vehicle'] : []),
   ]);
   const supports = PICKS.filter(item => isSupport(item) && ok(item));
@@ -77,6 +82,7 @@ export function randomLoadout(factionId, { random = Math.random, allowed = null,
         const next = [...st.filter(Boolean), item];
         if (next.filter(usesBackpack).length > Math.max(1, pinned.filter(usesBackpack).length)) continue;
         if (next.filter(isVehicle).length > Math.max(1, pinned.filter(isVehicle).length)) continue;
+        if (next.filter(isBelt).length > Math.max(BELT_SLOTS, pinned.filter(isBelt).length)) continue;
         pick = item;
       }
       if (!pick) return null;
