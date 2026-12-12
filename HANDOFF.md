@@ -1,6 +1,6 @@
 # 인수인계
 
-2026-12-13 · Codex · `master`의 `19a5cfe`에서 시작한 전체 점검. 검증 후 로컬 커밋까지만 진행했다. 공개 요청은 없었다.
+2026-12-13 · Codex · 전체 점검 변경은 `2852344`다. 사용자 요청에 따라 `codex/guide-maintenance-audit`에서 `master`로 PR을 만들어 병합한다. 배포 결과는 GitHub Actions의 Deploy GitHub Pages에서 확인한다.
 
 ## 끝난 일
 
