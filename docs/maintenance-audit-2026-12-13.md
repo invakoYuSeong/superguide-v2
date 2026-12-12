@@ -113,8 +113,29 @@
 
 - 출시된 87쪽 가운데 78쪽은 3열 5행, 구판을 유지한 9쪽은 5열 3행이다. 각 쪽이 빈칸과 겹침 없이 채워지는지 검사한다. 패턴의 잘못된 개별 링크, 바뀐 이름, 그림 경로도 정리했다.
 - [고막 보호](https://helldivers.wiki.gg/wiki/Protect_Eardrums)는 채권 55와 개별 문서 50이 다르다. [대기](https://helldivers.wiki.gg/wiki/Signal:_Hold)·[침묵](https://helldivers.wiki.gg/wiki/Signal:_Silence)·[그룹 형성](https://helldivers.wiki.gg/wiki/Signal:_Group_Up)은 채권에서 각각 1·2·3쪽 20인데 개별 문서는 모두 3쪽 50이다. 채권 내 배치·목록과 합계를 우선했다. [카스텔란 그린](https://helldivers.wiki.gg/wiki/Castellans_Green_Pattern) 엑소슈트는 개별 표만 1쪽이며 본문과 채권은 3쪽이므로 3쪽으로 두었다.
-- 28개 중 전체 메달 합계를 확정한 26개만 더하면 19,521이다. [견고한 참호 사단](https://helldivers.wiki.gg/wiki/Entrenched_Division_Premium_Warbond)은 항목 합 892와 표 888이 달라 총액을 보류한다. [사막 군단병](https://helldivers.wiki.gg/wiki/Desert_Legionnaires_Legendary_Warbond)은 12월 15일 출시 예정으로 3쪽 22칸의 배치·가격과 FRV·탱크 패턴 및 칭호의 한국어 이름을 출시 후 다시 확인한다. 목록·상세·장비 획득처에 출시 예정임을 표시한다. 수동으로 로드아웃을 구성할 수 있지만 최신 출시 배너, 무작위 선택, 교체 추천에서는 뺀다.
-- 생성기가 남긴 미확인 42건은 보상 42개 누락을 뜻하지 않는다. 미출시 가격 22개, 배치 3쪽, 해금 조건 누락 11개·불일치 3개, 전체 가격 누락·불일치 각 1개, 크레딧 표기 1개다.
+- 출시된 27개 채권의 전체 메달 합계는 20,413이다. [견고한 참호 사단](https://helldivers.wiki.gg/wiki/Entrenched_Division_Premium_Warbond)은 요약 표에 888로 적혀 있지만 두 보상 목록과 사용자 확인이 일치해 892메달(172 + 328 + 392)을 적용했다. 2쪽 해금은 125, 3쪽은 245, 전체 페이지 해금은 370이다. [사막 군단병](https://helldivers.wiki.gg/wiki/Desert_Legionnaires_Legendary_Warbond)은 12월 15일 출시 예정으로 3쪽 22칸의 배치·가격과 FRV·탱크 패턴 및 칭호의 한국어 이름을 출시 후 다시 확인한다. 목록·상세·장비 획득처에 출시 예정임을 표시한다. 수동으로 로드아웃을 구성할 수 있지만 최신 출시 배너, 무작위 선택, 교체 추천에서는 뺀다.
+- ‘일부 미확인’ 표시는 출시된 27개 채권에서 모두 해소했다. 출시 예정인 사막 군단병만 보상 가격 22개, 배치 3쪽, 해금 조건 2곳, 전체 메달과 슈퍼 크레딧 표기까지 29건을 재확인한다.
+
+### 페이지 해금 조건 보완
+
+단위는 메달이다. 화살표는 수정 전후를 나타낸다. ‘전체 페이지 해금’은 위키 요약의 `all-pages` 값이다. 각 쪽에는 그 쪽의 `spent_to_unlock` 값을 쓰고, 비어 있을 때만 [채권별 보완 자료](../db/source/warbond_page_unlocks.json)를 사용한다. 빈칸을 전체 해금값으로 채우거나 각 쪽의 값을 더해 전체 해금값을 추정하지 않는다.
+
+| 채권 | 2쪽 | 3쪽 | 전체 페이지 해금 | 페이지별 참고 자료 |
+| --- | ---: | ---: | ---: | --- |
+| 외계 전문가 | 미확인 → 165 | 220 | 220 | [Liberation Method](https://liberationmethod.com/information/warbonds/exo-experts) |
+| 견고한 참호 사단 | 미확인 → 125 | 370 → 245 | 370 | [Liberation Method](https://liberationmethod.com/information/warbonds/entrenched-division) · [GamesRadar+](https://www.gamesradar.com/games/third-person-shooter/helldivers-2-entrenched-division-warbond/) |
+| 의장의 달인 | 미확인 → 95 | 230 | 230 | [Liberation Method](https://liberationmethod.com/information/warbonds/masters-of-ceremony) · [GamesRadar+](https://www.gamesradar.com/games/third-person-shooter/helldivers-2-masters-of-ceremony-warbond/) |
+| 자유의 종복 | 미확인 → 95 | 230 | 230 | [Liberation Method](https://liberationmethod.com/information/warbonds/servants-of-freedom) · [GamesRadar+](https://www.gamesradar.com/games/third-person-shooter/helldivers-2-servants-of-freedom-warbond/) |
+| 도시 전설 | 미확인 → 160 | 250 | 250 | [Liberation Method](https://liberationmethod.com/information/warbonds/urban-legends) · [GamesRadar+](https://www.gamesradar.com/games/third-person-shooter/helldivers-2-urban-legends-warbond/) |
+| 진리의 집행자 | 미확인 → 90 | 250 | 250 | [Liberation Method](https://liberationmethod.com/information/warbonds/truth-enforcers) · [GamesRadar+](https://www.gamesradar.com/games/third-person-shooter/helldivers-2-truth-enforcers-warbond/) |
+| 카스텔란의 신조 | 미확인 → 105 | 210 | 210 | [GameTruth](https://www.gametruth.com/guides/helldivers-2-castellans-creed-warbond-guide/) · [KeenGamer](https://www.keengamer.com/articles/guides/helldivers-2-warhammer-40k-warbond-guide-best-weapons-and-armors/) |
+| 정의로운 망령 | 미확인 → 105 | 175 | 175 | [Liberation Method](https://liberationmethod.com/information/warbonds/righteous-revenants) |
+| 민주적 궤도 강하 타격대 | 미확인 → 135 | 280 | 280 | [Liberation Method](https://liberationmethod.com/information/warbonds/obedient-democracy-support-troopers) |
+| 철갑의 민주주의 | 135 | 미확인 → 225 | 미확인 → 360 | [Liberation Method](https://liberationmethod.com/information/warbonds/ironclad-democracy) |
+| 공성 파괴자 | 165 | 미확인 → 210 | 미확인 → 375 | [Liberation Method](https://liberationmethod.com/information/warbonds/siege-breakers) |
+| 존재하지 않는 부대 | 145 | 미확인 → 215 | 미확인 → 360 | [Liberation Method](https://liberationmethod.com/information/warbonds/redacted-regiment) |
+
+2쪽 9개와 3쪽 4개를 수정했다. 이외 8개 채권의 3쪽은 표시 수치가 같아도 이제 개별 페이지 근거를 사용한다. 철갑의 민주주의·공성 파괴자·존재하지 않는 부대는 위키에 쪽별 수치와 전체 요약이 모두 있어 두 값을 각각 복원했다.
 
 ## 게임 시트와 대조한 결과
 

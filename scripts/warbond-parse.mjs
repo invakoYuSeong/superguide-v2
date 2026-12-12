@@ -224,7 +224,7 @@ export function validateWarbondRefresh(title, next, previous) {
 }
 
 /** Parses a warbond infobox and reports content discrepancies for review. */
-export function parseWarbondPage(wikitext, title) {
+export function parseWarbondPage(wikitext, title, pageUnlocks = {}) {
   const discrepancies = [];
   const flag = (record) => discrepancies.push({ warbond: title, ...record });
   // An announced warbond's page uses {{Infobox_Warbond_Unreleased}} (Desert Legionnaires, 2026-12-09).
@@ -347,25 +347,15 @@ export function parseWarbondPage(wikitext, title) {
     return { number: page.number, rawUnlock: page.rawUnlock, unlockValue: page.unlockValue, items };
   });
 
-  // Medals that must be spent in this warbond to open each page (spent_to_unlock).
-  // Page 1 is open from the start. The infobox all-pages is the threshold of the last page.
-  const last = outPages.at(-1);
-  let allPagesStatus = allPages.amount == null ? UNCONFIRMED : 'confirmed';
+  // all-pages is a separate summary, never a fallback or a veto for a page.
+  // Prefer the individual wiki field, then the reviewed guide for that page.
+  const allPagesStatus = allPages.amount == null ? UNCONFIRMED : 'confirmed';
   for (const page of outPages) {
-    page.unlock = page.number === 1 ? 0 : page.unlockValue;
-    page.unlockSource = page.number === 1 ? 'start' : page.unlockValue == null ? null : 'template';
-  }
-  if (last && last.number > 1 && allPages.amount != null) {
-    if (last.unlockValue == null) { last.unlock = allPages.amount; last.unlockSource = 'infobox'; }
-    else if (last.unlockValue !== allPages.amount) {
-      const sum = outPages.reduce((total, page) => total + (page.unlockValue ?? 0), 0);
-      flag({ page: last.number, item: null, field: 'unlock', template: last.unlockValue, infobox: allPages.amount, code: 'unlock-vs-all-pages', reason: `마지막 페이지 해금 메달(spent_to_unlock)과 인포박스 all-pages가 다릅니다.${sum === allPages.amount ? ' all-pages는 각 페이지 해금 값의 합과 같습니다.' : ''}` });
-      last.unlock = null; last.unlockSource = null; allPagesStatus = UNCONFIRMED;
-    }
-  }
-  for (const page of outPages) {
+    const fallback = pageUnlocks[page.number];
+    page.unlock = page.number === 1 ? 0 : page.unlockValue ?? fallback ?? null;
+    page.unlockSource = page.number === 1 ? 'start' : page.unlockValue != null ? 'template' : page.unlock != null ? 'guide' : null;
     page.unlockStatus = page.unlock == null ? UNCONFIRMED : 'confirmed';
-    if (page.unlock == null && page.unlockValue == null) flag({ page: page.number, item: null, field: 'unlock', template: page.rawUnlock, code: 'unlock-missing', reason: '이 페이지를 여는 데 필요한 메달 수가 위키에 없습니다.' });
+    if (page.unlock == null) flag({ page: page.number, item: null, field: 'unlock', template: page.rawUnlock, code: 'unlock-missing', reason: '이 페이지의 해금 조건을 확인하지 못했습니다.' });
   }
   for (let i = 1; i < outPages.length; i++) {
     const [a, b] = [outPages[i - 1].unlock, outPages[i].unlock];

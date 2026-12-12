@@ -98,7 +98,7 @@ export function koreanItemMatcher(namu) {
 // game name wins over the Namu Wiki one (AGENTS.md naming rule).
 // itemPages: db/source/wiki_warbond_item_pages.json `pages`, the items' own wiki pages that settle a
 // template/table cost disagreement (scripts/warbond-resolve.mjs).
-export function buildWarbonds(snapshot, koreanNames, { weapons = personalWeapons, strats = stratagems, namuItems = null, gameNames = null, itemPages = null } = {}) {
+export function buildWarbonds(snapshot, koreanNames, { weapons = personalWeapons, strats = stratagems, namuItems = null, gameNames = null, itemPages = null, unlocks = {} } = {}) {
   const koreanItem = namuItems ? koreanItemMatcher(namuItems) : null;
   const koreanMisses = [];
   const weaponByName = new Map(weapons.map(item => [normalizeName(item.en), item]));
@@ -118,7 +118,8 @@ export function buildWarbonds(snapshot, koreanNames, { weapons = personalWeapons
   const layouts = []; // pages whose tiles do not fill the board
   const out = [];
   for (const [title, page] of Object.entries(snapshot.pages)) {
-    const parsed = parseWarbondPage(page.wikitext, title);
+    const id = warbondId(title);
+    const parsed = parseWarbondPage(page.wikitext, title, unlocks[id]?.pages);
     // The title page uses [REDACTED]. Boundary Banker redirects to Boundary Banner.
     for (const page of parsed.pages) for (const item of page.items) {
       if (item.type === 'Title' && item.name === 'Redacted' && item.image === 'Redacted Title Icon.svg') item.name = '[REDACTED]';
@@ -130,7 +131,6 @@ export function buildWarbonds(snapshot, koreanNames, { weapons = personalWeapons
     if (typeof name !== 'string' || !name.trim()) throw new Error(`No Korean name for warbond "${key}" (db/source/warbond_korean_names.json)`);
     usedKorean.add(key);
     if (!parsed.tier) throw new Error(`${title}: tier unknown`);
-    const id = warbondId(title);
     const board = boardOf(parsed.tier, parsed.pages);
     // A disagreement the item's own page settles, or a name the game's own text confirms, is no longer 미확인.
     const settled = itemPages ? resolveWithItemPages(parsed, itemPages) : [];
@@ -138,7 +138,6 @@ export function buildWarbonds(snapshot, koreanNames, { weapons = personalWeapons
     for (const page of parsed.pages) for (const item of page.items) if (item.nameStatus && gameNames?.[item.name]) { delete item.nameStatus; delete item.tableName; }
     const stillOpen = ({ code, page, item, template }) => !(['cost-differs', 'page-differs'].includes(code) && [...settledKey].some(key => key.startsWith(`${page}|`) && item?.startsWith(`${key.split('|')[1]} (`)))
       && !(code === 'name-differs' && gameNames?.[template]);
-    for (const { reason, ...record } of parsed.discrepancies) if (stillOpen(record)) discrepancies.push({ warbondId: id, ...record });
     const counts = { weapons: 0, stratagems: 0 };
     const pages = parsed.pages.map(p => {
       const items = p.items.map(item => {
@@ -202,6 +201,18 @@ export function buildWarbonds(snapshot, koreanNames, { weapons = personalWeapons
     });
     // Resolving a single tile against its own page may invalidate a previously matched total.
     const resolved = pages.every(p => p.cost != null) ? pages.reduce((sum, p) => sum + p.cost, 0) : null;
+    // User confirmed 892 on 2026-12-13. Only settle the known 888 infobox
+    // mismatch while both wiki item lists and all resolved rewards still agree.
+    const confirmedTotal = id === 'entrenched-division' && parsed.totals.infobox === 888
+      && resolved === 892 && parsed.totals.template === resolved && parsed.totals.table === resolved;
+    if (confirmedTotal) {
+      parsed.totalCost = resolved;
+      parsed.totalStatus = 'confirmed';
+    }
+    for (const { reason, ...record } of parsed.discrepancies) {
+      if (confirmedTotal && record.code === 'all-items-differs') continue;
+      if (stillOpen(record)) discrepancies.push({ warbondId: id, ...record });
+    }
     if (parsed.totalCost != null && resolved !== parsed.totalCost) {
       discrepancies.push({ warbondId: id, warbond: title, page: null, item: null, field: 'all-items',
         template: parsed.totals.template, infobox: parsed.totalCost, resolved, code: 'resolved-total-differs' });
@@ -249,17 +260,19 @@ function format(value, indent = '') {
 }
 
 export async function generate() {
+  const unlocks = JSON.parse(await readFile(new URL('db/source/warbond_page_unlocks.json', root), 'utf8')).warbonds;
   const snapshot = JSON.parse(await readFile(new URL('db/source/wiki_warbonds.json', root), 'utf8'));
   const koreanNames = JSON.parse(await readFile(new URL('db/source/warbond_korean_names.json', root), 'utf8'));
   const namuItems = JSON.parse(await readFile(new URL('db/source/namu_warbond_items.json', root), 'utf8'));
   const gameNames = JSON.parse(await readFile(new URL('db/source/game_names_ko.json', root), 'utf8')).strings.warbondItems ?? {};
   const itemPages = JSON.parse(await readFile(new URL('db/source/wiki_warbond_item_pages.json', root), 'utf8')).pages;
-  const { warbonds, discrepancies, links, layouts, latestId, koreanMisses } = buildWarbonds(snapshot, koreanNames, { namuItems, gameNames, itemPages });
+  const { warbonds, discrepancies, links, layouts, latestId, koreanMisses } = buildWarbonds(snapshot, koreanNames, { namuItems, gameNames, itemPages, unlocks });
   const exports = {
     warbondsCheckedAt: snapshot.retrievedAt,
     warbondsSource: {
       source: snapshot.source, site: 'https://helldivers.wiki.gg/', license: 'CC BY-NC-SA 4.0',
       licenseUrl: 'https://creativecommons.org/licenses/by-nc-sa/4.0/', file: 'db/source/wiki_warbonds.json',
+      pageUnlocksFile: 'db/source/warbond_page_unlocks.json',
       koreanNamesFile: 'db/source/warbond_korean_names.json',
       koreanItemNamesFile: 'db/source/namu_warbond_items.json', // tile `ko`: Korean names of cosmetics and boosters (fallback)
       gameNamesFile: 'db/source/game_names_ko.json', // tile `ko` from the game's own strings first
