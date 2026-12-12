@@ -85,8 +85,12 @@ eq(parsed.totals, { infobox: 48, template: 48, table: 49 }, 'totals: template ma
 const badTotal = parseWarbondPage(sample.replace('Medals|48', 'Medals|60').replace('SC|150', 'SC|300').replace('Medals|40}}', 'Medals|50}}'), 'Bad Premium Warbond');
 ok(badTotal.totalCost === null && badTotal.totalStatus === UNCONFIRMED, 'all-items mismatch is unconfirmed');
 ok(badTotal.creditClaim === null && badTotal.creditClaimStatus === UNCONFIRMED, 'credit-claim mismatch is unconfirmed');
-ok(badTotal.allPages === null && badTotal.pages[2].unlock === null, 'all-pages vs last page unlock mismatch is unconfirmed');
-eq(badTotal.discrepancies.filter(d => ['all-items-differs', 'credit-claim-differs', 'unlock-vs-all-pages'].includes(d.code)).length, 3, 'each total mismatch is reported');
+eq([badTotal.allPages, badTotal.pages[2].unlock], [50, 40], 'summary and individual unlocks can differ');
+eq(badTotal.discrepancies.filter(d => ['all-items-differs', 'credit-claim-differs'].includes(d.code)).length, 2, 'reward and credit mismatches are still reported');
+const noLast = parseWarbondPage(sample.replace('spent_to_unlock = 40', 'spent_to_unlock = Unknown'), 'Incomplete');
+eq([noLast.allPages, noLast.pages[2].unlock], [40, null], 'a missing page cost never inherits all-pages');
+const supplemented = parseWarbondPage(sample, 'Reviewed', { 2: 12, 3: 30 });
+eq(supplemented.pages.map(p => [p.unlock, p.unlockSource]), [[0, 'start'], [12, 'guide'], [40, 'template']], 'only missing page costs use the guide');
 ok(parseWarbondPage(sample.replace('|cost={{Currency|SC|1,000}}', '|type = Standard\n|cost=Free'), 'Helldivers Mobilize Warbond').tier === 'standard', 'type=Standard → standard tier, Free price');
 eq(parseTableRows('{|class="wikitable"\n!h\n|-\n|[[File:a.png|link=]]||Still Standing||[[Title]]||{{Currency|Medals|20|notext}}\n|}').map(r => [r.name, r.type, r.cost, r.link]), [['Still Standing', 'Title', 20, null]], 'plain-text table rows');
 
@@ -123,6 +127,21 @@ const { english } = await import('../dist/i18n/en.js');
 eq(english['외계 전문가'], 'Exo Experts', 'Exo Experts has English in the dictionary');
 ok(!Object.hasOwn(english, '외계 전문가(오역)'), 'the old "(오역)" name is gone from the dictionary');
 eq(warbonds.length, 28, '28 warbonds generated');
+const unlockData = JSON.parse(await readFile(new URL('db/source/warbond_page_unlocks.json', root), 'utf8')).warbonds;
+for (const [id, { pages, sources }] of Object.entries(unlockData)) {
+  const bond = warbonds.find(w => w.id === id);
+  ok(bond && !bond.unreleased && sources.length && sources.every(url => url.startsWith('https://')), id + ': reviewed unlocks have sources');
+  for (const [n, cost] of Object.entries(pages)) {
+    ok(Number.isInteger(cost) && cost > 0 && bond.pages[n - 1]?.unlock === cost, id + ': recheck page ' + n + ' against its sources');
+  }
+}
+for (const [id, p2, p3, all] of [
+  ['ironclad-democracy', 135, 225, 360], ['siege-breakers', 165, 210, 375],
+  ['redacted-regiment', 145, 215, 360], ['entrenched-division', 125, 245, 370],
+]) {
+  const w = warbonds.find(item => item.id === id);
+  eq([w.pages[1].unlock, w.pages[2].unlock, w.allPages], [p2, p3, all], id + ': independent page and summary values');
+}
 for (const warbond of warbonds) {
   const title = Object.keys(snapshot.pages).find(t => warbondId(t) === warbond.id);
   ok(title && korean[baseTitle(title)] === warbond.name, `${warbond.id}: Korean name from the provided list`);
@@ -361,6 +380,10 @@ for (const [language, marker] of [['en', 'Unconfirmed'], ['ko', '미확인'], ['
   ok(String(tile(unknownItem, warbonds[0].id)).includes(`>${marker}</span>`), `${language}: unconfirmed text follows language switches without a dictionary`);
 }
 const cardsHtml = String(listContent());
+const { warbonds: cards } = await import('../dist/data/warbond-list.js');
+eq(cards.filter(w => w.unsure).map(w => w.id), ['desert-legionnaires'], 'only the preview has unresolved fields');
+eq(cardsHtml.match(/일부 미확인/g)?.length, 1, 'one preview badge in the full list');
+ok(warbonds.filter(w => !w.unreleased).every(w => w.pages.every(p => p.unlockStatus === 'confirmed')), 'all released page thresholds are known');
 eq(cardsHtml.match(/출시 예정 · /g)?.length ?? 0, warbonds.filter(w => w.unreleased).length, 'only unreleased cards show a planned date');
 for (const bond of warbonds) eq(String(detailContent(bond)).includes('출시 예정일'), !!bond.unreleased, bond.id + ': planned release in detail');
 ok(!cardsHtml.includes('srcset=') && [...cardsHtml.matchAll(/<img\b[^>]*>/g)].every(([img]) => img.includes('loading="lazy"')), 'cards use one image file and lazy loading');
