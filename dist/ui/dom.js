@@ -27,11 +27,15 @@ const piece = (value, shown = true) => {
   return escape(shown ? T(value) : value);
 };
 const READABLE = /\s(?:aria-label|aria-valuetext|title|alt|placeholder)=["'][^"']*$/;
+// A false branch normally emits no markup. In an ARIA state attribute an
+// empty string loses the distinction between an unpressed and a plain button.
+const ARIA_STATE = /\saria-(?:pressed|checked|selected|expanded|current|hidden|disabled|busy)=["']$/;
 const shownAt = out => { const open = out.lastIndexOf('<'); return open <= out.lastIndexOf('>') || READABLE.test(out.slice(open)); };
 export const html = (strings, ...values) => {
   let out = strings[0];
   for (let i = 0; i < values.length; i++) {
-    out += piece(values[i], shownAt(out)) + strings[i + 1];
+    const value = values[i] === false && ARIA_STATE.test(strings[i]) ? 'false' : values[i];
+    out += piece(value, shownAt(out)) + strings[i + 1];
   }
   return new Safe(out);
 };

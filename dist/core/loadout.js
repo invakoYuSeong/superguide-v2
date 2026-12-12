@@ -59,7 +59,7 @@ function normalize(loadout = {}) {
   const seen = new Set();
   result.stratagems = Array.from({ length: 4 }, (_, index) => {
     const id = ids[index];
-    if (!stratagemById.has(id) || seen.has(id)) return '';
+    if (!stratagemById.has(id) || stratagemById.get(id).category === 'mission' || seen.has(id)) return '';
     seen.add(id); return id;
   });
   result.faction = loadoutFactions.some(f => f.id === (loadout.faction ?? loadout.f)) ? loadout.faction ?? loadout.f : 'terminid';

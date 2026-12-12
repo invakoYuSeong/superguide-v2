@@ -1,7 +1,7 @@
 {
  "source": "https://helldivers.wiki.gg/wiki/Attachments",
  "license": "CC BY-NC-SA 4.0",
- "retrievedAt": "2026-11-09",
+ "retrievedAt": "2026-12-12",
  "code": {
   "Template:Attachments Table": {
    "source": "https://helldivers.wiki.gg/wiki/Template:Attachments_Table",
@@ -10,25 +10,25 @@
   },
   "Module:Weapon Attach": {
    "source": "https://helldivers.wiki.gg/wiki/Module:Weapon_Attach",
-   "revision": 140520,
-   "revisionTimestamp": "2026-10-25T18:30:01Z"
+   "revision": 144274,
+   "revisionTimestamp": "2026-12-11T10:52:42Z"
   },
   "Template:Infobox Attachment": {
    "source": "https://helldivers.wiki.gg/wiki/Template:Infobox_Attachment",
-   "revision": 140301,
-   "revisionTimestamp": "2026-10-25T12:15:42Z"
+   "revision": 144271,
+   "revisionTimestamp": "2026-12-11T10:41:01Z"
   },
   "Template:AttachVariant/row": {
    "source": "https://helldivers.wiki.gg/wiki/Template:AttachVariant/row",
-   "revision": 140298,
-   "revisionTimestamp": "2026-10-25T12:13:16Z"
+   "revision": 144262,
+   "revisionTimestamp": "2026-12-11T10:12:41Z"
   }
  },
  "costs": {
   "title": "Module:Weapon Attach/data weapons.json",
   "source": "https://helldivers.wiki.gg/wiki/Module:Weapon_Attach/data_weapons.json",
-  "revision": 142122,
-  "revisionTimestamp": "2026-11-07T17:23:00Z",
+  "revision": 144247,
+  "revisionTimestamp": "2026-12-11T09:46:56Z",
   "data": {
    "GL-15 EVICTOR": {
     "NO OPTICS": {
@@ -117,16 +117,32 @@
      "lvl": 1,
      "cost": "0"
     },
+    "NO ATTACHMENT": {
+     "lvl": 1,
+     "cost": "0"
+    },
     "REFLEX SIGHT": {
      "lvl": 2,
      "cost": "5,000"
+    },
+    "HALF CHOKE": {
+     "lvl": 4,
+     "cost": "3,000"
     },
     "HOLOGRAPHIC SIGHT": {
      "lvl": 7,
      "cost": "7,000"
     },
+    "FULL CHOKE": {
+     "lvl": 12,
+     "cost": "5,000"
+    },
     "REFLEX SIGHT MK2": {
      "lvl": 18,
+     "cost": "13,000"
+    },
+    "DUCKBILL": {
+     "lvl": 22,
      "cost": "13,000"
     },
     "IRON SIGHT": {
@@ -1760,6 +1776,64 @@
      "cost": "25,000"
     }
    },
+   "LAS-22 SHEAR": {
+    "2X TUBE RED DOT": {
+     "lvl": 1,
+     "cost": "0"
+    },
+    "NO UNDERBARREL": {
+     "lvl": 1,
+     "cost": "0"
+    },
+    "STANDARD HEATSINK": {
+     "lvl": 1,
+     "cost": "0"
+    },
+    "LASER SIGHT": {
+     "lvl": 1,
+     "cost": "0"
+    },
+    "REFLEX SIGHT": {
+     "lvl": 2,
+     "cost": "3,000"
+    },
+    "LASER SIGHT W/ FLASHLIGHT": {
+     "lvl": 4,
+     "cost": "5,000"
+    },
+    "1.5X TUBE RED DOT": {
+     "lvl": 6,
+     "cost": "5,000"
+    },
+    "REFLEX SIGHT MK2": {
+     "lvl": 8,
+     "cost": "5,000"
+    },
+    "ANGLED FOREGRIP": {
+     "lvl": 9,
+     "cost": "7,000"
+    },
+    "HIGH CAPACITY HEATSINK": {
+     "lvl": 13,
+     "cost": "7,000"
+    },
+    "LASER SIGHT ANGLED FOREGRIP": {
+     "lvl": 17,
+     "cost": "13,000"
+    },
+    "HOLOGRAPHIC SIGHT": {
+     "lvl": 18,
+     "cost": "7,000"
+    },
+    "4X COMBAT SCOPE": {
+     "lvl": 21,
+     "cost": "13,000"
+    },
+    "RAPID HEATSINK": {
+     "lvl": 24,
+     "cost": "25,000"
+    }
+   },
    "LAS-16 SICKLE": {
     "2X TUBE RED DOT": {
      "lvl": 1,
@@ -2510,7 +2584,7 @@
    {
     "_pageName": "1.5x Tube Red Dot",
     "type": "Optics",
-    "available_on": "AR-23A Liberator Carbine,AR-23C Liberator Concussive,SG-8P Punisher Plasma,PLAS-101 Purifier,PLAS-1 Scorcher,CB-9 Exploding Crossbow,SG-225 Breaker,SG-SG-225IE Breaker Incendiary,SG-225SP Breaker Spray&Pray,SG-451 Cookout,SG-20 Halt,SG-8 Punisher,SG-8S Slugger,JAR-5 Dominator,SMG-37 Defender,MP-98 Knight,SMG-32 Reprimand,AR-59 Suppressor,LAS-13 Trident,SG-97 Sweeper,SMG/FLAM-34 Stoker,SMG-203 Gallant,R-63CS Diligence Counter Sniper,R-4 Hyena,LAS-17 Double-Edge Sickle,LAS-5 Scythe,LAS-16 Sickle,VG-70 Variable,R-63 Diligence,R-2 Amendment,R-72 Censor,LAS-12 Sai,AR-11 Arbitrator,GL-15 Evictor,R-40 Sightliner,S-11 Speargun,MG-43 Machine Gun",
+    "available_on": "AR-23A Liberator Carbine,AR-23C Liberator Concussive,SG-8P Punisher Plasma,PLAS-101 Purifier,PLAS-1 Scorcher,CB-9 Exploding Crossbow,SG-225 Breaker,SG-SG-225IE Breaker Incendiary,SG-225SP Breaker Spray&Pray,SG-451 Cookout,SG-20 Halt,SG-8 Punisher,SG-8S Slugger,JAR-5 Dominator,SMG-37 Defender,MP-98 Knight,SMG-32 Reprimand,AR-59 Suppressor,LAS-13 Trident,SG-97 Sweeper,SMG/FLAM-34 Stoker,SMG-203 Gallant,R-63CS Diligence Counter Sniper,R-4 Hyena,LAS-17 Double-Edge Sickle,LAS-5 Scythe,LAS-16 Sickle,VG-70 Variable,R-63 Diligence,R-2 Amendment,R-72 Censor,LAS-12 Sai,AR-11 Arbitrator,GL-15 Evictor,R-40 Sightliner,S-11 Speargun,MG-43 Machine Gun,LAS-22 Shear",
     "ergonomics": "",
     "sway": "",
     "optic_range": "37.5m",
@@ -2598,7 +2672,7 @@
    {
     "_pageName": "2x Tube Red Dot",
     "type": "Optics",
-    "available_on": "BR-14 Adjudicator,AR-23 Liberator,AR-61 Tenderizer,LAS-17 Double-Edge Sickle,LAS-5 Scythe,LAS-16 Sickle,VG-70 Variable,AR/GL-21 One-Two,AR-23C Liberator Concussive,SMG-37 Defender,MP-98 Knight,SMG-72 Pummeler,AR-32 Pacifier,LAS-13 Trident,SG-97 Sweeper,SMG/FLAM-34 Stoker,SMG-203 Gallant,AR-23P Liberator Penetrator,R-36 Eruptor,R-4 Hyena,LAS-12 Sai,AR-11 Arbitrator,R-40 Sightliner,AR-23L Liberator Legacy",
+    "available_on": "BR-14 Adjudicator,AR-23 Liberator,AR-61 Tenderizer,LAS-17 Double-Edge Sickle,LAS-5 Scythe,LAS-16 Sickle,VG-70 Variable,AR/GL-21 One-Two,AR-23C Liberator Concussive,SMG-37 Defender,MP-98 Knight,SMG-72 Pummeler,AR-32 Pacifier,LAS-13 Trident,SG-97 Sweeper,SMG/FLAM-34 Stoker,SMG-203 Gallant,AR-23P Liberator Penetrator,R-36 Eruptor,R-4 Hyena,LAS-12 Sai,AR-11 Arbitrator,R-40 Sightliner,AR-23L Liberator Legacy,LAS-22 Shear",
     "ergonomics": "-1",
     "sway": "",
     "optic_range": "25m &nbsp;&bull;&nbsp; 50m &nbsp;&bull;&nbsp; 100m",
@@ -2620,7 +2694,7 @@
    {
     "_pageName": "4x Combat Scope",
     "type": "Optics",
-    "available_on": "AR-23P Liberator Penetrator,R-6 Deadeye,R-63 Diligence,R-2 Amendment,AR-23A Liberator Carbine,AR-23C Liberator Concussive,JAR-5 Dominator,AR-32 Pacifier,AR-2 Coyote,AR-59 Suppressor,SG-97 Sweeper,SMG/FLAM-34 Stoker,R-36 Eruptor,R-63CS Diligence Counter Sniper,R-72 Censor,R-4 Hyena,BR-14 Adjudicator,AR-23 Liberator,AR-61 Tenderizer,LAS-17 Double-Edge Sickle,LAS-16 Sickle,VG-70 Variable,AR/GL-21 One-Two,LAS-12 Sai,R-40 Sightliner,AR-23L Liberator Legacy,LAS-44 Nova",
+    "available_on": "AR-23P Liberator Penetrator,R-6 Deadeye,R-63 Diligence,R-2 Amendment,AR-23A Liberator Carbine,AR-23C Liberator Concussive,JAR-5 Dominator,AR-32 Pacifier,AR-2 Coyote,AR-59 Suppressor,SG-97 Sweeper,SMG/FLAM-34 Stoker,R-36 Eruptor,R-63CS Diligence Counter Sniper,R-72 Censor,R-4 Hyena,BR-14 Adjudicator,AR-23 Liberator,AR-61 Tenderizer,LAS-17 Double-Edge Sickle,LAS-16 Sickle,VG-70 Variable,AR/GL-21 One-Two,LAS-12 Sai,R-40 Sightliner,AR-23L Liberator Legacy,LAS-44 Nova,LAS-22 Shear",
     "ergonomics": "-2",
     "sway": "",
     "optic_range": "25m &nbsp;&bull;&nbsp; 75m &nbsp;&bull;&nbsp; 150m",
@@ -2642,7 +2716,7 @@
    {
     "_pageName": "Angled Foregrip",
     "type": "Underbarrel",
-    "available_on": "AR-23P Liberator Penetrator,PLAS-101 Purifier,PLAS-1 Scorcher,DBS-2 Double Freedom,AR-32 Pacifier,SMG-37 Defender,LAS-13 Trident,R-63 Diligence,SG-225SP Breaker Spray&Pray,AR-23A Liberator Carbine,AR-23C Liberator Concussive,BR-14 Adjudicator,JAR-5 Dominator,R-36 Eruptor,R-72 Censor,AR-2 Coyote,AR-59 Suppressor,SG-225 Breaker,R-63CS Diligence Counter Sniper,AR-61 Tenderizer,LAS-5 Scythe,AR-23 Liberator,AR-23L Liberator Legacy",
+    "available_on": "AR-23P Liberator Penetrator,PLAS-101 Purifier,PLAS-1 Scorcher,DBS-2 Double Freedom,AR-32 Pacifier,SMG-37 Defender,LAS-13 Trident,R-63 Diligence,SG-225SP Breaker Spray&Pray,AR-23A Liberator Carbine,AR-23C Liberator Concussive,BR-14 Adjudicator,JAR-5 Dominator,R-36 Eruptor,R-72 Censor,AR-2 Coyote,AR-59 Suppressor,SG-225 Breaker,R-63CS Diligence Counter Sniper,AR-61 Tenderizer,LAS-5 Scythe,AR-23 Liberator,AR-23L Liberator Legacy,LAS-22 Shear",
     "ergonomics": "+5",
     "sway": "-25%",
     "optic_range": "",
@@ -2862,7 +2936,7 @@
    {
     "_pageName": "Duckbill",
     "type": "Muzzle",
-    "available_on": "SG-8 Punisher",
+    "available_on": "SG-8 Punisher,SG-20 Halt",
     "ergonomics": "",
     "sway": "+25%",
     "optic_range": "",
@@ -3214,7 +3288,7 @@
    {
     "_pageName": "Full Choke",
     "type": "Muzzle",
-    "available_on": "SG-225 Breaker,SG-225IE Breaker Incendiary,SG-225SP Breaker Spray&Pray,SG-8 Punisher,SG-97 Sweeper",
+    "available_on": "SG-225 Breaker,SG-225IE Breaker Incendiary,SG-225SP Breaker Spray&Pray,SG-8 Punisher,SG-97 Sweeper,SG-20 Halt",
     "ergonomics": "",
     "sway": "",
     "optic_range": "",
@@ -3236,7 +3310,7 @@
    {
     "_pageName": "Half Choke",
     "type": "Muzzle",
-    "available_on": "SG-225 Breaker,SG-225IE Breaker Incendiary,SG-225SP Breaker Spray&Pray,SG-8 Punisher,SG-97 Sweeper",
+    "available_on": "SG-225 Breaker,SG-225IE Breaker Incendiary,SG-225SP Breaker Spray&Pray,SG-8 Punisher,SG-97 Sweeper,SG-20 Halt",
     "ergonomics": "",
     "sway": "",
     "optic_range": "",
@@ -3290,10 +3364,32 @@
     "vertical_spread": "",
     "mag_capacity": "",
     "max_magazines": "4",
-    "start_magazines": "",
+    "start_magazines": "3",
     "heatsink_overheat": "",
     "heatsink_cooldown": "",
     "heatsink_temp_per_shot": "1.5",
+    "full_reload_time": "3s",
+    "partial_reload_time": "3s",
+    "fire_rate": "",
+    "functionality": ""
+   },
+   {
+    "_pageName": "High Capacity Heatsink",
+    "type": "Magazine",
+    "available_on": "LAS-22 Shear",
+    "ergonomics": "",
+    "sway": "",
+    "optic_range": "",
+    "horizontal_recoil": "",
+    "vertical_recoil": "",
+    "horizontal_spread": "",
+    "vertical_spread": "",
+    "mag_capacity": "",
+    "max_magazines": "5",
+    "start_magazines": "3",
+    "heatsink_overheat": "100",
+    "heatsink_cooldown": "7.5",
+    "heatsink_temp_per_shot": "",
     "full_reload_time": "3s",
     "partial_reload_time": "3s",
     "fire_rate": "",
@@ -3346,7 +3442,7 @@
    {
     "_pageName": "Holographic Sight",
     "type": "Optics",
-    "available_on": "AR-23A Liberator Carbine,ARC-12 Blitzer,SG-8P Punisher Plasma,PLAS-101 Purifier,PLAS-1 Scorcher,CB-9 Exploding Crossbow,SG-225 Breaker,SG-225IE Breaker Incendiary,SG-225SP Breaker Spray&Pray,SG-451 Cookout,SG-20 Halt,SG-8 Punisher,SG-8S Slugger,JAR-5 Dominator,SMG-37 Defender,MP-98 Knight,SMG-72 Pummeler,SMG-32 Reprimand,AR-32 Pacifier,AR-2 Coyote,AR-59 Suppressor,LAS-13 Trident,SG-97 Sweeper,SMG/FLAM-34 Stoker,SMG-203 Gallant,R-36 Eruptor,R-63CS Diligence Counter Sniper,R-4 Hyena,BR-14 Adjudicator,AR-23 Liberator,AR-61 Tenderizer,LAS-17 Double-Edge Sickle,LAS-5 Scythe,LAS-16 Sickle,VG-70 Variable,AR/GL-21 One-Two,AR-23P Liberator Penetrator,R-6 Deadeye,R-63 Diligence,R-2 Amendment,R-72 Censor,LAS-12 Sai,AR-11 Arbitrator,GL-15 Evictor,AR-23L Liberator Legacy",
+    "available_on": "AR-23A Liberator Carbine,ARC-12 Blitzer,SG-8P Punisher Plasma,PLAS-101 Purifier,PLAS-1 Scorcher,CB-9 Exploding Crossbow,SG-225 Breaker,SG-225IE Breaker Incendiary,SG-225SP Breaker Spray&Pray,SG-451 Cookout,SG-20 Halt,SG-8 Punisher,SG-8S Slugger,JAR-5 Dominator,SMG-37 Defender,MP-98 Knight,SMG-72 Pummeler,SMG-32 Reprimand,AR-32 Pacifier,AR-2 Coyote,AR-59 Suppressor,LAS-13 Trident,SG-97 Sweeper,SMG/FLAM-34 Stoker,SMG-203 Gallant,R-36 Eruptor,R-63CS Diligence Counter Sniper,R-4 Hyena,BR-14 Adjudicator,AR-23 Liberator,AR-61 Tenderizer,LAS-17 Double-Edge Sickle,LAS-5 Scythe,LAS-16 Sickle,VG-70 Variable,AR/GL-21 One-Two,AR-23P Liberator Penetrator,R-6 Deadeye,R-63 Diligence,R-2 Amendment,R-72 Censor,LAS-12 Sai,AR-11 Arbitrator,GL-15 Evictor,AR-23L Liberator Legacy,LAS-22 Shear",
     "ergonomics": "",
     "sway": "",
     "optic_range": "25m",
@@ -3390,7 +3486,7 @@
    {
     "_pageName": "Laser Sight",
     "type": "Underbarrel",
-    "available_on": "R-72 Censor,AR-59 Suppressor",
+    "available_on": "R-72 Censor,AR-59 Suppressor,LAS-22 Shear",
     "ergonomics": "-3",
     "sway": "",
     "optic_range": "",
@@ -3407,12 +3503,12 @@
     "full_reload_time": "",
     "partial_reload_time": "",
     "fire_rate": "",
-    "functionality": ""
+    "functionality": "Laser"
    },
    {
     "_pageName": "Laser Sight Angled Foregrip",
     "type": "Underbarrel",
-    "available_on": "AR-23 Liberator,DBS-2 Double Freedom,AR-61 Tenderizer,R-63 Diligence,JAR-5 Dominator,R-36 Eruptor,BR-14 Adjudicator,SMG-37 Defender,LAS-13 Trident,SG-225 Breaker,R-72 Censor,AR-2 Coyote,R-63CS Diligence Counter Sniper,SG-225SP Breaker Spray&Pray,AR-59 Suppressor,AR-23P Liberator Penetrator,PLAS-101 Purifier,PLAS-1 Scorcher,AR-32 Pacifier,AR-23A Liberator Carbine,AR-23C Liberator Concussive",
+    "available_on": "AR-23 Liberator,DBS-2 Double Freedom,AR-61 Tenderizer,R-63 Diligence,JAR-5 Dominator,R-36 Eruptor,BR-14 Adjudicator,SMG-37 Defender,LAS-13 Trident,SG-225 Breaker,R-72 Censor,AR-2 Coyote,R-63CS Diligence Counter Sniper,SG-225SP Breaker Spray&Pray,AR-59 Suppressor,AR-23P Liberator Penetrator,PLAS-101 Purifier,PLAS-1 Scorcher,AR-32 Pacifier,AR-23A Liberator Carbine,AR-23C Liberator Concussive,LAS-22 Shear",
     "ergonomics": "+3",
     "sway": "-15%",
     "optic_range": "",
@@ -3429,12 +3525,12 @@
     "full_reload_time": "",
     "partial_reload_time": "",
     "fire_rate": "",
-    "functionality": ""
+    "functionality": "Laser"
    },
    {
     "_pageName": "Laser Sight W/ Flashlight",
     "type": "Underbarrel",
-    "available_on": "AR-23A Liberator Carbine,AR-23C Liberator Concussive,AR-23 Liberator,AR-23P Liberator Penetrator,AR-61 Tenderizer,PLAS-101 Purifier,PLAS-1 Scorcher,LAS-5 Scythe,SG-225IE Breaker Incendiary,SG-225 Breaker,SG-225SP Breaker Spray&Pray,JAR-5 Dominator,SMG-37 Defender,MP-98 Knight,SMG-72 Pummeler,SMG-32 Reprimand,AR-32 Pacifier,LAS-13 Trident,SMG-203 Gallant,R-72 Censor,AR-59 Suppressor,BR-14 Adjudicator,R-36 Eruptor,R-63CS Diligence Counter Sniper,R-63 Diligence,AR-2 Coyote,DBS-2 Double Freedom,R-4 Hyena,P-2 Peacemaker,P-113 Verdict,AR-23L Liberator Legacy,M-105 Stalwart",
+    "available_on": "AR-23A Liberator Carbine,AR-23C Liberator Concussive,AR-23 Liberator,AR-23P Liberator Penetrator,AR-61 Tenderizer,PLAS-101 Purifier,PLAS-1 Scorcher,LAS-5 Scythe,SG-225IE Breaker Incendiary,SG-225 Breaker,SG-225SP Breaker Spray&Pray,JAR-5 Dominator,SMG-37 Defender,MP-98 Knight,SMG-72 Pummeler,SMG-32 Reprimand,AR-32 Pacifier,LAS-13 Trident,SMG-203 Gallant,R-72 Censor,AR-59 Suppressor,BR-14 Adjudicator,R-36 Eruptor,R-63CS Diligence Counter Sniper,R-63 Diligence,AR-2 Coyote,DBS-2 Double Freedom,R-4 Hyena,P-2 Peacemaker,P-113 Verdict,AR-23L Liberator Legacy,M-105 Stalwart,LAS-22 Shear",
     "ergonomics": "-5",
     "sway": "",
     "optic_range": "",
@@ -3500,7 +3596,7 @@
    {
     "_pageName": "No Attachment",
     "type": "Muzzle",
-    "available_on": "R-4 Hyena,AR-61 Tenderizer,AR-23A Liberator Carbine,AR-23 Liberator,R-63 Diligence,SG-225 Breaker,SG-8 Punisher,SMG-37 Defender,MP-98 Knight,SMG-72 Pummeler,SMG-32 Reprimand,AR/GL-21 One-Two,SG-225IE Breaker Incendiary,SG-97 Sweeper,SMG/FLAM-34 Stoker,SMG-203 Gallant,R-63CS Diligence Counter Sniper,AR-32 Pacifier,BR-14 Adjudicator,AR-23P Liberator Penetrator,AR-2 Coyote,AR-11 Arbitrator,AR-23L Liberator Legacy",
+    "available_on": "R-4 Hyena,AR-61 Tenderizer,AR-23A Liberator Carbine,AR-23 Liberator,R-63 Diligence,SG-225 Breaker,SG-8 Punisher,SMG-37 Defender,MP-98 Knight,SMG-72 Pummeler,SMG-32 Reprimand,AR/GL-21 One-Two,SG-225IE Breaker Incendiary,SG-97 Sweeper,SMG/FLAM-34 Stoker,SMG-203 Gallant,R-63CS Diligence Counter Sniper,AR-32 Pacifier,BR-14 Adjudicator,AR-23P Liberator Penetrator,AR-2 Coyote,AR-11 Arbitrator,AR-23L Liberator Legacy,SG-20 Halt",
     "ergonomics": "",
     "sway": "",
     "optic_range": "",
@@ -3566,7 +3662,7 @@
    {
     "_pageName": "No Underbarrel",
     "type": "Underbarrel",
-    "available_on": "AR-23A Liberator Carbine,AR-23C Liberator Concussive,AR-23 Liberator,AR-23P Liberator Penetrator,AR-61 Tenderizer,PLAS-101 Purifier,PLAS-1 Scorcher,LAS-5 Scythe,SG-225IE Breaker Incendiary,SG-225 Breaker,SG-225SP Breaker Spray&Pray,JAR-5 Dominator,SMG-37 Defender,MP-98 Knight,SMG-72 Pummeler,SMG-32 Reprimand,AR-32 Pacifier,LAS-13 Trident,SMG-203 Gallant,R-72 Censor,AR-59 Suppressor,R-4 Hyena,BR-14 Adjudicator,R-36 Eruptor,R-63CS Diligence Counter Sniper,R-63 Diligence,AR-2 Coyote,DBS-2 Double Freedom",
+    "available_on": "AR-23A Liberator Carbine,AR-23C Liberator Concussive,AR-23 Liberator,AR-23P Liberator Penetrator,AR-61 Tenderizer,PLAS-101 Purifier,PLAS-1 Scorcher,LAS-5 Scythe,SG-225IE Breaker Incendiary,SG-225 Breaker,SG-225SP Breaker Spray&Pray,JAR-5 Dominator,SMG-37 Defender,MP-98 Knight,SMG-72 Pummeler,SMG-32 Reprimand,AR-32 Pacifier,LAS-13 Trident,SMG-203 Gallant,R-72 Censor,AR-59 Suppressor,R-4 Hyena,BR-14 Adjudicator,R-36 Eruptor,R-63CS Diligence Counter Sniper,R-63 Diligence,AR-2 Coyote,DBS-2 Double Freedom,LAS-22 Shear",
     "ergonomics": "",
     "sway": "",
     "optic_range": "",
@@ -3586,9 +3682,31 @@
     "functionality": ""
    },
    {
+    "_pageName": "Rapid Heatsink",
+    "type": "Magazine",
+    "available_on": "LAS-22 Shear",
+    "ergonomics": "",
+    "sway": "",
+    "optic_range": "",
+    "horizontal_recoil": "",
+    "vertical_recoil": "",
+    "horizontal_spread": "",
+    "vertical_spread": "",
+    "mag_capacity": "",
+    "max_magazines": "9",
+    "start_magazines": "7",
+    "heatsink_overheat": "100",
+    "heatsink_cooldown": "15",
+    "heatsink_temp_per_shot": "",
+    "full_reload_time": "",
+    "partial_reload_time": "",
+    "fire_rate": "",
+    "functionality": ""
+   },
+   {
     "_pageName": "Reflex Sight",
     "type": "Optics",
-    "available_on": "AR-23A Liberator Carbine,AR-23C Liberator Concussive,ARC-12 Blitzer,SG-8P Punisher Plasma,PLAS-101 Purifier,PLAS-1 Scorcher,CB-9 Exploding Crossbow,SG-225IE Breaker Incendiary,SG-225 Breaker,SG-225SP Breaker Spray&Pray,SG-451 Cookout,SG-20 Halt,SG-8 Punisher,SG-8S Slugger,JAR-5 Dominator,SMG-37 Defender,MP-98 Knight,SMG-72 Pummeler,SMG-32 Reprimand,AR-32 Pacifier,AR-2 Coyote,AR-59 Suppressor,SG-97 Sweeper,SMG/FLAM-34 Stoker,SMG-203 Gallant,R-63CS Diligence Counter Sniper,R-4 Hyena,BR-14 Adjudicator,AR-23 Liberator,AR-61 Tenderizer,LAS-5 Scythe,VG-70 Variable,AR/GL-21 One-Two,AR-23P Liberator Penetrator,R-6 Deadeye,R-63 Diligence,R-2 Amendment,R-72 Censor,LAS-12 Sai,AR-11 Arbitrator,GL-15 Evictor,AR-23L Liberator Legacy",
+    "available_on": "AR-23A Liberator Carbine,AR-23C Liberator Concussive,ARC-12 Blitzer,SG-8P Punisher Plasma,PLAS-101 Purifier,PLAS-1 Scorcher,CB-9 Exploding Crossbow,SG-225IE Breaker Incendiary,SG-225 Breaker,SG-225SP Breaker Spray&Pray,SG-451 Cookout,SG-20 Halt,SG-8 Punisher,SG-8S Slugger,JAR-5 Dominator,SMG-37 Defender,MP-98 Knight,SMG-72 Pummeler,SMG-32 Reprimand,AR-32 Pacifier,AR-2 Coyote,AR-59 Suppressor,SG-97 Sweeper,SMG/FLAM-34 Stoker,SMG-203 Gallant,R-63CS Diligence Counter Sniper,R-4 Hyena,BR-14 Adjudicator,AR-23 Liberator,AR-61 Tenderizer,LAS-5 Scythe,VG-70 Variable,AR/GL-21 One-Two,AR-23P Liberator Penetrator,R-6 Deadeye,R-63 Diligence,R-2 Amendment,R-72 Censor,LAS-12 Sai,AR-11 Arbitrator,GL-15 Evictor,AR-23L Liberator Legacy,LAS-22 Shear",
     "ergonomics": "",
     "sway": "",
     "optic_range": "25m",
@@ -3610,7 +3728,7 @@
    {
     "_pageName": "Reflex Sight Mk2",
     "type": "Optics",
-    "available_on": "AR-23A Liberator Carbine,AR-23C Liberator Concussive,ARC-12 Blitzer,SG-8P Punisher Plasma,PLAS-101 Purifier,PLAS-1 Scorcher,CB-9 Exploding Crossbow,SG-225IE Breaker Incendiary,SG-225 Breaker,SG-225SP Breaker Spray&Pray,SG-451 Cookout,SG-20 Halt,SG-8 Punisher,SG-8S Slugger,JAR-5 Dominator,SMG-37 Defender,MP-98 Knight,SMG-72 Pummeler,SMG-32 Reprimand,AR-32 Pacifier,AR-2 Coyote,AR-59 Suppressor,LAS-13 Trident,SG-97 Sweeper,SMG/FLAM-34 Stoker,SMG-203 Gallant,BR-14 Adjudicator,AR-23 Liberator,AR-61 Tenderizer,LAS-17 Double-Edge Sickle,LAS-5 Scythe,LAS-16 Sickle,VG-70 Variable,AR/GL-21 One-Two,R-36 Eruptor,R-63CS Diligence Counter Sniper,R-4 Hyena,AR-23P Liberator Penetrator,R-6 Deadeye,R-63 Diligence,R-2 Amendment,R-72 Censor,LAS-12 Sai,AR-11 Arbitrator,GL-15 Evictor,AR-23L Liberator Legacy,M-105 Stalwart,MG-206 Heavy Machine Gun",
+    "available_on": "AR-23A Liberator Carbine,AR-23C Liberator Concussive,ARC-12 Blitzer,SG-8P Punisher Plasma,PLAS-101 Purifier,PLAS-1 Scorcher,CB-9 Exploding Crossbow,SG-225IE Breaker Incendiary,SG-225 Breaker,SG-225SP Breaker Spray&Pray,SG-451 Cookout,SG-20 Halt,SG-8 Punisher,SG-8S Slugger,JAR-5 Dominator,SMG-37 Defender,MP-98 Knight,SMG-72 Pummeler,SMG-32 Reprimand,AR-32 Pacifier,AR-2 Coyote,AR-59 Suppressor,LAS-13 Trident,SG-97 Sweeper,SMG/FLAM-34 Stoker,SMG-203 Gallant,BR-14 Adjudicator,AR-23 Liberator,AR-61 Tenderizer,LAS-17 Double-Edge Sickle,LAS-5 Scythe,LAS-16 Sickle,VG-70 Variable,AR/GL-21 One-Two,R-36 Eruptor,R-63CS Diligence Counter Sniper,R-4 Hyena,AR-23P Liberator Penetrator,R-6 Deadeye,R-63 Diligence,R-2 Amendment,R-72 Censor,LAS-12 Sai,AR-11 Arbitrator,GL-15 Evictor,AR-23L Liberator Legacy,M-105 Stalwart,MG-206 Heavy Machine Gun,LAS-22 Shear",
     "ergonomics": "",
     "sway": "",
     "optic_range": "25m",
@@ -3916,6 +4034,28 @@
     "functionality": ""
    },
    {
+    "_pageName": "Standard Heatsink",
+    "type": "Magazine",
+    "available_on": "LAS-22 Shear",
+    "ergonomics": "",
+    "sway": "",
+    "optic_range": "",
+    "horizontal_recoil": "",
+    "vertical_recoil": "",
+    "horizontal_spread": "",
+    "vertical_spread": "",
+    "mag_capacity": "",
+    "max_magazines": "6",
+    "start_magazines": "4",
+    "heatsink_overheat": "100",
+    "heatsink_cooldown": "15",
+    "heatsink_temp_per_shot": "",
+    "full_reload_time": "3s",
+    "partial_reload_time": "3s",
+    "fire_rate": "",
+    "functionality": ""
+   },
+   {
     "_pageName": "Triple Lens",
     "type": "Muzzle",
     "available_on": "LAS-12 Sai",
@@ -3964,8 +4104,8 @@
  "pages": {
   "1.5x Tube Red Dot": {
    "source": "https://helldivers.wiki.gg/wiki/1.5x_Tube_Red_Dot",
-   "revision": 142126,
-   "revisionTimestamp": "2026-11-07T17:26:26Z"
+   "revision": 144268,
+   "revisionTimestamp": "2026-12-11T10:26:32Z"
   },
   "10x Sniper Scope": {
    "source": "https://helldivers.wiki.gg/wiki/10x_Sniper_Scope",
@@ -3974,18 +4114,18 @@
   },
   "2x Tube Red Dot": {
    "source": "https://helldivers.wiki.gg/wiki/2x_Tube_Red_Dot",
-   "revision": 142120,
-   "revisionTimestamp": "2026-11-07T16:40:13Z"
+   "revision": 144254,
+   "revisionTimestamp": "2026-12-11T09:55:14Z"
   },
   "4x Combat Scope": {
    "source": "https://helldivers.wiki.gg/wiki/4x_Combat_Scope",
-   "revision": 142123,
-   "revisionTimestamp": "2026-11-07T17:24:12Z"
+   "revision": 144253,
+   "revisionTimestamp": "2026-12-11T09:54:50Z"
   },
   "Angled Foregrip": {
    "source": "https://helldivers.wiki.gg/wiki/Angled_Foregrip",
-   "revision": 140723,
-   "revisionTimestamp": "2026-10-27T07:22:11Z"
+   "revision": 144257,
+   "revisionTimestamp": "2026-12-11T09:56:50Z"
   },
   "Compensator": {
    "source": "https://helldivers.wiki.gg/wiki/Compensator",
@@ -3999,8 +4139,8 @@
   },
   "Duckbill": {
    "source": "https://helldivers.wiki.gg/wiki/Duckbill",
-   "revision": 140161,
-   "revisionTimestamp": "2026-10-24T20:21:07Z"
+   "revision": 144249,
+   "revisionTimestamp": "2026-12-11T09:49:05Z"
   },
   "Extended Magazine": {
    "source": "https://helldivers.wiki.gg/wiki/Extended_Magazine",
@@ -4029,18 +4169,18 @@
   },
   "Full Choke": {
    "source": "https://helldivers.wiki.gg/wiki/Full_Choke",
-   "revision": 140166,
-   "revisionTimestamp": "2026-10-24T20:23:20Z"
+   "revision": 144248,
+   "revisionTimestamp": "2026-12-11T09:48:21Z"
   },
   "Half Choke": {
    "source": "https://helldivers.wiki.gg/wiki/Half_Choke",
-   "revision": 140167,
-   "revisionTimestamp": "2026-10-24T20:23:26Z"
+   "revision": 144250,
+   "revisionTimestamp": "2026-12-11T09:50:30Z"
   },
   "High Capacity Heatsink": {
    "source": "https://helldivers.wiki.gg/wiki/High_Capacity_Heatsink",
-   "revision": 140168,
-   "revisionTimestamp": "2026-10-24T20:23:40Z"
+   "revision": 144265,
+   "revisionTimestamp": "2026-12-11T10:24:54Z"
   },
   "High Dissipation Heatsink": {
    "source": "https://helldivers.wiki.gg/wiki/High_Dissipation_Heatsink",
@@ -4049,8 +4189,8 @@
   },
   "Holographic Sight": {
    "source": "https://helldivers.wiki.gg/wiki/Holographic_Sight",
-   "revision": 142067,
-   "revisionTimestamp": "2026-11-07T05:32:46Z"
+   "revision": 144267,
+   "revisionTimestamp": "2026-12-11T10:26:15Z"
   },
   "Iron Sight": {
    "source": "https://helldivers.wiki.gg/wiki/Iron_Sight",
@@ -4059,18 +4199,18 @@
   },
   "Laser Sight": {
    "source": "https://helldivers.wiki.gg/wiki/Laser_Sight",
-   "revision": 140172,
-   "revisionTimestamp": "2026-10-24T20:25:37Z"
+   "revision": 144259,
+   "revisionTimestamp": "2026-12-11T09:57:27Z"
   },
   "Laser Sight Angled Foregrip": {
    "source": "https://helldivers.wiki.gg/wiki/Laser_Sight_Angled_Foregrip",
-   "revision": 140173,
-   "revisionTimestamp": "2026-10-24T20:26:01Z"
+   "revision": 144258,
+   "revisionTimestamp": "2026-12-11T09:57:07Z"
   },
   "Laser Sight W/ Flashlight": {
    "source": "https://helldivers.wiki.gg/wiki/Laser_Sight_W/_Flashlight",
-   "revision": 142125,
-   "revisionTimestamp": "2026-11-07T17:25:44Z"
+   "revision": 144256,
+   "revisionTimestamp": "2026-12-11T09:55:52Z"
   },
   "Muzzle Brake": {
    "source": "https://helldivers.wiki.gg/wiki/Muzzle_Brake",
@@ -4079,8 +4219,8 @@
   },
   "No Attachment": {
    "source": "https://helldivers.wiki.gg/wiki/No_Attachment",
-   "revision": 140729,
-   "revisionTimestamp": "2026-10-27T07:23:36Z"
+   "revision": 144252,
+   "revisionTimestamp": "2026-12-11T09:54:33Z"
   },
   "No Choke": {
    "source": "https://helldivers.wiki.gg/wiki/No_Choke",
@@ -4094,18 +4234,23 @@
   },
   "No Underbarrel": {
    "source": "https://helldivers.wiki.gg/wiki/No_Underbarrel",
-   "revision": 140180,
-   "revisionTimestamp": "2026-10-24T20:27:43Z"
+   "revision": 144255,
+   "revisionTimestamp": "2026-12-11T09:55:31Z"
+  },
+  "Rapid Heatsink": {
+   "source": "https://helldivers.wiki.gg/wiki/Rapid_Heatsink",
+   "revision": 144272,
+   "revisionTimestamp": "2026-12-11T10:42:08Z"
   },
   "Reflex Sight": {
    "source": "https://helldivers.wiki.gg/wiki/Reflex_Sight",
-   "revision": 142066,
-   "revisionTimestamp": "2026-11-07T05:32:29Z"
+   "revision": 144269,
+   "revisionTimestamp": "2026-12-11T10:27:10Z"
   },
   "Reflex Sight Mk2": {
    "source": "https://helldivers.wiki.gg/wiki/Reflex_Sight_Mk2",
-   "revision": 142127,
-   "revisionTimestamp": "2026-11-07T17:26:57Z"
+   "revision": 144266,
+   "revisionTimestamp": "2026-12-11T10:25:50Z"
   },
   "Short Magazine": {
    "source": "https://helldivers.wiki.gg/wiki/Short_Magazine",
@@ -4114,8 +4259,8 @@
   },
   "Standard Heatsink": {
    "source": "https://helldivers.wiki.gg/wiki/Standard_Heatsink",
-   "revision": 140184,
-   "revisionTimestamp": "2026-10-24T20:29:30Z"
+   "revision": 144264,
+   "revisionTimestamp": "2026-12-11T10:17:07Z"
   },
   "Triple Lens": {
    "source": "https://helldivers.wiki.gg/wiki/Triple_Lens",

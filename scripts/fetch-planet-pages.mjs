@@ -39,7 +39,7 @@ const out = {
   biomesRevision: main.Biomes.revision, biomes: {}, icons: {},
 };
 // Environmental hazards (Category:Environmental Hazards without its two overview pages), 2026-11-20.
-const HAZARD_PAGES = ['Automaton Mine', 'Barbed Wire', 'Bug Mine', 'Cars', 'Exploding Barrels', 'Ice Plant', 'Lava', 'Lava Geyser', 'Lava Pits', 'Moor Mushroom', 'Shrub', 'Spike Plant', 'Volcano Plant', 'Damaged Hellbomb', 'Forklift'];
+const HAZARD_PAGES = ['Automaton Mine', 'Barbed Wire', 'Bug Mine', 'Cars', 'Exploding Barrels', 'Ice Plant', 'Lava', 'Lava Geyser', 'Lava Pits', 'Moor Mushroom', 'Shrub', 'Spike Plant', 'Volcano Plant', 'Damaged Hellbomb', 'Forklift', 'Water'];
 await sleep(2000);
 out.hazardPages = await pages(HAZARD_PAGES);
 // Each environmental condition's own page (its Details numbers), 2026-11-23.

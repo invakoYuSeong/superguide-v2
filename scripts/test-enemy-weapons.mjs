@@ -15,6 +15,10 @@ const eq = (actual, expected, message) => { assert.deepEqual(actual, expected, m
 const built = await buildEnemyWeapons();
 eq(enemyWeapons, built.byEnemy, 'enemy-weapons.js is out of date: run node scripts/build-enemy-weapons.mjs');
 eq(helldiverArmor, built.helldiver, 'Helldiver armor table');
+eq(enemyWeapons['noxious-spewer'].attacks.map(a => [a.en, a.damage, a.explosion]), [
+  ['Impaling Talons', 55, null], ['Envenoming Crush', 25, null], ['Intoxicating Crush', 25, null],
+  ['Web Arbalest', 10, null], ['Web Annihilation', null, 15],
+], 'Noxious Spewer r143148 distinguishes the talons, the two bites and the two web attacks');
 ok(helldiverArmor.health > 0 && ARMOR_RATINGS.every(rating => helldiverArmor.factors[rating] > 0), 'wiki armor table: a health and a factor for each armor rating');
 const ids = new Set(enemies.map(enemy => enemy.id));
 const attacks = Object.entries(enemyWeapons).flatMap(([id, item]) => { ok(ids.has(id), `${id} is an enemy on the enemy view`); return item.attacks; });

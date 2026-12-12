@@ -27,7 +27,7 @@ const hunter = (id, name, hp, limbHp) => ({
   note: '난이도 4 이상 기준입니다. 머리 체력은 40이며, 한쪽 다리 파괴와 처치를 구분합니다.',
   // Every part matches Wiki Anatomy revision 136565 at difficulty 4+ (checked
   // 2026-09-28). The wing was added then.
-  anatomyRevision: 136565, anatomyCheckedAt: '2026-09-28',
+  anatomyRevision: 143731, anatomyCheckedAt: '2026-12-13',
   parts: [
     part('head', '머리', 40, 0, 0, 100, 100, true, 'kill', '도약하기 전이나 착지한 순간 작은 머리를 맞히세요.', { sourcePart: 'Head' }),
     part('claw', '앞발 한쪽', limbHp, 0, 0, 100, 40, false, 'break', '몸 앞의 길게 뻗은 앞발 한쪽입니다. 앞발 하나를 부쉈다고 즉사하는 부위는 아닙니다.', { sourcePart: 'Claws (2)' }),
@@ -40,7 +40,7 @@ const warrior = (id, name, hp, headHp, limbHp) => ({
   main: main(hp, 1, 20, 0),
   note: '난이도 4 이상 기준입니다. 머리를 잃어도 잠시 돌진·공격할 수 있어, 머리 파괴는 출혈 시작과 즉사를 나눠 표시합니다.',
   // Every part matches Wiki Anatomy revision 136532 at difficulty 4+ (checked 2026-09-28).
-  anatomyRevision: 141593, anatomyCheckedAt: '2026-11-08',
+  anatomyRevision: 141593, anatomyCheckedAt: '2026-12-13',
   parts: [
     part('head', '머리', headHp, 1, 20, 100, 100, false, 'bleed', '정면 머리를 노리세요. 머리가 떨어진 뒤에도 다가올 수 있으니 거리를 두세요.', { constitution: 200, sourcePart: 'Head' }),
     part('claw', '앞발 한쪽', limbHp, 1, 0, 100, 40, false, 'break', '몸 앞의 집게 모양 앞발 하나를 노리는 조건입니다.', { sourcePart: 'Claws (2)' }),
@@ -67,7 +67,7 @@ const spewer = (id, name, page, armor, note, revision, family = id, anatomy = {}
 // Heavy tab caps the forearm's damage to main and not the upper arm's.
 const voteless = (id, name, hp, headHp, forearmHp, upperArmHp, table, caps = { forearm: false, upperArm: true }) => ({
   id, name, faction: '일루미닛', source: wiki('Voteless'), sourceRevision: 135187, family: 'voteless',
-  anatomyRevision: 141977, anatomyCheckedAt: '2026-11-08', anatomyTable: table, anatomyTables: [table],
+  anatomyRevision: 141977, anatomyCheckedAt: '2026-12-13', anatomyTable: table, anatomyTables: [table],
   main: main(hp, 0, 0, 0, 100),
   note: '체형별 체력이 다릅니다. 머리는 치명 부위입니다. 다리를 잃고도 기어올 수 있어 다리 파괴는 즉사로 취급하지 않습니다. 본체 체력 소진 후의 출혈도 반영합니다.',
   parts: [
@@ -85,7 +85,7 @@ const originalEnemies = [
     note: '머리 파괴는 즉사, 후방 복부 파괴는 출혈을 유발합니다. 다리는 장갑과 살점을 따로 계산합니다.',
     // Every part matches Wiki Anatomy revision 137700 (checked 2026-10-22).
     // Parts after the first three were added then.
-    anatomyRevision: 141505, anatomyCheckedAt: '2026-11-08',
+    anatomyRevision: 141505, anatomyCheckedAt: '2026-12-13',
     // The game data sheet gives the rear abdomen 0% explosive resistance (user decision 2026-11-25: follow the game).
     anatomyGame: { 'butt.exdr': { wiki: 25, source: 'Game data sheet, game build 26568081' } },
     anatomyLegacy: { 'butt.exdr': 25 },
@@ -102,7 +102,7 @@ const originalEnemies = [
     note: '일반 차저보다 머리와 앞다리 장갑이 튼튼합니다. 같은 부위에 연속으로 맞히는 조건입니다.',
     // Every part matches Wiki Anatomy revision 137702 (checked 2026-10-22).
     // Parts after the first three were added then.
-    anatomyRevision: 141504, anatomyCheckedAt: '2026-11-08',
+    anatomyRevision: 141504, anatomyCheckedAt: '2026-12-13',
     // The game data sheet gives the rear abdomen 0% explosive resistance (user decision 2026-11-25: follow the game).
     anatomyGame: { 'butt.exdr': { wiki: 25, source: 'Game data sheet, game build 26568081' } },
     anatomyLegacy: { 'butt.exdr': 25 },
@@ -120,7 +120,7 @@ const originalEnemies = [
     // Every part matches Wiki Anatomy revision 138514 (checked 2026-10-22,
     // compared by scripts/test-anatomy.mjs). Parts after the first three
     // were added on 2026-09-28, so legacy results keep their order.
-    anatomyRevision: 141861, anatomyCheckedAt: '2026-11-08',
+    anatomyRevision: 141861, anatomyCheckedAt: '2026-12-13',
     // Both bile sacs have the same numbers and are shown as one part.
     anatomyMerged: { 'Lower Sac': 'sac' },
     parts: [
@@ -149,7 +149,7 @@ const originalEnemies = [
     note: '화염방사기형 헐크 기준입니다. 눈은 폭발 피해를 받지 않으며, 후방 방열판 파괴 후에도 잠시 생존할 수 있습니다.',
     // Every part matches Wiki Anatomy revision 139406 (checked 2026-10-22).
     // Parts after the first two were added then.
-    anatomyRevision: 141866, anatomyCheckedAt: '2026-11-08',
+    anatomyRevision: 141866, anatomyCheckedAt: '2026-12-13',
     parts: [
       part('head', '정면의 붉은 눈', 250, 4, 25, 100, 100, true, 'kill', '작은 붉은 눈에 직접 맞혀야 합니다. 주변 얼굴 장갑에 맞는 것과 다릅니다.', { sourcePart: 'Head' }),
       part('heatsink', '후방 방열판', 900, 1, 60, 0, 60, true, 'bleed', '뒤쪽 주황색 방열판을 쏘세요. 파괴 후 남은 추가 체력이 감소하며 죽습니다.', { constitution: 650, sourcePart: 'Heatsink' }),
@@ -162,7 +162,7 @@ const originalEnemies = [
     main: main(750, 2, 0, 0), note: '머리와 복부가 흉부보다 얇습니다. 로켓형·중장갑형의 장비와 방패는 포함하지 않습니다.',
     // Every part matches Wiki Anatomy revision 138977 (checked 2026-10-22).
     // Parts after the legacy ones were added then.
-    anatomyRevision: 138977, anatomyCheckedAt: '2026-10-22',
+    anatomyRevision: 138977, anatomyCheckedAt: '2026-12-13',
     parts: [
       part('head', '머리', 110, 1, 0, 100, 100, true, 'kill', '흉부 위로 드러난 작은 얼굴을 노리세요.', { sourcePart: 'Head' }),
       part('stomach', '복부', 350, 1, 0, 100, 100, true, 'kill', '가슴 장갑 아래 허리의 노출 부위를 노리세요.', { sourcePart: 'Stomach' }),
@@ -178,7 +178,7 @@ const originalEnemies = [
     main: main(750, 0, 0, 0), note: '작은 머리나 허리의 복부를 노리세요. 각 부위의 체력은 서로 별개입니다.',
     // Every part matches Wiki Anatomy revision 138975 (checked 2026-10-22).
     // Parts after the legacy ones were added then.
-    anatomyRevision: 138975, anatomyCheckedAt: '2026-10-22',
+    anatomyRevision: 138975, anatomyCheckedAt: '2026-12-13',
     parts: [
       part('head', '머리', 110, 1, 0, 100, 100, true, 'kill', '접근하는 적의 작은 머리를 직접 맞히세요.', { sourcePart: 'Head' }),
       part('stomach', '복부', 350, 1, 0, 100, 100, true, 'kill', '움직이는 머리를 맞히기 어렵다면 복부를 노리세요.', { sourcePart: 'Stomach' }),
@@ -196,7 +196,7 @@ const originalEnemies = [
     note: '흉부는 장갑을 먼저 벗겨야 합니다. 방패가 사선을 가리고 있다면 아래의 직격 계산을 그대로 적용할 수 없습니다.',
     // Every part matches Wiki Anatomy revision 140056 (checked 2026-10-31).
     // Parts after the legacy ones were added on 2026-09-28.
-    anatomyRevision: 140056, anatomyCheckedAt: '2026-10-31',
+    anatomyRevision: 142819, anatomyCheckedAt: '2026-12-13',
     anatomyOmitted: { Shield: 'The arm shield is the shield toggle (hits that get past it), not a part' },
     parts: [
       part('head', '머리·투구', 150, 3, 0, 100, 100, true, 'kill', '장갑 관통이 충분하면 투구를 쏘세요.', { sourcePart: 'Head' }),
@@ -220,7 +220,7 @@ const originalEnemies = [
     // the Intact and Armor Broken tabs. Parts after the first four were added on 2026-09-28.
     // The wiki's "Right & Middle Upper Thigh Armor (2)" row is two legs whose internals differ (wiki
     // images): the right leg opens the "Right & Left" internals, the middle leg the "Middle" ones (2026-11-25).
-    anatomyRevision: 140061, anatomyCheckedAt: '2026-10-31',
+    anatomyRevision: 143294, anatomyCheckedAt: '2026-12-13',
     anatomyMerged: { 'Armor Broken: Damaged Chassis': 'chassis' },
     anatomyOmitted: { Shield: 'The energy shield is the shield toggle (cleared before counting), not a part' },
     parts: [
@@ -261,7 +261,7 @@ const originalEnemies = [
     id: 'predator-hunter', name: '프레데터 헌터', faction: '테르미니드', family: 'predator-hunter',
     source: wiki('Predator_Hunter'), sourceRevision: 135098, checkedAt: '2026-09-17',
     // Every part matches Wiki Anatomy revision 139037 (checked 2026-10-22).
-    anatomyRevision: 141544, anatomyCheckedAt: '2026-11-08',
+    anatomyRevision: 141544, anatomyCheckedAt: '2026-12-13',
     main: main(175, 0, 0, 0),
     note: '은신·담즙 발사·측면 도약을 사용하는 변종입니다. 본체 체력 175는 일반 고난이도 헌터 160과 다릅니다. 머리는 치명 부위이며 앞발·다리·날개 하나의 파괴는 처치가 아닙니다.',
     parts: [
@@ -277,7 +277,7 @@ const originalEnemies = [
     id: 'hive-guard', name: '하이브 가드', faction: '테르미니드', source: wiki('Hive_Guard'), sourceRevision: 135085,
     // Every part matches Wiki Anatomy revision 141215 (checked 2026-11-03).
     // Additional anatomy parts were first reviewed on 2026-10-22.
-    anatomyRevision: 141215, anatomyCheckedAt: '2026-11-03',
+    anatomyRevision: 141215, anatomyCheckedAt: '2026-12-13',
     main: main(500, 2, 30, 0),
     note: '머리 장갑은 3, 노출된 사지는 1입니다. 머리 파괴 후에도 출혈 중 공격할 수 있습니다. 사지 한쪽의 파괴를 처치와 구분합니다.',
     parts: [
@@ -294,7 +294,7 @@ const originalEnemies = [
     main: main(800, 2, 60, 0),
     note: '기본 브루드 커맨더 기준이며 알파 커맨더와 다릅니다. 머리를 잃어도 출혈이 끝나기 전까지 돌진할 수 있습니다.',
     // Every part matches Wiki Anatomy revision 141213 (checked 2026-11-03).
-    anatomyRevision: 141213, anatomyCheckedAt: '2026-11-03',
+    anatomyRevision: 141213, anatomyCheckedAt: '2026-12-13',
     // The game data sheet (db/source/game_sheets/enemies.json) gives the head 100% and the claws 40% to main;
     // the site follows the game there (user decision 2026-11-25).
     anatomyGame: { 'head.toMain': { wiki: 50, source: 'Game data sheet, game build 26568081' }, 'claw.toMain': { wiki: 50, source: 'Game data sheet, game build 26568081' }, 'claw-both.toMain': { wiki: 50, source: 'Game data sheet, game build 26568081' } },
@@ -309,18 +309,18 @@ const originalEnemies = [
   // The wiki table gives armor 2 for the main body and head, also at the
   // reviewed revision 135087; the earlier 3 came from a difficulty 6+ remark.
   spewer('bile-spewer-armored', '커스틱 스퓨어', 'Caustic_Spewer', 2, '너싱 스퓨어의 무장 변종으로, 본체·머리 장갑은 2입니다. 입과 후방 복부에는 장갑이 없습니다.', 135087, 'bile-spewer',
-    { anatomyRevision: 141791, anatomyCheckedAt: '2026-11-08', anatomyLegacy: { 'main.armor': 3, 'head.armor': 3 } }),
-  spewer('nursing-spewer', '너싱 스퓨어', 'Nursing_Spewer', 2, '노란 복부의 너싱 스퓨어 기준입니다.', 135086, 'nursing-spewer', { anatomyRevision: 141638 }),
+    { anatomyRevision: 142736, anatomyCheckedAt: '2026-12-13', anatomyLegacy: { 'main.armor': 3, 'head.armor': 3 } }),
+  spewer('nursing-spewer', '너싱 스퓨어', 'Nursing_Spewer', 2, '노란 복부의 너싱 스퓨어 기준입니다.', 135086, 'nursing-spewer', { anatomyRevision: 141638, anatomyCheckedAt: '2026-12-13' }),
   // Noxious Strain (patch 1.007.202). The wiki page is a work in progress and
   // states its anatomy is identical to the Caustic Spewer (revision 142006).
-  spewer('noxious-spewer', '녹셔스 스퓨어', 'Noxious_Spewer', 2, '녹셔스 변종의 스퓨어입니다. 빠르게 다가와 물어 독에 걸리게 하고, 중거리에서는 거미줄을 뱉어 질주를 막습니다. 장갑이 없는 복부가 터지면 주변 헬다이버와 적을 모두 묶는 거미줄 폭발이 일어납니다.', 142006, 'noxious-spewer', { anatomyRevision: 142006, anatomyCheckedAt: '2026-11-08' }),
+  spewer('noxious-spewer', '녹셔스 스퓨어', 'Noxious_Spewer', 2, '녹셔스 변종의 스퓨어입니다. 빠르게 다가와 물어 독에 걸리게 하고, 중거리에서는 거미줄을 뱉어 질주를 막습니다. 장갑이 없는 복부가 터지면 주변 헬다이버와 적을 모두 묶는 거미줄 폭발이 일어납니다.', 142006, 'noxious-spewer', { anatomyRevision: 143148, anatomyCheckedAt: '2026-12-13' }),
   {
     id: 'stalker', name: '스토커', faction: '테르미니드', source: wiki('Stalker'), sourceRevision: 135091,
     main: main(800, 1, 50, 0),
     note: '작은 머리의 체력이 낮습니다. 아래 탄수는 회복할 틈 없이 같은 부위를 연속으로 맞히는 조건이며, 도주 중 체력 회복은 포함하지 않습니다.',
     // Every part matches Wiki Anatomy revision 136802 (checked 2026-09-28).
     // Parts after the first three were added then.
-    anatomyRevision: 136802, anatomyCheckedAt: '2026-09-28',
+    anatomyRevision: 136802, anatomyCheckedAt: '2026-12-13',
     parts: [
       part('head', '머리', 175, 1, 0, 100, 100, true, 'kill', '위장 상태에서도 몸 중앙 앞쪽의 작은 머리를 노리세요.', { sourcePart: 'Head' }),
       part('body-armor', '몸통 외피', 800, 2, 50, 100, 100, true, 'break', '넓은 몸통 외피입니다. 이 부위는 본체 체력을 공유하며, 머리보다 많은 피해가 필요합니다.', { sourcePart: 'Body Armor' }),
@@ -337,7 +337,7 @@ const originalEnemies = [
     // Every part matches Wiki Anatomy revision 136861 (checked 2026-09-28,
     // compared by scripts/test-anatomy.mjs). Parts after the first three
     // were added then, so legacy results keep their order.
-    anatomyRevision: 136861, anatomyCheckedAt: '2026-09-28',
+    anatomyRevision: 136861, anatomyCheckedAt: '2026-12-13',
     parts: [
       part('head', '노출된 머리', 1250, 1, 75, 0, 150, false, 'kill', '촉수를 땅에 박았을 때 드러나는 얼굴을 맞히세요. 평소 앞을 덮는 촉수 장갑과 다른 부위입니다.', { prerequisite: '얼굴 노출 중', prerequisiteNote: '촉수를 땅에 박아 얼굴이 드러난 동안의 탄수입니다. 얼굴이 가려져 있으면 이 결과를 적용하지 않습니다.', sourcePart: 'Head' }),
       part('leg-armor', '다리 장갑 → 살점', 1000, 4, 70, 0, 50, false, 'armor', '다리 하나의 장갑을 벗긴 뒤 같은 위치의 살점을 맞히세요.', { sourcePart: 'Leg Armor (4)', next: part('leg-flesh', '노출된 다리 살점', 1000, 0, 70, 0, 50, false, 'kill', '장갑을 벗긴 바로 그 다리입니다.', { sourcePart: 'Leg Flesh (4)' }) }),
@@ -357,7 +357,7 @@ const originalEnemies = [
     id: 'shrieker', name: '슈리커', faction: '테르미니드', source: wiki('Shrieker'), sourceRevision: 135081,
     // Every part matches Wiki Anatomy revision 136531 (checked 2026-09-28).
     // The limbs were added then.
-    anatomyRevision: 136531, anatomyCheckedAt: '2026-09-28',
+    anatomyRevision: 136531, anatomyCheckedAt: '2026-12-13',
     // The game data sheet gives the head 20 health (user decision 2026-11-25: follow the game).
     anatomyGame: { 'head.hp': { wiki: 30, source: 'Game data sheet, game build 26568081' } },
     anatomyLegacy: { 'head.hp': 30 },
@@ -375,7 +375,7 @@ const originalEnemies = [
     note: '머리·복부는 치명 부위입니다. 어깨 로켓 포드 파괴는 무장 제거이며 즉사와 다릅니다.',
     // Every part matches Wiki Anatomy revision 138979 (checked 2026-10-22).
     // Parts after the legacy ones were added then.
-    anatomyRevision: 138979, anatomyCheckedAt: '2026-10-22',
+    anatomyRevision: 138979, anatomyCheckedAt: '2026-12-13',
     // The game data sheet gives the pelvis armor 2 (user decision 2026-12-02: follow the game).
     anatomyGame: { 'pelvis.armor': { wiki: 1, source: 'Game data sheet, game build 26568081' } },
     anatomyLegacy: { 'pelvis.armor': 1 },
@@ -398,7 +398,7 @@ const originalEnemies = [
     note: '방패 자체에 맞은 탄은 아래 부위의 직격 피해가 아닙니다. 작은 얼굴이나 측면·후방에서 드러나는 배낭을 노리세요.',
     // Every part matches Wiki Anatomy revision 139373 (checked 2026-10-22).
     // Parts after the legacy ones were added then.
-    anatomyRevision: 139373, anatomyCheckedAt: '2026-10-22',
+    anatomyRevision: 142504, anatomyCheckedAt: '2026-12-13',
     anatomyOmitted: { Shield: 'The arm shield is the shield toggle (hits that get past it), not a part' },
     parts: [
       part('head', '머리', 110, 1, 0, 100, 100, true, 'kill', '방패 위로 노출된 작은 얼굴을 맞히세요.', { sourcePart: 'Head' }),
@@ -417,7 +417,7 @@ const originalEnemies = [
     note: '후방이 열린 기본형입니다. 조종사와 보행 기체는 별도 체력이며, 조종사 머리 계산에는 조종사 체력 125를 적용합니다.',
     // Every part matches Wiki Anatomy revision 139387 (checked 2026-10-22),
     // the strider tab and the Pilot tab. Parts after the first three were added then.
-    anatomyRevision: 139387, anatomyCheckedAt: '2026-10-22',
+    anatomyRevision: 139387, anatomyCheckedAt: '2026-12-13',
     anatomyOmitted: { Pilot: 'The pilot health pool is the Pilot tab, whose parts are modelled one by one' },
     parts: [
       part('pilot-head', '노출된 조종사 머리', 40, 0, 0, 100, 100, true, 'kill', '뒤로 돌아가거나 높은 곳에서 드러난 조종사의 머리를 직접 맞히세요. 사진은 같은 조종사 모델의 머리 위치입니다.', { main: { ...main(125, 0, 0, 50), name: '조종사' }, sourcePart: 'Pilot: Head', sourceMain: 'Pilot: Main' }),
@@ -437,7 +437,7 @@ const originalEnemies = [
     note: '조종석이 막힌 강화형입니다. 로켓 유폭의 즉사 판정 오류가 있어 로켓은 탄수 계산에서 제외합니다.',
     // Every part matches Wiki Anatomy revision 139395 (checked 2026-10-22).
     // Parts after the first three were added then.
-    anatomyRevision: 139395, anatomyCheckedAt: '2026-10-22',
+    anatomyRevision: 139395, anatomyCheckedAt: '2026-12-13',
     anatomyOmitted: { 'Rockets (4)': 'The wiki notes a bug in the rocket detonation instant kill, so rockets are not counted' },
     parts: [
       part('turret-system', '포탑 연결부', 300, 3, 0, 100, 100, true, 'kill', '조종석과 하부 보행 장치 사이의 회전 연결부를 맞히세요.', { sourcePart: 'Turret System' }),
@@ -453,7 +453,7 @@ const originalEnemies = [
     main: main(950, 3, 0, 0),
     note: '추진기 하나를 파괴하면 격추합니다. 앞뒤 추진기는 체력이 같지만 내구도가 다릅니다. 동체와 여러 추진기에 나눠 맞힌 경우는 계산하지 않습니다.',
     // Every part matches Wiki Anatomy revision 139881 (checked 2026-10-22).
-    anatomyRevision: 139881, anatomyCheckedAt: '2026-10-22',
+    anatomyRevision: 142465, anatomyCheckedAt: '2026-12-13',
     parts: [
       part('front-thruster', '앞 추진기 한 개', 400, 3, 85, 0, 0, true, 'kill', '동체 앞쪽 추진기 한 개에 집중하세요. 다른 추진기에 맞힌 피해는 합산하지 않습니다.', { sourcePart: 'Front Thrusters (2)' }),
       part('rear-thruster', '뒤 추진기 한 개', 400, 3, 80, 0, 0, true, 'kill', '뒤쪽 추진기는 내구도가 조금 낮습니다. 사진에서 표시한 추진기 하나를 계속 맞히세요.', { sourcePart: 'Rear Thrusters (2)' }),
@@ -466,7 +466,7 @@ const originalEnemies = [
     note: '포탑 체력 2,100과 차체 체력 4,000을 따로 계산합니다. 포탑 뒤의 방열판과 차체 뒤의 엔진실도 서로 다른 부위입니다.',
     // Every part matches Wiki Anatomy revision 139864 (checked 2026-10-22).
     // Parts after the first four were added then.
-    anatomyRevision: 139864, anatomyCheckedAt: '2026-10-22', anatomyMain: 'Hull Main',
+    anatomyRevision: 142786, anatomyCheckedAt: '2026-12-13', anatomyMain: 'Hull Main',
     parts: [
       part('turret-front', '포탑 정면', 2100, 5, 100, 100, 100, true, 'kill', '위쪽 포탑의 정면 장갑을 맞히는 조건입니다. 아래 차체의 체력과 합산하지 않습니다.', { main: { ...main(2100, 5, 100, 0), name: '포탑' }, sourcePart: 'Turret Front', sourceMain: 'Turret Main' }),
       part('heatsink', '포탑 후방 방열판', 750, 3, 100, 0, 200, true, 'kill', '위쪽 포탑 뒤의 빛나는 방열판을 노리세요. 차체 아래쪽 엔진실보다 장갑이 얇습니다.', { main: { ...main(2100, 5, 100, 0), name: '포탑' }, sourcePart: 'Turret Heatsink', sourceMain: 'Turret Main' }),
@@ -486,7 +486,7 @@ const originalEnemies = [
     note: '몸통이 치명 부위입니다. 눈이나 지느러미 하나를 파괴하는 것만으로는 죽지 않으며, 추가 피해가 본체를 소진한 경우에만 처치로 표시합니다.',
     // Every part matches Wiki Anatomy revision 140766 (checked 2026-10-31).
     // Parts after the legacy ones were added on 2026-10-22.
-    anatomyRevision: 140766, anatomyCheckedAt: '2026-10-31',
+    anatomyRevision: 140766, anatomyCheckedAt: '2026-12-13',
     // The wiki raised the upper fin's armor from 0 after the reviewed revision.
     anatomyLegacy: { 'upper-fin.armor': 0 },
     parts: [
@@ -501,22 +501,15 @@ const originalEnemies = [
     id: 'elevated-overseer', name: '고위 오버시어 · 비행형', faction: '일루미닛', source: wiki('Elevated_Overseer'), sourceRevision: 135189,
     main: main(450, 0, 0, 0),
     note: '비행형은 지상형과 체력·머리 장갑이 다릅니다. 제트팩 파괴는 즉사이며, 흉부는 장갑을 벗긴 뒤 몸통에 후속탄을 맞힙니다.',
-    // Every part matches Wiki Anatomy revision 140086 (checked 2026-10-31),
-    // except the torso health below. Parts after the legacy ones were added on 2026-09-28.
-    anatomyRevision: 140086, anatomyCheckedAt: '2026-10-31',
-    // The official patch notes 4.1.0 (2025-10-23) cut the torso from 600 to 450
-    // and the arms from 300 to 250, and no later patch note changes them. The
-    // wiki table went back to 600/300 on 2026-03-04; revision 140086 restored the
-    // arms to 250 but gives the torso 400, so the site follows the patch notes there.
-    anatomyOfficial: {
-      'torso.hp': { wiki: 400, source: 'Patch 4.1.0 (2025-10-23): torso health decreased from 600 to 450' },
-    },
+    // The current Wiki Anatomy table (r142611) and the game sheet (26926980,
+    // cha_jet_champion / torso) agree on 400. The main pool remains 450.
+    anatomyRevision: 142611, anatomyCheckedAt: '2026-12-13',
     anatomyLegacy: { 'chest-armor.next.hp': 600, 'crotch-armor.next.hp': 600, 'right-arm.hp': 300, 'left-arm.hp': 300 },
     parts: [
       part('head', '머리·투구', 200, 2, 0, 100, 100, true, 'kill', '날아다니는 적의 작은 투구를 직접 맞히세요. 지상형보다 머리 장갑이 낮습니다.', { sourcePart: 'Head' }),
       part('jetpack', '등의 제트팩', 300, 2, 0, 100, 50, true, 'kill', '옆이나 뒤에서 등에 달린 제트팩을 노리세요. 파괴 때 주변에 폭발 피해를 줄 수 있습니다.', { sourcePart: 'Jetpack' }),
-      part('chest-armor', '흉부 장갑 → 몸통', 150, 2, 0, 100, 20, false, 'armor', '흉부 장갑을 벗긴 뒤 같은 위치를 계속 맞히세요. 본체 체력 450에 전달된 피해도 함께 계산합니다.', { sourcePart: 'Chest Armor', next: part('torso', '노출된 몸통', 450, 1, 0, 100, 100, true, 'kill', '몸통 체력은 450으로, 본체 체력 450과 같습니다.', { sourcePart: 'Torso' }) }),
-      part('crotch-armor', '사타구니 장갑 → 몸통', 200, 2, 0, 100, 20, false, 'armor', '하복부 장갑을 벗긴 다음 같은 몸통을 공격하세요.', { sourcePart: 'Crotch Armor', next: part('torso', '노출된 몸통', 450, 1, 0, 100, 100, true, 'kill', '벗겨진 하복부 안쪽입니다.', { sourcePart: 'Torso' }) }),
+      part('chest-armor', '흉부 장갑 → 몸통', 150, 2, 0, 100, 20, false, 'armor', '흉부 장갑을 벗긴 뒤 같은 위치를 계속 맞히세요. 본체 체력 450에 전달된 피해도 함께 계산합니다.', { sourcePart: 'Chest Armor', next: part('torso', '노출된 몸통', 400, 1, 0, 100, 100, true, 'kill', '노출된 몸통의 체력은 400이고 본체의 체력은 450입니다.', { sourcePart: 'Torso' }) }),
+      part('crotch-armor', '사타구니 장갑 → 몸통', 200, 2, 0, 100, 20, false, 'armor', '하복부 장갑을 벗긴 다음 같은 몸통을 공격하세요.', { sourcePart: 'Crotch Armor', next: part('torso', '노출된 몸통', 400, 1, 0, 100, 100, true, 'kill', '벗겨진 하복부 안쪽입니다.', { sourcePart: 'Torso' }) }),
       part('limb-armor', '팔다리 장갑 한 개', 100, 2, 0, 100, 20, false, 'break', '팔다리를 덮은 장갑판 하나입니다. 부숴도 죽지 않습니다.', { sourcePart: 'Limb Armor' }),
       part('right-arm', '오른팔', 250, 1, 0, 100, 50, true, 'kill', '무기를 든 오른팔입니다. 파괴하면 죽습니다.', { sourcePart: 'Right Arm' }),
       part('left-arm', '왼팔', 250, 1, 0, 100, 50, true, 'break', '왼팔입니다. 부숴도 죽지 않지만 피해의 절반이 본체로 전달됩니다.', { sourcePart: 'Left Arm' }),

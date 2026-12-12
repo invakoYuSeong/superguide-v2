@@ -5,11 +5,11 @@
 // to main (null: '-'); cap: damage to main capped by the part's health and constitution; bleed: constitution
 // and its decay a second (0: never decays), bleedText: a constitution cell in another format;
 // fatal: 'yes', 'no', 'both' (when both are destroyed); part/stage/role/merged/omitted: the site part the row is.
-export const enemyAnatomyCheckedAt = "2026-11-08";
+export const enemyAnatomyCheckedAt = "2026-12-13";
 export const enemyAnatomy = {
  "scavenger": {
   "page": "Scavenger",
-  "revision": 136260,
+  "revision": 142256,
   "rows": [
    {
     "name": "Main",
@@ -65,7 +65,7 @@ export const enemyAnatomy = {
  },
  "spore-burst-scavenger": {
   "page": "Spore Burst Scavenger",
-  "revision": 141796,
+  "revision": 142257,
   "rows": [
    {
     "name": "Main",
@@ -121,7 +121,7 @@ export const enemyAnatomy = {
  },
  "noxious-scavenger": {
   "page": "Noxious Scavenger",
-  "revision": 142101,
+  "revision": 143135,
   "rows": [
    {
     "name": "Main",
@@ -136,8 +136,8 @@ export const enemyAnatomy = {
     "bleed": null,
     "fatal": "yes",
     "images": [
-     "Scavenger Main Front.png",
-     "Scavenger Main Side.png"
+     "Noxious Scavenger Main Front.png",
+     "Noxious Scavenger Main Side.png"
     ]
    },
    {
@@ -152,8 +152,8 @@ export const enemyAnatomy = {
     "bleed": null,
     "fatal": "yes",
     "images": [
-     "Scavenger Head Front.png",
-     "Scavenger Head Side.png"
+     "Noxious Scavenger Head Front.png",
+     "Noxious Scavenger Head Side.png"
     ]
    },
    {
@@ -169,15 +169,15 @@ export const enemyAnatomy = {
     "bleed": null,
     "fatal": "no",
     "images": [
-     "Scavenger Limbs Front.png",
-     "Scavenger Limbs Side.png"
+     "Noxious Scavenger Limbs Front.png",
+     "Noxious Scavenger Limbs Side.png"
     ]
    }
   ]
  },
  "bile-spitter": {
   "page": "Caustic Spitter",
-  "revision": 141793,
+  "revision": 143139,
   "rows": [
    {
     "name": "Main",
@@ -289,7 +289,7 @@ export const enemyAnatomy = {
  },
  "hunter-hardened": {
   "page": "Hunter",
-  "revision": 136565,
+  "revision": 143731,
   "rows": [
    {
     "name": "Main",
@@ -719,7 +719,7 @@ export const enemyAnatomy = {
  },
  "bile-warrior": {
   "page": "Caustic Warrior",
-  "revision": 141792,
+  "revision": 142384,
   "rows": [
    {
     "name": "Main",
@@ -1134,7 +1134,7 @@ export const enemyAnatomy = {
  },
  "alpha-commander": {
   "page": "Alpha Commander",
-  "revision": 141214,
+  "revision": 142329,
   "rows": [
    {
     "name": "Main",
@@ -1333,7 +1333,7 @@ export const enemyAnatomy = {
  },
  "bile-spewer-armored": {
   "page": "Caustic Spewer",
-  "revision": 141791,
+  "revision": 142736,
   "rows": [
    {
     "name": "Main",
@@ -1575,7 +1575,7 @@ export const enemyAnatomy = {
  },
  "noxious-spewer": {
   "page": "Noxious Spewer",
-  "revision": 142006,
+  "revision": 143148,
   "rows": [
    {
     "name": "Main",
@@ -1589,8 +1589,8 @@ export const enemyAnatomy = {
     "bleed": null,
     "fatal": "yes",
     "images": [
-     "Caustic Spewer Main Front.png",
-     "Caustic Spewer Main Side.png"
+     "Noxious Spewer Main Front.png",
+     "Noxious Spewer Main Side.png"
     ]
    },
    {
@@ -1605,8 +1605,8 @@ export const enemyAnatomy = {
     "bleed": null,
     "fatal": "yes",
     "images": [
-     "Caustic Spewer Head Front.png",
-     "Caustic Spewer Head Side.png"
+     "Noxious Spewer Head Front.png",
+     "Noxious Spewer Head Side.png"
     ]
    },
    {
@@ -1621,7 +1621,7 @@ export const enemyAnatomy = {
     "bleed": null,
     "fatal": "yes",
     "images": [
-     "Caustic Spewer Mouth.png"
+     "Noxious Spewer Mouth.png"
     ]
    },
    {
@@ -1636,9 +1636,9 @@ export const enemyAnatomy = {
     "bleed": null,
     "fatal": "yes",
     "images": [
-     "Caustic Spewer Spinal Plates Front.png",
-     "Caustic Spewer Spinal Plates Side.png",
-     "Caustic Spewer Spinal Plates Rear.png"
+     "Noxious Spewer Spinal Plates Front.png",
+     "Noxious Spewer Spinal Plates Side.png",
+     "Noxious Spewer Spinal Plates Rear.png"
     ]
    },
    {
@@ -1653,9 +1653,9 @@ export const enemyAnatomy = {
     "bleed": null,
     "fatal": "yes",
     "images": [
-     "Caustic Spewer Butt Front.png",
-     "Caustic Spewer Butt Side.png",
-     "Caustic Spewer Butt Rear.png"
+     "Noxious Spewer Butt Front.png",
+     "Noxious Spewer Butt Side.png",
+     "Noxious Spewer Butt Rear.png"
     ]
    },
    {
@@ -1671,8 +1671,8 @@ export const enemyAnatomy = {
     "bleed": null,
     "fatal": "no",
     "images": [
-     "Caustic Spewer Front Legs Front.png",
-     "Caustic Spewer Front Legs Side.png"
+     "Noxious Spewer Front Legs Front.png",
+     "Noxious Spewer Front Legs Side.png"
     ]
    },
    {
@@ -1688,8 +1688,8 @@ export const enemyAnatomy = {
     "bleed": null,
     "fatal": "no",
     "images": [
-     "Caustic Spewer Hind Legs Front.png",
-     "Caustic Spewer Hind Legs Side.png"
+     "Noxious Spewer Hind Legs Front.png",
+     "Noxious Spewer Hind Legs Side.png"
     ]
    }
   ]
@@ -2349,7 +2349,7 @@ export const enemyAnatomy = {
  },
  "spore-charger": {
   "page": "Caustic Charger",
-  "revision": 141980,
+  "revision": 142179,
   "rows": [
    {
     "name": "Main",
@@ -3055,7 +3055,7 @@ export const enemyAnatomy = {
  },
  "dragonroach": {
   "page": "Dragonroach",
-  "revision": 141512,
+  "revision": 142362,
   "rows": [
    {
     "name": "Main",
@@ -3676,7 +3676,7 @@ export const enemyAnatomy = {
  },
  "hive-lord": {
   "page": "Hive Lord",
-  "revision": 139241,
+  "revision": 142944,
   "rows": [
    {
     "name": "Main",
@@ -4048,7 +4048,7 @@ export const enemyAnatomy = {
  },
  "pyro-trooper": {
   "page": "Pyro Trooper",
-  "revision": 139895,
+  "revision": 142800,
   "rows": [
    {
     "name": "Main",
@@ -4276,7 +4276,7 @@ export const enemyAnatomy = {
  },
  "cyborg-hound": {
   "page": "Cyborg Hound",
-  "revision": 143888,
+  "revision": 144378,
   "rows": [
    {
     "name": "Main",
@@ -4290,20 +4290,9 @@ export const enemyAnatomy = {
     "cap": null,
     "bleed": null,
     "fatal": "yes",
-    "images": []
-   },
-   {
-    "name": "Torso",
-    "part": "torso",
-    "hp": 420,
-    "armor": 2,
-    "durability": 0,
-    "exdr": 100,
-    "toMain": 100,
-    "cap": true,
-    "bleed": null,
-    "fatal": "no",
-    "images": []
+    "images": [
+     "Cyborg Hound Main Health.png"
+    ]
    },
    {
     "name": "Head",
@@ -4316,7 +4305,42 @@ export const enemyAnatomy = {
     "cap": true,
     "bleed": null,
     "fatal": "yes",
-    "images": []
+    "images": [
+     "Cyborg Hound Head Front.png",
+     "Cyborg Hound Head Side.png"
+    ]
+   },
+   {
+    "name": "Spine",
+    "part": "torso",
+    "hp": 420,
+    "armor": 2,
+    "durability": 0,
+    "exdr": 100,
+    "toMain": 100,
+    "cap": true,
+    "bleed": null,
+    "fatal": "no",
+    "images": [
+     "Cyborg Hound Spine Front.png",
+     "Cyborg Hound Spine Side.png",
+     "Cyborg Hound Spine Rear.png"
+    ]
+   },
+   {
+    "name": "Torso",
+    "part": "spine",
+    "hp": 300,
+    "armor": 1,
+    "durability": 10,
+    "exdr": 100,
+    "toMain": 75,
+    "cap": true,
+    "bleed": null,
+    "fatal": "yes",
+    "images": [
+     "Cyborg Hound Torso Side.png"
+    ]
    },
    {
     "name": "Shoulders",
@@ -4330,7 +4354,10 @@ export const enemyAnatomy = {
     "cap": true,
     "bleed": null,
     "fatal": "no",
-    "images": []
+    "images": [
+     "Cyborg Hound Shoulder Front.png",
+     "Cyborg Hound Shoulder Side.png"
+    ]
    },
    {
     "name": "Forelegs",
@@ -4344,21 +4371,10 @@ export const enemyAnatomy = {
     "cap": false,
     "bleed": null,
     "fatal": "no",
-    "images": []
-   },
-   {
-    "name": "Hind Legs",
-    "count": 2,
-    "part": "rear-leg",
-    "hp": 200,
-    "armor": 2,
-    "durability": 0,
-    "exdr": 100,
-    "toMain": 100,
-    "cap": false,
-    "bleed": null,
-    "fatal": "no",
-    "images": []
+    "images": [
+     "Cyborg Hound Foreleg Front.png",
+     "Cyborg Hound Foreleg Side.png"
+    ]
    },
    {
     "name": "Hips",
@@ -4372,20 +4388,27 @@ export const enemyAnatomy = {
     "cap": true,
     "bleed": null,
     "fatal": "no",
-    "images": []
+    "images": [
+     "Cyborg Hound Hips Side.png",
+     "Cyborg Hound Hips Rear.png"
+    ]
    },
    {
-    "name": "Back",
-    "part": "spine",
-    "hp": 300,
-    "armor": 1,
-    "durability": 10,
+    "name": "Hind Legs",
+    "count": 2,
+    "part": "rear-leg",
+    "hp": 200,
+    "armor": 2,
+    "durability": 0,
     "exdr": 100,
-    "toMain": 75,
-    "cap": true,
+    "toMain": 100,
+    "cap": false,
     "bleed": null,
-    "fatal": "yes",
-    "images": []
+    "fatal": "no",
+    "images": [
+     "Cyborg Hound Hind Leg Side.png",
+     "Cyborg Hound Hind Leg Rear.png"
+    ]
    },
    {
     "name": "Tail",
@@ -4398,7 +4421,10 @@ export const enemyAnatomy = {
     "cap": true,
     "bleed": null,
     "fatal": "no",
-    "images": []
+    "images": [
+     "Cyborg Hound Tail Side.png",
+     "Cyborg Hound Tail Rear.png"
+    ]
    }
   ]
  },
@@ -5486,7 +5512,7 @@ export const enemyAnatomy = {
  },
  "agitator": {
   "page": "Agitator",
-  "revision": 141658,
+  "revision": 143458,
   "rows": [
    {
     "name": "Main",
@@ -5964,7 +5990,7 @@ export const enemyAnatomy = {
  },
  "heavy-devastator": {
   "page": "Heavy Devastator",
-  "revision": 139373,
+  "revision": 142504,
   "rows": [
    {
     "name": "Main",
@@ -7539,7 +7565,7 @@ export const enemyAnatomy = {
  },
  "annihilator-tank": {
   "page": "Annihilator Tank",
-  "revision": 139864,
+  "revision": 142786,
   "rows": [
    {
     "name": "Turret Main",
@@ -7942,7 +7968,7 @@ export const enemyAnatomy = {
  },
  "bunker-turret": {
   "page": "Bunker Turret",
-  "revision": 142047,
+  "revision": 143859,
   "rows": [
    {
     "name": "Main",
@@ -7982,7 +8008,7 @@ export const enemyAnatomy = {
  },
  "aa-emplacement": {
   "page": "Anti-Air Emplacement",
-  "revision": 137727,
+  "revision": 143857,
   "rows": [
    {
     "name": "Main",
@@ -8022,7 +8048,7 @@ export const enemyAnatomy = {
  },
  "mortar-emplacement": {
   "page": "Mortar Emplacement",
-  "revision": 136791,
+  "revision": 143858,
   "rows": [
    {
     "name": "Main",
@@ -8062,7 +8088,7 @@ export const enemyAnatomy = {
  },
  "gunship": {
   "page": "Gunship",
-  "revision": 139881,
+  "revision": 142465,
   "rows": [
    {
     "name": "Main",
@@ -8134,7 +8160,7 @@ export const enemyAnatomy = {
  },
  "autonomous-strafer": {
   "page": "Autonomous Strafer",
-  "revision": 143910,
+  "revision": 144399,
   "rows": [
    {
     "name": "Main",
@@ -8147,7 +8173,10 @@ export const enemyAnatomy = {
     "cap": null,
     "bleed": null,
     "fatal": "yes",
-    "images": []
+    "images": [
+     "Autonomous Strafer Main Front.png",
+     "Autonomous Strafer Main Side.png"
+    ]
    },
    {
     "name": "Fuselage",
@@ -8160,7 +8189,9 @@ export const enemyAnatomy = {
     "cap": true,
     "bleed": null,
     "fatal": "yes",
-    "images": []
+    "images": [
+     "Autonomous Strafer Fuselage Bottom.png"
+    ]
    },
    {
     "name": "Wings",
@@ -8174,7 +8205,9 @@ export const enemyAnatomy = {
     "cap": true,
     "bleed": null,
     "fatal": "yes",
-    "images": []
+    "images": [
+     "Autonomous Strafer Wings Bottom.png"
+    ]
    },
    {
     "name": "Tail",
@@ -8187,7 +8220,9 @@ export const enemyAnatomy = {
     "cap": true,
     "bleed": null,
     "fatal": "yes",
-    "images": []
+    "images": [
+     "Autonomous Strafer Tail Bottom.png"
+    ]
    }
   ]
  },
@@ -8249,7 +8284,7 @@ export const enemyAnatomy = {
  },
  "dropship-base": {
   "page": "Sabotage Air Base",
-  "revision": 129990,
+  "revision": 144369,
   "rows": [
    {
     "name": "Main",
@@ -8447,7 +8482,7 @@ export const enemyAnatomy = {
  },
  "factory-strider": {
   "page": "Factory Strider",
-  "revision": 139888,
+  "revision": 143344,
   "rows": [
    {
     "name": "Main",
@@ -8881,7 +8916,7 @@ export const enemyAnatomy = {
  },
  "vox-engine": {
   "page": "Vox Engine",
-  "revision": 142149,
+  "revision": 143717,
   "rows": [
    {
     "name": "Main",
@@ -9417,7 +9452,7 @@ export const enemyAnatomy = {
  },
  "wretch": {
   "page": "Wretch",
-  "revision": 140071,
+  "revision": 143719,
   "rows": [
    {
     "name": "Main",
@@ -9494,7 +9529,7 @@ export const enemyAnatomy = {
  },
  "overseer": {
   "page": "Overseer",
-  "revision": 140056,
+  "revision": 142819,
   "rows": [
    {
     "name": "Main",
@@ -9659,7 +9694,7 @@ export const enemyAnatomy = {
  },
  "elevated-overseer": {
   "page": "Elevated Overseer",
-  "revision": 140086,
+  "revision": 142611,
   "rows": [
    {
     "name": "Main",
@@ -9761,10 +9796,6 @@ export const enemyAnatomy = {
     "part": "chest-armor",
     "stage": "exposed",
     "hp": 400,
-    "official": {
-     "hp": 450,
-     "source": "Patch 4.1.0 (2025-10-23): torso health decreased from 600 to 450"
-    },
     "armor": 1,
     "durability": 0,
     "exdr": 100,
@@ -9830,7 +9861,7 @@ export const enemyAnatomy = {
  },
  "crescent-overseer": {
   "page": "Crescent Overseer",
-  "revision": 141571,
+  "revision": 142610,
   "rows": [
    {
     "name": "Main",
@@ -10192,7 +10223,7 @@ export const enemyAnatomy = {
  },
  "fleshmob": {
   "page": "Fleshmob",
-  "revision": 140060,
+  "revision": 143070,
   "rows": [
    {
     "name": "Main",
@@ -10390,7 +10421,7 @@ export const enemyAnatomy = {
  },
  "harvester": {
   "page": "Harvester",
-  "revision": 140061,
+  "revision": 143294,
   "rows": [
    {
     "name": "Main",
@@ -10761,7 +10792,7 @@ export const enemyAnatomy = {
  },
  "veracitor": {
   "page": "Veracitor",
-  "revision": 140066,
+  "revision": 144080,
   "rows": [
    {
     "name": "Main",
@@ -11067,7 +11098,7 @@ export const enemyAnatomy = {
  },
  "gatekeeper": {
   "page": "Gatekeeper",
-  "revision": 140067,
+  "revision": 144081,
   "rows": [
    {
     "name": "Main",
@@ -11417,7 +11448,7 @@ export const enemyAnatomy = {
  },
  "stingray": {
   "page": "Stingray",
-  "revision": 140063,
+  "revision": 142534,
   "rows": [
    {
     "name": "Main",
@@ -11599,7 +11630,7 @@ export const enemyAnatomy = {
  },
  "leviathan": {
   "page": "Leviathan",
-  "revision": 140064,
+  "revision": 143208,
   "rows": [
    {
     "name": "Main",

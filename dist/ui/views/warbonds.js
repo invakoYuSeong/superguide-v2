@@ -50,7 +50,7 @@ function card(warbond) {
   return html`<article class="card wb-card" data-tier="${warbond.tier}"><button class="card-open" type="button" data-open="${warbond.id}">
     ${cover(warbond)}
     <div class="wb-card-body">
-      <div class="wb-card-meta"><span class="tier-tag">${tierName(warbond.tier)}</span><span class="wb-card-date">${warbond.date || unconfirmedText()}</span></div>
+      <div class="wb-card-meta"><span class="tier-tag">${tierName(warbond.tier)}</span><span class="wb-card-date">${warbond.unreleased ? L('출시 예정 · ', 'Upcoming · ') : ''}${warbond.date || unconfirmedText()}</span></div>
       <div><h3>${warbond.name}</h3>${lang === 'en' ? '' : html`<div class="en">${warbond.en}</div>`}</div>
       <dl class="wb-facts">
         <div><dt>${L('가격', 'Price')}</dt><dd>${sc(warbond.price)}</dd></div>
@@ -247,7 +247,9 @@ export function mount(container, context) {
   state.tier = null; state.detail = null; state.item = null; state.mode = ''; state.bondScroll = 0; ++itemRender; ++detailGen;
   const items = warbonds.reduce((sum, item) => sum + item.itemCount, 0);
   const superCredits = warbonds.reduce((sum, item) => sum + (item.price ?? 0), 0);
-  const medalTotal = warbonds.reduce((sum, item) => sum + (item.totalCost ?? 0), 0);
+  const priced = warbonds.filter(item => item.totalCost != null);
+  const medalTotal = priced.reduce((sum, item) => sum + item.totalCost, 0);
+  const partial = priced.length < warbonds.length;
   render(root, html`<div class="page-head"><div><div class="eyebrow">Store</div><h1 class="sr-only">${L('전쟁 채권', 'Warbonds')}</h1>${storeTabs('warbonds')}
       <p>${L(`전쟁 채권 ${warbonds.length}종의 출시일, 가격, 페이지별 메달 비용과 항목입니다. 카드를 누르면 목록이 열립니다.`, `Release date, price, medal costs and items of all ${warbonds.length} warbonds. Open a card for its pages.`)}</p></div>
       <dl class="tally">
@@ -255,7 +257,7 @@ export function mount(container, context) {
         <div><dt>Items</dt><dd>${count(items)}</dd></div>
         <div><dt>Pages</dt><dd>${warbonds.reduce((sum, item) => sum + item.pageCount, 0)}</dd></div>
         <div title="${L('모든 전쟁 채권 가격의 합', 'All warbond prices added up')}"><dt>Super Credits</dt><dd><img class="tally-icon" src="${currencyIcons['super-credit'].src}" alt="">${count(superCredits)}</dd></div>
-        <div title="${L('모든 항목을 사는 데 드는 메달의 합', 'Medals to buy every item, added up')}"><dt>Medals</dt><dd><img class="tally-icon" src="${currencyIcons.medal.src}" alt="">${count(medalTotal)}</dd></div>
+        <div title="${partial ? L('전체 메달이 확인된 채권만 합산', 'Only warbonds with confirmed totals are included') : L('모든 항목을 사는 데 드는 메달의 합', 'Medals to buy every item, added up')}"><dt>Medals${partial ? L(` · 확인 ${priced.length}/${warbonds.length}종`, ` · ${priced.length}/${warbonds.length} confirmed`) : ''}</dt><dd><img class="tally-icon" src="${currencyIcons.medal.src}" alt="">${priced.length ? count(medalTotal) : unconfirmedText()}</dd></div>
       </dl></div>
     ${latestBanner()}
     <div class="wb-filters">

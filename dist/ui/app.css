@@ -251,7 +251,7 @@ kbd { font: 600 11px/1 var(--mono); padding: 3px 5px; border: 1px solid var(--li
 .wb-page-head > .faint { font-size: 13px; }
 .wb-page-head b { color: var(--text); }
 .wb-page-total { margin-left: auto; font-size: 13px; font-weight: 700; }
-/* Page board: the in-game 5×3 tile layout (positions/spans from the wiki Acquisitions Page template).
+/* Page board: 5×3 or 3×5 (positions/spans from the wiki Acquisitions Page template).
    Always dark like the game, in both themes. Standard = black; premium = teal hatch.
    Legendary uses teal too until its in-game appearance is confirmed. */
 .wb-page { container: wb-page / inline-size; }
@@ -262,6 +262,7 @@ kbd { font: 600 11px/1 var(--mono); padding: 3px 5px; border: 1px solid var(--li
   grid-template-columns: repeat(var(--wb-cols, 5), minmax(0, 1fr)); grid-template-rows: repeat(var(--wb-rows, 3), minmax(0, 1fr));
   background: #0b0d0c; border: 1px solid #262b26; color: #f0f1e9; color-scheme: dark;
 }
+.wb-board[data-cols="3"]:not(.is-unplaced) { aspect-ratio: 3 / 5; max-width: 660px; margin-inline: auto; }
 .wb-board.is-unplaced { aspect-ratio: auto; grid-template-rows: none; grid-auto-rows: 120px; }
 /* Superstore: 3x2 pages with the warbond board's cell shape, two pages a row on wide screens. */
 .ss-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 8px 24px; }
@@ -358,6 +359,7 @@ main[aria-busy] { opacity: .5; transition: opacity .2s .15s; }
 .page-head:has(> .tally) > div:first-child { flex: 1 1 360px; }
 /* A count badge stays at the right of a long lede, as on the enemy page (user request 2026-11-26). */
 .page-head:has(> .badge) > div:first-child { flex: 1 1 360px; }
+.page-head > .badge { max-width: 100%; height: auto; min-height: 22px; white-space: normal; }
 .page-head p { color: var(--text-2); margin-top: 4px; }
 .eyebrow { font: 600 13px/1 var(--cond); letter-spacing: .16em; text-transform: uppercase; color: var(--accent-text); display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .eyebrow::before { content: ''; width: 18px; height: 3px; background: var(--accent); }
@@ -488,7 +490,7 @@ details > summary::-webkit-details-marker { display: none; }
 .arsenal-tools .field { flex: 1 1 280px; }
 .arsenal-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 12px; font-size: 13.5px; color: var(--text-3); flex-wrap: wrap; }
 .arsenal-meta b { color: var(--text); }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; }
 .card {
   position: relative; display: flex; flex-direction: column; gap: 10px; padding: 16px; overflow: hidden;
   background: var(--surface); border: 1px solid var(--line); text-align: left; transition: border-color .15s;
@@ -1100,22 +1102,25 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 
 /* --- Demolition ---------------------------------------------------------------- */
 .tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
-/* Demolition structures: six to a row on a wide screen, name and force each on one line (user request 2026-11-27). */
+/* Six structures per wide row. Keep the name and force on separate lines, wrapping only when needed. */
 .structure-tiles { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
-.structure-tiles .tile { grid-template-columns: 48px 1fr; gap: 9px; }
+.structure-tiles .tile { grid-template-columns: 48px minmax(0, 1fr); gap: 9px; }
 .structure-tiles .tile img { width: 48px; height: 48px; }
-.structure-tiles .tile b { font-size: 15px; white-space: nowrap; }
-.structure-tiles .tile small { font-size: 12.5px; white-space: nowrap; }
+.structure-tiles .tile b { font-size: 15px; word-break: keep-all; }
+.structure-tiles .tile small { display: block; font-size: 12.5px; word-break: keep-all; }
 /* The mission's Hellbomb, small at the tile's right (user request 2026-12-08). */
 /* At the bottom line, beside the short force line, so a long name above never runs into it. */
-.structure-tiles .tile:has(.tile-hellbomb) { grid-template-columns: 48px minmax(0, 1fr) 18px; }
+.structure-tiles .tile:has(.tile-hellbomb) { position: relative; }
+.structure-tiles .tile:has(.tile-hellbomb) small { padding-inline-end: 22px; }
+.structure-tiles .tile > .tile-hellbomb { position: absolute; right: 10px; bottom: 10px; }
 .tile-hellbomb { width: 18px; height: 18px; align-self: end; margin-bottom: 1px; background: var(--hellbomb);
   -webkit-mask: url('../assets/icons/hellbomb-line.png') center / contain no-repeat; mask: url('../assets/icons/hellbomb-line.png') center / contain no-repeat; }
 .demo-hellbomb { margin-left: auto; display: flex; gap: 10px; align-items: center; max-width: 300px; padding: 8px 12px; border: 1px solid var(--line); }
 .demo-hellbomb .tile-hellbomb { flex: none; width: 32px; height: 32px; margin: 0; align-self: center; }
 .demo-hellbomb b { display: block; font-size: 14px; }
 .demo-hellbomb small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.4; color: var(--text-3); }
-.tile { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; padding: 10px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
+.tile { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; align-items: center; padding: 10px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
+.tile > span { overflow-wrap: anywhere; }
 .tile:hover { border-color: var(--line-strong); }
 .tile[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--accent-soft); }
 .tile:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -1272,7 +1277,7 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .detail-grid.armor-injury dd { font-size: 19px; }
 .armor-passive-filter { flex-wrap: wrap; }
 .armor-passive-filter .chip { height: 32px; padding: 0 12px; font-size: 13px; }
-.armor-passives { display: grid; gap: 16px; }
+.armor-passives { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .armor-passive { position: relative; padding: 18px; background: var(--surface); border: 1px solid var(--line); scroll-margin-top: calc(var(--bar-h) + 16px);
   clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
 .armor-passive::before { content: ''; position: absolute; left: 0; top: 0; right: 0; height: 3px; background: var(--accent); }
@@ -1558,17 +1563,18 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .lo-enemy { display: grid; justify-items: center; gap: 4px; text-decoration: none; color: var(--text); text-align: center; font-size: 13px; }
 .lo-enemy img, .lo-enemy > span { width: 72px; height: 56px; object-fit: contain; }
 .lo-enemy:hover b { text-decoration: underline; }
-.lo-row-body { display: grid; gap: 8px; min-width: 0; }
+.lo-row-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.lo-row-body .badge, .lo-gap-body .badge { max-width: 100%; height: auto; min-height: 22px; white-space: normal; }
 .lo-answer { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; }
 .lo-answer > span:nth-child(2) { flex: 1 1 140px; min-width: 0; }
 .lo-answer small { color: var(--text-3); font-size: 12.5px; }
 .lo-also { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: 12.5px; color: var(--text-2); border-top: 1px dashed var(--line); padding-top: 7px; }
 .lo-also > small { color: var(--text-3); font-weight: 650; }
-.lo-also-item { display: inline-flex; align-items: center; gap: 5px; }
+.lo-also-item { display: inline-flex; align-items: center; flex-wrap: wrap; max-width: 100%; gap: 3px 5px; }
 .lo-also-item b { font-weight: 650; color: var(--text); }
-.lo-gap-body { display: grid; gap: 8px; justify-items: start; }
-.lo-fixes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.lo-fix { height: 30px; padding: 0 10px 0 6px; background: var(--surface); }
+.lo-gap-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; justify-items: start; }
+.lo-fixes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-width: 100%; }
+.lo-fix { min-height: 30px; height: auto; max-width: 100%; padding: 3px 10px 3px 6px; background: var(--surface); white-space: normal; overflow-wrap: anywhere; }
 .lo-fix-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; width: 100%; }
 .lo-fix-group > span { font-size: 12px; font-weight: 700; color: var(--text-2); min-width: 92px; }
 .lo-shield { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); }
@@ -1597,10 +1603,12 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .lo-saved { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .lo-save-form { display: flex; gap: 6px; }
 .lo-save-form .input { width: 170px; height: 32px; }
-.lo-saved-list { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lo-saved-list { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 100%; }
 .lo-saved-chip { display: inline-flex; align-items: center; height: 30px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); overflow: hidden; }
 .lo-saved-chip button { display: inline-flex; align-items: center; justify-content: center; height: 100%; border: 0; background: none; color: var(--text); font-size: 13px; font-weight: 650; line-height: 1; padding: 0 6px 0 12px; cursor: pointer; }
 .lo-saved-chip .lo-saved-delete { padding: 0 10px 0 4px; color: var(--text-3); }
+.lo-saved-chip { max-width: 100%; }
+.lo-saved-chip [data-lo-load] { display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lo-saved-chip button:hover { color: var(--accent-text); }
 .lo-owned-actions { display: flex; gap: 8px; margin: 12px 0; }
 .lo-owned-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 14px; }
@@ -1726,6 +1734,11 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
   .gear-traits .badge { height: 20px; padding: 0 6px; font-size: 11px; }
   .lo-slot, .lo-slot[data-slot-kind="stratagem"] { grid-column: span 6; }
   .lo-slot[data-slot-kind="primary"] { grid-column: span 12; }
+  .lo-slot-head { flex-wrap: wrap; padding: 7px 6px 0; gap: 3px; }
+  .lo-slot-head > span:first-child { overflow: visible; white-space: normal; }
+  .lo-slot-tools { margin-left: auto; }
+  .lo-slot-chips .badge { max-width: 100%; height: auto; min-height: 18px; white-space: normal; overflow-wrap: anywhere; }
+  .lo-slot-text b { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
   .stat-row { grid-template-columns: repeat(2, 1fr); }
   .stat-row > div:nth-child(3) { border-left: 0; }
   .stat-row > div:nth-child(n+3) { border-top: 1px solid var(--line); }
@@ -1734,6 +1747,8 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
   .part-stats { grid-template-columns: repeat(2, 1fr); }
   .force-row { grid-template-columns: 1fr 48px; }
   .force-row .force-bar { grid-column: 1 / -1; grid-row: 2; width: 50%; }
+  .bar { padding-inline: 12px; gap: 8px; }
+  .brand { gap: 6px; }
   .brand-text { font-size: 15px; }
   /* Room for the language button: phones have no "/" key to hint at, and the
      footer keeps the link to "how the numbers work". */
@@ -1747,6 +1762,10 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
   .armor-item { grid-template-columns: 56px minmax(0, 1fr); gap: 10px; }
   .armor-art { height: 112px; }
   .armor-art img { max-height: 104px; }
+}
+@container page (max-width: 350px) {
+  .brand-text { font-size: 0; }
+  .brand-text b { font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 /* Ship module tab (gear-modules.js): one panel per ship section, its five upgrades in tier order. */
@@ -1883,14 +1902,16 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .hazard-list .info-icon { background: transparent; }
 .info-icon.render.photo { padding: 0; overflow: hidden; }
 /* Off-screen card skipping: avoids painting drop-shadow filters and layout outside the viewport. */
-.wb-grid > .card { content-visibility: auto; contain-intrinsic-size: auto 340px; }
-.gear-grid > .card { content-visibility: auto; contain-intrinsic-size: auto 250px; }
-#arsenal-grid > .card { content-visibility: auto; contain-intrinsic-size: auto 220px; }
-.armor-passives > * { content-visibility: auto; contain-intrinsic-size: auto 400px; }
-/* A passive's card averages 400 px wide and 730 px on a phone (measured 12-08; the old 320 px let the page grow by
-   thousands of pixels while scrolling down): a closer guess keeps the scrollbar steady. */
-@media (max-width: 560px) { .armor-passives > * { contain-intrinsic-size: auto 730px; } }
-.picker-list > .picker-item { content-visibility: auto; contain-intrinsic-size: auto 44px; }
+.wb-grid > .card { content-visibility: auto; contain-intrinsic-block-size: auto 340px; }
+.gear-grid > .card { content-visibility: auto; contain-intrinsic-block-size: auto 250px; }
+/* The compare controls are only 30px tall. Using an estimated height for
+   rows above them can move a focused button under the pointer mid-scroll. */
+#arsenal-grid > .card { contain: layout paint style; }
+.armor-passives > * { content-visibility: auto; contain-intrinsic-block-size: auto 400px; }
+/* Estimate only card height. Applying the 730px placeholder to the inline axis too
+   forces the entire armor grid wider than a phone when off-screen cards are skipped. */
+@container page (max-width: 560px) { .armor-passives > * { contain-intrinsic-block-size: auto 730px; } }
+.picker-list > .picker-item { content-visibility: auto; contain-intrinsic-block-size: auto 44px; }
 
 /* Outposts tab (2026-12-10): tier chips with the game's outpost icons in the faction colour, map cards, and the large map
    in the side sheet that zooms and pans. */

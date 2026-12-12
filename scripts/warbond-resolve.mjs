@@ -23,8 +23,22 @@ export function itemPageOf(item) {
 export function itemPageFacts(item, text) {
   const where = itemPageOf(item);
   if (!where || !text) return null;
+  text = text.replace(/<!--[\s\S]*?-->/g, '');
   const source = where.costField === 'helmet_cost' ? field(text, 'helmet_source') : where.costField === 'card_cost' || where.costField === 'cape_cost' || where.costField === 'cost' ? field(text, 'source') : '';
   return { cost: medals(field(text, where.costField)), page: Number(/Tooltip\|P(\d+)/.exec(source)?.[1]) || null };
+}
+
+// Two copies of a price on a warbond page can be changed together. Do not discard
+// the independent pages used to settle past disagreements when the copies start matching.
+export function itemPageConflicts(parsed, itemPages) {
+  return parsed.pages.flatMap(page => page.items.flatMap(item => {
+    const where = itemPageOf(item);
+    const own = where && itemPages[where.title];
+    const facts = own && itemPageFacts(item, own.text);
+    if (!facts || item.cost == null) return [];
+    if ((facts.cost == null || item.cost === facts.cost) && (facts.page == null || page.number === facts.page)) return [];
+    return [{ item: item.name, type: item.type, page: page.number, cost: item.cost, own: facts, revision: own.revision }];
+  }));
 }
 
 // Tiles left 미확인 by a cost or page disagreement, as { page, item } pairs of a parsed warbond.

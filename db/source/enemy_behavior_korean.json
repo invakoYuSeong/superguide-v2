@@ -1,6 +1,6 @@
 {
  "Agitator": {
-  "revision": 142502,
+  "revision": 143458,
   "spawning": [
    {
     "ko": "사이보그가 있는 행성에서 모든 난이도에 나옵니다.",
@@ -147,7 +147,7 @@
   ]
  },
  "Annihilator Tank": {
-  "revision": 139864,
+  "revision": 142786,
   "spawning": [
    {
     "ko": "난이도 3에서는 낮은 확률로 일부 중형~대형 오토마톤 전초기지에만 나옵니다.",
@@ -210,7 +210,7 @@
   ]
  },
  "Anti-Air Emplacement": {
-  "revision": 137727,
+  "revision": 143857,
   "spawning": [
    {
     "ko": "난이도 4부터 오토마톤 전초기지 안에 보조 목표로 나옵니다. 주변에는 늘 샘플이 있습니다.",
@@ -251,6 +251,10 @@
    {
     "ko": "이글을 뺀 공격 스트라타젬, 거치형 스트라타젬, 대전차 지뢰로도 부술 수 있고, 지옥폭탄을 불러도 됩니다.",
     "en": "Offensive stratagems other than Eagles, emplacement stratagems and Anti-Tank Mines can destroy it too, as can a called-in Hellbomb."
+   },
+   {
+    "ko": "전단기는 기본 방열판으로 과열 폭발을 일으켜 파괴할 수 있습니다. 급속 방열판을 끼우면 과열시키지 않아도 광선으로 피해를 줄 수 있습니다.",
+    "en": "The Shear can destroy it with an overheat blast from the standard heatsink. With the Rapid Heatsink, the beam can deal damage even before overheating."
    }
   ]
  },
@@ -312,7 +316,7 @@
   ]
  },
  "Autonomous Strafer": {
-  "revision": 143910,
+  "revision": 144399,
   "spawning": [
    {
     "ko": "봇넷 편대가 있는 행성에서만 나옵니다. 임무 중 간간이 임무 지역 밖에서 날아 들어오며, 순찰대로 나오거나 임무를 시작하자마자 나오지는 않습니다.",
@@ -339,20 +343,20 @@
     "en": "It is most exposed during its dive: any weapon with armor penetration 3 or more can bring it down then. While circling it is too far and fast for most weapons; use one with big single-shot damage, fast rounds and little damage falloff, such as the Railgun or the Quasar Cannon, or the Laser Cannon."
    },
    {
-    "ko": "기총소사를 마친 직후에는 임멜만 턴으로 기수를 들어 돌아 나가며, 이때는 느리고 움직임을 예측하기 쉬우며 넓은 면을 드러냅니다. 이 틈에는 탈론처럼 피해가 낮은 무기로도 빠르게 격추할 수 있습니다.",
-    "en": "Right after its strafing run it pulls an Immelmann turn, moving slowly and predictably and showing a large profile: even a lower-damage weapon like the Talon can bring it down quickly then."
+    "ko": "기체 윗면을 비스듬히 맞히면 튕겨 나갈 수 있습니다. 급강하 도중 격추하면 불붙은 잔해가 공격 방향으로 날아오니 주의하세요.",
+    "en": "Hits at a shallow angle can glance off the top of the craft. If it goes down during a dive, watch for burning wreckage flying along its attack path."
    },
    {
-    "ko": "W.A.S.P. 발사기와 스피어의 유도 미사일은 쫓아가지만, 공격이 끝나 갈 때 쏘면 기체가 방향을 틀어 피할 수 있고, 지도를 도는 동안에는 미사일이 따라잡지 못합니다.",
-    "en": "The W.A.S.P. Launcher and the Spear home in on it, but fired near the end of its run the craft can out-turn them, and while it circles the missiles cannot catch it."
+    "ko": "W.A.S.P. 발사기와 스피어의 미사일이 기체를 추적해도 급강하 중이 아니면 빠른 방향 전환으로 빗나가기 쉽습니다. 지대공 미사일 기지도 이 기체를 노립니다.",
+    "en": "The W.A.S.P. Launcher and the Spear can track the Strafer, but fast turns often shake them off outside a dive. SAM Sites also target it."
    },
    {
-    "ko": "스팅레이나 이글 기총소사와 달리 탄이 폭발하지 않아, 자리를 잘 잡으면 두 줄 사이에 서서 거의 피해 없이 버틸 수 있습니다. 그 틈에 자동 화기나 다루기 쉬운 무기로 격추하세요.",
-    "en": "Unlike a Stingray or an Eagle Strafing Run its rounds do not explode: placed well, you can stand between the two streams almost unharmed and shoot it down with an automatic or easy-handling weapon."
+    "ko": "기총 두 줄 사이에 자리를 잡으면 피해를 줄일 수 있습니다. 일부 탄은 폭발하므로 완전히 안전하지는 않습니다.",
+    "en": "The gap between the two streams of fire limits the damage you take. Some rounds explode, so the gap is not completely safe."
    },
    {
-    "ko": "높은 난이도에서는 여러 대가 잇달아 공격해 오니 주변을 더 살피세요. 가끔 두 대가 공중에서 부딪쳐 함께 부서지기도 합니다.",
-    "en": "On higher difficulties several attack in quick succession, so keep a closer watch; now and then two collide in mid-air and both break up."
+    "ko": "높은 난이도에서는 여러 대가 잇달아 공격할 수 있습니다. 첫 기체가 지나가도 다음 사이렌에 귀를 기울이세요.",
+    "en": "On higher difficulties several Strafers may attack in quick succession. Listen for another siren after the first pass."
    }
   ]
  },
@@ -630,7 +634,7 @@
   ]
  },
  "Bunker Turret": {
-  "revision": 142047,
+  "revision": 143859,
   "spawning": [
    {
     "ko": "주로 지휘 벙커 위에 있으며, 난이도 7부터 오토마톤이 점령한 소규모 관심 지점에도 나올 수 있습니다.",
@@ -667,6 +671,14 @@
    {
     "ko": "테르밋은 붙으면 하나로 부숩니다.",
     "en": "A Thermite destroys it if it sticks."
+   },
+   {
+    "ko": "전단기는 기본 방열판으로 과열 폭발을 일으켜 파괴할 수 있습니다. 급속 방열판을 끼우면 과열시키지 않아도 광선으로 피해를 줄 수 있습니다.",
+    "en": "The Shear can destroy it with an overheat blast from the standard heatsink. With the Rapid Heatsink, the beam can deal damage even before overheating."
+   },
+   {
+    "ko": "PLAS-39는 뒤쪽 방열판에 한 번의 점사를 모두 맞히면 포탑을 파괴할 수 있습니다.",
+    "en": "A full burst from the PLAS-39 can destroy the turret if it hits the rear heatsink."
    }
   ],
   "tips": [
@@ -726,7 +738,7 @@
   ]
  },
  "Caustic Spewer": {
-  "revision": 142383,
+  "revision": 142736,
   "spawning": [
    {
     "ko": "커스틱 변종 행성에서 난이도 3부터 나오며, 버그 출몰, 순찰대, 임무 목표·소규모 관심 지점·버그 둥지 경비로 나타납니다.",
@@ -785,7 +797,7 @@
   ]
  },
  "Caustic Spitter": {
-  "revision": 142385,
+  "revision": 143139,
   "spawning": [
    {
     "ko": "커스틱 변종 행성에서 난이도 1부터 버그 출몰, 순찰대, 버그 구멍으로 나오며, 버그 둥지·소규모 관심 지점·임무 목표도 지킵니다.",
@@ -1367,7 +1379,7 @@
   ]
  },
  "Factory Strider": {
-  "revision": 139888,
+  "revision": 143344,
   "spawning": [
    {
     "ko": "난이도 4부터 '오토마톤 팩토리 스트라이더 제거' 임무에 처음 나옵니다.",
@@ -1450,7 +1462,7 @@
   ]
  },
  "Fleshmob": {
-  "revision": 140060,
+  "revision": 143070,
   "spawning": [
    {
     "ko": "지도 곳곳의 관심 지점 근처, 순찰대, 적 증원으로 나옵니다. 난이도가 높을수록 한 번에 나오는 수가 늘어납니다.",
@@ -1499,11 +1511,15 @@
    {
     "ko": "가스는 돌진 중에도 주의를 헬다이버에게서 돌립니다. 팔을 부수면 휘두르기를 못 하고 돌진만 하지만, 다리를 부숴도 느려지지 않습니다.",
     "en": "Gas can pull its attention away from Helldivers even mid-charge. Breaking its arms stops its swing so it can only charge, but breaking its legs does not slow it down."
+   },
+   {
+    "ko": "고속 정찰 차량으로 들이받아도 플레시몹은 피해를 입지 않습니다. 차량만 멈추거나 폭발할 수 있습니다.",
+    "en": "Ramming a Fleshmob with any FRV does not hurt it. The vehicle stops and may even explode."
    }
   ]
  },
  "Gatekeeper": {
-  "revision": 140067,
+  "revision": 144081,
   "spawning": [
    {
     "ko": "일루미닛의 적임자 세력에 속해 적임자가 있는 행성에서만 나오며, 난이도 4부터 나옵니다.",
@@ -1611,7 +1627,7 @@
   ]
  },
  "Harvester": {
-  "revision": 142505,
+  "revision": 143294,
   "spawning": [
    {
     "ko": "순찰대, 모노리스 경비, 일루미닛 증원으로 나옵니다. 보트 스내처가 있는 행성에서는 나오지 않습니다.",
@@ -1656,6 +1672,10 @@
    {
     "ko": "전도성 패시브 방어구는 아크 공격을 견디게 해 줍니다. 없다면 엎드려 아크를 피할 수 있습니다.",
     "en": "Armor with the Electrical Conduit passive resists its arc attack. Without it, going prone avoids arcs."
+   },
+   {
+    "ko": "분해 광선과 전기 공격은 정면으로만 나갑니다. 가까이에서는 옆이나 뒤로 이동하면 두 공격을 피하기 쉽습니다.",
+    "en": "The beam and the electrical attack fire only to the front. At close range, moving to either side or behind the Harvester helps avoid both."
    }
   ],
   "tips": [
@@ -1782,7 +1802,7 @@
   ]
  },
  "Hive Lord": {
-  "revision": 139241,
+  "revision": 142944,
   "spawning": [
    {
     "ko": "하이브 로드가 있는 행성에서는 난이도 7 이상 모든 임무에서 목표나 증원과 상관없이 나올 수 있습니다.",
@@ -2117,7 +2137,7 @@
   ]
  },
  "Hunter": {
-  "revision": 136565,
+  "revision": 143731,
   "spawning": [
    {
     "ko": "난이도 2부터 나옵니다. 버그 출몰·순찰대·특정 버그 구멍으로 나오고, 버그 둥지와 임무 목표를 지킵니다.",
@@ -2633,15 +2653,15 @@
   ]
  },
  "Leviathan": {
-  "revision": 140064,
+  "revision": 143208,
   "spawning": [
    {
     "ko": "스팅레이처럼 임무 지역 바깥에서 나타납니다. 난이도 8 이상에서는 한 번에 최대 5대까지 나올 수 있습니다.",
     "en": "Spawns outside the mission area, like the Stingray. At Difficulty 8 and above, up to 5 can be present at once."
    },
    {
-    "ko": "작전 제한 조건 '리바이어던 봉쇄'가 걸린 행성의 메가시티에서만 나옵니다.",
-    "en": "Only appears in the Megacities of planets with the Leviathan Blockade Operation Modifier."
+    "ko": "메가시티에서만 나옵니다.",
+    "en": "Only appears in megacities."
    }
   ],
   "behavior": [
@@ -2784,7 +2804,7 @@
   ]
  },
  "Mortar Emplacement": {
-  "revision": 136791,
+  "revision": 143858,
   "spawning": [
    {
     "ko": "난이도 4부터 오토마톤 전초기지 안에 보조 목표로 나옵니다. 주변에 제조소, 탄약, 샘플이 함께 있을 수 있습니다.",
@@ -2817,11 +2837,15 @@
    {
     "ko": "공격 스트라타젬, 거치형 스트라타젬, 대전차 지뢰로도 부술 수 있고, 지옥폭탄을 불러도 됩니다.",
     "en": "Offensive stratagems, emplacement stratagems and Anti-Tank Mines can destroy it too, as can a called-in Hellbomb."
+   },
+   {
+    "ko": "전단기는 기본 방열판으로 과열 폭발을 일으켜 파괴할 수 있습니다. 급속 방열판을 끼우면 과열시키지 않아도 광선으로 피해를 줄 수 있습니다.",
+    "en": "The Shear can destroy it with an overheat blast from the standard heatsink. With the Rapid Heatsink, the beam can deal damage even before overheating."
    }
   ]
  },
  "Noxious Scavenger": {
-  "revision": 142272,
+  "revision": 143135,
   "spawning": [
    {
     "ko": "녹셔스 변종이 침공한 행성에서 스캐빈저와 파운서 대신 나옵니다. 버그 출몰·순찰대·버그 구멍에서 나오고, 버그 둥지·소규모 관심 지점·임무 목표를 지킵니다.",
@@ -2866,7 +2890,7 @@
   ]
  },
  "Noxious Spewer": {
-  "revision": 142233,
+  "revision": 143148,
   "spawning": [],
   "behavior": [],
   "tactics": [
@@ -2885,6 +2909,10 @@
    {
     "ko": "후방 복부는 내구도가 높지만 폭발 저항이 없어 폭발·플라스마 무기가 좋습니다. 퍼니셔·아크 발사기처럼 경직을 주는 무기는 분사 공격을 끊습니다.",
     "en": "Its butt is highly durable but has no explosive resistance, so explosive and plasma weapons are a good choice. Stagger weapons like the Punisher and Arc Thrower interrupt its spew."
+   },
+   {
+    "ko": "복부의 거미줄 폭발은 주변 테르미니드에게도 피해를 주고 이동을 느리게 합니다.",
+    "en": "Its abdominal web explosion also damages and slows nearby Terminids."
    }
   ],
   "tips": [
@@ -3003,7 +3031,7 @@
   ]
  },
  "Overseer": {
-  "revision": 142612,
+  "revision": 142819,
   "spawning": [
    {
     "ko": "순찰대, 특정 임무 목표, 착륙한 워프 함선, 워프 함선 증원으로 나옵니다.",
@@ -3179,7 +3207,7 @@
   ]
  },
  "Pyro Trooper": {
-  "revision": 139895,
+  "revision": 142800,
   "spawning": [
    {
     "ko": "소각대가 침공한 행성에서 모든 난이도에 나옵니다. 봇 투하·순찰대·오토마톤 제조소에서 나오고, 오토마톤 전초기지와 임무 목표를 지킵니다.",
@@ -3563,7 +3591,7 @@
   ]
  },
  "Sabotage Air Base": {
-  "revision": 142431,
+  "revision": 144369,
   "spawning": [],
   "behavior": [],
   "tactics": [
@@ -4117,7 +4145,7 @@
   ]
  },
  "Veracitor": {
-  "revision": 140066,
+  "revision": 144080,
   "spawning": [
    {
     "ko": "일루미닛의 적임자 세력 소속이라 적임자가 있는 행성에만 나옵니다.",
@@ -4211,7 +4239,7 @@
   ]
  },
  "Vox Engine": {
-  "revision": 142149,
+  "revision": 143717,
   "spawning": [
    {
     "ko": "오토마톤의 사이보그 세력 소속이라 사이보그가 있는 행성에만 나옵니다.",
@@ -4472,7 +4500,7 @@
   ]
  },
  "Wretch": {
-  "revision": 140071,
+  "revision": 143719,
   "spawning": [
    {
     "ko": "보트 스내처 행성에는 증원을 부를 와처가 없어서 순찰대와 관심 지점 경비로만 나오지만, 그만큼 훨씬 많은 수가 나옵니다.",
@@ -4513,6 +4541,22 @@
    {
     "ko": "몸을 숙이고 있어 가까운 난전에서는 몸통을 맞히기 어렵습니다. 앉아서 낮게 쏘아 다리를 끊으면 공격과 추격을 막을 수 있습니다.",
     "en": "Its hunched posture makes the body hard to hit in a messy close fight. Crouch and aim low to cut its legs, which stops it from attacking and chasing."
+   }
+  ]
+ },
+ "Cyborg Hound": {
+  "spawning": [
+   {
+    "ko": "사이보그가 침공한 행성에서 난이도 1부터 나옵니다.",
+    "en": "Appears from difficulty 1 on planets invaded by the Cyborg Legion."
+   }
+  ],
+  "behavior": [],
+  "revision": 144378,
+  "tactics": [
+   {
+    "ko": "무리를 지어 순찰하며 옆이나 대각선으로 달려듭니다. 한 마리가 보이면 주변도 살피세요.",
+    "en": "They patrol in packs and rush in from the side or at an angle. If you see one, look for others nearby."
    }
   ]
  }

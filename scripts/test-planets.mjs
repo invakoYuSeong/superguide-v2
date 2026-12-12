@@ -97,8 +97,13 @@ ok(planets.hazards.length === (text.hazards ?? []).length, 'hazards is stale (ru
   const hazardText = page.text + JSON.stringify(wiki.hazardAttacks?.records[source.id] ?? {});
   for (const number of item.detail.concat(item.detailEn).join(' ').match(/\d+(?:\.\d+)?/g) || []) ok(hazardText.includes(number), `${source.id}: ${number} is not on the wiki page ${source.page} or its attack records`);
   if (source.tips) ok(item.tips?.length === source.tips.ko.length && item.tips.length === item.tipsEn.length, `${source.id}: tips need Korean and English line by line (run build-planets)`);
-  for (const name of [...(source.biomes ?? []), ...(source.archetypes ?? [])]) ok(page.text.includes(name), `${source.id}: ${name} is not named on the wiki page ${source.page}`);
+  for (const name of [...(source.biomes ?? []), ...(source.archetypes ?? []), ...(source.excludeBiomes ?? [])]) ok(page.text.includes(name), `${source.id}: ${name} is not named on the wiki page ${source.page}`);
+  for (const excluded of source.excludeBiomes ?? []) ok(!item.biomes.includes(slug(excluded)), `${source.id}: excluded biome ${excluded}`);
 });
+const water = planets.hazards.find(h => h.id === 'water');
+ok(water?.revision === wiki.hazardPages.Water.revision && water.biomes.includes('icy-glaciers')
+  && water.biomes.includes('plains') && !water.biomes.includes('scorched-moor') && !water.biomes.includes('cyberstan-megafactory'),
+'Water lists the wiki biomes with exceptions, including the exception within the moors');
 // Playable planets: the galaxy map less excludedPlanets (each one on the map), every one in a biome list.
 const excluded = new Set(text.excludedPlanets.map(planet => planet.name));
 ok([...excluded].every(name => galaxy.planets.some(planet => planet.name === name)), 'every excluded planet is on the galaxy map');

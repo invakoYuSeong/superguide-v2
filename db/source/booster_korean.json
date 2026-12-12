@@ -10,7 +10,7 @@
   "stamina-enhancement": { "name": "Stamina Enhancement", "description": "Increases all Helldivers' stamina capacity and recovery.",
    "detail": { "ko": "달리기·슬라이딩의 스태미나 소모가 22.5% 줄고 회복 속도가 30% 빨라집니다. 다이빙·슬라이딩을 시작할 때 드는 고정 소모는 줄지 않습니다. 최대 스태미나가 절반이 되는 강한 열기 행성에서 특히 도움이 됩니다.", "en": "Sprinting and sliding drain 22.5% less stamina, and stamina recovers 30% faster. The fixed cost of starting a dive or slide is not cut. It helps most on Intense Heat planets, where maximum stamina is halved." } },
   "muscle-enhancement": { "name": "Muscle Enhancement", "description": "Allows Helldivers to traverse difficult terrain with ease.",
-   "detail": { "ko": "모래 폭풍·눈보라·물·눈·진흙·풀숲·철조망에서 느려지는 정도와 산성 공격의 감속을 줄입니다. 맨 모래·오르막·기어오르기·흔들림에는 효과가 없습니다.", "en": "Less slowdown in sandstorms, blizzards, water, snow, mud, foliage and barbed wire, and from acid attacks. No effect on plain sand, slopes, climbing or tremors." }, "tips": {"ko": ["느려지는 효과를 약 65% 줄여 줍니다. 산성의 감속은 줄지만 지속 시간은 그대로입니다."], "en": ["It cuts slowdowns by about 65%. Acid slows you less, but for just as long."]} },
+   "detail": { "ko": "모래 폭풍·눈보라·물·눈·진흙·풀숲·철조망·가스 구름에서 느려지는 정도와 산성 공격의 감속을 줄입니다. 맨 모래·오르막·기어오르기·흔들림에는 효과가 없습니다.", "en": "Less slowdown in sandstorms, blizzards, water, snow, mud, foliage, barbed wire and gas clouds, and from acid attacks. No effect on plain sand, slopes, climbing or tremors." }, "tips": {"ko": ["느려지는 효과를 약 65% 줄여 줍니다. 산성의 감속은 줄지만 지속 시간은 그대로입니다."], "en": ["It cuts slowdowns by about 65%. Acid slows you less, but for just as long."]} },
   "increased-reinforcement-budget": { "name": "Increased Reinforcement Budget", "description": "Increases the number of available reinforcements.",
    "detail": { "ko": "헬다이버 1명당 처음 증원 횟수가 1회 늘어납니다(혼자면 5 → 6).", "en": "Starting reinforcements grow by 1 per Helldiver (5 to 6 when solo)." } },
   "flexible-reinforcement-budget": { "name": "Flexible Reinforcement Budget", "description": "Reduces time until new reinforcements are granted once they've been depleted.",
@@ -36,14 +36,14 @@
   "concealed-insertion": { "userNumbers": ["30"], "name": "Concealed Insertion", "description": "Equips Hellpods to deploy smokescreens on impact, obscuring Helldiver deployment.",
    "detail": { "ko": "헬포드가 착지할 때 연막을 뿜고, 연막은 약 30초 이어집니다. 센트리 헬포드에도 연막이 생겨 센트리가 적을 찾지 못하므로, 센트리가 아무 쓸모가 없어집니다.", "en": "Every Hellpod, manned or not, puts out smoke on landing that lasts about 30 seconds. Sentry Hellpods smoke too, so the sentries cannot find enemies and become useless."} },
   "surplus-eat-allocation": { "name": "Surplus EAT Allocation", "description": "Grants two free uses of the Expendable Anti-Tank (EAT) Stratagem per mission; enough to grant a full squad one single-use rocket launcher each, provided squad members employ the proper equipment distribution protocol.",
-   "detail": { "ko": "임무마다 EAT-17을 2번 무료로 부를 수 있어 4명이 1개씩 가질 수 있습니다.", "en": "Two free EAT-17 call-ins per mission, enough for one launcher each for 4 Helldivers." } },
+   "detail": { "ko": "임무마다 EAT-17을 2번 무료로 부를 수 있어 4명이 1개씩 가질 수 있습니다. 부스터로 받는 호출 코드는 일반 EAT-17과 다릅니다.", "en": "Two free EAT-17 call-ins per mission, enough for one launcher each for 4 Helldivers. The booster uses a different call-in code from the regular EAT-17." } },
   "integrated-extinguishers": { "name": "Integrated Extinguishers", "description": "Equips Helldiver uniforms with form-fitting, automated, rapid-response fire suppression systems. Significantly reduces the time it takes to naturally extinguish flames without conducting ground-aided smothering maneuvers.",
    "detail": { "ko": "화상 지속 시간이 절반으로 줄어, 불이 저절로 꺼지기까지 걸리는 시간이 3초에서 1.5초가 됩니다.", "en": "Burning lasts half as long: it goes out by itself in 1.5 seconds instead of 3." } },
   "frv-support-gunner": { "userNumbers": ["1200"], "name": "FRV Support: Gunner", "description": null,
-   "detail": { "ko": "팀 전체가 포격 FRV 스트라타젬을 쓸 수 있게 됩니다.\n재사용 대기시간 : 1200초\n호출 코드 : ↓←↓→↓→↓↑↑", "en": "The whole squad can call in the Gunner FRV stratagem.\nCooldown: 1200 seconds\nCall-in code: ↓←↓→↓→↓↑↑" } },
+   "detail": { "ko": "분대원 누구나 포격 FRV를 횟수 제한 없이 호출할 수 있습니다. 재사용 대기시간은 분대가 공유합니다.\n재사용 대기시간 : 1200초\n호출 코드 : ↓←↓→↓→↓↑↑", "en": "Any squad member can call in the Gunner FRV an unlimited number of times. The squad shares one cooldown.\nCooldown: 1200 seconds\nCall-in code: ↓←↓→↓→↓↑↑" } },
   "frv-support-incinerator": { "userNumbers": ["1200"], "name": "FRV Support: Incinerator", "description": null,
-   "detail": { "ko": "팀 전체가 소각형 고속 정찰 차량 스트라타젬을 쓸 수 있게 됩니다.\n재사용 대기시간 : 1200초\n호출 코드 : ↓←↓→←↓↑↑↑", "en": "The whole squad can call in the Incinerator FRV stratagem.\nCooldown: 1200 seconds\nCall-in code: ↓←↓→←↓↑↑↑" } },
+   "detail": { "ko": "분대원 누구나 소각형 고속 정찰 차량을 횟수 제한 없이 호출할 수 있습니다. 재사용 대기시간은 분대가 공유합니다.\n재사용 대기시간 : 1200초\n호출 코드 : ↓←↓→←↓↑↑↑", "en": "Any squad member can call in the Incinerator FRV an unlimited number of times. The squad shares one cooldown.\nCooldown: 1200 seconds\nCall-in code: ↓←↓→←↓↑↑↑" } },
   "frv-support-supply": { "userNumbers": ["1200"], "name": "FRV Support: Supply", "description": null,
-   "detail": { "ko": "팀 전체가 보급 고속 정찰 차량 스트라타젬을 쓸 수 있게 됩니다.\n재사용 대기시간 : 1200초\n호출 코드 : ↓←↓←←↓↑→↑", "en": "The whole squad can call in the Supply FRV stratagem.\nCooldown: 1200 seconds\nCall-in code: ↓←↓←←↓↑→↑" } }
+   "detail": { "ko": "분대원 누구나 보급 고속 정찰 차량을 횟수 제한 없이 호출할 수 있습니다. 재사용 대기시간은 분대가 공유합니다.\n재사용 대기시간 : 1200초\n호출 코드 : ↓←↓←←↓↑→↑", "en": "Any squad member can call in the Supply FRV an unlimited number of times. The squad shares one cooldown.\nCooldown: 1200 seconds\nCall-in code: ↓←↓←←↓↑→↑" } }
  }
 }

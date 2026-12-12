@@ -1,4 +1,7 @@
 // Runs every check: every file parses, engine parity with the legacy results, then unit/integrity tests.
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
 await import('./test-syntax.mjs');
 await import('./test-parity.mjs');
 await import('./test-units.mjs');
@@ -28,6 +31,11 @@ await import('./test-structure-objectives.mjs');
 await import('./test-planets.mjs');
 await import('./test-enemy-pages.mjs');
 await import('./test-game-names.mjs');
+await import('./test-game-sheets.mjs');
 await import('./test-i18n.mjs');
 await import('./test-search-data.mjs');
 await import('./test-blast-shock.mjs');
+await import('./test-loadout-ui.mjs');
+// Start with a clean dictionary and labels in each language, just as on an initial page load.
+const screens = fileURLToPath(new URL('./test-rendered-screens.mjs', import.meta.url));
+for (const locale of ['--ko', '--en']) execFileSync(process.execPath, [screens, locale], { stdio: 'inherit' });

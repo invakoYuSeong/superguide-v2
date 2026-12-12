@@ -18,8 +18,10 @@ const LEGACY = { catalog: 'arsenal', combat: 'enemy', demolition: 'demolition', 
 
 export function parseRoute(hash) {
   const text = String(hash || '').replace(/^#/, '');
-  if (LEGACY[text]) return { view: LEGACY[text], id: null, query: {} };
-  const [path, search = ''] = text.split('?');
+  if (Object.hasOwn(LEGACY, text)) return { view: LEGACY[text], id: null, query: {} };
+  const separator = text.indexOf('?');
+  const path = separator < 0 ? text : text.slice(0, separator);
+  const search = separator < 0 ? '' : text.slice(separator + 1);
   const decode = part => { try { return decodeURIComponent(part); } catch { return part; } };
   const [view, id = null] = path.replace(/^\/+/, '').split('/').map(decode);
   return {

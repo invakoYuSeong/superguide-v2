@@ -3,8 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { weapons, weaponsSource } from '../db/weapons.js';
-import { parseInfobox, plainWiki, seconds, chargeDamage, reloadTimes, koreanMatches, manualKoreanNames, repairReferences, gameWeaponName } from './build-weapons.mjs';
-import { extractHeadings, compactKoreanPage, matchKoreanNames, normalizeCode } from './fetch-weapons-source.mjs';
+import { parseInfobox, plainWiki, seconds, chargeDamage, reloadTimes, koreanMatches, manualKoreanNames, repairReferences, gameWeaponName, subtypeOf } from './build-weapons.mjs';
+import { extractHeadings, compactKoreanPage, matchKoreanNames, normalizeCode, koreanSnapshotUsable } from './fetch-weapons-source.mjs';
 import { infoboxExtras, infoboxDisagreements } from './weapon-infobox.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -13,6 +13,12 @@ const source = await read('db/source/weapons_data.json');
 const categorySource = await read('db/source/wiki_categories.json');
 const pageSource = await read('db/source/wiki_pages.json');
 const koreanSource = await read('db/source/korean_names.json');
+const original = [{ status: 200, headings: ['TEST-1 시험', 'TEST-2 점검'] }];
+const sampleTitles = ['TEST-1 First', 'TEST-2 Second'];
+assert(koreanSnapshotUsable(original, [], sampleTitles));
+for (const incomplete of [[], [{ status: 403, headings: [] }], [{ status: 200, headings: [] }], [{ status: 200, headings: ['TEST-1 시험'] }]]) {
+  assert(!koreanSnapshotUsable(incomplete, original, sampleTitles));
+}
 const data = source.data;
 repairReferences(data);   // same reference repairs as the generator (see build-weapons.mjs)
 // Report all drift before asserting, so one failure never hides later weapons.
@@ -172,6 +178,10 @@ assert.equal(weaponsSource.retrievedAt, source.retrievedAt.slice(0, 10));
 assert.equal(weaponsSource.attacks, source.source);
 assert.equal(weaponsSource.attacksRevision, source.revision);
 assert.equal(weaponsSource.categories, categorySource.source);
+assert.equal(subtypeOf('Special Secondaries'), 'special');
+assert.equal(subtypeOf('Special Throwables'), 'special');
+assert.equal(subtypeOf('Standard Throwables'), 'standard');
+assert.equal(subtypeOf('Marksman Rifles'), 'marksman-rifles');
 allNumbers(weaponsSource, 'weaponsSource');
 for (const [category, name] of Object.entries(roster)) assert.deepEqual(weapons.filter(w => w.category === category).map(w => w.en).sort(), categories[name].map(m => m.title).sort());
 
@@ -185,8 +195,9 @@ for (const weapon of weapons) {
   const box = parseInfobox(page.wikitext);
   const subtypes = typeNames.filter(name => categories[name].some(m => m.title === weapon.en));
   const boxType = plainWiki(box.weapon_type);
-  assert.equal(weapon.type, boxType ? slug(boxType) : subtypes.length ? slug(subtypes[0]) : null);
-  if (subtypes.length && boxType && slug(subtypes[0]) !== weapon.type) assert(weapon.notes.some(n => n.startsWith('유형 불일치:')));
+  const categoryType = subtypes.length ? subtypeOf(subtypes[0]) : null;
+  assert.equal(weapon.type, boxType ? slug(boxType) : categoryType);
+  assert.equal(weapon.notes.some(n => n.startsWith('유형 불일치:')), Boolean(categoryType && boxType && categoryType !== weapon.type), weapon.en);
   assert(typeof weapon.en === 'string' && weapon.en.length > 0);
   assert.equal(weapon.source, `https://helldivers.wiki.gg/wiki/${encodeURIComponent(weapon.en.replaceAll(' ', '_'))}`);
   assert.equal(weapon.sourceRevision, categories[roster[weapon.category]].find(m => m.title === weapon.en).revision);
@@ -260,7 +271,11 @@ for (const weapon of weapons) {
     }
     checkProjection(variant, variant.attack, weapon.type);
     const burst = variant.attack.type === 'projectile' ? data.explosion[variant.attack.parent] : null;
-    if (burst?.shrapnel === variant.attack.name) {
+    if (burst?.shrapnel === variant.attack.name && weapon.id === 'hive') {
+      assert.equal(variant.id, 'micro-missile');
+      assert.equal(variant.unit, '초소형 미사일 1발');
+      assert(variant.name.includes(`${burst.shrapnel_count}발`));
+    } else if (burst?.shrapnel === variant.attack.name) {
       assert(variant.id.startsWith('shrapnel'), `${weapon.id}.${variant.id}: shrapnel label`);
       assert(variant.name.includes(`${burst.shrapnel_count}개`), `${weapon.id}.${variant.id}: shrapnel count`);
     }

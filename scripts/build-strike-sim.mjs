@@ -13,6 +13,7 @@
 //                          random barrages, shell flight times, Eagle arrival times, the 500 kg's offset, which
 //                          Eagles cross sideways, blast radii the sheet does not link (strafing, railcannon)
 // Usage: node scripts/build-strike-sim.mjs (writes the file); the check compares it with strikeSimText().
+import { pathToFileURL } from 'node:url';
 import { readFile, writeFile } from 'node:fs/promises';
 import { orbitals, eagles } from '../dist/data/data-offense.js';
 
@@ -107,7 +108,7 @@ export function strikeSimText({ build, sims }) {
     + `export const strikeSim = {\n${rows}\n};\n`;
 }
 
-if (import.meta.url === `file:///${process.argv[1]?.replaceAll('\\', '/').replace(/^\//, '')}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const text = strikeSimText(await buildStrikeSim());
   await writeFile(new URL('../dist/data/strike-sim.js', import.meta.url), text);
   console.log('Wrote dist/data/strike-sim.js');

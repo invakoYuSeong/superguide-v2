@@ -3,14 +3,14 @@ import { EXTRA_STATS, actionDetails } from './personal-display.mjs';
 // Offline projection only. Selection rules below are reviewed against wiki_pages;
 // attack.level is a dependency depth, never proof of a selectable firing mode.
 // The note every counted weapon carries (the pieces a blast catches come from the game's part shapes since 2026-11-30).
-const COMMON_NOTE = '맞는 각도와 도탄, 화상 같은 지속 피해, 기절 같은 효과는 빼고 계산하며, 여러 부위에 함께 들어가는 폭발은 게임의 부위 위치로 센 같은 부위만 더합니다. 연사·점사도 한 발씩 셉니다.';
+const COMMON_NOTE = '같은 부위를 계속 맞힌다고 가정합니다. 연사와 점사도 한 발씩 세며 입사각, 도탄, 기절은 반영하지 않습니다. 폭발은 게임 속 부위 위치를 기준으로 범위 안에 들어온 부위의 피해를 합산합니다.';
 
 export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
   const personalProfiles = {}, personalUnsupported = {};
   const finite = value => Number.isFinite(value) && value >= 0;
   const sprayReason = '불꽃이 몇 번 닿는지 확인되지 않아 발 단위로 계산하지 않습니다.';
   const specialReasons = {
-    'double-edge-sickle': '총이 뜨거워지면 피해가 달라집니다. 피해가 바뀌는 정확한 조건을 확인하지 못해 계산하지 않습니다.',
+    'double-edge-sickle': '열에 따라 피해와 관통이 달라집니다. 최고 관통 단계로 바뀌는 시점이 자료마다 달라 처치 탄수 계산은 보류했습니다.',
     // A field of small stun mines (wiki G-11 Caltrops); how many an enemy steps on is unknown (data audit 2026-11-27).
     caltrops: '땅에 떨어지면 작은 기절 지뢰 여러 개로 흩어져, 적이 몇 개를 밟는지 알 수 없어 계산하지 않습니다.',
     'stim-pistol': '치료용 장비입니다. 적에게 주는 피해를 확인하지 못해 처치 횟수는 계산하지 않습니다.',
@@ -215,7 +215,8 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
     // beam's damage, and the page says it fires 6 beams per shot with no falloff (user request 2026-11-26).
     const burst = weapon.delivery === 'beam' && weapon.damageKind !== 'dps' && weapon.beams > 1;
     if (burst && Number(weapon.infoboxRaw?.damage?.match(/\{\{Damage\|Beam\|(\d+)\}\}/)?.[1]) !== weapon.beams * weapon.direct) throw new Error(`${weapon.id}: beam burst damage changed`);
-    if (weapon.delivery === 'beam' && !burst) reason = '광선을 얼마나 오래 비추는지에 따라 피해가 달라져 발 단위로 계산하지 않습니다.';
+    // CE-96 fires one pulse per shot (weapons.json, build 27243501). Continuous beams were handled above.
+    if (weapon.delivery === 'beam' && !burst && weapon.beams !== 1) reason = '피해량이나 장갑을 뚫는 능력이 정확히 확인되지 않아 계산하지 않습니다.';
     if (weapon.delivery === 'spray') reason = sprayReason;
     if (reason) { personalUnsupported[weapon.id] = reason; continue; }
     let modes = [makeMode(weapon, weapon, 'standard', weapon.id === 'throwing-knife' ? '투척 1회' : weapon.category === 'throwable' ? '폭발 1회' : '기본 사격')];
@@ -266,17 +267,17 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
         hitCondition: { kind: 'pellets', min: 1, max: weapon.magazine, projectileName: '탄환', defaultPct: 100 },
         note: `탄창이 가득 찬 상태(${weapon.magazine}발)에서 남은 탄을 모두 쏜다고 보고 계산합니다. 남은 탄이 적으면 피해도 그만큼 줄어듭니다.` },
     );
-    // The Hive (wiki datamine 2026-12-10): its body's blast (100, AP 0) lets out 6 micro missiles that home in and
-    // explode (400, AP 3). Counted as bomblets, 20% of them on the same part by default as the other bomblets
-    // (user decision 2026-11-26), with the body's blast; the missiles deal no impact damage of their own.
+    // Wiki datamine r144134 separates the Hive missile impact and blast. Retain the default
+    // blast-only assumption, with 20% hitting the same part as for the other bomblets.
     if (weapon.id === 'hive') {
-      const missile = weapon.variants.find(v => v.id === 'explosion-be-3-hive-missile-e');
-      if (!missile || !(weapon.shrapnelCount > 0)) throw new Error('hive: micro missile record or count missing');
+      const missile = weapon.variants.find(v => v.id === 'micro-missile');
+      if (!missile || ![missile.direct, missile.durable, missile.ap, missile.splash, missile.splashDurable, missile.splashAp].every(Number.isFinite)
+          || !(weapon.shrapnelCount > 0)) throw new Error('hive: micro missile damage or count missing');
       const count = weapon.shrapnelCount;
       Object.assign(modes[0], { delivery: 'cluster',
         hitCondition: { kind: 'bomblets', min: 0, max: count, default: Math.round(count * 0.2), defaultPct: 20, defaultPrimaryHit: 'blast', defaultBombletDirect: false },
-        bomblet: { standard: 0, durable: 0, ap: 0, explosion: missile.splash, explosionDurable: missile.splashDurable, explosionAp: missile.splashAp, innerRadius: missile.innerRadius, radius: missile.radius },
-        note: `본체 폭발과, 초소형 미사일 ${count}발 중 고른 개수의 폭발이 같은 부위에 맞는다고 보고 계산합니다. 기본은 ${Math.round(count * 0.2)}발(20%)입니다. 미사일이 어느 적을 쫓아가는지는 정해져 있지 않습니다.` });
+        bomblet: { standard: missile.direct, durable: missile.durable, ap: missile.ap, explosion: missile.splash, explosionDurable: missile.splashDurable, explosionAp: missile.splashAp, innerRadius: missile.innerRadius, radius: missile.radius },
+        note: `기본은 본체와 초소형 미사일 ${count}발 중 ${Math.round(count * 0.2)}발(명중률 20%)의 폭발이 같은 부위에 맞는 경우입니다. ‘자탄 직격도 포함’을 켜면 명중한 미사일의 직격 피해도 더합니다. 실제로 미사일이 쫓아가는 적은 달라질 수 있습니다.` });
     }
     // Shrapnel is part of this shot, never a selectable standalone mode.
     else if (weapon.shrapnelCount > 0) {

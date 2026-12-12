@@ -1,5 +1,5 @@
 // Demolition: look up by structure (what destroys it?), by stratagem or by gear (what can it destroy?).
-import { structures, demolitionProfiles, demolitionSource, structureDamageSource } from '../../data/demolition-data.js';
+import { structures, missionHellbombSites, demolitionProfiles, demolitionSource, structureDamageSource } from '../../data/demolition-data.js';
 import { pickerStructureImages } from '../../data/structure-images.js';
 import { structureObjectives } from '../../data/structure-objectives.js';
 import { structureRenders, structureThumbs, poiRenders } from '../../data/structure-renders.js';
@@ -32,12 +32,6 @@ const confirmedCount = Object.values(demolitionProfiles).filter(profile => profi
 // else the page its tactics come from, else its health's), and the wiki's shared Demolition page under its own name.
 // The tactics link went (it led to the same page), and so did the shared Damage page's (user request 2026-12-07).
 const GENERIC_PAGES = new Set([demolitionSource, structureDamageSource]);
-// Structures whose missions hand out a Hellbomb (user request 2026-12-08: a small Hellbomb icon on their tile). From the
-// wiki mission pages (wiki_objectives.json): the Hellbomb 'available to call down' or the mission's own Hellbomb (the
-// Spore Lung's portable one); the Command Bunker by its own note. The Transmission Network's page says it has none.
-// The Shrieker Nest and the Fuel Reserve, whose pages only imply it, confirmed by the user in game (2026-12-08).
-const MISSION_HELLBOMB = new Set(['research', 'shrieker-nest', 'infested-tower', 'spore-lung', 'detector', 'jammer', 'gunship-facility', 'orbital-cannon',
-  'fuel-reserve', 'bio-processor', 'command-bunker', 'cooling-tower', 'monolith', 'gazer-spire']);
 // A line drawing of the Hellbomb (the user's picture, 2026-12-08) painted in the text colour (app.css).
 // The same mark at the right of the structure's panel, with what the mission hands out (user request 2026-12-08): the
 // Spore Lung's mission a portable one, the others one to call in.
@@ -246,7 +240,7 @@ function spawnBlock(structure) {
 function structurePanel(structure) {
   const h = structure.health;
   return html`<section class="panel" style="padding:18px;display:grid;gap:14px" data-faction="${structure.faction}">
-    <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">${structureArt(structure)}<div><span class="faction-tag">${structure.faction}</span><h2 style="font-size:22px;font-weight:800">${structure.name}</h2></div>${MISSION_HELLBOMB.has(structure.id) ? hellbombNote(structure) : ''}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">${structureArt(structure)}<div><span class="faction-tag">${structure.faction}</span><h2 style="font-size:22px;font-weight:800">${structure.name}</h2></div>${missionHellbombSites.has(structure.id) ? hellbombNote(structure) : ''}</div>
     <p class="muted">${tipText(structure)}</p>
     ${structure.tactics ? html`<details class="fold demo-tactics" data-demo-tactics ${state.tacticsOpen ? raw('open') : ''}><summary><span class="note" style="font-weight:650;color:var(--text)">${L('공략 요령', 'Tactics')}</span></summary><ul class="notes">${structure.tactics.map(line => html`<li>${line}</li>`)}</ul></details>` : ''}
     ${structure.tips ? html`<div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('실전 팁', 'Field tips')}</div><ul class="notes">${structure.tips.map(line => html`<li>${line}</li>`)}</ul></div>` : ''}
@@ -415,7 +409,7 @@ function renderView() {
   if (state.by === 'structure') {
     const factions = [...new Set(structures.map(item => item.faction))];
     render(body, html`<div style="display:grid;gap:14px">
-      ${factions.map(faction => html`<div><div class="picker-group" data-faction="${faction}" style="padding:0 0 6px">${faction}</div><div class="tile-grid structure-tiles">${structures.filter(item => item.faction === faction).map(item => html`<button class="tile" type="button" data-structure="${item.id}" aria-current="${item.id === state.structure}">${structureImage(item)}<span><b>${item.name}</b><small class="faint">${item.routes.every(route => route.healthOnly) ? L('체력', 'Health') : html`${L('철거력', 'Force')} ${item.routes.map((route, i) => html`${i ? ' / ' : ''}${route.explosiveOnly ? blastIcon(L('폭발로만', 'Explosions only')) : ''}${thresholdText(route)}`)}${item.health ? L(' · 체력', ' · health') : ''}`}</small></span>${MISSION_HELLBOMB.has(item.id) ? hellbombMark() : ''}</button>`)}</div></div>`)}
+      ${factions.map(faction => html`<div><div class="picker-group" data-faction="${faction}" style="padding:0 0 6px">${faction}</div><div class="tile-grid structure-tiles">${structures.filter(item => item.faction === faction).map(item => html`<button class="tile" type="button" data-structure="${item.id}" aria-current="${item.id === state.structure}">${structureImage(item)}<span><b>${item.name}</b><small class="faint">${item.routes.every(route => route.healthOnly) ? L('체력', 'Health') : html`${L('철거력', 'Force')} ${item.routes.map((route, i) => html`${i ? ' / ' : ''}${route.explosiveOnly ? blastIcon(L('폭발로만', 'Explosions only')) : ''}${thresholdText(route)}`)}${item.health ? L(' · 체력', ' · health') : ''}`}</small></span>${missionHellbombSites.has(item.id) ? hellbombMark() : ''}</button>`)}</div></div>`)}
       <div id="demo-result" style="display:grid;gap:14px;margin-top:10px">${resultContent()}</div>
     </div>`);
   } else if (state.by === 'gear') {
@@ -446,7 +440,7 @@ export function mount(container, context) {
   root = container; ctx = context; renderedBy = null; arrived = true;
   bindSheetTabs();
   bindTips();
-  render(root, html`<div class="page-head"><div><div class="eyebrow">Demolition</div><h1 class="sr-only">${L('철거', 'Demolition')}</h1>${demolitionTabs('demolition')}<p>${L('시설마다 필요한 ‘철거력’이 있고, 한 번의 명중·폭발이 그 값을 넘어야 무너집니다. 일부 시설은 체력을 깎아서도 부술 수 있습니다.', 'Every structure needs a certain demolition force, and a single hit or explosion has to reach it. Some structures can also be destroyed by wearing down their health.')}
+  render(root, html`<div class="page-head"><div><div class="eyebrow">Demolition</div><h1 class="sr-only">${L('철거', 'Demolition')}</h1>${demolitionTabs('demolition')}<p>${L('직격이나 폭발 한 번의 철거력이 시설의 기준치 이상이면 파괴할 수 있습니다. 일부 시설은 체력을 깎아서도 부술 수 있습니다.', 'A single hit or explosion must meet or exceed the required demolition force. Some structures can also be destroyed by depleting their health.')}
         ${tipLabel(L('자세히', 'Details'), L('주요·보조 임무 자리에 붙은 둥지와 기지는 다 부수지 않아도 임무가 완료됩니다. 다만 굴과 제조소에서 적이 계속 나오고 순찰대까지 오면 앞뒤로 끼이니, 여유가 있으면 부수는 것이 좋습니다. 따로 떨어진 둥지와 기지는 부수면 임무 평가에 들어갑니다.', 'Nests and bases attached to a main or side objective do not have to be destroyed to complete it. Their holes and Fabricators keep spawning enemies, though, and once patrols arrive you get caught from both sides, so destroy them if you have time. Separate nests and bases count toward the mission rating when destroyed.'))}</p></div>
     <span class="badge outline">${L(`시설 ${structures.length}곳 · 철거력 확인 스트라타젬 ${confirmedCount}종 · 장비 ${gearConfirmedCount}종`, `${structures.length} structures · verified force: ${confirmedCount} stratagems, ${gearConfirmedCount} gear`)}</span></div>
   <div class="segmented" role="group" aria-label="${L('찾는 방법', 'Look up by')}" style="margin-bottom:16px"><button type="button" data-by="structure">${icon('demolition', 16)} ${L('시설로 찾기', 'By structure')}</button><button type="button" data-by="weapon">${icon('arsenal', 16)} ${L('스트라타젬으로 찾기', 'By stratagem')}</button><button type="button" data-by="gear">${icon('gear', 16)} ${L('장비로 찾기', 'By gear')}</button></div>

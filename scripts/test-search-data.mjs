@@ -44,8 +44,37 @@ try {
     assert.match(type('즉사'), language === 'ko' ? /본문에서 찾음/ : /found in the text/);
     assert.match(type('zzznomatchxyz'), /검색 결과가 없습니다|No results/);
     type('차저');
+    input.keydown({ key: 'Enter', isComposing: true });
+    input.keydown({ key: 'Enter', keyCode: 229 });
+    assert.equal(route, undefined, 'finishing an IME syllable must not select a result');
     input.keydown({ key: 'Enter', preventDefault() {} });
     assert.deepEqual(route, { view: 'enemy', id: 'charger' });
+    const offline = new Error('offline test');
+    let attempts = 0, reject;
+    const retry = createPalette({}, () => {
+      attempts++;
+      return attempts < 3 ? new Promise((_, fail) => { reject = fail; }) : Promise.resolve({ searchMore: {} });
+    });
+    const log = console.error;
+    const failures = [];
+    try {
+      console.error = error => failures.push(error);
+      retry.open();
+      type('zzz-not-a-name');
+      reject(offline);
+      await new Promise(resolve => setImmediate(resolve));
+      assert.match(results.innerHTML, /본문을 불러오지 못했습니다|Could not load descriptions/);
+      type('zzz-not-a-name-2');
+      const current = type('차저');
+      reject(offline);
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(results.innerHTML, current, 'a late failure cannot replace new name results');
+      type('zzz-not-a-name-3');
+      await new Promise(resolve => setImmediate(resolve));
+      assert.match(results.innerHTML, /검색 결과가 없습니다|No results/);
+      assert.equal(attempts, 3);
+      assert.deepEqual(failures, [offline, offline]);
+    } finally { console.error = log; }
   }
   openMethod({ openSheet(content) { assert.doesNotMatch(String(content), /[가-힣]/, 'the English method sheet needs no dictionary'); } });
 } finally {

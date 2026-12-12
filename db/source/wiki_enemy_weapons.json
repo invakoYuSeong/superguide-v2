@@ -1,6 +1,6 @@
 {
  "source": "https://helldivers.wiki.gg/api.php",
- "retrievedAt": "2026-11-20",
+ "retrievedAt": "2026-12-12",
  "armorRatings": {
   "title": "Template:Armor Ratings",
   "revision": 136845,
@@ -9,7 +9,7 @@
  "pages": {
   "Agitator": {
    "title": "Agitator",
-   "revision": 142502,
+   "revision": 143458,
    "boxes": [
     {
      "title": "Plasma Charger",
@@ -149,7 +149,7 @@
   },
   "Annihilator Tank": {
    "title": "Annihilator Tank",
-   "revision": 139864,
+   "revision": 142786,
    "boxes": [
     {
      "title": "Fusion Battle Cannon",
@@ -221,7 +221,7 @@
   },
   "Anti-Air Emplacement": {
    "title": "Anti-Air Emplacement",
-   "revision": 137727,
+   "revision": 143857,
    "boxes": [
     {
      "many": "true",
@@ -514,7 +514,7 @@
   },
   "Bunker Turret": {
    "title": "Bunker Turret",
-   "revision": 142047,
+   "revision": 143859,
    "boxes": [
     {
      "title": "Fusion Falconet",
@@ -594,7 +594,7 @@
   },
   "Caustic Spewer": {
    "title": "Caustic Spewer",
-   "revision": 142383,
+   "revision": 142736,
    "boxes": [
     {
      "title": "Corrosive Regurgitation",
@@ -669,7 +669,7 @@
   },
   "Caustic Spitter": {
    "title": "Caustic Spitter",
-   "revision": 142385,
+   "revision": 143139,
    "boxes": [
     {
      "title": "Acidic Spit",
@@ -1153,7 +1153,7 @@
   },
   "Factory Strider": {
    "title": "Factory Strider",
-   "revision": 139888,
+   "revision": 143344,
    "boxes": [
     {
      "title": "Fusion Repeater Cannon",
@@ -1211,7 +1211,7 @@
   },
   "Fleshmob": {
    "title": "Fleshmob",
-   "revision": 140060,
+   "revision": 143070,
    "boxes": [
     {
      "title": "Swing and Bludgeon",
@@ -1245,7 +1245,7 @@
   },
   "Gatekeeper": {
    "title": "Gatekeeper",
-   "revision": 140067,
+   "revision": 144081,
    "boxes": [
     {
      "title": "Plasma Starcannon (Charge)",
@@ -1403,7 +1403,7 @@
   },
   "Harvester": {
    "title": "Harvester",
-   "revision": 142505,
+   "revision": 143294,
    "boxes": [
     {
      "title": "Disintegration Beamer (Standard)",
@@ -1914,7 +1914,7 @@
   },
   "Hunter": {
    "title": "Hunter",
-   "revision": 136565,
+   "revision": 143731,
    "boxes": [
     {
      "title": "Serrated Slash",
@@ -2592,7 +2592,7 @@
   },
   "Leviathan": {
    "title": "Leviathan",
-   "revision": 140064,
+   "revision": 143208,
    "boxes": [
     {
      "title": "Disintegration Culverin",
@@ -2758,7 +2758,7 @@
   },
   "Mortar Emplacement": {
    "title": "Mortar Emplacement",
-   "revision": 136791,
+   "revision": 143858,
    "boxes": [
     {
      "many": "true",
@@ -2784,13 +2784,13 @@
   },
   "Noxious Scavenger": {
    "title": "Noxious Scavenger",
-   "revision": 142272,
+   "revision": 143135,
    "boxes": [
     {
-     "title": "Tearing Pincers",
-     "file": "Scavenger Tearing Pincers.png",
+     "title": "Bladed Talons",
+     "file": "Defiler Scav Claws.png",
      "alt": "Drawing of a Scavenger's pincers.",
-     "description": "Living up to their name, the Scavenger's pincers are capable of cutting down prey that had already been mauled by larger Terminids with alarming efficiency, easily stripping flesh from armour and bone alike.",
+     "description": "Slimmer and tipped in bladed carapace, the Talons of a Noxious Strain Scavenger are perfect for finishing off targets already incapacitated by their virulent toxins. Capable of tearing open even body armour and bone with little resistance.",
      "damage": "40 Melee Damage",
      "damage durable": "30 Durable Damage",
      "ap": "2/0/0/0",
@@ -2801,10 +2801,10 @@
      "push": "5"
     },
     {
-     "title": "Venomous Bite",
-     "file": "placeholder.png",
+     "title": "Laced Bite",
+     "file": "Defiler Scav Bite Light.png",
      "alt": "Placeholder image",
-     "description": "",
+     "description": "Ubiquitous across the Noxious Strain, the Scavenger's now oversized fangs constantly secrete highly effective neurotoxins that is, upon entering the bloodstream, incredibly destructive and painful, even inhibiting movement in larger dosages.",
      "damage": "15 Melee Damage",
      "damage durable": "25 Durable Damage",
      "ap": "3/0/0/0",
@@ -2816,10 +2816,10 @@
      "push": "5"
     },
     {
-     "title": "Venomous Bite (Heavy)",
-     "file": "placeholder.png",
-     "alt": "Placeholder image",
-     "description": "",
+     "title": "Envenoming Bite",
+     "file": "Defiler Scav Bite Heavy.png",
+     "alt": "Everyone knows what a horse is",
+     "description": "Heavier dosages of the Noxious Strain's neurotoxin are capable of blurring vision on top of the symptoms of lighter doses, making targets all the easier to incapacitate using follow-up strikes with claws and teeth.",
      "damage": "15 Melee Damage",
      "damage durable": "25 Durable Damage",
      "ap": "3/0/0/0",
@@ -2834,43 +2834,13 @@
   },
   "Noxious Spewer": {
    "title": "Noxious Spewer",
-   "revision": 142233,
+   "revision": 143148,
    "boxes": [
     {
-     "title": "Venomous Bite",
-     "file": "placeholder.png",
-     "alt": "Placeholder image",
-     "description": "",
-     "damage": "25 Melee Damage",
-     "damage durable": "35 Durable Damage",
-     "ap": "4/0/0/0",
-     "rof": "Melee",
-     "spread": "Melee",
-     "inflict status": "{{Status|Acid}} <br> 2/s for 6s (via [[Poison]]) <br> Applies '''2 stacks''' of [[Poison Vulnerability]].",
-     "demo": "20",
-     "stagger": "20",
-     "push": "10"
-    },
-    {
-     "title": "Venomous Bite (Heavy)",
-     "file": "placeholder.png",
-     "alt": "Placeholder image",
-     "description": "",
-     "damage": "25 Melee Damage",
-     "damage durable": "35 Durable Damage",
-     "ap": "4/0/0/0",
-     "rof": "Melee",
-     "spread": "Melee",
-     "inflict status": "{{Status|Acid}} <br> 2/s for 6s (via [[Heavy Poison]]) <br> Applies '''2 stacks''' of [[Poison Vulnerability]].",
-     "demo": "20",
-     "stagger": "20",
-     "push": "10"
-    },
-    {
-     "title": "Heavy Swing",
-     "file": "Spewer Heavy Claw.png",
-     "alt": "Drawing of an Automaton Steel Fist.",
-     "description": "Spewer-strains can also rely on their enlarged forelegs to swing and slam would-be-attackers. While not their most devastating attack, they are still more than capable of crushing bone and tearing flesh with each blow.",
+     "title": "Impaling Talons",
+     "file": "Defiler Spewer Claws.png",
+     "alt": "A drawing of a Noxious Spewer's claw.",
+     "description": "Though thinner in mass to support their newfound agility, Noxious-Strain Spewers are still capable of completely puncturing armoured targets with such force that even armoured vehicles are rarely safe from repeated attacks.",
      "damage": "55 Melee Damage",
      "damage durable": "65 Durable Damage",
      "ap": "4/0/0/0",
@@ -2881,14 +2851,44 @@
      "push": "10"
     },
     {
-     "title": "Web Spit",
-     "file": "placeholder.png",
-     "alt": "placeholder image",
-     "description": "",
+     "title": "Envenoming Crush",
+     "file": "Defiler Spewer Bite Light.png",
+     "alt": "A drawing of a Noxious Spewer's head with a poison 1 symbol.",
+     "description": "A great deal larger than their Scavenger comrades, the Noxious-Strain Spewer is capable of delivering far greater dosages of the neurotoxin synonymous with the Noxious Strain as a whole.",
+     "damage": "25 Melee Damage",
+     "damage durable": "35 Durable Damage",
+     "ap": "4/0/0/0",
+     "rof": "Melee",
+     "spread": "Melee",
+     "inflict status": "{{Status|Acid}} <br> 2/s for 6s (via [[ Poison]]) <br> Applies '''2 stacks''' of [[Poison Vulnerability]].",
+     "demo": "20",
+     "stagger": "20",
+     "push": "10"
+    },
+    {
+     "title": "Intoxicating Crush",
+     "file": "Defiler Spewer Bite Heavy.png",
+     "alt": "Drawing of a Noxious Spewer's maw with a poison 2 symbol.",
+     "description": "Taking advantage of their bounding leap and obscenely massive jaws, the Noxious Strain Spewer is capable of not only tearing open massive holes in flesh and body armour alike, but also effectively emulsifying them completely in acidic toxins.",
+     "damage": "25 Melee Damage",
+     "damage durable": "35 Durable Damage",
+     "ap": "4/0/0/0",
+     "rof": "Melee",
+     "spread": "Melee",
+     "inflict status": "{{Status|Acid}} <br> 2/s for 6s (via [[Heavy  Poison]]) <br> Applies '''2 stacks''' of [[Poison Vulnerability]].",
+     "demo": "20",
+     "stagger": "20",
+     "push": "10"
+    },
+    {
+     "title": "Web Arbalest",
+     "file": "Defiler Spewer Web Arbalest.png",
+     "alt": "A drawing of a Noxious Spewer's web apparatus firing a web globule with a web symbol.",
+     "description": "Perhaps most striking on the Noxious-Strain Spewer is a new organ above its thorax. Said organ possesses an almost arbalest-like mechanism, allowing it to pelt prey with globules of sticky webs capable of incapacitating any target they hit.",
      "damage": "{{Damage|Web|10 Web Damage|notext}}",
      "damage durable": "{{Damage|Web|15 Durable Damage|notext}}",
      "ap": "5/5/5/0",
-     "rof": "'''MEASURE ME!'''",
+     "rof": "12RPM / 5.0s (Practical) <br> 120RPM (Theoretical)",
      "spread": "↔[0.00] ↕[0.00]",
      "inflict status": "Inflicts Slow, which significantly slows down Helldivers for 4s.",
      "demo": "0",
@@ -2896,16 +2896,16 @@
      "push": "10"
     },
     {
-     "title": "Web Explosion",
-     "file": "placeholder.png",
-     "alt": "placeholder image",
-     "description": "",
+     "title": "Web Annihilation",
+     "file": "Defiler Spewer Web Annihilation.png",
+     "alt": "A drawing of a Noxious Spewer bursting apart with a web symbol.",
+     "description": "Filled to the brim with the same sticky substances fired by the Web Arbalest, should this sac be ruptured, one can expect themselves and most nearby creatures to be completely showered in the Spewer's immobilising web substances, among other entrails.",
      "damage": "N/A",
      "damage durable": "",
      "ap": "N/A",
      "rof": "Death Explosion",
      "spread": "Death Explosion",
-     "aoe_damage": "{{Damage|Web|15 Web|notext}}",
+     "aoe_damage": "{{Damage|Web|15 Web Damage|notext}}",
      "aoe_inner": "4m",
      "aoe_outer": "12m",
      "aoe_shockwave": "11m",
@@ -3032,7 +3032,7 @@
   },
   "Overseer": {
    "title": "Overseer",
-   "revision": 142612,
+   "revision": 142819,
    "boxes": [
     {
      "title": "Pathfinder Lightspear (Projectile)",
@@ -3176,7 +3176,7 @@
   },
   "Pyro Trooper": {
    "title": "Pyro Trooper",
-   "revision": 139895,
+   "revision": 142800,
    "boxes": [
     {
      "title": "Portable Flamer",
@@ -4168,7 +4168,7 @@
   },
   "Veracitor": {
    "title": "Veracitor",
-   "revision": 140066,
+   "revision": 144080,
    "boxes": [
     {
      "title": "Clawed Swipe",
@@ -4236,7 +4236,7 @@
   },
   "Vox Engine": {
    "title": "Vox Engine",
-   "revision": 142149,
+   "revision": 143717,
    "boxes": [
     {
      "title": "Plasma Macro-Culverin",
@@ -4496,7 +4496,7 @@
   },
   "Wretch": {
    "title": "Wretch",
-   "revision": 140071,
+   "revision": 143719,
    "boxes": [
     {
      "title": "Blade Protrusion",

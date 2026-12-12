@@ -6,6 +6,13 @@ import { stratagemStats } from './stratagem-stats.js';
 import { vehicles } from './data-equipment.js';
 import { stratagems } from '../core/catalog.js';
 
+// Structures whose missions hand out a Hellbomb (user request 2026-12-08: a small Hellbomb icon on their tile). From the
+// wiki mission pages (wiki_objectives.json): the Hellbomb 'available to call down' or the mission's own Hellbomb (the
+// Spore Lung's portable one); the Command Bunker by its own note. The Transmission Network's page says it has none.
+// The Shrieker Nest and the Fuel Reserve, whose pages only imply it, confirmed by the user in game (2026-12-08).
+export const missionHellbombSites = new Set(['research', 'shrieker-nest', 'infested-tower', 'spore-lung', 'detector', 'jammer', 'gunship-facility', 'orbital-cannon',
+  'fuel-reserve', 'bio-processor', 'command-bunker', 'cooling-tower', 'monolith', 'gazer-spire']);
+
 const wiki = page => `https://helldivers.wiki.gg/wiki/${page}`;
 const damage = (standard, durable, ap, explosion = 0, explosionAp = 0) => ({ standard, durable, ap, explosion, explosionAp });
 const combatDamage = (id, modeId) => weaponProfiles[id]?.modes.find(mode => mode.id === modeId && !mode.unsupported);

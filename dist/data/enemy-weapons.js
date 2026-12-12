@@ -2,7 +2,7 @@
 // and Template:Armor Ratings (CC BY-NC-SA 4.0). Attack names are the site's translation. Do not edit.
 // hits: torso hits a Helldiver takes before dying, per armor rating (no AP); hitsKind 'max' is an exact direct hit
 // (explosion at its center, every pellet), 'seconds' the seconds in a fire, acid, web or beam stream.
-export const enemyWeaponsCheckedAt = "2026-11-20";
+export const enemyWeaponsCheckedAt = "2026-12-12";
 export const helldiverArmor = {"health":125,"chest":1,"head":1.5,"arm":0.850000024,"leg":0.850000024,"fortified":0.5,"vitality":0.9,"factors":{"50":1.25,"64":1.18,"70":1.15,"75":1.125,"79":1.105,"100":1,"125":0.875,"129":0.855,"150":0.75,"175":0.7,"180":0.69,"200":0.65},"source":{"page":"https://helldivers.wiki.gg/wiki/Template:Armor_Ratings","revision":136845}};
 export const enemyWeapons = {
  "scavenger": {
@@ -92,11 +92,11 @@ export const enemyWeapons = {
  },
  "noxious-scavenger": {
   "page": "Noxious Scavenger",
-  "revision": 142272,
+  "revision": 143135,
   "attacks": [
    {
-    "name": "찢는 집게",
-    "en": "Tearing Pincers",
+    "name": "칼날 발톱",
+    "en": "Bladed Talons",
     "damage": 40,
     "damageType": "melee",
     "ap": 2,
@@ -120,7 +120,7 @@ export const enemyWeapons = {
    },
    {
     "name": "독 물기",
-    "en": "Venomous Bite",
+    "en": "Laced Bite",
     "damage": 15,
     "damageType": "melee",
     "ap": 3,
@@ -143,8 +143,8 @@ export const enemyWeapons = {
     ]
    },
    {
-    "name": "독 물기 (강)",
-    "en": "Venomous Bite (Heavy)",
+    "name": "맹독 물기",
+    "en": "Envenoming Bite",
     "damage": 15,
     "damageType": "melee",
     "ap": 3,
@@ -170,7 +170,7 @@ export const enemyWeapons = {
  },
  "bile-spitter": {
   "page": "Caustic Spitter",
-  "revision": 142385,
+  "revision": 143139,
   "attacks": [
    {
     "name": "산성 침",
@@ -251,7 +251,7 @@ export const enemyWeapons = {
  },
  "hunter-hardened": {
   "page": "Hunter",
-  "revision": 136565,
+  "revision": 143731,
   "attacks": [
    {
     "name": "톱니 베기",
@@ -963,7 +963,7 @@ export const enemyWeapons = {
  },
  "bile-spewer-armored": {
   "page": "Caustic Spewer",
-  "revision": 142383,
+  "revision": 142736,
   "attacks": [
    {
     "name": "부식성 토사",
@@ -1208,59 +1208,11 @@ export const enemyWeapons = {
  },
  "noxious-spewer": {
   "page": "Noxious Spewer",
-  "revision": 142233,
+  "revision": 143148,
   "attacks": [
    {
-    "name": "독 물기",
-    "en": "Venomous Bite",
-    "damage": 25,
-    "damageType": "melee",
-    "ap": 4,
-    "explosion": null,
-    "explosionAp": null,
-    "hits": {
-     "50": 4,
-     "100": 5,
-     "150": 7
-    },
-    "stagger": [
-     {
-      "value": 20
-     }
-    ],
-    "push": [
-     {
-      "value": 10
-     }
-    ]
-   },
-   {
-    "name": "독 물기 (강)",
-    "en": "Venomous Bite (Heavy)",
-    "damage": 25,
-    "damageType": "melee",
-    "ap": 4,
-    "explosion": null,
-    "explosionAp": null,
-    "hits": {
-     "50": 4,
-     "100": 5,
-     "150": 7
-    },
-    "stagger": [
-     {
-      "value": 20
-     }
-    ],
-    "push": [
-     {
-      "value": 10
-     }
-    ]
-   },
-   {
-    "name": "육중한 휘두르기",
-    "en": "Heavy Swing",
+    "name": "발톱 찌르기",
+    "en": "Impaling Talons",
     "damage": 55,
     "damageType": "melee",
     "ap": 4,
@@ -1283,8 +1235,56 @@ export const enemyWeapons = {
     ]
    },
    {
-    "name": "거미줄 뱉기",
-    "en": "Web Spit",
+    "name": "독니로 짓누르기",
+    "en": "Envenoming Crush",
+    "damage": 25,
+    "damageType": "melee",
+    "ap": 4,
+    "explosion": null,
+    "explosionAp": null,
+    "hits": {
+     "50": 4,
+     "100": 5,
+     "150": 7
+    },
+    "stagger": [
+     {
+      "value": 20
+     }
+    ],
+    "push": [
+     {
+      "value": 10
+     }
+    ]
+   },
+   {
+    "name": "맹독니로 짓누르기",
+    "en": "Intoxicating Crush",
+    "damage": 25,
+    "damageType": "melee",
+    "ap": 4,
+    "explosion": null,
+    "explosionAp": null,
+    "hits": {
+     "50": 4,
+     "100": 5,
+     "150": 7
+    },
+    "stagger": [
+     {
+      "value": 20
+     }
+    ],
+    "push": [
+     {
+      "value": 10
+     }
+    ]
+   },
+   {
+    "name": "거미줄 발사",
+    "en": "Web Arbalest",
     "damage": 10,
     "damageType": "web",
     "ap": 5,
@@ -1303,8 +1303,8 @@ export const enemyWeapons = {
     ]
    },
    {
-    "name": "거미줄 폭발",
-    "en": "Web Explosion",
+    "name": "거미줄 주머니 폭발",
+    "en": "Web Annihilation",
     "damage": null,
     "damageType": "web",
     "ap": null,
@@ -2200,7 +2200,7 @@ export const enemyWeapons = {
  },
  "pyro-trooper": {
   "page": "Pyro Trooper",
-  "revision": 139895,
+  "revision": 142800,
   "attacks": [
    {
     "name": "휴대용 화염방사기",
@@ -3262,7 +3262,7 @@ export const enemyWeapons = {
  },
  "agitator": {
   "page": "Agitator",
-  "revision": 142502,
+  "revision": 143458,
   "attacks": [
    {
     "name": "플라스마 차저 포",
@@ -4991,7 +4991,7 @@ export const enemyWeapons = {
  },
  "annihilator-tank": {
   "page": "Annihilator Tank",
-  "revision": 139864,
+  "revision": 142786,
   "attacks": [
    {
     "name": "융합 주포",
@@ -5226,7 +5226,7 @@ export const enemyWeapons = {
  },
  "bunker-turret": {
   "page": "Bunker Turret",
-  "revision": 142047,
+  "revision": 143859,
   "attacks": [
    {
     "name": "융합 팰코닛",
@@ -5262,7 +5262,7 @@ export const enemyWeapons = {
  },
  "aa-emplacement": {
   "page": "Anti-Air Emplacement",
-  "revision": 137727,
+  "revision": 143857,
   "attacks": [
    {
     "name": "4연장 대형 융합 사이클러 (대공)",
@@ -5292,7 +5292,7 @@ export const enemyWeapons = {
  },
  "mortar-emplacement": {
   "page": "Mortar Emplacement",
-  "revision": 136791,
+  "revision": 143858,
   "attacks": [
    {
     "name": "대형 포격",
@@ -5581,7 +5581,7 @@ export const enemyWeapons = {
  },
  "factory-strider": {
   "page": "Factory Strider",
-  "revision": 139888,
+  "revision": 143344,
   "attacks": [
    {
     "name": "융합 연발 캐넌",
@@ -5671,7 +5671,7 @@ export const enemyWeapons = {
  },
  "vox-engine": {
   "page": "Vox Engine",
-  "revision": 142149,
+  "revision": 143717,
   "attacks": [
    {
     "name": "플라스마 매크로 컬버린",
@@ -5911,7 +5911,7 @@ export const enemyWeapons = {
  },
  "wretch": {
   "page": "Wretch",
-  "revision": 140071,
+  "revision": 143719,
   "attacks": [
    {
     "name": "칼날 돌출",
@@ -5965,7 +5965,7 @@ export const enemyWeapons = {
  },
  "overseer": {
   "page": "Overseer",
-  "revision": 142612,
+  "revision": 142819,
   "attacks": [
    {
     "name": "빛의 창 (발사)",
@@ -6368,7 +6368,7 @@ export const enemyWeapons = {
  },
  "fleshmob": {
   "page": "Fleshmob",
-  "revision": 140060,
+  "revision": 143070,
   "attacks": [
    {
     "name": "휘두르고 내려치기",
@@ -6495,7 +6495,7 @@ export const enemyWeapons = {
  },
  "harvester": {
   "page": "Harvester",
-  "revision": 142505,
+  "revision": 143294,
   "attacks": [
    {
     "name": "분해 광선 (기본)",
@@ -6580,7 +6580,7 @@ export const enemyWeapons = {
  },
  "veracitor": {
   "page": "Veracitor",
-  "revision": 140066,
+  "revision": 144080,
   "attacks": [
    {
     "name": "발톱 휘두르기",
@@ -6658,7 +6658,7 @@ export const enemyWeapons = {
  },
  "gatekeeper": {
   "page": "Gatekeeper",
-  "revision": 140067,
+  "revision": 144081,
   "attacks": [
    {
     "name": "플라스마 스타캐넌 (충전)",
@@ -6844,7 +6844,7 @@ export const enemyWeapons = {
  },
  "leviathan": {
   "page": "Leviathan",
-  "revision": 140064,
+  "revision": 143208,
   "attacks": [
    {
     "name": "분해 컬버린",

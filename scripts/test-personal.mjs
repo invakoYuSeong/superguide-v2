@@ -187,7 +187,7 @@ eq(personalWeapons.length, 111);
 eq(new Set([...personalWeapons, ...stratagems].map(w => w.id)).size, personalWeapons.length + stratagems.length, 'no personal/stratagem ID collisions');
 eq(personalGroups.map(g => g.id), ['primary', 'secondary', 'throwable']);
 ok(/^\d{4}-\d{2}-\d{2}$/.test(personalWeaponsCheckedAt), 'checkedAt format');
-eq(personalWeaponsSource.attacksRevision, 142136);
+eq(personalWeaponsSource.attacksRevision, JSON.parse(await readFile(new URL('db/source/weapons_data.json', root), 'utf8')).revision);
 const playerCopy = [...Object.values(personalUnsupported)];
 const collectModeCopy = attack => {
   playerCopy.push(...[attack.name, attack.note, attack.unsupported, attack.hitCondition?.projectileName].filter(Boolean));
@@ -234,6 +234,19 @@ eq(weaponOf('one-two').variants[1].displayName, '하부 유탄 발사기');
 eq(weaponOf('arbitrator').variants[1].displayName, '하부 산탄총');
 eq(weaponOf('stoker').variants[1].displayName, '하부 화염방사기');
 eq(weaponOf('liberator').playerNotes, [], 'ordinary weapon has no noisy developer commentary');
+// The gear notes and the enemy calculation must describe the same shot and assumptions.
+const sheetLasgun = JSON.parse(await readFile(new URL('db/source/game_sheets/weapons.json', root), 'utf8')).무기.find(g => g.코드 === 'CE-96');
+eq([sheetLasgun.빔.펄스_빔_수, GAME_VALUES.lasgun.beams, mode('lasgun').unit], [1, 1, '발']);
+eq([mode('lasgun').standard, mode('lasgun').durable, mode('lasgun').ap, weaponOf('lasgun').rpm, weaponOf('lasgun').heatCapacity.shots],
+  [sheetLasgun.빔.피해.피해, sheetLasgun.빔.피해.내구_피해, sheetLasgun.빔.피해.관통[0], sheetLasgun.빔.분당_발사, sheetLasgun.열.과열까지_발사]);
+ok(!mode('lasgun').stream && !mode('lasgun').hitCondition && head('hunter-hardened', mode('lasgun')).hits > 0, 'a pulse is one hit');
+for (const w of personalWeapons.filter(w => w.pellets > 1 || w.id === 'trident')) {
+  const pct = mode(w.id).hitCondition.defaultPct;
+  ok(w.playerNotes.some(note => note.includes(`${pct}%`)), `${w.id}: player note uses actual default hit rate`);
+}
+for (const id of ['torcher', 'crisper', 'stoker', 'gas', 'pyrotech', 'thermite', 'breacher', 'shear', 'lasgun', 'trident']) {
+  ok(!weaponOf(id).playerNotes.some(note => /계산하지 않|반영하지 않|포함하지 않|더하지 않|환산하지 않/.test(note)), `${id}: do not deny an effect the profile actually counts`);
+}
 // The wiki-difference callout of the gear sheet shows infobox conflicts (data 12 / page 8), not the notes.
 ok(weaponOf('accelerator-rifle').infoboxConflicts.some(c => c.field === 'spareMags' && String(c.infobox) === '8') && !weaponOf('accelerator-rifle').playerNotes.some(note => note.includes('12개')), 'conflict shown by the callout, not repeated in the notes');
 ok(weaponOf('thermite').infoboxConflicts.some(c => c.field === 'radius' && Array.isArray(c.db) && c.db.join('~') === '1.5~2.5' && String(c.infobox) === '2'), 'radius conflict preserves both boundaries for the callout');
@@ -416,6 +429,16 @@ for (const target of enemies) for (const shieldCleared of [false, true]) eq(
   numericView(solveMatchup(target, plainFlakBlast, { shieldCleared, blastRoutes: false })), `${target.id}: zero fragments preserves plain blast numeric results`);
 eq(head('hunter-hardened', flakZero).stages[0].damage, { direct: 0, explosion: 0, mainExplosion: 190 });
 eq(head('hunter-hardened', withHitAssumption(flakMode, { hitCount: 6 })).stages[0].damage, { direct: 660, explosion: 0, mainExplosion: 190 });
+const hive = mode('hive');
+eq([hive.hitCondition.max, hive.bomblet.standard, hive.bomblet.durable, hive.bomblet.ap, hive.bomblet.explosion, hive.bomblet.explosionAp],
+  [6, 150, 150, 4, 400, 3], 'Hive r144134 separates missile impacts from blasts');
+const hiveBlast = withHitAssumption(hive, { hitCount: hive.hitCondition.default });
+eq(hiveBlast.assumption, { count: 1, primaryHit: 'blast', bombletDirect: false });
+eq(hiveBlast.events.map(e => e.directHit), [false, false]);
+const hiveImpact = withHitAssumption(hive, { hitCount: 1, bombletDirect: true });
+eq(hiveImpact.events.map(e => e.directHit), [false, true]);
+eq(head('hunter-hardened', hiveImpact).stages[0].damage.direct, 150);
+eq(head('hunter-hardened', hiveBlast).stages[0].damage.direct, 0);
 const waspDefault = withHitAssumption(waspMode, { hitCount: 1 });
 eq(waspDefault.assumption, { count: 1, primaryHit: 'none', bombletDirect: true });
 eq(head('hunter-hardened', waspDefault).stages[0].damage, { direct: 200, explosion: 0, mainExplosion: 600 }, 'one sub-missile direct plus explosion, parent excluded');
@@ -564,6 +587,7 @@ eq(decodeLoadout(`#/gear?${encodeLoadout(fixed)}`), fixed);
 eq(decodeLoadout(new URLSearchParams(encodeLoadout(fixed))), fixed);
 eq(decodeLoadout({ p: 'senator', s: 'liberator', g: 'bad', st: 'autocannon,bad,recoilless,autocannon,quasar', f: 'bad' }), { primary: '', secondary: '', throwable: '', stratagems: ['autocannon', '', 'recoilless', ''], faction: 'terminid' }, 'drop wrong category, unknown IDs, duplicate and excess stratagems');
 eq(decodeLoadout('p=%ZZ&s=__proto__').primary, '', 'malformed query tolerated');
+eq(decodeLoadout('st=hellbomb,quasar,resupply,quasar').stratagems, ['', 'quasar', '', ''], 'mission calls and duplicates never fill player slots');
 eq(parseRoute(formatRoute({ view: 'gear', query: Object.fromEntries(new URLSearchParams(encodeLoadout(fixed))) })).view, 'gear');
 eq(parseRoute('#combat').view, 'enemy', 'legacy unchanged');
 for (const faction of loadoutFactions) for (const id of faction.enemyIds) ok(enemy(id)?.faction === faction.name, 'faction checklist has existing same-faction anatomy');

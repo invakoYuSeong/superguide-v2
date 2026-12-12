@@ -29,6 +29,7 @@ const manifest = JSON.parse(await readFile(new URL('./anatomy-webp.json', import
 const built = await buildEnemyAnatomy();
 eq(enemyAnatomy, built.enemies, 'enemy-anatomy.js is out of date: run node scripts/build-enemy-anatomy.mjs');
 
+const linkedRows = new Set();
 let linked = 0, withPhoto = 0, rowsTotal = 0;
 const toCheck = [];
 for (const enemy of enemies) {
@@ -50,6 +51,7 @@ for (const enemy of enemies) {
     const row = rows.find(item => (item.count > 1 ? `${item.name} (${item.count})` : item.name) === layer.sourcePart.replace(/\s*\((\d+)\)$/, ' ($1)'));
     ok(row, `${enemy.id}/${layer.id}: has a row (${layer.sourcePart})`);
     const label = `${enemy.id}/${row.name}`;
+    linkedRows.add(row);
     linked++;
     if (row.official) eq(row.official.hp, layer.hp, `${label}: official health is the calculated one`);
     else if (row.hpText === 'main' || row.hpText?.startsWith('main-')) ok(layer.mainOnly || layer.hp === (layer.main || part.main || enemy.main).hp, `${label}: shares the main pool`);
@@ -102,4 +104,4 @@ for (const enemy of enemies) {
   }
   rendered++;
 }
-console.log(`PASS enemy anatomy: ${checks} checks (${Object.keys(enemyAnatomy).length} enemies, ${rowsTotal} wiki rows, ${linked} matched to calculated parts, ${withPhoto} with a photo; ${rendered} tables rendered; wiki snapshot ${built.checkedAt})${toCheck.length ? `; to check (${toCheck.length}): ${toCheck.slice(0, 5).join('; ')}${toCheck.length > 5 ? '; ...' : ''}` : ''}.`);
+console.log(`PASS enemy anatomy: ${checks} checks (${Object.keys(enemyAnatomy).length} enemies, ${rowsTotal} wiki rows, ${linkedRows.size} distinct rows matched to ${linked} calculated layers, ${withPhoto} with a photo; ${rendered} tables rendered; wiki snapshot ${built.checkedAt})${toCheck.length ? `; to check (${toCheck.length}): ${toCheck.slice(0, 5).join('; ')}${toCheck.length > 5 ? '; ...' : ''}` : ''}.`);

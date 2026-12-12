@@ -21,7 +21,7 @@ const unconfirmed = () => html`<span class="dim">${L('미확인', 'Unconfirmed')
 // (revision 142153) gives a Trooper spotting a standing Helldiver at 50 m by day and 40 m at night.
 const STEALTH_PAGE = 'https://helldivers.wiki.gg/wiki/Stealth';
 const DETECTION = { day: 50, night: 40 };
-// Field tips under the effects (Namu Wiki facts the wiki lacks), then the Scout example.
+// Field tips explain practical limits without changing the game's effect text.
 const passiveTips = passive => passive.tips ? html`<p class="info-tips-label">${L('실전 팁', 'Field tips')}</p><ul class="armor-effects">${(lang === 'en' ? passive.tipsEn : passive.tips).map(line => html`<li>${line}</li>`)}</ul>` : '';
 function passiveNote(passive) {
   if (passive.id !== 'scout') return passiveTips(passive);
@@ -57,7 +57,7 @@ function source(armor) {
   const s = armor.source, price = cost(armor);
   if (s.kind === 'warbond') {
     const warbond = warbondById.get(s.warbondId);
-    return html`<a href="#/warbonds/${s.warbondId}?item=armor%2F${armor.id}">${warbond.name}</a>${s.page ? L(` · ${s.page}페이지`, ` · page ${s.page}`) : ''}${price ? ` · ${price}` : ''}`;
+    return html`<a href="#/warbonds/${s.warbondId}?item=armor%2F${armor.id}">${warbond.name}</a>${warbond.unreleased ? L(' · 출시 예정', ' · upcoming') : ''}${s.page ? L(` · ${s.page}페이지`, ` · page ${s.page}`) : ''}${price ? ` · ${price}` : ''}`;
   }
   return html`${s.name}${price ? ` · ${price}` : ''}`;
 }

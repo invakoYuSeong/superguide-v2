@@ -94,7 +94,7 @@ function hazardsTab() {
 }
 
 function modifiersTab() {
-  return html`<p class="lede-note">${L('난이도 5부터 1개, 난이도 8부터 2개가 붙는 전장의 방해 요소입니다. 방어 캠페인 행성에는 붙지 않습니다.', 'Battlefield obstacles: one from difficulty 5, two from difficulty 8. Planets under a Defense Campaign have none.')}</p>
+  return html`<p class="lede-note">${L('난이도 5부터 1개, 난이도 8부터 2개가 붙는 전장의 방해 요소입니다. 코만도 작전과 방어 캠페인 중인 행성에는 붙지 않습니다.', 'Battlefield obstacles: one from difficulty 5, two from difficulty 8. Commando Operations and planets under a Defense Campaign have none.')}</p>
     ${FACTIONS.map(faction => {
       const list = operationModifiers.filter(item => item.faction === faction.id);
       return list.length ? html`<h2 class="planet-sub">${faction.name}</h2><ul class="info-list">${list.map(effectCard)}</ul>` : '';

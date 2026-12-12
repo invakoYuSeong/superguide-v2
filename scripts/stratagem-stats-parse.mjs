@@ -20,11 +20,25 @@ export const CHARGE_UP = ['nova'];
 // The Desert Legionnaires stratagems: their wiki pages have no stats table yet (2026-12-09).
 export const GAME_COOLDOWNS = ['reinforce', 'sos', 'eagle-rearm', 'seaf-artillery', 'cargo-container', 'hive-breaker', 'super-earth-flag', 'upload-data', 'aquifer-drill', 'expendable-napalm', 'shield-piercer', 'stone-burner'];
 const ARROWS = { up: '↑', down: '↓', left: '←', right: '→' };
+// The new mission pages disagree with the game sheet. Preserve the other stats
+// and avoid treating either value (including 0) as a confirmed cooldown.
+export const PENDING_COOLDOWNS = new Set(['seismic-probe', 'prospecting-drill', 'sssd-delivery', 'e711-drill', 'comms-relay']);
+export function wikiInput(box) {
+  const match = /\|\s*stratagem_code\s*=\s*\{\{Stratagem[_ ]code\|([a-z| ]+)\}\}/i.exec(box || '');
+  const keys = match?.[1].split('|').map(a => ARROWS[a.trim().toLowerCase()]);
+  return keys?.every(Boolean) ? keys.join('') : null;
+}
 const gameStratagems = JSON.parse(readFileSync(new URL('../db/source/game_sheets/stratagems.json', import.meta.url), 'utf8')).스트라타젬;
+export function gameStratagemNames(item) {
+  // The sheet names some without their designation ('Expendable Napalm' for EAT-700 Expendable Napalm).
+  const names = [item.en.toLowerCase()];
+  if (item.code && names[0].startsWith(item.code.toLowerCase() + ' ')) names.push(names[0].slice(item.code.length + 1));
+  if (item.id === 'e711-drill') names.push('activate drill');
+  return names;
+}
 // The game data sheet's cooldown, or null when the sheet has no such stratagem (or no cooldown for it).
 export function gameCooldown(item) {
-  // The sheet names some without their designation ('Expendable Napalm' for EAT-700 Expendable Napalm).
-  const names = [item.en.toLowerCase(), item.en.replace(/^[A-Z]+-\w+\s+/, '').toLowerCase()];
+  const names = gameStratagemNames(item);
   const found = gameStratagems.find(g => names.includes(g.en.toLowerCase()) && g.코드_en.map(a => ARROWS[a]).join('') === item.input);
   return found?.재사용_대기_초 ?? null;
 }
@@ -44,6 +58,7 @@ export function gameOnlyStats(item) {
     uses: found.사용_횟수 ?? 'unlimited', rearm, revision: null, ergonomics: null, sway: null, forces: [], cooldownSource: 'game', gameOnly: true };
 }
 export const withGameCooldown = (item, stats) => {
+  if (PENDING_COOLDOWNS.has(item.id)) return { ...stats, cooldown: null, cooldownSource: 'conflict' };
   const game = GAME_COOLDOWNS.includes(item.id) ? gameCooldown(item) : null;
   return game != null ? { ...stats, cooldown: game, cooldownSource: 'game' } : stats;
 };
@@ -64,7 +79,7 @@ export function withGameForces(id, forces) {
 
 const PERMITS = { supply: 'supply', offensive: 'offensive', offense: 'offensive', defensive: 'defensive' };
 // Type (permit) the user set over the wiki's Supply: these are mission tools (user decision 2026-11-19).
-export const PERMIT_OVERRIDES = { sos: 'mission', 'tactical-camera': 'mission' };
+export const PERMIT_OVERRIDES = { sos: 'mission', 'tactical-camera': 'mission', 'e711-drill': 'mission' };
 // Unlock on the ship (Patriotic Administration Center): the infobox unlock_level and a Requisition
 // unlock_cost ("Free" = given at the start). Warbond stratagems cost medals and get their warbond chip
 // instead, and mission stratagems have neither, so both stay null.

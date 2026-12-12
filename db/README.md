@@ -2,13 +2,13 @@
 
 주무기 59종·보조무기 27종·투척물 25종, 총 111종의 독립 ES 모듈입니다.
 `weapons.js`는 `scripts/build-weapons.mjs`가 로컬 JSON만 읽어 생성합니다.
-`weapons`와 `weaponsSource`를 export합니다. 같은 생성기가 배포용 `dist/data/`의 개인 무기 표시 데이터와 전투 프로필도 생성하며, 브라우저는 `db/` 원본을 가져오지 않습니다.
+`weapons`와 `weaponsSource`를 내보냅니다. 같은 생성기가 화면용 자료와 전투 프로필도 만듭니다. 브라우저는 `db/` 원본을 가져오지 않습니다. [2026-12-13 점검표](../docs/maintenance-audit-2026-12-13.md)에서 위키와의 차이, 미지원 항목과 이유를 확인할 수 있습니다.
 
 ## 개인 무기 전투·비교·편성 API (단계 1–3)
 
 생성 명령은 `node scripts/build-weapons.mjs`입니다. 아래 세 파일은 로컬 원본만으로 생성되고 LF·생성 헤더를 유지합니다. `--stdout <경로>`로 파일을 쓰지 않고 해당 출력만 재생성할 수 있습니다. 경로 생략 시 기존처럼 `db/weapons.js`를 출력합니다. `npm run check`의 `test-personal.mjs`가 세 출력 모두를 두 번 바이트 비교합니다.
 
-- `db/weapons.js`: 기존 전체 사양과 원본 연결을 보존합니다. 기존 출력 바이트는 바꾸지 않았습니다.
+- `db/weapons.js`는 전체 사양과 원본 연결을 보존합니다.
 - `dist/data/personal-weapons.js`: `personalWeaponsCheckedAt`, `personalWeaponsSource`, `personalWeapons`. 표시용 111종이며 공격 트리·충전 원문은 제외합니다. `image`는 인포박스 파일명이며 `{{PAGENAME}}`만 실제 위키 제목으로 치환합니다. `sourceRevision`은 페이지 revision입니다. 개별 사양과 variant의 null은 원본 공백 그대로입니다.
 - `dist/data/personal-profiles.js`: 생성된 `personalProfiles`, `personalUnsupported`. 공개 진입점 `dist/core/personal-combat.js`에서 재수출하며 `personalGroups = [{id:'primary',name:'주무기'}, {id:'secondary',name:'보조무기'}, {id:'throwable',name:'투척물'}]`도 제공합니다.
 
@@ -23,19 +23,17 @@
 
 전투 프로필은 `{source, sourceRevision, note, checkedAt, modes}`이며 기존 `solveMatchup`에 그대로 전달합니다. 모드는 `{id,name,standard,durable,ap,explosion,explosionDurable,explosionAp,innerRadius,radius,delivery,unit,magazine,ammoPerShot}` 또는 `{id,name,unsupported}`입니다. 숫자를 확인하지 못한 모드를 정상 피해로 추정하지 않습니다. 원본에 충돌 폭발 연결 자체가 없는 탄체만 엔진상 폭발 0으로 표현하며, 폭발 연결은 있지만 수치가 없으면 미지원입니다.
 
-지원 100종에는 명중 수 조건이 필요한 무기도 포함됩니다. 미지원 11종은 다음과 같습니다.
+111종 중 103종은 적어도 한 모드를 계산합니다. 아래 8종은 장비 목록과 상세에만 남깁니다.
 
 | 이유 | 무기 ID |
 | --- | --- |
-| 광선 한 발의 피해 적용 방식 미확인 | lasgun |
-| 열 단계 전환·탄체 연결 미확인 | double-edge-sickle |
-| 피해 미확인(게임 8.0.0 새 무기) | crysknife, hive |
+| 최고 관통에 도달하는 열 단계가 위키와 게임 시트에서 다름 | double-edge-sickle |
 | 피해 없는 지원 장비 또는 공격 레코드 없음 | stim-pistol, urchin, stun, smoke, smokescreen, shield |
 | 흩어지는 지뢰의 밟는 개수 미확인 | caltrops |
 
-모든 피해는 동일 부위에 최대 피해가 닿는 이론값이며 AP는 ap1을 사용합니다. 거리·입사각·도탄·접근 가능성·시간·DoT·상태이상·여러 부위 동시 피해는 계산하지 않습니다. 근접은 엔진이 일반 타격을 표현할 수 있어 6종을 지원하되, 높은 부위/비행 적에게 실제 접근 가능한지는 보장하지 않습니다. Thermite 등은 확인된 폭발만, Breacher는 직격과 붙은 뒤 같은 부위에서 터지는 지연 폭발(2,000·AP7)을, Pyrotech/Melta Mine는 주폭발만 계산하며 제외 성분은 모드 note에 명시합니다.
+기본 계산은 같은 부위를 반복해서 맞힌다고 가정합니다. 거리 감쇠·다른 부위에 걸친 폭발·지속 피해·보호막 등은 해당 자료와 모드가 지원하는 범위에서만 반영합니다. 입사각과 실제 접근 가능성은 보장하지 않습니다. 테르밋의 연소, 브리처의 지연 폭발과 화상, 파이로테크의 지속 피해를 서로 구분합니다. 추가 직격이 있는 모드는 `extraDirect`에 별도의 관통을 둡니다. 전단기는 급속 방열판만 계산합니다.
 
-명중 수 조건은 `hitCondition.kind`의 pellets(산탄), arcs(아크), bomblets(자탄), shrapnel(파편)으로 구분합니다. 모두 `defaultPct`(설정한 기본 백분율)와 `default = Math.max(min, Math.round(max * defaultPct / 100))`를 제공합니다. **산탄·아크는 100%, 자탄·파편은 20%**입니다. Blitzer는 5/5, De-Escalator는 10/10, Airburst의 flak/cluster는 각각 5/25, Eruptor는 6/30, Frag와 Lure Mine는 7/35, Pineapple은 4/18입니다. 산탄 전탄 기본값은 하부 산탄총, Halt의 두 탄종, 여러 총열 동시 사격과 Variable 일제 사격에도 적용됩니다. 이는 제품의 기본 가정이며 관측한 실제 명중률이 아닙니다.
+명중 수 조건 `hitCondition`은 `kind`, `min`, `max`, `defaultPct`, `default`를 가집니다. 기본 명중 수는 `Math.max(min, Math.round(max * defaultPct / 100))`입니다. 산탄과 트라이던트는 50%, 아크와 배리어블의 일제 사격은 100%, 개인 장비 자탄·파편은 20%입니다. 이 비율은 계산 시작값입니다. 예를 들어 하이브는 기본적으로 자탄 6개 중 1개의 폭발을 더하고, 자탄 직격은 해당 옵션을 켰을 때만 더합니다.
 
 UI는 `withHitAssumption(mode,{hitCount:mode.hitCondition.default})`로 기본값을 적용할 수 있습니다. 10–100% 슬라이더의 선택도 같은 반올림 규칙으로 정수 hitCount를 전달하며 명시한 수가 기본값보다 우선합니다. 엔진의 raw 모드에는 자동으로 이벤트를 넣지 않으며 기존 호출 규칙을 유지합니다. 파편 0개를 명시하면 파편 피해만 제외하고, 양수면 그 수의 파편을 별도 피해 이벤트로 더합니다. 파편은 선택 모드가 아닙니다. 주탄 직격 여부는 투척 폭발·오토캐넌 대공포탄의 근접 기폭은 false, Eruptor 탄체는 true이며 `primaryHit`/`bombletDirect` 선택은 자탄 모드에서만 사용합니다. 자탄의 기본 전달 조건은 주탄 폭발 포함·직격 제외, 자탄 폭발 포함·직격 제외이며, 아래의 W.A.S.P.처럼 모드별 기본값을 명시할 수 있습니다. 기본 명중 수 적용 시 명시한 전달 조건은 보존합니다. 같은 발의 남은 이벤트가 파괴된 장갑 뒤로 통과하는지는 기존 엔진처럼 보류합니다.
 
@@ -43,11 +41,11 @@ UI는 `withHitAssumption(mode,{hitCount:mode.hitCondition.default})`로 기본�
 
 개인 투척물 모드는 표시용 `unitLabel`을 추가 제공합니다. 수류탄은 '수류탄', 두 지뢰는 '지뢰', Dynamite는 '다이너마이트'입니다. `unitOf(mode)`는 `{unit:'개',noun:'수류탄 개수',one:'수류탄 1개'}`, `countText({hits:2},mode)`는 '수류탄 2개'를 반환합니다. 기존 C4의 장약 단위와 기존 지원 무기의 숫자/단위 표시는 유지합니다. 이 표시 필드는 계산에는 영향을 주지 않습니다.
 
-Arbitrator/One-Two/Stoker는 하부 무기가 별도 `underbarrel` 모드이며 Stoker 분사는 모드 미지원입니다. Halt는 독립 8발 탄창의 `flechette`/`stun`입니다. Bushwhacker/Double Freedom의 `all-barrels`는 각각 3/2발, Variable `volley`는 7발 소비를 명시하고 명중 수를 가정합니다. Variable `total`은 잔탄 수 미확인으로 모드 미지원입니다. Warrant/Missile Pistol은 `unguided`를 계산하며 유도 착탄 제한이 미검증인 `guided`는 미지원입니다. 피해가 같은 자동·반자동·점사는 기본 모드에서 탄체 1발 단위로 계산하며 UI 표시용 `fireModes`는 원본을 유지합니다.
+Arbitrator·One-Two·Stoker는 하부 장비가 별도 `underbarrel` 모드이며 Stoker의 분사 시간은 초 단위입니다. Halt는 `flechette`와 `stun`, Bushwhacker·Double Freedom은 각각 3발·2발의 `all-barrels` 모드가 있습니다. Variable의 `volley`는 7발, `total`은 가득 찬 탄창 49발 기준입니다. Warrant와 Missile Pistol은 `unguided`를 계산하고 유도 대상과 착탄 부위를 확인할 수 없는 `guided`는 보류합니다.
 
 ### 오토캐넌 대공포탄·W.A.S.P. 명중 가정
 
-두 지원 무기는 `db/source/weapons_data.json` revision 136739(수집일 2026-09-27)의 연결을 검증해 `combat-data.js`에 반영합니다. 브라우저에서 DB JSON을 읽지 않으며 `scripts/test-personal.mjs`가 매번 주탄→폭발→파편/하위 탄→폭발의 수치와 연결을 원본에 대조합니다. 프로필 또는 모드에 `source`, `sourceRevision`, `checkedAt`, `sourceRecords`를 보존합니다.
+오토캐넌과 W.A.S.P.의 공격 기록은 `db/source/weapons_data.json` 판본 144134와 대조합니다. `scripts/test-personal.mjs`가 주탄·폭발·파편·하위 탄의 연결과 수치를 확인합니다. 프로필 또는 모드에 `source`, `sourceRevision`, `checkedAt`, `sourceRecords`를 보존합니다.
 
 - `weaponProfiles.autocannon.modes`의 기존 `flak`: `AC-8_P1` 직격 150/150·AP2, `AC-8_P1_IE` 폭발 190/190·AP3·중심 2m/외곽 7m, `AC-8_P2` 파편 110/35·AP3×30개입니다. 파편에는 연결된 폭발이 없습니다. `hitCondition={kind:'shrapnel',min:0,max:30,default:6,defaultPct:20}`이며 **근접 기폭 계산은 주탄 직격을 제외하고 주폭발과 파편만 반영**합니다. 직격 원본 수치는 보존하되 `delivery:'explosive'`, `directKind:'none'`으로 계산·표시에서 제외합니다. APHET 모드는 변경하지 않습니다.
 - `weaponProfiles.wasp.modes[0]`의 ID는 **`submunitions`**입니다. `StA-X3_P1` 주탄 20/2·AP0, 주폭발 `StA-X3_P1_IE` 600/600·AP3·중심 3m/외곽 5m, 하위 미사일 `StA-X3_P` 200/200·AP6×7개, 각 하위 폭발 `StA-X3_P_IE` 600/600·AP3·중심 2.5m/외곽 5m입니다. 분산 각도 25도는 `coneAngle`로 보존하며 명중률로 환산하지 않습니다. `hitCondition={kind:'bomblets',min:0,max:7,default:1,defaultPct:20,defaultPrimaryHit:'none',defaultBombletDirect:true}`입니다. 20%를 반올림한 1/7이므로 실제 개수 비율은 약 14%입니다.
@@ -71,8 +69,8 @@ Arbitrator/One-Two/Stoker는 하부 무기가 별도 `underbarrel` 모드이며 
 ### 편성: `dist/core/loadout.js`
 
 - 편성 정규형은 `{primary,secondary,throwable,stratagems:[id,id,id,id],faction}`입니다. 빈 칸은 `''`입니다. UI 축약형 `{p,s,g,st,f}`도 입력 가능합니다.
-- `encodeLoadout(loadout) → string`: `?` 없는 URL query. `decodeLoadout(query) → 정규형`: query 문자열, 전체 `#/gear?...`, URLSearchParams, route.query 객체를 허용합니다. 잘못된 슬롯 분류·알 수 없는 ID·중복 스트라타젬·5번째 이후 칸을 버리며 빈 칸 위치를 보존합니다. 진영 생략/오류는 terminid입니다.
-- `loadoutFactions = [{id,name,enemyIds}]`: 기존 factionSides의 한국어 이름, 기본 경/중/중장갑·공중 위협 8종, 기존 각 변종 가이드의 마지막 유닛(대개 상위 위협)을 중복 제거해 선택합니다. 테르미니드 11종, 오토마톤 11종, 일루미닛 10종입니다. 출현 확률·난이도별 구성의 추정이 아닌 점검 목록입니다.
+- `encodeLoadout(loadout)`은 물음표를 뺀 주소 매개변수 문자열을 만듭니다. `decodeLoadout(query)`는 문자열, `#/gear?...`, URLSearchParams, route.query 객체를 받습니다. 잘못된 슬롯과 ID, 중복·임무 전용 스트라타젬, 5번째 이후 칸을 제외하며 빈 칸 위치를 보존합니다. 알 수 없는 진영은 terminid로 처리합니다. 방어구 `ar`는 화면에서 별도로 다루며 공격 계산에 쓰지 않습니다.
+- `loadoutFactions`는 `{id,name,enemyIds}` 배열입니다. 테르미니드 13종, 오토마톤 12종, 일루미닛 10종을 점검합니다. 목록 순서가 실제 출현 확률을 의미하지는 않습니다.
 - `loadoutCoverage(loadout,factionId,options) → {faction,rows,gaps,notComputable}`. row는 `{enemyId,enemyName,enemy,best,status,perSlot,reason}`이고 status는 route/gap입니다. best는 비교 결과에 `{slot,slotIndex,weaponId,modeId,partId,partName,modeName,unit}`를 더합니다. perSlot의 각 항목은 `{slot,slotIndex,weaponId,best,modes}`입니다. gaps는 검증된 치명 경로가 없는 row 목록, notComputable은 `{slot,slotIndex,weaponId,id,reason}` 목록입니다. 서로 다른 무기를 합산하지 않습니다. 단일 부위로 처치할 수 없으면 아래의 명시적 개수 기반 순차 누적 경로를 사용합니다.
 - `suggestFixes(loadout,factionId,options) → [{enemyId,enemyName,replacements}]`. 공백마다 같은 종류의 각 슬롯 위치에 최대 `options.limit`개(기본 3, 최대 20; `maxPerSlot` 별칭)의 교체안을 줍니다. 스트라타젬은 지원 무기만 추천합니다. 각 후보는 비교 결과 + slot/slotIndex/replaces이며 hits, 경로 단계 등 조건의 단순성, 즉사 여부, 안정적인 ID 순으로 정렬합니다. 같은 횟수·단계 수라면 명중 수 기본 가정이 있는 경로는 그런 가정이 없는 경로 뒤에 둡니다. 이미 편성한 스트라타젬은 중복 추천하지 않습니다. 설정 기본값 외의 명중 수 가정(명시적 파편 0개 제외), 조건부, 재생 하한값은 추천으로 공백을 메우지 않습니다. 모든 설정 기본값 및 명시적 파편 0개 제외 경로는 편성 및 추천에 포함합니다.
 - `loadoutView(loadout,factionId,options)`는 프런트엔드 연결용 추가 API입니다. coverage row에 fixes를 붙이고 교체 슬롯 키만 p/s/g/st0..st3으로 바꿉니다.
@@ -186,21 +184,23 @@ type Accumulation = {
 
 ## 출처와 재생성
 
-- `source/weapons_data.json`: [위키 공격 모듈](https://helldivers.wiki.gg/wiki/Module:Decodedata-Attacks/weapons_data.json), revision **136739**, 수정 시각 **2026-09-25T22:34:05Z**, 수집일 **2026-09-27**.
-- `source/wiki_categories.json`: [위키 무기 분류](https://helldivers.wiki.gg/wiki/Category:Weapons), 수집일 **2026-09-27**. 분류 전체의 단일 revision은 없으며 각 멤버의 revision을 `sourceRevision`으로 보존합니다.
+- `source/weapons_data.json`은 [위키 공격 모듈](https://helldivers.wiki.gg/wiki/Module:Decodedata-Attacks/weapons_data.json)의 판본 **144134**입니다. 수정 시각은 2026-12-10T15:01:58Z, 수집일은 UTC 2026-12-12입니다.
+- `source/wiki_categories.json`은 [위키 무기 분류](https://helldivers.wiki.gg/wiki/Category:Weapons) 자료로 개별 항목의 판본을 기록합니다. 이 문서의 점검일은 한국 시간 2026-12-13이며 수집기의 `retrievedAt`은 UTC 날짜입니다.
 - `source/wiki_pages.json`: 같은 로스터 111종의 MediaWiki 원문 스냅샷. `pages[영문 제목]`에 `source`, `revision`, `revisionTimestamp`, `retrievedAt`, `wikitext`를 보존합니다. 수집기는 지정 User-Agent로 Node fetch를 사용하고, 요청 사이 250ms를 기다리며 최대 50개 제목씩 순차 조회합니다. 실패하면 기존 원문을 보존하고 `attemptedAt`/`error`를 기록합니다. 이전 원문도 없으면 원문·리비전·수집일은 null입니다. 수집 실패를 성공으로 간주하지 않으며 명령은 종료 코드 1을 반환합니다.
 - `source/korean_names.json`: [나무위키 무기 문서](https://namu.wiki/w/HELLDIVERS%202/%EB%AC%B4%EA%B8%B0)와 주 무기·보조·투척 하위 문서의 압축된 제목 증거입니다. 각 페이지에는 `source`, `status`, `modifiedAt`, `retrievedAt`, `headings`만 저장합니다. HTML이나 중복 이름 사전은 저장하지 않습니다. `fetch-weapons-source.mjs`의 `extractHeadings`/`compactKoreanPage`를 미래 수집과 기존 HTML의 일회성 로컬 변환에 동일하게 사용했습니다. HTML 태그 제거·엔티티 해독·숫자 절 번호와 `[편집]` 접미사 제거 후 h2–h6 절 제목을 순서대로 보존합니다. 수정 시각이 미제공이면 null입니다.
-- 한국어 이름은 빌드 시 제목 증거에서 제식 번호를 대소문자·공백 무시로 연결합니다. 번호 직후 공백이 없는 한글도 지원하며 이름의 영문·숫자·문장부호를 허용합니다. 이름 끝의 숫자 각주 표지만 제거하고 원래 제목은 `nameSource.evidence`에 보존합니다. 로스터 번호 중복·제목 중복은 동일한 이름이어도 거부하고, 모든 미연결 로스터와 미사용 제목(분류 제목 포함)을 검증 stdout에 보고합니다. 위키 제목으로 연결하지 못하면 확인된 `dataKey`의 제식 번호도 대조합니다. CQC-73은 데이터 키 `CQC-72 ENTRENCHMENT TOOL`을 통해 `CQC-72 참호 도구`와 연결하며 `nameSource.matchedCode`와 한국어 notes에 보정 근거를 남깁니다. 나무위키는 이름에만 사용하고 모든 사양은 Helldivers 위키 원문에서 가져옵니다.
-- 로스터는 Primary Weapons / Secondary Weapons / Throwables만 사용합니다. 하위 분류의 다른 무기를 추가하지 않습니다.
+- 화면에 쓰는 한국어 이름은 `game_names_ko.json`의 게임 표기가 우선입니다. 대체 이름은 제식 번호와 제목으로 연결하고 `nameSource.evidence`에 근거를 남깁니다. 나무위키에 연결할 수 없을 때는 기존 제목을 보존합니다.
+- Primary Weapons·Secondary Weapons·Throwables의 일반 분류 110종에 아직 분류에 없는 출시 예정 CE-96을 보충합니다. 위키만 갱신하려면 첫 명령 끝에 `--wiki-only`를 붙입니다.
 
-출처를 새로 수집할 때의 순서(첫 명령은 네트워크 사용이 허용된 환경에서만 실행):
+네트워크로 원본을 받은 뒤 생성·검사합니다.
 
 ```sh
 node scripts/fetch-weapons-source.mjs db/source
 node scripts/build-weapons.mjs
+node scripts/build-search-data.mjs
+node scripts/check-weapons.mjs
 ```
 
-현재 스냅샷을 사용하는 오프라인 재생성·검증:
+저장된 원본으로 다음 명령을 실행하면 네트워크 없이 다시 만들 수 있습니다.
 
 ```sh
 node scripts/build-weapons.mjs
@@ -211,15 +211,15 @@ npm run check
 
 생성기에는 네트워크 호출이나 현재 시각 의존성이 없습니다. 검증기는 로스터·출처 연결·숫자 범위·변형 누락을 확인하고, 생성기를 두 번 `--stdout`으로 실행해 기존 파일과 바이트 단위로 비교합니다. 검증은 `weapons.js`를 다시 쓰지 않으며, 원본이 바뀌었는데 재생성하지 않았으면 실패합니다.
 
-`scripts/weapon-infobox.mjs`는 로컬 원문만 처리하는 공통 파서입니다. 검증기는 103개 인포박스의 탄창·투척물 수량, 발사 속도, 예비 탄창·낱발, 모든 Damage/Armor 템플릿 수치, 반경과 새 지속 피해·열 용량 필드를 매번 대조합니다. 직격·폭발·변형·펠릿 합계, 연결된 하부 무기의 탄창도 비교 집합에 포함합니다. 피해 범위의 명시된 양 끝은 비교하지만 이를 충전 단계로 배정하지 않습니다. 반경은 innerRadius/radius와 대조하고 Shield의 방어막 반경은 원본 shieldradius와 비교합니다.
+`scripts/weapon-infobox.mjs`는 로컬 원문만 처리하는 공통 파서입니다. 검증기는 111개 인포박스의 탄창·투척물 수량, 발사 속도, 예비 탄창·낱발, 모든 Damage/Armor 템플릿 수치, 반경과 새 지속 피해·열 용량 필드를 매번 대조합니다. 직격·폭발·변형·펠릿 합계, 연결된 하부 무기의 탄창도 비교 집합에 포함합니다. 피해 범위의 명시된 양 끝은 비교하지만 이를 충전 단계로 배정하지 않습니다. 반경은 innerRadius/radius와 대조하고 Shield의 방어막 반경은 원본 shieldradius와 비교합니다.
 
 모든 수치 불일치를 무기·필드·DB 값·인포박스 원문으로 출력하며, 해당 무기의 `infoboxConflicts`에 정확히 기록되지 않은 불일치가 있으면 실패합니다. 승인 목록은 공통 모듈의 `reviewedConflicts`에 명시되어 있어 재빌드만으로 새 충돌이 자동 승인되지 않습니다. 값이나 원문이 바뀌면 기존 승인과 일치하지 않으므로 다시 검토해야 합니다. 더 이상 존재하지 않는 충돌 기록도 검사합니다. Trident의 6빔 × 60 = 360, Halt의 8 × 2 = 16, Blitzer의 아크 5개 × 50 = 250은 표현 차이이며 충돌로 보고하지 않습니다. Blitzer는 페이지 본문에도 아크 수가 명시되어 notes에 설명합니다. 피해 링크가 없는 Stim Pistol·Smoke·Shield의 피해 0 및 관통 -1 센티널도 충돌로 취급하지 않습니다.
 
 ## 필드와 해석
 
-- `id`: 영문 제목에서 제식 번호를 뺀 kebab-case. 충돌 시 번호를 붙입니다. `code`는 위키 제목의 번호, `en`은 제목 그대로입니다. `name`은 출처로 확인된 한국어 이름 또는 `null`이며, 비어 있지 않은 이름에는 `nameSource`가 필요합니다. `category`는 primary/secondary/throwable입니다. `type`은 인포박스 `weapon_type`의 kebab-case를 우선하며, 없을 때만 하위 분류를 사용합니다(예: Explosives → explosives). 분류와 다르면 notes에 양쪽 값을 기록합니다. `Weapon`, `Infobox_Weapon`, `Infobox Weapon`, `Infobox Throwable` 템플릿과 필드 주변 공백을 처리합니다.
+- `id`: 영문 제목에서 제식 번호를 뺀 kebab-case. 충돌 시 번호를 붙입니다. `code`는 위키 제목의 번호, `en`은 제목 그대로입니다. `name`은 출처로 확인된 한국어 이름 또는 `null`이며, 비어 있지 않은 이름에는 `nameSource`가 필요합니다. `category`는 primary/secondary/throwable입니다. `type`은 인포박스 `weapon_type`의 kebab-case를 우선하며, 없을 때만 하위 분류를 사용합니다(예: Explosives → explosives). Special Secondaries와 Special Throwables는 이미 슬롯이 따로 있으므로 `special`, Standard Throwables는 `standard`로 비교합니다. 그래도 분류가 다르면 notes에 양쪽 값을 기록합니다. R/40-K는 분류가 Marksman Rifles이고 개별 표가 Energy-Based여서 후자를 따릅니다. `Weapon`, `Infobox_Weapon`, `Infobox Weapon`, `Infobox Throwable` 템플릿과 필드 주변 공백을 처리합니다.
 - `fieldSources`는 type/fuse/reload/reloadTactical 및 dot/heatCapacity/swingsPerMinute/rpmModes의 파일·항목·원문 필드를 가리킵니다. 인포박스로 보충한 rpm/spareRounds에도 출처를 기록하고, 데이터마이닝 값이 있으면 이를 유지하며 해당 보충 출처는 null입니다. 인포박스 출처에는 페이지 리비전·URL·수집일도 포함됩니다. 기존 `sourceRevision`은 분류 수집 시의 리비전이며, 인포박스 리비전과 구분합니다.
-- `infoboxConflicts`: 검토한 실제 수치 충돌의 `{ field, db, infobox, raw }` 배열입니다. 충돌이 없으면 빈 배열이며 비교 집합인 db는 배열일 수 있습니다. 최신 데이터마이닝(revision 136739)을 우선하여 기존 값을 유지하고, 인포박스 값과 페이지 revision을 한국어 notes에 기록합니다. `infoboxRaw`는 비교 대상 7개 필드 전체의 원문을 보존하며 해석 불가능한 텍스트도 버리지 않습니다.
+- `infoboxConflicts`: 검토한 실제 수치 충돌의 `{ field, db, infobox, raw }` 배열입니다. 충돌이 없으면 빈 배열이며 비교 집합인 db는 배열일 수 있습니다. 최신 데이터마이닝(revision 144134)을 우선하여 기존 값을 유지하고, 인포박스 값과 페이지 revision을 한국어 notes에 기록합니다. `infoboxRaw`는 비교 대상 7개 필드 전체의 원문을 보존하며 해석 불가능한 텍스트도 버리지 않습니다.
 - `dot`: `{ element, perSecond, duration, raw }`. 모든 페이지 damage 필드의 화염·가스 등 DPS 또는 `/s`·`per second` 표기를 읽습니다. 지속시간은 명시된 경우에만 초 단위로 저장합니다. Laser/Beam의 연속 직격 DPS는 별도 DoT로 중복 저장하지 않습니다. DoT가 없으면 객체의 모든 필드가 null이며, 해석 불가능하면 raw를 보존하고 해당 숫자는 null입니다. 원문 이상의 총 피해·지속시간을 계산하지 않습니다.
 - `heatCapacity`: 최상위 `{ seconds, shots, raw }`이며 magazine 안에 넣지 않습니다. heat 방식 무기의 capacity에서 `4s (53)` 등의 명시된 초·발수를 읽고 `Fires Indefinitely` 주석도 raw에 보존합니다. Talon의 단위 없는 `7`은 초/발수가 확정되지 않으므로 두 숫자를 null로 남깁니다. 해당 용량이 없으면 모든 필드가 null입니다.
 - `swingsPerMinute`: 근접 무기의 단위 없는 숫자 fire_rate를 분당 타격 수로 저장합니다. 없거나 해석 불가능하면 null입니다. `rpmModes`: 여러 발사 속도가 명시된 경우의 배열로, VG-70은 `[300, 550, 750]`, Tenderizer는 `[600, 850]`입니다. 대표 rpm은 데이터마이닝 값을 유지합니다. 모드가 없으면 빈 배열입니다.
@@ -240,15 +240,23 @@ npm run check
 - `reloadDetails`: 모든 비어 있지 않은 reload 관련 필드의 원문과 구성별 초·라벨을 보존합니다. One-Two의 40mm 2.5초, Stoker의 화염방사기 2.3초, 낱발 최초/후속 삽입 시간도 버리지 않습니다. 범위 끝점·단위 없는 수치·알 수 없는 템플릿은 추정하지 않습니다. GL-15의 `reload_time=2.67`에는 단위가 없어 원문으로 보존하고, 초가 명시된 `rounds_reload_full_time=2.75s`를 reload에 사용합니다. 필드가 없거나 해석 불가한 null은 notes에 이유를 기록합니다.
 - `wiki-uncharged`/`wiki-charged` variants는 인포박스 `damage`에 비충전/충전 상태와 bolt/direct 또는 explosion/explosive 성분이 명시된 수치를 각각 `direct`/`splash`로 기록합니다. 출처 필드·원문 증거를 함께 저장하며 내구 피해·관통력 등 미제공 수치는 null입니다. 기존 `charge-stage-*`, `charge`, 원본 공격 변형은 그대로 보존합니다. 해석할 수 없는 표기는 한국어 notes에 공백으로 보고하며 배율 계산으로 보충하지 않습니다.
 
-## 알려진 공백
+## 현재 원본의 공백과 차이
 
-미제공 수치는 모두 `null`이며 실제 원본 0만 0으로 보존합니다. 폭발 연결 부재의 null은 확인된 피해 0과 다릅니다. 빈 배열은 제공된 항목이 없다는 뜻입니다.
+제공되지 않은 수치는 `null`로 보존하고 원본이 0인 경우와 구분합니다. `scripts/check-weapons.mjs`는 111개 문서의 인포박스와 데이터마인에서 5가지 차이를 기록합니다.
 
-**2026-09-27 실제 로컬 원문 검증:** 103/103 페이지 원문과 HTTP 200인 나무위키 4개 문서를 오프라인으로 처리했습니다. type 103/103, 단일 신관 12/23, 한국어 이름 102/103, reload 73/103, reloadTactical 41/103입니다. 원문의 본문 증거·누락 여부를 재검토할 수 있도록 wiki_pages.json 전체 원문은 유지했습니다. 공격 데이터와 분류 스냅샷은 변경하지 않았습니다. 합성 회귀 예제는 DB 데이터로 사용하지 않습니다.
+| 항목 | 데이터마인 | 개별 문서 | 처리 |
+| --- | --- | --- | --- |
+| PLAS-39 예비 탄창 | 12 | 8 | 원본 차이를 기록 |
+| StA-52 예비 탄창 | 7 | 6 | 원본 차이를 기록 |
+| P-92 예비 탄창 | 7 | 8 | 원본 차이를 기록 |
+| CQC-63 관통 | 공격 키 없음 | 3 | 게임 시트로 확인한 AP 3 사용 |
+| G-123 폭발 반경 | 안쪽 1.5m·바깥 2.5m | 2m | 구분한 두 반경 보존 |
 
-추가 필드가 채워진 무기는 dot 12종(Scythe·Dagger의 Fire DPS 포함), heatCapacity 원문 7종(숫자 해석 6종), swingsPerMinute 4종, rpmModes 2종입니다. 빈 데이터마이닝 rpm 2종은 Blitzer 45와 Trident 300, spareRounds 3종은 Ultimatum 1, Missile Pistol 3, Breacher 2로 보충했습니다. Trident의 beamFireRate 원본값은 별도로 유지합니다.
+CE-96·CQC-63은 데이터마인 키가 없어 표시와 계산에 게임 시트 값을 씁니다. G/SH-39에는 공격 기록이 없습니다. P-11·G-3·G-89의 공격에서 피해 참조가 없더라도 피해를 임의로 만들지 않습니다. CQC-73은 원본의 `CQC-72 ENTRENCHMENT TOOL` 키에 연결됩니다.
 
-전체 103종에서 확인된 수치 충돌은 아래 3종·3건이며 추가 충돌은 없습니다.
+### 과거 비교 기록 · 103종 기준
+
+아래는 당시 103종 스냅샷에 한정한 기록입니다. 현재 적용값과 검사 기준은 위 표를 따릅니다.
 
 | 무기 | 필드 | 유지한 DB 값 | 인포박스 값 |
 | --- | --- | --- | --- |
@@ -271,7 +279,7 @@ npm run check
 
 ## 적 부위 재확인 (위키 Anatomy)
 
-초기 적 데이터 일부는 대표 부위만 담고 있습니다. 위키 부위 표와 다시 대조한 적은 `anatomyRevision`(대조한 위키 revision)과 `anatomyCheckedAt`을 가지며, 모든 부위에 위키 행 이름 `sourcePart`를 붙입니다. 2026-10-22 기준 전투 적 84종 전체가 위키 부위 표의 모든 행과 일치합니다(패치 1.007.200 뒤 다시 받아, 크레센트 오버시어 배낭 추가·제트 여단 커미사르 장갑 1·로켓 레이더 왼팔/오른팔 분리·워 스트라이더 융합포 폭발 저항 60%를 반영).
+2026-12-13 기준 적 92종에 위키 부위 표 670행과 사진이 있습니다. 계산 부위 587건을 서로 다른 표 570행에 대응시켰습니다. 같은 안쪽 부위를 여러 경로에서 참조할 수 있습니다. `anatomyRevision`과 `anatomyCheckedAt`은 표의 판본과 확인 날짜이며, `sourceRevision`은 최초 출처로 별도 관리합니다. [게임 시트와의 대조](source/game_sheets/diff.md)에는 위키 표에 전용 행이 없는 바라저 탱크의 포탑 본체까지 포함합니다.
 
 - 위키 페이지에 탭이 여러 개면(예: 스카우트 스트라이더의 Pilot, 팩토리 스트라이더의 Armor Broken) 두 번째 탭부터 행 이름을 `탭: 부위`로 씁니다.
 - 본체 행이 `Main`이 아니면(전차의 `Hull Main`) 적에 `anatomyMain`을, 자체 체력 풀을 가진 부위(포탑, 조종사)에는 그 풀의 행 `sourceMain`을 적습니다.
@@ -293,22 +301,22 @@ npm run check
 - 엔진 모드와 표의 행마다 어떤 데이터마이닝 기록(탄체·폭발·빔·아크·분사·근접 피해, 자탄)에 해당하는지 검사 파일에 명시합니다. 짝이 없는 새 모드나 행이 생기면 검사가 실패합니다.
 - 직격·내구 피해, 관통, 폭발 피해·관통, 최대 피해 반경(r1)·바깥 반경(r2)을 비교합니다. 충전 사격은 무기의 충전 배율(`damage_mod`)의 마지막 값을 곱합니다(레일건 2.5배, 에포크 2배).
 - 일부러 다른 값은 `reviewed`에 사이트 값·데이터마이닝 값·이유를 함께 적습니다. 예: 유탄 발사기 직격 0(위키 본문 기준, 원본 기록 20), 디폴리에이션 툴 관통 5(접촉 0.5초 뒤 3에서 5로 상승). 값이 바뀌거나 차이가 사라지면 다시 검토하도록 실패합니다.
-- 데이터마이닝에 없는 것은 `notCompared`에 이유를 적습니다. 솔로 사일로(스냅샷에 없음), 멜타건 15m 감쇠(위키 본문 값), 화염방사기·크레메이터 표의 DPS(원본은 입자 1개 기준) 등입니다. 궤도·이글 스트라타젬은 이 스냅샷에 없어 대조하지 않습니다.
+- 무기 쪽 데이터마이닝에서 대조할 수 없는 항목은 `notCompared`에 이유를 적습니다. 멜타건 15m 감쇠와 화염방사기·크레메이터의 초당 피해는 위키 문서가 근거입니다. 솔로 사일로의 두 폭발은 `stratagems_data.json`으로 별도 대조합니다. 방어막 파쇄기와 암석 연소기는 게임 시트를 사용합니다.
 
-## 전쟁 채권 (위키 Category:Warbonds)
+## 전쟁 채권 수집과 검증
 
-사이트 첫 화면(`#/warbonds`)의 데이터입니다. 무기 DB와 별개이며 브라우저는 `db/`를 읽지 않습니다.
+첫 화면은 `dist/data/warbond-list.js`, 상세는 `dist/data/warbonds.js`를 사용합니다. [보상별 근거](../docs/warbond-items-2026-12-13.csv)에서 위키 판본과 쪽·메달을 비교할 수 있습니다.
 
-- `source/wiki_warbonds.json`: `node scripts/fetch-warbonds.mjs`가 [Category:Warbonds](https://helldivers.wiki.gg/wiki/Category:Warbonds)의 문서를 MediaWiki API로 받은 스냅샷입니다(네트워크 필요, 기본 도구 User-Agent). `pages[영문 제목]`에 `source`, `pageid`, `revision`, `revisionTimestamp`, `retrievedAt`, `wikitext`를 보존합니다. 분류에 함께 들어 있는 개요 문서 `Warbonds`는 인포박스가 없어 `skipped`에만 기록합니다.
-- `source/warbond_korean_names.json`: 전쟁 채권 28종의 한국어 이름(게임 내 표기). 이름만 담고 다른 항목은 두지 않습니다. 키는 문서 제목에서 ` Premium Warbond`/` Legendary Warbond`/` Warbond`를 뺀 이름입니다. 이름이 빠지거나 남으면 빌드가 실패합니다.
-- `node scripts/build-warbonds.mjs [--stdout]`: 위 두 파일만 읽어 `dist/data/warbonds.js`를 생성합니다(LF, 네트워크·시각 의존 없음). 공통 파서는 `scripts/warbond-parse.mjs`입니다.
-- `python scripts/tools/fetch-warbond-covers.py`: 인포박스 표지를 240px WebP로 받아 `dist/assets/warbonds/`와 `dist/data/warbond-images.js`를 씁니다(네트워크, Pillow 필요). `--latest-large`는 작은 표지는 건드리지 않고 `latestWarbondId`(출시일이 가장 늦은 채권, 같은 날이면 영문 제목 순) 하나만 최대 1600px·120KB 이하로 받아 `<id>-large.webp`와 `dist/data/warbond-banner-images.js`를 씁니다. 원본보다 키우지 않습니다. 첫 화면의 '최신 출시 채권' 배너가 쓰며, 없으면 작은 표지로 대신합니다.
+1. `node scripts/fetch-warbonds.mjs`는 [채권 분류](https://helldivers.wiki.gg/wiki/Category:Warbonds)와 별도로 등록한 출시 예정 문서를 수집합니다. 개별 문서와 값이 다르면 마지막으로 확인한 채권 판본을 유지하고 경고합니다. 기존 판본도 맞지 않으면 저장을 멈춥니다.
+2. `node scripts/fetch-warbond-item-pages.mjs`로 배치와 표가 충돌한 항목의 개별 문서를 받습니다. 이미 판정 근거로 사용한 문서를 함께 보존합니다. 근거가 바뀌면 채권 수집도 다시 실행해 충돌 해소 여부를 확인합니다.
+3. `node scripts/build-warbonds.mjs`로 화면 자료를 갱신합니다. `warbond_korean_names.json`, `game_names_ko.json`, `namu_warbond_items.json`, `wiki_warbond_item_pages.json`을 함께 사용합니다.
+4. 표지는 `python scripts/tools/fetch-warbond-covers.py`로 받습니다. 기존 보상 그림을 재사용하고 변경된 배치만 맞추려면 `python scripts/tools/fetch-warbond-item-images.py --layout-only`를 실행합니다. 이후 `node scripts/build-search-data.mjs`와 `npm run check`를 실행합니다.
 
-해석 규칙:
+### 배치와 가격을 결정하는 방법
 
-- 인포박스 `{{Infobox Warbond}}`: 등급(`type`, 없으면 제목의 Premium/Legendary), 출시일(ISO `YYYY-MM-DD`), 가격 SC(`Free`=0), `credit-claim`(`None`=0), `all-pages`, `all-items`.
-- `===Page N===` 아래 `{{Acquisitions Page}}`의 `N_name/N_link/N_image/N_cost`와 `spent_to_unlock`이 기준값입니다. 같은 절의 접힌 표(Icon/Item/Type/Cost)와 항목을 이미지 → 링크·이름 → 다른 페이지 → 철자 차이 순으로 짝지어 종류(Type)를 얻고 비용을 대조합니다.
-- 템플릿과 표가 다르면 그 값을 추정하지 않고 `null` + `'미확인'`으로 두고 `warbondDiscrepancies`에 `{warbondId, page, item, field, code, template, table|infobox}`를 남깁니다. 항목 비용 합계 ≠ `all-items`, 마지막 페이지 해금 ≠ `all-pages`, 표의 슈퍼 크레딧 합계 ≠ `credit-claim`도 같은 방식입니다. 해금 값이 없거나 `Unknown`인 페이지도 미확인입니다(1페이지는 처음부터 열림).
+- 페이지별 칸의 위치와 크기로 5열 3행 또는 3열 5행을 확인합니다. 빈칸·겹침·범위 초과가 없는지 확인합니다. 출시 예정 채권에 배치가 없으면 항목 표를 사용하고 배치와 미확인 가격은 보류합니다.
+- 같은 채권의 배치와 항목 표가 다를 때는 개별 문서의 가격과 쪽으로 근거가 있는 값만 고릅니다. 개별 문서와 모순되는 값으로 이전 확인분을 덮어쓰지 않습니다. 남은 충돌과 누락은 `warbondDiscrepancies`에 보존합니다.
+- 페이지별 합계와 전체 가격도 항목을 더한 결과와 대조합니다. 출시 예정 항목의 가격 0은 실제 무료 보상으로 취급하지 않습니다.
 - 무기·스트라타젬은 영문 이름(제식 번호 포함)으로 `personal-weapons.js`·`catalog.js`와 연결해 `ref: {view, id}`를 둡니다. 위키 전쟁 채권 문서에 남은 옛 이름은 `build-warbonds.mjs`의 `RENAMED`에 근거와 함께 명시합니다(LAS-16 Trident → LAS-13 Trident: 무기 문서 revision 140438의 출처가 Siege Breakers 1페이지·35메달이고, 1.006.003 변경 기록에 'LAS-16 Trident'에서 이름을 바꿨다고 적혀 있음). 그래도 일치하지 않으면 제식 번호와 따옴표 별칭을 뺀 이름이 사이트에서 하나뿐일 때만 연결하고 `warbondLinks.matchedWithoutCode`에 기록합니다. 방어구·외형 등 다른 항목 이름은 위키 영문 그대로 둡니다.
 
-`scripts/test-warbonds.mjs`(`npm run check`에 포함)가 파서 단위 검사, 합계 대조, 28종 한국어 이름, 연결 대상 존재, 미확인 값과 불일치 기록의 1:1 대응, 생성 파일 최신성·결정성·LF를 확인합니다.
+`scripts/test-warbonds.mjs`와 `scripts/test-warbond-detail.mjs`가 배치, 보상 가격, 아이콘, 배너, 화면 연결과 뒤로가기를 확인합니다.

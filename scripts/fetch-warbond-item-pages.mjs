@@ -9,9 +9,10 @@ import { disputed, itemPageOf } from './warbond-resolve.mjs';
 const API = 'https://helldivers.wiki.gg/api.php';
 const UA = 'HD2FieldGuide/2.0 (fan site data check; contact via github modocracy)';
 const snapshot = JSON.parse(await readFile(new URL('../db/source/wiki_warbonds.json', import.meta.url), 'utf8'));
-const titles = [...new Set(Object.entries(snapshot.pages)
+const previous = JSON.parse(await readFile(new URL('../db/source/wiki_warbond_item_pages.json', import.meta.url), 'utf8'));
+const titles = [...new Set([...Object.keys(previous.pages), ...Object.entries(snapshot.pages)
   .flatMap(([title, page]) => disputed(parseWarbondPage(page.wikitext, title)))
-  .map(({ item }) => itemPageOf(item)?.title).filter(Boolean))].sort();
+  .map(({ item }) => itemPageOf(item)?.title).filter(Boolean)])].sort();
 const out = { source: API, retrievedAt: new Date().toISOString().slice(0, 10), pages: {} };
 if (titles.length) {
   const params = new URLSearchParams({ action: 'query', prop: 'revisions', rvprop: 'ids|timestamp|content', rvslots: 'main', format: 'json', formatversion: '2', redirects: '1', titles: titles.join('|') });
@@ -21,7 +22,7 @@ if (titles.length) {
   const alias = new Map([...(query.normalized || []), ...(query.redirects || [])].map(entry => [entry.from, entry.to]));
   for (const title of titles) {
     const page = query.pages.find(p => p.title === (alias.get(title) ?? title));
-    if (!page || page.missing) { console.log(`missing: ${title}`); continue; }
+    if (!page || page.missing) throw new Error(`Missing item page: ${title}. Keeping the previous snapshot.`);
     const revision = page.revisions[0];
     out.pages[title] = { title: page.title, revision: revision.revid, timestamp: revision.timestamp, text: revision.slots.main.content };
   }

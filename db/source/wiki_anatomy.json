@@ -1,9 +1,9 @@
 {
- "retrievedAt": "2026-11-08",
+ "retrievedAt": "2026-12-13",
  "pages": {
   "Agitator": {
    "source": "https://helldivers.wiki.gg/wiki/Agitator",
-   "revision": 141658,
+   "revision": 143458,
    "rows": [
     {
      "part_name": "Main",
@@ -138,7 +138,7 @@
   },
   "Alpha Commander": {
    "source": "https://helldivers.wiki.gg/wiki/Alpha_Commander",
-   "revision": 141214,
+   "revision": 142329,
    "rows": [
     {
      "part_name": "Main",
@@ -254,7 +254,7 @@
   },
   "Annihilator Tank": {
    "source": "https://helldivers.wiki.gg/wiki/Annihilator_Tank",
-   "revision": 139864,
+   "revision": 142786,
    "rows": [
     {
      "part_name": "Turret<br>Main",
@@ -448,13 +448,14 @@
   },
   "Autonomous Strafer": {
    "source": "https://helldivers.wiki.gg/wiki/Autonomous_Strafer",
-   "revision": 143910,
+   "revision": 144399,
    "rows": [
     {
      "part_name": "Main",
      "health": "1,200",
      "av": "3",
-     "front_image": "",
+     "front_image": "Autonomous Strafer Main Front.png",
+     "side_image": "Autonomous Strafer Main Side.png",
      "durability": "70%",
      "percent_to_main": "-",
      "dmg_cap_main": "-",
@@ -466,8 +467,7 @@
      "part_name": "Fuselage",
      "health": "800",
      "av": "3",
-     "front_image": "",
-     "side_image": "",
+     "bottom_image": "Autonomous Strafer Fuselage Bottom.png",
      "durability": "0%",
      "percent_to_main": "100%",
      "dmg_cap_main": "Yes",
@@ -479,8 +479,7 @@
      "part_name": "Wings(2)",
      "health": "300",
      "av": "3",
-     "front_image": "",
-     "side_image": "",
+     "bottom_image": "Autonomous Strafer Wings Bottom.png",
      "durability": "0%",
      "percent_to_main": "100%",
      "dmg_cap_main": "Yes",
@@ -492,8 +491,7 @@
      "part_name": "Tail",
      "health": "500",
      "av": "3",
-     "rear_image": "",
-     "side_image": "",
+     "bottom_image": "Autonomous Strafer Tail Bottom.png",
      "durability": "0%",
      "percent_to_main": "100%",
      "dmg_cap_main": "Yes",
@@ -1019,7 +1017,7 @@
   },
   "Caustic Charger": {
    "source": "https://helldivers.wiki.gg/wiki/Caustic_Charger",
-   "revision": 141980,
+   "revision": 142179,
    "rows": [
     {
      "part_name": "Main",
@@ -1180,7 +1178,7 @@
   },
   "Caustic Spewer": {
    "source": "https://helldivers.wiki.gg/wiki/Caustic_Spewer",
-   "revision": 141791,
+   "revision": 142736,
    "rows": [
     {
      "part_name": "Main",
@@ -1278,7 +1276,7 @@
   },
   "Caustic Spitter": {
    "source": "https://helldivers.wiki.gg/wiki/Caustic_Spitter",
-   "revision": 141793,
+   "revision": 143139,
    "rows": [
     {
      "part_name": "Main",
@@ -1323,7 +1321,7 @@
   },
   "Caustic Warrior": {
    "source": "https://helldivers.wiki.gg/wiki/Caustic_Warrior",
-   "revision": 141792,
+   "revision": 142384,
    "rows": [
     {
      "part_name": "Main",
@@ -1866,7 +1864,7 @@
   },
   "Crescent Overseer": {
    "source": "https://helldivers.wiki.gg/wiki/Crescent_Overseer",
-   "revision": 141571,
+   "revision": 142610,
    "rows": [
     {
      "part_name": "Main",
@@ -2102,13 +2100,13 @@
   },
   "Cyborg Hound": {
    "source": "https://helldivers.wiki.gg/wiki/Cyborg_Hound",
-   "revision": 143888,
+   "revision": 144378,
    "rows": [
     {
      "part_name": "Main",
      "health": "420",
      "av": "0",
-     "front_image": "Anatomy Placeholder.png",
+     "front_image": "Cyborg Hound Main Health.png",
      "durability": "40%",
      "percent_to_main": "-",
      "dmg_cap_main": "-",
@@ -2117,11 +2115,25 @@
      "exdr": "0%"
     },
     {
-     "part_name": "Torso",
+     "part_name": "Head",
+     "health": "150",
+     "av": "2",
+     "front_image": "Cyborg Hound Head Front.png",
+     "side_image": "Cyborg Hound Head Side.png",
+     "durability": "0%",
+     "percent_to_main": "100%",
+     "dmg_cap_main": "Yes",
+     "bleed": "None",
+     "fatal": "Yes",
+     "exdr": "100%"
+    },
+    {
+     "part_name": "Spine",
      "health": "420",
      "av": "2",
-     "front_image": "Anatomy Placeholder.png",
-     "side_image": "Anatomy Placeholder.png",
+     "front_image": "Cyborg Hound Spine Front.png",
+     "side_image": "Cyborg Hound Spine Side.png",
+     "rear_image": "Cyborg Hound Spine Rear.png",
      "durability": "0%",
      "percent_to_main": "100%",
      "dmg_cap_main": "Yes",
@@ -2130,13 +2142,12 @@
      "exdr": "100%"
     },
     {
-     "part_name": "Head",
-     "health": "150",
-     "av": "2",
-     "front_image": "Anatomy Placeholder.png",
-     "side_image": "Anatomy Placeholder.png",
-     "durability": "0%",
-     "percent_to_main": "100%",
+     "part_name": "Torso",
+     "health": "300",
+     "av": "1",
+     "side_image": "Cyborg Hound Torso Side.png",
+     "durability": "10%",
+     "percent_to_main": "75%",
      "dmg_cap_main": "Yes",
      "bleed": "None",
      "fatal": "Yes",
@@ -2146,8 +2157,8 @@
      "part_name": "Shoulders(2)",
      "health": "20",
      "av": "0",
-     "front_image": "Anatomy Placeholder.png",
-     "side_image": "Anatomy Placeholder.png",
+     "front_image": "Cyborg Hound Shoulder Front.png",
+     "side_image": "Cyborg Hound Shoulder Side.png",
      "durability": "0%",
      "percent_to_main": "100%",
      "dmg_cap_main": "Yes",
@@ -2159,21 +2170,8 @@
      "part_name": "Forelegs(2)",
      "health": "200",
      "av": "2",
-     "front_image": "Anatomy Placeholder.png",
-     "side_image": "Anatomy Placeholder.png",
-     "durability": "0%",
-     "percent_to_main": "100%",
-     "dmg_cap_main": "No",
-     "bleed": "None",
-     "fatal": "No",
-     "exdr": "100%"
-    },
-    {
-     "part_name": "Hind Legs(2)",
-     "health": "200",
-     "av": "2",
-     "rear_image": "Anatomy Placeholder.png",
-     "side_image": "Anatomy Placeholder.png",
+     "front_image": "Cyborg Hound Foreleg Front.png",
+     "side_image": "Cyborg Hound Foreleg Side.png",
      "durability": "0%",
      "percent_to_main": "100%",
      "dmg_cap_main": "No",
@@ -2185,8 +2183,8 @@
      "part_name": "Hips(2)",
      "health": "20",
      "av": "0",
-     "rear_image": "Anatomy Placeholder.png",
-     "side_image": "Anatomy Placeholder.png",
+     "rear_image": "Cyborg Hound Hips Rear.png",
+     "side_image": "Cyborg Hound Hips Side.png",
      "durability": "0%",
      "percent_to_main": "100%",
      "dmg_cap_main": "Yes",
@@ -2195,24 +2193,24 @@
      "exdr": "100%"
     },
     {
-     "part_name": "Back",
-     "health": "300",
-     "av": "1",
-     "rear_image": "Anatomy Placeholder.png",
-     "side_image": "Anatomy Placeholder.png",
-     "durability": "10%",
-     "percent_to_main": "75%",
-     "dmg_cap_main": "Yes",
+     "part_name": "Hind Legs(2)",
+     "health": "200",
+     "av": "2",
+     "rear_image": "Cyborg Hound Hind Leg Rear.png",
+     "side_image": "Cyborg Hound Hind Leg Side.png",
+     "durability": "0%",
+     "percent_to_main": "100%",
+     "dmg_cap_main": "No",
      "bleed": "None",
-     "fatal": "Yes",
+     "fatal": "No",
      "exdr": "100%"
     },
     {
      "part_name": "Tail",
      "health": "10",
      "av": "2",
-     "rear_image": "Anatomy Placeholder.png",
-     "side_image": "Anatomy Placeholder.png",
+     "rear_image": "Cyborg Hound Tail Rear.png",
+     "side_image": "Cyborg Hound Tail Side.png",
      "durability": "0%",
      "percent_to_main": "100%",
      "dmg_cap_main": "Yes",
@@ -2333,7 +2331,7 @@
   },
   "Dragonroach": {
    "source": "https://helldivers.wiki.gg/wiki/Dragonroach",
-   "revision": 141512,
+   "revision": 142362,
    "rows": [
     {
      "part_name": "Main",
@@ -2524,7 +2522,7 @@
   },
   "Elevated Overseer": {
    "source": "https://helldivers.wiki.gg/wiki/Elevated_Overseer",
-   "revision": 140086,
+   "revision": 142611,
    "rows": [
     {
      "part_name": "Main",
@@ -2658,7 +2656,7 @@
   },
   "Factory Strider": {
    "source": "https://helldivers.wiki.gg/wiki/Factory_Strider",
-   "revision": 139888,
+   "revision": 143344,
    "rows": [
     {
      "table": 0,
@@ -3038,7 +3036,7 @@
   },
   "Fleshmob": {
    "source": "https://helldivers.wiki.gg/wiki/Fleshmob",
-   "revision": 140060,
+   "revision": 143070,
    "rows": [
     {
      "part_name": "Main<br>",
@@ -3117,7 +3115,7 @@
   },
   "Gatekeeper": {
    "source": "https://helldivers.wiki.gg/wiki/Gatekeeper",
-   "revision": 140067,
+   "revision": 144081,
    "rows": [
     {
      "table": 0,
@@ -3433,7 +3431,7 @@
   },
   "Gunship": {
    "source": "https://helldivers.wiki.gg/wiki/Gunship",
-   "revision": 139881,
+   "revision": 142465,
    "rows": [
     {
      "part_name": "Main",
@@ -3489,7 +3487,7 @@
   },
   "Harvester": {
    "source": "https://helldivers.wiki.gg/wiki/Harvester",
-   "revision": 140061,
+   "revision": 143294,
    "rows": [
     {
      "table": 0,
@@ -3823,7 +3821,7 @@
   },
   "Heavy Devastator": {
    "source": "https://helldivers.wiki.gg/wiki/Heavy_Devastator",
-   "revision": 139373,
+   "revision": 142504,
    "rows": [
     {
      "part_name": "Main",
@@ -4048,7 +4046,7 @@
   },
   "Hive Lord": {
    "source": "https://helldivers.wiki.gg/wiki/Hive_Lord",
-   "revision": 139241,
+   "revision": 142944,
    "rows": [
     {
      "table": 0,
@@ -4628,7 +4626,7 @@
   },
   "Hunter": {
    "source": "https://helldivers.wiki.gg/wiki/Hunter",
-   "revision": 136565,
+   "revision": 143731,
    "rows": [
     {
      "part_name": "Main",
@@ -5569,7 +5567,7 @@
   },
   "Leviathan": {
    "source": "https://helldivers.wiki.gg/wiki/Leviathan",
-   "revision": 140064,
+   "revision": 143208,
    "rows": [
     {
      "table": 0,
@@ -5948,14 +5946,14 @@
   },
   "Noxious Scavenger": {
    "source": "https://helldivers.wiki.gg/wiki/Noxious_Scavenger",
-   "revision": 142101,
+   "revision": 143135,
    "rows": [
     {
      "part_name": "Main",
      "health": "60",
      "av": "0",
-     "front_image": "Scavenger Main Front.png",
-     "side_image": "Scavenger Main Side.png",
+     "front_image": "Noxious Scavenger Main Front.png",
+     "side_image": "Noxious Scavenger Main Side.png",
      "durability": "0%",
      "percent_to_main": "-",
      "dmg_cap_main": "-",
@@ -5967,8 +5965,8 @@
      "part_name": "Head",
      "health": "20",
      "av": "0",
-     "front_image": "Scavenger Head Front.png",
-     "side_image": "Scavenger Head Side.png",
+     "front_image": "Noxious Scavenger Head Front.png",
+     "side_image": "Noxious Scavenger Head Side.png",
      "durability": "0%",
      "percent_to_main": "100%",
      "dmg_cap_main": "Yes",
@@ -5980,8 +5978,8 @@
      "part_name": "Limbs (6)",
      "health": "30",
      "av": "0",
-     "front_image": "Scavenger Limbs Front.png",
-     "side_image": "Scavenger Limbs Side.png",
+     "front_image": "Noxious Scavenger Limbs Front.png",
+     "side_image": "Noxious Scavenger Limbs Side.png",
      "durability": "0%",
      "percent_to_main": "30%",
      "dmg_cap_main": "Yes",
@@ -5993,14 +5991,14 @@
   },
   "Noxious Spewer": {
    "source": "https://helldivers.wiki.gg/wiki/Noxious_Spewer",
-   "revision": 142006,
+   "revision": 143148,
    "rows": [
     {
      "part_name": "Main",
      "health": "750",
      "av": "2",
-     "front_image": "Caustic Spewer Main Front.png",
-     "side_image": "Caustic Spewer Main Side.png",
+     "front_image": "Noxious Spewer Main Front.png",
+     "side_image": "Noxious Spewer Main Side.png",
      "durability": "50%",
      "percent_to_main": "-",
      "dmg_cap_main": "-",
@@ -6012,8 +6010,8 @@
      "part_name": "Head",
      "health": "300",
      "av": "2",
-     "front_image": "Caustic Spewer Head Front.png",
-     "side_image": "Caustic Spewer Head Side.png",
+     "front_image": "Noxious Spewer Head Front.png",
+     "side_image": "Noxious Spewer Head Side.png",
      "durability": "0%",
      "percent_to_main": "100%",
      "dmg_cap_main": "Yes",
@@ -6025,7 +6023,7 @@
      "part_name": "Mouth",
      "health": "250",
      "av": "0",
-     "front_image": "Caustic Spewer Mouth.png",
+     "front_image": "Noxious Spewer Mouth.png",
      "durability": "0%",
      "percent_to_main": "100%",
      "dmg_cap_main": "Yes",
@@ -6037,9 +6035,9 @@
      "part_name": "Spinal<br>Plates",
      "health": "500",
      "av": "2",
-     "front_image": "Caustic Spewer Spinal Plates Front.png",
-     "side_image": "Caustic Spewer Spinal Plates Side.png",
-     "rear_image": "Caustic Spewer Spinal Plates Rear.png",
+     "front_image": "Noxious Spewer Spinal Plates Front.png",
+     "side_image": "Noxious Spewer Spinal Plates Side.png",
+     "rear_image": "Noxious Spewer Spinal Plates Rear.png",
      "durability": "80%",
      "percent_to_main": "20%",
      "dmg_cap_main": "Yes",
@@ -6051,9 +6049,9 @@
      "part_name": "Butt",
      "health": "750",
      "av": "0",
-     "front_image": "Caustic Spewer Butt Front.png",
-     "side_image": "Caustic Spewer Butt Side.png",
-     "rear_image": "Caustic Spewer Butt Rear.png",
+     "front_image": "Noxious Spewer Butt Front.png",
+     "side_image": "Noxious Spewer Butt Side.png",
+     "rear_image": "Noxious Spewer Butt Rear.png",
      "durability": "100%",
      "percent_to_main": "60%",
      "dmg_cap_main": "Yes",
@@ -6065,8 +6063,8 @@
      "part_name": "Front<br>Legs (2)",
      "health": "200",
      "av": "2",
-     "front_image": "Caustic Spewer Front Legs Front.png",
-     "side_image": "Caustic Spewer Front Legs Side.png",
+     "front_image": "Noxious Spewer Front Legs Front.png",
+     "side_image": "Noxious Spewer Front Legs Side.png",
      "durability": "0%",
      "percent_to_main": "50%",
      "dmg_cap_main": "No",
@@ -6078,8 +6076,8 @@
      "part_name": "Rear<br>Legs (2)",
      "health": "250",
      "av": "2",
-     "front_image": "Caustic Spewer Hind Legs Front.png",
-     "side_image": "Caustic Spewer Hind Legs Side.png",
+     "front_image": "Noxious Spewer Hind Legs Front.png",
+     "side_image": "Noxious Spewer Hind Legs Side.png",
      "durability": "30%",
      "percent_to_main": "50%",
      "dmg_cap_main": "No",
@@ -6264,7 +6262,7 @@
   },
   "Overseer": {
    "source": "https://helldivers.wiki.gg/wiki/Overseer",
-   "revision": 140056,
+   "revision": 142819,
    "rows": [
     {
      "part_name": "Main",
@@ -6619,7 +6617,7 @@
   },
   "Pyro Trooper": {
    "source": "https://helldivers.wiki.gg/wiki/Pyro_Trooper",
-   "revision": 139895,
+   "revision": 142800,
    "rows": [
     {
      "part_name": "Main",
@@ -7482,7 +7480,7 @@
   },
   "Scavenger": {
    "source": "https://helldivers.wiki.gg/wiki/Scavenger",
-   "revision": 136260,
+   "revision": 142256,
    "rows": [
     {
      "part_name": "Main",
@@ -8119,7 +8117,7 @@
   },
   "Spore Burst Scavenger": {
    "source": "https://helldivers.wiki.gg/wiki/Spore_Burst_Scavenger",
-   "revision": 141796,
+   "revision": 142257,
    "rows": [
     {
      "part_name": "Main",
@@ -8319,7 +8317,7 @@
   },
   "Stingray": {
    "source": "https://helldivers.wiki.gg/wiki/Stingray",
-   "revision": 140063,
+   "revision": 142534,
    "rows": [
     {
      "part_name": "Main",
@@ -8420,7 +8418,7 @@
   },
   "Veracitor": {
    "source": "https://helldivers.wiki.gg/wiki/Veracitor",
-   "revision": 140066,
+   "revision": 144080,
    "rows": [
     {
      "part_name": "Main",
@@ -8891,7 +8889,7 @@
   },
   "Vox Engine": {
    "source": "https://helldivers.wiki.gg/wiki/Vox_Engine",
-   "revision": 142149,
+   "revision": 143717,
    "rows": [
     {
      "part_name": "Main",
@@ -9480,7 +9478,7 @@
   },
   "Wretch": {
    "source": "https://helldivers.wiki.gg/wiki/Wretch",
-   "revision": 140071,
+   "revision": 143719,
    "rows": [
     {
      "part_name": "Main",
