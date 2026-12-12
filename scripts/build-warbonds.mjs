@@ -138,7 +138,6 @@ export function buildWarbonds(snapshot, koreanNames, { weapons = personalWeapons
     for (const page of parsed.pages) for (const item of page.items) if (item.nameStatus && gameNames?.[item.name]) { delete item.nameStatus; delete item.tableName; }
     const stillOpen = ({ code, page, item, template }) => !(['cost-differs', 'page-differs'].includes(code) && [...settledKey].some(key => key.startsWith(`${page}|`) && item?.startsWith(`${key.split('|')[1]} (`)))
       && !(code === 'name-differs' && gameNames?.[template]);
-    for (const { reason, ...record } of parsed.discrepancies) if (stillOpen(record)) discrepancies.push({ warbondId: id, ...record });
     const counts = { weapons: 0, stratagems: 0 };
     const pages = parsed.pages.map(p => {
       const items = p.items.map(item => {
@@ -202,6 +201,18 @@ export function buildWarbonds(snapshot, koreanNames, { weapons = personalWeapons
     });
     // Resolving a single tile against its own page may invalidate a previously matched total.
     const resolved = pages.every(p => p.cost != null) ? pages.reduce((sum, p) => sum + p.cost, 0) : null;
+    // User confirmed 892 on 2026-12-13. Only settle the known 888 infobox
+    // mismatch while both wiki item lists and all resolved rewards still agree.
+    const confirmedTotal = id === 'entrenched-division' && parsed.totals.infobox === 888
+      && resolved === 892 && parsed.totals.template === resolved && parsed.totals.table === resolved;
+    if (confirmedTotal) {
+      parsed.totalCost = resolved;
+      parsed.totalStatus = 'confirmed';
+    }
+    for (const { reason, ...record } of parsed.discrepancies) {
+      if (confirmedTotal && record.code === 'all-items-differs') continue;
+      if (stillOpen(record)) discrepancies.push({ warbondId: id, ...record });
+    }
     if (parsed.totalCost != null && resolved !== parsed.totalCost) {
       discrepancies.push({ warbondId: id, warbond: title, page: null, item: null, field: 'all-items',
         template: parsed.totals.template, infobox: parsed.totalCost, resolved, code: 'resolved-total-differs' });

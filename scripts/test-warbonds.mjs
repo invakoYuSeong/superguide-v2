@@ -174,6 +174,10 @@ for (const warbond of warbonds) {
   }
 }
 // Every unconfirmed value in the data is explained by a discrepancy record, and vice versa.
+const entrenched = warbonds.find(w => w.id === 'entrenched-division');
+eq([entrenched.totalCost, entrenched.totalStatus], [892, 'confirmed'], 'Entrenched Division uses the confirmed reward sum');
+eq(entrenched.pages.map(p => p.cost), [172, 328, 392], 'Entrenched Division page costs');
+ok(!warbondDiscrepancies.some(d => d.warbondId === entrenched.id && d.field === 'all-items'), 'the resolved total does not flag the bond');
 const unconfirmedKeys = new Set(warbonds.flatMap(w => [
   ...w.pages.flatMap(p => p.items.filter(i => i.costStatus !== 'confirmed' || i.nameStatus).map(i => `${w.id}:${p.number}:item`)),
   ...w.pages.filter(p => p.unlockStatus !== 'confirmed').map(p => `${w.id}:${p.number}:unlock`),

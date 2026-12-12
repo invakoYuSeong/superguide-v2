@@ -527,8 +527,8 @@ export const warbonds = [
     "creditClaimStatus": "confirmed",
     "allPages": 370,
     "allPagesStatus": "confirmed",
-    "totalCost": null,
-    "totalStatus": "미확인",
+    "totalCost": 892,
+    "totalStatus": "confirmed",
     "itemCount": 23,
     "counts": {"weapons":4,"stratagems":2},
     "cover": "Entrenched Division Premium Warbond Cover.png",
@@ -2290,7 +2290,6 @@ export const warbonds = [
 export const warbondDiscrepancies = [
   {"warbondId":"ironclad-democracy","warbond":"Ironclad Democracy Premium Warbond","page":3,"item":null,"field":"unlock","template":225,"infobox":360,"code":"unlock-vs-all-pages"},
   {"warbondId":"exo-experts","warbond":"Exo Experts Premium Warbond","page":2,"item":null,"field":"unlock","template":"Unknown","code":"unlock-missing"},
-  {"warbondId":"entrenched-division","warbond":"Entrenched Division Premium Warbond","page":null,"item":null,"field":"all-items","template":892,"infobox":888,"code":"all-items-differs"},
   {"warbondId":"entrenched-division","warbond":"Entrenched Division Premium Warbond","page":2,"item":null,"field":"unlock","template":"Unknown","code":"unlock-missing"},
   {"warbondId":"siege-breakers","warbond":"Siege Breakers Premium Warbond","page":3,"item":null,"field":"unlock","template":210,"infobox":375,"code":"unlock-vs-all-pages"},
   {"warbondId":"redacted-regiment","warbond":"Redacted Regiment Premium Warbond","page":3,"item":null,"field":"unlock","template":215,"infobox":360,"code":"unlock-vs-all-pages"},
