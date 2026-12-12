@@ -753,7 +753,8 @@ let sheetView = null;
 // comparison; Esc or the button returns to the panel.
 let sheetExpanded = false;
 function showSheet(content, label, keepScroll = false) {
-  ctx.openSheet(content, { wide: true, expanded: sheetExpanded, label, keepScroll, onClose: matchupClosed, onCollapse: () => setSheetExpanded(false) });
+  // A weapon matchup already has its own route. A standalone part photo opens after a lazy import.
+  ctx.openSheet(content, { wide: true, expanded: sheetExpanded, label, keepScroll, transient: !state.weapon, onClose: matchupClosed, onCollapse: () => setSheetExpanded(false) });
   stickySheet();
 }
 function setSheetExpanded(on) {

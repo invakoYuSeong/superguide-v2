@@ -5,12 +5,12 @@ file name from its {{Infobox Armor}} and every passive the `icon` from {{Infobox
   - Armor renders: thumbnail from the MediaWiki API, transparent margins trimmed, fitted inside
     BOX (2x the list thumbnail; never upscaled), saved as dist/assets/armor/<slug>.webp.
   - Passive icons: original SVG bytes, safety-checked (scripts/svg-safety.mjs, max 50 KB).
-Writes dist/data/armor-images.js (file name → src/size/sha1/source URL) and the files that could
-not be fetched (the page shows those without a picture). Files whose wiki sha1 did not change are
-kept as they are; files no longer referenced are removed from dist/assets/armor.
+Writes dist/data/armor-images.js (file name → src/size/sha1/source URL). A failed download
+does not replace the previous index or any pictures. Review unused files separately.
+--missing verifies existing pictures locally and only requests absent or damaged files.
 Helpers (curl download, imageinfo, WebP encoding, SVG checks) are shared with
 fetch-warbond-item-images.py. Images: Helldivers Wiki, CC BY-NC-SA 4.0.
-Usage: python3 scripts/tools/fetch-armor-images.py [--force]   (requires curl and Pillow with WebP)
+Usage: python3 scripts/tools/fetch-armor-images.py [--force | --missing]   (requires curl and Pillow with WebP)
 """
 import hashlib, importlib.util, json, pathlib, re, subprocess, sys, time
 
@@ -84,8 +84,8 @@ def write_module(entries, missing):
 
 
 def main():
-    if set(sys.argv[1:]) - {'--force'}:
-        sys.exit('Usage: fetch-armor-images.py [--force]')
+    if len(sys.argv) > 2 or set(sys.argv[1:]) - {'--force', '--missing'}:
+        sys.exit('Usage: fetch-armor-images.py [--force | --missing]')
     renders, icons = wanted()
     names = renders + icons
     slugs = {}
@@ -95,10 +95,14 @@ def main():
             sys.exit(f'Slug collision: {name!r} and {slugs[s]!r}')
         slugs[s] = name
     previous = {} if '--force' in sys.argv else read_module()
-    meta = shared.image_info(names)
-    print(f'{len(renders)} armor renders and {len(icons)} passive icons, {len(meta)} found on the wiki')
     entries, missing, todo = {}, [], {}
-    for name in names:
+    if '--missing' in sys.argv:
+        entries = {name: previous[name] for name in names
+                   if name in previous and unchanged(name, previous[name], previous[name])}
+    needed = [name for name in names if name not in entries]
+    meta = shared.image_info(needed) if needed else {}
+    print(f'{len(renders)} armor renders and {len(icons)} passive icons, {len(entries)} reused, {len(meta)} found on the wiki')
+    for name in needed:
         m = meta.get(name)
         if not m:
             missing.append(name)
@@ -107,7 +111,7 @@ def main():
         else:
             todo.setdefault(shared.bucket(m, BOX) if not name.lower().endswith('.svg') else 0, []).append(name)
     out_dir.mkdir(parents=True, exist_ok=True)
-    fetched = 0
+    pending = {}
     for width, batch in sorted(todo.items()):
         thumbs = shared.image_info(batch, width) if width else meta
         for name in batch:
@@ -126,22 +130,21 @@ def main():
                     data = raw
                 else:
                     data, (w, h), _ = shared.encode(raw, BOX)
-            except Exception as error:  # a broken file on the wiki: show the armor without a picture
+            except Exception as error:
                 print(f'  failed: {name}: {error}')
                 missing.append(name)
                 continue
             target = out_dir / f'{shared.slug(name)}.{"svg" if svg else "webp"}'
-            target.write_bytes(data)
+            pending[target] = data
             entries[name] = {'src': f'./assets/armor/{target.name}', 'width': w, 'height': h,
                              'sha1': m.get('sha1'), 'sha256': hashlib.sha256(data).hexdigest()}
-            fetched += 1
-    keep = {pathlib.Path(e['src']).name for e in entries.values()}
-    for stale in out_dir.iterdir():
-        if stale.is_file() and stale.suffix in ('.webp', '.svg') and stale.name not in keep:
-            stale.unlink()
+    if missing:
+        sys.exit(f'Incomplete refresh. Existing pictures and index retained. Failed: {missing}')
+    for target, data in pending.items():
+        target.write_bytes(data)
     write_module(entries, missing)
     total = sum(p.stat().st_size for p in out_dir.iterdir())
-    print(f'{len(entries)} images ({fetched} new or changed), {total:,} bytes in dist/assets/armor; missing {len(missing)}: {sorted(missing)}')
+    print(f'{len(entries)} images ({len(pending)} new or changed), {total:,} bytes in dist/assets/armor')
 
 
 if __name__ == '__main__':

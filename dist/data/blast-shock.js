@@ -13,7 +13,7 @@ export const blastShock = {
   "arsenal/airburst-launcher": [[1,8,9],[3,5,7],[4,6,8]],
   "arsenal/wasp": [[2.5,5,7],[3,5,7]],
   "arsenal/c4-pack": [[3,7,8]],
-  "arsenal/breaching-hammer": [[0.5,3,12]],
+  "arsenal/breaching-hammer": [[1.5,3,12]],
   "arsenal/leveller": [[1,6,7],[10,25,35]],
   "arsenal/expendable-napalm": [[1,6,7],[1.6,8,10]],
   "arsenal/belt-fed-gl": [[2,4,5.5]],

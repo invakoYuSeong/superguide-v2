@@ -1,8 +1,8 @@
 {
  "source": "https://helldivers.wiki.gg/wiki/Module:Decodedata-Attacks/weapons_data.json",
- "revision": 142136,
- "revisionTimestamp": "2026-11-07T19:05:04Z",
- "retrievedAt": "2026-11-08",
+ "revision": 144134,
+ "revisionTimestamp": "2026-12-10T15:01:58Z",
+ "retrievedAt": "2026-12-12",
  "data": {
   "damage": {
    "40-K MELTAGUN_B_dm": {
@@ -441,6 +441,53 @@
     "name": "B/MD C4 PACK_E_dm",
     "element_name_sub": "explosion"
    },
+   "BE-3 HIVE_E_dm": {
+    "dmg": 100,
+    "dmg2": 100,
+    "hits_per_second": 0,
+    "ap1": 0,
+    "ap2": 0,
+    "ap3": 0,
+    "ap4": 0,
+    "demo": 10,
+    "stun": 10,
+    "push": 7,
+    "element_name": "none",
+    "statuses": [],
+    "name": "BE-3 HIVE_E_dm",
+    "element_name_sub": "explosion"
+   },
+   "BE-3 HIVE MISSILE_P_dm": {
+    "dmg": 150,
+    "dmg2": 150,
+    "ap1": 4,
+    "ap2": 4,
+    "ap3": 4,
+    "ap4": 4,
+    "demo": 30,
+    "stun": 35,
+    "push": 25,
+    "element_name": "none",
+    "statuses": [],
+    "name": "BE-3 HIVE MISSILE_P_dm",
+    "element_name_sub": "ballistic"
+   },
+   "BE-3 HIVE MISSILE_P_E_dm": {
+    "dmg": 400,
+    "dmg2": 400,
+    "hits_per_second": 0,
+    "ap1": 3,
+    "ap2": 0,
+    "ap3": 0,
+    "ap4": 0,
+    "demo": 30,
+    "stun": 25,
+    "push": 50,
+    "element_name": "none",
+    "statuses": [],
+    "name": "BE-3 HIVE MISSILE E dm",
+    "element_name_sub": "explosion"
+   },
    "BR-14_P_dm": {
     "dmg": 95,
     "dmg2": 23,
@@ -644,7 +691,7 @@
    },
    "CQC-9 DEFOLIATION TOOL_dm": {
     "dmg": 450,
-    "dmg2": 225,
+    "dmg2": 325,
     "hits_per_second": 0,
     "ap1": 3,
     "ap2": 3,
@@ -1722,6 +1769,48 @@
     "statuses": [],
     "element_name_sub": "ballistic"
    },
+   "LAS-22 OVERHEAT_P_dm": {
+    "dmg": 700,
+    "dmg2": 700,
+    "ap1": 5,
+    "ap2": 5,
+    "ap3": 5,
+    "ap4": 1,
+    "demo": 20,
+    "stun": 40,
+    "push": 30,
+    "element_type": "none",
+    "statuses": [],
+    "element_name_sub": "ballistic"
+   },
+   "LAS-22 OVERHEAT_P_E_dm": {
+    "dmg": 300,
+    "dmg2": 300,
+    "ap1": 3,
+    "ap2": 0,
+    "ap3": 0,
+    "ap4": 0,
+    "demo": 20,
+    "stun": 30,
+    "push": 20,
+    "element_type": "none",
+    "statuses": [],
+    "element_name_sub": "explosion"
+   },
+   "LAS-22 OVERHEAT RAPID_P_dm": {
+    "dmg": 1200,
+    "dmg2": 1200,
+    "ap1": 5,
+    "ap2": 5,
+    "ap3": 5,
+    "ap4": 1,
+    "demo": 25,
+    "stun": 40,
+    "push": 30,
+    "element_type": "none",
+    "statuses": [],
+    "element_name_sub": "ballistic"
+   },
    "LAS-44_P_dm": {
     "dmg": 880,
     "dmg2": 880,
@@ -1751,6 +1840,24 @@
     "element_name": "none",
     "Status_Name_1": "Fire",
     "Status_Value_1": 1,
+    "statuses": [
+     "Fire"
+    ],
+    "element_name_sub": "beam"
+   },
+   "LAS-22 RAPID HEATSINK_B_dm": {
+    "dmg": 350,
+    "dmg2": 200,
+    "ap1": 4,
+    "ap2": 4,
+    "ap3": 4,
+    "ap4": 4,
+    "demo": 20,
+    "stun": 0,
+    "push": 0,
+    "element_name": "none",
+    "Status_Name_1": "Fire",
+    "Status_Value_1": 1.5,
     "statuses": [
      "Fire"
     ],
@@ -2070,7 +2177,7 @@
    },
    "P-2_P_dm": {
     "dmg": 100,
-    "dmg2": 20,
+    "dmg2": 32,
     "hits_per_second": 0,
     "ap1": 2,
     "ap2": 2,
@@ -3201,6 +3308,21 @@
     "statuses": [],
     "element_name_sub": "ballistic"
    },
+   "StA-11_P_dm": {
+    "dmg": 100,
+    "dmg2": 20,
+    "hits_per_second": 0,
+    "ap1": 2,
+    "ap2": 2,
+    "ap3": 2,
+    "ap4": 0,
+    "demo": 10,
+    "stun": 10,
+    "push": 5,
+    "element_name": "none",
+    "statuses": [],
+    "element_name_sub": "ballistic"
+   },
    "StA-X3_P_dm": {
     "dmg": 200,
     "dmg2": 200,
@@ -3371,98 +3493,6 @@
     "element_name": "none",
     "statuses": [],
     "element_name_sub": "ballistic"
-   },
-   "BE-3 HIVE MISSILE_E_dm": {
-    "dmg": 400,
-    "dmg2": 400,
-    "hits_per_second": 0,
-    "ap1": 3,
-    "ap2": 0,
-    "ap3": 0,
-    "ap4": 0,
-    "demo": 30,
-    "stun": 25,
-    "push": 50,
-    "element_name": "none",
-    "statuses": [],
-    "name": "BE-3 HIVE MISSILE E dm",
-    "element_name_sub": "explosion"
-   },
-   "BE-3 HIVE_E_dm": {
-    "dmg": 100,
-    "dmg2": 100,
-    "hits_per_second": 0,
-    "ap1": 0,
-    "ap2": 0,
-    "ap3": 0,
-    "ap4": 0,
-    "demo": 10,
-    "stun": 10,
-    "push": 7,
-    "element_name": "none",
-    "statuses": [],
-    "name": "BE-3 HIVE_E_dm",
-    "element_name_sub": "explosion"
-   },
-   "LAS-22 OVERHEAT RAPID_P_dm": {
-    "dmg": 1200,
-    "dmg2": 1200,
-    "ap1": 5,
-    "ap2": 5,
-    "ap3": 5,
-    "ap4": 1,
-    "demo": 25,
-    "stun": 40,
-    "push": 30,
-    "element_type": "none",
-    "statuses": [],
-    "element_name_sub": "ballistic"
-   },
-   "LAS-22 OVERHEAT_P_E_dm": {
-    "dmg": 300,
-    "dmg2": 300,
-    "ap1": 3,
-    "ap2": 0,
-    "ap3": 0,
-    "ap4": 0,
-    "demo": 20,
-    "stun": 30,
-    "push": 20,
-    "element_type": "none",
-    "statuses": [],
-    "element_name_sub": "explosion"
-   },
-   "LAS-22 OVERHEAT_P_dm": {
-    "dmg": 700,
-    "dmg2": 700,
-    "ap1": 5,
-    "ap2": 5,
-    "ap3": 5,
-    "ap4": 1,
-    "demo": 20,
-    "stun": 40,
-    "push": 30,
-    "element_type": "none",
-    "statuses": [],
-    "element_name_sub": "ballistic"
-   },
-   "LAS-22 RAPID HEATSINK_B_dm": {
-    "dmg": 350,
-    "dmg2": 200,
-    "ap1": 4,
-    "ap2": 4,
-    "ap3": 4,
-    "ap4": 4,
-    "demo": 20,
-    "stun": 0,
-    "push": 0,
-    "element_name": "none",
-    "Status_Name_1": "Fire",
-    "Status_Value_1": 1.5,
-    "statuses": [
-     "Fire"
-    ],
-    "element_name_sub": "beam"
    }
   },
   "explosion": {
@@ -3498,6 +3528,28 @@
     "noise": "medium_explosion_vehicle",
     "name": "B/MD C4 PACK E"
    },
+   "BE-3 HIVE_E": {
+    "damage_id": "BE-3 HIVE_E_dm",
+    "r1": 1,
+    "r2": 2,
+    "r3": 2,
+    "aoe_duration": 0,
+    "is_huge": 0,
+    "shrapnel": "BE-3 HIVE MISSILE_P",
+    "shrapnel_count": 6,
+    "noise": "small_explosion_frag",
+    "name": "BE-3 HIVE E"
+   },
+   "BE-3 HIVE MISSILE_P_E": {
+    "damage_id": "BE-3 HIVE MISSILE_P_E_dm",
+    "r1": 2.5,
+    "r2": 5,
+    "r3": 7.5,
+    "aoe_duration": 0,
+    "is_huge": 0,
+    "noise": "medium_explosion_vehicle",
+    "name": "BE-3 HIVE MISSILE P E"
+   },
    "CB-9_P_IE": {
     "damage_id": "CB-9_P_IE_dm",
     "r1": 3,
@@ -3510,7 +3562,7 @@
    },
    "CQC-20 BREACHING HAMMER_IE": {
     "damage_id": "CQC-20 BREACHING HAMMER_IE_dm",
-    "r1": 0.5,
+    "r1": 1.5,
     "r2": 3,
     "r3": 12,
     "aoe_duration": 0,
@@ -3888,6 +3940,16 @@
     "name": "GR-8 BACKBLAST E",
     "cone_angle": 20
    },
+   "LAS-22 OVERHEAT_P_E": {
+    "damage_id": "LAS-22 OVERHEAT_P_E_dm",
+    "r1": 2,
+    "r2": 4,
+    "r3": 3,
+    "aoe_duration": 0,
+    "is_huge": 0,
+    "noise": "medium_explosion_vehicle",
+    "name": "LAS-22 OVERHEAT P E"
+   },
    "LAS-99_P_IE": {
     "damage_id": "LAS-99_P_IE_dm",
     "r1": 1.5,
@@ -4167,38 +4229,6 @@
     "shrapnel": "AC-8_P2",
     "shrapnel_count": 35,
     "name": "TM-1 LURE MINE E"
-   },
-   "BE-3 HIVE MISSILE_E": {
-    "damage_id": "BE-3 HIVE MISSILE_E_dm",
-    "r1": 2.5,
-    "r2": 5,
-    "r3": 7.5,
-    "aoe_duration": 0,
-    "is_huge": 0,
-    "noise": "medium_explosion_vehicle",
-    "name": "BE-3 HIVE MISSILE E"
-   },
-   "BE-3 HIVE_E": {
-    "damage_id": "BE-3 HIVE_E_dm",
-    "r1": 1,
-    "r2": 2,
-    "r3": 2,
-    "aoe_duration": 0,
-    "is_huge": 0,
-    "shrapnel": "BE-3 HIVE MISSILE_E",
-    "shrapnel_count": 6,
-    "noise": "small_explosion_frag",
-    "name": "BE-3 HIVE E"
-   },
-   "LAS-22 OVERHEAT_P_E": {
-    "damage_id": "LAS-22 OVERHEAT_P_E_dm",
-    "r1": 2,
-    "r2": 4,
-    "r3": 3,
-    "aoe_duration": 0,
-    "is_huge": 0,
-    "noise": "medium_explosion_vehicle",
-    "name": "LAS-22 OVERHEAT RAPID P E"
    }
   },
   "projectile": {
@@ -4393,6 +4423,20 @@
     "pen_slow": 0.25,
     "drag": 0.300000012,
     "name": "AR/GL-21 P"
+   },
+   "BE-3 HIVE MISSILE_P": {
+    "damage_id": "BE-3 HIVE MISSILE_P_dm",
+    "caliber": 1,
+    "pellets": 1,
+    "velocity": 500,
+    "mass": 11,
+    "gravity": 0,
+    "lifetime": 0,
+    "life_time_randomness": 0,
+    "pen_slow": 0.25,
+    "drag": 0,
+    "name": "BE-3 HIVE MISSILE P",
+    "explode_on_impact_id": "BE-3 HIVE MISSILE_P_E"
    },
    "BR-14_P": {
     "damage_id": "BR-14_P_dm",
@@ -4771,6 +4815,34 @@
     "pen_slow": 0.25,
     "drag": 0,
     "name": "LAS-17 P2"
+   },
+   "LAS-22 OVERHEAT_P": {
+    "damage_id": "LAS-22 OVERHEAT_P_dm",
+    "caliber": 10,
+    "pellets": 1,
+    "velocity": 2000,
+    "mass": 12,
+    "gravity": 0,
+    "lifetime": 6,
+    "life_time_randomness": 0,
+    "pen_slow": 0.25,
+    "drag": 0,
+    "explode_on_impact_id": "LAS-22 OVERHEAT_P_E",
+    "name": "LAS-22 OVERHEAT P"
+   },
+   "LAS-22 OVERHEAT RAPID_P": {
+    "damage_id": "LAS-22 OVERHEAT RAPID_P_dm",
+    "caliber": 10,
+    "pellets": 1,
+    "velocity": 2000,
+    "mass": 12,
+    "gravity": 0,
+    "lifetime": 6,
+    "life_time_randomness": 0,
+    "pen_slow": 0.25,
+    "drag": 0,
+    "explode_on_impact_id": "LAS-22 OVERHEAT_P_E",
+    "name": "LAS-22 OVERHEAT RAPID P"
    },
    "LAS-44_P": {
     "damage_id": "LAS-44_P_dm",
@@ -5758,6 +5830,19 @@
     "drag": 1.20000005,
     "name": "SMG/FLAM-34 P"
    },
+   "StA-11_P": {
+    "damage_id": "StA-11_P_dm",
+    "caliber": 9,
+    "pellets": 1,
+    "velocity": 375,
+    "mass": 7,
+    "gravity": 1,
+    "lifetime": 0,
+    "life_time_randomness": 0,
+    "pen_slow": 0.25,
+    "drag": 1.20000005,
+    "name": "StA-11 P"
+   },
    "StA-X3_P": {
     "damage_id": "StA-X3_P_dm",
     "caliber": 1,
@@ -5819,34 +5904,6 @@
     "pen_slow": 0.25,
     "drag": 0.600000024,
     "name": "VG-70 P"
-   },
-   "LAS-22 OVERHEAT RAPID_P": {
-    "damage_id": "LAS-22 OVERHEAT RAPID_P_dm",
-    "caliber": 10,
-    "pellets": 1,
-    "velocity": 2000,
-    "mass": 12,
-    "gravity": 0,
-    "lifetime": 6,
-    "life_time_randomness": 0,
-    "pen_slow": 0.25,
-    "drag": 0,
-    "explode_on_impact_id": "LAS-22 OVERHEAT_P_E",
-    "name": "LAS-22 OVERHEAT RAPID P"
-   },
-   "LAS-22 OVERHEAT_P": {
-    "damage_id": "LAS-22 OVERHEAT_P_dm",
-    "caliber": 10,
-    "pellets": 1,
-    "velocity": 2000,
-    "mass": 12,
-    "gravity": 0,
-    "lifetime": 6,
-    "life_time_randomness": 0,
-    "pen_slow": 0.25,
-    "drag": 0,
-    "explode_on_impact_id": "LAS-22 OVERHEAT_P_E",
-    "name": "LAS-22 OVERHEAT P"
    }
   },
   "beam": {
@@ -5886,19 +5943,19 @@
     "radius": 0,
     "name": "LAS-7 DAGGER B"
    },
-   "LAS-98 LASER CANNON_B": {
-    "damage_id": "LAS-98 LASER CANNON_B_dm",
-    "range": 1000,
-    "falloff": 1,
-    "radius": 0,
-    "name": "LAS-98 LASER CANNON B"
-   },
    "LAS-22 RAPID HEATSINK_B": {
     "damage_id": "LAS-22 RAPID HEATSINK_B_dm",
     "range": 200,
     "falloff": 1,
     "radius": 0,
     "name": "LAS-22 RAPID HEATSINK B"
+   },
+   "LAS-98 LASER CANNON_B": {
+    "damage_id": "LAS-98 LASER CANNON_B_dm",
+    "range": 1000,
+    "falloff": 1,
+    "radius": 0,
+    "name": "LAS-98 LASER CANNON B"
    }
   },
   "arc": {
@@ -7417,12 +7474,32 @@
      }
     ]
    },
-   "BACKPACK_BALLISTIC_SHIELD_UPPER": {
-    "id": "",
-    "health": 400,
-    "armor": 4,
-    "name": "BACKPACK_BALLISTIC_SHIELD_UPPER",
-    "attacks": []
+   "BE-3 HIVE": {
+    "id": "BE-3",
+    "name": "BE-3 HIVE",
+    "start": 4,
+    "max": 4,
+    "supplythrowable": 2,
+    "attacks": [
+     {
+      "type": "explosion",
+      "name": "BE-3 HIVE_E",
+      "parent": "BE-3 HIVE",
+      "level": 1
+     },
+     {
+      "type": "projectile",
+      "name": "BE-3 HIVE MISSILE_P",
+      "parent": "BE-3 HIVE_E",
+      "level": 2
+     },
+     {
+      "type": "explosion",
+      "name": "BE-3 HIVE MISSILE_P_E",
+      "parent": "BE-3 HIVE MISSILE_P",
+      "level": 3
+     }
+    ]
    },
    "BR-14 ADJUDICATOR": {
     "id": "BR-14",
@@ -9458,6 +9535,91 @@
      }
     ]
    },
+   "LAS-22 SHEAR": {
+    "id": "LAS-22",
+    "name": "LAS-22 SHEAR",
+    "drift": {
+     "x": 0,
+     "y": 0
+    },
+    "climb": {
+     "x": 0,
+     "y": 0
+    },
+    "spread": {
+     "x": 10,
+     "y": 10
+    },
+    "spread_mods": {
+     "x": 1,
+     "y": 1
+    },
+    "sway": 1,
+    "ergonomics": 65,
+    "noise": "weapon_medium",
+    "barrels": 1,
+    "fire_modes": [
+     "automatic",
+     "none"
+    ],
+    "roundtype": "heat",
+    "magstart": 4,
+    "mags": 6,
+    "supply": 6,
+    "heatdata": {
+     "overheat_temp": 100,
+     "heat_per_shot": 0,
+     "heat_per_second": 30,
+     "heat_loss_per_second": 15,
+     "heat_loss_per_second_cold": 22.5,
+     "heat_loss_per_second_hot": 11.25,
+     "heat_loss_overheat": 2,
+     "heat_loss_overheat_cold": 3,
+     "heat_loss_overheat_hot": 1.5,
+     "charge_time": 0.3333333333333333,
+     "needs_reload": 1
+    },
+    "beam_fire_rate": 60,
+    "beams": 1,
+    "attacks": [
+     {
+      "type": "beam",
+      "name": "LAS-5 SCYTHE_B",
+      "parent": "LAS-22 SHEAR",
+      "level": 1
+     },
+     {
+      "type": "beam",
+      "name": "LAS-22 RAPID HEATSINK_B",
+      "parent": "LAS-22 SHEAR",
+      "level": 1
+     },
+     {
+      "type": "projectile",
+      "name": "LAS-22 OVERHEAT_P",
+      "parent": "LAS-5 SCYTHE_B",
+      "level": 2
+     },
+     {
+      "type": "projectile",
+      "name": "LAS-22 OVERHEAT RAPID_P",
+      "parent": "LAS-22 RAPID HEATSINK_B",
+      "level": 2
+     },
+     {
+      "type": "status",
+      "name": "Fire",
+      "parent": "LAS-5 SCYTHE_B",
+      "level": 2
+     },
+     {
+      "type": "explosion",
+      "name": "LAS-22 OVERHEAT_P_E",
+      "parent": "LAS-22 OVERHEAT_P",
+      "level": 3
+     }
+    ]
+   },
    "LAS-44 NOVA": {
     "id": "LAS-44",
     "name": "LAS-44 NOVA",
@@ -10796,10 +10958,10 @@
     ],
     "roundtype": "rounds",
     "cap": 6,
-    "roundsstart": 32,
-    "rounds": 40,
+    "roundsstart": 36,
+    "rounds": 42,
     "capplus": 0,
-    "roundsupply": 40,
+    "roundsupply": 42,
     "rpm": 200,
     "attacks": [
      {
@@ -11267,10 +11429,6 @@
       },
       {
        "charge_time": 0.75,
-       "proj": "P2"
-      },
-      {
-       "charge_time": 3,
        "proj": "P2"
       }
      ],
@@ -13171,7 +13329,7 @@
     "attacks": [
      {
       "type": "projectile",
-      "name": "P-2_P",
+      "name": "StA-11_P",
       "parent": "STA-11 SMG",
       "level": 1
      }
@@ -13588,128 +13746,8 @@
       "level": 1
      }
     ]
-   },
-   "LAS-22 SHEAR": {
-    "id": "LAS-22",
-    "name": "LAS-22 SHEAR",
-    "drift": {
-     "x": 0,
-     "y": 0
-    },
-    "climb": {
-     "x": 0,
-     "y": 0
-    },
-    "spread": {
-     "x": 10,
-     "y": 10
-    },
-    "spread_mods": {
-     "x": 1,
-     "y": 1
-    },
-    "sway": 1,
-    "ergonomics": 65,
-    "noise": "weapon_medium",
-    "barrels": 1,
-    "fire_modes": [
-     "automatic",
-     "none"
-    ],
-    "roundtype": "heat",
-    "magstart": 4,
-    "mags": 6,
-    "supply": 6,
-    "heatdata": {
-     "overheat_temp": 100,
-     "heat_per_shot": 0,
-     "heat_per_second": 30,
-     "heat_loss_per_second": 15,
-     "heat_loss_per_second_cold": 22.5,
-     "heat_loss_per_second_hot": 11.25,
-     "heat_loss_overheat": 2,
-     "heat_loss_overheat_cold": 3,
-     "heat_loss_overheat_hot": 1.5,
-     "charge_time": 0.3333333333333333,
-     "needs_reload": 1
-    },
-    "beam_fire_rate": 60,
-    "beams": 1,
-    "attacks": [
-     {
-      "type": "beam",
-      "name": "LAS-5 SCYTHE_B",
-      "parent": "LAS-22 SHEAR",
-      "level": 1
-     },
-     {
-      "type": "beam",
-      "name": "LAS-22 RAPID HEATSINK_B",
-      "parent": "LAS-22 SHEAR",
-      "level": 1
-     },
-     {
-      "type": "projectile",
-      "name": "LAS-22 OVERHEAT_P",
-      "parent": "LAS-5 SCYTHE_B",
-      "level": 2
-     },
-     {
-      "type": "projectile",
-      "name": "LAS-22 OVERHEAT RAPID_P",
-      "parent": "LAS-22 RAPID HEATSINK_B",
-      "level": 2
-     },
-     {
-      "type": "status",
-      "name": "Fire",
-      "parent": "LAS-5 SCYTHE_B",
-      "level": 2
-     },
-     {
-      "type": "explosion",
-      "name": "LAS-22 OVERHEAT_P_E",
-      "parent": "LAS-22 OVERHEAT_P",
-      "level": 3
-     }
-    ]
-   },
-   "BE-3 HIVE": {
-    "id": "BE-3",
-    "name": "BE-3 HIVE",
-    "start": 4,
-    "max": 4,
-    "supplythrowable": 2,
-    "attacks": [
-     {
-      "type": "explosion",
-      "name": "BE-3 HIVE_E",
-      "parent": "BE-3 HIVE",
-      "level": 1
-     },
-     {
-      "type": "explosion",
-      "name": "BE-3 HIVE MISSILE_E",
-      "parent": "BE-3 HIVE_E",
-      "level": 2
-     }
-    ]
    }
   },
-  "wep_version": "1.007.202"
- },
- "picked": [
-  {
-   "weapon": "LAS-22 SHEAR",
-   "revision": 143864,
-   "revisionTimestamp": "2026-12-09T09:09:24Z",
-   "retrievedAt": "2026-12-10"
-  },
-  {
-   "weapon": "BE-3 HIVE",
-   "revision": 143864,
-   "revisionTimestamp": "2026-12-09T09:09:24Z",
-   "retrievedAt": "2026-12-10"
-  }
- ]
+  "wep_version": "01.008.001"
+ }
 }

@@ -81,7 +81,7 @@ export const support = [
   ] },
   { id: 'wasp', name: 'W.A.S.P. 발사기', en: 'StA-X3 W.A.S.P. Launcher', code: 'StA-X3', input: '\u2193\u2193\u2191\u2193\u2192', durable: 200, magazine: 7, spareMags: 5, spareFromBackpack: true, direct: 200, splash: 600, ap: 6, splashAp: 3, radius: 5, innerRadius: 2.5, tags: ['유도', '배낭 필요'], aliases: ['WASP', '와스프 발사기'], summary: '유도 미사일을 점사하거나 일제히 쏘는 무기.', usage: '표적을 락온한 뒤 점사로 여러 발을 보내세요. 대형 적 주위에 작은 적이 몰려 있으면 야포 모드가 효과적입니다.', warning: '카드 수치는 점사 미사일 한 발 기준입니다.', notes: '야포 모드 전체 피해는 별도이므로 단순 합산하지 않습니다.', unit: '점사 미사일 1발',
     // Burst and artillery: how each fires and the lock-on from the wiki (rev 140393); the artillery shot from the
-    // datamine (142136, StA-X3_P1: arms after 30 m, bursts within 12 m, 600 blast, 7 StA-X3_P missiles in a 25-degree cone).
+    // datamine (144134, StA-X3_P1: arms after 30 m, bursts within 12 m, 600 blast, 7 StA-X3_P missiles in a 25-degree cone).
     firingModes: [
       { id: 'burst', name: '점사', rows: [
         { label: '한 번에 발사', value: '1', unit: '발', caption: '누르고 있으면 탄창이 빌 때까지 연속 발사' },

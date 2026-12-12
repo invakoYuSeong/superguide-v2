@@ -7,8 +7,8 @@ export const additionalEnemies = [
     "source": "https://helldivers.wiki.gg/wiki/Scavenger",
     "sourceRevision": 135076,
     "checkedAt": "2026-09-17",
-    "anatomyRevision": 136260,
-    "anatomyCheckedAt": "2026-09-28",
+    "anatomyRevision": 142256,
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 60,
       "armor": 0,
@@ -68,8 +68,8 @@ export const additionalEnemies = [
     "source": "https://helldivers.wiki.gg/wiki/Caustic_Spitter",
     "sourceRevision": 135077,
     "checkedAt": "2026-09-17",
-    "anatomyRevision": 141793,
-    "anatomyCheckedAt": "2026-11-08",
+    "anatomyRevision": 143139,
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 60,
       "armor": 0,
@@ -130,7 +130,7 @@ export const additionalEnemies = [
     "sourceRevision": 135078,
     "checkedAt": "2026-09-17",
     "anatomyRevision": 141525,
-    "anatomyCheckedAt": "2026-11-08",
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 60,
       "armor": 0,
@@ -190,8 +190,8 @@ export const additionalEnemies = [
     "source": "https://helldivers.wiki.gg/wiki/Spore_Burst_Scavenger",
     "sourceRevision": 135100,
     "checkedAt": "2026-09-17",
-    "anatomyRevision": 141796,
-    "anatomyCheckedAt": "2026-11-08",
+    "anatomyRevision": 142257,
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 60,
       "armor": 0,
@@ -251,8 +251,8 @@ export const additionalEnemies = [
     "source": "https://helldivers.wiki.gg/wiki/Noxious_Scavenger",
     "sourceRevision": 142101,
     "checkedAt": "2026-11-08",
-    "anatomyRevision": 142101,
-    "anatomyCheckedAt": "2026-11-08",
+    "anatomyRevision": 143135,
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 60,
       "armor": 0,
@@ -313,7 +313,7 @@ export const additionalEnemies = [
     "sourceRevision": 135101,
     "checkedAt": "2026-09-17",
     "anatomyRevision": 137849,
-    "anatomyCheckedAt": "2026-10-22",
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 160,
       "armor": 0,
@@ -400,7 +400,7 @@ export const additionalEnemies = [
     "sourceRevision": 135109,
     "checkedAt": "2026-09-17",
     "anatomyRevision": 139995,
-    "anatomyCheckedAt": "2026-10-31",
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 125,
       "armor": 0,
@@ -473,7 +473,7 @@ export const additionalEnemies = [
     "sourceRevision": 135110,
     "checkedAt": "2026-09-17",
     "anatomyRevision": 138833,
-    "anatomyCheckedAt": "2026-10-22",
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 125,
       "armor": 0,
@@ -560,7 +560,7 @@ export const additionalEnemies = [
     "sourceRevision": 135111,
     "checkedAt": "2026-09-17",
     "anatomyRevision": 138835,
-    "anatomyCheckedAt": "2026-10-22",
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 125,
       "armor": 1,
@@ -633,7 +633,7 @@ export const additionalEnemies = [
     "sourceRevision": 135113,
     "checkedAt": "2026-09-17",
     "anatomyRevision": 138836,
-    "anatomyCheckedAt": "2026-10-22",
+    "anatomyCheckedAt": "2026-12-13",
     "anatomyLegacy": {
       "arm.name": "팔 한쪽"
     },
@@ -722,7 +722,7 @@ export const additionalEnemies = [
     "sourceRevision": 135114,
     "checkedAt": "2026-09-17",
     "anatomyRevision": 138971,
-    "anatomyCheckedAt": "2026-10-22",
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 125,
       "armor": 0,
@@ -809,7 +809,7 @@ export const additionalEnemies = [
     "sourceRevision": 135115,
     "checkedAt": "2026-09-17",
     "anatomyRevision": 138973,
-    "anatomyCheckedAt": "2026-10-22",
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 125,
       "armor": 0,
@@ -882,7 +882,7 @@ export const additionalEnemies = [
     "sourceRevision": 135117,
     "checkedAt": "2026-09-17",
     "anatomyRevision": 138978,
-    "anatomyCheckedAt": "2026-10-22",
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 125,
       "armor": 0,
@@ -979,7 +979,7 @@ export const additionalEnemies = [
     "sourceRevision": 135135,
     "checkedAt": "2026-09-17",
     "anatomyRevision": 138837,
-    "anatomyCheckedAt": "2026-10-22",
+    "anatomyCheckedAt": "2026-12-13",
     "anatomyLegacy": {
       "main.armor": 0,
       "head.armor": 0,
@@ -1073,7 +1073,7 @@ export const additionalEnemies = [
     "sourceRevision": 135136,
     "checkedAt": "2026-09-17",
     "anatomyRevision": 140765,
-    "anatomyCheckedAt": "2026-10-31",
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 125,
       "armor": 0,
@@ -1160,7 +1160,7 @@ export const additionalEnemies = [
     "sourceRevision": 135137,
     "checkedAt": "2026-09-17",
     "anatomyRevision": 139889,
-    "anatomyCheckedAt": "2026-10-31",
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 125,
       "armor": 0,
@@ -1246,8 +1246,8 @@ export const additionalEnemies = [
     "source": "https://helldivers.wiki.gg/wiki/Pyro_Trooper",
     "sourceRevision": 135173,
     "checkedAt": "2026-09-17",
-    "anatomyRevision": 139895,
-    "anatomyCheckedAt": "2026-10-31",
+    "anatomyRevision": 142800,
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 125,
       "armor": 0,
@@ -1344,7 +1344,7 @@ export const additionalEnemies = [
     "sourceRevision": 135174,
     "checkedAt": "2026-09-17",
     "anatomyRevision": 140047,
-    "anatomyCheckedAt": "2026-10-31",
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 125,
       "armor": 0,
@@ -1417,7 +1417,7 @@ export const additionalEnemies = [
     "sourceRevision": 135037,
     "checkedAt": "2026-09-17",
     "anatomyRevision": 138037,
-    "anatomyCheckedAt": "2026-10-22",
+    "anatomyCheckedAt": "2026-12-13",
     "anatomyGame": {
       "vertical-fin.armor": { "wiki": 0, "source": "Game data sheet, game build 26568081" }
     },
@@ -1495,10 +1495,10 @@ export const additionalEnemies = [
     "name": "벙커 포탑",
     "faction": "오토마톤",
     "source": "https://helldivers.wiki.gg/wiki/Bunker_Turret",
-    "sourceRevision": 142047,
+    "sourceRevision": 143859,
     "checkedAt": "2026-11-09",
-    "anatomyRevision": 142047,
-    "anatomyCheckedAt": "2026-11-09",
+    "anatomyRevision": 143859,
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 400,
       "armor": 4,
@@ -1543,10 +1543,10 @@ export const additionalEnemies = [
     "name": "대공 거치포",
     "faction": "오토마톤",
     "source": "https://helldivers.wiki.gg/wiki/Anti-Air_Emplacement",
-    "sourceRevision": 137727,
+    "sourceRevision": 143857,
     "checkedAt": "2026-11-09",
-    "anatomyRevision": 137727,
-    "anatomyCheckedAt": "2026-11-09",
+    "anatomyRevision": 143857,
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 400,
       "armor": 4,
@@ -1591,10 +1591,10 @@ export const additionalEnemies = [
     "name": "박격포 거치포",
     "faction": "오토마톤",
     "source": "https://helldivers.wiki.gg/wiki/Mortar_Emplacement",
-    "sourceRevision": 136791,
+    "sourceRevision": 143858,
     "checkedAt": "2026-11-09",
-    "anatomyRevision": 136791,
-    "anatomyCheckedAt": "2026-11-09",
+    "anatomyRevision": 143858,
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 400,
       "armor": 4,
@@ -1639,10 +1639,10 @@ export const additionalEnemies = [
     "name": "항공 기지 드롭십",
     "faction": "오토마톤",
     "source": "https://helldivers.wiki.gg/wiki/Sabotage_Air_Base",
-    "sourceRevision": 129990,
+    "sourceRevision": 144369,
     "checkedAt": "2026-11-09",
-    "anatomyRevision": 129990,
-    "anatomyCheckedAt": "2026-11-09",
+    "anatomyRevision": 144369,
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 1000,
       "armor": 5,
@@ -1670,14 +1670,15 @@ export const additionalEnemies = [
     ]
   },
   {
+    // Keep model, link and mask IDs stable. Wiki r144378 calls the old torso Spine and the old spine Torso.
     "id": "cyborg-hound",
     "name": "사이보그 하운드",
     "faction": "오토마톤",
     "source": "https://helldivers.wiki.gg/wiki/Cyborg_Hound",
     "sourceRevision": 143888,
     "checkedAt": "2026-12-10",
-    "anatomyRevision": 143888,
-    "anatomyCheckedAt": "2026-12-10",
+    "anatomyRevision": 144378,
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 420,
       "armor": 0,
@@ -1685,7 +1686,7 @@ export const additionalEnemies = [
       "exdr": 0,
       "constitution": 0
     },
-    "note": "무리 지어 빠르게 달려드는 네발 근접 적입니다. 머리와 척추가 치명 부위이고, 다리나 꼬리를 부숴도 죽지 않습니다.",
+    "note": "무리 지어 빠르게 달려드는 네발 근접 적입니다. 머리와 몸통이 치명 부위이고, 다리나 꼬리를 부숴도 죽지 않습니다.",
     "anatomyMerged": {
       "Hips(2)": "pad"
     },
@@ -1720,7 +1721,7 @@ export const additionalEnemies = [
       },
       {
         "id": "torso",
-        "name": "몸통",
+        "name": "척추",
         "hp": 420,
         "armor": 2,
         "durability": 0,
@@ -1728,12 +1729,12 @@ export const additionalEnemies = [
         "toMain": 100,
         "overflowCap": true,
         "effect": "break",
-        "tip": "드러난 살 몸통입니다. 부숴도 죽지 않지만 피해가 모두 본체로 전달됩니다.",
-        "sourcePart": "Torso"
+        "tip": "등을 따라 이어진 척추입니다. 피해가 모두 본체로 전달되며, 부위 파괴 자체는 치명상이 아닙니다.",
+        "sourcePart": "Spine"
       },
       {
         "id": "spine",
-        "name": "척추",
+        "name": "몸통",
         "hp": 300,
         "armor": 1,
         "durability": 10,
@@ -1741,8 +1742,8 @@ export const additionalEnemies = [
         "toMain": 75,
         "overflowCap": true,
         "effect": "kill",
-        "tip": "몸통 가운데를 따라 이어진 척추입니다. 파괴하면 죽고, 피해의 75%가 본체로 전달됩니다.",
-        "sourcePart": "Back"
+        "tip": "몸통은 파괴하면 죽는 부위입니다. 피해의 75%가 본체로 전달됩니다.",
+        "sourcePart": "Torso"
       },
       {
         "id": "front-leg",
@@ -1805,8 +1806,8 @@ export const additionalEnemies = [
     "source": "https://helldivers.wiki.gg/wiki/Autonomous_Strafer",
     "sourceRevision": 143910,
     "checkedAt": "2026-12-10",
-    "anatomyRevision": 143910,
-    "anatomyCheckedAt": "2026-12-10",
+    "anatomyRevision": 144399,
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 1200,
       "armor": 3,

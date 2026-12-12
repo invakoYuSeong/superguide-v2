@@ -6,6 +6,7 @@
 // the site's Korean name, tip and photo. The table rows are the same ones scripts/test-anatomy.mjs
 // checks against the combat data. Do not edit the output.
 // Usage: node scripts/build-enemy-anatomy.mjs
+import { pathToFileURL } from 'node:url';
 import { writeFile } from 'node:fs/promises';
 import { enemies } from '../dist/data/combat-data.js';
 import { anatomySnapshot } from './anatomy-source.mjs';
@@ -136,4 +137,4 @@ export const enemyAnatomy = ${JSON.stringify(data.enemies, null, 1)};
   console.log(`enemy-anatomy.js: ${Object.keys(data.enemies).length} enemies, ${rows.length} rows${missing ? `; ${missing} wiki images not downloaded yet (node scripts/fetch-anatomy-row-photos.mjs)` : ''}`);
 }
 
-if (import.meta.url === `file:///${process.argv[1].replaceAll('\\', '/').replace(/^\//, '')}`) await writeEnemyAnatomy();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await writeEnemyAnatomy();

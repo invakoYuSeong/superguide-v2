@@ -247,7 +247,7 @@ export function mount(container, context) {
   root = container; ctx = context;
   bindSheet();
   render(root, html`<div class="page-head"><div><div class="eyebrow">Demolition</div><h1 class="sr-only">${L('전초기지', 'Outposts')}</h1>${demolitionTabs('outposts')}
-      <p>${L('적 전초기지를 위에서 본 지도입니다. 목표 시설이 어디에 몇 개 있는지 보고, 시설을 누르면 철거 탭으로 이동합니다.', 'Maps of the enemy outposts from above. See where each objective stands and how many there are; pick one to open it in the Demolition tab.')}</p></div>
+      <p>${L('최상급 둥지와 요새를 여러 방향에서 살펴보세요. 지도와 함께 나오는 목록에서 화살표를 누르면 시설 철거 방법이나 적 대응 정보를 볼 수 있습니다.', 'Explore Strongholds and Fortresses from different angles. Follow the arrows in the map legend to see demolition details or enemy information.')}</p></div>
     <span class="badge outline">${L(`전초기지 ${outposts.length}곳`, `${outposts.length} outposts`)}</span></div>
     <div id="op-list" class="op-list"></div>`);
   render($('#op-list', root), list());

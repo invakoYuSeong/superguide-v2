@@ -8,10 +8,11 @@ import { html, render, $ } from './dom.js';
 import { L, lang } from '../core/i18n.js';
 
 const LIMIT = 8;
+const loadDescriptions = () => lang === 'en' ? import('../data/search-more-en.js') : import('../data/search-more.js');
 
 // The palette itself is imported on demand. Load its search fields in the same module graph,
 // without importing any view's detail data or depending on which dictionaries are already loaded.
-export function createPalette(ctx) {
+export function createPalette(ctx, loadMore = loadDescriptions) {
   const { stratagems, boosters, shipModuleSections, planetData, gear: personalWeapons, passives: armorPassives,
     armor: armors, weights: armorWeights, tiers: warbondTiers, warbonds, warbondItems, storeItems,
     enemies, structures, factionGuides, factionSides } = searchData;
@@ -109,11 +110,16 @@ export function createPalette(ctx) {
     if (!descriptions) {
       waitingForText = true;
       if (!moreLoading) {
-        const data = lang === 'en' ? import('../data/search-more-en.js') : import('../data/search-more.js');
-        moreLoading = data.then(module => {
+        moreLoading = loadMore().then(module => {
           descriptions = indexDescriptions(module);
           if (waitingForText && dialog.open) run();
-        }).catch(error => { moreLoading = null; console.error(error); });
+        }).catch(error => {
+          moreLoading = null;
+          console.error(error);
+          if (!waitingForText || !dialog.open) return;
+          waitingForText = false;
+          render(list, html`<li class="none" role="status">${L('본문을 불러오지 못했습니다. 검색어를 다시 입력해 주세요.', 'Could not load descriptions. Type your search again to retry.')}</li>`);
+        });
       }
       return null;
     }
@@ -137,7 +143,12 @@ export function createPalette(ctx) {
     let inText = false;
     if (query && !shown.length) {
       const found = fullText(query);
-      if (!found) { render(list, html`<li class="none">${L('본문에서 찾는 중…', 'Searching the descriptions…')}</li>`); results = []; return; }
+      if (!found) {
+        render(list, html`<li class="none" role="status">${L('본문에서 찾는 중…', 'Searching the descriptions…')}</li>`);
+        results = [];
+        input.setAttribute('aria-activedescendant', '');
+        return;
+      }
       shown.push(...found);
       inText = found.length > 0;
     }
@@ -165,6 +176,8 @@ export function createPalette(ctx) {
 
   input.addEventListener('input', run);
   input.addEventListener('keydown', event => {
+    // Enter confirms the current syllable or IME candidate first.
+    if (event.isComposing || event.keyCode === 229) return;
     if (event.key === 'ArrowDown') { event.preventDefault(); move(1); }
     else if (event.key === 'ArrowUp') { event.preventDefault(); move(-1); }
     else if (event.key === 'Enter') { event.preventDefault(); choose(active); }

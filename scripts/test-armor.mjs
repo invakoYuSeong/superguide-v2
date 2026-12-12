@@ -48,7 +48,21 @@ const categoryTitles = new Set(Object.values(snapshot.categories).flat());
 eq(armors.length, categoryTitles.size, 'every page in the light/medium/heavy armor categories is listed once');
 eq(armorPassives.length, Object.keys(snapshot.passives).length, 'every passive page is a group');
 const passiveIds = new Set(armorPassives.map(p => p.id));
+// Some pages are filed in a different category from the one in their infobox
+// (PS-01, BFM-77). Compare the displayed result with the game's body piece.
+const gameArmor = await read('db/source/game_sheets/armor.json');
+const sheet = gameArmor.방어구;
+const label = name => name.toLowerCase().replace(/[^a-z0-9]/g, '');
+const bodies = new Map(sheet.filter(piece => piece.종류 === '몸통' && piece.대표 && piece.en)
+  .map(piece => [label(piece.en), piece]));
+const weights = { light: '경량', medium: '중간', heavy: '중량' };
 for (const armor of armors) {
+  const piece = bodies.get(label(armor.en));
+  if (piece) {
+    const passive = armorPassives.find(item => item.id === armor.passive);
+    eq([armor.name, weights[armor.weight], label(passive.en)], [piece.ko, piece.무게, label(piece.패시브_en)],
+      `${armor.en}: name, weight and passive agree with the game sheet`);
+  }
   const parsed = parseArmorPage(snapshot.armors[armor.en].wikitext, armor.en);
   eq([armor.weight, armor.armorRating, armor.speed, armor.staminaRegen], [parsed.weight, parsed.armorRating, parsed.speed, parsed.staminaRegen], `${armor.en}: stats are the wiki infobox numbers`);
   ok(passiveIds.has(armor.passive), `${armor.en}: passive exists`);
@@ -61,6 +75,14 @@ for (const armor of armors) {
 for (const passive of armorPassives) {
   const wiki = parsePassivePage(snapshot.passives[passive.en].wikitext, passive.en);
   eq(passive.effects.map(e => e.en), wiki.effects, `${passive.en}: English lines are the wiki description`);
+  const game = gameArmor.패시브.find(entry => label(entry.en) === label(passive.en));
+  if (game) {
+    eq(passive.effects.map(e => e.name), game.효과.map(e => e.ko), `${passive.en}: official effect wording`);
+    if (['Reinforced Epaulettes', 'Kinetic Displacement Mitigation'].includes(passive.en)) {
+      const injury = passive.effects.find(e => e.en.includes('grievous limb injury'));
+      eq(injury.en, game.효과.find(e => e.ko === injury.name).en, `${passive.en}: shared English wording`);
+    }
+  }
   for (const effect of passive.effects) eq(numbersOf(effect.name), numbersOf(effect.en), `${passive.en}: Korean line keeps the wiki numbers: ${effect.name}`);
   ok(armors.some(a => a.passive === passive.id), `${passive.en}: has armor`);
   ok(passive.nameStatus === 'confirmed' ? passive.name !== passive.en : passive.name === passive.en, `${passive.en}: Korean name or the English name when unknown`);
@@ -109,6 +131,9 @@ for (const weight of armorWeights) ok(english[weight.name] && !/[가-힣]/.test(
 // --- Images -----------------------------------------------------------------------------------
 const used = new Set([...armors.map(a => a.image), ...armorPassives.map(p => p.icon)].filter(Boolean));
 for (const file of used) ok(Object.hasOwn(armorImages, file) !== armorImagesMissing.includes(file), `${file}: mapped or listed as missing (run python scripts/tools/fetch-armor-images.py)`);
+for (const armor of armors.filter(item => ['PS-01', 'PS-26'].includes(item.code))) {
+  ok(armorImages[armor.image], `${armor.code}: Desert Legionnaires render is available`);
+}
 const files = new Set(await readdir(new URL('dist/assets/armor/', root)));
 eq(new Set(Object.values(armorImages).map(image => image.src.replace('./assets/armor/', ''))), files, 'every file in assets/armor is referenced and exists');
 let bytes = 0;

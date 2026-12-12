@@ -176,11 +176,16 @@ export function matchItems(items, rows, { typos = false, pairs = new Map() } = {
   return { pairs, unmatchedItems: free(), unmatchedRows: freeRows() };
 }
 
-// The in-game page board: 5 columns × 3 rows, every cell covered by exactly one tile.
+// Each full board has 15 cells. Recent wiki pages use a portrait grid across all tiers.
 export const BOARD = { cols: 5, rows: 3 };
-// Essential warbonds' board: 3 columns × 5 rows (Helldrivers' pages and game screen, 2026-12-09).
-export const BOARDS = { essential: { cols: 3, rows: 5 } };
-export const boardOf = tier => BOARDS[tier] ?? BOARD;
+const PORTRAIT = { cols: 3, rows: 5 };
+export function boardOf(tier, pages = []) {
+  // Accept only complete, consistent geometry. Incomplete previews keep the tier fallback.
+  if (pages.length) for (const board of [BOARD, PORTRAIT]) {
+    if (pages.every(page => !layoutProblems(page.items, board).length)) return board;
+  }
+  return tier === 'essential' ? PORTRAIT : BOARD;
+}
 
 /** Problems with a page's tile layout (empty list = every cell filled once, nothing outside the board). */
 export function layoutProblems(items, { cols, rows } = BOARD) {
@@ -190,7 +195,10 @@ export function layoutProblems(items, { cols, rows } = BOARD) {
     const { col, row, colspan, rowspan } = item;
     const label = item.name ?? `slot ${item.slot}`;
     if (![col, row, colspan, rowspan].every(n => Number.isInteger(n) && n > 0)) { problems.push(`${label}: position or size missing`); continue; }
-    if (col + colspan - 1 > cols || row + rowspan - 1 > rows) problems.push(`${label}: outside the ${cols}×${rows} board`);
+    if (col + colspan - 1 > cols || row + rowspan - 1 > rows) {
+      problems.push(`${label}: outside the ${cols}×${rows} board`);
+      continue;
+    }
     for (let r = row; r < row + rowspan; r++) for (let c = col; c < col + colspan; c++) {
       if (owner.has(`${r}:${c}`)) problems.push(`${label}: overlaps ${owner.get(`${r}:${c}`)} at row ${r}, column ${c}`);
       owner.set(`${r}:${c}`, label);
@@ -200,7 +208,22 @@ export function layoutProblems(items, { cols, rows } = BOARD) {
   return problems;
 }
 
-/** Parses one warbond page's wikitext. Never throws on content problems; reports them. */
+// A successful HTTP response can still contain an infobox without the boards.
+// Published pages have complete geometry. Preview positions are often unknown.
+export function validateWarbondRefresh(title, next, previous) {
+  if (previous && !previous.unreleased && next.unreleased) throw new Error(`${title}: released warbond became a preview`);
+  if (!next.pages.length || next.pages.length < (previous?.pages.length ?? 0)) throw new Error(`${title}: missing acquisition pages`);
+  const board = boardOf(next.tier, next.pages);
+  for (const [i, page] of next.pages.entries()) {
+    if (page.number !== i + 1 || !page.items.length) throw new Error(`${title}: missing page or rewards at page ${i + 1}`);
+    if (!next.unreleased) {
+      const problems = layoutProblems(page.items, board);
+      if (problems.length) throw new Error(`${title} page ${page.number}: ${problems.join(', ')}`);
+    }
+  }
+}
+
+/** Parses a warbond infobox and reports content discrepancies for review. */
 export function parseWarbondPage(wikitext, title) {
   const discrepancies = [];
   const flag = (record) => discrepancies.push({ warbond: title, ...record });
@@ -235,7 +258,7 @@ export function parseWarbondPage(wikitext, title) {
         slot: n,
         // Newer pages put the item type in the name ('Vector of Victory (Cape)', Helldrivers 2026-12): dropped, the
         // table row gives the type as on the other pages.
-        name: plainText(params[`${n}_name`])?.replace(/\s*\([A-Z][A-Za-z ]*\)$/, '') || null,
+        name: plainText(params[`${n}_name`])?.replace(/\s*\([A-Z][A-Za-z -]*\)$/, '') || null,
         link: (params[`${n}_link`] || '').trim() || null,
         image: (params[`${n}_image`] || '').trim() || null,
         row: Number(params[`${n}_row`]) || null,
@@ -310,8 +333,10 @@ export function parseWarbondPage(wikitext, title) {
         flag({ ...where, item: label, field: 'name', template: item.name, table: row.name, code: 'name-differs', reason: '템플릿과 표의 이름 표기가 다릅니다.' });
       }
       const amount = Number((row || moved?.row)?.name.match(/^([\d,]+)\s+Super Credits?$/i)?.[1].replaceAll(',', ''));
+      // Pattern tiles name the vehicle. Only the item table links to the shared pattern page.
+      const link = row?.type === 'Pattern' && row.link ? row.link : item.link || row?.link || null;
       return {
-        slot: item.slot, name: item.name, link: item.link || row?.link || null, type: (row || moved?.row)?.type ?? null,
+        slot: item.slot, name: item.name, link, type: (row || moved?.row)?.type ?? null,
         row: item.row, col: item.col, colspan: item.colspan, rowspan: item.rowspan, image: item.image,
         cost, costStatus, templateCost: item.cost, tableCost: row?.cost ?? moved?.row.cost ?? null,
         ...(pageStatus !== 'confirmed' ? { pageStatus, tablePage: moved.page } : {}),

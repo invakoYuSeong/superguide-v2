@@ -12,6 +12,7 @@ const TITLES = [
   'Enemy Bio-Processors', 'Automaton Megafactory', 'Erase Terrorist Memorials', 'Anti-Air Emplacement',
   'Mortar Emplacement', 'Bunker Turret', 'Destroy Transmission Network', 'Sabotage Air Base', 'Halt Cyborg Production',
   'Gazer', 'Gazer Spire', 'Warp Gateway', 'Destroy Command Bunkers', 'Destroy Exospire', 'Blitz: Suppress Toxic Pollination',
+  'Illuminate Overship', 'Fleet Carrier',
 ];
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 

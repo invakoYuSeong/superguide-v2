@@ -10,7 +10,7 @@ import { escape } from '../dist/ui/dom.js';
 import { listContent, itemRoute, mount, update, preloadWarbondSheet } from '../dist/ui/views/warbonds.js';
 import { resolveWarbondItem } from '../dist/ui/views/warbond-sheet.js';
 import { itemDetailContent } from '../dist/ui/views/warbond-item.js';
-import { weaponDetail } from '../dist/ui/views/gear.js';
+import { weaponDetail, gearStats } from '../dist/ui/views/gear.js';
 import { stratagemDetail } from '../dist/ui/views/arsenal.js';
 import { personalProfiles } from '../dist/data/personal-profiles.js';
 import { weaponById } from '../dist/ui/gear-shared.js';
@@ -132,6 +132,9 @@ const untip = content => content.replace(/<span class="col-tip"[^>]*>([\s\S]*?)<
 const shows = (content, label, text) => untip(content).includes(`<dt>${label}</dt><dd class="">${text}`) || untip(content).includes(`<dt>${label}</dt><dd>${text}`);
 // The row may start with its damage icon (ico-fire, ico-gas, ico-arc).
 const DOT_ROW = /<dt>(?:<span class="ico-[a-z]+" aria-hidden="true"><\/span>)?(?:화상|가스|전기) 피해<\/dt>/;
+const hiveWeapon = weaponById.get('hive');
+ok(gearStats(hiveWeapon).some(stat => stat.caption === '+ 초소형 미사일 6발'), 'Hive card distinguishes missiles from fragments');
+ok(String(weaponDetail(hiveWeapon)).includes('1발당 직격 150 (AP 4) · 폭발 400 (AP 3)'), 'Hive sheet shows damage by delivery');
 for (const [id, profile] of multiMode) {
   const w = weaponById.get(id);
   const content = String(weaponDetail(w));
@@ -217,7 +220,7 @@ ok(embeddedWeapon.includes('href="#/gear/arbitrator?m=underbarrel"'), 'full-page
   const linked = new Map();
   for (const bond of warbonds) for (const page of bond.pages) for (const item of page.items) if (item.ref) linked.set(`${item.ref.view}/${item.ref.id}`, { bond, page: page.number });
   eq(Object.keys(warbondSources).sort(), [...linked.keys()].sort(), 'warbond index lists every linked item');
-  for (const [key, { bond, page }] of linked) eq(warbondSources[key], { id: bond.id, name: bond.name, en: bond.en, tier: bond.tier, price: bond.price, page, date: bond.date }, `${key}: index matches the warbond board`);
+  for (const [key, { bond, page }] of linked) eq(warbondSources[key], { id: bond.id, name: bond.name, en: bond.en, tier: bond.tier, price: bond.price, page, date: bond.date, ...(bond.unreleased && { unreleased: true }) }, `${key}: index matches the warbond board`);
   const { superstorePages } = await import('../dist/data/superstore.js');
   const sold = new Set(superstorePages.flatMap(page => page.items).filter(item => item.ref && item.ref.view !== 'armor').map(item => `${item.ref.view}/${item.ref.id}`));
   ok(sold.has('gear/sai') && sold.has('gear/warrant'), 'Superstore weapons are found');
@@ -230,6 +233,7 @@ ok(embeddedWeapon.includes('href="#/gear/arbitrator?m=underbarrel"'), 'full-page
     if (!source) { ok(!chip, `${view}/${id}: no warbond chip for an item no warbond links`); continue; }
     ok(chip && chip[1] === formatRoute(itemRoute({ id: source.id, query: {} }, `${view}/${id}`)), `${view}/${id}: chip links the item on its warbond board`);
     ok(chip && chip[0].includes(escape(source.name)) && chip[0].includes('무료') === (source.price === 0), `${view}/${id}: chip names the warbond and marks a free one`);
+    eq(chip[0].includes('출시 예정'), !!source.unreleased, `${view}/${id}: upcoming gear has a label`);
   }
 }
 // The full-screen views show complete sections and every mode without disclosure controls.

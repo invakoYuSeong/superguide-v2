@@ -7,7 +7,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseWarbondPage, normalizeName, layoutProblems, gameTileKeys, BOARD, BOARDS, boardOf, UNCONFIRMED } from './warbond-parse.mjs';
+import { parseWarbondPage, normalizeName, layoutProblems, gameTileKeys, BOARD, boardOf, UNCONFIRMED } from './warbond-parse.mjs';
 import { BOARD_KINDS } from './fetch-namu-warbond-items.mjs';
 import { resolveWithItemPages } from './warbond-resolve.mjs';
 import { personalWeapons } from '../dist/data/personal-weapons.js';
@@ -26,6 +26,26 @@ const KIND_BY_TYPE = {
 // source as Siege Breakers page 1 for 35 medals (the same slot and cost) and its change history
 // for 1.006.003 says 'Changed name from "LAS-16 Trident" to correct confusion with LAS-16 Sickle'.
 export const RENAMED = { 'LAS-16 Trident': 'LAS-13 Trident' };
+// Keep the site's existing attributed images when the new template changes art or
+// punctuation. Booster tiles use their individual booster icons with a size-specific fallback.
+const tileArt = {
+  'MGX-42 Bullet Storm Support Render.png': 'Bullet Storm Stratagem Icon.svg',
+  'Lumberer_Exosuit_Stratagem_Icon_Background.svg': 'Lumberer Exosuit Stratagem Icon.svg',
+  'CQC-73 Entrenchment Tool Secondary Render.png': 'CQC-73 Entrenchment Tool Secondary Render Angled.png',
+  'CPH-26 Commandant Armor Render.png': 'CPH-26_Commandant_Armor_Render.png',
+  'Conductor of Brilliance Player Card Icon.png': 'Conductor of Brilliance_Player_Card_Icon.png',
+  'G-142 Pyrotech Throwable Render.png': 'G-142_Pyrotech_Throwable_Render.png',
+  "Dissident's Nightmare Cape Icon.png": "Dissident's Nightmare Cape Armory.png",
+  "Conqueror's Mantle Cape Icon.png": 'Conquerors Mantle Cape Icon.png',
+  "Conqueror's Mantle Player Card Icon.png": 'Conquerors Mantle Player Card Icon.png',
+};
+function boardImage(item, kind) {
+  if (kind === 'booster' && item.image?.endsWith(' Booster Icon.svg') && !item.image.startsWith('FRV Support ')) {
+    if (item.rowspan > 1) return 'Booster Warbond Premium Tall.png';
+    return item.colspan > 1 ? 'Booster Warbond Premium.png' : 'Booster Warbond Premium 1x1.png';
+  }
+  return tileArt[item.image] ?? item.image;
+}
 const STRATAGEM_TYPES =new Set(['Stratagem', 'Stratagems', 'Support Weapon', 'Backpack', 'Backpack Weapon', 'Sentry', 'Mortar', 'Emplacement', 'Vehicle']);
 
 /** 'Cutting Edge Premium Warbond' → 'Cutting Edge' (the key used by the Korean name list). */
@@ -99,12 +119,19 @@ export function buildWarbonds(snapshot, koreanNames, { weapons = personalWeapons
   const out = [];
   for (const [title, page] of Object.entries(snapshot.pages)) {
     const parsed = parseWarbondPage(page.wikitext, title);
+    // The title page uses [REDACTED]. Boundary Banker redirects to Boundary Banner.
+    for (const page of parsed.pages) for (const item of page.items) {
+      if (item.type === 'Title' && item.name === 'Redacted' && item.image === 'Redacted Title Icon.svg') item.name = '[REDACTED]';
+      if (item.name === 'Boundary Banker' && item.image?.startsWith('Boundary Banner ')) item.name = 'Boundary Banner';
+      if (item.type?.endsWith(' Armor') && item.link && item.name === `${item.link} ${item.type}`) item.name = item.link;
+    }
     const key = baseTitle(title);
     const name = koreanNames[key];
     if (typeof name !== 'string' || !name.trim()) throw new Error(`No Korean name for warbond "${key}" (db/source/warbond_korean_names.json)`);
     usedKorean.add(key);
     if (!parsed.tier) throw new Error(`${title}: tier unknown`);
     const id = warbondId(title);
+    const board = boardOf(parsed.tier, parsed.pages);
     // A disagreement the item's own page settles, or a name the game's own text confirms, is no longer 미확인.
     const settled = itemPages ? resolveWithItemPages(parsed, itemPages) : [];
     const settledKey = new Set(settled.map(entry => `${entry.page}|${entry.name}`));
@@ -135,8 +162,8 @@ export function buildWarbonds(snapshot, koreanNames, { weapons = personalWeapons
         const confirmed = item.costStatus === 'confirmed';
         return {
           name: item.name, type: item.type, kind,
-          // Tile on the 5×3 page board (Acquisitions Page template) and the wiki image file shown in it.
-          col: item.col, row: item.row, colspan: item.colspan, rowspan: item.rowspan, image: item.image,
+          // Tile position and size from the Acquisitions Page template.
+          col: item.col, row: item.row, colspan: item.colspan, rowspan: item.rowspan, image: boardImage(item, kind),
           ...(item.type && /Armor$/.test(item.type) ? { weight: item.type.split(' ')[0].toLowerCase() } : {}),
           cost: item.cost, costStatus: item.costStatus,
           ...(confirmed ? {} : { templateCost: item.templateCost, tableCost: item.tableCost }),
@@ -162,9 +189,9 @@ export function buildWarbonds(snapshot, koreanNames, { weapons = personalWeapons
         else koreanMisses.push({ warbondId: id, page: p.number, kind: item.kind, name: item.name, reason });
       });
       const sure = items.every(item => item.costStatus === 'confirmed');
-      // A page whose tiles do not fill the 5×3 board exactly is still listed, but the view
+      // A page whose tiles do not fill the board exactly is still listed, but the view
       // places its tiles one cell each instead of trusting the positions.
-      const problems = layoutProblems(items, boardOf(parsed.tier));
+      const problems = layoutProblems(items, board);
       if (problems.length) layouts.push({ warbondId: id, page: p.number, problems });
       return {
         number: p.number, unlock: p.unlock, unlockStatus: p.unlockStatus, unlockSource: p.unlockSource,
@@ -173,6 +200,14 @@ export function buildWarbonds(snapshot, koreanNames, { weapons = personalWeapons
         items,
       };
     });
+    // Resolving a single tile against its own page may invalidate a previously matched total.
+    const resolved = pages.every(p => p.cost != null) ? pages.reduce((sum, p) => sum + p.cost, 0) : null;
+    if (parsed.totalCost != null && resolved !== parsed.totalCost) {
+      discrepancies.push({ warbondId: id, warbond: title, page: null, item: null, field: 'all-items',
+        template: parsed.totals.template, infobox: parsed.totalCost, resolved, code: 'resolved-total-differs' });
+      parsed.totalCost = null;
+      parsed.totalStatus = UNCONFIRMED;
+    }
     out.push({
       id, name, en: parsed.name, tier: parsed.tier, date: parsed.date, ...(parsed.unreleased && { unreleased: true }),
       price: parsed.price, creditClaim: parsed.creditClaim, creditClaimStatus: parsed.creditClaimStatus,
@@ -180,7 +215,7 @@ export function buildWarbonds(snapshot, koreanNames, { weapons = personalWeapons
       totalCost: parsed.totalCost, totalStatus: parsed.totalStatus,
       itemCount: pages.reduce((sum, p) => sum + p.items.length, 0), counts,
       cover: parsed.image,
-      ...(BOARDS[parsed.tier] ? { board: BOARDS[parsed.tier] } : {}), // a board other than warbondBoard
+      ...(board !== BOARD ? { board } : {}),
       source: page.source, revision: page.revision, revisionTimestamp: page.revisionTimestamp,
       pages,
     });
@@ -246,13 +281,13 @@ export async function generate() {
     const key = `${item.ref.view}/${item.ref.id}`;
     if (sources[key]) throw new Error(`${key} is in two warbonds: ${sources[key].id} and ${bond.id}`);
     // date: the loadout check lists the warbonds a loadout needs by release (2026-12-08).
-    sources[key] = { id: bond.id, name: bond.name, en: bond.en, tier: bond.tier, price: bond.price, page: page.number, date: bond.date };
+    sources[key] = { id: bond.id, name: bond.name, en: bond.en, tier: bond.tier, price: bond.price, page: page.number, date: bond.date, ...(bond.unreleased && { unreleased: true }) };
   }
   const sourcesText = '// Generated by scripts/build-warbonds.mjs from the same sources as warbonds.js. Do not edit by hand.\n'
     + `export const warbondSources = ${format(sources)};\n`;
   // Cards, links and English names need no page grids or tile records.
-  const cards = warbonds.map(({ id, name, en, tier, date, price, totalCost, itemCount, counts, pages }) => ({
-    id, name, en, tier, date, price, totalCost, itemCount, pageCount: pages.length,
+  const cards = warbonds.map(({ id, name, en, tier, date, price, totalCost, itemCount, counts, pages, unreleased }) => ({
+    id, name, en, tier, date, price, totalCost, itemCount, pageCount: pages.length, ...(unreleased && { unreleased: true }),
     counts: { weapons: counts.weapons, stratagems: counts.stratagems },
     unsure: discrepancies.some(d => d.warbondId === id),
   }));

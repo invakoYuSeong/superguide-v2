@@ -3,6 +3,7 @@
 // page revision (user request 2026-11-26). The module names come from the Ship Modules table in
 // db/source/wiki_stratagem_stats.json. A page with no such section keeps an empty list.
 // Usage: node scripts/fetch-ship-module-pages.mjs  ->  node scripts/build-ship-module-upgrades.mjs
+import { pathToFileURL } from 'node:url';
 import { readFile, writeFile } from 'node:fs/promises';
 import { parseShipModules } from './ship-module-parse.mjs';
 
@@ -16,7 +17,7 @@ export function affectedStratagems(text) {
   return section.split('\n').filter(line => /^\s*\*/.test(line)).map(line => /\[\[([^\]|#]+)/.exec(line)?.[1]?.trim()).filter(title => title && !/^(File|Category):/i.test(title));
 }
 
-if (import.meta.url === `file:///${process.argv[1].replaceAll('\\', '/').replace(/^\//, '')}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const table = JSON.parse(await readFile(new URL('../db/source/wiki_stratagem_stats.json', import.meta.url), 'utf8')).shipModules;
   const titles = parseShipModules(table.text).sections.flatMap(section => section.modules.map(module => module.en));
   const params = new URLSearchParams({ action: 'query', prop: 'revisions', rvprop: 'ids|content', rvslots: 'main', format: 'json', formatversion: '2', redirects: '1', titles: titles.join('|') });

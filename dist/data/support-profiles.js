@@ -108,7 +108,7 @@ export const weaponProfiles = {
   'autocannon': profile('AC-8_Autocannon', [
     shot('aphet', '철갑고폭예광탄(APHET)', 325, 260, 4, 150, 3, { falloff: true }),
     shot('flak', '대공포탄 모드', 150, 150, 2, 190, 3, {
-      source: wiki('Module:Decodedata-Attacks/weapons_data.json'), sourceRevision: 142136, checkedAt: '2026-11-08',
+      source: wiki('Module:Decodedata-Attacks/weapons_data.json'), sourceRevision: 144134, checkedAt: '2026-12-12',
       sourceRecords: { projectile: 'AC-8_P1', explosion: 'AC-8_P1_IE', fragment: 'AC-8_P2' },
       delivery: 'explosive', directKind: 'none', explosionDurable: 190, innerRadius: 2, radius: 7,
       hitCondition: { kind: 'shrapnel', min: 0, max: 30, default: 6, defaultPct: 20 },
@@ -117,7 +117,7 @@ export const weaponProfiles = {
     }),
   ]),
   'wasp': {
-    source: wiki('Module:Decodedata-Attacks/weapons_data.json'), sourceRevision: 142136, checkedAt: '2026-11-08',
+    source: wiki('Module:Decodedata-Attacks/weapons_data.json'), sourceRevision: 144134, checkedAt: '2026-12-12',
     sourceRecords: { weapon: 'STA-X3 W.A.S.P. LAUNCHER', projectile: 'StA-X3_P1', explosion: 'StA-X3_P1_IE', bomblet: 'StA-X3_P', bombletExplosion: 'StA-X3_P_IE' },
     note: '작은 미사일들이 같은 부위에 맞는다고 보고 계산합니다. 실제로 유도되는 대상과 맞는 부위는 장담할 수 없고, 탄창 소모와 여러 부위에 함께 들어가는 피해는 계산하지 않습니다.',
     modes: [

@@ -5,13 +5,14 @@ import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { validateSvg, MAX_SVG_BYTES } from './svg-safety.mjs';
-import { parseWarbondPage, parseCurrency, parseDate, findTemplates, templateParams, parseTableRows, layoutProblems, BOARD, boardOf, UNCONFIRMED, gameTileKeys } from './warbond-parse.mjs';
+import { parseWarbondPage, parseCurrency, parseDate, findTemplates, templateParams, parseTableRows, layoutProblems, validateWarbondRefresh, BOARD, boardOf, UNCONFIRMED, gameTileKeys } from './warbond-parse.mjs';
 import { generate, buildWarbonds, warbondId, baseTitle, RENAMED, pickLatest, koreanItemMatcher, KOREAN_ITEM_KINDS, ORDER_MATCHED } from './build-warbonds.mjs';
 import { parseBoosters, parseTitles, parseBoards, BOARD_KINDS } from './fetch-namu-warbond-items.mjs';
 import { warbonds, warbondTiers, warbondBoard, warbondDiscrepancies, warbondLinks, latestWarbondId } from '../dist/data/warbonds.js';
 import { warbondImages } from '../dist/data/warbond-images.js';
 import { warbondItemImages, warbondItemImagesMissing } from '../dist/data/warbond-item-images.js';
 import { weaponImages } from '../dist/data/weapon-images.js';
+import { boosters } from '../dist/data/boosters.js';
 import { wikiIcons } from '../dist/data/wiki-icons.js';
 import { warbondBannerImages } from '../dist/data/warbond-banner-images.js';
 import { personalWeapons } from '../dist/data/personal-weapons.js';
@@ -62,6 +63,12 @@ ${page(1, null,
     row('Boost A', 'Booster', 9))}==Media==
 `;
 const parsed = parseWarbondPage(sample, 'Test Bond Premium Warbond');
+assert.throws(() => validateWarbondRefresh('test', { pages: [] }), /missing acquisition pages/);
+assert.throws(() => validateWarbondRefresh('test', { ...parsed, pages: parsed.pages.slice(0, 1) }, parsed), /missing acquisition pages/);
+assert.throws(() => validateWarbondRefresh('test', parsed), /empty/, 'partial released boards must not overwrite complete pages');
+const preview = { ...parsed, unreleased: true };
+assert.doesNotThrow(() => validateWarbondRefresh('test', preview), 'preview positions can be unavailable');
+assert.throws(() => validateWarbondRefresh('test', preview, parsed), /became a preview/);
 eq([parsed.tier, parsed.date, parsed.price, parsed.creditClaim, parsed.allPages, parsed.totalCost], ['premium', '2024-03-14', 1000, 150, 40, 48], 'infobox fields');
 eq(parsed.pages.map(p => [p.number, p.unlock, p.unlockStatus]), [[1, 0, 'confirmed'], [2, null, UNCONFIRMED], [3, 40, 'confirmed']], 'page unlock thresholds');
 const p1 = parsed.pages[0].items;
@@ -91,6 +98,12 @@ const cell = (col, row, colspan = 1, rowspan = 1) => ({ name: `${col},${row}`, c
 const full = [cell(1, 1, 2, 3), cell(3, 1, 3, 2), cell(3, 3), cell(4, 3, 2, 1)];
 eq(layoutProblems(full), [], 'a board filled exactly once has no problems');
 eq(BOARD, { cols: 5, rows: 3 }, 'the board is 5 columns × 3 rows');
+const portrait = [cell(1, 1, 2, 3), cell(3, 1, 1, 3), cell(1, 4, 3, 2)];
+for (const tier of ['standard', 'essential', 'premium', 'legendary']) {
+  eq(boardOf(tier, [{ items: full }]), BOARD);
+  eq(boardOf(tier, [{ items: portrait }]), { cols: 3, rows: 5 });
+}
+eq(boardOf('premium', [{ items: portrait.slice(1) }]), BOARD, 'missing cells do not imply a new board shape');
 ok(layoutProblems([...full, cell(5, 3)]).some(p => /overlaps/.test(p)), 'overlap is reported');
 ok(layoutProblems([cell(1, 1, 2, 3), cell(3, 1, 3, 2), cell(3, 3), cell(4, 3, 3, 1)]).some(p => /outside/.test(p)), 'a tile past the edge is reported');
 ok(layoutProblems(full.slice(0, 3)).some(p => /empty/.test(p)), 'an empty cell is reported');
@@ -119,7 +132,12 @@ for (const warbond of warbonds) {
   ok(Number.isInteger(warbond.price) && warbond.price >= 0, `${warbond.id}: price`);
   // Totals cross-check: an infobox total is shown only when the template costs add up to it.
   const parsedPage = parseWarbondPage(snapshot.pages[title].wikitext, title);
+  validateWarbondRefresh(title, parsedPage);
   ok(warbond.totalStatus === UNCONFIRMED || parsedPage.totals.template === warbond.totalCost, `${warbond.id}: medal total matches the template sum`);
+  if (warbond.totalCost != null) {
+    ok(warbond.pages.every(p => p.cost != null), `${warbond.id}: total requires confirmed pages`);
+    eq(warbond.pages.reduce((sum, p) => sum + p.cost, 0), warbond.totalCost, `${warbond.id}: total matches resolved prices`);
+  }
   for (const p of warbond.pages) {
     for (const i of p.items) {
       ok(i.costStatus === 'confirmed' ? Number.isInteger(i.cost) && i.cost > 0 : i.cost === null && i.costStatus === UNCONFIRMED, `${warbond.id} p${p.number} ${i.name}: cost is a number or 미확인`);
@@ -147,7 +165,7 @@ for (const warbond of warbonds) {
   eq(warbond.pages.map(p => p.items.length), sections.map(s => new Set([...s.split(/\n==[^=]/)[0].matchAll(/\|\s*(\d+)_name\s*=/g)].map(m => m[1])).size), `${warbond.id}: items per page match the template`);
   eq(warbond.itemCount, warbond.pages.reduce((n, p) => n + p.items.length, 0), `${warbond.id}: item count`);
   for (const p of warbond.pages) {
-    const board = boardOf(warbond.tier);
+    const board = boardOf(warbond.tier, warbond.pages);
     eq(warbond.board ?? BOARD, board, `${warbond.id}: board size`);
     eq(layoutProblems(p.items, board), [], `${warbond.id} p${p.number}: tiles fill the ${board.cols}×${board.rows} board exactly`);
     eq(p.layoutStatus, 'confirmed', `${warbond.id} p${p.number}: layout confirmed`);
@@ -330,7 +348,7 @@ ok(!mappingText.includes('\r'), 'item image mapping uses LF');
 ok(mappingText.includes('CC BY-NC-SA 4.0') && mappingText.includes('Trimmed, resized, WebP') && mappingText.includes('SVGs: original bytes'), 'image license, raster modifications and original SVG reuse are recorded');
 
 // --- Board rendering: CSS grid spans, links, unconfirmed markers, English -------------------------
-const { pageBlock, tile } = await import('../dist/ui/views/warbond-sheet.js');
+const { pageBlock, tile, detailContent } = await import('../dist/ui/views/warbond-sheet.js');
 const { setLang, addEnglish } = await import('../dist/core/i18n.js');
 // Before loading dictionaries, L() must still choose the current language on every render.
 const unknownItem = { name: 'Unknown', kind: 'other', cost: null, costStatus: UNCONFIRMED };
@@ -339,6 +357,8 @@ for (const [language, marker] of [['en', 'Unconfirmed'], ['ko', '미확인'], ['
   ok(String(tile(unknownItem, warbonds[0].id)).includes(`>${marker}</span>`), `${language}: unconfirmed text follows language switches without a dictionary`);
 }
 const cardsHtml = String(listContent());
+eq(cardsHtml.match(/출시 예정 · /g)?.length ?? 0, warbonds.filter(w => w.unreleased).length, 'only unreleased cards show a planned date');
+for (const bond of warbonds) eq(String(detailContent(bond)).includes('출시 예정일'), !!bond.unreleased, bond.id + ': planned release in detail');
 ok(!cardsHtml.includes('srcset=') && [...cardsHtml.matchAll(/<img\b[^>]*>/g)].every(([img]) => img.includes('loading="lazy"')), 'cards use one image file and lazy loading');
 const tilesOf = text => [...text.matchAll(/<li class="wb-tile"([^>]*)>([\s\S]*?)<\/li>/g)];
 // Exercise SVG rendering before the network refresh fills the real SVG mapping.
@@ -361,7 +381,9 @@ for (const warbond of warbonds) for (const p of warbond.pages) {
     const [, attrs, body] = tiles[index];
     if (p.layoutStatus === 'confirmed') ok(attrs.includes(`style="grid-column: ${item.col} / span ${item.colspan}; grid-row: ${item.row} / span ${item.rowspan}"`), `${warbond.id} p${p.number} ${item.name}: placed with grid spans`);
     // A weapon whose gear picture is its game model's render shows that picture instead (warbond-sheet.js tile).
-    const image = item.ref?.view === 'gear' && weaponImages[item.ref.id]?.game ? weaponImages[item.ref.id] : warbondItemImages[item.image];
+    const image = item.kind === 'booster' ? boosters.find(b => b.en === item.name)?.icon
+      : item.ref?.view === 'gear' && weaponImages[item.ref.id]?.game ? weaponImages[item.ref.id] : warbondItemImages[item.image];
+    if (item.kind === 'booster') ok(image?.src, `${item.name}: linked to its own booster icon`);
     ok(image ? body.includes(`src="${image.src}"`) && body.includes('loading="lazy"') && !body.includes('srcset=') : !body.includes('wb-tile-img') && attrs.includes('data-no-image'), `${warbond.id} p${p.number} ${item.name}: single lazy image or name-only tile`);
     // Armor tiles open the armor set from the same warbond with the same official name.
     const armor = item.kind === 'armor' ? armors.find(a => a.source.warbondId === warbond.id && a.en === item.name.replace(/ Armor$/, '')) : null;
@@ -377,10 +399,20 @@ for (const warbond of warbonds) for (const p of warbond.pages) {
 }
 // A cost the warbond page disagrees on is settled by the item's own page (scripts/warbond-resolve.mjs).
 {
-  const { itemPageFacts } = await import('./warbond-resolve.mjs');
+  const { itemPageFacts, itemPageConflicts, disputed: disputesOf } = await import('./warbond-resolve.mjs');
   const itemPages = JSON.parse(await readFile(new URL('db/source/wiki_warbond_item_pages.json', root), 'utf8')).pages;
   const settledTiles = warbonds.flatMap(w => w.pages.flatMap(p => p.items.map(item => ({ w, p, item })))).filter(t => t.item.costSource);
-  ok(settledTiles.length >= 7, 'the item pages settle the disputed warbond tiles');
+  const disputed = warbonds.flatMap(w => w.pages.flatMap(p => p.items.filter(i => i.costStatus !== 'confirmed' && !w.unreleased)));
+  eq(disputed, [], 'every released reward cost has supporting evidence');
+  const expected = [];
+  for (const [title, page] of Object.entries(snapshot.pages)) {
+    const parsed = parseWarbondPage(page.wikitext, title);
+    eq(itemPageConflicts(parsed, itemPages), [], `${title}: check the item page before accepting an updated price`);
+    if (!parsed.unreleased) for (const { page: p, item } of disputesOf(parsed)) expected.push([parsed.name, p.number, item.name].join('/'));
+  }
+  eq(settledTiles.map(({ w, p, item }) => [w.en, p.number, item.name].join('/')).sort(), expected.sort(), 'every disputed price has an individual source on its own tile');
+  const changed = { pages: [{ number: 1, items: [{ name: 'TG-8 Sharpshooter', type: 'Helmet', cost: 39 }] }] };
+  eq(itemPageConflicts(changed, { 'TG-8 Sharpshooter': { text: '|helmet_cost={{Currency|Medal|30}}' } })[0].own.cost, 30);
   for (const { w, p, item } of settledTiles) {
     const own = itemPages[item.costSource.page];
     ok(own && own.revision === item.costSource.revision && itemPageFacts(item, own.text)?.cost === item.cost && item.costStatus === 'confirmed', `${w.id} p${p.number} ${item.name}: cost ${item.cost} is what its own page says (run fetch-warbond-item-pages and build-warbonds)`);

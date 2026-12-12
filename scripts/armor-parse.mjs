@@ -80,6 +80,10 @@ export function parsePassivePage(wikitext, title) {
     title,
     order: integer(named.order),
     icon: pageName(named.image, title) || null,
-    effects: effectLines(named.description),
+    // The two passives share one game string in both languages. The wiki
+    // adds "the" on Kinetic Displacement Mitigation only. Keep one dictionary key.
+    effects: effectLines(named.description).map(line => line.replace(
+      /^Gives the wearer a 50% chance to avoid grievous limb injury\.$/,
+      'Gives wearer a 50% chance to avoid grievous limb injury.')),
   };
 }

@@ -21,7 +21,8 @@ const members = (await get({ action: 'query', list: 'categorymembers', cmtitle: 
 await sleep(1500);
 const { query } = await get({ action: 'query', prop: 'revisions', rvprop: 'ids|timestamp|content', rvslots: 'main', titles: members.join('|') });
 const out = { source: API, category: 'Category:Boosters', retrievedAt: new Date().toISOString().slice(0, 10), boosters: {} };
-await mkdir(new URL('../dist/assets/boosters/', import.meta.url), { recursive: true });
+const icons = new Map();
+if (!members.length || query.pages.length !== members.length) throw new Error('Incomplete booster list');
 for (const page of query.pages.sort((a, b) => a.title.localeCompare(b.title))) {
   const revision = page.revisions[0];
   const text = revision.slots.main.content;
@@ -33,12 +34,15 @@ for (const page of query.pages.sort((a, b) => a.title.localeCompare(b.title))) {
   const bytes = Buffer.from(await res.arrayBuffer());
   validateSvg(bytes, { name: image });
   const file = `${slug(page.title)}.svg`;
-  await writeFile(new URL(`../dist/assets/boosters/${file}`, import.meta.url), bytes);
+  if (icons.has(file)) throw new Error(`Duplicate booster icon: ${file}`);
+  icons.set(file, bytes);
   out.boosters[slug(page.title)] = {
     title: page.title, revision: revision.revid, timestamp: revision.timestamp, text,
     icon: { file, title: image, source: `https://helldivers.wiki.gg/wiki/File:${image.replaceAll(' ', '_')}`, sha256: createHash('sha256').update(bytes).digest('hex') },
   };
   console.log(page.title, revision.revid);
 }
+await mkdir(new URL('../dist/assets/boosters/', import.meta.url), { recursive: true });
+for (const [file, bytes] of icons) await writeFile(new URL(`../dist/assets/boosters/${file}`, import.meta.url), bytes);
 await writeFile(new URL('../db/source/wiki_boosters.json', import.meta.url), JSON.stringify(out, null, 1) + '\n');
 console.log(`${Object.keys(out.boosters).length} boosters`);

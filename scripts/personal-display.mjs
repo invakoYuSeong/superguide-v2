@@ -32,7 +32,7 @@ export function variantDisplayName(weapon, variant, index) {
     'beam-las-5-scythe-b': '표준 방열판 광선', 'beam-las-22-rapid-heatsink-b': '급속 방열판 광선',
     'projectile-las-22-overheat-p': '과열 폭발 · 표준 방열판', 'projectile-las-22-overheat-rapid-p': '과열 폭발 · 급속 방열판',
   })[variant.id] ?? '기본 사격';
-  if (weapon.id === 'hive') return variant.id === 'explosion-be-3-hive-missile-e' ? '초소형 미사일 1발' : '본체 폭발';
+  if (weapon.id === 'hive') return variant.id === 'micro-missile' ? '초소형 미사일 1발' : '본체 폭발';
   if (weapon.id === 'halt') return variant.id === 'projectile-sg-20-p1' ? '기절탄' : '플레셰트탄';
   if (variant.delivery === 'explosion') return weapon.id === 'breacher' ? '지연 폭발' : '폭발';
   if (variant.delivery === 'spray') return '화염 분사';
@@ -272,26 +272,18 @@ export const MEASURED = {
   // (user decision 2026-12-02).
 };
 
-// Game 8.0.0 values from the game data sheet (db/source/game_sheets/weapons.json, build 26926980) where the wiki still
-// has the old ones (user decision 2026-12-09): the Peacemaker's durable damage (standard_pistol 20 -> 32) and the
-// Senator's spare rounds (revolver_pistol 40 -> 42). On the site only, in the calculation too (db/weapons.js keeps the wiki).
-// Also the StA-11's round (smg_helghast: 9x20mm Full Metal Jacket, 320 -> 375 m/s, its damage unchanged), the game sheet's
-// record in dist/data/ballistics.js (StA-11_P, scripts/build-ballistics.mjs), as the patch notes left it out.
+// Game sheet supplements for fields the wiki still leaves empty. The Peacemaker, Senator and StA-11
+// now match the game sheet in wiki datamine r144134, so they no longer need overrides.
 export const GAME_VALUES = {
-  peacemaker: { durable: 32 },
-  senator: { spareRounds: 42 },
-  'smg-sta-11': { record: 'StA-11_P' },
-  // Game 8.0.0 weapons with no wiki numbers yet (user request 2026-12-09): the game sheet's (db/source/game_sheets/
-  // weapons.json, the HF catalog for the Hive). The wiki datamine now has the Shear's and the Hive's attacks (picked in
-  // 2026-12-10, revision 143864); what its infobox still leaves empty stays the sheet's. Shear: 4 s to overheat with the
-  // standard heat sink, and its beam burns as the Scythe's. Lasgun: a 40 / 10 / AP 4 beam per shot, 55 shots to
+  // The Shear and Hive have datamined attacks. For the rest use weapons.json and the HF catalog.
+  // Shear: 4 s to overheat with the standard heat sink. Lasgun: a 40 / 10 / AP 4 beam per shot, 55 shots to
   // overheat, no heat sinks. Hive: a 2-second fuse.
   // The game sheet (build 27243501) also gives the warm-up before a beam fires (열.예열.예열_초, 100 charge at 300 a
   // second; user decision 2026-12-12 to use the sheet's warm-ups), where the wiki page names none.
   shear: { dot: { element: 'fire', perSecond: 100, duration: null, raw: null }, heatCapacity: { seconds: 4, shots: null, raw: '4s' }, warmUp: 0.33 },
   // Its fire rate, 800 a minute (빔.분당_발사), and 55 shots to overheat in 4.12 s (열.과열까지_초) from the game sheet
   // (build 27243501; user decision 2026-12-12).
-  lasgun: { direct: 40, durable: 10, ap: 4, apAll: [4, 4, 4, 0], demolition: 10, stun: 10, push: 10, delivery: 'beam', unit: '광선 1발', ergonomics: 65, sway: 1,
+  lasgun: { beams: 1, direct: 40, durable: 10, ap: 4, apAll: [4, 4, 4, 0], demolition: 10, stun: 10, push: 10, delivery: 'beam', unit: '광선 1발', ergonomics: 65, sway: 1,
     fireModes: ['automatic'], heatCapacity: { seconds: 4.12, shots: 55, raw: '4.12s (55)' }, rpm: 800 },
   // The Scythe's warm-up is the game sheet's 0.25 s, not the wiki's 0.3 s (user decision 2026-12-12).
   scythe: { warmUp: 0.25 },
@@ -347,33 +339,33 @@ export function playerDetails(weapon, box) {
   if (weapon.category === 'throwable' && fuse.fuseType === null) playerNotes.push('신관 작동 방식은 아직 확인하지 못했습니다.');
   // The Hive's micro missiles are counted as bomblets, with their own note (personal-profiles.mjs).
   if (weapon.shrapnelCount > 0 && weapon.id !== 'hive') playerNotes.push('기본은 파편의 20%를 반올림한 개수가 같은 부위에 맞는다고 가정합니다. 명중률을 바꿔 다시 계산할 수 있으며, 파편 0개를 고르면 파편 피해는 제외합니다.');
-  if (weapon.pellets > 1) playerNotes.push('표시 피해는 펠릿 한 개 기준입니다. 기본 계산은 펠릿이 모두 맞는다고 가정하며, 명중률을 낮춰 다시 계산할 수 있습니다.');
-  // G-31 Arc page rev 140502: damage '100 (x10)' in the infobox, and it lets out arcs 'a total of 5 times', bouncing
-  // each time. The page does not say whether the x10 is per bounce or for the whole grenade, so neither is assumed.
-  // The Hive: its body's blast lets out 6 micro missiles (datamine BE-3 HIVE_E shrapnel BE-3 HIVE MISSILE_E, 6 of them).
+  if (weapon.pellets > 1) playerNotes.push('표시 피해는 펠릿 한 개 기준입니다. 기본 명중률은 50%이고, 한 발의 펠릿 수에 명중률을 곱한 뒤 반올림합니다.');
+  // The Hive's body releases six micro missiles (BE-3 HIVE_E shrapnel BE-3 HIVE MISSILE_P).
   if (weapon.id === 'hive') playerNotes.push('표시 피해는 2초 뒤 몸통이 터지는 폭발입니다. 이때 초소형 미사일 6발이 나와 스스로 적을 쫓아가 터집니다.');
   // The Shear: the wiki page says its damage and heat depend on the magazine attachment.
   if (weapon.id === 'shear') playerNotes.push('피해와 발열은 탄창 부착물(표준 방열판, 급속 방열판, 고용량 방열판)에 따라 달라집니다. 완전히 과열되면 강력한 에너지 폭발을 내뿜은 뒤 방열판을 갈아야 합니다.');
   // The Immolation: G-8 page, Tactical Information: unlike most grenades, throwing it drops a carried SSSD Hard Drive (user
   // request 2026-12-11; the user sees the same with other carried items, and no other throwable page says so).
   if (weapon.id === 'immolation') playerNotes.push('다른 투척 무기와 달리, 던지면 손에 들고 있던 SSSD 하드 드라이브 같은 운반 물품을 떨어뜨립니다.');
-  if (weapon.id === 'arc') playerNotes.push('피해는 아크 1개당 100(x10)입니다. 던지면 땅에 잠시 머문 뒤, 작은 범위에서 튕기며 아크를 모두 5번 내뿜습니다.');
+  if (weapon.id === 'arc') playerNotes.push('아크 한 줄기의 피해는 100입니다. 적 대응에서는 명중한 아크 수를 최대 10줄기까지 고를 수 있습니다.');
   if (weapon.id === 'blitzer') playerNotes.push('표시 피해는 아크 한 줄기 기준입니다. 기본은 다섯 줄기가 같은 부위에 모두 맞는다고 가정하며, 명중률을 낮춰 다시 계산할 수 있습니다. 실제로 모두 맞는다는 보장은 없습니다.');
-  if ([weapon, ...weapon.variants].some(attack => attack.delivery === 'spray')) playerNotes.push('화염 분사는 불길에 닿은 시간에 따라 피해가 달라져 정확한 처치 탄수를 계산하지 않습니다.');
-  if (weapon.delivery === 'beam') playerNotes.push(weapon.damageKind === 'dps'
-    ? '표시 피해는 빔이 1초 동안 닿는 기준입니다. 한 발의 피해나 처치 탄수로 환산하지 않습니다.'
-    : '빔의 피해가 적용되는 시간이 확인되지 않아 처치 탄수로 환산하지 않습니다.');
-  if (weapon.charge) playerNotes.push('충전별 최종 피해가 모두 확인되지 않았습니다. 아래 피해를 확정된 충전 사격 피해로 보거나 더하지 마세요.');
-  if (weapon.id === 'double-edge-sickle') playerNotes.push('열에 따라 피해가 달라집니다. 열 상태가 바뀌는 조건을 확인하지 못해 처치 탄수는 계산하지 않습니다.');
-  if (weapon.dot?.raw) playerNotes.push('불붙거나 가스에 노출된 뒤 이어지는 지속 피해는 처치 탄수에 더하지 않습니다.');
+  if (weapon.id !== 'stoker' && weapon.delivery === 'spray') playerNotes.push('화염방사기는 같은 부위에 불길이 계속 닿을 때 처치까지 걸리는 시간을 초 단위로 계산합니다.');
+  if (weapon.id === 'shear') playerNotes.push('적 대응은 급속 방열판 기준입니다. 과열까지 비춘 광선과 그때의 폭발을 합쳐 한 발로 셉니다.');
+  else if (weapon.delivery === 'beam' && weapon.damageKind === 'dps') playerNotes.push('표시 피해는 같은 부위에 광선이 1초 동안 닿을 때의 값입니다. 적 대응에서는 처치에 걸리는 시간을 초 단위로 계산합니다.');
+  else if (weapon.id === 'trident') playerNotes.push('한 발에 광선 6줄기가 나갑니다. 기본 명중률은 50%로, 같은 부위에 3줄기가 맞는다고 가정합니다.');
+  else if (weapon.id === 'lasgun') playerNotes.push('광선 한 줄기를 한 발로 계산합니다. 출시 전 게임 자료 기준이며 실제 임무에서는 아직 확인하지 못했습니다.');
+  if (weapon.id === 'accelerator-rifle') playerNotes.push('충전해도 피해가 같아 적 대응에서는 한 가지 사격으로 계산합니다.');
+  else if (weapon.charge) playerNotes.push('충전 없이 쐈을 때와 완전히 충전했을 때를 따로 계산합니다. 두 피해를 합산하지 않습니다.');
+  if (weapon.id === 'double-edge-sickle') playerNotes.push('열에 따라 피해와 관통이 달라집니다. 최고 관통 단계로 바뀌는 시점이 자료마다 달라 처치 탄수 계산은 보류했습니다.');
+  if (weapon.id === 'thermite') playerNotes.push('달라붙은 뒤 타는 피해는 폭발과 별도로 본체 체력에 더합니다.');
   if (weapon.linkedAttacks.length) playerNotes.push(({
     arbitrator: '주 총열과 하부 산탄총을 전환해 사용합니다. 두 공격의 피해는 합산하지 않습니다.',
     'one-two': '주 총열과 하부 유탄 발사기를 전환해 사용합니다. 탄약과 처치 탄수는 따로 계산합니다.',
-    stoker: '주 총열과 하부 화염방사기를 전환해 사용합니다. 화염방사 모드의 처치 탄수는 계산하지 않습니다.',
+    stoker: '주 총열은 발수로, 하부 화염방사기는 같은 부위에 불길이 닿는 시간으로 계산합니다.',
   })[weapon.id] || '하부 부착 무기로 전환할 수 있습니다. 두 공격의 피해는 합산하지 않습니다.');
   if (weapon.id === 'halt') playerNotes.push('플레셰트탄과 기절탄은 각각 별도 탄창에 담습니다.');
-  if (weapon.id === 'breacher') playerNotes.push('사격 모드는 하나입니다. 처치 탄수는 직격과 붙은 뒤의 지연 폭발을 함께 반영하며, 지속 피해는 포함하지 않습니다.');
-  if (weapon.id === 'pyrotech') playerNotes.push('처치 탄수는 첫 폭발만 반영합니다. 남은 불길의 지속 피해는 포함하지 않습니다.');
+  if (weapon.id === 'breacher') playerNotes.push('한 발의 직격과 지연 폭발, 탄이 붙은 뒤의 화상 피해를 함께 계산합니다.');
+  if (weapon.id === 'pyrotech') playerNotes.push('불꽃이 튀는 동안의 화상과 그 뒤의 폭발, 남은 불길까지 반영합니다. 적이 불길에 계속 머무는 경우를 가정합니다.');
   if (weapon.variants.some(v => v.delivery === 'projectile' && !v.id.startsWith('shrapnel')) && ['missile-pistol', 'warrant'].includes(weapon.id)) playerNotes.push('유도와 비유도를 전환할 수 있습니다. 처치 탄수는 비유도 사격 기준입니다.');
   if (CAUTIONS[weapon.id]) playerNotes.push(...[CAUTIONS[weapon.id]].flat());
   // Found in play, not on the wiki (user's play experience 2026-11-26): it hits a Grounded Warp Ship from about 400 m.

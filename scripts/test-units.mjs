@@ -186,6 +186,8 @@ const route = parseRoute('#/enemy/charger?w=autocannon&m=aphet');
 ok(route.view === 'enemy' && route.id === 'charger' && route.query.w === 'autocannon' && route.query.m === 'aphet', 'parse route');
 ok(formatRoute(route) === '#/enemy/charger?w=autocannon&m=aphet', 'format round-trips');
 ok(parseRoute('#combat').view === 'enemy' && parseRoute('#catalog').view === 'arsenal', 'old-site hashes still work');
+ok(['#constructor', '#toString', '#__proto__'].every(hash => parseRoute(hash).view === 'warbonds'), 'unknown hashes cannot resolve to inherited names');
+ok(parseRoute('#/gear?q=what?&cat=secondary').query.cat === 'secondary' && parseRoute('#/gear?q=what?').query.q === 'what?', 'only the first question mark separates the hash query');
 ok(parseRoute('').view === 'warbonds' && parseRoute('#/nowhere').view === 'warbonds' && formatRoute(parseRoute('')) === '#/warbonds', 'empty and unknown routes open the warbond main page');
 for (const hash of ['#/arsenal', '#/arsenal/eagle-500kg?c=eagle', '#/gear/liberator?cat=primary', '#/gear?tab=loadout&p=liberator', '#/enemy/charger?w=autocannon', '#/demolition?s=spore-spewer', '#/factions/predator-strain', '#/warbonds/cutting-edge?t=premium']) {
   ok(formatRoute(parseRoute(hash)) === hash, `existing link keeps its screen: ${hash}`);
@@ -197,6 +199,8 @@ ok(formatRoute({ view: 'arsenal', query: { q: '', c: null } }) === '#/arsenal', 
 const { html, raw } = await import('../dist/ui/dom.js');
 ok(String(html`<p>${'<img onerror=x>'}</p>`) === '<p>&lt;img onerror=x&gt;</p>', 'data text is escaped');
 ok(String(html`<p>${raw('<b>')}${['a', html`<i>${'&'}</i>`]}</p>`) === '<p><b>a<i>&amp;</i></p>', 'nested templates stay markup');
+ok(String(html`<button aria-pressed="${false}" aria-expanded="${true}">${false}</button>`) === '<button aria-pressed="false" aria-expanded="true"></button>', 'ARIA keeps a false state, while conditional content stays hidden');
+ok(String(html`<option aria-selected="${false}" ${false && 'selected'}>x</option>`) === '<option aria-selected="false" >x</option>', 'false does not add a boolean HTML attribute');
 ok(josa('헐크', ['과', '와']) === '헐크와' && josa('살점', ['을', '를']) === '살점을', 'Korean particles');
 
 // --- Analytics: only the published sites, each to its own GA4 property ---------------
@@ -217,6 +221,8 @@ for (const url of ['http://localhost:4173/', 'https://modocracy.github.io/superg
 const sources = await readSources();
 const { files, versions } = versionFiles(sources);
 ok(localReferences('index.html', sources.get('index.html')).includes('ui/main.js'), 'index loads ui/main.js');
+const searchTrigger = sources.get('index.html').match(/<button[^>]*data-action="palette"[^>]*>/)?.[0] || '';
+ok(searchTrigger.includes('aria-label="통합 검색"') && searchTrigger.includes('data-en-label="Search everything"'), 'search keeps an accessible name when narrow layouts hide its text');
 const urls = new Map();
 for (const [file, text] of files) for (const match of text.matchAll(/(['"])(\.{1,2}\/[\w./-]+\.(?:js|css))(\?v=[0-9a-f]{12})?\1/g)) {
   ok(match[3], `${file}: unversioned ${match[2]}`);

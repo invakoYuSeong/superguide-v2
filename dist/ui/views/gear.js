@@ -97,7 +97,7 @@ export function gearStats(w) {
     ? { label: L('지속 피해', 'Damage/s'), text: num(w.direct), unit: '/s', caption: L('광선 초당', 'Beam per second') }
     : w.direct != null
     ? { label: L('피해', 'Damage'), text: w.pellets > 1 ? `${num(w.direct)}×${w.pellets}` : num(w.direct), caption: w.pellets > 1 ? L(`펠릿 ${w.pellets}개`, `${w.pellets} pellets`) : w.splash ? L(`+ 폭발 ${num(w.splash)}`, `+ ${num(w.splash)} blast`) : hitKind(w) === 'arc' ? L('아크 1개', 'Per arc') : L('한 발', 'Per shot') }
-    : w.splash != null ? { label: L('폭발 피해', 'Blast damage'), text: num(w.splash), caption: w.shrapnelCount ? L(`+ 파편 ${w.shrapnelCount}개`, `+ ${w.shrapnelCount} fragments`) : w.innerRadius != null ? L(`반경 ${num(w.innerRadius)}m`, `${num(w.innerRadius)} m radius`) : L('중심부 최대', 'Max at center') }
+    : w.splash != null ? { label: L('폭발 피해', 'Blast damage'), text: num(w.splash), caption: w.id === 'hive' ? L(`+ 초소형 미사일 ${w.shrapnelCount}발`, `+ ${w.shrapnelCount} micro missiles`) : w.shrapnelCount ? L(`+ 파편 ${w.shrapnelCount}개`, `+ ${w.shrapnelCount} fragments`) : w.innerRadius != null ? L(`반경 ${num(w.innerRadius)}m`, `${num(w.innerRadius)} m radius`) : L('중심부 최대', 'Max at center') }
     : w.dot?.perSecond != null ? { label: L('지속 피해', 'Damage/s'), text: num(w.dot.perSecond), unit: '/s', caption: ELEMENTS[w.dot.element] || '' }
     : { label: L('피해', 'Damage'), ...dim(isUtility(w) ? L('없음', 'None') : L('미확인', 'Unverified')), caption: isUtility(w) ? L('지원용', 'Utility') : '' };
   const ap = apText(w);
@@ -237,7 +237,12 @@ function bestErgonomics(w, base) {
     if (part) (slots.get(part.slot) ?? slots.set(part.slot, []).get(part.slot)).push({ ...it, e: part.effects?.ergonomics ?? 0 });
   }
   let best = base;
-  for (const list of slots.values()) best += Math.max(...list.map(it => it.e)) - (list.find(it => it.level === 1 && it.cost === 0)?.e ?? 0);
+  for (const list of slots.values()) {
+    // A fixed part already contributes to the game screen's base ergonomics.
+    if (list.some(it => it.builtIn)) continue;
+    const current = list.find(it => it.level === 1 && it.cost === 0);
+    if (current) best += Math.max(...list.map(it => it.e)) - current.e;
+  }
   return best;
 }
 
@@ -292,9 +297,10 @@ function detailRows(w) {
   const extra = after => (w.extraStats ?? []).filter(cell => cell.after === after && cell.label !== '반동')
     .forEach(cell => add(cell.label, typeof cell.value === 'number' ? num(cell.value) : cell.value, lang === 'en' ? UNIT_EN[cell.unit] ?? cell.unit : cell.unit, cell.caption));
   if (apOf(w) != null) add(tipLabel(L('관통', 'Penetration'), AP_NOTE), apText(w), '', apBandOf({ ap: apOf(w) })?.name);
-  // The Hive's blast lets out homing micro missiles, not fragments (datamine BE-3 HIVE MISSILE_E).
-  const missile = w.id === 'hive' && w.variants?.find(v => v.id === 'explosion-be-3-hive-missile-e');
-  if (missile) add(L('초소형 미사일', 'Micro missiles'), num(w.shrapnelCount), L('발', ''), L(`1발당 폭발 피해 ${num(missile.splash)} · AP ${missile.splashAp}`, `${num(missile.splash)} explosive damage each · AP ${missile.splashAp}`));
+  const missile = w.id === 'hive' && w.variants?.find(v => v.id === 'micro-missile');
+  if (missile) add(L('초소형 미사일', 'Micro missiles'), num(w.shrapnelCount), L('발', ''),
+    L(`1발당 직격 ${num(missile.direct)} (AP ${missile.ap}) · 폭발 ${num(missile.splash)} (AP ${missile.splashAp})`,
+      `Each deals ${num(missile.direct)} impact (AP ${missile.ap}) and ${num(missile.splash)} blast damage (AP ${missile.splashAp})`));
   else if (w.shrapnelCount) add(L('파편', 'Fragments'), num(w.shrapnelCount), L('개', ''), L('폭발 1회당 · 다 맞지는 않음', 'Per explosion · not all of them hit'));
   extra('damage');
   // A flame spray's wiki damage is its spray (above), so its burn is the Fire status instead.
@@ -733,6 +739,7 @@ function loadoutHref(patch) {
 let loadoutUi = null;
 async function renderLoadout() {
   const panel = $('#gear-loadout', root);
+  const route = ctx.route;
   if (!loadoutUi) {
     render(panel, html`<p class="faint" style="padding:24px 0">${L('로드아웃 점검 도구를 불러오는 중…', 'Loading the loadout check…')}</p>`);
     loadoutUi = Promise.all([
@@ -742,19 +749,37 @@ async function renderLoadout() {
     ]).then(([m]) => m, error => { loadoutUi = null; throw error; });
   }
   const module = await loadoutUi;
-  if (state.tab !== 'loadout') return;
-  module.renderLoadout(panel, { ctx, loadout, onChange: () => { syncUrl(); renderLoadout(); }, showDetail: showLoadoutDetail, showWarbond: showLoadoutWarbond });
+  if (!loadoutShown() || !panel.isConnected) return;
+  await module.renderLoadout(panel, { ctx, loadout, onChange: () => { syncUrl(); showTab(); }, showDetail: showLoadoutDetail, showWarbond: showLoadoutWarbond });
+  if (!loadoutShown() || !panel.isConnected || ctx.route !== route || route.query.tab !== 'loadout') return;
+  // Share the four slots the panel actually accepted, including any gaps.
+  const clean = loadoutQuery();
+  if (Object.keys(clean).some(k => route.query[k] && route.query[k] !== clean[k])) syncUrl();
 }
+const loadoutShown = () => document.body.dataset.view === 'gear' && state.tab === 'loadout';
 // The loadout check's warbond chips (user request 2026-12-08): the warbond's detail, as the warbond tab shows it, opens
 // in the sheet with no page change, and a gear tile in it opens that gear's detail there too (showLoadoutDetail).
 let warbondClicksBound = false;
-async function showLoadoutWarbond(id) {
-  const gen = ++detailGen;
+let detailGen = 0;
+function preview(loader) {
+  return async id => {
+    const gen = ++detailGen;
+    // Keep a late response from reopening a dismissed warbond or replacing a new picker.
+    const previous = $('#sheet[open] .lo-warbond-sheet');
+    const active = () => gen === detailGen && loadoutShown() && (previous ? previous.isConnected && $('#sheet').open : !$('#sheet').open);
+    try { await loader(id, active); }
+    catch (error) {
+      console.error(error);
+      if (active()) ctx.toast(L('상세 정보를 불러오지 못했습니다. 다시 시도해 주세요.', 'Could not load details. Please try again.'));
+    }
+  };
+}
+const showLoadoutWarbond = preview(async (id, active) => {
   const [mod, { warbonds }] = await Promise.all([import('./warbond-sheet.js'), import('../../data/warbonds.js'),
     lang === 'en' ? import('../../i18n/en-loader.js').then(m => m.loadEnglishFor('warbond-sheet')) : null]);
   const warbond = warbonds.find(item => item.id === id);
-  if (!warbond || gen !== detailGen || state.tab !== 'loadout') return;
-  ctx.openSheet(html`<div class="lo-warbond-sheet">${mod.detailContent(warbond)}</div>`, { wide: true, label: `${T(warbond.name)} ${L('상세', 'details')}` });
+  if (!warbond || !active()) return;
+  ctx.openSheet(html`<div class="lo-warbond-sheet">${mod.detailContent(warbond)}</div>`, { wide: true, transient: true, label: `${T(warbond.name)} ${L('상세', 'details')}` });
   if (warbondClicksBound) return;
   warbondClicksBound = true;
   $('#sheet').addEventListener('click', event => {
@@ -763,15 +788,13 @@ async function showLoadoutWarbond(id) {
     event.preventDefault();
     showLoadoutDetail(link.dataset.wbItem.split('/')[1]);
   });
-}
+});
 // The loadout check's Details button (user request 2026-12-08): the item's detail opens in the sheet over the loadout,
 // with no page change; a stratagem's comes from the stratagem view, as the warbond sheet does it.
-let detailGen = 0;
-async function showLoadoutDetail(id) {
-  const gen = ++detailGen;
+const showLoadoutDetail = preview(async (id, active) => {
   const w = weaponById.get(id);
   if (w) {
-    ctx.openSheet(weaponDetail(w, { variant: '' }), { label: `${T(displayName(w))} ${L('상세', 'details')}` });
+    ctx.openSheet(weaponDetail(w, { variant: '' }), { transient: true, label: `${T(displayName(w))} ${L('상세', 'details')}` });
     return;
   }
   // Armor (the loadout's armor slot): the armor tab's detail.
@@ -779,18 +802,18 @@ async function showLoadoutDetail(id) {
   const armor = armors.find(item => item.id === id);
   if (armor) {
     const [{ armorDetail }] = await Promise.all([import('./gear-armor.js'), lang === 'en' ? import('../../i18n/en-loader.js').then(m => m.loadEnglishFor('gear-armor')) : null]);
-    if (gen !== detailGen || state.tab !== 'loadout') return;
+    if (!active()) return;
     const header = html`<div class="sheet-top"><span>${L('방어구', 'Armor')} · ${L('상세', 'Details')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>`;
-    ctx.openSheet(armorDetail(armor, { header, inGear: true }), { label: `${L(armor.name, armor.en)} ${L('상세', 'details')}` });
+    ctx.openSheet(armorDetail(armor, { header, inGear: true }), { transient: true, label: `${L(armor.name, armor.en)} ${L('상세', 'details')}` });
     return;
   }
   const [{ stratagemDetail, loadDemolition }, { stratagemById }] = await Promise.all([import('./arsenal.js'), import('../../core/catalog.js'),
     lang === 'en' ? import('../../i18n/en-loader.js').then(m => m.loadEnglishFor('arsenal')) : null]);
   const item = stratagemById.get(id);
   const profiles = await loadDemolition();
-  if (!item || gen !== detailGen || state.tab !== 'loadout') return;
-  ctx.openSheet(stratagemDetail(item, { variant: '', compare: false, demolition: Object.hasOwn(profiles, id), force: profiles[id] }), { label: `${T(item.name)} ${L('상세', 'details')}` });
-}
+  if (!item || !active()) return;
+  ctx.openSheet(stratagemDetail(item, { variant: '', compare: false, demolition: Object.hasOwn(profiles, id), force: profiles[id] }), { transient: true, label: `${T(item.name)} ${L('상세', 'details')}` });
+});
 
 // --- Armor -------------------------------------------------------------------------
 const armor = { weight: '', passive: '', focus: '', detail: '', q: '' };
@@ -809,23 +832,23 @@ async function renderArmor() {
     ]).then(([m]) => m, error => { armorUi = null; throw error; });
   }
   const module = await armorUi;
-  if (!armorShown()) return;
+  if (!armorShown() || !panel.isConnected) return;
   const { armors, armorPassives } = await import('../../data/armor.js');
-  if (!armorShown()) return;
+  if (!armorShown() || !panel.isConnected) return;
   setTally(L(`방어구 ${armors.length}종 · 패시브 ${armorPassives.length}종`, `${armors.length} armor sets · ${armorPassives.length} passives`));
   // The address is saved after the render, which lets go of passives the new weight lacks.
-  module.renderArmor(panel, { state: armor, onChange: () => renderArmor().then(syncUrl), onOpen: id => { armor.detail = id; syncUrl(); openArmor(); } });
+  module.renderArmor(panel, { state: armor, onChange: () => renderArmor().then(() => { if (armorShown() && panel.isConnected) syncUrl(); }), onOpen: id => { armor.detail = id; syncUrl(); openArmor(true); } });
   if (armor.detail) openArmor();
 }
 // An armor set's details in the side sheet, like a weapon or stratagem (#/gear?tab=armor&d=<armor>).
-async function openArmor() {
+async function openArmor(transient = false) {
   const module = await armorUi;
   const item = module.armorById(armor.detail);
   if (!armorShown()) return;
   if (!item) { armor.detail = ''; return; }
   const header = html`<div class="sheet-top"><span>${L('방어구', 'Armor')} · ${L('상세', 'Details')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>`;
   ctx.openSheet(module.armorDetail(item, { header, inGear: true }), {
-    label: `${T(item.name)} ${L('상세', 'details')}`,
+    transient, label: `${T(item.name)} ${L('상세', 'details')}`,
     onClose: () => { if (armor.detail === item.id) { armor.detail = ''; syncUrl(); } },
   });
 }
@@ -843,8 +866,8 @@ async function renderBoosters() {
     ]).then(([m]) => m, error => { boostersUi = null; throw error; });
   }
   const module = await boostersUi;
-  if (state.tab !== 'boosters') return;
   const { boosters } = await import('../../data/boosters.js');
+  if (state.tab !== 'boosters' || !panel.isConnected || document.body.dataset.view !== 'gear') return;
   setTally(L(`부스터 ${boosters.length}종`, `${boosters.length} boosters`));
   module.renderBoosters(panel, { state: booster });
 }
@@ -865,8 +888,10 @@ const LEDES = {
 // A tab whose module could not load: says so in place of 'Loading…' (the module is fetched again when the tab is picked
 // again).
 const tabFailed = (tab, text) => error => {
-  console.error(error); ctx.toast(text);
-  if (state.tab === tab && document.body.dataset.view === 'gear') render($(`#gear-${tab}`, root), html`<p class="faint" style="padding:24px 0">${L('불러오지 못했습니다. 연결을 확인한 뒤 탭을 다시 눌러 주세요.', 'This could not be loaded. Check your connection and pick the tab again.')}</p>`);
+  console.error(error);
+  if (state.tab !== tab || document.body.dataset.view !== 'gear') return;
+  ctx.toast(text);
+  render($(`#gear-${tab}`, root), html`<p class="faint" style="padding:24px 0">${L('불러오지 못했습니다. 연결을 확인한 뒤 탭을 다시 눌러 주세요.', 'This could not be loaded. Check your connection and pick the tab again.')}</p>`);
 };
 function showTab() {
   for (const button of $$('[data-tab-pick]', root)) button.setAttribute('aria-pressed', String(button.dataset.tabPick === state.tab));
@@ -883,6 +908,7 @@ function showTab() {
 }
 
 export function mount(container, context) {
+  detailGen++;
   root = container; ctx = context;
   bindTips();
   // A fresh visit has no open detail; leaving through a link skips the close handler that clears it.
@@ -916,7 +942,7 @@ export function mount(container, context) {
   root.addEventListener('click', event => {
     const target = event.target.closest('button, a');
     if (!target) return;
-    if (target.dataset.tabPick) { state.tab = target.dataset.tabPick; showTab(); syncUrl(); }
+    if (target.dataset.tabPick) { detailGen++; state.tab = target.dataset.tabPick; showTab(); syncUrl(); }
     else if (target.dataset.cat) { state.cat = target.dataset.cat; state.type = ''; state.hand = false; state.hole = false; state.q = ''; input.value = ''; renderBrowse(); syncUrl(); }
     else if (target.dataset.hand != null) { state.hand = !state.hand; if (target.classList.contains('is-empty')) { state.type = ''; state.hole = false; } renderBrowse(); syncUrl(); }
     else if (target.dataset.hole != null) { state.hole = !state.hole; if (target.classList.contains('is-empty')) { state.type = ''; state.hand = false; } renderBrowse(); syncUrl(); }
@@ -932,6 +958,7 @@ export function mount(container, context) {
 let sheetListener = false;
 
 export function update(route) {
+  detailGen++;
   const q = route.query;
   // The ship module tab moved to the stratagem view: an old link goes there.
   if (q.tab === 'modules') { ctx.go({ view: 'arsenal', query: { tab: 'modules', u: q.u || '' } }, { replace: true }); return; }

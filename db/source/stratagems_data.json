@@ -1,8 +1,8 @@
 {
  "source": "https://helldivers.wiki.gg/wiki/Module:Decodedata-Attacks/stratagems_data.json",
- "revision": 142286,
- "revisionTimestamp": "2026-11-11T10:37:07Z",
- "retrievedAt": "2026-11-19",
+ "revision": 144135,
+ "revisionTimestamp": "2026-12-10T15:02:24Z",
+ "retrievedAt": "2026-12-12",
  "data": {
   "damage": {
    "P5_dm": {
@@ -3033,7 +3033,7 @@
    "LASER SENTRY_B": {
     "damage_id": "LASER SENTRY_B_dm",
     "range": 200,
-    "falloff": 1,
+    "falloff": 0,
     "radius": 0,
     "name": "LASER SENTRY B"
    }
@@ -3792,12 +3792,12 @@
     "id": "MG-206",
     "name": "SWP HEAVY MACHINE GUN",
     "drift": {
-     "x": 20,
-     "y": 30
+     "x": 10,
+     "y": 15
     },
     "climb": {
      "x": 2,
-     "y": 30
+     "y": 15
     },
     "spread": {
      "x": 5,
@@ -3817,8 +3817,8 @@
     ],
     "roundtype": "mags",
     "cap": 100,
-    "magstart": 4,
-    "mags": 4,
+    "magstart": 5,
+    "mags": 5,
     "capplus": 1,
     "supply": 2,
     "rpm": 600,
@@ -5469,7 +5469,7 @@
    },
    "EXPENDABLE NAPALM": {
     "name": "EXPENDABLE NAPALM",
-    "cooldown": 140,
+    "cooldown": 100,
     "uses": 4294967295,
     "health": 200,
     "armor": 0,
@@ -6014,6 +6014,6 @@
     ]
    }
   },
-  "strat_version": "01.007.203"
+  "strat_version": "01.008.001"
  }
 }
