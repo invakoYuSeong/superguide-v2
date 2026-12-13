@@ -14,7 +14,7 @@
   "orbital-cannon": [{ "page": "Neutralize Ground-to-Orbit Defenses", "game": "NEUTRALIZE GROUND-TO-ORBIT DEFENSES", "kind": "main", "max": 6, "patch": "1.008.000" }],
   "command-bunker": [{ "page": "Destroy Command Bunkers", "game": "DESTROY COMMAND BUNKERS", "kind": "main", "max": 6, "patch": "1.008.000" }],
   "fleet-carrier": [{ "page": "Take Down Fleet Carriers", "game": "TAKE DOWN FLEET CARRIERS", "kind": "main", "patch": "1.008.000" }],
-  "fuel-reserve": [{ "page": "Sabotage Supply Bases", "game": "SABOTAGE SUPPLY BASES", "kind": "main", "keyword": "Fuel" }, { "page": "Destroy Fuel Reserves", "game": "DESTROY FUEL RESERVES", "kind": "tactical", "keyword": "Fuel" }],
+  "fuel-reserve": [{ "page": "Sabotage Supply Bases", "game": "SABOTAGE SUPPLY BASES", "kind": "main" }, { "page": "Destroy Fuel Reserves", "game": "DESTROY FUEL RESERVES", "kind": "tactical" }],
   "bio-processor": [{ "page": "Blitz: Destroy Bio-Processors", "game": "DESTROY BIO-PROCESSORS", "kind": "main" }, { "page": "Sabotage Orgo-Plasma Synthesis", "game": "SABOTAGE ORGO-PLASMA SYNTHESIS", "kind": "main" }, { "page": "Enemy Bio-Processors", "game": "ENEMY BIO-PROCESSORS", "kind": "tactical" }],
   "terrorist-memorial": [{ "page": "Erase Terrorist Memorials", "game": "ERASE TERRORIST MEMORIALS", "kind": "tactical" }],
   "transmission-network": [{ "page": "Destroy Transmission Network", "game": "DESTROY TRANSMISSION NETWORK", "kind": "main" }, { "page": "Destroy Transmission Network", "game": "DESTROY TRANSMISSION NETWORK", "kind": "tactical" }],

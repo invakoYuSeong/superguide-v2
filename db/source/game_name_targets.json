@@ -54,6 +54,7 @@
  },
  "structures": {
   "fleet-carrier": { "game": "Fleet Carrier" },
+  "gunship-facility": { "game": "GUNSHIP FACILITY" },
   "fabricator": { "game": "FABRICATOR" },
   "bulk-fabricator": { "game": "BULK FABRICATOR" },
   "aa-emplacement": { "game": "AA EMPLACEMENT" },
@@ -61,6 +62,7 @@
   "dropship-base": { "game": "AUTOMATON DROPSHIP" },
   "warp-gate": { "game": "WARP GATEWAY" },
   "detector": { "game": "DETECTOR TOWER" },
+  "orbital-cannon": { "game": "ORBITAL CANNONS" },
   "terrorist-memorial": { "game": "ERASE TERRORIST MEMORIALS", "part": true },
   "disruptor-psu": { "game": "COGNITIVE DISRUPTOR", "suffix": " 배터리" }
  }
