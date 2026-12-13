@@ -65,7 +65,9 @@ notes = json.loads((source / "시설아이콘.json").read_text(encoding="utf-8")
 # Carrier, the Automaton symbol until then).
 PENDING = set()
 # Icons the user picked after the HD2 list was made, traced from the game texture straight into the site; a rerun keeps
-# them (2026-12-13: the Cooling Tower takes the side objective's own icon, texture 0x3e5ade3ba27a2eb1).
+# them (2026-12-13: the Cooling Tower takes the side objective's own icon, texture 0x3e5ade3ba27a2eb1). The Stockpiled
+# Ammunition's icon (texture 0x841737ebbeeb4c25, the wiki's 'Destroy Stockpiled Ammunition TO Icon', cyan as the Fuel
+# Reserve's) is not on the HD2 list, so this script leaves its entry alone.
 KEEP = {"cooling-tower"}
 if set(notes) - set(COLOURS) or set(COLOURS) - set(notes) - PENDING:
     sys.exit(f"icons differ from the list: {sorted(set(notes) ^ set(COLOURS))}")

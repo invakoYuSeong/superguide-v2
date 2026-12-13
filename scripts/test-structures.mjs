@@ -144,8 +144,6 @@ ok(hit(875) === 0 && hit(500) === 0 && hit(1000) === 1000 && hit(1100) === 1800,
 for (const structure of structures) {
   // A structure with its own pictures (enemy-page render, photo) has its icon checked with them below.
   if (structure.icon) { ok(!pickerStructureImages[structure.id], `${structure.id}: one icon`); continue; }
-  // No game icon or model found for it yet (2026-12-13): the tile shows its name only.
-  if (structure.id === 'ammo-stockpile') { ok(!pickerStructureImages[structure.id], `${structure.id}: no icon yet`); continue; }
   const image = pickerStructureImages[structure.id];
   // Or the game's own UI texture, traced (scripts/tools/structure-icons.py, user decision 2026-12-07).
   ok(image?.src && (image.kind === 'game' ? image.src.endsWith('.svg') : new URL(image.source).hostname === 'helldivers.wiki.gg'), `${structure.id}: icon from the wiki or the game`);

@@ -309,6 +309,15 @@ export const pickerStructureImages = {
     "sha256": "c9fd45574418eaea3049bf9714dee486ae05e54ef82c7cfdd10cf35419f47843",
     "kind": "game"
   },
+  "ammo-stockpile": {
+    "src": "./assets/pickers/structure-ammo-stockpile.svg",
+    "title": "Game UI texture 0x841737ebbeeb4c25",
+    "source": "HD2 game UI texture, traced by the HD2 analysis project",
+    "width": 256,
+    "height": 256,
+    "sha256": "3588be8a815d48634bce9dd41accd44617a2f2206213f32733b70c473ad9dadb",
+    "kind": "game"
+  },
   "cooling-tower": {
     "src": "./assets/pickers/structure-cooling-tower.svg",
     "title": "Game UI texture 0x3e5ade3ba27a2eb1",

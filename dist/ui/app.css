@@ -1109,7 +1109,7 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .structure-tiles { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
 .structure-tiles .tile { grid-template-columns: 48px minmax(0, 1fr); gap: 9px; }
 .structure-tiles .tile img { width: 48px; height: 48px; }
-/* A structure with no picture yet (the Stockpiled Ammunition): its name keeps the text column, the picture's left empty. */
+/* A structure with no picture: its name keeps the text column, the picture's left empty. */
 .structure-tiles .tile > span:first-child { grid-column: 2; min-height: 44px; display: flex; flex-direction: column; justify-content: center; }
 .structure-tiles .tile b { font-size: 15px; word-break: keep-all; }
 .structure-tiles .tile small { display: block; font-size: 12.5px; word-break: keep-all; }
