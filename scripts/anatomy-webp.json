@@ -3563,6 +3563,30 @@
     "sha256": "8928b32c2687220f2e4b6aac22ac65de3ebfd85bbbad012d3264201afe66631f",
     "sourceSha256": "d53d0561379f28c7d5586043d08fdf342b75706167f88963c5c8e91eef0dd07d"
   },
+  "./assets/anatomy/row-cannon-turret-heatsink-thumb.webp": {
+    "sha256": "18ba35cb7d95719e8e31446f33b925d219f2e68ba429f87b443f518d27f14feb",
+    "sourceSha256": "e06b1acb4f578db2cb743f00300f952876d599601c2752d5eeb9e722f88c5570"
+  },
+  "./assets/anatomy/row-cannon-turret-heatsink.webp": {
+    "sha256": "9ea41720fe461eda587a09a30094361b62603c36e9484cb4b647f47f4eae40a6",
+    "sourceSha256": "ec6f079a8b305415a2de931bbe53b4f717507b2de8384f5368d58f5bd4553315"
+  },
+  "./assets/anatomy/row-cannon-turret-main-thumb.webp": {
+    "sha256": "0aea70600b50bd61f69eacb907992b7009dd67ef8ba480f10cfdaffc65b80cd2",
+    "sourceSha256": "bb27345f93af34d8ce57c757740f15624a120dcf6c0d09092229f15c7068c5e4"
+  },
+  "./assets/anatomy/row-cannon-turret-main.webp": {
+    "sha256": "8892894a6662ca112adecd97681626aeb51d45a5781479eeec5a9ef25b5f70a6",
+    "sourceSha256": "7c061e7bfb7612703beb358111a708d2560f87e516bb0ed94db6c7b0c5e5e9e2"
+  },
+  "./assets/anatomy/row-cannon-turret-turret-front-thumb.webp": {
+    "sha256": "7d612d2cc1c56571f722784a5c8cc6287c1d29bbf1c82938358e7c39a7aea4c8",
+    "sourceSha256": "b9044947ced946e415de47477b0f03ebae680197e5002c919031d1dc28b3523f"
+  },
+  "./assets/anatomy/row-cannon-turret-turret-front.webp": {
+    "sha256": "c132c47182f3684dbcf04db9b7963434a95e03ce0c655545d8e283305aa20749",
+    "sourceSha256": "40eb4858981c2b7e738b7ae1005d79848da9050413e2f5c4aad4422471a5d26a"
+  },
   "./assets/anatomy/row-charger-main-thumb.webp": {
     "sha256": "7ea95cc4b656263ca097bb3566632a7fea80398eb694a81d64e0fb84e6e19147",
     "sourceSha256": "57eda4b36446268d4987c92b908a49db0783175f719e63d688f6c545f1530e02"

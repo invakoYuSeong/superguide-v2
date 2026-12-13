@@ -145,6 +145,17 @@
    "spawning": "It is most commonly seen atop [[Destroy Command Bunkers|Command Bunkers]], but have a chance to spawn at Automaton occupied [[Minor Place of Interest|Minor Place of Interests]], which start appearing at {{Difficulty|7}} difficulty. \n\nOn {{Difficulty|10}} difficulty, it can be seen defending Automaton Fortresses.",
    "behavior": "The Bunker Turret slowly fires two times before cooling down for roughly five seconds, and has very little warning of when it is going to fire at Helldivers, besides it aiming at them."
   },
+  "Cannon Turret": {
+   "title": "Cannon Turret",
+   "revision": 142046,
+   "faction": "Automatons",
+   "fireMult": null,
+   "arcMult": null,
+   "staggerReq": null,
+   "minDifficulty": "3",
+   "spawning": "Cannon Turrets can be first found in [[Automaton Outpost]]s on {{Difficulty|3}}. They can also spawn in outposts in the [[Neutralize Orbital Defenses]] mission, guarding the {{Automaton}} [[Automatons]]' Orbital Cannons. \n\nStarting on {{Difficulty|7}}, they can be found guarding [[Minor Places of Interest]]s. Automaton Fortresses on {{Difficulty|10}} can also be guarded by Cannon Turrets.\n\nNotably, certain Cannon Turrets will be built on shorter pillars, allowing it to fire at [[Helldiver]]s that are close to it.",
+   "behavior": "Cannon Turrets will idly point towards the sky until a [[Helldiver]] walks in front of its barrel (its point of view), or if gunfire is shot near or at it. The Fusion Battle Cannon will flash a red light before firing a second later, before reloading for about eight seconds."
+  },
   "Caustic Charger": {
    "title": "Caustic Charger",
    "revision": 142179,
