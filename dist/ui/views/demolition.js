@@ -181,6 +181,16 @@ const POI_NAMES = { bunker: L('벙커', 'Bunker'), 'supply-pod': L('물자 포�
 const CLOSED_OPEN = [L('닫힘', 'Closed'), L('열림', 'Open')];
 const MODEL_NAMES = { container: CLOSED_OPEN, 'warp-ship': [L('기본', 'Normal'), L('보호막', 'Shielded')], 'warp-gate': [L('포털 꺼짐', 'Portal off'), L('포털 켜짐', 'Portal on')],
   overship: [L('보호막', 'Shielded'), L('보호막 꺼짐', 'Shield down')] };
+// The first '요새' / 'Fortress' of a structure's panel carries the fortress tier icon, as on the enemy pages (user request
+// 2026-12-13: the Detector Tower's tactics); `seen` keeps it to the first.
+const FORTRESS = /요새|Fortress(?:es)?/;
+function withFortress(line, seen) {
+  const text = T(line), at = seen.done ? -1 : text.search(FORTRESS);
+  if (at < 0) return raw(escape(text));
+  seen.done = true;
+  const word = text.match(FORTRESS)[0];
+  return html`${raw(escape(text.slice(0, at)))}<span class="difficulty"><img src="./assets/outposts/tier-bot_4.png" alt="">${raw(escape(word))}</span>${raw(escape(text.slice(at + word.length)))}`;
+}
 function tipText(structure) {
   let parts = [T(structure.tip)];
   for (const [ko, en, id] of POI_LINKS[structure.id] ?? []) {
@@ -241,12 +251,12 @@ function spawnBlock(structure) {
 }
 
 function structurePanel(structure) {
-  const h = structure.health;
+  const h = structure.health, fortress = {};
   return html`<section class="panel" style="padding:18px;display:grid;gap:14px" data-faction="${structure.faction}">
     <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">${structureArt(structure)}<div><span class="faction-tag">${structure.faction}</span><h2 style="font-size:22px;font-weight:800">${structure.name}</h2></div>${missionHellbombSites.has(structure.id) ? hellbombNote(structure) : ''}</div>
     <p class="muted">${tipText(structure)}</p>
-    ${structure.tactics ? html`<details class="fold demo-tactics" data-demo-tactics ${state.tacticsOpen ? raw('open') : ''}><summary><span class="note" style="font-weight:650;color:var(--text)">${L('공략 요령', 'Tactics')}</span></summary><ul class="notes">${structure.tactics.map(line => html`<li>${line}</li>`)}</ul></details>` : ''}
-    ${structure.tips ? html`<div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('실전 팁', 'Field tips')}</div><ul class="notes">${structure.tips.map(line => html`<li>${line}</li>`)}</ul></div>` : ''}
+    ${structure.tactics ? html`<details class="fold demo-tactics" data-demo-tactics ${state.tacticsOpen ? raw('open') : ''}><summary><span class="note" style="font-weight:650;color:var(--text)">${L('공략 요령', 'Tactics')}</span></summary><ul class="notes">${structure.tactics.map(line => html`<li>${withFortress(line, fortress)}</li>`)}</ul></details>` : ''}
+    ${structure.tips ? html`<div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('실전 팁', 'Field tips')}</div><ul class="notes">${structure.tips.map(line => html`<li>${withFortress(line, fortress)}</li>`)}</ul></div>` : ''}
     <div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('필요한 철거력', 'Demolition force needed')}</div>${forceScale(structure)}</div>
     ${h ? html`<p class="note">${L(html`${structure.routes.every(route => route.healthOnly) ? '체력으로만' : '체력으로도'} 부술 수 있습니다: <b style="color:var(--text)">체력 ${num(h.hp)}</b> · 장갑 ${h.armor} · 내구도 ${h.durability}%${h.exdr < 0 ? ` · 폭발 피해 ×${num(1 - h.exdr / 100)}` : ''}`, html`It can ${structure.routes.every(route => route.healthOnly) ? 'only' : 'also'} be destroyed through health: <b style="color:var(--text)">health ${num(h.hp)}</b> · armor ${h.armor} · durability ${h.durability}%${h.exdr < 0 ? ` · explosion damage ×${num(1 - h.exdr / 100)}` : ''}`)}</p>` : ''}
     ${structure.note ? html`<p class="note">${structure.note}</p>` : ''}

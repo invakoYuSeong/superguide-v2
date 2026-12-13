@@ -64,7 +64,7 @@
     "en": "Appears starting at Difficulty 8, fully replacing Brood Commanders."
    },
    {
-    "ko": "버그 출몰, 순찰대, 임무 목표·버그 둥지·소규모 관심 지점 경비로 나타납니다.",
+    "ko": "버그 출몰, 순찰대, 임무 목표·버그 둥지·소규모 관심 지점 고정 배치로 나타납니다.",
     "en": "Spawns from Bug Breaches, in patrols, and guarding Objectives, Bug Nests and Minor Places of Interest."
    }
   ],
@@ -154,7 +154,7 @@
     "en": "At Difficulty 3 it has a low chance to appear, only in certain medium-to-large Automaton Outposts."
    },
    {
-    "ko": "난이도 4부터 봇 투하, 순찰대, 오토마톤 전초기지·요새·소규모 관심 지점 경비로 나오며, 혼자 맵을 돌아다니기도 합니다.",
+    "ko": "난이도 4부터 봇 투하, 순찰대, 오토마톤 전초기지·요새·소규모 관심 지점 고정 배치로 나오며, 혼자 맵을 돌아다니기도 합니다.",
     "en": "Starting at Difficulty 4 it spawns from Bot Drops, in patrols, and guarding Automaton Outposts, Fortresses and Minor Places of Interest, and sometimes roams the map alone."
    },
    {
@@ -368,7 +368,7 @@
     "en": "Appears starting at Difficulty 7, with a chance to replace Annihilator and Shredder Tanks."
    },
    {
-    "ko": "봇 투하, 순찰대, 상급 오토마톤 전초기지·요새·소규모 관심 지점 경비로 나오며, 혼자 맵을 돌아다니기도 합니다.",
+    "ko": "봇 투하, 순찰대, 상급 오토마톤 전초기지·요새·소규모 관심 지점 고정 배치로 나오며, 혼자 맵을 돌아다니기도 합니다.",
     "en": "Spawns from Bot Drops, in patrols, and guarding heavy Automaton Outposts, Fortresses and Minor Places of Interest, and sometimes roams the map alone."
    }
   ],
@@ -1141,7 +1141,7 @@
   "revision": 141041,
   "spawning": [
    {
-    "ko": "보트 스내처 행성에는 증원을 부르는 와처가 없어서, 크러셔는 순찰대와 관심 지점 경비로만 나오지만 수가 훨씬 많습니다.",
+    "ko": "보트 스내처 행성에는 증원을 부르는 와처가 없어서, 크러셔는 순찰대와 관심 지점 고정 배치로만 나오지만 수가 훨씬 많습니다.",
     "en": "Vote Snatcher planets have no Watchers to call reinforcements, so Crushers only spawn in patrols and guarding points of interest, but in much greater numbers."
    },
    {
@@ -1701,7 +1701,7 @@
     "en": "First appears at Difficulty 1 as the target of the Eliminate Devastators mission."
    },
    {
-    "ko": "난이도 4부터 로켓 데버스테이터와 함께 데버스테이터 대신 나올 확률이 생기고, 난이도가 높을수록 확률이 커집니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표·소규모 관심 지점 경비로 나옵니다.",
+    "ko": "난이도 4부터 로켓 데버스테이터와 함께 데버스테이터 대신 나올 확률이 생기고, 난이도가 높을수록 확률이 커집니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표·소규모 관심 지점 고정 배치로 나옵니다.",
     "en": "Starting at Difficulty 4 it can replace Devastators along with Rocket Devastators, more often at higher difficulties. It comes from Bot Drops, in patrols, and guarding Automaton Outposts, Objectives and Minor Places of Interest."
    },
    {
@@ -1884,7 +1884,7 @@
   "revision": 141870,
   "spawning": [
    {
-    "ko": "난이도 4부터 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표·소규모 관심 지점 경비, 대규모 제조기에서 나옵니다.",
+    "ko": "난이도 4부터 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표·소규모 관심 지점 고정 배치, 대규모 제조기에서 나옵니다.",
     "en": "Appears from Difficulty 4. Comes from Bot Drops, in patrols, guarding Automaton Outposts, Objectives and Minor Places of Interest, and from Bulk Fabricators."
    },
    {
@@ -1951,7 +1951,7 @@
   "revision": 141867,
   "spawning": [
    {
-    "ko": "소각대가 침공한 행성에서 난이도 4부터 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표·소규모 관심 지점 경비, 대규모 제조기에서 나옵니다.",
+    "ko": "소각대가 침공한 행성에서 난이도 4부터 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표·소규모 관심 지점 고정 배치, 대규모 제조기에서 나옵니다.",
     "en": "Appears from Difficulty 4 on Incineration Corps planets. Comes from Bot Drops, in patrols, guarding Automaton Outposts, Objectives and Minor Places of Interest, and from Bulk Fabricators."
    }
   ],
@@ -2077,7 +2077,7 @@
   "revision": 141866,
   "spawning": [
    {
-    "ko": "난이도 4부터 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표·소규모 관심 지점 경비, 대규모 제조기에서 나옵니다.",
+    "ko": "난이도 4부터 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표·소규모 관심 지점 고정 배치, 대규모 제조기에서 나옵니다.",
     "en": "Appears from Difficulty 4. Comes from Bot Drops, in patrols, guarding Automaton Outposts, Objectives and Minor Places of Interest, and from Bulk Fabricators."
    },
    {
@@ -3719,7 +3719,7 @@
     "en": "On Difficulty 3 it rarely appears, only in certain medium-to-large Automaton Outposts."
    },
    {
-    "ko": "난이도 4부터 정상적으로 나오며, 봇 투하, 순찰대, 오토마톤 전초기지·요새·소규모 관심 지점 경비로 나옵니다. 가끔 혼자 맵을 돌아다니기도 합니다.",
+    "ko": "난이도 4부터 정상적으로 나오며, 봇 투하, 순찰대, 오토마톤 전초기지·요새·소규모 관심 지점 고정 배치로 나옵니다. 가끔 혼자 맵을 돌아다니기도 합니다.",
     "en": "From Difficulty 4 it appears normally in Bot Drops, patrols, and guarding Automaton Outposts, Fortresses and Minor Places of Interest. It sometimes patrols the map alone."
    },
    {
@@ -4503,7 +4503,7 @@
   "revision": 143719,
   "spawning": [
    {
-    "ko": "보트 스내처 행성에는 증원을 부를 와처가 없어서 순찰대와 관심 지점 경비로만 나오지만, 그만큼 훨씬 많은 수가 나옵니다.",
+    "ko": "보트 스내처 행성에는 증원을 부를 와처가 없어서 순찰대와 관심 지점 고정 배치로만 나오지만, 그만큼 훨씬 많은 수가 나옵니다.",
     "en": "On Vote Snatchers planets there are no Watchers to call reinforcements, so it only spawns in patrols and guarding points of interest, but in much greater numbers."
    },
    {
