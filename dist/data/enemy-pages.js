@@ -607,7 +607,7 @@ export const enemyPages = {
   "reinforcements": "breach",
   "spawning": [
    "난이도 8부터 나오며, 브루드 커맨더를 완전히 대신합니다.",
-   "버그 출몰, 순찰대, 임무 목표·버그 둥지·소규모 관심 지점 경비로 나타납니다."
+   "버그 출몰, 순찰대, 임무 목표·버그 둥지·소규모 관심 지점 고정 배치로 나타납니다."
   ],
   "spawningEn": [
    "Appears starting at Difficulty 8, fully replacing Brood Commanders.",
@@ -1382,7 +1382,7 @@ export const enemyPages = {
   "staggerReq": 10,
   "reinforcements": "dropship",
   "spawning": [
-   "모든 난이도에서 봇 투하나 오토마톤 제조소에서 나오며, 오토마톤 전초기지·임무 목표 경비와 순찰대에 자주 섞여 있습니다. 난이도 4부터 소규모 관심 지점도 지킵니다.",
+   "모든 난이도에서 봇 투하나 제조기에서 나오며, 오토마톤 전초기지·임무 목표 경비와 순찰대에 자주 섞여 있습니다. 난이도 4부터 소규모 관심 지점도 지킵니다.",
    "높은 난이도에서는 로켓 레이더·MG 레이더 같은 더 위험한 경량 오토마톤으로 바뀌는 경우가 많습니다.",
    "제트 여단 행성에서는 난이도 3부터, 소각대 행성에서는 난이도 4부터 각 세력의 트루퍼로 바뀌기 시작합니다."
   ],
@@ -1426,7 +1426,7 @@ export const enemyPages = {
   "staggerReq": 10,
   "reinforcements": "dropship",
   "spawning": [
-   "난이도 3 이상에서 나옵니다. 봇 투하·순찰대·오토마톤 제조소에서 나오고, 오토마톤 전초기지와 임무 목표를 지킵니다.",
+   "난이도 3 이상에서 나옵니다. 봇 투하·순찰대·제조기에서 나오고, 오토마톤 전초기지와 임무 목표를 지킵니다.",
    "난이도 4부터 소규모 관심 지점도 지킵니다.",
    "높은 난이도에서는 제트 여단 MG 레이더 같은 더 위험한 소형 오토마톤으로 바뀌어 나오는 경우가 많습니다."
   ],
@@ -1470,7 +1470,7 @@ export const enemyPages = {
   "staggerReq": 10,
   "reinforcements": "dropship",
   "spawning": [
-   "소각대가 침공한 행성에서 모든 난이도에 나옵니다. 봇 투하·순찰대·오토마톤 제조소에서 나오고, 오토마톤 전초기지와 임무 목표를 지킵니다.",
+   "소각대가 침공한 행성에서 모든 난이도에 나옵니다. 봇 투하·순찰대·제조기에서 나오고, 오토마톤 전초기지와 임무 목표를 지킵니다.",
    "난이도 4부터 소규모 관심 지점도 지킵니다."
   ],
   "spawningEn": [
@@ -1514,7 +1514,7 @@ export const enemyPages = {
   "staggerReq": 10,
   "reinforcements": "dropship",
   "spawning": [
-   "모든 난이도에서 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표 경비, 오토마톤 제조소로 나오며, 난이도 4부터는 소규모 관심 지점도 지킵니다.",
+   "모든 난이도에서 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표 경비, 제조기로 나오며, 난이도 4부터는 소규모 관심 지점도 지킵니다.",
    "높은 난이도일수록 자주 나오며, 주로 트루퍼를 대신합니다."
   ],
   "spawningEn": [
@@ -1577,7 +1577,7 @@ export const enemyPages = {
   "staggerReq": 10,
   "reinforcements": "dropship",
   "spawning": [
-   "모든 난이도에서 봇 투하, 순찰대 지휘, 오토마톤 전초기지·임무 목표 경비로 나옵니다. 다른 경량 오토마톤과 달리 오토마톤 제조소에서는 나오지 않습니다.",
+   "모든 난이도에서 봇 투하, 순찰대 지휘, 오토마톤 전초기지·임무 목표 경비로 나옵니다. 다른 경량 오토마톤과 달리 제조기에서는 나오지 않습니다.",
    "난이도 4부터 소규모 관심 지점도 지킵니다. 높은 난이도에서는 로켓 레이더·MG 레이더 같은 더 위험한 경량 오토마톤으로 바뀌기도 합니다.",
    "제트 여단 행성에서는 난이도 1부터 제트 여단 커미서로 바뀌기 시작합니다."
   ],
@@ -1621,7 +1621,7 @@ export const enemyPages = {
   "staggerReq": 10,
   "reinforcements": "dropship",
   "spawning": [
-   "제트 여단이 침공·점령한 행성의 모든 난이도에서 나옵니다. 봇 투하, 순찰대 지휘, 오토마톤 전초기지·임무 목표 경비로 나오며, 다른 경량 오토마톤과 달리 오토마톤 제조소에서는 나오지 않습니다.",
+   "제트 여단이 침공·점령한 행성의 모든 난이도에서 나옵니다. 봇 투하, 순찰대 지휘, 오토마톤 전초기지·임무 목표 경비로 나오며, 다른 경량 오토마톤과 달리 제조기에서는 나오지 않습니다.",
    "난이도 4부터는 소규모 관심 지점도 지킵니다.",
    "높은 난이도에서는 로켓 레이더나 MG 레이더 같은 더 위험한 경량 오토마톤으로 바뀌어 나올 수 있습니다."
   ],
@@ -1665,7 +1665,7 @@ export const enemyPages = {
   "staggerReq": 10,
   "reinforcements": "dropship",
   "spawning": [
-   "난이도 2부터 나옵니다. 봇 투하·순찰대·오토마톤 제조소에서 나오고, 오토마톤 전초기지와 임무 목표를 지킵니다.",
+   "난이도 2부터 나옵니다. 봇 투하·순찰대·제조기에서 나오고, 오토마톤 전초기지와 임무 목표를 지킵니다.",
    "난이도 4부터 소규모 관심 지점도 지킵니다.",
    "난이도가 높을수록 자주 나오며, 주로 트루퍼 자리를 대신합니다."
   ],
@@ -1709,7 +1709,7 @@ export const enemyPages = {
   "staggerReq": 10,
   "reinforcements": "dropship",
   "spawning": [
-   "소각대가 침공한 행성의 모든 난이도에서 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표 경비, 오토마톤 제조소에서 나옵니다.",
+   "소각대가 침공한 행성의 모든 난이도에서 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표 경비, 제조기에서 나옵니다.",
    "난이도 4부터는 소규모 관심 지점도 지킵니다."
   ],
   "spawningEn": [
@@ -1753,7 +1753,7 @@ export const enemyPages = {
   "staggerReq": 10,
   "reinforcements": "dropship",
   "spawning": [
-   "난이도 1부터 일반 행성에서 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표 경비, 오토마톤 제조소로 나옵니다.",
+   "난이도 1부터 일반 행성에서 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표 경비, 제조기로 나옵니다.",
    "소각대 행성에서는 소각대 도색으로 나오지만 성능은 같습니다.",
    "제트 여단 행성에서는 성능이 같은 제트 여단 커미서로 바뀝니다."
   ],
@@ -1799,7 +1799,7 @@ export const enemyPages = {
   "staggerReq": 10,
   "reinforcements": "dropship",
   "spawning": [
-   "난이도 5부터 나옵니다. 봇 투하·오토마톤 제조소·순찰대에서 나오고, 오토마톤 전초기지·임무 목표·소규모 관심 지점을 지킵니다."
+   "난이도 5부터 나옵니다. 봇 투하·제조기·순찰대에서 나오고, 오토마톤 전초기지·임무 목표·소규모 관심 지점을 지킵니다."
   ],
   "spawningEn": [
    "First appears at Difficulty 5. Comes from Bot Drops, Automaton Fabricators and patrols, and guards Automaton Outposts, Objectives and Minor Places of Interest."
@@ -1837,7 +1837,7 @@ export const enemyPages = {
   "staggerReq": 10,
   "reinforcements": "dropship",
   "spawning": [
-   "난이도 2부터 나옵니다. 봇 투하·순찰대·오토마톤 제조소에서 나오고, 오토마톤 전초기지와 임무 목표를 지킵니다.",
+   "난이도 2부터 나옵니다. 봇 투하·순찰대·제조기에서 나오고, 오토마톤 전초기지와 임무 목표를 지킵니다.",
    "난이도 4부터 소규모 관심 지점도 지킵니다.",
    "난이도가 높을수록 자주 나오며, 주로 트루퍼 자리를 대신합니다.",
    "제트 여단이 침공한 행성에서는 난이도 2부터 제트 여단 변종으로 바뀌기 시작합니다."
@@ -1887,7 +1887,7 @@ export const enemyPages = {
   "staggerReq": 10,
   "reinforcements": "dropship",
   "spawning": [
-   "난이도 2부터 나옵니다. 봇 투하·순찰대·오토마톤 제조소에서 나오고, 오토마톤 전초기지와 임무 목표를 지킵니다.",
+   "난이도 2부터 나옵니다. 봇 투하·순찰대·제조기에서 나오고, 오토마톤 전초기지와 임무 목표를 지킵니다.",
    "난이도 4부터 소규모 관심 지점도 지킵니다.",
    "난이도가 높을수록 자주 나오며, 주로 트루퍼 자리를 대신합니다."
   ],
@@ -2140,7 +2140,7 @@ export const enemyPages = {
   "staggerReq": 30,
   "spawning": [
    "난이도 1의 '데버스테이터 제거하기' 임무 목표로 처음 나옵니다.",
-   "난이도 4부터 로켓 데버스테이터와 함께 데버스테이터 대신 나올 확률이 생기고, 난이도가 높을수록 확률이 커집니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표·소규모 관심 지점 경비로 나옵니다.",
+   "난이도 4부터 로켓 데버스테이터와 함께 데버스테이터 대신 나올 확률이 생기고, 난이도가 높을수록 확률이 커집니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표·소규모 관심 지점 고정 배치로 나옵니다.",
    "소각대가 침공한 행성에서는 난이도 1부터 컨플래그레이션 데버스테이터로, 난이도 3부터는 인센디어리 MG 데버스테이터로도 바뀝니다."
   ],
   "spawningEn": [
@@ -2180,7 +2180,7 @@ export const enemyPages = {
   "arcMult": null,
   "staggerReq": 30,
   "spawning": [
-   "소각대 행성에서 난이도 1부터 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표 경비, 대형 제조소로 나오며, 난이도 4부터는 소규모 관심 지점도 지킵니다."
+   "소각대 행성에서 난이도 1부터 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표 경비, 대규모 제조기로 나오며, 난이도 4부터는 소규모 관심 지점도 지킵니다."
   ],
   "spawningEn": [
    "Found on Incineration Corps planets starting at Difficulty 1, from Bot Drops, in patrols, guarding Automaton Outposts and Objectives, or from Bulk Fabricators; starting at Difficulty 4 it also guards Minor Places of Interest."
@@ -2219,7 +2219,7 @@ export const enemyPages = {
   "arcMult": null,
   "staggerReq": 30,
   "spawning": [
-   "소각대가 침공한 행성에서 난이도 3부터 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표 경비, 대형 제조소에서 나옵니다.",
+   "소각대가 침공한 행성에서 난이도 3부터 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표 경비, 대규모 제조기에서 나옵니다.",
    "난이도 4부터는 소규모 관심 지점도 지킵니다."
   ],
   "spawningEn": [
@@ -2379,7 +2379,7 @@ export const enemyPages = {
   "arcMult": null,
   "staggerReq": 40,
   "spawning": [
-   "난이도 4부터 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표·소규모 관심 지점 경비, 대형 제조소에서 나옵니다.",
+   "난이도 4부터 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표·소규모 관심 지점 고정 배치, 대규모 제조기에서 나옵니다.",
    "제트 여단이 침공한 행성에서는 제트팩을 단 변종이 나옵니다."
   ],
   "spawningEn": [
@@ -2430,7 +2430,7 @@ export const enemyPages = {
   "arcMult": null,
   "staggerReq": 40,
   "spawning": [
-   "난이도 4부터 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표·소규모 관심 지점 경비, 대형 제조소에서 나옵니다.",
+   "난이도 4부터 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표·소규모 관심 지점 고정 배치, 대규모 제조기에서 나옵니다.",
    "제트 여단이 침공한 행성에서는 제트팩을 단 변종이 나옵니다.",
    "소각대가 침공한 행성에서는 나오지 않고 헐크 파이어보머로 바뀝니다."
   ],
@@ -2532,7 +2532,7 @@ export const enemyPages = {
   "arcMult": null,
   "staggerReq": 40,
   "spawning": [
-   "소각대가 침공한 행성에서 난이도 4부터 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표·소규모 관심 지점 경비, 대형 제조소에서 나옵니다."
+   "소각대가 침공한 행성에서 난이도 4부터 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표·소규모 관심 지점 고정 배치, 대규모 제조기에서 나옵니다."
   ],
   "spawningEn": [
    "Appears from Difficulty 4 on Incineration Corps planets. Comes from Bot Drops, in patrols, guarding Automaton Outposts, Objectives and Minor Places of Interest, and from Bulk Fabricators."
@@ -2586,7 +2586,7 @@ export const enemyPages = {
   "staggerReq": 40,
   "spawning": [
    "제트 여단이 점령한 행성에서는 헐크가 모두 제트 여단 변종으로 바뀝니다. 헐크 스코처와 헐크 브루저가 바뀌고, 헐크 오블리터레이터는 바뀌지 않습니다.",
-   "다른 헐크처럼 봇 투하와 순찰대로 나오고, 오토마톤 전초기지·임무 목표·소규모 관심 지점·대형 제조소를 지킵니다."
+   "다른 헐크처럼 봇 투하와 순찰대로 나오고, 오토마톤 전초기지·임무 목표·소규모 관심 지점·대규모 제조기를 지킵니다."
   ],
   "spawningEn": [
    "On Jet Brigade planets, all Hulks are replaced by Jet Brigade variants: the Hulk Scorcher and Hulk Bruiser, but not the Hulk Obliterator.",
@@ -2627,7 +2627,7 @@ export const enemyPages = {
   "staggerReq": 40,
   "spawning": [
    "제트 여단이 점령한 행성에서는 헐크가 모두 제트 여단 변종으로 바뀝니다. 헐크 스코처와 헐크 브루저가 바뀌고, 헐크 오블리터레이터는 바뀌지 않습니다.",
-   "다른 헐크처럼 봇 투하와 순찰대로 나오고, 오토마톤 전초기지·임무 목표·소규모 관심 지점·대형 제조소를 지킵니다."
+   "다른 헐크처럼 봇 투하와 순찰대로 나오고, 오토마톤 전초기지·임무 목표·소규모 관심 지점·대규모 제조기를 지킵니다."
   ],
   "spawningEn": [
    "On Jet Brigade planets, all Hulks are replaced by Jet Brigade variants: the Hulk Scorcher and Hulk Bruiser, but not the Hulk Obliterator.",
@@ -2668,7 +2668,7 @@ export const enemyPages = {
   "staggerReq": null,
   "spawning": [
    "난이도 3에서는 낮은 확률로 일부 중형~대형 오토마톤 전초기지에만 나옵니다.",
-   "난이도 4부터 봇 투하, 순찰대, 오토마톤 전초기지·요새·소규모 관심 지점 경비로 나오며, 혼자 맵을 돌아다니기도 합니다.",
+   "난이도 4부터 봇 투하, 순찰대, 오토마톤 전초기지·요새·소규모 관심 지점 고정 배치로 나오며, 혼자 맵을 돌아다니기도 합니다.",
    "슈레더 탱크와 출현 확률을 나누며, 난이도 7부터는 둘 다 가끔 바라저 탱크로 바뀝니다."
   ],
   "spawningEn": [
@@ -2719,7 +2719,7 @@ export const enemyPages = {
   "staggerReq": null,
   "spawning": [
    "난이도 3에서는 낮은 확률로 일부 중대형 오토마톤 전초기지에만 나옵니다.",
-   "난이도 4부터 정상적으로 나오며, 봇 투하, 순찰대, 오토마톤 전초기지·요새·소규모 관심 지점 경비로 나옵니다. 가끔 혼자 맵을 돌아다니기도 합니다.",
+   "난이도 4부터 정상적으로 나오며, 봇 투하, 순찰대, 오토마톤 전초기지·요새·소규모 관심 지점 고정 배치로 나옵니다. 가끔 혼자 맵을 돌아다니기도 합니다.",
    "어나이얼레이터 탱크와 출현 확률을 나눠 가지며, 난이도 7부터는 둘 다 가끔 바라저 탱크로 바뀝니다."
   ],
   "spawningEn": [
@@ -2768,7 +2768,7 @@ export const enemyPages = {
   "staggerReq": null,
   "spawning": [
    "난이도 7부터 나오며, 일정 확률로 어나이얼레이터 탱크와 슈레더 탱크를 대신합니다.",
-   "봇 투하, 순찰대, 상급 오토마톤 전초기지·요새·소규모 관심 지점 경비로 나오며, 혼자 맵을 돌아다니기도 합니다."
+   "봇 투하, 순찰대, 상급 오토마톤 전초기지·요새·소규모 관심 지점 고정 배치로 나오며, 혼자 맵을 돌아다니기도 합니다."
   ],
   "spawningEn": [
    "Appears starting at Difficulty 7, with a chance to replace Annihilator and Shredder Tanks.",
@@ -2812,7 +2812,7 @@ export const enemyPages = {
   "staggerReq": null,
   "spawning": [
    "주로 지휘 벙커 위에 있으며, 난이도 7부터 오토마톤이 점령한 소규모 관심 지점에도 나올 수 있습니다.",
-   "난이도 10에서는 오토마톤 요새를 지킵니다."
+   "난이도 10에서는 요새를 지킵니다."
   ],
   "spawningEn": [
    "Most often sits atop Command Bunkers, and starting at Difficulty 7 can appear at Automaton-held Minor Places of Interest.",
@@ -2851,83 +2851,45 @@ export const enemyPages = {
    "The Commando, Missile Pistol and Apex destroy it with one hit anywhere."
   ]
  },
- "aa-emplacement": {
-  "page": "Anti-Air Emplacement",
-  "revision": 143857,
-  "summaryRevision": 143857,
+ "cannon-turret": {
+  "page": "Cannon Turret",
+  "revision": 142046,
+  "summaryRevision": 142046,
   "subfaction": null,
-  "fireMult": 1,
-  "fireMultFrom": "measured",
+  "fireMult": null,
   "arcMult": null,
   "staggerReq": null,
   "spawning": [
-   "난이도 4부터 오토마톤 전초기지 안에 보조 목표로 나옵니다. 주변에는 늘 샘플이 있습니다."
+   "난이도 3부터 오토마톤 전초기지에 나오고, 대궤도 캐넌 무력화 임무에서는 캐넌을 지키는 전초기지에도 있습니다.",
+   "난이도 7부터는 소규모 관심 지점을, 난이도 10에서는 요새를 지키기도 합니다.",
+   "짧은 기둥 위에 세워진 포탑은 가까이 있는 헬다이버도 쏠 수 있습니다."
   ],
   "spawningEn": [
-   "From Difficulty 4 it appears inside Automaton outposts as an optional objective. Samples are always nearby."
+   "From Difficulty 3 it appears at Automaton outposts, and in the Neutralize Orbital Defenses mission at the outposts guarding the cannons.",
+   "From Difficulty 7 it can guard Minor Places of Interest, and at Difficulty 10 Automaton Fortresses.",
+   "Turrets built on shorter pillars can fire at Helldivers close to them."
   ],
   "behavior": [
-   "서 있는 동안 150m 안의 헬다이버는 이글 스트라타젬을 쓸 수 없습니다. 호출 코드 자리에 '대공으로 인해 차단됨'이라고 뜹니다.",
-   "가끔 하늘로 쏘아 올려 위치가 드러납니다.",
-   "범위 가장자리 근처에서 이글을 부르면 이글 1이 범위에 들어와 공격받고, 수리하는 동안 모든 이글 스트라타젬이 이글 재무장을 쓴 것처럼 재사용 대기시간에 들어갑니다."
+   "헬다이버가 포신 앞을 지나가거나 근처에서 총격이 있을 때까지 하늘을 향해 있습니다.",
+   "쏘기 약 1초 전에 붉은 빛이 깜박이고, 쏜 뒤 약 8초 동안 재장전합니다."
   ],
   "behaviorEn": [
-   "While it stands, Helldivers within 150m cannot use Eagle stratagems; the call-in code is replaced by an \"Obstructed by Anti-Air\" message.",
-   "It fires upward now and then, giving away its position.",
-   "Calling an Eagle near the edge of its range can bring Eagle 1 into its coverage; she is shot at, and every Eagle stratagem goes on cooldown as if Eagle Rearm had been used while she is repaired."
+   "Points at the sky until a Helldiver walks in front of its barrel or gunfire comes near it.",
+   "A red light flashes about 1 second before it fires, and it reloads for about 8 seconds after."
   ],
   "tactics": [
-   "대부분 장갑 4이고 뒤쪽 방열판만 장갑 3입니다. 오토캐넌·레이저 캐넌 같은 관통 4 무기는 어느 방향에서든 부술 수 있고, 대전차 무기는 한 발이면 됩니다.",
-   "관통 3 무기는 뒤쪽 방열판에만 피해를 주므로 뒤로 돌아가야 합니다. 관통 4 무기도 방열판을 쏘면 훨씬 빨리 부서집니다.",
-   "가드 독 배낭을 겨누며 돌아서므로, 뒤로 돌아갈 때는 배낭을 접어 두면 편합니다.",
-   "레일건은 80% 충전한 한 발, 에포크는 충전하지 않은 한 발이면 됩니다. 테르밋은 붙으면 한 개로, 고폭은 바로 옆에서 터져야 한 개로 부서지고, 다이너마이트는 두 개를 한 번에 부수기도 합니다.",
-   "이글을 뺀 공격 스트라타젬, 거치형 스트라타젬, 대전차 지뢰로도 부술 수 있고, 지옥폭탄을 불러도 됩니다.",
-   "전단기는 기본 방열판으로 과열 폭발을 일으켜 파괴할 수 있습니다. 급속 방열판을 끼우면 과열시키지 않아도 광선으로 피해를 줄 수 있습니다."
+   "높은 기둥 위의 포탑은 포신을 아래로 숙이지 못해 바로 밑에 붙으면 쏘지 못합니다.",
+   "약점은 뒤쪽의 주황색으로 빛나는 방열판입니다.",
+   "폭발하는 포탄이라 빗맞아도 날아가거나 넘어질 수 있습니다.",
+   "사거리가 길지만 포탄이 느려, 멀리서는 계속 움직이면 피할 수 있습니다.",
+   "선택 목표 '오토마톤 방어 시스템 침해하기'를 완료하면 헬다이버를 노리지 못합니다."
   ],
   "tacticsEn": [
-   "Most of it is armor 4, with only the rear heatsink at armor 3. Armor penetration 4 weapons such as the Autocannon and Laser Cannon destroy it from any angle, and anti-tank weapons need one shot.",
-   "Armor penetration 3 weapons can only damage the rear heatsink, so you have to get behind it. Armor penetration 4 weapons also destroy it much faster through the heatsink.",
-   "It turns to target Guard Dog backpacks, so stowing yours makes flanking easier.",
-   "The Railgun needs one shot charged to 80%, and the Epoch one uncharged shot. A Thermite destroys it if it sticks, a High Explosive grenade only if it bursts right next to it, and Dynamite can even take out two at once.",
-   "Offensive stratagems other than Eagles, emplacement stratagems and Anti-Tank Mines can destroy it too, as can a called-in Hellbomb.",
-   "The Shear can destroy it with an overheat blast from the standard heatsink. With the Rapid Heatsink, the beam can deal damage even before overheating."
-  ]
- },
- "mortar-emplacement": {
-  "page": "Mortar Emplacement",
-  "revision": 143858,
-  "summaryRevision": 143858,
-  "subfaction": null,
-  "fireMult": 1,
-  "arcMult": null,
-  "staggerReq": null,
-  "spawning": [
-   "난이도 4부터 오토마톤 전초기지 안에 보조 목표로 나옵니다. 주변에 제조소, 탄약, 샘플이 함께 있을 수 있습니다."
-  ],
-  "spawningEn": [
-   "From Difficulty 4 it appears inside Automaton outposts as an optional objective. Fabricators, ammo and samples can be around it."
-  ],
-  "behavior": [
-   "다른 오토마톤에게 발견된 대상에게만 쏘며, 50m에서 150m 사이에 있는 대상만 노립니다.",
-   "포격을 받으면 임무 관제가 '적 포병 사거리 안'이라고 경고합니다. 포탄은 하늘에 붉은 꼬리를 남겨 쏜 방향과 위치를 알 수 있습니다."
-  ],
-  "behaviorEn": [
-   "It only fires at targets other Automatons have spotted, and only at those between 50m and 150m away.",
-   "When it fires at you, Mission Control warns that you are in range of enemy artillery. The shells leave bright red trails in the sky that show where it is."
-  ],
-  "tactics": [
-   "대부분 장갑 4이고 뒤쪽 방열판만 장갑 3입니다. 오토캐넌·레이저 캐넌 같은 관통 4 무기는 어느 방향에서든 부술 수 있고, 대전차 무기는 한 발이면 됩니다.",
-   "관통 3 무기는 뒤쪽 방열판에만 피해를 주므로 뒤로 돌아가야 합니다. 동료를 쏘고 있을 때는 모든 거치포가 같은 쪽을 보고 있어 뒤를 잡기 쉽습니다.",
-   "레일건은 80% 충전한 한 발, 에포크는 완전히 충전한 한 발이 필요합니다. 테르밋은 붙으면 한 개로, 고폭과 다이너마이트는 바로 옆에서 터져야 한 개로 부서집니다.",
-   "공격 스트라타젬, 거치형 스트라타젬, 대전차 지뢰로도 부술 수 있고, 지옥폭탄을 불러도 됩니다.",
-   "전단기는 기본 방열판으로 과열 폭발을 일으켜 파괴할 수 있습니다. 급속 방열판을 끼우면 과열시키지 않아도 광선으로 피해를 줄 수 있습니다."
-  ],
-  "tacticsEn": [
-   "Most of it is armor 4, with only the rear heatsinks at armor 3. Armor penetration 4 weapons such as the Autocannon and Laser Cannon destroy it from any angle, and anti-tank weapons need one shot.",
-   "Armor penetration 3 weapons can only damage the rear heatsinks, so you have to get behind it. That is easiest while it fires at a teammate, as every emplacement faces the same way.",
-   "The Railgun needs one shot charged to 80%, and the Epoch one fully charged shot. A Thermite destroys it if it sticks; a High Explosive grenade or Dynamite only if it bursts right next to it.",
-   "Offensive stratagems, emplacement stratagems and Anti-Tank Mines can destroy it too, as can a called-in Hellbomb.",
-   "The Shear can destroy it with an overheat blast from the standard heatsink. With the Rapid Heatsink, the beam can deal damage even before overheating."
+   "On a tall pillar it cannot lower its barrel far enough to fire at anything right below it.",
+   "Its weak spot is the glowing orange heatsink on the rear.",
+   "Its shells explode, so even a near miss can launch you or knock you down.",
+   "It reaches far, but its shells are slow, so keep moving at long range to dodge them.",
+   "Completing the optional objective Compromise Automaton Defenses stops it targeting Helldivers."
   ]
  },
  "gunship": {
@@ -3046,33 +3008,6 @@ export const enemyPages = {
    "Completing the SEAF SAM Site objective makes it help shoot down Dropships, but depending on the location and flight path it may not stop them before they drop. In Metropolis areas they descend from the sky like Warp Ships, which makes them harder to intercept."
   ]
  },
- "dropship-base": {
-  "page": "Sabotage Air Base",
-  "revision": 144369,
-  "summaryRevision": 144369,
-  "subfaction": null,
-  "fireMult": null,
-  "arcMult": null,
-  "staggerReq": null,
-  "spawning": [],
-  "spawningEn": [],
-  "behavior": [],
-  "behaviorEn": [],
-  "tactics": [
-   "'드롭십 파괴하기' 목표의 드롭십은 날아다니는 드롭십과 달리 체력이 1,000(비행형 3,500)뿐이고, 추진기도 따로 부서지는 부위가 아닙니다.",
-   "이글 500kg 폭탄·이글 공중타격·이글 기총소사로 여러 대를 한꺼번에 부술 수 있습니다.",
-   "관통 5 이상이면 부술 수 있고, 내구 피해가 높은 에포크나 퀘이사 캐넌이 좋습니다. 대전차 무기는 1발, 얼티메이텀은 1발, 미사일 권총은 2발이면 됩니다.",
-   "테르밋이나 기가 수류탄은 1개, 유인 지뢰는 2개, 에포크는 끝까지 충전한 2발, 레일건은 99% 충전 3~4발이 필요합니다.",
-   "항공 기지 관제탑은 일반 공격으로 부서지지 않습니다. 목표 장비를 호출해 꽂은 뒤 터미널을 조작해 자폭시키세요."
-  ],
-  "tacticsEn": [
-   "Dropships in the 'Destroy Dropships' objective have only 1,000 health (3,500 for flying ones), and their thrusters are not separate parts.",
-   "The Eagle 500kg Bomb, Eagle Airstrike and Eagle Strafing Run can destroy several Dropships at once.",
-   "Anything with armor penetration 5 or more can destroy them, ideally with high durable damage like the Epoch or Quasar Cannon. Any anti-tank weapon takes 1 shot, the Ultimatum 1 shot and the Missile Pistol 2 shots.",
-   "It also takes 1 Thermite or Giga Grenade, 2 Lure Mines, 2 fully charged Epoch shots, or 3-4 Railgun shots at 99% charge.",
-   "The Air Base Control Tower cannot be destroyed by normal attacks. Call down the objective equipment, insert it, and use the terminal to make the tower self-destruct."
-  ]
- },
  "war-strider": {
   "page": "War Strider",
   "revision": 139410,
@@ -3082,7 +3017,7 @@ export const enemyPages = {
   "arcMult": null,
   "staggerReq": 40,
   "spawning": [
-   "난이도 6부터 오토마톤 전초기지, 대형 제조소, 봇 투하에서 나오고, 도시 지역이 아닌 곳에서는 순찰대로도 나옵니다.",
+   "난이도 6부터 오토마톤 전초기지, 대규모 제조기, 봇 투하에서 나오고, 도시 지역이 아닌 곳에서는 순찰대로도 나옵니다.",
    "비상 탈출·가치 있는 데이터 회수하기·지형 조사 시행하기·민주주의 전파하기 임무에는 도시 지역이 아니면 나오지 않습니다.",
    "임무 중 오토마톤 탱크 자리를 대신해 나옵니다."
   ],
@@ -3160,7 +3095,7 @@ export const enemyPages = {
    "하부 개틀링은 가까이에서 매우 위험합니다. 대물소총, 오토캐넌, 레이저 캐넌 같은 관통 3 이상 지원 무기로 먼저 떼어 내세요.",
    "눈은 관통 4가 필요한 치명 부위입니다. 일회성 대전차, 무반동포, 퀘이사 캐넌 한 발이면 머리 장갑이 깨져 머리 전체를 관통 4 무기로 노릴 수 있습니다.",
    "배 밑 복부 문은 관통 3이면 부서지고, 문마다 체력이 따로라 한쪽에 집중해 쏘세요. 다만 밑으로 들어가야 해서 새로 내리는 데버스테이터에 노출됩니다.",
-   "상부 포탑은 관통 5가 필요합니다. 포탄이 철거력 50 시설(제조소, 탐지 탑, 교란기 등)을 부술 만큼 강해, 포격을 유도해 시설을 부술 수도 있습니다."
+   "상부 포탑은 관통 5가 필요합니다. 포탄이 철거력 50 시설(제조기, 탐지 탑, 교란기 등)을 부술 만큼 강해, 포격을 유도해 시설을 부술 수도 있습니다."
   ],
   "tacticsEn": [
    "Its lower gatling guns are deadly up close. Remove them first with armor penetration 3 or higher support weapons such as the Anti-Materiel Rifle, Autocannon or Laser Cannon.",
@@ -3364,7 +3299,7 @@ export const enemyPages = {
   "arcMult": null,
   "staggerReq": 20,
   "spawning": [
-   "보트 스내처 행성에는 증원을 부를 와처가 없어서 순찰대와 관심 지점 경비로만 나오지만, 그만큼 훨씬 많은 수가 나옵니다.",
+   "보트 스내처 행성에는 증원을 부를 와처가 없어서 순찰대와 관심 지점 고정 배치로만 나오지만, 그만큼 훨씬 많은 수가 나옵니다.",
    "보트 스내처 행성의 '침공 함대 격퇴' 임무에서는 크러셔와 함께 워프 함선에서 나옵니다."
   ],
   "spawningEn": [
@@ -3664,7 +3599,7 @@ export const enemyPages = {
   "arcMult": null,
   "staggerReq": 40,
   "spawning": [
-   "보트 스내처 행성에는 증원을 부르는 와처가 없어서, 크러셔는 순찰대와 관심 지점 경비로만 나오지만 수가 훨씬 많습니다.",
+   "보트 스내처 행성에는 증원을 부르는 와처가 없어서, 크러셔는 순찰대와 관심 지점 고정 배치로만 나오지만 수가 훨씬 많습니다.",
    "보트 스내처가 있는 행성의 '침공 함대 격퇴' 임무와 '오버쉽 파괴' 임무에서는 렛치와 함께 워프 함선에서 나옵니다."
   ],
   "spawningEn": [
