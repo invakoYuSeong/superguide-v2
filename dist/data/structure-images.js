@@ -309,13 +309,31 @@ export const pickerStructureImages = {
     "sha256": "c9fd45574418eaea3049bf9714dee486ae05e54ef82c7cfdd10cf35419f47843",
     "kind": "game"
   },
-  "cooling-tower": {
-    "src": "./assets/pickers/structure-cooling-tower.svg",
-    "title": "Game UI texture 0x857aea964cef7224",
+  "ammo-stockpile": {
+    "src": "./assets/pickers/structure-ammo-stockpile.svg",
+    "title": "Game UI texture 0x841737ebbeeb4c25",
     "source": "HD2 game UI texture, traced by the HD2 analysis project",
     "width": 256,
     "height": 256,
-    "sha256": "bca5df61c94bdfc5d2c3397323167b36188fbc60ce3621b6b091f0b751aaae50",
+    "sha256": "3588be8a815d48634bce9dd41accd44617a2f2206213f32733b70c473ad9dadb",
+    "kind": "game"
+  },
+  "dropship-base": {
+    "src": "./assets/pickers/structure-dropship-base.svg",
+    "title": "Game UI texture 0x40e0c88e73076109",
+    "source": "HD2 game UI texture, traced by the HD2 analysis project",
+    "width": 256,
+    "height": 256,
+    "sha256": "4903a366423440cc7e639bac068666fd70058761fa99579f961a6eacc509b0d9",
+    "kind": "game"
+  },
+  "cooling-tower": {
+    "src": "./assets/pickers/structure-cooling-tower.svg",
+    "title": "Game UI texture 0x3e5ade3ba27a2eb1",
+    "source": "HD2 game UI texture, traced by the HD2 analysis project",
+    "width": 256,
+    "height": 256,
+    "sha256": "1bb954f18a06c791edda7bad29b23252e269e84f1193e748a12feb0acc33390e",
     "kind": "game"
   },
   "gazer": {

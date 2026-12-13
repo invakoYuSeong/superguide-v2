@@ -226,7 +226,7 @@ const originalEnemies = [
     parts: [
       part('joint', '오른쪽·중앙 고관절 한 곳', 1000, 3, 70, 100, 60, true, 'kill', '몸통 바로 아래, 다리가 시작되는 가로 연결부 한 곳에 집중하세요.', { sourcePart: 'Right & Middle Hip Joints (2)' }),
       part('left-joint', '왼쪽 고관절', 1000, 3, 70, 100, 45, true, 'kill', '왼쪽 연결부도 파괴하면 죽습니다. 본체로 전달되는 피해 비율은 다릅니다.', { sourcePart: 'Left Hip Joint' }),
-      part('eye', '눈', 350, 2, 0, 100, 120, false, 'break', '눈 파괴 자체는 즉사가 아닙니다. 피해는 눈이 깨질 때까지만 본체로 넘어가고, 깨진 뒤 눈을 맞힌 피해는 본체에 들어가지 않습니다. 눈을 깨는 한 발은 남은 체력과 상관없이 통째로 넘어가므로, 한 번에 큰 피해를 주는 무기가 유리합니다.', { sourcePart: 'Eye' }),
+      part('eye', '눈', 350, 2, 0, 100, 120, false, 'break', '눈 파괴 자체는 즉사가 아닙니다. 피해는 눈이 깨질 때까지만 본체로 넘어가고, 깨진 뒤 눈을 맞힌 피해는 본체에 들어가지 않습니다. 눈을 깨는 한 발은 남은 체력과 상관없이 통째로 넘어가므로, 한 번에 큰 피해를 주는 무기가 유리합니다. 배리어블의 일제 사격과 전탄 발사는 그 사격의 탄환이 모두 넘어갑니다.', { sourcePart: 'Eye' }),
       part('generator', '보호막 생성기 한 개', 350, 3, 0, 100, 10, true, 'break', '눈 위아래의 돌출 부위를 하나 파괴하면 보호막 재생을 막을 수 있습니다.', { sourcePart: 'Shield Generators (3)' }),
       part('chassis', '몸통', 2000, 4, 75, 0, 100, true, 'kill', '다리 위의 둥근 몸통 본체를 맞히세요. 파괴하면 죽습니다.', { sourcePart: 'Chassis' }),
       part('carapace', '등갑 → 내부', 800, 4, 75, 100, 100, false, 'armor', '몸통 위 등갑 한 장을 벗긴 뒤 드러난 내부를 계속 맞히세요.', {
@@ -519,7 +519,7 @@ const originalEnemies = [
 ];
 
 // Faction order, with related base units and variants adjacent.
-const enemyOrder = ["scavenger","spore-burst-scavenger","noxious-scavenger","bile-spitter","pouncer","hunter-hardened","predator-hunter","spore-burst-hunter","warrior-hardened","alpha-warrior","bile-warrior","rupture-warrior","spore-burst-warrior","hive-guard","brood-commander","alpha-commander","nursing-spewer","bile-spewer-armored","rupture-spewer","noxious-spewer","stalker","predator-stalker","charger","behemoth","spore-charger","rupture-charger","impaler","shrieker","dragonroach","bile-titan","spore-burst-bile-titan","hive-lord","trooper","jet-brigade-trooper","pyro-trooper","brawler","cyborg-hound","commissar","jet-brigade-commissar","rocket-raider","incendiary-rocket-raider","assault-raider","marauder","mg-raider","jet-brigade-mg-raider","berserker","radical","agitator","devastator","rocket-devastator","heavy-devastator","conflagration-devastator","incendiary-mg-devastator","jet-brigade-devastator","scout-strider","reinforced-strider","hulk","hulk-bruiser","hulk-obliterator","hulk-firebomber","jet-brigade-hulk-scorcher","jet-brigade-hulk-bruiser","annihilator-tank","shredder-tank","barrager-tank","bunker-turret","aa-emplacement","mortar-emplacement","gunship","autonomous-strafer","dropship","dropship-base","war-strider","factory-strider","vox-engine","voteless-light","voteless-medium","voteless-heavy","wretch","overseer","elevated-overseer","crescent-overseer","watcher","obtruder","fleshmob","crusher","harvester","veracitor","gatekeeper","stingray","warp-ship","leviathan"];
+const enemyOrder = ["scavenger","spore-burst-scavenger","noxious-scavenger","bile-spitter","pouncer","hunter-hardened","predator-hunter","spore-burst-hunter","warrior-hardened","alpha-warrior","bile-warrior","rupture-warrior","spore-burst-warrior","hive-guard","brood-commander","alpha-commander","nursing-spewer","bile-spewer-armored","rupture-spewer","noxious-spewer","stalker","predator-stalker","charger","behemoth","spore-charger","rupture-charger","impaler","shrieker","dragonroach","bile-titan","spore-burst-bile-titan","hive-lord","trooper","jet-brigade-trooper","pyro-trooper","brawler","cyborg-hound","commissar","jet-brigade-commissar","rocket-raider","incendiary-rocket-raider","assault-raider","marauder","mg-raider","jet-brigade-mg-raider","berserker","radical","agitator","devastator","rocket-devastator","heavy-devastator","conflagration-devastator","incendiary-mg-devastator","jet-brigade-devastator","scout-strider","reinforced-strider","hulk","hulk-bruiser","hulk-obliterator","hulk-firebomber","jet-brigade-hulk-scorcher","jet-brigade-hulk-bruiser","annihilator-tank","shredder-tank","barrager-tank","bunker-turret","cannon-turret","aa-emplacement","mortar-emplacement","gunship","autonomous-strafer","dropship","dropship-base","war-strider","factory-strider","vox-engine","voteless-light","voteless-medium","voteless-heavy","wretch","overseer","elevated-overseer","crescent-overseer","watcher","obtruder","fleshmob","crusher","harvester","veracitor","gatekeeper","stingray","warp-ship","leviathan"];
 const factionOrder = ['테르미니드', '오토마톤', '일루미닛'];
 const enemyRank = new Map(enemyOrder.map((id, index) => [id, index]));
 // Explicit instance counts in the reviewed wiki anatomy part names ('Claws (2)', 'Legs (4)'; the Fleshmob from
@@ -538,7 +538,10 @@ const countedEnemies = [...originalEnemies, ...expandedEnemies, ...additionalEne
     return count || stays ? { ...part, ...(count && { count: Number(count) }), ...(stays && { staysWhenBroken: true }) } : part;
   }),
 }));
-export const enemies = countedEnemies.sort((a, b) =>
+// On the demolition page instead (user decision 2026-12-13): their records stay for the models, renders and anatomy
+// they share, but they are not enemies of the matchup pages.
+export const DEMOLITION_ONLY = new Set(['aa-emplacement', 'mortar-emplacement', 'dropship-base']);
+export const enemies = countedEnemies.filter(enemy => !DEMOLITION_ONLY.has(enemy.id)).sort((a, b) =>
   factionOrder.indexOf(a.faction) - factionOrder.indexOf(b.faction)
   || (enemyRank.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (enemyRank.get(b.id) ?? Number.MAX_SAFE_INTEGER)
   || a.name.localeCompare(b.name, 'ko'));
