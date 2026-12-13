@@ -28,17 +28,17 @@ const sideName = side => SIDES.find(([id]) => id === side)[1];
 // large bug hole is the site's name for the larger marker of the same structure).
 const NAMES = {
   hole_l: L('큰 버그 구멍', 'Large Bug Hole'), aa: L('대공 거치포', 'Anti-Air Emplacement'), bunker_turret: L('벙커 포탑', 'Bunker Turret'),
-  mortar: L('박격포 거치포', 'Mortar Emplacement'), cannon: L('캐넌 포탑', 'Cannon Turret'), bunker: L('벙커', 'Bunker'), mine: L('지뢰', 'Mine'),
+  mortar: L('박격포 거치포', 'Mortar Emplacement'), cannon: L('캐넌 포탑', 'Cannon Turret'), cannon_rand: L('캐넌 포탑', 'Cannon Turret'), bunker: L('벙커', 'Bunker'), mine: L('지뢰', 'Mine'),
   mutated_egg: L('돌연변이 알', 'Mutated Egg'), confidential: L('기밀 데이터', 'Confidential Data'),
 };
 const pickupSource = 'https://helldivers.wiki.gg/wiki/High-Value_Pickup';
 const markerSrc = key => `./assets/outposts/marker-${key}.png`;
 // A legend row: a demolition structure, an enemy (the turrets and emplacements), or a row with no page on the site.
-function objective({ key, to, count }) {
+function objective({ key, to, count, range }) {
   if (!to) return { key, name: NAMES[key], count, href: null, image: null, force: null };
   if (to.startsWith('enemy:')) {
     const enemy = to.slice(6);
-    return { key, name: NAMES[key], count, href: `#/enemy/${enemy}`, image: pickerEnemyImages[enemy]?.src, force: null };
+    return { key, name: NAMES[key], count, range, href: `#/enemy/${enemy}`, image: pickerEnemyImages[enemy]?.src, force: null };
   }
   const structure = structureById.get(to);
   const route = structure.routes[0];
@@ -48,12 +48,15 @@ function objective({ key, to, count }) {
 // The card names the rows that have a page on the site, those of one structure added up (bug holes of both sizes).
 function cardObjectives(item) {
   const counts = new Map();
-  for (const row of item.items.filter(row => row.to)) counts.set(row.to, (counts.get(row.to) ?? 0) + row.count);
+  // A row with a range shows it (the fortresses' cannon turrets: '1~4').
+  for (const row of item.items.filter(row => row.to)) counts.set(row.to, row.range ? `${row.range[0]}~${row.range[1]}` : (counts.get(row.to) ?? 0) + row.count);
   return [...counts].map(([to, count]) => ({ count,
     name: to.startsWith('enemy:') ? NAMES[item.items.find(row => row.to === to).key] : structureById.get(to).name }));
 }
+// Some of the candidate places used in a game (the fortresses' cannon turrets, HD2 2026-12-13), as the high-value items.
+const rangeText = ([least, most], places) => L(`${least}~${most}개 · 후보 ${places}곳 중 무작위`, `${least}-${most} · random among ${places} places`);
 function objectiveRow(o) {
-  const body = html`<img class="op-marker" src="${markerSrc(o.key)}" alt="" width="24" height="24" decoding="async">${o.image ? html`<img src="${o.image}" alt="" width="40" height="40" loading="lazy" decoding="async">` : ''}<span><b>${o.name}</b> <span class="num">×${num(o.count)}</span>${o.force ? html`<small class="faint">${L(`철거력 ${o.force}`, `Demolition force ${o.force}`)}</small>` : ''}</span>`;
+  const body = html`<img class="op-marker" src="${markerSrc(o.key)}" alt="" width="24" height="24" decoding="async">${o.image ? html`<img src="${o.image}" alt="" width="40" height="40" loading="lazy" decoding="async">` : ''}<span><b>${o.name}</b> ${o.range ? html`<small class="faint">${rangeText(o.range, o.count)}</small>` : html`<span class="num">×${num(o.count)}</span>`}${o.force ? html`<small class="faint">${L(`철거력 ${o.force}`, `Demolition force ${o.force}`)}</small>` : ''}</span>`;
   return html`<li class="${o.image ? '' : 'op-no-pic'}">${o.href ? html`<a href="${o.href}">${body}<span aria-hidden="true">→</span></a>` : html`<div>${body}</div>`}</li>`;
 }
 // A high-value item, last in the same list so the sheet does not scroll: one of its candidate places is used in a mission
@@ -77,7 +80,7 @@ function card(item) {
   return html`<a class="panel op-card" href="${outpostHref(item.id)}" data-op-open="${item.id}" data-side="${item.side}" aria-label="${sideName(item.side)} ${titleOf(item)}">
     <img src="${src}" alt="" width="${width}" height="${height}" loading="lazy" decoding="async">
     <div class="op-card-text"><b>${tierIcon(item.tier, 18)}${titleOf(item)}</b>
-      <small>${cardObjectives(item).map((o, i) => html`${i ? ' · ' : ''}<span class="op-obj">${o.name} ${num(o.count)}</span>`)}</small>
+      <small>${cardObjectives(item).map((o, i) => html`${i ? ' · ' : ''}<span class="op-obj">${o.name} ${typeof o.count === 'number' ? num(o.count) : o.count}</span>`)}</small>
       ${item.variant ? html`<span class="badge outline">${VARIANT_NAMES[item.variant]}</span>` : ''}</div>
   </a>`;
 }

@@ -707,8 +707,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 191,
     "height": 280,
-    "sha256": "b8db97c0b8f099af200c516c446db057f607e997950ab19bb15f0b03e64fdcb7",
-    "sourceSha256": "81283fa9965afee44a2cb54d87387b5a1ef02628e8cb8172b807452cc05f2588",
+    "sha256": "c8b6e718bdab4d93ba03348911fb0f9e846a4225e64781ff81967ebf2d38540a",
+    "sourceSha256": "04f01db4972fb14813bcad20221f95ab3f3c150b272214700db899ae88255c06",
     "kind": "render"
   },
   "conflagration-devastator": {
@@ -727,8 +727,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 191,
     "height": 280,
-    "sha256": "ce407b46f93cdc117f5c1fd7fef2ff1bbcc11ee795e82a7a288b421286f29e01",
-    "sourceSha256": "5b22d2bcb420f32d26c742ae24206b939067685bc4bb2ec29ae843f78c6dbc72",
+    "sha256": "ab37cef7d8aa9f6ad2ca6bac5d7d2a615435bcf5a16ecdfedf8f2787a80d3110",
+    "sourceSha256": "d4c68c48b7d49ef2de9a98ec3243c1c7b19572f6f6e327ec28c079aec6a797c4",
     "kind": "render"
   },
   "jet-brigade-devastator": {

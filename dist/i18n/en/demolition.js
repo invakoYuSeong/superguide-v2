@@ -46,7 +46,7 @@ export default {
   "건십 시설": "Gunship Facility",
   "건십 제조기": "Gunship Fabricator",
   "하이브 월드 게이트": "Hive World Gate",
-  "하이브 월드 동굴의 통로를 막고 있는 거대한 막입니다.": "A huge membrane blocking a passage in the Hive World caves.",
+  "하이브 월드 동굴의 통로를 막고 있는 거대한 막입니다. 철거력 30 이상 공격(무반동포, 오토캐넌, 유탄 발사기 등)으로 부술 수 있습니다.": "A huge membrane blocking a passage in the Hive World caves. An attack of demolition force 30 or more (Recoilless Rifle, Autocannon, Grenade Launcher and so on) destroys it.",
   "안테나 송신기": "Antenna Transmitter",
   "비축 탄약": "Stockpiled Ammunition",
   "오토마톤 보급 기지에 쌓아 둔 탄약 더미입니다. 철거력 50 공격으로 부수거나, 장갑 3을 뚫는 공격으로 체력을 깎아 부술 수 있습니다.": "Ammunition piled up at an Automaton supply base. Destroy it with an attack of demolition force 50, or wear its health down with attacks that get through armor 3.",
