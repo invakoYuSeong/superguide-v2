@@ -134,6 +134,7 @@ export async function buildRecoil() {
     }
     return slots.length ? { slots } : {};
   };
+  const BEAMS = { 'gear/trident': 6 };
   const weapons = [
     ...personalWeapons.filter(w => w.type !== 'melee' && w.category !== 'throwable').map(w => ({ key: `gear/${w.id}`, en: w.en, code: w.code, pellets: w.pellets })),
     ...stratagems.filter(s => s.category === 'support' && !/^CQC-/.test(s.code ?? s.en)).map(s => ({ key: `arsenal/${s.id}`, en: s.en, code: s.code })),
@@ -146,6 +147,9 @@ export async function buildRecoil() {
     const limit = limits.get(norm(en));
     const game = screenOf(code, en);
     if (game?.sim && game.sim.pellets == null) game.sim.pellets = pellets > 1 ? pellets : 1;
+    // The Trident's six beams a shot (its matchup profile's beam count), drawn as a shotgun's pellets over its spread
+    // (user request 2026-12-13); the sheet gives it no projectile count.
+    if (game?.sim && BEAMS[key]) Object.assign(game.sim, { pellets: BEAMS[key], beams: true });
     if (game?.sim) Object.assign(game.sim, slotsOf(key, game.sim)), delete game.sim.defaults, delete game.sim.heat;
     if (!game) noScreen.push(key);
     recoil[key] = { drift: [record.drift.x, record.drift.y], climb: [record.climb.x, record.climb.y], ...(limit && { limit }), ...game };
