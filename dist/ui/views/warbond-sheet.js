@@ -2,6 +2,7 @@
 // keeping the main warbond grid free of weapon, armor, stratagem and tile-image data).
 import { currencyIcons } from '../../data/currency-icons.js';
 import { warbonds, warbondTiers, warbondBoard } from '../../data/warbonds.js';
+import { boosters } from '../../data/boosters.js';
 import { armors } from '../../data/armor.js';
 import { warbondImages } from '../../data/warbond-images.js';
 import { warbondItemImages } from '../../data/warbond-item-images.js';
@@ -13,6 +14,7 @@ import { html, raw, badge, external, icon } from '../dom.js';
 import { L, T, lang, locale } from '../../core/i18n.js';
 
 const byId = new Map(warbonds.map(item => [item.id, item]));
+export const warbondById = id => byId.get(id);
 const weaponById = new Map(personalWeapons.map(item => [item.id, item]));
 // Armor tiles carry no ref (the armor list is built from the warbonds, not the other way
 // round), so they are matched by warbond and official name. Some tiles add " Armor".
@@ -91,7 +93,8 @@ export function tile(item, warbondId, { placed = true, cell = '', tier = '' } = 
   // A weapon whose gear picture is its game model's render (weapon-images.js "game") shows that picture on its tile
   // too (user request 2026-12-10: the wiki's pictures of the new weapons are small or missing).
   const gamePicture = ref?.view === 'gear' && weaponImages[ref.id]?.game ? weaponImages[ref.id] : null;
-  const image = gamePicture ?? (item.image ? warbondItemImages[item.image] : null);
+  const booster = item.kind === 'booster' && boosters.find(b => b.en === item.name)?.icon;
+  const image = gamePicture ?? (booster ? { src: booster.src, width: 128, height: 128 } : warbondItemImages[item.image]);
   const notes = [];
   if (item.costStatus !== 'confirmed') notes.push(L(`비용 미확인: 템플릿 ${item.templateCost ?? '—'} · 표 ${item.tableCost ?? '—'}`, `Cost unconfirmed: template ${item.templateCost ?? '—'} · table ${item.tableCost ?? '—'}`));
   if (item.pageStatus) notes.push(L(`페이지 미확인: 표에는 ${item.tablePage}페이지`, `Page unconfirmed: the table puts it on page ${item.tablePage}`));
@@ -125,7 +128,7 @@ export function pageBlock(page, warbond, tier = '') {
       <h3 id="wb-page-${page.number}"><span aria-hidden="true">PAGE_${page.number}</span><span class="sr-only">${L(`${page.number}페이지`, `Page ${page.number}`)}</span></h3>
       <span class="faint">${unlock}</span>
       <span class="wb-page-total">${page.cost != null ? html`${L('합계', 'Total')} ${medals(page.cost)}` : html`${L('합계', 'Total')} ${unconfirmed()}`}</span></div>
-    <ul class="wb-board ${placed ? '' : 'is-unplaced'}" data-tier="${warbond.tier}" style="--wb-cols: ${(warbond.board ?? warbondBoard).cols}; --wb-rows: ${(warbond.board ?? warbondBoard).rows}">${page.items.map((item, i) => tile(item, warbond.id, { placed, cell: `${page.number}-${i + 1}`, tier }))}</ul>
+    <ul class="wb-board ${placed ? '' : 'is-unplaced'}" data-tier="${warbond.tier}" data-cols="${(warbond.board ?? warbondBoard).cols}" style="--wb-cols: ${(warbond.board ?? warbondBoard).cols}; --wb-rows: ${(warbond.board ?? warbondBoard).rows}">${page.items.map((item, i) => tile(item, warbond.id, { placed, cell: `${page.number}-${i + 1}`, tier }))}</ul>
 ${placed ? '' : html`<p class="faint">${L('타일 배치를 알 수 없어 순서대로 놓았습니다(배치 미확인).', 'The tile layout is unknown, so the tiles are listed in order (layout unconfirmed).')}</p>`}</section>`;
 }
 
@@ -137,7 +140,7 @@ export function detailContent(warbond, tier = '') {
     <div class="wb-hero">${cover(warbond, 'wb-hero-cover')}<div><h2 id="sheet-title">${warbond.name}</h2>${lang === 'en' ? '' : html`<p>${warbond.en}</p>`}
       <div class="chips" style="margin-top:6px">${badge(tierName(warbond.tier), 'outline')}${badge(L(`${warbond.pages.length}페이지 · ${warbond.itemCount}개`, `${warbond.pages.length} pages · ${warbond.itemCount} items`))}</div></div></div>
     <dl class="detail-grid wb-info">
-      ${fact(L('출시일', 'Release date'), warbond.date || unconfirmedText())}
+      ${fact(warbond.unreleased ? L('출시 예정일', 'Planned release') : L('출시일', 'Release date'), warbond.date || unconfirmedText())}
       ${fact(L('가격', 'Price'), sc(warbond.price))}
       ${fact(L('모든 항목 구매', 'Every item'), warbond.totalCost != null ? medals(warbond.totalCost) : unconfirmedText())}
       ${fact(L('모든 페이지 해금', 'Unlock every page'), warbond.allPages != null ? medals(warbond.allPages) : unconfirmedText(), L('이 전쟁 채권에서 사용한 메달 누계', 'Medals spent in this warbond'))}

@@ -64,13 +64,14 @@ const modifiers = text.modifiers.map(item => entry(item, { faction: item.faction
 const biomeIds = new Set(Object.keys(wiki.biomes).map(slug));
 const hazards = (text.hazards ?? []).map(item => {
   const named = [...(item.biomes ?? []), ...Object.entries(wiki.biomes).filter(([, biome]) => (item.archetypes ?? []).includes(biome.archetype)).map(([title]) => title)];
-  for (const title of named) if (!biomeIds.has(slug(title))) throw new Error(`${item.id}: biome ${title} is not a wiki biome`);
+  const excluded = new Set(item.excludeBiomes ?? []);
+  for (const title of [...named, ...excluded]) if (!biomeIds.has(slug(title))) throw new Error(`${item.id}: biome ${title} is not a wiki biome`);
   return {
     id: item.id, name: item.name ? ko(item.name) : item.ko, en: item.en, detail: item.detail.ko, detailEn: item.detail.en,
     // Field tips: player experience the wiki lacks, shown apart (Bug Mine flipping light vehicles, user request 2026-11-24).
     ...(item.tips && { tips: item.tips.ko, tipsEn: item.tips.en }),
     // A hazard the wiki has no page for (the Terminid planets' pit, user request 2026-12-09) has no link.
-    biomes: [...new Set(named.map(slug))], wiki: item.page ? wikiUrl(item.page) : null, revision: item.page ? wiki.hazardPages?.[item.page]?.revision ?? null : null,
+    biomes: [...new Set(named.filter(title => !excluded.has(title)).map(slug))], wiki: item.page ? wikiUrl(item.page) : null, revision: item.page ? wiki.hazardPages?.[item.page]?.revision ?? null : null,
   };
 });
 const events = text.events.map(item => entry(item));

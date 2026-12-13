@@ -125,26 +125,6 @@ function koreanNames(namu, parts, out, weapons, gameNames = null) {
   return { names, gaps: gaps.sort((a, b) => a.name < b.name ? -1 : 1) };
 }
 
-// Weapons the wiki's attachment module has no entry for yet, read from the game's weapon customization screen (LAS-22
-// Shear at weapon level 9 of 25, game build 27243501; user decision 2026-12-12). Each row: part id, unlock level, cost.
-// The defaults are level 1 and free; the parts already open at level 9 show no level (unconfirmed); costs are not on
-// that screen. The optics and underbarrels are the wiki's shared parts (the screen's ergonomics and sway are theirs);
-// the heat sinks are the Shear's own, with the game sheet's cooling and spare heat sinks (부착물 바꾸는_값.열).
-export const GAME_SCREEN = {
-  'LAS-22 Shear': {
-    parts: {
-      'standard-heatsink-shear': { slot: 'magazine', name: 'Standard Heatsink', ko: '표준 방열판', game: true, effects: { cooldown: 15, maxMags: 6 } },
-      'high-capacity-heatsink-shear': { slot: 'magazine', name: 'High Capacity Heatsink', ko: '고용량 방열판', game: true, effects: { cooldown: 7.5, maxMags: 5 } },
-      'rapid-heatsink-shear': { slot: 'magazine', name: 'Rapid Heatsink', ko: '급속 방열판', game: true, effects: { cooldown: 15, maxMags: 9 } },
-    },
-    list: [
-      ['2x-tube-red-dot', 1, 0], ['1-5x-tube-red-dot'], ['reflex-sight'], ['reflex-sight-mk2'], ['holographic-sight', 18], ['4x-combat-scope', 21],
-      ['laser-sight-w-flashlight', 1, 0], ['no-underbarrel', 1, 0], ['angled-foregrip'], ['laser-sight'], ['laser-sight-angled-foregrip', 17],
-      ['standard-heatsink-shear', 1, 0], ['high-capacity-heatsink-shear', 13], ['rapid-heatsink-shear', 24],
-    ],
-  },
-};
-
 // Primary weapons only: on the wiki, secondaries and support weapons have at most a fixed built-in part.
 export const PRIMARIES = personalWeapons.filter(w => w.category === 'primary');
 export function buildAttachments(snapshot, weaponPages, namu = null, weapons = PRIMARIES, gameNames = null) {
@@ -209,8 +189,8 @@ export function buildAttachments(snapshot, weaponPages, namu = null, weapons = P
   // Every gear weapon whose wiki page has the attachments table has data, and the other way round.
   for (const weapon of weapons) {
     const wikitext = weaponPages.pages[weapon.en]?.wikitext ?? '';
-    // Game 8.0.0 weapons whose page has the table while the wiki's attachment module has no entry for them yet.
-    const onPage = /\{\{\s*Attachments Table\s*\|/.test(wikitext) && !['LAS-22 Shear', 'CE-96 Lasgun'].includes(weapon.en);
+    // The unreleased Lasgun has a placeholder table without attachment data.
+    const onPage = /\{\{\s*Attachments Table\s*\|/.test(wikitext) && weapon.en !== 'CE-96 Lasgun';
     if (onPage !== Boolean(out[weapon.id])) throw new Error(`${weapon.en}: the wiki page ${onPage ? 'has' : 'has no'} {{Attachments Table}} but the attachment data ${out[weapon.id] ? 'lists' : 'does not list'} it`);
   }
   const used = new Set(Object.values(out).flat().map(item => item.part));
@@ -218,15 +198,6 @@ export function buildAttachments(snapshot, weaponPages, namu = null, weapons = P
   // Korean names (ko) go right after the English name.
   const korean = namu || gameNames ? koreanNames(namu, parts, out, weapons, gameNames) : { names: new Map(), gaps: [] };
   for (const [id, { slot, name, ...rest }] of Object.entries(parts)) parts[id] = { slot, name, ...(korean.names.has(name) ? { ko: korean.names.get(name) } : {}), ...rest };
-  for (const [title, screen] of Object.entries(GAME_SCREEN)) {
-    const weapon = weapons.find(w => w.en === title);
-    if (!weapon) continue;
-    Object.assign(parts, screen.parts);
-    out[weapon.id] = screen.list.map(([part, level = null, cost = null]) => {
-      if (!parts[part]) throw new Error(`${title}: no attachment ${part}`);
-      return { part, level, cost };
-    });
-  }
 
   return {
     source: {

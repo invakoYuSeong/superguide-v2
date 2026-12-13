@@ -64,7 +64,8 @@ for (const structure of structures.filter(item => item.page)) {
   ok(page && page.revision === structure.revision, `${structure.id}: wiki page "${structure.page}" revision ${structure.revision} (snapshot ${page?.revision})`);
   const forces = forcesOn(page.text);
   for (const route of structure.routes) {
-    if (route.threshold == null) ok(!forces.size && !tableRows[structure.id], `${structure.id}/${route.id}: left unverified only while the wiki gives no threshold`);
+    if (route.healthOnly) ok(route.threshold == null && !forces.size && !tableRows[structure.id], `${structure.id}/${route.id}: no force threshold for a health-only route`);
+    else if (route.threshold == null) ok(!forces.size && !tableRows[structure.id], `${structure.id}/${route.id}: left unverified only while the wiki gives no threshold`);
     // A threshold from the game's destruction settings stands on its own; one the user set only while the wiki gives none.
     else if (route.thresholdSource === 'game') ok(Number.isFinite(route.threshold), `${structure.id}/${route.id}: game threshold is a number`);
     else if (route.thresholdSource === 'user') ok(!forces.size && !tableRows[structure.id], `${structure.id}/${route.id}: user threshold ${route.threshold} only while the wiki gives none`);
@@ -82,10 +83,10 @@ for (const id of ['stalker-lair', 'infested-tower', 'spore-lung', 'bio-processor
 // --- Thresholds not from the wiki ---------------------------------------------------------
 // Where the wiki gives no threshold, the user may set one (thresholdSource 'user', its note tells the reader the number
 // is not from the wiki) or the game's destruction settings give it (thresholdSource 'game', HD2 project 2026-11-29).
-const userRoutes = structures.flatMap(structure => structure.routes.filter(route => route.thresholdSource !== undefined).map(route => [structure, route]));
-ok(userRoutes.every(([, route]) => ['user', 'game'].includes(route.thresholdSource) && Number.isFinite(route.threshold)), 'thresholdSource is "user" or "game", on a number');
-assert.deepEqual(userRoutes.map(([structure, route]) => `${structure.id}/${route.id}=${route.threshold}`), ['transmission-network/tower=30', 'lightning-spire/spire=30', 'dark-fluid-cell/cell=20', 'void-blossom/flower=20'], 'thresholds not from the wiki (game 30 for the Lightning Spire over 20 on the wiki, user decision 2026-12-01)');
-for (const [structure, route] of userRoutes) {
+const alternateRoutes = structures.flatMap(structure => structure.routes.filter(route => route.thresholdSource !== undefined).map(route => [structure, route]));
+ok(alternateRoutes.every(([, route]) => ['user', 'game'].includes(route.thresholdSource) && Number.isFinite(route.threshold)), 'thresholdSource is "user" or "game", on a number');
+assert.deepEqual(alternateRoutes.map(([structure, route]) => `${structure.id}/${route.id}=${route.threshold}`), ['transmission-network/tower=30', 'lightning-spire/spire=30', 'dark-fluid-cell/cell=20', 'void-blossom/flower=20'], 'thresholds not from the wiki (game 30 for the Lightning Spire over 20 on the wiki, user decision 2026-12-01)');
+for (const [structure, route] of alternateRoutes) {
   if (route.thresholdSource === 'user') ok(structure.page && structure.note?.includes(`철거력 ${route.threshold}은 위키 수치가 아니라`), `${structure.id}: note says the threshold ${route.threshold} is not from the wiki`);
   const passes = Object.values(demolitionProfiles).flatMap(profile => profile.modes.map(mode => solveDemolition(structure, profile, mode, { jammerDisabled: true })));
   ok(passes.some(result => result.method === 'force') && passes.every(result => result.reason !== 'threshold-unknown'), `${structure.id}: the user threshold gives verdicts`);
@@ -107,7 +108,7 @@ for (const [structure, route] of userRoutes) {
 }
 
 // --- Engine: an unverified threshold never passes or fails -----------------------------
-// No structure is left without a threshold now, so the rule is also checked on a
+// No force route is missing a threshold now, so the rule is also checked on a
 // copy of the Transmission Network with its threshold taken away.
 const options = [{}, { shieldCleared: true, jammerDisabled: true }];
 const network = byId.get('transmission-network');
@@ -213,4 +214,6 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
   for (const [id, [src]] of Object.entries(structureThumbs)) ok(await access(new URL(`../dist/${src.replace(/^\.\//, '')}`, import.meta.url)).then(() => true, () => false), `${id}: missing thumbnail ${src}`);
   ok(view.includes('data-structure-pictures') && !view.includes('model-3d'), 'the structure panel opens the pictures from its thumbnail, not the 3D model');
 }
-console.log(`PASS structures: ${checks} checks (${structures.length} structures, ${table.size} Demolition table rows, ${structures.filter(item => item.page).length} wiki pages, ${structures.filter(item => item.routes.some(route => route.threshold == null)).length} thresholds left 미확인, ${userRoutes.length} set by the user, ${Object.keys(moved).length} defences on the enemy page).`);
+const allRoutes = structures.flatMap(item => item.routes);
+const unknownThresholds = allRoutes.filter(route => !route.healthOnly && route.threshold == null);
+console.log(`PASS structures: ${checks} checks (${structures.length} structures, ${table.size} Demolition table rows, ${structures.filter(item => item.page).length} wiki pages, ${allRoutes.filter(route => route.healthOnly).length} health-only routes, ${unknownThresholds.length} thresholds left 미확인, ${alternateRoutes.length} game or user thresholds, ${Object.keys(moved).length} defences on the enemy page).`);

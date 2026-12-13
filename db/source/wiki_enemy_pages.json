@@ -1,10 +1,10 @@
 {
  "source": "https://helldivers.wiki.gg/api.php",
- "retrievedAt": "2026-11-19",
+ "retrievedAt": "2026-12-12",
  "pages": {
   "Agitator": {
    "title": "Agitator",
-   "revision": 142502,
+   "revision": 143458,
    "faction": "Cyborg Legion",
    "fireMult": "0.5",
    "arcMult": null,
@@ -37,7 +37,7 @@
   },
   "Annihilator Tank": {
    "title": "Annihilator Tank",
-   "revision": 139864,
+   "revision": 142786,
    "faction": "Automatons",
    "fireMult": "1.5",
    "arcMult": null,
@@ -48,7 +48,7 @@
   },
   "Anti-Air Emplacement": {
    "title": "Anti-Air Emplacement",
-   "revision": 137727,
+   "revision": 143857,
    "faction": "Automatons",
    "fireMult": null,
    "arcMult": null,
@@ -67,6 +67,17 @@
    "minDifficulty": "1",
    "spawning": "Starting on {{Difficulty|1}}, {{PAGENAME}}s can be found on normal planets. {{PAGENAME}}s can spawn from [[Dropship|Bot Drops]], within patrols, guarding [[Automaton Outpost]]s and [[Objectives]], or from [[Automaton Fabricator]]s.\n\nIf they appear on planets invaded by the {{Incineration Corps}}[[Incineration Corps]], they will have the paint job of the Incineration Corps while being functionally the same.\n\nOn [[Planets and Sectors|planets]] invaded by the {{Jet Brigade}}[[Jet Brigade]], they are replaced by [[Jet Brigade Commissar]], which are functionally the same.\n\nIts original appearance was completely replaced by its Jet Brigade appearance after {{MajorOrderLink|id=A1-10-4|text=their debut in the invasion of Matar Bay}} but have since returned within the ranks of the [[Automatons|Automatons]].",
    "behavior": "{{PAGENAME}}s will fire their Fusion Pistol in three-round bursts four times before reloading for four seconds. If they are [[Trooper#Gameplay|being suppressed]] by gunfire, they will erratically move their pistol, significantly reducing their accuracy. Should a Helldiver stray too close, they will instead attempt to slash the Helldiver with their Heat Blade.\n\nLike all Trooper variants, they come equipped with Grenades to flush out enemies within cover.\n\n{{PAGENAME}}s will use their jump pack to quickly approach [[The Helldivers|Helldivers]], then begin running at them to get in close range with their sword. Their jump pack can unintentionally explode if damaged, instantly killing the {{PAGENAME}}s but significantly damaging and burning nearby {{Automaton}}[[Automatons]] or Helldivers. \n\nWhen alerted to a Helldiver's presence, {{PAGENAME}}s can fire a flare to call in a [[Dropship|Bot Drops]]."
+  },
+  "Autonomous Strafer": {
+   "title": "Autonomous Strafer",
+   "revision": 144399,
+   "faction": "Botnet Squadron",
+   "fireMult": null,
+   "arcMult": null,
+   "staggerReq": null,
+   "minDifficulty": null,
+   "spawning": "{{PAGENAME}} spawn intermittently throughout a mission, coming into range from beyond the mission area. They are unable to naturally spawn as part of an enemy patrol, and cannot spawn at the beginning of a mission.\n\nThey can only spawn on planets where the Botnet Squadron is present.",
+   "behavior": "{{PAGENAME}}s passively fly around the map at blinding speeds, encircling Helldivers at distances of over 800+ meters, similar [[Stingray]]s. They can be spotted while flying thanks to red trails that follow behind them. They initially fly 2-3 loops around the entire map before engaging enemies. This can change, however, if the density of buildings or high-rise terrain is too great. This will cause the Strafer to orbit the battlefield in search of a good spot for a strafing run. \n\nThey attack by slowing down and descending at approximately a 45-degree angle while firing twin bursts of lasers in parallel to each other similar to an [[Eagle Strafing Run]]. However, the firing speed is significantly slower, and it lasts much longer.\n\nWhen the unit has finished its burst, it will then rapidly pull up and loop back on itself before flipping over and continuing the encirclement of the battlefield."
   },
   "Barrager Tank": {
    "title": "Barrager Tank",
@@ -125,7 +136,7 @@
   },
   "Bunker Turret": {
    "title": "Bunker Turret",
-   "revision": 142047,
+   "revision": 143859,
    "faction": "Automatons",
    "fireMult": null,
    "arcMult": null,
@@ -147,7 +158,7 @@
   },
   "Caustic Spewer": {
    "title": "Caustic Spewer",
-   "revision": 142383,
+   "revision": 142736,
    "faction": "Caustic Strain",
    "fireMult": "1",
    "arcMult": null,
@@ -158,13 +169,13 @@
   },
   "Caustic Spitter": {
    "title": "Caustic Spitter",
-   "revision": 142385,
+   "revision": 143139,
    "faction": "Caustic Strain",
    "fireMult": "0.5",
    "arcMult": null,
    "staggerReq": "1",
    "minDifficulty": "1",
-   "spawning": "{{PAGENAME}}s can be found on [{{Caustic Strain|text=Caustic Strain}}-invaded planets, starting at {{Difficulty|1}}, spawning from [[Bug Breach]]es, within patrols, or from [[Bug Hole]]s. They can also be found guarding [[Bug Nest]]s, [[Minor Places of Interest]], and [[Objectives]].",
+   "spawning": "{{PAGENAME}}s can be found on {{Caustic Strain|text=Caustic Strain}}-invaded planets, starting at {{Difficulty|1}}, spawning from [[Bug Breach]]es, within patrols, or from [[Bug Hole]]s. They can also be found guarding [[Bug Nest]]s, [[Minor Places of Interest]], and [[Objectives]].",
    "behavior": "{{PAGENAME}}s will simply approach [[Helldiver]]s, climbing over terrain and obstacles in an attempt to spit their bile. {{PAGENAME}}s will spit every three seconds once a Helldiver is within 15m of them. Their bile slows Helldivers' movement speed while dealing a mild damage-over-time effect. Upon death, {{PAGENAME}}s will cause a small explosion of bile, dealing damage to nearby Terminids and Helldivers.\n\n{{PAGENAME}}s are able to release a cloud of pheromones into the air that causes a Bug Breach."
   },
   "Caustic Warrior": {
@@ -244,6 +255,17 @@
    "spawning": "* Since there are no [[Watcher]]s to call reinforcements on a planet occupied by Vote Snatchers, Crushers will only spawn naturally as patrols, and guarding points of interest.\n** However, they spawn in much greater numbers comparatively\n*They, along with [[Wretch]]es, are spawned from [[Warp Ship]]s during [[Repel Invasion Fleet]] missions and Warp Ships spawned by [[Illuminate Overship|Overships]] during [[Take Down Overship]] missions on planets where the Vote Snatchers are active.",
    "behavior": "* Crushers naturally walk around with their club dragging behind them. When a Crusher spots a Helldiver, they will sling the club over their shoulder and approach in a straight line until they are in range to attack with their club. Crushers produce an audio cue when engaging in combat that sounds similar to a loud horn or ringing bell.\n* Crushers will lunge forward when swinging, giving them deceptively long striking range."
   },
+  "Cyborg Hound": {
+   "title": "Cyborg Hound",
+   "revision": 144378,
+   "faction": "Cyborg Legion",
+   "fireMult": null,
+   "arcMult": null,
+   "staggerReq": null,
+   "minDifficulty": "1",
+   "spawning": "The {{PAGENAME}} is present on any planet invaded by the {{Cyborg Legion|text=Cyborg Legion}} and spawns from {{Difficulty|1}}.",
+   "behavior": "{{empty section}}"
+  },
   "Devastator": {
    "title": "Devastator",
    "revision": 138977,
@@ -290,7 +312,7 @@
   },
   "Factory Strider": {
    "title": "Factory Strider",
-   "revision": 139888,
+   "revision": 143344,
    "faction": "Automatons",
    "fireMult": "1.5",
    "arcMult": null,
@@ -301,7 +323,7 @@
   },
   "Fleshmob": {
    "title": "Fleshmob",
-   "revision": 140060,
+   "revision": 143070,
    "faction": "Illuminate",
    "fireMult": "1.8",
    "arcMult": "1.8",
@@ -312,7 +334,7 @@
   },
   "Gatekeeper": {
    "title": "Gatekeeper",
-   "revision": 140067,
+   "revision": 144081,
    "faction": "Appropriators",
    "fireMult": "1",
    "arcMult": null,
@@ -334,7 +356,7 @@
   },
   "Harvester": {
    "title": "Harvester",
-   "revision": 142505,
+   "revision": 143294,
    "faction": "Illuminate",
    "fireMult": "1.5",
    "arcMult": null,
@@ -367,7 +389,7 @@
   },
   "Hive Lord": {
    "title": "Hive Lord",
-   "revision": 139241,
+   "revision": 142944,
    "faction": "Terminids",
    "fireMult": "1",
    "arcMult": null,
@@ -422,7 +444,7 @@
   },
   "Hunter": {
    "title": "Hunter",
-   "revision": 136565,
+   "revision": 143731,
    "faction": "Terminids",
    "fireMult": "0.7",
    "arcMult": null,
@@ -532,13 +554,13 @@
   },
   "Leviathan": {
    "title": "Leviathan",
-   "revision": 140064,
+   "revision": 143208,
    "faction": "Illuminate",
    "fireMult": null,
    "arcMult": null,
    "staggerReq": null,
    "minDifficulty": "8",
-   "spawning": "Leviathans spawn beyond the mission area, similarly to the [[Stingray]]. Up to 5 Leviathans may appear at any time on {{Difficulty|8}} and above.\n\nThey will exclusively spawn within the [[Metropolis|Megacities]] of planets with the [[Leviathan Blockade]] [[Operation Modifiers|Operation Modifier]]. \n[[File:Leviathan Blockade.png|thumb|Icon of the Leviathan Blockade operation modifier]]",
+   "spawning": "Leviathans spawn beyond the mission area, similarly to the [[Stingray]]. Up to 5 Leviathans may appear at any time on {{Difficulty|8}} and above.\n\nThey will exclusively spawn within [[Metropolis|Megacities]]. \n[[File:Leviathan Blockade.png|thumb|Icon of the Leviathan Blockade operation modifier]]",
    "behavior": "The Leviathan hovers above the battlefield at a variable altitude. It attacks any [[Helldiver]], [[SEAF Soldier]], or [[Civilian]] with four ventral Disintegration Culverins and ten Plasma Bomb Generators. Said Generators only drop their payload on enemies directly below or near the Leviathan."
   },
   "MG Raider": {
@@ -565,7 +587,7 @@
   },
   "Mortar Emplacement": {
    "title": "Mortar Emplacement",
-   "revision": 136791,
+   "revision": 143858,
    "faction": "Automatons",
    "fireMult": null,
    "arcMult": null,
@@ -576,25 +598,25 @@
   },
   "Noxious Scavenger": {
    "title": "Noxious Scavenger",
-   "revision": 142272,
+   "revision": 143135,
    "faction": "Noxious Strain",
-   "fireMult": null,
+   "fireMult": "0.5",
    "arcMult": null,
-   "staggerReq": null,
-   "minDifficulty": "2",
-   "spawning": "{{PAGENAME}}s can be found on [[Noxious Strain]]-invaded planets, where they replace [[Scavenger]]s and [[Pouncer]]s, spawning from [[Bug Breach]]es, within patrols, or from [[Bug Hole]]s. They can also be found guarding [[Bug Nest]]s, [[Minor Places of Interest]], and [[Objectives]],",
+   "staggerReq": "1",
+   "minDifficulty": "1",
+   "spawning": "{{PAGENAME}}s can be found on {{Noxious Strain}}[[Noxious Strain]]-invaded planets, where they replace [[Scavenger]]s and [[Pouncer]]s, spawning from [[Bug Breach]]es, within patrols, or from [[Bug Hole]]s. They can also be found guarding [[Bug Nest]]s, [[Minor Places of Interest]], and [[Objectives]],",
    "behavior": "Noxious Scavengers will simply approach Helldivers, climbing over terrain and obstacles in an attempt to attack with their claws. After striking, they will retreat a short distance before approaching again. Noxious Scavengers will also attempt to bite [[Helldiver]]s when close, inflicting [[Poison]].\n\nRarely, and when a Helldiver is out of its reach, they will dig underground, only to suddenly emerge and attack the Helldiver.\n\nNoxious Scavengers are able to release a cloud of pheromones into the air that causes a Bug Breach."
   },
   "Noxious Spewer": {
    "title": "Noxious Spewer",
-   "revision": 142233,
+   "revision": 143148,
    "faction": "Noxious Strain",
    "fireMult": "1",
    "arcMult": null,
    "staggerReq": "30",
    "minDifficulty": "5",
-   "spawning": "{{stub}}",
-   "behavior": "{{stub}}"
+   "spawning": "{{empty section}}",
+   "behavior": "{{empty section}}"
   },
   "Nursing Spewer": {
    "title": "Nursing Spewer",
@@ -620,7 +642,7 @@
   },
   "Overseer": {
    "title": "Overseer",
-   "revision": 142612,
+   "revision": 142819,
    "faction": "Illuminate",
    "fireMult": null,
    "arcMult": null,
@@ -664,7 +686,7 @@
   },
   "Pyro Trooper": {
    "title": "Pyro Trooper",
-   "revision": 139895,
+   "revision": 142800,
    "faction": "Incineration Corps",
    "fireMult": "0.5",
    "arcMult": null,
@@ -752,7 +774,7 @@
   },
   "Sabotage Air Base": {
    "title": "Sabotage Air Base",
-   "revision": 142431,
+   "revision": 144369,
    "faction": "Automatons",
    "fireMult": null,
    "arcMult": null,
@@ -884,7 +906,7 @@
   },
   "Veracitor": {
    "title": "Veracitor",
-   "revision": 140066,
+   "revision": 144080,
    "faction": "Appropriators",
    "fireMult": "1",
    "arcMult": null,
@@ -906,7 +928,7 @@
   },
   "Vox Engine": {
    "title": "Vox Engine",
-   "revision": 142149,
+   "revision": 143717,
    "faction": "Cyborg Legion",
    "fireMult": "1.5",
    "arcMult": null,
@@ -961,7 +983,7 @@
   },
   "Wretch": {
    "title": "Wretch",
-   "revision": 140071,
+   "revision": 143719,
    "faction": "Vote Snatchers",
    "fireMult": "1.5",
    "arcMult": null,
@@ -969,28 +991,6 @@
    "minDifficulty": "1",
    "spawning": "* Since there are no [[Watcher|Watchers]] to call reinforcements on a planet occupied by [[Vote Snatchers]], Wretches will only spawn naturally as patrols and guarding points of interest.\n** However, they spawn in much greater numbers comparatively.\n* They, along with [[Crusher|Crushers]], are spawned from [[Warp Ship|Warp Ships]] during [[Repel Invasion Fleet]] missions on planets where the Vote Snatchers are active.",
    "behavior": "When a Wretch spots a Helldiver they will generally approach in a straight line, but will sometimes dart around cover to try and flank the Helldiver. It is not uncommon to be firing at a pair of Wretches only for another to attack from behind. They can move surprisingly fast and once in range they will pounce at Helldivers, dealing significant damage. This pounce attack also strongly tracks a moving Helldiver which makes it difficult to dodge."
-  },
-  "Cyborg Hound": {
-   "title": "Cyborg Hound",
-   "revision": 143888,
-   "faction": "Cyborg Legion",
-   "fireMult": null,
-   "arcMult": null,
-   "staggerReq": null,
-   "minDifficulty": "1",
-   "spawning": "{{empty section}}",
-   "behavior": "{{empty section}}"
-  },
-  "Autonomous Strafer": {
-   "title": "Autonomous Strafer",
-   "revision": 143910,
-   "faction": "Botnet Squadron",
-   "fireMult": null,
-   "arcMult": null,
-   "staggerReq": null,
-   "minDifficulty": null,
-   "spawning": "{{PAGENAME}} spawn intermittently throughout a mission, coming into range from beyond the mission area. They are unable to naturally spawn as part of an enemy patrol, and cannot spawn at the beginning of a mission.\n\nThey can only spawn on planets where the Botnet Squadron is present.",
-   "behavior": "{{PAGENAME}}s passively fly around the map at blinding speeds, encircling Helldivers at distances of over 800+ meters, similar [[Stingray]]s. They can be spotted while flying thanks to red trails that follow behind them. They initially fly 2-3 loops around the entire map before engaging enemies. This can change, however, if the density of buildings or high-rise terrain is too great. This will cause the Strafer to orbit the battlefield in search of a good spot for a strafing run. \n\nThey attack by slowing down and descending at approximately a 45-degree angle while firing twin bursts of lasers in parallel to each other similar to an [[Eagle Strafing Run]]. However, the firing speed is significantly slower, and it lasts much longer.\n\nWhen the unit has finished its burst, it will then rapidly pull up and loop back on itself before flipping over and continuing the encirclement of the battlefield."
   }
  }
 }

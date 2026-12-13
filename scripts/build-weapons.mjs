@@ -47,6 +47,9 @@ const roster = { 'Primary Weapons': 'primary', 'Secondary Weapons': 'secondary',
 const subtypeNames = ['Assault Rifles', 'Marksman Rifles', 'Shotguns', 'Submachine Guns', 'Energy-Based', 'Pistols', 'Melee', 'Special Secondaries', 'Standard Throwables', 'Special Throwables'];
 const normalize = value => value.toUpperCase().replace(/[^A-Z0-9]/g, '');
 const slug = value => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// Wiki category titles add the slot to distinguish groups with the same subtype.
+// The site stores that slot separately, and the infobox only says Special / Standard.
+export const subtypeOf = title => slug(title.replace(/^(Special|Standard) (Secondaries|Throwables)$/, '$1'));
 const number = value => typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
 const keys = new Map(Object.keys(data.weapons).map(key => [normalize(key), key]));
 const aliases = { 'CQC-73 Entrenchment Tool': 'CQC-72 ENTRENCHMENT TOOL' };
@@ -104,7 +107,7 @@ export function seconds(value) {
 }
 export function reloadTimes(box) {
   const details = Object.entries(box).filter(([field, value]) => /reload/.test(field) && value).map(([field, raw]) => ({
-    field, raw, values: plainWiki(raw).split(/<br\s*\/?\s*>/i).map(text => {
+    field, raw, values: plainWiki(raw).split(/<(?:br|hr)\s*\/?\s*>/i).map(text => {
       const match = text.trim().match(/^(\d+(?:\.\d+)?)\s*(?:s|sec(?:onds?)?)\.?\s*(?:\(([^)]+)\))?$/i);
       return { seconds: match ? Number(match[1]) : null, label: match?.[2] ?? null, text: text.trim() };
     }),
@@ -205,7 +208,8 @@ const weapons = Object.entries(roster).flatMap(([categoryName, category]) =>
     if (!page) throw new Error(`Missing page source: ${member.title}`);
     const infobox = parseInfobox(page.wikitext);
     const infoboxType = plainWiki(infobox.weapon_type);
-    const type = infoboxType ? slug(infoboxType) : types.length ? slug(types[0]) : null;
+    const categoryType = types.length ? subtypeOf(types[0]) : null;
+    const type = infoboxType ? slug(infoboxType) : categoryType;
     const extras = infoboxExtras(infobox, { type, roundType: weapon.roundtype });
     const pageRef = field => ({ file: 'db/source/wiki_pages.json', title: member.title, field: `infobox.${field}`, revision: page.revision, source: page.source, retrievedAt: page.retrievedAt });
     const fuse = category === 'throwable' ? seconds(infobox.fuse) : null;
@@ -225,7 +229,7 @@ const weapons = Object.entries(roster).flatMap(([categoryName, category]) =>
     if (extras.heatCapacity.raw && extras.heatCapacity.seconds === null) notes.push(`열 용량 단위 미확인: capacity=${extras.heatCapacity.raw}. 초·발수를 추정하지 않고 raw에 보존합니다.`);
     if (code === 'ARC-12' && /five arcs with damage of 50/.test(page.wikitext)) notes.push('인포박스 아크 피해 250은 본문에 명시된 50 피해 아크 5개의 합계입니다. DB는 아크당 피해를 유지합니다.');
     if (page.error) notes.push(`위키 페이지 수집 실패: ${page.error}. ${page.wikitext ? '이전 원문을 사용합니다.' : '인포박스 값은 미확인입니다.'}`);
-    if (types.length && infoboxType && slug(types[0]) !== type) notes.push(`유형 불일치: 분류=${slug(types[0])}, 인포박스 weapon_type=${infoboxType}. 인포박스 값을 우선합니다.`);
+    if (categoryType && infoboxType && categoryType !== type) notes.push(`유형 불일치: 분류=${slug(types[0])}, 인포박스 weapon_type=${infoboxType}. 인포박스 값을 우선합니다.`);
     if (!types.length && infoboxType) notes.push(`하위 분류가 없어 위키 인포박스 weapon_type=${infoboxType}을 사용했습니다.`);
     if (category === 'throwable' && fuse === null) notes.push(`신관 시간 미확인 또는 비시간식: 인포박스 fuse=${infobox.fuse || '(필드 또는 원문 없음)'}. 숫자를 추정하지 않습니다.`);
     if (reload === null) notes.push(`재장전 시간 미확인: 인포박스 ${reloadField}=${infobox[reloadField] || '(필드 또는 원문 없음)'}.`);
@@ -249,8 +253,12 @@ const weapons = Object.entries(roster).flatMap(([categoryName, category]) =>
     const addVariant = (attack, owner, extra = {}) => {
       // Fragments thrown by an explosion reuse another weapon's projectile key (e.g. AC-8_P2), so label them by role.
       const burst = attack.type === 'projectile' ? data.explosion[attack.parent] : null;
-      if (burst?.shrapnel === attack.name) extra = { name: `파편 · 폭발 1회당 ${burst.shrapnel_count}개 (${attack.name})`, unit: '파편 1개', ...extra };
-      const base = burst?.shrapnel === attack.name ? 'shrapnel' : slug(`${attack.type}-${attack.name}`);
+      const child = burst?.shrapnel === attack.name;
+      // The Hive uses the shrapnel slot for independently exploding homing missiles.
+      const missile = child && id === 'hive';
+      if (missile) extra = { name: `초소형 미사일 · 폭발 1회당 ${burst.shrapnel_count}발 (${attack.name})`, unit: '초소형 미사일 1발', ...extra };
+      else if (child) extra = { name: `파편 · 폭발 1회당 ${burst.shrapnel_count}개 (${attack.name})`, unit: '파편 1개', ...extra };
+      const base = missile ? 'micro-missile' : child ? 'shrapnel' : slug(`${attack.type}-${attack.name}`);
       let variantId = base;
       for (let index = 2; variantIds.has(variantId); index++) variantId = `${base}-${index}`;
       variantIds.add(variantId);
@@ -292,7 +300,8 @@ const weapons = Object.entries(roster).flatMap(([categoryName, category]) =>
       return node && attack.type !== 'damage' && !data.damage[node.damage_id];
     });
     if (missingDamage.length) notes.push(`피해 레코드 연결이 비어 있거나 누락되었습니다: ${missingDamage.map(({ attack }) => attack.name).join(', ')}. 피해를 0으로 추정하지 않습니다.`);
-    if (expanded.some(({ attack }) => data.explosion[attack.parent]?.shrapnel === attack.name)) notes.push('파편 variant는 파편 1개의 피해입니다. 폭발 1회당 개수는 shrapnelCount이며, 실제로 맞는 파편 수는 거리·각도에 따라 달라 합산하지 않습니다.');
+    if (variants.some(v => v.id === 'micro-missile')) notes.push('초소형 미사일 1발의 직격과 폭발을 분리했습니다. shrapnelCount는 본체가 방출하는 미사일 수입니다.');
+    else if (expanded.some(({ attack }) => data.explosion[attack.parent]?.shrapnel === attack.name)) notes.push('파편 variant는 파편 1개의 피해입니다. 폭발 1회당 개수는 shrapnelCount이며, 실제로 맞는 파편 수는 거리·각도에 따라 달라 합산하지 않습니다.');
     if (weapon.roundtype === 'rounds') notes.push('낱발 예비탄은 spareRounds에 보존하며 spareMags로 환산하지 않습니다.');
     const result = {
       id, category, type, en: member.title, code, name,

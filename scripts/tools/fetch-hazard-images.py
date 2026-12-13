@@ -7,10 +7,10 @@ dark background instead, so a barrel is not cut in half), resized to SIZE and sa
 (dist/assets/hazards/<id>.webp, at most MAX_BYTES each). Writes dist/data/hazard-images.js
 (hazard id -> src/size/sha256/source). Helpers are shared with fetch-warbond-item-images.py.
 Images: Helldivers Wiki, CC BY-NC-SA 4.0.
-Usage: python3 scripts/tools/fetch-hazard-images.py   (requires curl and Pillow with WebP)
+Usage: python3 scripts/tools/fetch-hazard-images.py [--missing]   (requires curl and Pillow with WebP)
 """
 
-import hashlib, importlib.util, io, json, pathlib, re, subprocess, time
+import argparse, hashlib, importlib.util, io, json, pathlib, re, subprocess, time
 
 root = pathlib.Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location(
@@ -75,6 +75,9 @@ def thumbnail(raw):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--missing', action='store_true', help='Reuse unchanged, verified local thumbnails.')
+    args = parser.parse_args()
     text = json.loads(
         (root / "db" / "source" / "planet_korean.json").read_text(encoding="utf-8")
     )
@@ -83,7 +86,9 @@ def main():
     ).get("hazardPages", {})
     wanted = {}
     for hazard in text.get("hazards", []):
-        page = pages.get(hazard["page"])
+        if not hazard.get("page") and not hazard.get("image"):
+            continue  # Game-only hazards such as the Terminid pit have no wiki image.
+        page = pages.get(hazard.get("page"))
         match = page and re.search(r"\|\s*image\s*=\s*([^\n|]+)", page["text"])
         if hazard.get("image"):  # one page for several hazards (the three barrels): the hazard's own picture
             wanted[hazard["id"]] = hazard["image"]
@@ -91,10 +96,19 @@ def main():
             wanted[hazard["id"]] = match.group(1).strip().replace("_", " ")
         else:
             print(f"  no infobox image: {hazard['id']} ({hazard['page']})")
-    meta = shared.image_info(list(wanted.values()), 480)
     out_dir.mkdir(parents=True, exist_ok=True)
     entries, failed = {}, []
-    for hazard_id, name in sorted(wanted.items()):
+    if args.missing and module_path.exists():
+        old = module_path.read_text(encoding="utf-8").split("export const hazardImages = ", 1)[1]
+        for key, item in json.loads(old.strip().removesuffix(";")).items():
+            target = out_dir / f"{key}.webp"
+            if (key in wanted and item["file"] == wanted[key] and target.is_file()
+                    and hashlib.sha256(target.read_bytes()).hexdigest() == item["sha256"]):
+                entries[key] = item
+    needed = {key: name for key, name in wanted.items() if key not in entries}
+    meta = shared.image_info(list(needed.values()), 480) if needed else {}
+    pending = {}
+    for hazard_id, name in sorted(needed.items()):
         m = meta.get(name)
         try:
             if not m:
@@ -105,7 +119,7 @@ def main():
             failed.append(hazard_id)
             continue
         target = out_dir / f"{hazard_id}.webp"
-        target.write_bytes(data)
+        pending[target] = data
         entries[hazard_id] = {
             "src": f"./assets/hazards/{target.name}",
             "width": SIZE,
@@ -115,11 +129,10 @@ def main():
             "source": shared.source_url(m.get("wikiTitle", name)),
         }
         time.sleep(2)
-    for stale in out_dir.iterdir():
-        if stale.is_file() and stale.name not in {
-            pathlib.Path(e["src"]).name for e in entries.values()
-        }:
-            stale.unlink()
+    if failed:
+        raise SystemExit(f"Incomplete refresh. Existing pictures and index retained. Failed: {failed}")
+    for target, data in pending.items():
+        target.write_bytes(data)
     body = ",\n".join(
         f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}"
         for k, v in sorted(entries.items())

@@ -1,11 +1,11 @@
 {
  "source": "https://helldivers.wiki.gg/api.php",
  "category": "Category:Vehicle Stratagems",
- "retrievedAt": "2026-11-20",
+ "retrievedAt": "2026-12-12",
  "pages": {
   "EXO-45 Patriot Exosuit": {
-   "revision": 140355,
-   "timestamp": "2026-10-25T12:35:44Z",
+   "revision": 143283,
+   "timestamp": "2026-12-02T20:09:39Z",
    "rows": [
     {
      "part_name": "Main",
@@ -91,8 +91,8 @@
    ]
   },
   "EXO-49 Emancipator Exosuit": {
-   "revision": 140356,
-   "timestamp": "2026-10-25T12:35:47Z",
+   "revision": 143284,
+   "timestamp": "2026-12-02T20:11:58Z",
    "rows": [
     {
      "part_name": "Main",
@@ -189,8 +189,8 @@
    ]
   },
   "EXO-51 Lumberer Exosuit": {
-   "revision": 140357,
-   "timestamp": "2026-10-25T12:35:50Z",
+   "revision": 143285,
+   "timestamp": "2026-12-02T20:14:05Z",
    "rows": [
     {
      "part_name": "Main",
@@ -288,8 +288,8 @@
    ]
   },
   "EXO-55 Breakthrough Exosuit": {
-   "revision": 142370,
-   "timestamp": "2026-11-13T03:49:02Z",
+   "revision": 143286,
+   "timestamp": "2026-12-02T20:16:06Z",
    "rows": [
     {
      "part_name": "Main",
@@ -415,8 +415,8 @@
    ]
   },
   "M-102 Gunner FRV": {
-   "revision": 140965,
-   "timestamp": "2026-10-30T01:38:50Z",
+   "revision": 143710,
+   "timestamp": "2026-12-08T20:36:52Z",
    "rows": [
     {
      "part_name": "Main",
@@ -556,8 +556,8 @@
    ]
   },
   "M-103 Supply FRV": {
-   "revision": 140374,
-   "timestamp": "2026-10-25T12:36:34Z",
+   "revision": 143368,
+   "timestamp": "2026-12-05T16:18:38Z",
    "rows": [
     {
      "part_name": "Main",
@@ -683,8 +683,8 @@
    ]
   },
   "M-104 Incinerator FRV": {
-   "revision": 142630,
-   "timestamp": "2026-11-19T12:39:25Z",
+   "revision": 143245,
+   "timestamp": "2026-12-02T06:03:43Z",
    "rows": [
     {
      "part_name": "Main",
@@ -821,8 +821,8 @@
    ]
   },
   "TD-110 Maelstrom": {
-   "revision": 140394,
-   "timestamp": "2026-10-25T12:37:25Z",
+   "revision": 143319,
+   "timestamp": "2026-12-03T21:18:40Z",
    "rows": [
     {
      "part_name": "Main",
@@ -943,7 +943,7 @@
      "side_image": "Bastion Stowage Bins Side.png",
      "rear_image": "Bastion Stowage Bins Rear.png",
      "durability": "0%",
-     "percent_to_main": "100%",
+     "percent_to_main": "0%",
      "dmg_cap_main": "No",
      "bleed": "None",
      "fatal": "No",
@@ -1043,8 +1043,8 @@
    ]
   },
   "TD-220 Bastion MK XVI": {
-   "revision": 141578,
-   "timestamp": "2026-11-03T18:18:49Z",
+   "revision": 143318,
+   "timestamp": "2026-12-03T21:16:36Z",
    "rows": [
     {
      "part_name": "Main",
@@ -1141,7 +1141,7 @@
      "side_image": "Bastion Stowage Bins Side.png",
      "rear_image": "Bastion Stowage Bins Rear.png",
      "durability": "0%",
-     "percent_to_main": "100%",
+     "percent_to_main": "0%",
      "dmg_cap_main": "No",
      "bleed": "None",
      "fatal": "No",

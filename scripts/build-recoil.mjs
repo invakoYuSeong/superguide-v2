@@ -30,6 +30,7 @@
 // A weapon matches its record by its English name (upper case). Melee weapons and throwables are left out: their
 // recoil is a placeholder. Do not edit the output.
 // Usage: node scripts/build-recoil.mjs
+import { pathToFileURL } from 'node:url';
 import { readFile, writeFile } from 'node:fs/promises';
 import { personalWeapons } from '../dist/data/personal-weapons.js';
 import { stratagems } from '../dist/core/catalog.js';
@@ -166,7 +167,7 @@ ${Object.entries(recoil).map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON
 };
 `;
 
-if (import.meta.url === `file:///${process.argv[1].replaceAll('\\', '/').replace(/^\//, '')}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const data = await buildRecoil();
   await writeFile(new URL('../dist/data/weapon-recoil.js', import.meta.url), recoilText(data));
   console.log(`dist/data/weapon-recoil.js: ${Object.keys(data.recoil).length} weapons (datamine revision ${data.source.revision}). Angle limits with no site weapon: ${data.unusedLimits.join(', ') || 'none'}. No game screen recoil: ${data.noScreen.join(', ') || 'none'}`);

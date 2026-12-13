@@ -1,0 +1,92 @@
+{
+  "checkedAt": "2026-12-13",
+  "warbonds": {
+    "exo-experts": {
+      "pages": {
+        "2": 165,
+        "3": 220
+      },
+      "sources": [
+        "https://liberationmethod.com/information/warbonds/exo-experts"
+      ]
+    },
+    "entrenched-division": {
+      "pages": {
+        "2": 125,
+        "3": 245
+      },
+      "sources": [
+        "https://liberationmethod.com/information/warbonds/entrenched-division",
+        "https://www.gamesradar.com/games/third-person-shooter/helldivers-2-entrenched-division-warbond/"
+      ]
+    },
+    "masters-of-ceremony": {
+      "pages": {
+        "2": 95,
+        "3": 230
+      },
+      "sources": [
+        "https://liberationmethod.com/information/warbonds/masters-of-ceremony",
+        "https://www.gamesradar.com/games/third-person-shooter/helldivers-2-masters-of-ceremony-warbond/"
+      ]
+    },
+    "servants-of-freedom": {
+      "pages": {
+        "2": 95,
+        "3": 230
+      },
+      "sources": [
+        "https://liberationmethod.com/information/warbonds/servants-of-freedom",
+        "https://www.gamesradar.com/games/third-person-shooter/helldivers-2-servants-of-freedom-warbond/"
+      ]
+    },
+    "urban-legends": {
+      "pages": {
+        "2": 160,
+        "3": 250
+      },
+      "sources": [
+        "https://liberationmethod.com/information/warbonds/urban-legends",
+        "https://www.gamesradar.com/games/third-person-shooter/helldivers-2-urban-legends-warbond/"
+      ]
+    },
+    "truth-enforcers": {
+      "pages": {
+        "2": 90,
+        "3": 250
+      },
+      "sources": [
+        "https://liberationmethod.com/information/warbonds/truth-enforcers",
+        "https://www.gamesradar.com/games/third-person-shooter/helldivers-2-truth-enforcers-warbond/"
+      ]
+    },
+    "castellans-creed": {
+      "pages": {
+        "2": 105,
+        "3": 210
+      },
+      "sources": [
+        "https://www.gametruth.com/guides/helldivers-2-castellans-creed-warbond-guide/",
+        "https://www.keengamer.com/articles/guides/helldivers-2-warhammer-40k-warbond-guide-best-weapons-and-armors/"
+      ]
+    },
+    "righteous-revenants": {
+      "pages": {
+        "2": 105,
+        "3": 175
+      },
+      "sources": [
+        "https://liberationmethod.com/information/warbonds/righteous-revenants"
+      ]
+    },
+    "obedient-democracy-support-troopers": {
+      "pages": {
+        "2": 135,
+        "3": 280
+      },
+      "sources": [
+        "https://liberationmethod.com/information/warbonds/obedient-democracy-support-troopers"
+      ]
+    }
+  }
+}

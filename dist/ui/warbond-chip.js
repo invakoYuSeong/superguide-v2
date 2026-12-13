@@ -23,8 +23,8 @@ export function warbondChip(view, id) {
   if (!source) return '';
   const free = source.price === 0;
   const href = formatRoute({ view: 'warbonds', id: source.id, query: { item: key } });
-  const title = free
+  const title = source.unreleased ? L('출시 후 해금 조건을 다시 확인하세요.', 'Unlock details may change at release.') : free
     ? L(`무료 전쟁 채권 ${source.page}페이지에서 해금`, `Unlocked on page ${source.page} of this free warbond`)
     : L(`전쟁 채권을 구매한 뒤 ${source.page}페이지에서 해금`, `Unlocked on page ${source.page} after buying this warbond`);
-  return html`<a class="badge warbond" href="${href}" title="${title}">${icon('warbonds', 14)}${L(source.name, source.en)}${free ? L(' · 무료', ' · free') : ''}</a>`;
+  return html`<a class="badge warbond" href="${href}" title="${title}">${icon('warbonds', 14)}${L(source.name, source.en)}${source.unreleased ? L(' · 출시 예정', ' · upcoming') : free ? L(' · 무료', ' · free') : ''}</a>`;
 }

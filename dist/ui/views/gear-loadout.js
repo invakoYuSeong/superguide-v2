@@ -15,7 +15,7 @@ import { html, raw, render, $, icon, badge, escape } from '../dom.js';
 import { weaponById, displayName, typeName, orderTypes, oneHanded, holeTier } from '../gear-shared.js';
 import { apBandOf } from '../../core/ap-bands.js';
 import { timingOf, modulesOn } from '../../core/modules.js';
-import { structures, demolitionProfiles } from '../../data/demolition-data.js';
+import { structures, missionHellbombSites, demolitionProfiles } from '../../data/demolition-data.js';
 import { structureThumbs } from '../../data/structure-renders.js';
 import { solveDemolition, isPossible } from '../../core/demolition.js';
 import { gearProfiles } from '../../core/gear-demolition.js';
@@ -32,7 +32,13 @@ import { HOLE_TAGS, stratagemHoleTier } from '../hole-tags.js';
 // Kept on this device (user request 2026-12-08): saved loadouts, favorite picks, owned warbonds and the owned-only filter.
 const KEYS = { saved: 'hd2-loadouts', favorites: 'hd2-loadout-favorites', owned: 'hd2-owned-warbonds', ownedOnly: 'hd2-owned-only' };
 const readStore = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
-const writeStore = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+function writeStore(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+  catch {
+    env.ctx.toast(L('이 기기에 저장하지 못했습니다. 브라우저 저장 공간과 권한을 확인해 주세요.', 'Could not save on this device. Check browser storage and permissions.'));
+    return false;
+  }
+}
 const listOf = value => Array.isArray(value) ? value : [];
 const prefs = {
   saved: listOf(readStore(KEYS.saved, [])).filter(item => item && typeof item.name === 'string'),
@@ -76,7 +82,10 @@ function acquisitionOf(id) {
 }
 const isOwned = id => { const acquired = acquisitionOf(id); return !acquired || acquired.key === FREE_WARBOND || prefs.owned.has(acquired.key); };
 const ownedFilter = () => (prefs.ownedOnly ? isOwned : null);
-const warbondName = source => lang === 'en' ? source.en : source.name;
+// Leave previews selectable for planning. A random pick or a swap suggestion should be obtainable.
+const upcoming = new Set(WARBONDS.filter(source => source.unreleased).map(source => source.id));
+const available = id => !upcoming.has(acquisitionOf(id)?.key) && (!prefs.ownedOnly || isOwned(id));
+const warbondName = source => (lang === 'en' ? source.en : source.name) + (source.unreleased ? L(' · 출시 예정', ' · upcoming') : '');
 // What the loadout's gear needs, warbonds oldest release first, then the other groups (user requests 2026-12-08), each
 // with the names of its gear. Starter gear and ship module stratagems need nothing.
 function warbondNeeds() {
@@ -269,6 +278,7 @@ function choiceButton(slot, item) {
 }
 function choiceRow(slot, item, name, sub) {
   const starred = prefs.favorites.has(item.id);
+  if (upcoming.has(acquisitionOf(item.id)?.key)) sub = [sub, L('출시 예정', 'Upcoming')].filter(Boolean).join(' · ');
   const starLabel = starred ? L(`${name} 즐겨찾기 빼기`, `Remove ${T(name)} from favorites`) : L(`${name} 즐겨찾기`, `Add ${T(name)} to favorites`);
   return html`<div class="lo-choice-row"><button type="button" class="picker-item lo-choice" data-choose="${item.id}" aria-current="${slotValue(slot) === item.id}">${thumb(item.id, 36)}<span>${name}<small>${sub}</small></span></button>
     <button type="button" class="icon-button lo-fav" data-fav="${item.id}" aria-pressed="${starred}" aria-label="${starLabel}" title="${starLabel}">${icon('star', 18)}</button></div>`;
@@ -398,20 +408,26 @@ function undo() {
 }
 
 // --- Random loadout (user request 2026-12-08): core/random-loadout.js rules, within owned gear when that is on ----
-let randomCore = null;
 async function rollRandom() {
-  randomCore ||= import('../../core/random-loadout.js');
-  const { randomLoadout } = await randomCore;
-  if (SLOTS.every(slot => pins.has(slot.key) && slotValue(slot))) { env.ctx.toast(L('모든 칸이 고정되어 있습니다. 바꿀 칸의 고정을 풀어 주세요.', 'Every slot is pinned. Unpin the ones to change.')); return; }
+  const request = env;
+  const current = () => env === request && panelEl.isConnected !== false && !panelEl.hidden;
+  const module = await import('../../core/random-loadout.js').catch(error => {
+    console.error(error);
+    if (current()) request.ctx.toast(L('무작위 선택을 불러오지 못했습니다. 다시 시도해 주세요.', 'Could not load random selection. Please try again.'));
+  });
+  if (!module || !current()) return;
   const kept = slot => (pins.has(slot.key) ? slotValue(slot) : '');
+  const armorOnly = SLOTS.every(slot => slot.key === 'ar' || kept(slot));
+  const keepArmor = pins.has('ar') && env.loadout.ar;
+  if (armorOnly && keepArmor) { env.ctx.toast(L('모든 칸이 고정되어 있습니다. 바꿀 칸의 고정을 풀어 주세요.', 'Every slot is pinned. Unpin the ones to change.')); return; }
   const slotOf = key => SLOTS.find(slot => slot.key === key);
   const fixed = { p: kept(slotOf('p')), s: kept(slotOf('s')), g: kept(slotOf('g')), st: SLOTS.filter(slot => slot.stratagem != null).map(kept) };
-  const drawn = randomLoadout(env.loadout.f, { allowed: ownedFilter(), fixed });
+  const drawn = armorOnly ? { ...fixed, problems: [] } : module.randomLoadout(env.loadout.f, { allowed: available, fixed });
   if (!drawn) { env.ctx.toast(L('체크한 채권의 장비로는 조건에 맞는 조합을 만들 수 없습니다.', "The ticked warbonds' gear cannot make a set that meets the rules.")); return; }
   remember();
   // Armor has no rule to meet: any owned set, unless pinned.
-  const armorPool = armors.filter(armor => (ownedFilter() || (() => true))(armor.id));
-  const ar = pins.has('ar') && env.loadout.ar ? env.loadout.ar : armorPool[Math.floor(Math.random() * armorPool.length)]?.id || '';
+  const armorPool = armors.filter(armor => available(armor.id));
+  const ar = keepArmor || armorPool[Math.floor(Math.random() * armorPool.length)]?.id || '';
   Object.assign(env.loadout, { p: drawn.p, s: drawn.s, g: drawn.g, ar, st: drawn.st });
   env.onChange();
   if (drawn.problems.length) env.ctx.toast(L(`고정한 칸 때문에 ${drawn.problems.map(problem => PROBLEM_NAMES[problem]).join(', ')} 조건을 맞추지 못했습니다.`, `With the pinned slots, the ${drawn.problems.map(problem => PROBLEM_NAMES[problem]).join(', ')} rule could not be met.`));
@@ -424,33 +440,33 @@ const prunePins = () => { for (const slot of SLOTS) if (!slotValue(slot)) pins.d
 
 // --- Saved loadouts (user request 2026-12-08) -----------------------------------------------
 // Ids that no longer exist come back as empty slots.
-const known = (id, test) => (typeof id === 'string' && test(id) ? id : '');
-const personalIn = category => id => weaponById.get(id)?.category === category;
+function selection({ p, s, g, ar, st, f }) {
+  const value = core.decodeLoadout({ p, s, g, st, f });
+  return { p: value.primary, s: value.secondary, g: value.throwable, ar: armorById.has(ar) ? ar : '', st: value.stratagems, f: value.faction };
+}
 function loadSaved(item) {
   remember();
-  const st = listOf(item.st).slice(0, 4);
-  Object.assign(env.loadout, {
-    p: known(item.p, personalIn('primary')), s: known(item.s, personalIn('secondary')), g: known(item.g, personalIn('throwable')), ar: known(item.ar, id => armorById.has(id)),
-    st: [0, 1, 2, 3].map(index => known(st[index], id => stratagemById.has(id))),
-    f: typeof item.f === 'string' ? item.f : env.loadout.f,
-  });
+  Object.assign(env.loadout, selection({ ...item, f: item.f ?? env.loadout.f }));
   env.onChange();
 }
 function saveCurrent(name) {
   const label = name.trim().slice(0, 30) || `${L('로드아웃', 'Loadout')} ${prefs.saved.length + 1}`;
   const entry = { name: label, ...snapshotOf(env.loadout) };
   const index = prefs.saved.findIndex(item => item.name === label);
-  if (index >= 0) prefs.saved[index] = entry;
+  const saved = [...prefs.saved];
+  if (index >= 0) saved[index] = entry;
   else if (prefs.saved.length >= MAX_SAVED) { env.ctx.toast(L(`로드아웃은 ${MAX_SAVED}개까지 저장됩니다. 하나를 지워 주세요.`, `Up to ${MAX_SAVED} loadouts can be saved. Delete one first.`)); return; }
-  else prefs.saved.push(entry);
-  writeStore(KEYS.saved, prefs.saved);
+  else saved.push(entry);
+  if (!writeStore(KEYS.saved, saved)) return;
+  prefs.saved = saved;
   env.ctx.toast(index >= 0 ? L(`'${label}'을 덮어 저장했습니다.`, `'${label}' updated.`) : L(`'${label}'으로 저장했습니다.`, `Saved as '${label}'.`));
   renderLoadout(panelEl, env);
 }
 function deleteSaved(index) {
-  const [item] = prefs.saved.splice(index, 1);
-  if (!item) return;
-  writeStore(KEYS.saved, prefs.saved);
+  const saved = [...prefs.saved];
+  const [item] = saved.splice(index, 1);
+  if (!item || !writeStore(KEYS.saved, saved)) return;
+  prefs.saved = saved;
   env.ctx.toast(L(`'${item.name}'을 지웠습니다.`, `'${item.name}' deleted.`));
   renderLoadout(panelEl, env);
 }
@@ -512,7 +528,7 @@ function openOwned() {
   });
 }
 
-// --- Save as a picture (user request 2026-12-08): the seven slots and the coverage line on one PNG -------------
+// --- Save as a picture: the eight slots and the coverage line on one PNG -------------
 const loadImage = src => new Promise(resolve => { const image = new Image(); image.onload = () => resolve(image); image.onerror = () => resolve(null); image.src = src; });
 function fitText(context, text, width) {
   if (context.measureText(text).width <= width) return text;
@@ -521,6 +537,8 @@ function fitText(context, text, width) {
   return `${cut}…`;
 }
 async function saveImage(faction, result) {
+  // A later pick while the icons download must not mix two loadouts in one picture.
+  const ids = new Map(SLOTS.map(slot => [slot, slotValue(slot)]));
   const css = getComputedStyle(document.documentElement);
   const color = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
   const font = getComputedStyle(document.body).fontFamily;
@@ -559,7 +577,7 @@ async function saveImage(faction, result) {
   for (const [r, list] of rows.entries()) {
     const boxW = (W - PAD * 2 - GAP * (list.length - 1)) / list.length, y = HEAD + r * (BOX_H + GAP);
     for (const [i, slot] of list.entries()) {
-      const x = PAD + i * (boxW + GAP), id = slotValue(slot);
+      const x = PAD + i * (boxW + GAP), id = ids.get(slot);
       c.fillStyle = color('--surface', '#ffffff'); c.strokeStyle = color('--line', '#d8d5cc'); c.lineWidth = 2;
       c.beginPath(); c.roundRect(x, y, boxW, BOX_H, 12); c.fill(); c.stroke();
       c.fillStyle = color('--text-3', '#77766f'); c.font = `600 15px ${font}`;
@@ -643,7 +661,7 @@ function coverageSection(result, faction) {
   const routed = covered.length + callOnly.length;
   return html`<div class="lo-summary">
       <div class="lo-score"><b>${routed}</b><span>/ ${rows.length} ${L('대응', 'covered')}</span></div>
-      <p>${L(html`${faction.name} 주요 적 ${rows.length}종 중 <b>${routed}종</b>은 현재 로드아웃으로 확인된 처치 경로가 있습니다.${gaps.length ? html` <b style="color:var(--blocked)">${gaps.length}종</b>은 현재 계산 범위에서 처치 경로가 없습니다.` : ' 공백이 없습니다.'}${oneShot.length ? html` 대형 적 ${large.length}종 중 <b style="color:var(--kill)">${oneShot.length}종</b>은 한 발에 처치할 수 있습니다.` : ''}`,
+      <p>${L(html`${faction.name} 주요 적 ${rows.length}종 중 <b>${routed}종</b>은 현재 로드아웃으로 확인된 처치 경로가 있습니다.${gaps.length ? html` <b style="color:var(--blocked)">${gaps.length}종</b>은 현재 계산 범위에서 처치 경로가 없습니다.` : ' 공백이 없습니다.'}${oneShot.length ? html` 대형 적 ${large.length}종 중 <b style="color:var(--kill)">${oneShot.length}종</b>은 한 번에 처치할 수 있습니다.` : ''}`,
         html`This loadout has a verified kill route for <b>${routed}</b> of ${rows.length} key ${faction.name} enemies.${gaps.length ? html` <b style="color:var(--blocked)">${gaps.length}</b> have no kill route within what the calculator covers.` : ' No gaps.'}${oneShot.length ? html` <b style="color:var(--kill)">${oneShot.length}</b> of ${large.length} large enemies can be one-shot.` : ''}`)}${callOnly.length ? L(html` <b style="color:var(--accent-text)">${callOnly.length}종</b>은 폭격·센트리 같은 스트라타젬으로만 처치할 수 있습니다.`, html` <b style="color:var(--accent-text)">${callOnly.length}</b> only fall to strikes, sentries and the like.`) : ''}</p>
     </div>
     ${sizeOverview(rows)}
@@ -651,7 +669,7 @@ function coverageSection(result, faction) {
       <div class="lo-rows">${gaps.map(row => gapCard(row))}</div>` : ''}
     ${callOnly.length ? html`<div class="section-title"><h2>${L('스트라타젬으로만 처치', 'Stratagems only')}</h2><p>${L('들고 쏘는 무기로는 처치 경로가 없고, 재사용 대기시간이 있는 폭격·센트리·지뢰·탈것으로만 처치할 수 있는 적입니다.', 'No carried weapon has a kill route; only strikes, sentries, mines or vehicles, all on a cooldown, do.')}</p></div>
       <div class="lo-rows">${callOnly.map(row => html`<article class="panel lo-row call-only">${enemyHead(row)}<div class="lo-row-body">${answerLine(row.best)}${alsoLine(row)}</div></article>`)}</div>` : ''}
-    <div class="section-title"><h2>${L('적 대응', 'By enemy')}</h2><p>${L('각 적을 가장 적은 횟수로 처치하는 로드아웃 속 무기입니다. 폭격·센트리 같은 스트라타젬은 따로 적습니다. 연사력·재장전·조준 난도는 반영하지 않습니다.', 'The weapon in your loadout that kills each enemy in the fewest shots; strikes, sentries and the like are listed apart. Fire rate, reloads and aiming difficulty are not included.')}</p></div>
+    <div class="section-title"><h2>${L('적 대응', 'By enemy')}</h2><p>${L('휴대 장비 중 필요한 횟수가 가장 적은 것을 먼저 표시합니다. 시간으로 계산하는 장비와 호출형 스트라타젬은 그다음입니다. 보호막은 이미 해제된 상태로 보고 연사력·재장전·조준 난도는 반영하지 않습니다.', 'Carried gear is ranked by hits, followed by timed attacks and call-ins. Shields are assumed down. Fire rate, reloads and aiming difficulty are excluded.')}</p></div>
     <div class="lo-rows">${covered.map(row => coveredCard(row))}</div>
     ${structureSection(faction)}
     ${result.notComputable?.length ? html`<p class="faint" style="font-size:13px;margin-top:12px">${L('계산하지 않은 로드아웃 항목:', 'Loadout items not calculated:')} ${result.notComputable.map(item => `${T(nameOf(item.id))}${item.reason ? ` (${T(item.reason)})` : ''}`).join(' · ')}</p>` : ''}`;
@@ -693,16 +711,13 @@ function isHellbombOnly(structure) {
     !HELLBOMB_ONLY_GEAR.has(id) && profile.modes.some(mode => isPossible(solveDemolition(item, profile, mode, { shieldCleared: true }))))).map(item => item.id));
   return hellbombOnly.has(structure.id);
 }
-// A structure that needs a demolition force of 50 or more comes with the mission's own Hellbomb (user request
-// 2026-12-08): where no loadout gear destroys it, the card names that Hellbomb, not 'nothing destroys it'. The command
-// bunker (health only) sometimes comes with one too; most players wear its health down, so loadout gear still comes first.
+// The same mission list drives both screens. A demolition threshold alone cannot grant a mission call-in.
 const MISSION_HELLBOMB = 'hellbomb';
-const HELLBOMB_FORCE = 50;
 const SOMETIMES_HELLBOMB = new Set(['command-bunker']);
 function missionHellbomb(structure, options) {
   const profile = demolitionProfiles[MISSION_HELLBOMB];
   const sometimes = SOMETIMES_HELLBOMB.has(structure.id);
-  if (!profile || !(sometimes || structure.routes.some(route => route.threshold >= HELLBOMB_FORCE))) return null;
+  if (!profile || !missionHellbombSites.has(structure.id)) return null;
   const answer = profile.modes.map(mode => ({ id: MISSION_HELLBOMB, mode, result: solveDemolition(structure, profile, mode, options) })).find(item => isPossible(item.result));
   return answer ? { ...answer, sometimes } : null;
 }
@@ -743,7 +758,7 @@ function structureCard({ structure, best, others, unknown, mission }) {
       ? html`<span class="lo-answer">${thumb(best.id, 28)}<span><b>${nameOf(best.id)}</b>${profileModes > 1 ? html` <small>${best.mode.name}</small>` : ''}${amount ? html`<br><small>${amount}</small>` : ''}</span>${badge(outcome.label, outcome.tone)}</span>
         ${others.length ? html`<div class="lo-also"><small>${L('그 밖에', 'Also')}</small>${others.map(id => html`<span class="lo-also-item">${thumb(id, 18)}${nameOf(id)}</span>`)}</div>` : ''}`
       : mission ? html`<span class="lo-answer">${thumb(MISSION_HELLBOMB, 28)}<span><b>${nameOf(MISSION_HELLBOMB)}</b><br><small>${mission.sometimes ? L('임무에서 제공되기도 함', 'Sometimes provided by the mission') : L('임무에서 제공', 'Provided by the mission')}</small></span>${badge(missionOutcome.label, missionOutcome.tone)}</span>`
-      : html`<span class="badge ${unknown ? 'unknown' : 'blocked'}">${unknown ? L('자료 미확인', 'Unverified') : L('부술 장비 없음', 'Nothing destroys it')}</span>`}</div>
+      : html`<span class="badge ${unknown ? 'unknown' : 'blocked'}">${unknown ? L('자료 미확인', 'Unverified') : L('편성 내 철거 장비 없음', 'No suitable gear in this loadout')}</span>`}</div>
   </article>`;
 }
 
@@ -785,7 +800,7 @@ function callTime(id) {
 
 function coveredCard(row) {
   const single = row.isLarge && row.oneShot;
-  return html`<article class="panel lo-row ${single ? 'one-shot' : ''}">${enemyHead(row)}<div class="lo-row-body">${single ? html`<span class="one-shot-badge">${L('한 발 처치', 'One-shot')}</span>` : ''}${answerLine(row.best)}${alsoLine(row)}</div></article>`;
+  return html`<article class="panel lo-row ${single ? 'one-shot' : ''}">${enemyHead(row)}<div class="lo-row-body">${single ? html`<span class="one-shot-badge">${L('한 번에 처치', 'One hit')}</span>` : ''}${answerLine(row.best)}${alsoLine(row)}</div></article>`;
 }
 
 // Suggestions arrive per slot; a stratagem appears once, aimed at the first
@@ -817,16 +832,18 @@ function gapCard(row) {
 
 // --- Render ------------------------------------------------------------------------
 export async function renderLoadout(panel, options) {
-  env = options; panelEl = panel;
   if (!core) core = await import('../../core/loadout.js');
+  if (panel.isConnected === false || panel.hidden) return;
+  env = options; panelEl = panel;
   const factions = core.loadoutFactions;
-  if (!factions.some(f => f.id === env.loadout.f)) env.loadout.f = factions[0].id;
-  if (env.loadout.ar && !armorById.has(env.loadout.ar)) env.loadout.ar = '';
+  // Links and saved entries must show exactly the same four slots the calculator counts.
+  Object.assign(env.loadout, selection(env.loadout));
   prunePins();
   const faction = factions.find(f => f.id === env.loadout.f);
-  const anyPicked = ['p', 's', 'g'].some(key => env.loadout[key]) || env.loadout.st.some(Boolean);
+  const combatPicked = ['p', 's', 'g'].some(key => env.loadout[key]) || env.loadout.st.some(Boolean);
+  const anyPicked = combatPicked || Boolean(env.loadout.ar);
   // Swap suggestions stay within owned gear while 'owned gear only' is on.
-  const result = anyPicked ? core.loadoutView(env.loadout, faction.id, { shieldCleared: true, allowed: ownedFilter() }) : null;
+  const result = combatPicked ? core.loadoutView(env.loadout, faction.id, { shieldCleared: true, allowed: available }) : null;
   lastView = { faction, result };
   render(panel, html`
     <section class="panel lo-builder">
@@ -890,7 +907,7 @@ function bind(panel) {
     else if (target.dataset.loFaction) { remember(); env.loadout.f = target.dataset.loFaction; env.onChange(); }
     else if (target.hasAttribute('data-lo-reset')) { remember(); Object.assign(env.loadout, { p: '', s: '', g: '', ar: '', st: ['', '', '', ''] }); env.onChange(); }
     else if (target.hasAttribute('data-lo-undo')) undo();
-    else if (target.hasAttribute('data-lo-random')) rollRandom();
+    else if (target.hasAttribute('data-lo-random')) return rollRandom();
     else if (target.dataset.pin) { if (pins.has(target.dataset.pin)) pins.delete(target.dataset.pin); else pins.add(target.dataset.pin); renderLoadout(panelEl, env); }
     else if (target.dataset.loDetail) env.showDetail?.(target.dataset.loDetail);
     else if (target.dataset.loWarbond) env.showWarbond?.(target.dataset.loWarbond);
@@ -900,7 +917,9 @@ function bind(panel) {
     else if (target.hasAttribute('data-lo-image') && lastView) saveImage(lastView.faction, lastView.result).catch(() => env.ctx.toast(L('그림을 만들지 못했습니다.', 'Could not make the picture.')));
     else if (target.dataset.loJump) $(`[data-lo-enemy="${CSS.escape(target.dataset.loJump)}"]`, panel)?.closest('article')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     else if (target.hasAttribute('data-lo-share')) {
-      navigator.clipboard?.writeText(location.href).then(() => env.ctx.toast(L('로드아웃 링크를 복사했습니다.', 'Loadout link copied.')), () => env.ctx.toast(L('주소창의 링크를 복사해 공유하세요.', 'Copy the link from the address bar to share it.')));
+      const fallback = () => env.ctx.toast(L('주소창의 링크를 복사해 공유하세요.', 'Copy the link from the address bar to share it.'));
+      if (!navigator.clipboard?.writeText) return fallback();
+      navigator.clipboard.writeText(location.href).then(() => env.ctx.toast(L('로드아웃 링크를 복사했습니다.', 'Loadout link copied.')), fallback);
     }
   });
 }

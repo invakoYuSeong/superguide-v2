@@ -8,8 +8,8 @@ export const expandedEnemies = [
     "sourceRevision": 135089,
     "note": "기본 브루드 커맨더와 머리 내구도·본체 전달률이 다릅니다. 머리 파괴 후에도 잠시 돌진·증원 호출이 가능하며, 출혈 시작과 처치를 나눠 표시합니다.",
     "checkedAt": "2026-09-16",
-    "anatomyRevision": 141214,
-    "anatomyCheckedAt": "2026-11-03",
+    "anatomyRevision": 142329,
+    "anatomyCheckedAt": "2026-12-13",
     "anatomyGame": { "claw.toMain": { "wiki": 50, "source": "Game data sheet, game build 26568081" }, "claw-both.toMain": { "wiki": 50, "source": "Game data sheet, game build 26568081" } },
     "anatomyLegacy": { "claw.toMain": 50, "claw-both.toMain": 50 },
     "main": {
@@ -86,7 +86,7 @@ export const expandedEnemies = [
     "note": "알파 커맨더가 소환하는 빠른 워리어입니다.",
     "checkedAt": "2026-09-16",
     "anatomyRevision": 141592,
-    "anatomyCheckedAt": "2026-11-08",
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 325,
       "armor": 1,
@@ -146,8 +146,8 @@ export const expandedEnemies = [
     "sourceRevision": 135083,
     "note": "머리 파괴는 출혈을 유발합니다. 몸통·본체로 처치하면 담즙 폭발이 발생할 수 있지만 머리를 제거한 뒤 출혈로 죽으면 폭발하지 않습니다.",
     "checkedAt": "2026-09-16",
-    "anatomyRevision": 141792,
-    "anatomyCheckedAt": "2026-11-08",
+    "anatomyRevision": 142384,
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 325,
       "armor": 1,
@@ -208,7 +208,7 @@ export const expandedEnemies = [
     "note": "본체 내구도 50%, 머리 40%, 앞발 25%, 다리 35%로 일반 워리어와 다릅니다. 머리 제거 후 출혈로 죽으면 포자 폭발이 발생하지 않습니다.",
     "checkedAt": "2026-09-16",
     "anatomyRevision": 141595,
-    "anatomyCheckedAt": "2026-11-08",
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 325,
       "armor": 1,
@@ -269,7 +269,7 @@ export const expandedEnemies = [
     "note": "본체 체력은 250이지만 머리·앞발 장갑은 3입니다. 지상으로 드러난 부위를 맞히는 조건이며 땅속에서는 동일한 직격 조준 조건을 적용하지 않습니다.",
     "checkedAt": "2026-09-16",
     "anatomyRevision": 141596,
-    "anatomyCheckedAt": "2026-11-08",
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 250,
       "armor": 1,
@@ -330,7 +330,7 @@ export const expandedEnemies = [
     "note": "머리 장갑은 3, 본체 장갑은 2입니다. 땅 위로 드러난 부위를 조준하는 조건입니다. 땅속 폭발·가스·화염 피해와 지상 직격 조준을 혼동하지 않습니다.",
     "checkedAt": "2026-09-16",
     "anatomyRevision": 141639,
-    "anatomyCheckedAt": "2026-11-08",
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 750,
       "armor": 2,
@@ -429,7 +429,7 @@ export const expandedEnemies = [
     "note": "은폐하지 않고 계속 추격하는 변종입니다. 본체 체력은 650으로 일반 스토커의 800과 다릅니다. 왼쪽 다리와 오른쪽 다리의 본체 전달률·전달 상한이 서로 다릅니다.",
     "checkedAt": "2026-09-16",
     "anatomyRevision": 137847,
-    "anatomyCheckedAt": "2026-10-22",
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 650,
       "armor": 1,
@@ -542,8 +542,8 @@ export const expandedEnemies = [
     "sourceRevision": 135093,
     "note": "머리는 즉사 부위이며 후방 복부 파괴는 출혈을 유발합니다. 포자 혹 부위는 본체에 20%만 전달하며 폭발 피해를 받지 않습니다. 뒤쪽 복부 내구도는 100%로 일반 차저와 다릅니다.",
     "checkedAt": "2026-09-16",
-    "anatomyRevision": 141980,
-    "anatomyCheckedAt": "2026-11-08",
+    "anatomyRevision": 142179,
+    "anatomyCheckedAt": "2026-12-13",
     "anatomyGame": { "butt.exdr": { "wiki": 25, "source": "Game data sheet, game build 26568081" } },
     "anatomyLegacy": { "butt.exdr": 25 },
     "main": {
@@ -725,7 +725,7 @@ export const expandedEnemies = [
     "note": "지상으로 드러났을 때의 계산입니다. 머리와 앞다리 정면 족판은 장갑 5, 앞다리 측면 장갑은 4입니다. 일반 차저와 같은 장갑으로 계산하지 않습니다.",
     "checkedAt": "2026-09-16",
     "anatomyRevision": 141506,
-    "anatomyCheckedAt": "2026-11-08",
+    "anatomyCheckedAt": "2026-12-13",
     "anatomyGame": { "butt.exdr": { "wiki": 25, "source": "Game data sheet, game build 26568081" } },
     "anatomyLegacy": { "butt.exdr": 25 },
     "main": {
@@ -908,7 +908,7 @@ export const expandedEnemies = [
     "note": "본체 7,000·머리 2,500·포자낭 1,000으로 기본 바일 타이탄과 다릅니다. 포자낭 파괴와 처치를 구분합니다. 다리 살점의 추가 체력은 시간이 지나도 줄지 않습니다.",
     "checkedAt": "2026-09-16",
     "anatomyRevision": 140147,
-    "anatomyCheckedAt": "2026-10-31",
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 7000,
       "armor": 4,
@@ -1121,8 +1121,8 @@ export const expandedEnemies = [
     "sourceRevision": 135097,
     "note": "머리가 주요 치명 부위입니다. 날개 한쪽은 체력 1,500에 자연 감소하지 않는 추가 체력 2,500이 있어 총 4,000을 깎아야 합니다. 여러 부위 동시 폭발 피해는 합산하지 않습니다.",
     "checkedAt": "2026-09-16",
-    "anatomyRevision": 141512,
-    "anatomyCheckedAt": "2026-11-08",
+    "anatomyRevision": 142362,
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 6500,
       "armor": 4,
@@ -1277,8 +1277,8 @@ export const expandedEnemies = [
     "sourceRevision": 134950,
     "note": "본체 체력 150,000이며 모든 부위 내구도는 0%입니다. 입이 열렸을 때 입 안쪽을 맞히거나, 장갑의 자연 감소하지 않는 추가 체력까지 깎아 살점을 드러내야 합니다.",
     "checkedAt": "2026-09-16",
-    "anatomyRevision": 139241,
-    "anatomyCheckedAt": "2026-10-22",
+    "anatomyRevision": 142944,
+    "anatomyCheckedAt": "2026-12-13",
     "anatomyTables": [
       0
     ],
@@ -1449,7 +1449,7 @@ export const expandedEnemies = [
     "note": "눈은 직접 맞혀야 하며 폭발 피해에 면역입니다. 후방 방열판 파괴는 출혈을 시작합니다. 한쪽 다리 파괴와 양쪽 다리 파괴를 구분합니다.",
     "checkedAt": "2026-09-16",
     "anatomyRevision": 141870,
-    "anatomyCheckedAt": "2026-11-08",
+    "anatomyCheckedAt": "2026-12-13",
     "anatomyLegacy": {
       "leg.staticConstitution": null
     },
@@ -1532,7 +1532,7 @@ export const expandedEnemies = [
     "note": "눈은 직접 맞혀야 하며 폭발 피해에 면역입니다. 후방 방열판 파괴는 출혈을 시작합니다. 한쪽 다리 파괴와 양쪽 다리 파괴를 구분합니다.",
     "checkedAt": "2026-09-16",
     "anatomyRevision": 141862,
-    "anatomyCheckedAt": "2026-11-08",
+    "anatomyCheckedAt": "2026-12-13",
     "anatomyLegacy": {
       "leg.staticConstitution": null
     },
@@ -1615,7 +1615,7 @@ export const expandedEnemies = [
     "note": "눈은 직접 맞혀야 하며 폭발 피해에 면역입니다. 후방 방열판 파괴는 출혈을 시작합니다. 한쪽 다리 파괴와 양쪽 다리 파괴를 구분합니다.",
     "checkedAt": "2026-09-16",
     "anatomyRevision": 141867,
-    "anatomyCheckedAt": "2026-11-08",
+    "anatomyCheckedAt": "2026-12-13",
     "anatomyLegacy": {
       "leg.staticConstitution": null
     },
@@ -1702,7 +1702,7 @@ export const expandedEnemies = [
     "note": "제트팩이 일반 헐크의 후방 방열판을 완전히 가립니다. 제트팩 파괴는 출혈 없이 즉사하며 장갑은 3입니다.",
     "checkedAt": "2026-09-16",
     "anatomyRevision": 141869,
-    "anatomyCheckedAt": "2026-11-08",
+    "anatomyCheckedAt": "2026-12-13",
     "anatomyLegacy": {
       "leg.staticConstitution": null
     },
@@ -1787,7 +1787,7 @@ export const expandedEnemies = [
     "note": "제트팩이 일반 헐크의 후방 방열판을 완전히 가립니다. 제트팩 파괴는 출혈 없이 즉사하며 장갑은 3입니다.",
     "checkedAt": "2026-09-16",
     "anatomyRevision": 141868,
-    "anatomyCheckedAt": "2026-11-08",
+    "anatomyCheckedAt": "2026-12-13",
     "anatomyLegacy": {
       "leg.staticConstitution": null
     },
@@ -1880,7 +1880,7 @@ export const expandedEnemies = [
     },
     "checkedAt": "2026-09-16",
     "anatomyRevision": 140049,
-    "anatomyCheckedAt": "2026-10-31",
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 750,
       "armor": 2,
@@ -2030,7 +2030,7 @@ export const expandedEnemies = [
     },
     "checkedAt": "2026-09-16",
     "anatomyRevision": 140048,
-    "anatomyCheckedAt": "2026-10-31",
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 750,
       "armor": 2,
@@ -2171,7 +2171,7 @@ export const expandedEnemies = [
     "note": "제트팩 파괴는 점프 능력을 없애며 주변에 폭발·화염을 일으키지만, 표에서는 치명 부위가 아닙니다. 제트팩 자체 파괴와 처치를 구분합니다.",
     "checkedAt": "2026-09-16",
     "anatomyRevision": 136520,
-    "anatomyCheckedAt": "2026-09-28",
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 750,
       "armor": 2,
@@ -2303,7 +2303,7 @@ export const expandedEnemies = [
     "note": "눈·후방 방열판·고관절이 치명 부위입니다. 눈과 고관절은 폭발 피해를 받지 않으며, 다리 뒤 정강이 장갑은 별도 장갑 5 부위입니다.",
     "checkedAt": "2026-09-16",
     "anatomyRevision": 139410,
-    "anatomyCheckedAt": "2026-10-22",
+    "anatomyCheckedAt": "2026-12-13",
     "anatomyLegacy": {
       "fusion-cannon.exdr": 40
     },
@@ -2453,7 +2453,7 @@ export const expandedEnemies = [
     "note": "비행 중인 드롭십 기준입니다. 동체 파괴와 추진기 파괴로 인한 추락은 다르며, 추락만으로 실린 병력 전멸을 보장하지 않습니다.",
     "checkedAt": "2026-09-16",
     "anatomyRevision": 139884,
-    "anatomyCheckedAt": "2026-10-22",
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 3500,
       "armor": 5,
@@ -2504,7 +2504,7 @@ export const expandedEnemies = [
     "note": "포탑 체력 2,100과 차체 체력 4,000은 독립된 본체 풀입니다. 후방 엔진과 포탑 약점도 서로 다른 부위입니다.",
     "checkedAt": "2026-09-16",
     "anatomyRevision": 139871,
-    "anatomyCheckedAt": "2026-10-22",
+    "anatomyCheckedAt": "2026-12-13",
     "anatomyMain": "Hull Main",
     "main": {
       "hp": 4000,
@@ -2667,7 +2667,7 @@ export const expandedEnemies = [
     "note": "포탑 체력 2,100과 차체 체력 4,000은 독립된 본체 풀입니다. 후방 엔진과 포탑 약점도 서로 다른 부위입니다.",
     "checkedAt": "2026-09-16",
     "anatomyRevision": 139879,
-    "anatomyCheckedAt": "2026-10-22",
+    "anatomyCheckedAt": "2026-12-13",
     "anatomyMain": "Hull Main",
     "main": {
       "hp": 4000,
@@ -2829,8 +2829,8 @@ export const expandedEnemies = [
     "sourceRevision": 135134,
     "note": "눈과 머리 살점은 장갑 4 치명 부위입니다. 복부 문·노출된 회로·다리 연결부의 0/s 추가 체력은 자연 감소하지 않으므로 끝까지 깎아야 합니다.",
     "checkedAt": "2026-09-16",
-    "anatomyRevision": 139888,
-    "anatomyCheckedAt": "2026-10-31",
+    "anatomyRevision": 143344,
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 10000,
       "armor": 4,
@@ -3188,7 +3188,7 @@ export const expandedEnemies = [
     "note": "몸통·다리의 개별 체력이 본체보다 높지만, 본체로 전달된 피해가 먼저 체력을 소진할 수 있습니다. 서로 다른 부위에 동시에 맞은 폭발 피해는 합치지 않습니다.",
     "checkedAt": "2026-09-16",
     "anatomyRevision": 141659,
-    "anatomyCheckedAt": "2026-11-08",
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 750,
       "armor": 1,
@@ -3304,8 +3304,8 @@ export const expandedEnemies = [
     "sourceRevision": 134992,
     "note": "머리 투구와 흉부 장갑을 먼저 벗겨야 합니다. 장갑을 부수는 피해와 내부 부위 피해를 따로 계산합니다.",
     "checkedAt": "2026-09-16",
-    "anatomyRevision": 141658,
-    "anatomyCheckedAt": "2026-11-08",
+    "anatomyRevision": 143458,
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 750,
       "armor": 1,
@@ -3591,8 +3591,8 @@ export const expandedEnemies = [
     ],
     "note": "본체 체력이 소진된 뒤 추가 체력 50,000이 초당 10,000씩 감소하여 폭발합니다. 무장·방열판 파괴의 별도 본체 피해와 해치 수류탄 조건이 있습니다.",
     "checkedAt": "2026-09-16",
-    "anatomyRevision": 142149,
-    "anatomyCheckedAt": "2026-11-08",
+    "anatomyRevision": 143717,
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 9000,
       "armor": 5,
@@ -3819,8 +3819,8 @@ export const expandedEnemies = [
     "sourceRevision": 135181,
     "note": "박격포형 오버시어입니다. 머리는 장갑 3이며, 흉부와 사타구니 장갑을 벗긴 뒤 몸통을 공격할 수 있습니다.",
     "checkedAt": "2026-09-16",
-    "anatomyRevision": 141571,
-    "anatomyCheckedAt": "2026-11-08",
+    "anatomyRevision": 142610,
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 600,
       "armor": 0,
@@ -3971,8 +3971,8 @@ export const expandedEnemies = [
     "sourceRevision": 135182,
     "note": "여러 머리·복부 덩어리는 각각 별도 체력입니다. 한 덩어리 파괴를 처치로 취급하지 않으며, 서로 다른 덩어리에 들어간 피해를 자동 합산하지 않습니다.",
     "checkedAt": "2026-09-16",
-    "anatomyRevision": 140060,
-    "anatomyCheckedAt": "2026-10-31",
+    "anatomyRevision": 143070,
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 5000,
       "armor": 0,
@@ -4044,8 +4044,8 @@ export const expandedEnemies = [
     "sourceRevision": 135184,
     "note": "기총소사를 하는 비행체입니다. 사격구는 별도 부위 체력이 아니라 본체 체력을 공유합니다.",
     "checkedAt": "2026-09-16",
-    "anatomyRevision": 140063,
-    "anatomyCheckedAt": "2026-10-31",
+    "anatomyRevision": 142534,
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 800,
       "armor": 3,
@@ -4079,8 +4079,8 @@ export const expandedEnemies = [
     "sourceRevision": 135186,
     "note": "지느러미나 꼬리를 부수면 장갑 4의 내부가 드러납니다. 한 외피 파괴와 전체 함선 처치를 구분합니다.",
     "checkedAt": "2026-09-16",
-    "anatomyRevision": 140064,
-    "anatomyCheckedAt": "2026-10-31",
+    "anatomyRevision": 143208,
+    "anatomyCheckedAt": "2026-12-13",
     "anatomyMerged": {
       "Broken: Damaged Rearward- Middle Vertebra": "rearward-middle-vertebra"
     },
@@ -4283,7 +4283,7 @@ export const expandedEnemies = [
     },
     "checkedAt": "2026-09-16",
     "anatomyRevision": 141833,
-    "anatomyCheckedAt": "2026-11-08",
+    "anatomyCheckedAt": "2026-12-13",
     "anatomyOmitted": {
       "Shield": "The energy shield is the shield toggle (cleared before counting), not a part"
     },
@@ -4393,8 +4393,8 @@ export const expandedEnemies = [
       "armor": 2
     },
     "checkedAt": "2026-09-16",
-    "anatomyRevision": 140066,
-    "anatomyCheckedAt": "2026-10-31",
+    "anatomyRevision": 144080,
+    "anatomyCheckedAt": "2026-12-13",
     "anatomyOmitted": {
       "Shield": "The cockpit shield is the shield toggle (cleared before counting the pilot), not a part"
     },
@@ -4636,8 +4636,8 @@ export const expandedEnemies = [
       "armor": 2
     },
     "checkedAt": "2026-09-16",
-    "anatomyRevision": 140067,
-    "anatomyCheckedAt": "2026-10-31",
+    "anatomyRevision": 144081,
+    "anatomyCheckedAt": "2026-12-13",
     "anatomyMerged": {
       "Legs (3)": "leg",
       "Arms (2)": "exposed-arm"
@@ -4876,8 +4876,8 @@ export const expandedEnemies = [
     "sourceRevision": 133907,
     "note": "머리 파괴는 즉사 조건이 아닙니다. 팔과 발톱 하나의 파괴도 처치와 구분하며, 다리를 통해 본체 체력을 소진할 수 있습니다.",
     "checkedAt": "2026-09-16",
-    "anatomyRevision": 140071,
-    "anatomyCheckedAt": "2026-10-31",
+    "anatomyRevision": 143719,
+    "anatomyCheckedAt": "2026-12-13",
     "anatomyGame": { "main.durability": { "wiki": 0, "source": "Game data sheet, game build 26568081" } },
     "anatomyLegacy": { "main.durability": 0 },
     "main": {
@@ -4969,7 +4969,7 @@ export const expandedEnemies = [
     },
     "checkedAt": "2026-09-16",
     "anatomyRevision": 141041,
-    "anatomyCheckedAt": "2026-10-31",
+    "anatomyCheckedAt": "2026-12-13",
     "main": {
       "hp": 6000,
       "armor": 1,

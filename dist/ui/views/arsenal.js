@@ -39,7 +39,7 @@ const SORTS = [
   { id: 'direct', name: L('직격 피해 순', 'Direct damage'), value: item => item.directLabel ? null : chargeTop(item).direct },
   { id: 'splash', name: L('폭발 피해 순', 'Blast damage'), value: item => chargeTop(item).splash },
   { id: 'ap', name: L('관통력 순', 'Penetration'), value: item => chargeTop(item).ap },
-  { id: 'reach', name: L('사거리·반경 순', 'Range / radius'), value: item => item.range ?? item.innerRadius ?? item.radius },
+  { id: 'reach', name: L('사거리·반경 순', 'Range / radius'), value: item => item.noReach ? null : item.range ?? item.innerRadius ?? item.radius },
 ];
 const MAX_COMPARE = 3;
 
@@ -119,12 +119,12 @@ const cellText = stat => lang === 'en' && stat.dim && stat.text === 'Unverified'
 // attack shows its own numbers (extra stats, call-in time, limited uses, health) and no row when it has none.
 const statRow = item => {
   if (item.utility) return statRowOf(utilityCells(item));
-  const charge = CHARGE_RANGE.has(item.id) && item.variants?.length > 1 ? [stats(withVariant(item, item.variants[0])), stats(withVariant(item, item.variants.at(-1)))] : null;
-  const [hit, blast, ap, reach] = stats(item).map((stat, index) => charge ? { ...stat, text: rangeText(charge[0][index].text, charge[1][index].text) } : stat);
+  const charge = CHARGE_RANGE.has(item.id) && item.variants?.length > 1;
+  const [hit, blast, ap, reach] = summaryStats(item);
   // A cell that is only words ('탄종별 상이', '가스 효과') is cut off on a card: left to the details.
   const numeric = text => /\d/.test(text ?? '');
-  const hasBlast = numeric(item.splashText) || !item.splashText && item.splash > 0 || charge != null && !blast.dim;
-  const hasHit = item.directText ? numeric(item.directText) : item.direct > 0 || charge != null;
+  const hasBlast = numeric(item.splashText) || !item.splashText && item.splash > 0 || charge && !blast.dim;
+  const hasHit = item.directText ? numeric(item.directText) : item.direct > 0 || charge;
   const cells = [
     ...(hasHit ? [hit] : []),
     ...(hasBlast ? [blast] : []),
@@ -189,6 +189,9 @@ function cardCooldown(item) {
   return html`<span class="card-cooldown" title="${label}" aria-label="${label} ${seconds(cooldown)}">${seconds(cooldown)}</span>`;
 }
 
+const compareAction = selected => selected ? L('비교에서 빼기', 'Remove from comparison') : L('비교에 담기', 'Add to compare');
+const compareLabel = (item, selected) => `${T(item.name)} ${compareAction(selected)}`;
+
 function card(item) {
   const selected = state.compare.has(item.id);
   return html`<article class="card ${selected ? 'selected' : ''}" style="--cat:${categoryOf(item.category).color}" data-id="${item.id}">
@@ -199,7 +202,7 @@ function card(item) {
       ${statRow(item)}
       ${cardModes(item)}
     </button>
-    <button class="compare-toggle" type="button" data-compare="${item.id}" aria-pressed="${selected}" aria-label="${item.name} ${selected ? L('비교에 담김', 'added to compare') : L('비교에 담기', 'add to compare')}" title="${L('비교에 담기', 'Add to compare')}">${icon(selected ? 'check' : 'plus', 16)}</button>
+    <button class="compare-toggle" type="button" data-compare="${item.id}" aria-pressed="${selected}" aria-label="${compareLabel(item, selected)}" title="${compareAction(selected)}">${icon(selected ? 'check' : 'plus', 16)}</button>
   </article>`;
 }
 
@@ -233,7 +236,7 @@ async function renderModules() {
     modulesUi = import('./ship-modules.js').catch(error => { modulesUi = null; throw error; });
   }
   const module = await modulesUi;
-  if (state.tab !== 'modules') return;
+  if (state.tab !== 'modules' || !panel.isConnected || document.body.dataset.view !== 'arsenal') return;
   module.renderModules(panel, { state: shipModule });
 }
 function showTab() {
@@ -247,8 +250,10 @@ function showTab() {
   $('#arsenal-modules', root).hidden = state.tab !== 'modules';
   // On failure the panel says so in place of 'Loading…'; picking the tab again fetches the module again.
   if (state.tab === 'modules') renderModules().catch(error => {
-    console.error(error); ctx.toast(L('함선 모듈 목록을 불러오지 못했습니다.', 'The ship modules could not be loaded.'));
-    if (state.tab === 'modules' && document.body.dataset.view === 'arsenal') render($('#arsenal-modules', root), html`<p class="faint" style="padding:24px 0">${L('불러오지 못했습니다. 연결을 확인한 뒤 탭을 다시 눌러 주세요.', 'This could not be loaded. Check your connection and pick the tab again.')}</p>`);
+    console.error(error);
+    if (state.tab !== 'modules' || document.body.dataset.view !== 'arsenal') return;
+    ctx.toast(L('함선 모듈 목록을 불러오지 못했습니다.', 'The ship modules could not be loaded.'));
+    render($('#arsenal-modules', root), html`<p class="faint" style="padding:24px 0">${L('불러오지 못했습니다. 연결을 확인한 뒤 탭을 다시 눌러 주세요.', 'This could not be loaded. Check your connection and pick the tab again.')}</p>`);
   });
   else renderList();
 }
@@ -484,7 +489,8 @@ function durabilityBlock(item) {
 
 function timingBlock(item, expanded = false) {
   const t = timingOf(item);
-  if (!t || (t.cooldown == null && t.rearm == null && t.callIn == null)) return '';
+  const pending = stratagemStats[item.id]?.cooldownSource === 'conflict';
+  if (!t || (!pending && t.cooldown == null && t.rearm == null && t.callIn == null)) return '';
   const on = modulesOn();
   const upgraded = expanded && !on ? timingOf(item, true) : null;
   const s = L('초', 's');
@@ -516,6 +522,7 @@ function timingBlock(item, expanded = false) {
   return html`<section class="block"><h3>${L('재사용 대기시간과 호출', 'Cooldown and call-in')}</h3>
     <dl class="detail-grid">
       ${t.cooldown != null ? cell(label('cooldown', L('재사용 대기시간', 'Cooldown')), num(Math.round(t.cooldown)), s, caption('cooldown')) : ''}
+      ${pending ? cell(L('재사용 대기시간', 'Cooldown'), L('미확인', 'Unconfirmed'), '', L('게임 자료와 위키가 다릅니다.', 'Game data and the wiki disagree.')) : ''}
       ${t.callIn != null ? cell(label('callIn', L('호출 시간', 'Call-in time')), num(t.callIn), s, caption('callIn')) : ''}
       ${typeof t.uses === 'number' ? cell(label('uses', t.rearm != null ? L('재무장당 사용', 'Uses per rearm') : L('사용 횟수', 'Uses')), num(t.uses), L('회', ''), caption('uses')) : ''}
       ${t.rearm != null ? cell(label('rearm', L('재무장 시간', 'Rearm time')), num(t.rearm), s, caption('rearm')) : ''}
@@ -794,7 +801,7 @@ export function stratagemDetail(item, { demolition = false, force = null, header
     <div class="links">
       ${combat ? html`<a class="button primary" href="#/enemy?w=${item.id}">${icon('enemy', 18)} ${L('적 대응 계산', 'Shots to kill')}</a>` : ''}
       ${demolition ? html`<a class="button" href="#/demolition?w=${item.id}">${icon('demolition', 18)} ${L('철거 가능 시설', 'What it can demolish')}</a>` : ''}
-      ${compare ? html`<button class="button ghost" type="button" data-compare="${item.id}" aria-pressed="${inCompare}">${icon(inCompare ? 'check' : 'plus', 18)} ${inCompare ? L('비교에 담김', 'Added to compare') : L('비교에 담기', 'Add to compare')}</button>` : ''}
+      ${compare ? html`<button class="button ghost" type="button" data-compare="${item.id}" aria-pressed="${inCompare}">${icon(inCompare ? 'check' : 'plus', 18)} ${compareAction(inCompare)}</button>` : ''}
     </div>
     <div class="sources">
       ${item.source ? external(item.source, L('위키 항목', 'Wiki page')) : ''}
@@ -854,47 +861,117 @@ function openDetail(id, keepScroll = false) {
   show(keepScroll);
   // Demolition data is large; learn which stratagems have it only when needed.
   if (!demolitionProfiles) loadDemolition().then(profiles => {
-    if (ctx.route.view === 'arsenal' && state.detail === id && $('#sheet').open && (profiles[id] || bugHoleTier(id))) show(true);
+    if (ctx.route?.view === 'arsenal' && state.detail === id && $('#sheet').open && (profiles[id] || bugHoleTier(id))) show(true);
+  }).catch(error => {
+    console.error(error);
+    if (ctx.route?.view === 'arsenal' && state.detail === id && $('#sheet').open) ctx.toast(L('철거 정보를 불러오지 못했습니다.', 'Demolition data could not be loaded.'));
   });
 }
 
 // --- Comparison ---------------------------------------------------------------------
-function openCompare() {
-  const items = [...state.compare].map(id => stratagemById.get(id));
-  if (items.length < 2) return;
-  const best = (pick) => { const values = items.map(pick).filter(Number.isFinite); return values.length > 1 ? Math.max(...values) : null; };
-  const numericRow = (label, index, pick) => {
-    const top = best(pick);
-    return html`<tr><th scope="row">${label}</th>${items.map(item => { const stat = stats(item)[index]; return html`<td class="${top != null && pick(item) === top ? 'best' : ''}">${index === 0 && item.directLabel ? html`<small>${stat.label}</small>` : ''}${stat.text}${stat.unit || ''}${stat.caption ? html`<small>${stat.caption}</small>` : ''}</td>`; })}</tr>`;
+// The same card and comparison cells must show the same charge range. A number
+// on the base item is only one end of the range, so it cannot win a comparison.
+function summaryStats(item) {
+  const cells = stats(item);
+  if (!CHARGE_RANGE.has(item.id) || !(item.variants?.length > 1)) return cells;
+  const low = stats(withVariant(item, item.variants[0]));
+  const high = stats(chargeTop(item));
+  return cells.map((cell, i) => ({
+    ...cell,
+    varies: low[i].text !== high[i].text,
+    text: rangeText(low[i].text, high[i].text),
+    caption: low[i].caption !== high[i].caption ? L('충전량에 따라 변화', 'Varies with charge') : cell.caption,
+  }));
+}
+function comparisonValue(item, index) {
+  if (index === 0) {
+    if (item.noDirect || item.directLabel || item.directText) return null;
+    return [item.damageKind === 'dps' ? 'per-second' : hitKind(item), item.direct];
+  }
+  if (index === 1) return item.splashText ? null : [item.splashKind ?? 'blast', item.splash];
+  if (index === 2) {
+    if (item.splashAp != null && item.splashAp !== item.ap) return null;
+    return ['ap', item.ap];
+  }
+  if (item.noReach) return null;
+  if (item.range != null) return [item.rangeType || 'range', item.range];
+  return item.innerRadius != null ? ['inner', item.innerRadius] : ['outer', item.radius];
+}
+
+export function comparisonContent(items) {
+  const columns = items.map(item => {
+    const cells = summaryStats(item);
+    if (item.noDirect) cells[0] = null;
+    if (item.noReach) cells[3] = null;
+    return cells;
+  });
+  const numericRow = (label, index) => {
+    const row = columns.map(cells => cells[index]);
+    if (row.every(cell => !cell)) return '';
+    const labels = new Set(row.filter(Boolean).map(cell => cell.label));
+    const header = labels.size === 1 ? [...labels][0] : label;
+    const values = items.map((item, i) => row[i] && !row[i].dim && !row[i].varies ? comparisonValue(item, index) : null);
+    const known = values.filter(value => Number.isFinite(value?.[1]));
+    // A range or a multi-value cell can outrank both fixed values. Skipping just
+    // that cell would, for example, crown AP 4 next to AP 3 and AP 4~5.
+    const comparable = known.length === row.filter(Boolean).length
+      && new Set(known.map(([, n]) => n)).size > 1 && known.every(([unit]) => unit === known[0][0]);
+    const top = comparable ? Math.max(...known.map(([, n]) => n)) : null;
+    return html`<tr><th scope="row">${header}</th>${row.map((stat, i) => {
+      if (!stat) return html`<td>—</td>`;
+      const best = top != null && values[i]?.[1] === top;
+      return html`<td class="${best ? 'best' : ''}">${labels.size > 1 ? html`<small>${stat.label}</small>` : ''}${stat.text}${stat.unit || ''}${stat.caption ? html`<small>${stat.caption}</small>` : ''}</td>`;
+    })}</tr>`;
   };
   const textRow = (label, pick) => html`<tr><th scope="row">${label}</th>${items.map(item => html`<td>${pick(item) || html`<span class="faint">—</span>`}</td>`)}</tr>`;
-  ctx.openSheet(html`<div class="sheet-top"><span>${L('나란히 비교', 'Side by side')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
+  return html`<div class="sheet-top"><span>${L('나란히 비교', 'Side by side')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
   <div class="sheet-content">
     <h2 id="sheet-title" style="font-size:22px">${items.map(item => T(item.name)).join(' vs ')}</h2>
     <div class="compare-scroll" role="region" aria-label="${L('비교표', 'Comparison table')}" tabindex="0"><table class="compare-table">
       <thead><tr><th></th>${items.map(item => html`<th scope="col"><div style="display:flex;gap:10px;align-items:center">${iconOf(item)}<div>${item.name}<small class="faint" style="display:block;font-weight:500;font-size:12px">${categoryOf(item.category).name}</small></div></div></th>`)}</tr></thead>
       <tbody>
-        ${numericRow(items[0].damageKind === 'dps' ? L('직격 / 지속 피해', 'Direct / per-second damage') : L('직격 피해', 'Direct damage'), 0, item => item.directLabel ? null : item.direct)}
-        ${numericRow(L('폭발 피해', 'Blast damage'), 1, item => item.splash)}
-        ${numericRow(L('관통', 'Penetration'), 2, item => item.ap)}
-        ${numericRow(L('사거리·반경', 'Range / radius'), 3, item => item.range ?? item.innerRadius ?? item.radius)}
+        ${numericRow(L('기본 피해', 'Damage'), 0)}
+        ${numericRow(L('폭발·아크 피해', 'Blast / arc damage'), 1)}
+        ${numericRow(L('관통', 'Penetration'), 2)}
+        ${numericRow(L('사거리·반경', 'Range / radius'), 3)}
         ${items.some(item => item.variants) ? textRow(L('모드별', 'Modes'), item => item.variants ? html`<ul class="compare-modes">${item.variants.map(v => html`<li><b>${v.name}</b> ${variantBrief(item, v)}</li>`)}</ul>` : '') : ''}
-        ${textRow(L('호출 코드', 'Stratagem code'), item => item.input ? keycaps(item.input) : '')}
+        ${textRow(L('호출 코드', 'Stratagem code'), item => item.input ? keycaps(item.input) : L('미확인', 'Unverified'))}
         ${items.some(item => item.defense) ? textRow(L('방어', 'Defense'), item => item.defense?.type === 'energy' ? L(`보호막 ${num(item.defense.shield?.capacity)} · 재생 ${num(item.defense.shield?.regeneration)}/초`, `Shield ${num(item.defense.shield?.capacity)} · regen ${num(item.defense.shield?.regeneration)}/s`) : item.defense ? L(`본체 체력 ${num(item.defense.body?.hp)} · 장갑 ${item.defense.body?.armor}`, `Body health ${num(item.defense.body?.hp)} · armor ${item.defense.body?.armor}`) : '') : ''}
         ${textRow(L('용도', 'Role'), item => item.tags.map(T).join(' · '))}
         ${textRow(L('사용법', 'How to use'), item => item.usage)}
         ${textRow(L('주의', 'Watch out'), item => item.warning)}
       </tbody>
     </table></div>
-    <p class="faint" style="font-size:12.5px">${L('노란 값이 가장 높은 수치입니다. 사거리와 폭발 반경, 한 발 피해와 초당 피해는 단위가 다르니 아래 설명을 함께 보세요.', 'Yellow marks the highest value. Range and blast radius, and per-shot and per-second damage, use different units, so read the notes too.')}</p>
-  </div>`, { wide: true, label: L('스트라타젬 비교', 'Stratagem comparison') });
+    <p class="faint" style="font-size:12.5px">${L('한 줄의 수치를 모두 같은 기준으로 비교할 수 있을 때만 가장 높은 값을 노란색으로 표시합니다.', 'Yellow marks the highest value only when the values in a row are directly comparable.')}</p>
+  </div>`;
+}
+
+function openCompare() {
+  const items = [...state.compare].map(id => stratagemById.get(id));
+  if (items.length < 2) return;
+  ctx.openSheet(comparisonContent(items), { wide: true, label: L('스트라타젬 비교', 'Stratagem comparison') });
+}
+
+// Keep focus and scroll position when an off-screen card still has an estimated
+// height. Replacing the whole grid discards the measured heights of visible cards.
+function updateCompareButton(id) {
+  const item = stratagemById.get(id);
+  const button = $('#arsenal-grid [data-compare="' + id + '"]', root);
+  if (!button || !item) return;
+  const selected = state.compare.has(id);
+  button.closest('.card').classList.toggle('selected', selected);
+  button.setAttribute('aria-pressed', String(selected));
+  button.setAttribute('aria-label', compareLabel(item, selected));
+  button.title = compareAction(selected);
+  render(button, icon(selected ? 'check' : 'plus', 16));
 }
 
 function toggleCompare(id) {
   if (state.compare.has(id)) state.compare.delete(id);
   else if (state.compare.size >= MAX_COMPARE) { ctx.toast(L(`비교는 최대 ${MAX_COMPARE}개까지입니다. 하나를 빼 주세요.`, `You can compare up to ${MAX_COMPARE}. Remove one first.`)); return; }
   else state.compare.add(id);
-  renderList();
+  updateCompareButton(id);
+  renderTray();
   if (state.detail === id) openDetail(id, true);
 }
 
@@ -956,7 +1033,12 @@ export function mount(container, context) {
     else if (target.dataset.mod) { state.mod = target.dataset.mod === 'on'; setModulesOn(state.mod); renderList(); syncUrl(); }
     else if (target.dataset.open) openItemPanel(ctx, target.dataset.open);
     else if (target.dataset.compare) toggleCompare(target.dataset.compare);
-    else if (target.hasAttribute('data-compare-clear')) { state.compare.clear(); renderList(); }
+    else if (target.hasAttribute('data-compare-clear')) {
+      const selected = [...state.compare];
+      state.compare.clear();
+      selected.forEach(updateCompareButton);
+      renderTray();
+    }
     else if (target.hasAttribute('data-compare-open')) openCompare();
     else if (target.hasAttribute('data-reset')) { Object.assign(state, { c: [], ap: '', p: '', q: '', sort: '' }); input.value = ''; $('#arsenal-sort', root).value = ''; renderList(); syncUrl(); }
   });

@@ -1,4 +1,4 @@
-// Downloads the wiki sources for db/weapons.js into db/source/. Usage: node scripts/fetch-weapons-source.mjs db/source
+// Downloads the wiki sources for db/weapons.js. Usage: node scripts/fetch-weapons-source.mjs db/source [--wiki-only]
 import { readFile, writeFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { resolve } from 'node:path';
@@ -53,6 +53,15 @@ export function matchKoreanNames(pages, titles) {
   return { names, unmatchedRoster, unmappedHeadings: headings.filter(h => !matched.has(h)).map(h => ({ source: h.page.source, heading: h.heading, reason: /[A-Za-z].*\d/.test(h.heading) ? 'unmatched or ambiguous designation' : 'non-weapon section heading' })) };
 }
 
+// Keep the last good headings on a partial download, HTTP block or a changed HTML layout.
+export function koreanSnapshotUsable(pages, previous, titles) {
+  if (!pages.length || pages.some(page => page.status !== 200 || !page.headings?.length)) return false;
+  const current = matchKoreanNames(pages, titles).names;
+  const before = matchKoreanNames(previous, titles).names;
+  return Object.values(current).some(item => item.name)
+    && Object.entries(before).every(([code, item]) => !item.name || current[code]?.name);
+}
+
 async function main() {
 const API = 'https://helldivers.wiki.gg/api.php';
 const UA = 'HD2FieldGuide/2.0 (fan site data check; contact via github modocracy)';
@@ -101,6 +110,20 @@ for (const cat of cats) {
   categories[cat] = members.sort((a, b) => a.title.localeCompare(b.title));
   console.log(cat, members.length);
 }
+// Keep the announced Lasgun on refresh while its wiki infobox is still missing category links.
+// Read the page ID and revision just like category members. Do not duplicate it after release.
+const preview = 'CE-96 Lasgun';
+const pending = ['Primary Weapons', 'Energy-Based'].filter(cat => !categories[cat].some(m => m.title === preview));
+if (pending.length) {
+  const result = await get({ action: 'query', titles: preview, prop: 'revisions', rvprop: 'ids|content', rvslots: 'main' });
+  const page = Object.values(result.query.pages)[0];
+  const revision = page.revisions?.[0];
+  if (!revision || !/\{\{Upcoming feature\}\}/i.test(revision.slots.main['*'])) throw new Error(`Check categories for ${preview}`);
+  for (const cat of pending) {
+    categories[cat].push({ title: preview, pageid: page.pageid, revision: revision.revid });
+    categories[cat].sort((a, b) => a.title.localeCompare(b.title));
+  }
+}
 await writeFile(`${out}/wiki_categories.json`, JSON.stringify({ source: 'https://helldivers.wiki.gg/wiki/Category:Weapons', retrievedAt, categories }, null, 1) + '\n');
 } catch (error) {
   failure('wiki_categories refresh failed; existing snapshot retained', error);
@@ -129,6 +152,10 @@ for (let index = 0; index < titles.length; index += 50) {
   }
 }
 await save('wiki_pages.json', { source: API, attemptedAt: retrievedAt, pages });
+if (process.argv.includes('--wiki-only')) {
+  if (failed) process.exitCode = 1;
+  return;
+}
 
 // 4. Store only compact, plain-text heading evidence; never persist raw HTML.
 const base = 'https://namu.wiki/w/' + ['HELLDIVERS 2', '무기'].map(encodeURIComponent).join('/');
@@ -153,7 +180,12 @@ for (let index = 0; index < urls.length; index++) {
     failure(`korean_names: ${url}`, error);
   }
 }
-await save('korean_names.json', { source: base, retrievedAt, pages: koreanPages });
+let previousNames = [];
+try { previousNames = JSON.parse(await readFile(`${out}/korean_names.json`, 'utf8')).pages; }
+catch (error) { if (error.code !== 'ENOENT') throw error; }
+if (koreanSnapshotUsable(koreanPages, previousNames, titles)) {
+  await save('korean_names.json', { source: base, retrievedAt, pages: koreanPages });
+} else failure('korean_names refresh failed', new Error('Incomplete headings or fewer matched names. Existing snapshot retained.'));
 const { names } = matchKoreanNames(koreanPages, titles);
 console.log(`Saved wiki_pages: ${Object.values(pages).filter(p => p.wikitext !== null).length}/${titles.length}; Korean names: ${Object.values(names).filter(n => n.name).length}/${titles.length}`);
 if (failed) process.exitCode = 1;

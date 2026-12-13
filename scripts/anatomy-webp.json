@@ -3347,6 +3347,38 @@
     "sha256": "7d3f2821ef1ab90ed476f5c0e9068b6a0ed251f785f849eda18c3d55aed6dc9d",
     "sourceSha256": "d38e0b0498bb4bda82ded8475874be8208ddbcab75d62ffbd4ada0077ad23b7e"
   },
+  "./assets/anatomy/row-autonomous-strafer-fuselage-thumb.webp": {
+    "sha256": "0f9c2bcef1e1d0e074f8900f966c1fb6202ffb44906f8a2e4bfca82b75e49de2",
+    "sourceSha256": "628be725116e9d7ac4db88588774fd95ed36e751eacdc6115eddb9dbc14f94d8"
+  },
+  "./assets/anatomy/row-autonomous-strafer-fuselage.webp": {
+    "sha256": "9c4fe46d015c6ec952f79b4ad561f740c2a682bce608d5b0afdc464d5d57c466",
+    "sourceSha256": "fb91fda403ff7c656d512a32c25bdd2d299f49c473456d9aa8cd83065195b567"
+  },
+  "./assets/anatomy/row-autonomous-strafer-main-thumb.webp": {
+    "sha256": "c8e6e0e9d7942caa2310eeb7c0e181473d878b3bba2e03a47a7a4d7cc676c8e2",
+    "sourceSha256": "7322fb59ad5ce398a04de9af4c5d91105013833ba9a550bc8c5745c3501aee14"
+  },
+  "./assets/anatomy/row-autonomous-strafer-main.webp": {
+    "sha256": "37928754aad4868802bd91f4b89fcd9de97f507e9af71ca14557a6be42f9b2ed",
+    "sourceSha256": "0858d8744500c2337befed06587ba9ea1464646d0f6fceab93ebbfa64d5df90c"
+  },
+  "./assets/anatomy/row-autonomous-strafer-tail-thumb.webp": {
+    "sha256": "fced56a2d1f21d996293cec911759933ee77e50c7b2244bf94cc0f82ce305bd0",
+    "sourceSha256": "15ad58783862ed87a62de6e819f75db6dfd24e49471cf1583647ea0b59bdf894"
+  },
+  "./assets/anatomy/row-autonomous-strafer-tail.webp": {
+    "sha256": "5dd5427532826ab9119258243392211ac79eac36b3811597becb0d906a030952",
+    "sourceSha256": "db2bafa9462fb02f6de7527fe76e4e02b206d6275e1929a70db4591e78bc2845"
+  },
+  "./assets/anatomy/row-autonomous-strafer-wings-thumb.webp": {
+    "sha256": "9a098dfbaeeef807b931a2d79a6846bdc28279883b4ef3d44e8632c72bddcdba",
+    "sourceSha256": "ceb8daab1b73e804e44ccd25041636806bdd187bb5184428d1154cadfce3273c"
+  },
+  "./assets/anatomy/row-autonomous-strafer-wings.webp": {
+    "sha256": "f75b9e65c87d371ef25b84b6ae71e5317ebbe3d7b7040488ffbe6e3e478d1236",
+    "sourceSha256": "8dda000fdf24fa88a1fc85c76ccd4f5f181d3b94cfd93148361bba3b7d59126b"
+  },
   "./assets/anatomy/row-barrager-tank-hull-main-thumb.webp": {
     "sha256": "a5f02179eb82d1801a103f5356ebf88e49942bab1ac936038e598f3c23f01c71",
     "sourceSha256": "e348f68746a9ac34c35e6c2e20f76ef318b14f957d2514f97a9cb4529da8fdf1"
@@ -3562,6 +3594,78 @@
   "./assets/anatomy/row-crescent-overseer-main.webp": {
     "sha256": "0a67805dfbb95ee6d10397bf3a38f44758e47b8e6633d0563431186c333fa5ed",
     "sourceSha256": "dbffea73bb6e7245a3b8731c4c09709e4fe4822b97bfe6669a6b174c8eba0cea"
+  },
+  "./assets/anatomy/row-cyborg-hound-forelegs-thumb.webp": {
+    "sha256": "1c4b3bc1561b29492b29e6be3abc4e5d787c78befdc06fb674b08fb0af6e7575",
+    "sourceSha256": "73a5e6f0919af2e33778244875a0d60b7ab80be0401de668f71b494f878c488e"
+  },
+  "./assets/anatomy/row-cyborg-hound-forelegs.webp": {
+    "sha256": "b0929592d561cb9712e65b147436922506c7ca137d22b10156f0af00f4188604",
+    "sourceSha256": "eda676cb85bcbfc38961855a66c3f8dd46c9272d3bfb5c8e2e194bb1dd3e9bac"
+  },
+  "./assets/anatomy/row-cyborg-hound-head-thumb.webp": {
+    "sha256": "d937f5803eb0486ff53772b77b84281d0d8df0cbf582279b82d3a9c5f058cba6",
+    "sourceSha256": "bfbe3f5b30586168ae4a00e2ade83856dfc329d35584b7c696d4e3af81ee1bc7"
+  },
+  "./assets/anatomy/row-cyborg-hound-head.webp": {
+    "sha256": "bfde64252aa3504bd7b2512a2a61cedba8055a6ac76c64f3cd2e05c8e49335e8",
+    "sourceSha256": "fb28ad43c743355272e852bd4d70b344a8bf98dcbcf6e7322fde69eabc7ca32e"
+  },
+  "./assets/anatomy/row-cyborg-hound-hind-legs-thumb.webp": {
+    "sha256": "a3decee27e3d85429ef3c59dbe40a15e853044c84ae37024a12873fa3b71a781",
+    "sourceSha256": "796dbc9931f29530a73aae39bef7f29cba262b41f1d5ebb0a1a5fddec4f22e3b"
+  },
+  "./assets/anatomy/row-cyborg-hound-hind-legs.webp": {
+    "sha256": "4d23d1bf446fedb7b8eb5d8c8bb553e86a31500f86a9f07b57cc7467856daa25",
+    "sourceSha256": "2aba43118dae866957403f500439c6061dbafa472afb66b24266c1a5c3732904"
+  },
+  "./assets/anatomy/row-cyborg-hound-hips-thumb.webp": {
+    "sha256": "6e02575f86d3cf1bbe843b8e17cac881875838e02ed9026356d8565758ac7618",
+    "sourceSha256": "e72d8dbada38caaed85d98bddf39095e70a804183d716bd7e3807d447dbd2cdf"
+  },
+  "./assets/anatomy/row-cyborg-hound-hips.webp": {
+    "sha256": "2999b76cb4f17590bf7578c458d9994192884d69e5b5f48b8e1bea92d3149cbc",
+    "sourceSha256": "d6f3a4f1a8541a1a111dee23e724f3e8e5448ebad89149498d234ad68875410f"
+  },
+  "./assets/anatomy/row-cyborg-hound-main-thumb.webp": {
+    "sha256": "91a3236e18e795506db664a8fe026bbe6b94b07c2871333dda53e7c574475496",
+    "sourceSha256": "bb68457f147352b9d77cfb9c8962349b8c096a522da349e888bf2206f6bce6f3"
+  },
+  "./assets/anatomy/row-cyborg-hound-main.webp": {
+    "sha256": "7d5fd3e8f6746cec9f3fb6b5c23563a5ae07978db5cad6d1d9e1db956b1f4e4f",
+    "sourceSha256": "7fe2a8bdb98ed2c22e93fe2622c6ebfc1d4b9e08e899d6e2b25243612a15fed4"
+  },
+  "./assets/anatomy/row-cyborg-hound-shoulders-thumb.webp": {
+    "sha256": "d1a515102590967604e379c03aed6d2c5376c06d20d22634fbf58f78dbcde176",
+    "sourceSha256": "566fd085f9292523cfd10b02bb490a9546d5eab7fbff5a730bed061208ad9a4a"
+  },
+  "./assets/anatomy/row-cyborg-hound-shoulders.webp": {
+    "sha256": "0d4dbbefd4cee4d8032a3dd52335253860fc7e763e2f1f2b73617f84bb52ffb4",
+    "sourceSha256": "8bd89125f6f1a4883e75d2762bfe02afc52f131bbbf166d704c03c435e7e6fcf"
+  },
+  "./assets/anatomy/row-cyborg-hound-spine-thumb.webp": {
+    "sha256": "9de16d4c70521a713e65344d1583f9b7f2d72705787a73f555516d8d1e9e9dea",
+    "sourceSha256": "902b9c313694cfb640e8f009c0637900be707bf31fe922e6e61d819a193b5da0"
+  },
+  "./assets/anatomy/row-cyborg-hound-spine.webp": {
+    "sha256": "deb3d91e6ea3e3f46c81eae87949e4a884f98aced82c6781a79a333c49c03715",
+    "sourceSha256": "67074784ea0eada8275bde2505c94f06853aba0058ab0a9019e66bb3286115bd"
+  },
+  "./assets/anatomy/row-cyborg-hound-tail-thumb.webp": {
+    "sha256": "207b56f14b2bfb8a02944449a3cee7971b6d58b8b198d2b0d545ac85233a1ff7",
+    "sourceSha256": "c12dfc8c75cca077425391367f9e03b9ae21a43303d4afb8ec5253fa0eda3b1d"
+  },
+  "./assets/anatomy/row-cyborg-hound-tail.webp": {
+    "sha256": "7dd290d4d39fec3eaf058fa3d5a338dab53766bb46eadaea9199d571b103a5f6",
+    "sourceSha256": "cc54bf8fb3914c10ac94a4bce93e9e18a226b0a2ef5ecea7ec42ca35441bb1cf"
+  },
+  "./assets/anatomy/row-cyborg-hound-torso-thumb.webp": {
+    "sha256": "5c7526ac4947914ae65576157d123758cb2d44dc946c99cffba58f9decc9456a",
+    "sourceSha256": "995ee1a2e406c7ee6ec6a705c84d2be7c373f016ef6c1ee441c267c3235874ff"
+  },
+  "./assets/anatomy/row-cyborg-hound-torso.webp": {
+    "sha256": "a2c93303e7b7cb7587c8ea31b909a8fa6b7313f8755b7b2baf4fddac94ceec35",
+    "sourceSha256": "fd267144c522d8227de5f283d1badf09c89e535d1a587bc578834cb6b27a3875"
   },
   "./assets/anatomy/row-devastator-main-thumb.webp": {
     "sha256": "402ccb72cfa7cf2d4205cc41716262d38289a8c97558f090ef0a1ca2a38dc42a",
@@ -3891,21 +3995,85 @@
     "sha256": "5805f48da5bbbdb87ffd1d19dd7c78305a33b8516efde7c330b92e4eadb49c9e",
     "sourceSha256": "f08179e4b612a507c80562ff79cc15b2aacfba7c22c00e1da4b3077c0765b0bf"
   },
+  "./assets/anatomy/row-noxious-scavenger-head-thumb.webp": {
+    "sha256": "c4fb9e275b5a35d08feb18bff60530b6d44685fd8e85e06e7538678ba6a5a445",
+    "sourceSha256": "35f20908a4b6ef93823a2d638f1b1e32a9847b55a5fe17c558cebcd9d1a183b1"
+  },
+  "./assets/anatomy/row-noxious-scavenger-head.webp": {
+    "sha256": "79ccff0201c54846df6cd429da1c5c6f2ba7d11e2fb919772e806aca3aec512b",
+    "sourceSha256": "cccc99b3a75a28f9f68c28e82cd0ccd365f800eb1f91fcd3c492eca3bbca23b8"
+  },
+  "./assets/anatomy/row-noxious-scavenger-limbs-thumb.webp": {
+    "sha256": "b1d1cb4c6b8f9cafd8c28e9d82f0e5ada1095fa55d3dde00dbd282c9c583465f",
+    "sourceSha256": "6fe89de976e97048aaefec2667ff7f5cfeb3774954585feafe9ec9f6e6eb95a6"
+  },
+  "./assets/anatomy/row-noxious-scavenger-limbs.webp": {
+    "sha256": "24cf18fa6e3bedb2794fc92b6c0306005adc4f27ebe87ebad3f9c64594269074",
+    "sourceSha256": "65f736f723cd3b7d52c952fb0318d3ab2acad931cacf9621c4f1184ad79a18b5"
+  },
   "./assets/anatomy/row-noxious-scavenger-main-thumb.webp": {
-    "sha256": "cf6b2a13c88f7a7afb0df2f0d6c631e61275230a4b679cadf97da602491653b4",
-    "sourceSha256": "a68aea15237287f4108d74117736045567e9461a66ae37674d6817d44801227a"
+    "sha256": "9802434cf044664db3309c8d97b43bfd8b1d80e9ceb0ce7a3fb63c91c336e4fc",
+    "sourceSha256": "7f72cb00b048f6188f39211411a45cf6ae7b302a53ab29189d6e359576ec628f"
   },
   "./assets/anatomy/row-noxious-scavenger-main.webp": {
-    "sha256": "cab72fbd7d96e68795430e29fc33f5aa8a8b3abf7042f174325b9e122d54bfc5",
-    "sourceSha256": "396cc25cd8d596bde69f0a12a0db7e4b5fd8cc3826a49da563daca353aa4b61d"
+    "sha256": "c24c68dbd83f68cee60675e4d9634f7b56ca662bbe8b29d0e2faee7acfaf0911",
+    "sourceSha256": "e18b1a7a9fdb61231eb1f34b3f35850f7089e217728a958a0b6f1b326293d998"
+  },
+  "./assets/anatomy/row-noxious-spewer-butt-thumb.webp": {
+    "sha256": "bdbf0440b0fb5dbfe0d768bed11889f2401b400cf0129226bca789370a182ba8",
+    "sourceSha256": "d16d16fce9c915f37d9fc6f0cf3143706c6c86f963ab5958c3d1a6dac9334b92"
+  },
+  "./assets/anatomy/row-noxious-spewer-butt.webp": {
+    "sha256": "e63997b7c61c4aaca2bbb75d1bc1589733df98d38db2cb54ede0e3c7043484de",
+    "sourceSha256": "e42de8a712666d7216e2aa6ea7f227091d80f8c15c6950c6e3988d3fbd72e886"
+  },
+  "./assets/anatomy/row-noxious-spewer-front-legs-thumb.webp": {
+    "sha256": "14eef315a439e93fd46f0942731a87d5a02dcb5fc049c7656f5d45fe770b7bcc",
+    "sourceSha256": "1758740d785bf8dffc9af601ee6de4b220ce71301f590ccaf39d2d197a4104d5"
+  },
+  "./assets/anatomy/row-noxious-spewer-front-legs.webp": {
+    "sha256": "f901e2b2548311678744cbe02898980534c9e98664587b4be00ce6db9d2f6ce4",
+    "sourceSha256": "d790c563816cc0ff8e451db66b9ab50c61e164fc63eed0030b291d209e544e77"
+  },
+  "./assets/anatomy/row-noxious-spewer-head-thumb.webp": {
+    "sha256": "19e23b103f3a2ce70fd863c9201dd5443153789b0ca65870aa4d4ee7ea604f91",
+    "sourceSha256": "4b548b91e61afe8ad349c014ec31d84ba6a096b05f342a75c8da7c4d67aa914b"
+  },
+  "./assets/anatomy/row-noxious-spewer-head.webp": {
+    "sha256": "296b135bbdb14b2809ed6ffbc177cf44ca98ae0de4802b8645518348fb76571f",
+    "sourceSha256": "ac4306043beb108b90ad183c43c8ff2497a62674b7085491a6755ce5d613262b"
   },
   "./assets/anatomy/row-noxious-spewer-main-thumb.webp": {
-    "sha256": "dad7101a60734cfb519c4bf717caa615fa7890e3fbd87ebdc2eca375057ce8f7",
-    "sourceSha256": "f343b5a56d0d806758932cb9038798fb78a1d41e5c6bef6113a72e21610ae908"
+    "sha256": "d60130d7c90480ddce2a23b55ed2787e177f07d7ad54fce3d1b70b11199240a1",
+    "sourceSha256": "6cf6001e898fba55acdd072d7ec4458526217f07d0c41d091a05cbd8459bcc69"
   },
   "./assets/anatomy/row-noxious-spewer-main.webp": {
-    "sha256": "f1bcbc554c39257353f2b9f831d537e52b60c09a193ef7d1943d0ba815ec97ae",
-    "sourceSha256": "b534acee802039d2f3f0edbec889975ffc6f8260627ffbf3fa3e3317ac6b19ef"
+    "sha256": "1a3700aac2476ea7ea06625caddd6e52a63457c1f0b18af37354bc3ffcad7ff1",
+    "sourceSha256": "ddaa1b6d6da31accbb1af04431fc1a8b26c200aedc8b070f5c0f2b8aace791fc"
+  },
+  "./assets/anatomy/row-noxious-spewer-mouth-thumb.webp": {
+    "sha256": "7577df78ef1e80f3ab5828f16b2ca7409a226aff0bc48411d587de3d9ffbbcfa",
+    "sourceSha256": "16cd76a85acb00c6e652b959126c40d51cff8db9144a6c9d09b47b0202e31655"
+  },
+  "./assets/anatomy/row-noxious-spewer-mouth.webp": {
+    "sha256": "23dd7bb90a9998a30570b615e95ec4a8703ec556629073011de6f2eba0301062",
+    "sourceSha256": "71b8b8013064a191a1a5973ec02c4b08bcb6b29133613027965d53c91f116e7c"
+  },
+  "./assets/anatomy/row-noxious-spewer-rear-legs-thumb.webp": {
+    "sha256": "9e226a323b0fd18e9007b4719c05d13ee5b9dc308decb705df7b4dfabbacf63f",
+    "sourceSha256": "5c6e8de725901a55d504a54bba35ac7a88e5d6306e7b49922dfaf10ec7398a95"
+  },
+  "./assets/anatomy/row-noxious-spewer-rear-legs.webp": {
+    "sha256": "a98b99883031f09647927f25cd70910e4e27208a3d9ac0ea307a39573a6f4398",
+    "sourceSha256": "2d4d3403c33c89c55fcb094aa587424d9ec2264963d4692500d0ab79c91921b9"
+  },
+  "./assets/anatomy/row-noxious-spewer-spinal-plates-thumb.webp": {
+    "sha256": "74c4c7c93a43958f74e71a91d585779f4b08e5adf826b17389725a7fca4f919b",
+    "sourceSha256": "75891dc8fe1946c9d5bf6628e56c2c787837d2959ef78f0148ac3c1e51929579"
+  },
+  "./assets/anatomy/row-noxious-spewer-spinal-plates.webp": {
+    "sha256": "79cfe3ba16606cb9f988f80d029e34da22a0736f81a90f1edf0eb6aa731e68b0",
+    "sourceSha256": "80b02977e6f78a5ca482ed06235b61cd9c47f928b417cfe2bcdc2dc41c4dcc3a"
   },
   "./assets/anatomy/row-nursing-spewer-main-thumb.webp": {
     "sha256": "db77f241c7dd19deb6072b9e44d7a4180904efe88a9120906b0b5e0b8c6b0d0f",

@@ -35,7 +35,7 @@ for (let i = 0; i < titles.length; i += 40) {
     let target = title;
     for (let n = 0; n < 3 && alias.has(target); n++) target = alias.get(target);
     const page = query.pages.find(p => p.title === target);
-    if (!page || page.missing) { console.log(`missing: ${title}`); continue; }
+    if (!page || page.missing) throw new Error(`Missing enemy page: ${title}. Keeping previous snapshot.`);
     const boxes = loadoutBoxes(page.revisions[0].slots.main.content);
     if (boxes.length) out.pages[title] = { title: page.title, revision: page.revisions[0].revid, boxes };
   }

@@ -19,6 +19,7 @@ removed from warbond-items after a refresh; shared stratagem files are never rem
 Images: Helldivers Wiki, CC BY-NC-SA 4.0. The wiki rejects browser User-Agents.
 Usage: python3 scripts/tools/fetch-warbond-item-images.py [--force]   (requires curl and Pillow with WebP)
        python3 scripts/tools/fetch-warbond-item-images.py --reuse-local
+       python3 scripts/tools/fetch-warbond-item-images.py --layout-only
          Verify and reuse the existing mapping/images without network access; adds source URLs.
          Does not invent missing entries or alter image bytes.
 """
@@ -232,10 +233,11 @@ def write_module(entries, missing):
 
 
 def main():
-    unknown = set(sys.argv[1:]) - {'--force', '--reuse-local'}
-    if unknown or ('--force' in sys.argv and '--reuse-local' in sys.argv):
-        sys.exit('Usage: fetch-warbond-item-images.py [--force | --reuse-local]')
+    unknown = set(sys.argv[1:]) - {'--force', '--reuse-local', '--layout-only'}
+    if unknown or len(sys.argv) > 2:
+        sys.exit('Usage: fetch-warbond-item-images.py [--force | --reuse-local | --layout-only]')
     force = '--force' in sys.argv
+    layout_only = '--layout-only' in sys.argv
     boxes = tiles()
     assets = wiki_svg_assets()
     previous = {} if force else read_module()
@@ -261,11 +263,23 @@ def main():
         total = sum(p.stat().st_size for p in out_dir.iterdir())
         print(f'Verified/reused {len(previous)} images, {total:,} bytes; {len(missing)} still missing (no network request).')
         return
-    meta = image_info(boxes)
-    print(f'{len(boxes)} distinct images, {len(meta)} found on the wiki')
-    entries, missing, fetched, reused = {}, [], 0, 0
+    entries, pending, missing, fetched, reused = {}, {}, [], 0, 0
+    if layout_only:
+        # Only the dimensions changed. Check old hashes first, never touch the SVGs or
+        # prune files, and write nothing until every required raster has been downloaded.
+        if set(previous) != set(boxes):
+            sys.exit('Image list changed. Review the added and removed images before refreshing.')
+        for name, old in previous.items():
+            if not local_matches(name, old, old['box'], assets):
+                sys.exit(f'Existing image failed verification: {name}')
+            if name.lower().endswith('.svg') or old['box'] == list(boxes[name]):
+                entries[name] = {**old, 'box': list(boxes[name])}
+    needed = [name for name in boxes if name not in entries]
+    meta = image_info(needed)
+    print(f'{len(needed)} images to check, {len(meta)} found on the wiki')
     todo = {}
-    for name, box in boxes.items():
+    for name in needed:
+        box = boxes[name]
         m = meta.get(name)
         if not m:
             missing.append(name)
@@ -308,15 +322,19 @@ def main():
                 missing.append(name)
                 continue
             target = out_dir / f'{slug(name)}.{"svg" if svg else "webp"}'
-            target.write_bytes(data)
+            pending[target] = data
             entries[name] = {'src': f'./assets/warbond-items/{target.name}', 'width': w, 'height': h,
                              'box': list(boxes[name]), 'sha1': m.get('sha1'),
                              'sha256': hashlib.sha256(data).hexdigest()}
             fetched += 1
+    if missing and (layout_only or set(missing) & set(previous)):
+        sys.exit(f'Incomplete refresh. Keeping existing files and mapping. Missing: {sorted(missing)}')
+    for target, data in pending.items():
+        target.write_bytes(data)
     keep = {pathlib.Path(e['src']).name for e in entries.values()
             if e['src'].startswith('./assets/warbond-items/')}
     for stale in out_dir.iterdir():
-        if stale.is_file() and stale.suffix in ('.webp', '.svg') and stale.name not in keep:
+        if not layout_only and stale.is_file() and stale.suffix in ('.webp', '.svg') and stale.name not in keep:
             stale.unlink()
     write_module(entries, missing)
     total = sum(p.stat().st_size for p in out_dir.iterdir())

@@ -107,5 +107,5 @@ const english = () => html`
 export function openMethod(ctx) {
   ctx.openSheet(html`<div class="sheet-top"><span>${L('계산 방식', 'How the numbers work')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
   <div class="sheet-content method">${L(korean, english)()}
-  </div>`, { label: L('계산 방식', 'How the numbers work') });
+  </div>`, { label: L('계산 방식', 'How the numbers work'), transient: true });
 }

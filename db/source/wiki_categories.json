@@ -1,12 +1,12 @@
 {
  "source": "https://helldivers.wiki.gg/wiki/Category:Weapons",
- "retrievedAt": "2026-11-08",
+ "retrievedAt": "2026-12-12",
  "categories": {
   "Primary Weapons": [
    {
     "title": "AR-11 Arbitrator",
     "pageid": 22162,
-    "revision": 142144
+    "revision": 142945
    },
    {
     "title": "AR-2 Coyote",
@@ -16,27 +16,27 @@
    {
     "title": "AR-23 Liberator",
     "pageid": 2341,
-    "revision": 141899
+    "revision": 143265
    },
    {
     "title": "AR-23A Liberator Carbine",
     "pageid": 6752,
-    "revision": 141900
+    "revision": 143270
    },
    {
     "title": "AR-23C Liberator Concussive",
     "pageid": 2342,
-    "revision": 141901
+    "revision": 143267
    },
    {
     "title": "AR-23L Liberator Legacy",
     "pageid": 22865,
-    "revision": 140750
+    "revision": 143529
    },
    {
     "title": "AR-23P Liberator Penetrator",
     "pageid": 2226,
-    "revision": 141902
+    "revision": 143828
    },
    {
     "title": "AR-32 Pacifier",
@@ -56,7 +56,7 @@
    {
     "title": "AR/GL-21 One-Two",
     "pageid": 14685,
-    "revision": 141906
+    "revision": 142533
    },
    {
     "title": "ARC-12 Blitzer",
@@ -86,12 +86,12 @@
    {
     "title": "FLAM-66 Torcher",
     "pageid": 7278,
-    "revision": 141873
+    "revision": 142997
    },
    {
     "title": "GL-15 Evictor",
     "pageid": 22163,
-    "revision": 141628
+    "revision": 143506
    },
    {
     "title": "JAR-5 Dominator",
@@ -106,27 +106,27 @@
    {
     "title": "LAS-13 Trident",
     "pageid": 15881,
-    "revision": 141913
+    "revision": 143728
    },
    {
     "title": "LAS-16 Sickle",
     "pageid": 3112,
-    "revision": 141914
+    "revision": 143271
    },
    {
     "title": "LAS-17 Double-Edge Sickle",
     "pageid": 10342,
-    "revision": 141915
+    "revision": 143272
    },
    {
     "title": "LAS-22 Shear",
     "pageid": 23367,
-    "revision": 143766
+    "revision": 144431
    },
    {
     "title": "LAS-5 Scythe",
     "pageid": 2346,
-    "revision": 141916
+    "revision": 143720
    },
    {
     "title": "M7S SMG",
@@ -136,7 +136,7 @@
    {
     "title": "M90A Shotgun",
     "pageid": 13688,
-    "revision": 140534
+    "revision": 142683
    },
    {
     "title": "MA5C Assault Rifle",
@@ -166,12 +166,12 @@
    {
     "title": "R-2 Amendment",
     "pageid": 12039,
-    "revision": 141922
+    "revision": 144106
    },
    {
     "title": "R-2124 Constitution",
     "pageid": 7951,
-    "revision": 140447
+    "revision": 144105
    },
    {
     "title": "R-36 Eruptor",
@@ -181,27 +181,27 @@
    {
     "title": "R-4 Hyena",
     "pageid": 19662,
-    "revision": 141924
+    "revision": 142189
    },
    {
     "title": "R-40 Sightliner",
     "pageid": 22567,
-    "revision": 141991
+    "revision": 142156
    },
    {
     "title": "R-6 Deadeye",
     "pageid": 10894,
-    "revision": 141926
+    "revision": 144437
    },
    {
     "title": "R-63 Diligence",
     "pageid": 2293,
-    "revision": 141927
+    "revision": 144436
    },
    {
     "title": "R-63CS Diligence Counter Sniper",
     "pageid": 2292,
-    "revision": 141928
+    "revision": 143289
    },
    {
     "title": "R-72 Censor",
@@ -211,12 +211,12 @@
    {
     "title": "R/40-K Hot-Shot Marksman Rifle",
     "pageid": 20138,
-    "revision": 141930
+    "revision": 142211
    },
    {
     "title": "SG-20 Halt",
     "pageid": 8039,
-    "revision": 141931
+    "revision": 143716
    },
    {
     "title": "SG-225 Breaker",
@@ -226,7 +226,7 @@
    {
     "title": "SG-225IE Breaker Incendiary",
     "pageid": 2297,
-    "revision": 141933
+    "revision": 143830
    },
    {
     "title": "SG-225SP Breaker Spray&Pray",
@@ -236,7 +236,7 @@
    {
     "title": "SG-451 Cookout",
     "pageid": 7255,
-    "revision": 141935
+    "revision": 144107
    },
    {
     "title": "SG-8 Punisher",
@@ -251,12 +251,12 @@
    {
     "title": "SG-8S Slugger",
     "pageid": 2299,
-    "revision": 141938
+    "revision": 143295
    },
    {
     "title": "SG-97 Sweeper",
     "pageid": 17569,
-    "revision": 141939
+    "revision": 144108
    },
    {
     "title": "SMG-203 Gallant",
@@ -281,12 +281,12 @@
    {
     "title": "SMG/FLAM-34 Stoker",
     "pageid": 17261,
-    "revision": 141944
+    "revision": 144432
    },
    {
     "title": "StA-11 SMG",
     "pageid": 9323,
-    "revision": 142033
+    "revision": 144138
    },
    {
     "title": "StA-52 Assault Rifle",
@@ -296,7 +296,7 @@
    {
     "title": "VG-70 Variable",
     "pageid": 13265,
-    "revision": 142085
+    "revision": 143068
    }
   ],
   "Secondary Weapons": [
@@ -308,7 +308,7 @@
    {
     "title": "CQC-2 Saber",
     "pageid": 12061,
-    "revision": 140467
+    "revision": 143467
    },
    {
     "title": "CQC-30 Stun Baton",
@@ -328,12 +328,12 @@
    {
     "title": "CQC-63 Crysknife",
     "pageid": 23448,
-    "revision": 143680
+    "revision": 144414
    },
    {
     "title": "CQC-73 Entrenchment Tool",
     "pageid": 17266,
-    "revision": 140490
+    "revision": 143826
    },
    {
     "title": "GP-20 Ultimatum",
@@ -343,12 +343,12 @@
    {
     "title": "GP-31 Grenade Pistol",
     "pageid": 4562,
-    "revision": 141567
+    "revision": 143515
    },
    {
     "title": "LAS-58 Talon",
     "pageid": 10897,
-    "revision": 140473
+    "revision": 143779
    },
    {
     "title": "LAS-7 Dagger",
@@ -373,37 +373,37 @@
    {
     "title": "P-19 Redeemer",
     "pageid": 2287,
-    "revision": 140478
+    "revision": 144078
    },
    {
     "title": "P-2 Peacemaker",
     "pageid": 2348,
-    "revision": 141919
+    "revision": 144095
    },
    {
     "title": "P-33 Missile Pistol",
     "pageid": 18455,
-    "revision": 140479
+    "revision": 143781
    },
    {
     "title": "P-34 Breacher",
     "pageid": 22170,
-    "revision": 140789
+    "revision": 143789
    },
    {
     "title": "P-35 Re-Educator",
     "pageid": 15416,
-    "revision": 140481
+    "revision": 143780
    },
    {
     "title": "P-4 Senator",
     "pageid": 2288,
-    "revision": 140482
+    "revision": 143715
    },
    {
     "title": "P-44 Mist",
     "pageid": 22580,
-    "revision": 141993
+    "revision": 143771
    },
    {
     "title": "P-69 Veto",
@@ -413,17 +413,17 @@
    {
     "title": "P-72 Crisper",
     "pageid": 7279,
-    "revision": 140485
+    "revision": 144110
    },
    {
     "title": "P-92 Warrant",
     "pageid": 12735,
-    "revision": 140486
+    "revision": 143354
    },
    {
     "title": "P/40-K Bolt Pistol",
     "pageid": 20140,
-    "revision": 141876
+    "revision": 143786
    },
    {
     "title": "PLAS-15 Loyalist",
@@ -440,12 +440,12 @@
    {
     "title": "BE-3 Hive",
     "pageid": 23369,
-    "revision": 143655
+    "revision": 144238
    },
    {
     "title": "G-10 Incendiary",
     "pageid": 3269,
-    "revision": 141990
+    "revision": 143792
    },
    {
     "title": "G-109 Urchin",
@@ -455,119 +455,119 @@
    {
     "title": "G-11 Caltrops",
     "pageid": 22582,
-    "revision": 141140
+    "revision": 143824
    },
    {
     "title": "G-12 High Explosive",
     "pageid": 2540,
-    "revision": 140495
+    "revision": 143790
    },
    {
     "title": "G-123 Thermite",
     "pageid": 4566,
-    "revision": 140496
+    "revision": 143800
    },
    {
     "title": "G-13 Incendiary Impact",
     "pageid": 6160,
-    "revision": 141989
+    "revision": 144111
    },
    {
     "title": "G-142 Pyrotech",
     "pageid": 12043,
-    "revision": 141988
+    "revision": 143811
    },
    {
     "title": "G-16 Impact",
     "pageid": 2542,
-    "revision": 140499
+    "revision": 143797
    },
    {
     "title": "G-23 Stun",
     "pageid": 3111,
-    "revision": 140500
+    "revision": 143799
    },
    {
     "title": "G-3 Smoke",
     "pageid": 3268,
-    "revision": 140501
+    "revision": 143798
    },
    {
     "title": "G-31 Arc",
     "pageid": 13298,
-    "revision": 140502
+    "revision": 143812
    },
    {
     "title": "G-4 Gas",
     "pageid": 7487,
-    "revision": 140503
+    "revision": 144112
    },
    {
     "title": "G-48 Giga Grenade",
     "pageid": 17269,
-    "revision": 140504
+    "revision": 143816
    },
    {
     "title": "G-50 Seeker",
     "pageid": 10357,
-    "revision": 140505
+    "revision": 143810
    },
    {
     "title": "G-6 Frag",
     "pageid": 2538,
-    "revision": 140506
+    "revision": 143791
    },
    {
     "title": "G-60 Anti-Tank Seeker",
     "pageid": 22172,
-    "revision": 140507
+    "revision": 143819
    },
    {
     "title": "G-7 Pineapple",
     "pageid": 13844,
-    "revision": 140508
+    "revision": 143795
    },
    {
     "title": "G-8 Immolation",
     "pageid": 22174,
-    "revision": 141986
+    "revision": 143863
    },
    {
     "title": "G-89 Smokescreen",
     "pageid": 15696,
-    "revision": 140510
+    "revision": 143814
    },
    {
     "title": "G/40-K Melta Mine",
     "pageid": 20142,
-    "revision": 141875
+    "revision": 144073
    },
    {
     "title": "G/SH-39 Shield",
     "pageid": 15880,
-    "revision": 140511
+    "revision": 143815
    },
    {
     "title": "K-2 Throwing Knife",
     "pageid": 6771,
-    "revision": 140512
+    "revision": 143803
    },
    {
     "title": "TED-63 Dynamite",
     "pageid": 10999,
-    "revision": 140513
+    "revision": 144412
    },
    {
     "title": "TM-1 Lure Mine",
     "pageid": 15420,
-    "revision": 140514
+    "revision": 143813
    }
   ],
   "Assault Rifles": [
    {
     "title": "AR-11 Arbitrator",
     "pageid": 22162,
-    "revision": 142144
+    "revision": 142945
    },
    {
     "title": "AR-2 Coyote",
@@ -577,27 +577,27 @@
    {
     "title": "AR-23 Liberator",
     "pageid": 2341,
-    "revision": 141899
+    "revision": 143265
    },
    {
     "title": "AR-23A Liberator Carbine",
     "pageid": 6752,
-    "revision": 141900
+    "revision": 143270
    },
    {
     "title": "AR-23C Liberator Concussive",
     "pageid": 2342,
-    "revision": 141901
+    "revision": 143267
    },
    {
     "title": "AR-23L Liberator Legacy",
     "pageid": 22865,
-    "revision": 140750
+    "revision": 143529
    },
    {
     "title": "AR-23P Liberator Penetrator",
     "pageid": 2226,
-    "revision": 141902
+    "revision": 143828
    },
    {
     "title": "AR-32 Pacifier",
@@ -617,7 +617,7 @@
    {
     "title": "AR/GL-21 One-Two",
     "pageid": 14685,
-    "revision": 141906
+    "revision": 142533
    },
    {
     "title": "BR-14 Adjudicator",
@@ -639,32 +639,32 @@
    {
     "title": "R-2 Amendment",
     "pageid": 12039,
-    "revision": 141922
+    "revision": 144106
    },
    {
     "title": "R-2124 Constitution",
     "pageid": 7951,
-    "revision": 140447
+    "revision": 144105
    },
    {
     "title": "R-4 Hyena",
     "pageid": 19662,
-    "revision": 141924
+    "revision": 142189
    },
    {
     "title": "R-6 Deadeye",
     "pageid": 10894,
-    "revision": 141926
+    "revision": 144437
    },
    {
     "title": "R-63 Diligence",
     "pageid": 2293,
-    "revision": 141927
+    "revision": 144436
    },
    {
     "title": "R-63CS Diligence Counter Sniper",
     "pageid": 2292,
-    "revision": 141928
+    "revision": 143289
    },
    {
     "title": "R-72 Censor",
@@ -674,7 +674,7 @@
    {
     "title": "R/40-K Hot-Shot Marksman Rifle",
     "pageid": 20138,
-    "revision": 141930
+    "revision": 142211
    }
   ],
   "Shotguns": [
@@ -686,12 +686,12 @@
    {
     "title": "M90A Shotgun",
     "pageid": 13688,
-    "revision": 140534
+    "revision": 142683
    },
    {
     "title": "SG-20 Halt",
     "pageid": 8039,
-    "revision": 141931
+    "revision": 143716
    },
    {
     "title": "SG-225 Breaker",
@@ -701,7 +701,7 @@
    {
     "title": "SG-225IE Breaker Incendiary",
     "pageid": 2297,
-    "revision": 141933
+    "revision": 143830
    },
    {
     "title": "SG-225SP Breaker Spray&Pray",
@@ -711,7 +711,7 @@
    {
     "title": "SG-451 Cookout",
     "pageid": 7255,
-    "revision": 141935
+    "revision": 144107
    },
    {
     "title": "SG-8 Punisher",
@@ -721,12 +721,12 @@
    {
     "title": "SG-8S Slugger",
     "pageid": 2299,
-    "revision": 141938
+    "revision": 143295
    },
    {
     "title": "SG-97 Sweeper",
     "pageid": 17569,
-    "revision": 141939
+    "revision": 144108
    }
   ],
   "Submachine Guns": [
@@ -763,12 +763,12 @@
    {
     "title": "SMG/FLAM-34 Stoker",
     "pageid": 17261,
-    "revision": 141944
+    "revision": 144432
    },
    {
     "title": "StA-11 SMG",
     "pageid": 9323,
-    "revision": 142033
+    "revision": 144138
    }
   ],
   "Energy-Based": [
@@ -790,27 +790,27 @@
    {
     "title": "LAS-13 Trident",
     "pageid": 15881,
-    "revision": 141913
+    "revision": 143728
    },
    {
     "title": "LAS-16 Sickle",
     "pageid": 3112,
-    "revision": 141914
+    "revision": 143271
    },
    {
     "title": "LAS-17 Double-Edge Sickle",
     "pageid": 10342,
-    "revision": 141915
+    "revision": 143272
    },
    {
     "title": "LAS-22 Shear",
     "pageid": 23367,
-    "revision": 143766
+    "revision": 144431
    },
    {
     "title": "LAS-5 Scythe",
     "pageid": 2346,
-    "revision": 141916
+    "revision": 143720
    },
    {
     "title": "PLAS-1 Scorcher",
@@ -847,17 +847,17 @@
    {
     "title": "P-19 Redeemer",
     "pageid": 2287,
-    "revision": 140478
+    "revision": 144078
    },
    {
     "title": "P-2 Peacemaker",
     "pageid": 2348,
-    "revision": 141919
+    "revision": 144095
    },
    {
     "title": "P-4 Senator",
     "pageid": 2288,
-    "revision": 140482
+    "revision": 143715
    },
    {
     "title": "P-69 Veto",
@@ -867,7 +867,7 @@
    {
     "title": "P-92 Warrant",
     "pageid": 12735,
-    "revision": 140486
+    "revision": 143354
    }
   ],
   "Melee": [
@@ -879,7 +879,7 @@
    {
     "title": "CQC-2 Saber",
     "pageid": 12061,
-    "revision": 140467
+    "revision": 143467
    },
    {
     "title": "CQC-30 Stun Baton",
@@ -899,17 +899,17 @@
    {
     "title": "CQC-63 Crysknife",
     "pageid": 23448,
-    "revision": 143680
+    "revision": 144414
    },
    {
     "title": "CQC-72 Entrenchment Tool",
     "pageid": 10335,
-    "revision": 140661
+    "revision": 143827
    },
    {
     "title": "CQC-73 Entrenchment Tool",
     "pageid": 17266,
-    "revision": 140490
+    "revision": 143826
    }
   ],
   "Special Secondaries": [
@@ -921,12 +921,12 @@
    {
     "title": "GP-31 Grenade Pistol",
     "pageid": 4562,
-    "revision": 141567
+    "revision": 143515
    },
    {
     "title": "LAS-58 Talon",
     "pageid": 10897,
-    "revision": 140473
+    "revision": 143779
    },
    {
     "title": "LAS-7 Dagger",
@@ -941,27 +941,27 @@
    {
     "title": "P-33 Missile Pistol",
     "pageid": 18455,
-    "revision": 140479
+    "revision": 143781
    },
    {
     "title": "P-34 Breacher",
     "pageid": 22170,
-    "revision": 140789
+    "revision": 143789
    },
    {
     "title": "P-35 Re-Educator",
     "pageid": 15416,
-    "revision": 140481
+    "revision": 143780
    },
    {
     "title": "P-72 Crisper",
     "pageid": 7279,
-    "revision": 140485
+    "revision": 144110
    },
    {
     "title": "P/40-K Bolt Pistol",
     "pageid": 20140,
-    "revision": 141876
+    "revision": 143786
    },
    {
     "title": "PLAS-15 Loyalist",
@@ -978,34 +978,34 @@
    {
     "title": "G-10 Incendiary",
     "pageid": 3269,
-    "revision": 141990
+    "revision": 143792
    },
    {
     "title": "G-12 High Explosive",
     "pageid": 2540,
-    "revision": 140495
+    "revision": 143790
    },
    {
     "title": "G-6 Frag",
     "pageid": 2538,
-    "revision": 140506
+    "revision": 143791
    },
    {
     "title": "G-7 Pineapple",
     "pageid": 13844,
-    "revision": 140508
+    "revision": 143795
    },
    {
     "title": "TED-63 Dynamite",
     "pageid": 10999,
-    "revision": 140513
+    "revision": 144412
    }
   ],
   "Special Throwables": [
    {
     "title": "BE-3 Hive",
     "pageid": 23369,
-    "revision": 143655
+    "revision": 144238
    },
    {
     "title": "G-109 Urchin",
@@ -1015,92 +1015,92 @@
    {
     "title": "G-11 Caltrops",
     "pageid": 22582,
-    "revision": 141140
+    "revision": 143824
    },
    {
     "title": "G-123 Thermite",
     "pageid": 4566,
-    "revision": 140496
+    "revision": 143800
    },
    {
     "title": "G-13 Incendiary Impact",
     "pageid": 6160,
-    "revision": 141989
+    "revision": 144111
    },
    {
     "title": "G-142 Pyrotech",
     "pageid": 12043,
-    "revision": 141988
+    "revision": 143811
    },
    {
     "title": "G-16 Impact",
     "pageid": 2542,
-    "revision": 140499
+    "revision": 143797
    },
    {
     "title": "G-23 Stun",
     "pageid": 3111,
-    "revision": 140500
+    "revision": 143799
    },
    {
     "title": "G-3 Smoke",
     "pageid": 3268,
-    "revision": 140501
+    "revision": 143798
    },
    {
     "title": "G-31 Arc",
     "pageid": 13298,
-    "revision": 140502
+    "revision": 143812
    },
    {
     "title": "G-4 Gas",
     "pageid": 7487,
-    "revision": 140503
+    "revision": 144112
    },
    {
     "title": "G-48 Giga Grenade",
     "pageid": 17269,
-    "revision": 140504
+    "revision": 143816
    },
    {
     "title": "G-50 Seeker",
     "pageid": 10357,
-    "revision": 140505
+    "revision": 143810
    },
    {
     "title": "G-60 Anti-Tank Seeker",
     "pageid": 22172,
-    "revision": 140507
+    "revision": 143819
    },
    {
     "title": "G-8 Immolation",
     "pageid": 22174,
-    "revision": 141986
+    "revision": 143863
    },
    {
     "title": "G-89 Smokescreen",
     "pageid": 15696,
-    "revision": 140510
+    "revision": 143814
    },
    {
     "title": "G/40-K Melta Mine",
     "pageid": 20142,
-    "revision": 141875
+    "revision": 144073
    },
    {
     "title": "G/SH-39 Shield",
     "pageid": 15880,
-    "revision": 140511
+    "revision": 143815
    },
    {
     "title": "K-2 Throwing Knife",
     "pageid": 6771,
-    "revision": 140512
+    "revision": 143803
    },
    {
     "title": "TM-1 Lure Mine",
     "pageid": 15420,
-    "revision": 140514
+    "revision": 143813
    }
   ]
  }

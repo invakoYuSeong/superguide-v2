@@ -31,6 +31,16 @@ for (const booster of boosters) {
   // ...or is one the user gave (userNumbers in booster_korean.json, user request 2026-11-30).
   for (const number of numbers) ok(page.text.includes(number) || text.userNumbers?.includes(number), `${booster.id}: ${number} in the detail line is not on the wiki page`);
   ok(Boolean(booster.detail) === Boolean(booster.detailEn), `${booster.id}: detail needs both Korean and English`);
+  if (booster.id.startsWith('frv-support-')) {
+    ok(/unlimited free uses/i.test(page.text) && /shared cooldown/i.test(page.text), `${booster.id}: check the squad rules`);
+    ok(booster.detail.includes('분대가 공유') && booster.detailEn.includes('squad shares')
+      && booster.detail.split('\n').length === 3 && booster.detailEn.split('\n').length === 3,
+      `${booster.id}: squad cooldown and booster-specific code on separate lines`);
+  }
+  if (booster.id === 'muscle-enhancement') {
+    ok(page.text.includes('[[Gas]] clouds') && booster.detail.includes('가스 구름') && booster.detailEn.includes('gas clouds'),
+      'Muscle Enhancement includes gas slowdown');
+  }
   // Icon: the original SVG, unchanged and safe.
   const bytes = await readFile(new URL(`../dist/${booster.icon.src.slice(2)}`, import.meta.url));
   ok(createHash('sha256').update(bytes).digest('hex') === booster.icon.sha256, `${booster.id}: icon changed`);

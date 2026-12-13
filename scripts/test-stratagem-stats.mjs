@@ -7,6 +7,7 @@ import { stratagems } from '../dist/core/catalog.js';
 import { stratagemStats } from '../dist/data/stratagem-stats.js';
 import { shipModules, shipModulesSource } from '../dist/data/ship-modules.js';
 import { timingOf, setModulesOn, modulesOn } from '../dist/core/modules.js';
+import { PENDING_COOLDOWNS, wikiInput } from './stratagem-stats-parse.mjs';
 import { gameOnlyStats, CHARGE_UP, statsOf, field, value, datamineEntry, forcesOf, wreckForces, ergonomicsOf, swayOf, heatOf, reloadOf, timesOf, bodyOf, sentryOf, PERMIT_OVERRIDES, unlockOf, withGameCooldown, GAME_COOLDOWNS, gameCooldown, withGameForces, GAME_FORCES } from './stratagem-stats-parse.mjs';
 
 const source = JSON.parse(await readFile(new URL('../db/source/wiki_stratagem_stats.json', import.meta.url), 'utf8'));
@@ -19,6 +20,21 @@ const ok = (condition, message) => { assert(condition, message); checks++; };
 // Wiki pages whose "with modules" value disagrees with the module rates (reviewed 2026-11-19).
 // Bullet Storm lists 70 -> 66.5 s, only the 5% for all stratagems, without the support weapon 10%.
 const REVIEWED = new Set(['bullet-storm:cooldown_upgraded']);
+
+for (const id of PENDING_COOLDOWNS) {
+  const item = stratagems.find(s => s.id === id);
+  const wiki = source.stratagems[id];
+  const code = wikiInput(wiki.infobox);
+  ok(item?.category === 'mission' && code, `${id}: individual mission page with an input code`);
+  if (id === 'comms-relay') ok(!item.input && code === '↑↑↓↓←←↓', 'relay: do not present a disputed code as confirmed');
+  else if (id === 'sssd-delivery') ok(item.usage.includes(code) && gameCooldown({ ...item, input: code }) != null, 'SSSD also lists the shorter code');
+  else ok(item.input === code && gameCooldown(item) != null, `${id}: wiki and sheet agree on the code`);
+  ok(stratagemStats[id].cooldownSource === 'conflict' && timingOf(item, true).cooldown == null
+    && timingOf(item, false).cooldown == null, `${id}: hold cooldown until sources are reconciled`);
+}
+const silo = timingOf({ id: 'solo-silo' }, true);
+ok(silo.type === 'Utility Item' && ['streamlined-request', 'streamlined-launch'].every(id => silo.modules.some(m => m.id === id)),
+  'the Solo Silo page explicitly lists both Streamlined upgrades');
 
 // --- Generated file = snapshot ----------------------------------------------------------
 for (const item of stratagems) {

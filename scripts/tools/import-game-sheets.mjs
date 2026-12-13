@@ -14,6 +14,7 @@
 // until both have run.
 import { readFile, writeFile, mkdir, readdir, copyFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { HOLD } from '../build-blast-zones.mjs';
 
 const FILES = [
@@ -68,84 +69,127 @@ const COMPACT = {
     적: sheet.적.map(e => ({ 경로: e.경로, 부위: e.부위.map(z => ({ 이름: z.이름, 모양: shapes(z.모양) })),
       기본_부위: (Array.isArray(e.기본_부위) ? e.기본_부위 : [e.기본_부위]).filter(Boolean).flatMap(b => shapes(b.모양)) })) }),
 };
-const input = process.argv[2];
-if (!input) throw new Error('Usage: node scripts/tools/import-game-sheets.mjs <path to 소스/자료/게임시트>');
-const out = new URL('../../db/source/game_sheets/', import.meta.url);
-await mkdir(out, { recursive: true });
-// --only <site file>: that sheet alone (e.g. hf_catalog.json), no other sheet and no models.
-const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
-const builds = new Set();
-for (const [from, to] of FILES.filter(([, to]) => !only || to === only)) {
-  let text = (await readFile(join(input, from), 'utf8')).replace(/\r\n/g, '\n');
-  if (to.endsWith('.json')) builds.add(JSON.parse(text).game_build);
-  if (COMPACT[to]) text = JSON.stringify(COMPACT[to](JSON.parse(text))) + '\n';
-  await writeFile(new URL(to, out), text);
-}
-if (builds.size !== 1) throw new Error(`Sheets come from different game builds: ${[...builds].join(', ')}`);
-console.log(`Copied ${only ? 1 : FILES.length} files from game build ${[...builds][0]} into db/source/game_sheets/`);
-if (only) process.exit(0);
-// 3D models made once from the game files by the HD2 project (user decision 2026-11-30: one-off assets, AGENTS.md):
-// enemies (사이트용/적_모델, enemy_models.py), the Helldiver for scale (캐릭터_모델, character_models.py: only the
-// default B-01 Helldiver, avatar_helldiver; the armor sets and the SEAF soldiers are left out, user requests 2026-12-01)
-// and the demolition targets (철거_모델). The glb files go to the site as they are, their notes beside the sheets.
-// Left out too: the Gazer MK2 (il_turret_tactical_obj), not a site structure and the same mesh as the Gazer.
-const SKIP = new Set(['il_turret_tactical_obj'].flatMap(name => [`${name}.glb`, `${name}_info.json`]));
-for (const [folder, site, notes, what] of [['적_모델', 'enemy-models', 'enemy_models', 'enemy'], ['캐릭터_모델', 'character-models', 'character_models', 'character'], ['철거_모델', 'structure-models', 'structure_models', 'structure']]) {
-  const models = join(input, '사이트용', folder);
-  const modelFiles = (await readdir(models).catch(() => [])).filter(file => !SKIP.has(file) && (folder !== '캐릭터_모델' || /^(avatar_helldiver(\.glb|_info\.json)|README\.md)$/.test(file)));
-  if (!modelFiles.length) continue;
-  const siteModels = new URL(`../../dist/assets/${site}/`, import.meta.url), modelInfo = new URL(`${notes}/`, out);
-  // The demolition models' notes only (user decision 2026-12-03: the Demolition tab shows pictures, not the 3D model);
-  // their names pick the pictures (scripts/tools/structure-renders.py).
-  const notesOnly = folder === '철거_모델';
-  if (!notesOnly) await mkdir(siteModels, { recursive: true });
-  await mkdir(modelInfo, { recursive: true });
-  for (const file of modelFiles) {
-    if (file.endsWith('.glb')) { if (!notesOnly && (folder !== '적_모델' || !HOLD.has(file))) await copyFile(join(models, file), new URL(file, siteModels)); } // HOLD: build-blast-zones.mjs
-    else if (file.endsWith('.json') || file === 'README.md') await writeFile(new URL(file, modelInfo), (await readFile(join(models, file), 'utf8')).replace(/\r\n/g, '\n'));
+// A build number alone is insufficient: a truncated export or another sheet with a
+// valid build must not replace the catalog. Check the sections used by the builders.
+const SECTIONS = {
+  'armor.json': ['패시브', '방어구'],
+  'stratagems.json': ['스트라타젬'],
+  'weapons.json': ['무기', '근접', '투척', '부착물', '투사체'],
+  'enemies.json': ['적'],
+  'system.json': ['은하_효과', '행성_지역', '정책', '상태_이상'],
+  'enemy_zones.json': ['적'],
+  'hf_catalog.json': ['적', '헬다이버', '스트라타젬', '무기', '구조물'],
+};
+const RECORDS = {
+  'system.json': ['헬다이버_조작'],
+  'strike_measured.json': ['궤도_포격', '이글'],
+  'strike_sim.json': ['탄착_반경', '첫_착탄', '지속_효과'],
+};
+// Read and validate the complete selection before replacing any of the existing snapshots.
+// A missing --only value must never turn a single-sheet request into a full import.
+export async function prepareSheets(args, read = readFile) {
+  const [input, option, only] = args;
+  if (!input || input.startsWith('--') || !(args.length === 1 || (args.length === 3 && option === '--only' && FILES.some(([, to]) => to === only)))) {
+    throw new Error('Usage: node scripts/tools/import-game-sheets.mjs <folder> [--only <site filename, e.g. weapons.json>]');
   }
-  // The HD2 project replaces demolition models under new names: drop the site's copies of models it no longer has.
-  if (folder === '철거_모델') {
-    for (const file of await readdir(modelInfo)) if (/_info\.json$/.test(file) && !modelFiles.includes(file)) await rm(new URL(file, modelInfo));
-  }
-  console.log(notesOnly ? `Copied ${modelFiles.filter(f => f.endsWith('_info.json')).length} ${what} model notes` : `Copied ${modelFiles.filter(f => f.endsWith('.glb')).length} ${what} models into dist/assets/${site}/`);
-  // The enemies' assembled models (적_모델/조립: the body with its weapons, turrets, shields and packs at their bind
-  // places) and their list (assembly name -> glb), for scripts/build-blast-zones.mjs (user request 2026-12-01).
-  if (folder === '적_모델') {
-    const assembled = join(models, '조립'), siteAssembled = new URL('assembled/', siteModels);
-    const files = (await readdir(assembled).catch(() => [])).filter(file => file.endsWith('.glb'));
-    await mkdir(siteAssembled, { recursive: true });
-    for (const file of files) await copyFile(join(assembled, file), new URL(file, siteAssembled));
-    if (files.length) await writeFile(new URL('assembled.json', modelInfo), (await readFile(join(assembled, '조립_목록.json'), 'utf8')).replace(/\r\n/g, '\n'));
-    console.log(`Copied ${files.length} assembled enemy models into dist/assets/${site}/assembled/`);
-  }
-  // The demolition tab's 3D view (ui/model-3d.js): each site structure's models, from their notes (사이트_id).
-  // MOVED: a model goes to the given structure after its own models (user decision 2026-12-01: bug_spawner_large_01 is
-  // a bug hole, the bug hole's third model; the HD2 notes now say bug hole too, and pair the titan hole with
-  // colony_bug_spawner_01).
-  if (folder === '철거_모델') {
-    // smuggler_cache_open (the container with its door broken, no site structure of its own) is the container's second
-    // model (user request 2026-12-03). The Stalker Lair's three mound layouts (the HD2 notes name them stalker-lair-a to c)
-    // are the one Stalker Lair's models (2026-12-07).
-    const MOVED = { 'bug_spawner_large_01.glb': 'bug-hole', 'smuggler_cache_open.glb': 'container',
-      ...Object.fromEntries([1, 2, 3].map(n => [`bug_tac_stalkerlair_0${n}.glb`, 'stalker-lair'])) };
-    // LEFT_OUT: structures the site does not list (user decisions 2026-12-03: the Exospire tower and its core cannot be
-    // demolished; 2026-12-07: the Access Node left the list too), and the Shrieker Nest's and the Infested Tower's layout
-    // variants (user decision 2026-12-03).
-    const LEFT_OUT = new Set(['exospire', 'exospire-core', 'access-node', 'infested-tower-74m', 'infested-tower-108m',
-      ...'abcde'.split('').map(c => `shrieker-nest-${c}`)]);
-    const byStructure = {}, moved = [];
-    for (const file of modelFiles.filter(f => f.endsWith('_info.json')).sort()) {
-      const info = JSON.parse(await readFile(join(models, file), 'utf8'));
-      if (MOVED[info.glb]) moved.push(info.glb);
-      else if (!info.사이트_id || LEFT_OUT.has(info.사이트_id)) continue;
-      else (byStructure[info.사이트_id] ??= []).push(info.glb);
+  const builds = new Set();
+  const files = new Map();
+  for (const [from, to] of FILES.filter(([, to]) => !only || to === only)) {
+    let text = (await read(join(input, from), 'utf8')).replace(/\r\n/g, '\n');
+    if (!text.trim()) throw new Error(`${from}: empty game sheet`);
+    if (to.endsWith('.json')) {
+      const sheet = JSON.parse(text);
+      if (!/^\d+$/.test(sheet?.game_build)) throw new Error(`${from}: missing or invalid game_build`);
+      builds.add(String(sheet.game_build));
+      if (builds.size > 1) throw new Error(`Sheets come from different game builds: ${[...builds].join(', ')}`);
+      for (const key of SECTIONS[to] ?? []) {
+        if (!Array.isArray(sheet[key]) || !sheet[key].length) throw new Error(`${from}: empty or missing list ${key}`);
+      }
+      for (const key of RECORDS[to] ?? []) {
+        const value = sheet[key];
+        if (!value || typeof value !== 'object' || Array.isArray(value) || !Object.keys(value).length) {
+          throw new Error(`${from}: empty or missing record ${key}`);
+        }
+      }
+      if (COMPACT[to]) text = JSON.stringify(COMPACT[to](sheet)) + '\n';
     }
-    for (const glb of moved) (byStructure[MOVED[glb]] ??= []).push(glb);
-    await writeFile(new URL('../../dist/data/structure-models.js', import.meta.url), `// Generated by scripts/tools/import-game-sheets.mjs from the HD2 project's demolition models (사이트용/철거_모델,
-// game build ${[...builds][0]}): each demolition structure's models, whose names pick its pictures (scripts/tools/structure-renders.py). Do not edit.
+    files.set(to, text);
+  }
+  return { input, only, files, build: [...builds][0] };
+}
+
+async function importGameSheets(args) {
+  const { input, only, files, build } = await prepareSheets(args);
+  const out = new URL('../../db/source/game_sheets/', import.meta.url);
+  await mkdir(out, { recursive: true });
+  for (const [to, text] of files) await writeFile(new URL(to, out), text);
+  console.log(`Copied ${files.size} file(s)${build ? ' from game build ' + build : ''} into db/source/game_sheets/`);
+  if (only) return;
+  // 3D models made once from the game files by the HD2 project (user decision 2026-11-30: one-off assets, AGENTS.md):
+  // enemies (사이트용/적_모델, enemy_models.py), the Helldiver for scale (캐릭터_모델, character_models.py: only the
+  // default B-01 Helldiver, avatar_helldiver; the armor sets and the SEAF soldiers are left out, user requests 2026-12-01)
+  // and the demolition targets (철거_모델). The glb files go to the site as they are, their notes beside the sheets.
+  // Left out too: the Gazer MK2 (il_turret_tactical_obj), not a site structure and the same mesh as the Gazer.
+  const SKIP = new Set(['il_turret_tactical_obj'].flatMap(name => [`${name}.glb`, `${name}_info.json`]));
+  for (const [folder, site, notes, what] of [['적_모델', 'enemy-models', 'enemy_models', 'enemy'], ['캐릭터_모델', 'character-models', 'character_models', 'character'], ['철거_모델', 'structure-models', 'structure_models', 'structure']]) {
+    const models = join(input, '사이트용', folder);
+    const modelFiles = (await readdir(models).catch(() => [])).filter(file => !SKIP.has(file) && (folder !== '캐릭터_모델' || /^(avatar_helldiver(\.glb|_info\.json)|README\.md)$/.test(file)));
+    if (!modelFiles.length) continue;
+    const siteModels = new URL(`../../dist/assets/${site}/`, import.meta.url), modelInfo = new URL(`${notes}/`, out);
+    // The demolition models' notes only (user decision 2026-12-03: the Demolition tab shows pictures, not the 3D model);
+    // their names pick the pictures (scripts/tools/structure-renders.py).
+    const notesOnly = folder === '철거_모델';
+    if (!notesOnly) await mkdir(siteModels, { recursive: true });
+    await mkdir(modelInfo, { recursive: true });
+    for (const file of modelFiles) {
+      if (file.endsWith('.glb')) { if (!notesOnly && (folder !== '적_모델' || !HOLD.has(file))) await copyFile(join(models, file), new URL(file, siteModels)); } // HOLD: build-blast-zones.mjs
+      else if (file.endsWith('.json') || file === 'README.md') await writeFile(new URL(file, modelInfo), (await readFile(join(models, file), 'utf8')).replace(/\r\n/g, '\n'));
+    }
+    // The HD2 project replaces demolition models under new names: drop the site's copies of models it no longer has.
+    if (folder === '철거_모델') {
+      for (const file of await readdir(modelInfo)) if (/_info\.json$/.test(file) && !modelFiles.includes(file)) await rm(new URL(file, modelInfo));
+    }
+    console.log(notesOnly ? `Copied ${modelFiles.filter(f => f.endsWith('_info.json')).length} ${what} model notes` : `Copied ${modelFiles.filter(f => f.endsWith('.glb')).length} ${what} models into dist/assets/${site}/`);
+    // The enemies' assembled models (적_모델/조립: the body with its weapons, turrets, shields and packs at their bind
+    // places) and their list (assembly name -> glb), for scripts/build-blast-zones.mjs (user request 2026-12-01).
+    if (folder === '적_모델') {
+      const assembled = join(models, '조립'), siteAssembled = new URL('assembled/', siteModels);
+      const files = (await readdir(assembled).catch(() => [])).filter(file => file.endsWith('.glb'));
+      await mkdir(siteAssembled, { recursive: true });
+      for (const file of files) await copyFile(join(assembled, file), new URL(file, siteAssembled));
+      if (files.length) await writeFile(new URL('assembled.json', modelInfo), (await readFile(join(assembled, '조립_목록.json'), 'utf8')).replace(/\r\n/g, '\n'));
+      console.log(`Copied ${files.length} assembled enemy models into dist/assets/${site}/assembled/`);
+    }
+    // The demolition tab's 3D view (ui/model-3d.js): each site structure's models, from their notes (사이트_id).
+    // MOVED: a model goes to the given structure after its own models (user decision 2026-12-01: bug_spawner_large_01 is
+    // a bug hole, the bug hole's third model; the HD2 notes now say bug hole too, and pair the titan hole with
+    // colony_bug_spawner_01).
+    if (folder === '철거_모델') {
+      // smuggler_cache_open (the container with its door broken, no site structure of its own) is the container's second
+      // model (user request 2026-12-03). The Stalker Lair's three mound layouts (the HD2 notes name them stalker-lair-a to c)
+      // are the one Stalker Lair's models (2026-12-07).
+      const MOVED = { 'bug_spawner_large_01.glb': 'bug-hole', 'smuggler_cache_open.glb': 'container',
+        ...Object.fromEntries([1, 2, 3].map(n => [`bug_tac_stalkerlair_0${n}.glb`, 'stalker-lair'])) };
+      // LEFT_OUT: structures the site does not list (user decisions 2026-12-03: the Exospire tower and its core cannot be
+      // demolished; 2026-12-07: the Access Node left the list too), and the Shrieker Nest's and the Infested Tower's layout
+      // variants (user decision 2026-12-03).
+      const LEFT_OUT = new Set(['exospire', 'exospire-core', 'access-node', 'infested-tower-74m', 'infested-tower-108m',
+        ...'abcde'.split('').map(c => `shrieker-nest-${c}`)]);
+      const byStructure = {}, moved = [];
+      for (const file of modelFiles.filter(f => f.endsWith('_info.json')).sort()) {
+        const info = JSON.parse(await readFile(join(models, file), 'utf8'));
+        if (MOVED[info.glb]) moved.push(info.glb);
+        else if (!info.사이트_id || LEFT_OUT.has(info.사이트_id)) continue;
+        else (byStructure[info.사이트_id] ??= []).push(info.glb);
+      }
+      for (const glb of moved) (byStructure[MOVED[glb]] ??= []).push(glb);
+      await writeFile(new URL('../../dist/data/structure-models.js', import.meta.url), `// Generated by scripts/tools/import-game-sheets.mjs from the HD2 project's demolition models (사이트용/철거_모델,
+// game build ${build}): each demolition structure's models, whose names pick its pictures (scripts/tools/structure-renders.py). Do not edit.
 export const structureModels = ${JSON.stringify(byStructure)};
 `);
+    }
   }
+  console.log('Next for the 3D models: python scripts/tools/models-to-webp.py, then node scripts/build-blast-zones.mjs');
 }
-console.log('Next for the 3D models: python scripts/tools/models-to-webp.py, then node scripts/build-blast-zones.mjs');
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) await importGameSheets(process.argv.slice(2));

@@ -26,7 +26,7 @@ const SITE = L('HD2 필드 가이드', 'HD2 Field Guide');
 // Screens that solve matchups wait for the blast data (core/blast-data.js), loaded in parallel with their module; the
 // others fetch it in the background once the browser is idle after first paint (user request 2026-11-30).
 const NEEDS_BLAST = new Set(['enemy', 'factions']);
-const blastFor = view => (NEEDS_BLAST.has(view) ? loadBlastData().catch(console.error) : null);
+const blastFor = view => (NEEDS_BLAST.has(view) ? loadBlastData() : null);
 let blastIdle = false;
 const prefetchBlast = () => {
   if (blastIdle) return;
@@ -48,7 +48,7 @@ const track = initAnalytics();
 const LANG_KEY = 'hd2-lang';
 let enLoader = null;
 const loadEnglish = view => lang !== 'en' ? null
-  : (enLoader ||= import('../i18n/en-loader.js').catch(error => { enLoader = null; throw error; })).then(mod => (view === 'all' ? mod.loadAllEnglish() : mod.loadEnglishFor(view))).catch(console.error);
+  : (enLoader ||= import('../i18n/en-loader.js').catch(error => { enLoader = null; throw error; })).then(mod => mod.loadEnglishFor(view));
 if (lang === 'en') {
   for (const node of $$('[data-en]')) node.innerHTML = node.dataset.en;
   const attributes = { enLabel: 'aria-label', enTitle: 'title', enPlaceholder: 'placeholder', enContent: 'content', enHref: 'href', enLang: 'lang' };
@@ -83,8 +83,9 @@ const USER_EVENTS = new Set(['click', 'keydown', 'keyup', 'pointerup', 'touchend
 let routing = false;        // true while handle() hands a route to its view
 let sheetMark = 0;          // the entry the open sheet pushed, 0 when none
 let closingByRoute = false; // the sheet closes because the view changed: its entry stays
-// keepScroll: refresh an open sheet in place (e.g. after a setting inside it changes).
-export function openSheet(content, { wide = false, expanded = false, onClose = null, onCollapse = null, label = '', keepScroll = false } = {}) {
+// An async action may finish after the input event. Explicitly mark its sheet as
+// transient when the action has no history entry of its own.
+export function openSheet(content, { wide = false, expanded = false, onClose = null, onCollapse = null, label = '', keepScroll = false, transient = false } = {}) {
   const scrollTop = keepScroll ? sheetBody.scrollTop : 0;
   render(sheetBody, content);
   sheet.classList.toggle('wide', wide);
@@ -95,7 +96,7 @@ export function openSheet(content, { wide = false, expanded = false, onClose = n
   onSheetCollapse = onCollapse;
   if (!sheet.open) {
     closingByRoute = false; // a close the view switch started is over once a sheet opens again
-    sheetMark = !routing && USER_EVENTS.has(window.event?.type) ? Date.now() : 0;
+    sheetMark = !routing && (transient || USER_EVENTS.has(window.event?.type)) ? Date.now() : 0;
     if (sheetMark) history.pushState({ sheetMark }, '');
     sheet.showModal();
   }
@@ -103,12 +104,17 @@ export function openSheet(content, { wide = false, expanded = false, onClose = n
 }
 export const closeSheet = () => sheet.open && sheet.close();
 // A link inside such a sheet replaces its entry instead of leaving it behind as a dead Back step.
-sheet.addEventListener('click', event => {
+// Let the sheet's own click handlers consume inline links first (e.g. a loadout's warbond tiles).
+document.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#/"]');
-  if (!link || !sheetMark || history.state?.sheetMark !== sheetMark || event.ctrlKey || event.metaKey || event.shiftKey || event.button) return;
+  if (!link || event.defaultPrevented || !sheet.contains(link) || !sheetMark || history.state?.sheetMark !== sheetMark || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
   event.preventDefault();
+  const route = parseRoute(link.getAttribute('href'));
+  if (formatRoute(route) === location.hash) { closeSheet(); return; }
   sheetMark = 0;
-  ctx.go(parseRoute(link.getAttribute('href')), { replace: true });
+  onSheetClose = null;
+  closeSheet();
+  ctx.go(route, { replace: true });
 });
 window.addEventListener('popstate', () => {
   if (sheet.open && sheetMark && history.state?.sheetMark !== sheetMark) { sheetMark = 0; sheet.close(); }
@@ -173,7 +179,9 @@ export const ctx = {
   openSheet, closeSheet, toast,
 };
 
+let navigation = 0;
 async function handle() {
+  const visit = ++navigation;
   const route = parseRoute(location.hash);
   // Empty and old-site hashes (#combat …) become canonical routes.
   if (!location.hash || /^#(catalog|combat|demolition|factions)$/.test(location.hash)) history.replaceState(null, '', formatRoute(route));
@@ -184,28 +192,31 @@ async function handle() {
   }
   document.title = `${TITLES[route.view]} — ${SITE}`;
 
+  // A stale failure must not replace a newer screen. Required data failures must not
+  // render a calculation using the empty blast tables or a partially translated page.
+  const hash = location.hash;
+  const active = () => visit === navigation && location.hash === hash;
   let module = loaded.get(route.view);
-  const enTask = loadEnglish(route.view), blastTask = blastFor(route.view);
-  if (!module) {
-    root.setAttribute('aria-busy', 'true');
-    try { [module] = await Promise.all([VIEW_MODULES[route.view](), enTask, blastTask]); } catch (error) {
-      root.removeAttribute('aria-busy');
-      render(root, html`<div class="empty"><h2>${L('화면을 불러오지 못했습니다', 'This screen could not be loaded')}</h2><p>${L('연결을 확인한 뒤 새로 고침해 주세요.', 'Check your connection and reload the page.')}</p></div>`);
-      // The English edition hides the page until its dictionary is in: show the message now. The message replaced the
-      // last view's container, so going back to that view mounts it afresh.
-      document.documentElement.setAttribute('data-i18n-ready', '');
-      current = { view: null, module: null, route: null };
-      throw error;
-    }
+  if (!module) root.setAttribute('aria-busy', 'true');
+  try {
+    [module] = await Promise.all([module ?? VIEW_MODULES[route.view](), loadEnglish(route.view), blastFor(route.view)]);
     loaded.set(route.view, module);
-    root.removeAttribute('aria-busy');
-  } else if (enTask || blastTask) {
-    await Promise.all([enTask, blastTask]);
+  } catch (error) {
+    if (!active()) return;
+    onSheetClose = null;
+    if (sheet.open) closingByRoute = true;
+    closeSheet();
+    render(root, html`<div class="empty"><h2>${L('화면을 불러오지 못했습니다', 'This screen could not be loaded')}</h2><p>${L('연결을 확인한 뒤 새로 고침해 주세요.', 'Check your connection and reload the page.')}</p></div>`);
+    document.documentElement.setAttribute('data-i18n-ready', '');
+    current = { view: null, module: null, route: null };
+    throw error;
+  } finally {
+    if (visit === navigation) root.removeAttribute('aria-busy');
   }
+  if (!active()) return;
   if (lang === 'en' && !document.documentElement.hasAttribute('data-i18n-ready')) {
     document.documentElement.setAttribute('data-i18n-ready', '');
   }
-  if (parseRoute(location.hash).view !== route.view) return; // a newer navigation won
   const switched = current.view !== route.view;
   current = { view: route.view, module, route };
   if (switched) {
@@ -299,12 +310,22 @@ document.addEventListener('click', event => {
   if (event.target.closest('.skip')) { event.preventDefault(); root.focus(); return; }
   const action = event.target.closest('[data-action]')?.dataset.action;
   if (action === 'palette') openPalette();
-  if (action === 'method') Promise.all([import('./views/method.js'), loadEnglish('all'), loadBlastData()]).then(([module]) => module.openMethod(ctx));
+  if (action === 'method') {
+    const visit = navigation, hash = location.hash;
+    const current = () => visit === navigation && hash === location.hash && !document.querySelector('dialog[open]');
+    Promise.all([import('./views/method.js'), loadBlastData()]).then(([module]) => {
+      if (current()) module.openMethod(ctx);
+    }).catch(error => {
+      console.error(error);
+      if (current()) toast(L('계산 방식을 불러오지 못했습니다. 연결을 확인해 주세요.', 'Could not load the calculation method. Check your connection.'));
+    });
+  }
   if (action === 'theme') toggleTheme();
   if (action === 'lang') switchLanguage();
   if (action === 'size') openSizes(sizeMenu.hidden);
 });
 document.addEventListener('keydown', event => {
+  if (event.isComposing || event.keyCode === 229) return;
   const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
   if ((event.key === 'k' && (event.ctrlKey || event.metaKey)) || (event.key === '/' && !typing && !document.querySelector('dialog[open]'))) {
     event.preventDefault(); openPalette();
@@ -322,11 +343,11 @@ document.addEventListener('keydown', event => {
 // Browsers with the WebMCP API get the same catalogue filter the old site offered agents.
 if (document.modelContext?.registerTool) import('./agent-tool.js').then(module => module.registerCatalogTool(ctx)).catch(console.warn);
 
-// The search loads its data (about 20 files) on first use. On a phone that took about two seconds with nothing on
+// The search loads its data on first use. On a phone that took about two seconds with nothing on
 // screen (user report 2026-12-08): the box now opens at once with a loading line, typing already allowed, and the
 // download starts when a finger or pointer reaches a search button, a moment before the tap.
 let palette, paletteReady = false;
-const loadPalette = () => palette ||= Promise.all([import('./palette.js'), loadEnglish('all')]).then(([module]) => module.createPalette(ctx));
+const loadPalette = () => palette ||= import('./palette.js').then(module => module.createPalette(ctx));
 const warmPalette = event => {
   if (!event.target.closest?.('[data-action="palette"]')) return;
   loadPalette().catch(() => { palette = null; });
@@ -350,6 +371,6 @@ async function openPalette() {
     palette = null;
     dialog.close();
     toast(L('검색을 불러오지 못했습니다. 연결을 확인해 주세요.', 'Search could not be loaded. Check your connection.'));
-    throw error;
+    console.error(error);
   }
 }

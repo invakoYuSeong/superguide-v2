@@ -3,8 +3,9 @@
 // (used by build-warbonds.mjs and the tests); this script only prints a summary.
 // Usage: node scripts/fetch-warbonds.mjs
 // wiki.gg rejects browser (Mozilla) User-Agents, so a plain tool UA is sent.
-import { writeFile } from 'node:fs/promises';
-import { parseWarbondPage } from './warbond-parse.mjs';
+import { readFile, writeFile } from 'node:fs/promises';
+import { parseWarbondPage, validateWarbondRefresh } from './warbond-parse.mjs';
+import { itemPageConflicts } from './warbond-resolve.mjs';
 
 const API = 'https://helldivers.wiki.gg/api.php';
 const UA = 'HD2FieldGuide/2.0 (fan site data check; contact via github modocracy)';
@@ -26,8 +27,11 @@ do {
   members.push(...r.query.categorymembers);
   cont = r.continue || null;
 } while (cont);
-const titles = members.map(page => page.title).sort();
-console.log(`${CATEGORY}: ${titles.length} pages`);
+// Announced releases use Infobox_Warbond_Unreleased and can be absent from the category.
+// Keep the preview until the wiki includes it. The same page must never appear twice.
+const previews = ['Desert Legionnaires Legendary Warbond'];
+const titles = [...new Set([...members.map(page => page.title), ...previews])].sort();
+console.log(`${CATEGORY}: ${members.length} pages`);
 
 const retrievedAt = new Date().toISOString().slice(0, 10);
 const pages = {};
@@ -55,15 +59,33 @@ const isWarbond = title => /\{\{\s*Infobox[ _]Warbond/i.test(pages[title].wikite
 const kept = titles.filter(isWarbond);
 const skipped = Object.fromEntries(titles.filter(title => !isWarbond(title)).map(title => [title, { revision: pages[title].revision, reason: 'no Infobox Warbond (overview page)' }]));
 
+const source = new URL('../db/source/wiki_warbonds.json', import.meta.url);
+const previous = JSON.parse(await readFile(source, 'utf8'));
+const dropped = Object.keys(previous.pages).filter(title => !kept.includes(title));
+if (dropped.length) throw new Error(`Previous warbonds missing from refresh. Check category and infoboxes: ${dropped.join(', ')}`);
+const itemPages = JSON.parse(await readFile(new URL('../db/source/wiki_warbond_item_pages.json', import.meta.url), 'utf8')).pages;
+for (const title of kept) {
+  const proposed = parseWarbondPage(pages[title].wikitext, title);
+  const earlier = previous.pages[title];
+  const prior = earlier && parseWarbondPage(earlier.wikitext, title);
+  validateWarbondRefresh(title, proposed, prior);
+  const conflicts = itemPageConflicts(proposed, itemPages);
+  if (!conflicts.length) continue;
+  if (!prior || itemPageConflicts(prior, itemPages).length) {
+    throw new Error(`${title}: check individual item prices before refreshing. ${JSON.stringify(conflicts)}`);
+  }
+  console.warn(`${title} r${pages[title].revision} conflicts with item pages. Keeping r${earlier.revision}: ${JSON.stringify(conflicts)}`);
+  pages[title] = earlier;
+}
 const body = {
   source: `https://helldivers.wiki.gg/wiki/${CATEGORY}`,
   license: 'CC BY-NC-SA 4.0',
   retrievedAt,
-  categoryMembers: titles.length,
+  categoryMembers: members.length,
   skipped,
   pages: Object.fromEntries(kept.map(title => [title, pages[title]])),
 };
-await writeFile(new URL('../db/source/wiki_warbonds.json', import.meta.url), JSON.stringify(body, null, 1) + '\n');
+await writeFile(source, JSON.stringify(body, null, 1) + '\n');
 
 for (const title of kept) {
   const parsed = parseWarbondPage(pages[title].wikitext, title);

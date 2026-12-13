@@ -16,7 +16,8 @@
 // (enemy-models/shape/, shapeOnly below: the game colour texture, about three quarters of the file, taken out) for the
 // matchup simulation, which paints by part and never shows that texture; the enemy page's 3D model fold loads the
 // coloured file.
-// Usage: node scripts/build-blast-zones.mjs (writes the files); the check compares them with blastZonesText().
+// Usage: node scripts/build-blast-zones.mjs [--data-only]. When updating part data
+// without importing models, --data-only leaves all model files untouched.
 import { readFile, writeFile, readdir, rm, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
@@ -247,14 +248,18 @@ export const UNIT = {
   'voteless-heavy': 'cha_corrupted_v3', overseer: 'cha_illuminate_guy_staff', 'elevated-overseer': 'cha_jet_champion',
   'warp-ship': 'illuminate_dropship',
 };
-/** Finds a site enemy's game sheet unit (enemies.json): by UNIT or its Korean name, with the site's health, armor and
- * durability; undefined when none matches. */
-export function gameUnitFinder(sheet) {
+/** Keep name/path matching independent of the numbers being audited. */
+export function gameUnitCandidates(sheet) {
   const byName = new Map();
   for (const e of sheet.적) if (e.ko) (byName.get(e.ko) ?? byName.set(e.ko, []).get(e.ko)).push(e);
+  return s => UNIT[s.id] ? sheet.적.filter(e => e.경로.split('/').at(-1) === UNIT[s.id]) : byName.get(s.name) ?? [];
+}
+/** Find the candidate with the site's health, armor and durability, if any. */
+export function gameUnitFinder(sheet) {
+  const candidates = gameUnitCandidates(sheet);
   return s => {
-    const m = s.main, named = UNIT[s.id] ? sheet.적.filter(e => e.경로.split('/').at(-1) === UNIT[s.id]) : byName.get(s.name) ?? [];
-    return named.find(e => e.체력 === m.hp && e.기본_부위.장갑 === m.armor && pct(e.기본_부위.내구) === m.durability);
+    const m = s.main;
+    return candidates(s).find(e => e.체력 === m.hp && e.기본_부위.장갑 === m.armor && pct(e.기본_부위.내구) === m.durability);
   };
 }
 
@@ -495,15 +500,7 @@ export function shapeOnly(glb) {
   return Buffer.concat([head, chunk(text, 'JSON'), chunk(body, 'BIN\0')]);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const text = await blastZonesText();
-  await writeFile(new URL('dist/data/blast-zones.js', root), text.zones);
-  await writeFile(new URL('dist/data/blast-zone-ids.js', root), text.ids);
-  await writeFile(new URL('dist/data/enemy-model-parts.js', root), text.modelParts);
-  await writeFile(new URL('dist/data/blast-pieces.js', root), text.pieces);
-  const { blastZones } = await import(new URL('dist/data/blast-zones.js', root));
-  const all = Object.values(blastZones), zones = all.flatMap(e => e.zones);
-  console.log(`Wrote dist/data/blast-zones.js: ${all.length} enemies, ${zones.length} zones (${zones.filter(z => z.name).length} named after a site part, ${zones.filter(z => z.est).length} estimates), ${Math.round(text.zones.length / 1024)} KB`);
+async function refreshModels(all) {
   // The enemy models: only those used, and their shape-only copies (above).
   const dir = new URL('dist/assets/enemy-models/', root), shapeDir = new URL('shape/', dir), looks = new Set([...Object.values(VARIANTS).flat(), ...Object.values(ROW_LOOKS).flatMap(rows => Object.values(rows).map(look => look.file))]), used = new Set([...all.map(e => e.model), ...Object.values(ROW_MODELS).flatMap(Object.values), ...looks].filter(Boolean));
   // (The coloured files serve the Part info sheets' 3D model, the shape copies the matchup simulation.)
@@ -518,4 +515,18 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     await writeFile(new URL(file, shapeDir), shape); saved += glb.length - shape.length;
   }
   console.log(`Enemy models: ${used.size} used (${removed} unused removed), shape-only copies ${Math.round(saved / 1024)} KB lighter in all`);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  if (args.length && (args.length !== 1 || args[0] !== '--data-only')) throw new Error('Usage: node scripts/build-blast-zones.mjs [--data-only]');
+  const text = await blastZonesText();
+  await writeFile(new URL('dist/data/blast-zones.js', root), text.zones);
+  await writeFile(new URL('dist/data/blast-zone-ids.js', root), text.ids);
+  await writeFile(new URL('dist/data/enemy-model-parts.js', root), text.modelParts);
+  await writeFile(new URL('dist/data/blast-pieces.js', root), text.pieces);
+  const { blastZones } = await import(new URL('dist/data/blast-zones.js', root));
+  const all = Object.values(blastZones), zones = all.flatMap(e => e.zones);
+  console.log(`Wrote dist/data/blast-zones.js: ${all.length} enemies, ${zones.length} zones (${zones.filter(z => z.name).length} named after a site part, ${zones.filter(z => z.est).length} estimates), ${Math.round(text.zones.length / 1024)} KB`);
+  if (!args.includes('--data-only')) await refreshModels(all);
 }
