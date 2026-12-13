@@ -10939,12 +10939,15 @@ export const enemyAnatomy = {
     "toMain": 0,
     "cap": true,
     "bleed": null,
-    "fatal": "no",
+    "fatal": "both",
     "images": [
      "Veracitor Lower Arms Front.png",
      "Veracitor Lower Arms Side.png",
      "Veracitor Lower Arms Rear.png"
-    ]
+    ],
+    "game": {
+     "fatal": "no"
+    }
    },
    {
     "name": "Arm Weakspots",

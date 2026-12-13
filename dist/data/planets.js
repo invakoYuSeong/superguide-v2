@@ -1149,10 +1149,10 @@ export const hazards = [
   "name": "구덩이",
   "en": "Pit",
   "detail": [
-   "테르미니드가 있는 행성에서 볼 수 있는 구덩이입니다. 빠지면 죽고, 떨어뜨린 물건은 되찾을 수 없습니다. 용암 구덩이와 달리 수류탄이 들어가도 터지지 않습니다."
+   "테르미니드가 있는 행성에서 볼 수 있는 구덩이입니다. 용암 구덩이와 달리 빠져도 죽지 않고, 수류탄이 들어가도 터지지 않습니다."
   ],
   "detailEn": [
-   "A pit found on planets where the Terminids are. Anything that falls in dies, and what it drops cannot be recovered. Unlike the Lava Pits, a grenade falling in does not explode."
+   "A pit found on planets where the Terminids are. Unlike the Lava Pits, falling in does not kill you, and a grenade falling in does not explode."
   ],
   "biomes": [],
   "wiki": null,
