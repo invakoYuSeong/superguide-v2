@@ -14,7 +14,7 @@ import { stratagems } from '../core/catalog.js';
 // the stockpile only as the main objective (missionHellbombNotes).
 export const missionHellbombSites = new Set(['research', 'shrieker-nest', 'infested-tower', 'spore-lung', 'detector', 'jammer', 'gunship-facility', 'orbital-cannon',
   'fuel-reserve', 'bio-processor', 'command-bunker', 'cooling-tower', 'monolith', 'gazer-spire', 'aa-emplacement', 'mortar-emplacement', 'dropship-base', 'ammo-stockpile']);
-const NO_COMMANDO = '코만도 임무에서는 지옥폭탄을 주지 않습니다.';
+const NO_COMMANDO = '코만도 임무에서는 지옥폭탄을 지급하지 않습니다.';
 export const missionHellbombNotes = { 'aa-emplacement': NO_COMMANDO, 'mortar-emplacement': NO_COMMANDO, 'dropship-base': NO_COMMANDO, 'ammo-stockpile': '주요 목표일 때만 지옥폭탄을 지급합니다.' };
 
 const wiki = page => `https://helldivers.wiki.gg/wiki/${page}`;

@@ -58,7 +58,7 @@ export default {
   "오토마톤 전초기지의 박격포 포대입니다. 다른 오토마톤이 발견한 표적만 50~150 m 거리에서 포격하며, 붉은 포탄 궤적으로 위치를 알 수 있습니다. 본체는 장갑 4라 관통 4 이상이면 어느 방향에서든 체력을 깎을 수 있고, 뒤쪽 방열판(체력 400, 장갑 3)은 관통 3으로도 부술 수 있습니다.": "The mortar battery of Automaton outposts. It shells only targets other Automatons have spotted, 50-150 m away, and its red shell trails give it away. Its body is armor 4, so armor penetration 4 or more wears it down from any side, and the rear heatsink (400 health, armor 3) breaks to armor penetration 3 too.",
   "대전차 무기는 한 발에 부수고, 테르밋은 붙으면 한 개로 부숩니다. 지옥폭탄 호출과 이글을 뺀 공격 스트라타젬으로도 부술 수 있습니다.": "One anti-tank shot destroys it, and so does one Thermite that sticks. Offensive stratagems other than Eagles and the Hellbomb call-in destroy it too.",
   "대전차 무기는 한 발에 부수고, 테르밋은 붙으면 한 개로 부숩니다. 지옥폭탄 호출과 공격 스트라타젬으로도 부술 수 있습니다.": "One anti-tank shot destroys it, and so does one Thermite that sticks. The Hellbomb call-in and offensive stratagems destroy it too.",
-  "코만도 임무에서는 지옥폭탄을 주지 않습니다.": "Commando missions give no Hellbomb.",
+  "코만도 임무에서는 지옥폭탄을 지급하지 않습니다.": "Commando missions give no Hellbomb.",
   "주요 목표일 때만 지옥폭탄을 지급합니다.": "A Hellbomb comes only when it is the main objective.",
   "궤도 캐넌": "Orbital Cannon",
   "대궤도 캐넌": "Counter-Orbital Cannon",
