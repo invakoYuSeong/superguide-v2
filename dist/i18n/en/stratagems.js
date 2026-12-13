@@ -677,6 +677,7 @@ export default {
   "최대 사거리가 아님": "Not a maximum range",
   "추가 관통 변화의 정확한 조건은 미확인입니다.": "The exact conditions for its extra penetration changes are unverified.",
   "충격파 반경": "Shockwave radius",
+  "락온 거리": "Lock-on range",
   "작동 시간": "Activation time",
   "호출 거리": "Call-in distance",
   "범위 이탈 거리": "Out-of-range distance",

@@ -197,6 +197,7 @@ export default {
   "사거리": "Range",
   "서서 수평으로 발사 · 45도면 약 40 m": "Fired flat, standing · about 40 m at 45 degrees",
   "맞지 않으면 3초 뒤 폭발": "Explodes after 3 s if it hits nothing",
+  "유도 모드": "Guided mode",
   "쏜 뒤 붙은 탄이 터질 때까지": "From the shot until the stuck round goes off",
   "마지막 폭발": "Last blast",
   "손에서 놓은 뒤": "After it leaves your hand",

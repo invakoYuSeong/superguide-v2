@@ -5657,6 +5657,7 @@ export const personalWeapons = [
     traitTags: ['guided', 'one-handed'],
     extraStats: [
       { label: '최대 사거리', value: 200, unit: 'm', caption: '맞지 않으면 3초 뒤 폭발', after: 'reach' },
+      { label: '락온 거리', value: 100, unit: 'm', caption: '유도 모드', after: 'reach' },
     ],
     modeDetails: {
       guided: {
@@ -6233,6 +6234,9 @@ export const personalWeapons = [
     fuseOptions: [],
     playerNotes: ['유도와 비유도를 전환할 수 있습니다. 처치 탄수는 비유도 사격 기준입니다.'],
     traitTags: ['guided', 'one-handed'],
+    extraStats: [
+      { label: '락온 거리', value: 60, unit: 'm', caption: '유도 모드', after: 'reach' },
+    ],
     modeDetails: {
       guided: {
         direct: 80,
