@@ -72,7 +72,8 @@ function matches(part, row, label, main, enemy) {
   // "Yes (Downs)" is fatal, "No (Downs)" only knocks it down. When the bleed
   // cell holds that flag, the page gives no bleed amount.
   const downs = [row.fatal, row.bleed].find(cell => /Downs/.test(cell ?? ''));
-  const both = /When.*both are.*destroyed/i.test(clean(row.fatal));
+  // anatomyFatal: a Fatal cell the user set over the wiki's (the Veracitor's forearms, 2026-12-13).
+  const both = /When.*both are.*destroyed/i.test(clean(row.fatal)) || enemy?.anatomyFatal?.[clean(row.part_name).replace(/\s*\(\d+\)$/, '')] === 'both';
   const fatal = downs ? /^Yes/.test(downs) : /^Yes/.test(row.fatal);
   // "No (Downs)" on a flyer is the site's "down" (brought down, not a kill).
   const allowed = both ? (part.copies === 2 ? ['kill'] : ['break']) : fatal ? ['kill', 'bleed', 'down'] : ['break', 'armor', ...(downs ? ['down'] : [])];

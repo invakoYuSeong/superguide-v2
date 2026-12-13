@@ -4405,6 +4405,9 @@ export const expandedEnemies = [
       "exdr": 0,
       "constitution": 0
     },
+    // anatomyFatal: the Fatal cell the site shows over the wiki's (user's in-game finding 2026-12-13: the Veracitor dies
+    // once both forearms are broken; the wiki says No). The 'lower-arm-both' part solves it.
+    "anatomyFatal": { "Lower Arms": "both" },
     "parts": [
       {
         "id": "generator",
@@ -4550,8 +4553,22 @@ export const expandedEnemies = [
         "toMain": 0,
         "overflowCap": true,
         "effect": "break",
-        "tip": "무기를 든 아래팔 하나입니다. 부숴도 죽지 않고 본체에 피해가 가지 않습니다.",
+        "tip": "무기를 든 아래팔 하나입니다. 한쪽만 부숴서는 죽지 않고 본체에 피해가 가지 않습니다.",
         "sourcePart": "Lower Arms (2)"
+      },
+      {
+        "id": "lower-arm-both",
+        "name": "아래팔 양쪽",
+        "hp": 800,
+        "armor": 3,
+        "durability": 50,
+        "exdr": 100,
+        "toMain": 0,
+        "overflowCap": true,
+        "effect": "kill",
+        "tip": "양쪽 아래팔을 모두 부수면 처치됩니다. 한쪽을 부순 뒤 다른 쪽을 새로 조준하는 횟수입니다.",
+        "sourcePart": "Lower Arms (2)",
+        "copies": 2
       },
       {
         "id": "arm-weakspot",
