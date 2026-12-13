@@ -10,7 +10,8 @@ const health = (hp, armor, durability = 100, exdr = 0) => ({ hp, armor, durabili
 const building = (id, name, faction, routes, tip, extra = {}) => ({ id, name, faction, routes, tip, source: demolitionSource, ...extra });
 // Pictures of a structure kept on the enemy page's renders, or a photo (user 2026-12-13): the tile icon, the panel
 // thumbnail and the views the picture button opens, in the shapes of structure-images.js and structure-renders.js.
-const enemyRenders = (id, iconSize, views) => ({ icon: { src: `./assets/pickers/enemy-${id}-render.webp`, width: iconSize[0], height: iconSize[1] },
+// noIcon: the tile takes its own game icon from structure-images.js (the Air Base's mission icon).
+const enemyRenders = (id, iconSize, views, noIcon = false) => ({ ...(!noIcon && { icon: { src: `./assets/pickers/enemy-${id}-render.webp`, width: iconSize[0], height: iconSize[1] } }),
   thumb: [`./assets/pickers/enemy-${id}-render.webp`, ...iconSize], pictures: views.map(([view, height]) => [view, `./assets/enemy-renders/${id}-${view}.webp`, 1024, height]) });
 // hellbombRange: how close to the objective the mission's Hellbomb can be called in, in metres (the user's in-game
 // values, 2026-12-13).
@@ -67,7 +68,10 @@ export const structures = [
   // destruction grade 5 and health 50 / armor 3 (HD2 project 2026-11-29, cy_ammunition_stockpile). The mission hands out
   // a Hellbomb only when it is the main objective (user).
   building('ammo-stockpile', '비축 탄약', '오토마톤', [route('stockpile', '비축 탄약', 50, false, { thresholdSource: 'game' })], '오토마톤 보급 기지에 쌓아 둔 탄약 더미입니다. 철거력 50 공격으로 부수거나, 장갑 3을 뚫는 공격으로 체력을 깎아 부술 수 있습니다.', { health: health(50, 3), healthFrom: 'game', hellbombRange: 30 }),
-  building('dropship-base', '오토마톤 드롭십', '오토마톤', [route('body', '오토마톤 드롭십', 40, false, { thresholdSource: 'game' })], '항공 기지 임무에서 착륙해 정비 중인 드롭십입니다. 날아다니는 드롭십(체력 3,500)과 달리 체력 1,000에 장갑 5이고, 관통 5 이상 공격만 체력에 피해를 줍니다. 기지 관제탑은 일반 공격으로 부술 수 없고 터미널로 자폭시켜야 합니다.', { health: health(1000, 5), source: wiki('Sabotage_Air_Base'), healthSource: wiki('Sabotage_Air_Base'), page: 'Sabotage Air Base', revision: 144369, hellbombRange: 30, ...enemyRenders('dropship-base', [280, 177], [['q34', 650], ['front', 499], ['side', 273], ['eye45', 298]]), tips: ['대전차 무기는 한 발, 테르밋·기가 수류탄은 한 개로 부수며, 이글 500kg 폭탄·이글 공중타격·이글 기총소사는 여러 대를 한 번에 부술 수 있습니다.'] }),
+  // Named and pictured after its mission, Sabotage Air Base (user request 2026-12-13): the game's mission name '항공 기지
+  // 파괴하기' and its mission icon (game UI texture 0x40e0c88e73076109, the wiki's 'Sabotage Air Base Mission Icon'); the
+  // demolition force row stays the dropship.
+  building('dropship-base', '항공 기지', '오토마톤', [route('body', '오토마톤 드롭십', 40, false, { thresholdSource: 'game' })], '항공 기지 임무에서 착륙해 정비 중인 드롭십입니다. 날아다니는 드롭십(체력 3,500)과 달리 체력 1,000에 장갑 5이고, 관통 5 이상 공격만 체력에 피해를 줍니다. 기지 관제탑은 일반 공격으로 부술 수 없고 터미널로 자폭시켜야 합니다.', { health: health(1000, 5), source: wiki('Sabotage_Air_Base'), healthSource: wiki('Sabotage_Air_Base'), page: 'Sabotage Air Base', revision: 144369, hellbombRange: 30, ...enemyRenders('dropship-base', [280, 177], [['q34', 650], ['front', 499], ['side', 273], ['eye45', 298]], true), tips: ['대전차 무기는 한 발, 테르밋·기가 수류탄은 한 개로 부수며, 이글 500kg 폭탄·이글 공중타격·이글 기총소사는 여러 대를 한 번에 부술 수 있습니다.'] }),
   building('bio-processor', '바이오 프로세서', '오토마톤', [route('processor', '프로세서 본체', 40)], '장갑이 거의 없어 대부분의 무기로 체력을 깎을 수 있습니다. 철거력 40 공격(이글 공중타격, C4 팩 등)이면 한 번에 무너집니다. 가까이 가면 지옥폭탄도 호출할 수 있습니다.', { health: health(5000, 1, 0), healthSource: wiki('Enemy_Bio-Processors'), page: 'Enemy Bio-Processors', revision: 144429, hellbombRange: 30 }),
   building('cooling-tower', '냉각 탑', '오토마톤', [route('tower', '냉각 탑 본체', 50)], '사이보그 생산 시설 임무의 하위 목표입니다. 지옥폭탄 외에도 철거력 50 공격(휴대용 지옥폭탄, 이글 500kg 폭탄, 궤도 포격 등)으로 부술 수 있습니다. 궤도 가스·EMS·연막 타격은 탄체를 직접 맞혀야 합니다.', { source: wiki('Halt_Cyborg_Production'), page: 'Halt Cyborg Production', revision: 130623, hellbombRange: 30 }),
   // Destroy Command Bunkers page: the wiki gives no demolition force for the bunker (its objective is a Hellbomb), so

@@ -318,6 +318,15 @@ export const pickerStructureImages = {
     "sha256": "3588be8a815d48634bce9dd41accd44617a2f2206213f32733b70c473ad9dadb",
     "kind": "game"
   },
+  "dropship-base": {
+    "src": "./assets/pickers/structure-dropship-base.svg",
+    "title": "Game UI texture 0x40e0c88e73076109",
+    "source": "HD2 game UI texture, traced by the HD2 analysis project",
+    "width": 256,
+    "height": 256,
+    "sha256": "4903a366423440cc7e639bac068666fd70058761fa99579f961a6eacc509b0d9",
+    "kind": "game"
+  },
   "cooling-tower": {
     "src": "./assets/pickers/structure-cooling-tower.svg",
     "title": "Game UI texture 0x3e5ade3ba27a2eb1",

@@ -215,7 +215,7 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
     ok(byId.has(id), `pictures for ${id}: a demolition structure`);
     for (const [model, shots] of models) for (const [view, src] of shots) ok(await access(new URL(`../dist/${src.replace(/^\.\//, '')}`, import.meta.url)).then(() => true, () => false), `${id} ${model} ${view}: missing ${src}`);
   }
-  for (const item of structures.filter(item => item.pictures)) for (const src of [item.icon.src, item.thumb[0]]) ok(await access(new URL(`../dist/${src.replace(/^\.\//, '')}`, import.meta.url)).then(() => true, () => false), `${item.id}: missing ${src}`);
+  for (const item of structures.filter(item => item.pictures)) for (const src of [item.icon?.src, item.thumb[0]].filter(Boolean)) ok(await access(new URL(`../dist/${src.replace(/^\.\//, '')}`, import.meta.url)).then(() => true, () => false), `${item.id}: missing ${src}`);
   // A structure waiting for its model from the HD2 project shows its icon until the pictures come (the ammunition
   // stockpile: no model found, 2026-12-13).
   const AWAITING_PICTURES = new Set(['ammo-stockpile']);

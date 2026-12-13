@@ -59,7 +59,7 @@
   "bulk-fabricator": { "game": "BULK FABRICATOR" },
   "aa-emplacement": { "game": "AA EMPLACEMENT" },
   "mortar-emplacement": { "game": "MORTAR EMPLACEMENT" },
-  "dropship-base": { "game": "AUTOMATON DROPSHIP" },
+  "dropship-base": { "game": "SABOTAGE AIR BASE", "part": true },
   "warp-gate": { "game": "WARP GATEWAY" },
   "detector": { "game": "DETECTOR TOWER" },
   "orbital-cannon": { "game": "ORBITAL CANNONS" },

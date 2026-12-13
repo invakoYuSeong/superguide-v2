@@ -51,6 +51,7 @@ export default {
   "비축 탄약": "Stockpiled Ammunition",
   "오토마톤 보급 기지에 쌓아 둔 탄약 더미입니다. 철거력 50 공격으로 부수거나, 장갑 3을 뚫는 공격으로 체력을 깎아 부술 수 있습니다.": "Ammunition piled up at an Automaton supply base. Destroy it with an attack of demolition force 50, or wear its health down with attacks that get through armor 3.",
   "오토마톤 드롭십": "Automaton Dropship",
+  "항공 기지": "Air Base",
   "항공 기지 임무에서 착륙해 정비 중인 드롭십입니다. 날아다니는 드롭십(체력 3,500)과 달리 체력 1,000에 장갑 5이고, 관통 5 이상 공격만 체력에 피해를 줍니다. 기지 관제탑은 일반 공격으로 부술 수 없고 터미널로 자폭시켜야 합니다.": "A dropship landed for maintenance in the Air Base mission. Unlike the flying Dropship (3,500 health) it has 1,000 health and armor 5, so only attacks with armor penetration 5 or more hurt it. The base control tower cannot be destroyed by ordinary attacks; it must be self-destructed from its terminal.",
   "대전차 무기는 한 발, 테르밋·기가 수류탄은 한 개로 부수며, 이글 500kg 폭탄·이글 공중타격·이글 기총소사는 여러 대를 한 번에 부술 수 있습니다.": "One anti-tank shot, or one Thermite or Giga grenade, destroys it, and the Eagle 500kg Bomb, Eagle Airstrike and Eagle Strafing Run can destroy several at once.",
   "오토마톤 전초기지의 대공 포대입니다. 서 있는 동안 150 m 안에서는 이글 스트라타젬을 부를 수 없습니다. 본체는 장갑 4라 관통 4 이상이면 어느 방향에서든 체력을 깎을 수 있고, 뒤쪽 방열판(체력 400, 장갑 3)은 관통 3으로도 부술 수 있습니다.": "The anti-air battery of Automaton outposts. While it stands, no Eagle stratagem can be called within 150 m. Its body is armor 4, so armor penetration 4 or more wears it down from any side, and the rear heatsink (400 health, armor 3) breaks to armor penetration 3 too.",
