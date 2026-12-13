@@ -268,7 +268,7 @@ class RecoilSim extends Base {
   // What the next burst fires: mode, rate, rounds, pellets.
   describe(sim) {
     const shots = Math.max(1, sim.magazine ?? 1);
-    const pellets = sim.pellets > 1 ? L(` · 한 발에 펠릿 ${sim.pellets}개`, ` · ${sim.pellets} pellets a shot`) : '';
+    const pellets = sim.pellets > 1 ? sim.beams ? L(` · 한 발에 광선 ${sim.pellets}줄기`, ` · ${sim.pellets} beams a shot`) : L(` · 한 발에 펠릿 ${sim.pellets}개`, ` · ${sim.pellets} pellets a shot`) : '';
     this.setupText.textContent = L(`${this.modeName(sim.mode)} · 분당 ${fmt(sim.rpm)}발로 ${shots}발${pellets} · 조준하고 멈춘 기준`, `${this.modeName(sim.mode)} · ${shots} rounds at ${fmt(sim.rpm)} RPM${pellets} · aimed, still`);
   }
 
