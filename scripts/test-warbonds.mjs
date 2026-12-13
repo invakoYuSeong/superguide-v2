@@ -567,7 +567,8 @@ const hiddenNameSelectors = [...narrowBoardCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)
   .flatMap(([, selector]) => selector.split(',').filter(part => part.includes('.wb-tile-name')).map(part => part.trim()));
 eq(hiddenNameSelectors, ['.wb-tile:not([data-kind="super-credits"]) .wb-tile-name'], 'narrow name-hiding rule explicitly excludes SC tiles');
 ok(/\.wb-tile\[data-kind="super-credits"\] \.wb-tile-name\s*\{[^}]*inset:\s*auto 3px 2px var\(--pad-l\);[^}]*font-size:\s*11px;[^}]*white-space:\s*nowrap;/.test(narrowBoardCss), 'SC amount uses a compact single line inside a 1×1 tile');
-ok(/\.wb-tile\[data-kind="super-credits"\] \.wb-tile-img\s*\{[^}]*height:\s*calc\(100% - 32px\)/.test(narrowBoardCss), 'narrow SC image leaves room below it for the amount');
+// Tile pictures are drawn at 4 x and scaled to a quarter (forced dark mode inverts small pictures, 2026-12-13).
+ok(/\.wb-tile\[data-kind="super-credits"\] \.wb-tile-img\s*\{[^}]*height:\s*calc\(4 \* \(100% - 32px\)\)/.test(narrowBoardCss) && /\.wb-tile-img\s*\{[^}]*transform:\s*scale\(\.25\)/.test(css), 'narrow SC image leaves room below it for the amount');
 for (const language of ['ko', 'en']) {
   setLang(language);
   for (const amount of [50, 100]) {
