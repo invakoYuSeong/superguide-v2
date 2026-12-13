@@ -5657,6 +5657,7 @@ export const personalWeapons = [
     traitTags: ['guided', 'one-handed'],
     extraStats: [
       { label: '최대 사거리', value: 200, unit: 'm', caption: '맞지 않으면 3초 뒤 폭발', after: 'reach' },
+      { label: '락온 거리', value: 100, unit: 'm', caption: '유도 모드', after: 'reach' },
     ],
     modeDetails: {
       guided: {
@@ -6233,6 +6234,9 @@ export const personalWeapons = [
     fuseOptions: [],
     playerNotes: ['유도와 비유도를 전환할 수 있습니다. 처치 탄수는 비유도 사격 기준입니다.'],
     traitTags: ['guided', 'one-handed'],
+    extraStats: [
+      { label: '락온 거리', value: 60, unit: 'm', caption: '유도 모드', after: 'reach' },
+    ],
     modeDetails: {
       guided: {
         direct: 80,
@@ -6682,7 +6686,7 @@ export const personalWeapons = [
     record: null,
     fuseType: 'timed',
     fuseOptions: [],
-    playerNotes: ['표시 피해는 2초 뒤 몸통이 터지는 폭발입니다. 이때 초소형 미사일 6발이 나와 스스로 적을 쫓아가 터집니다.'],
+    playerNotes: ['표시 피해는 2초 뒤 몸통이 터지는 폭발입니다. 이때 초소형 미사일 6발이 나와 스스로 적을 쫓아가 터집니다. 미사일은 버그 구멍으로도 유도됩니다.'],
     traitTags: [],
     image: 'BE-3 Hive Throwable Icon.png',
     sourceRevision: 144238,
@@ -7946,7 +7950,7 @@ export const personalWeapons = [
     record: null,
     fuseType: 'impact',
     fuseOptions: [],
-    playerNotes: ['던지면 드론이 사용자를 따라다니다가 가까운 적을 찾으면 날아가 부딪혀 터집니다. 제조소에 핑을 찍으면 벽을 지나 환풍구 근처에서 터져 보통 하나로 부서집니다.'],
+    playerNotes: ['던지면 드론이 사용자를 따라다니다가 가까운 적을 찾으면 날아가 부딪혀 터집니다. 제조기에 핑을 찍으면 벽을 지나 환풍구 근처에서 터져 보통 하나로 부서집니다.'],
     traitTags: ['guided'],
     extraStats: [
       { label: '탐지 반경', value: 50, unit: 'm', caption: '적을 찾아 날아가는 거리', after: 'reach' },
