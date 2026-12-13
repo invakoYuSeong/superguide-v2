@@ -271,7 +271,7 @@ class StrikeSim extends Base {
     this.range = this.querySelector('input[type=range]');
     this.out = this.querySelector('output');
     this.playButton = this.querySelector('[data-play]');
-    this.playButton.addEventListener('click', () => this.toggle());
+    this.playButton.addEventListener('click', () => this.toggle(true));
     this.range.addEventListener('input', () => { this.stop(); this.setTime(+this.range.value); });
     this.querySelectorAll('[data-dist]').forEach(b => b.addEventListener('click', () => {
       this.dist = Number(b.dataset.dist);
@@ -427,10 +427,12 @@ class StrikeSim extends Base {
   stop() { this.playing = false; cancelAnimationFrame(this.raf); this.playButton.textContent = L('재생', 'Play'); }
 
   // Play from the start or the end: a new random layout; play after a stop: carry on with the same one.
-  toggle() {
+  // Reduced motion (many phones turn it on in power saving) skips only the automatic start on opening; the Play button
+  // always plays (user report 2026-12-13: it never played on a phone).
+  toggle(asked = false) {
     if (this.playing) { this.stop(); return; }
     if (this.T >= this.tEnd || this.T <= this.tS + 1e-6) { this.seed++; this.select(); this.setTime(this.tS); }
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.setTime(this.tEnd); return; }
+    if (!asked && matchMedia('(prefers-reduced-motion: reduce)').matches) { this.setTime(this.tEnd); return; }
     this.playing = true; this.playButton.textContent = L('정지', 'Stop');
     let last = performance.now();
     const tick = now => {

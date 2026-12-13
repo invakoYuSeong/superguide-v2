@@ -10,8 +10,12 @@ import { stratagems } from '../core/catalog.js';
 // wiki mission pages (wiki_objectives.json): the Hellbomb 'available to call down' or the mission's own Hellbomb (the
 // Spore Lung's portable one); the Command Bunker by its own note. The Transmission Network's page says it has none.
 // The Shrieker Nest and the Fuel Reserve, whose pages only imply it, confirmed by the user in game (2026-12-08).
+// The emplacements, the parked dropship and the ammunition stockpile (user 2026-12-13): not in Commando missions, and
+// the stockpile only as the main objective (missionHellbombNotes).
 export const missionHellbombSites = new Set(['research', 'shrieker-nest', 'infested-tower', 'spore-lung', 'detector', 'jammer', 'gunship-facility', 'orbital-cannon',
-  'fuel-reserve', 'bio-processor', 'command-bunker', 'cooling-tower', 'monolith', 'gazer-spire']);
+  'fuel-reserve', 'bio-processor', 'command-bunker', 'cooling-tower', 'monolith', 'gazer-spire', 'aa-emplacement', 'mortar-emplacement', 'dropship-base', 'ammo-stockpile']);
+const NO_COMMANDO = '코만도 임무에서는 지옥폭탄을 지급하지 않습니다.';
+export const missionHellbombNotes = { 'aa-emplacement': NO_COMMANDO, 'mortar-emplacement': NO_COMMANDO, 'dropship-base': NO_COMMANDO, 'ammo-stockpile': '주요 목표일 때만 지옥폭탄을 지급합니다.' };
 
 const wiki = page => `https://helldivers.wiki.gg/wiki/${page}`;
 const damage = (standard, durable, ap, explosion = 0, explosionAp = 0) => ({ standard, durable, ap, explosion, explosionAp });
@@ -111,7 +115,7 @@ export const demolitionProfiles = {
   'de-escalator': profile(shot(20, null, { directLabel: '아크' }), { conditionalAim: true, note: indirect }),
   'epoch': profile([
     mode('standard', '일반 발사', 10, 10, { damage: damage(400, 200, 4, 500, 4), note: '피해: 직격 400 / 내구 200 / 폭발 500. 직격·폭발 관통 4.' }),
-    mode('charged', '완전 충전 발사', 10, 30, { damage: damage(800, 400, 5, 800, 5), note: '피해: 직격 800 / 내구 400 / 폭발 800. 직격·폭발 관통 5. 버그 구멍 내부와 제조소 환풍구는 폭발이 안쪽에 들어가야 철거력으로 파괴됩니다.' }),
+    mode('charged', '완전 충전 발사', 10, 30, { damage: damage(800, 400, 5, 800, 5), note: '피해: 직격 800 / 내구 400 / 폭발 800. 직격·폭발 관통 5. 버그 구멍 내부와 제조기 환풍구는 폭발이 안쪽에 들어가야 철거력으로 파괴됩니다.' }),
   ], { source: wiki('PLAS-45_Epoch'), damageSource: wiki('PLAS-45_Epoch#Detailed_Weapon_Statistics'), note: '과충전 자폭은 발사 모드와 피해 계산에서 제외합니다.' }),
   'orbital-precision': callIn(shot(50, 50, { name: '포탄', damage: damage(4000, 4000, 8, 1500, 6), shieldBypass: true }), { source: wiki('Orbital_Precision_Strike') }),
   'orbital-120': callIn(shot(50, 50, { name: '포탄', damage: damage(3500, 3500, 7, 1200, 5), shieldBypass: true, note: '한 번의 호출 전체가 아닌, 시설에 명중한 포탄 한 발 기준입니다.' })),

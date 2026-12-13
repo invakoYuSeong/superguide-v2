@@ -135,6 +135,9 @@ POI = {"bunker": [("조립", "bunker_cache"), ("조립", "bunker_cache_open")],
 # The Stalker Lair's mounds: only the close view into the burrow, from its entrance side (hole), the quarter view turned
 # and zoomed in on the bug hole (user request 2026-12-07).
 ONLY_VIEWS = {f"bug_tac_stalkerlair_0{n}": ["hole"] for n in (1, 2, 3)}
+# Models shown in these views only, the first the thumbnail (user request 2026-12-13: the Hive World gate, a flat wall,
+# from the front and the back).
+VIEWS_OF = {"bug_membrane_door": ["front", "back"]}
 # Zoomed in on the mounds and their bug holes (user request 2026-12-07): centre and share of the 2048 px picture, set by
 # eye (the third has two mounds).
 ZOOM = {"bug_tac_stalkerlair_01": (0.515, 0.55, 0.55), "bug_tac_stalkerlair_02": (0.51, 0.52, 0.5), "bug_tac_stalkerlair_03": (0.49, 0.57, 0.75)}
@@ -149,7 +152,7 @@ for structure, files in structures.items():
         name = RENDER_OF.get(glb.removesuffix(".glb"), glb.removesuffix(".glb"))
         shots, turned = [], VIEW_FROM.get(glb.removesuffix(".glb"), {})
         only = ONLY_VIEWS.get(name)
-        for view in only or (["q34"] if name in QUARTER_ONLY else VIEWS):
+        for view in only or VIEWS_OF.get(name) or (["q34"] if name in QUARTER_ONLY else VIEWS):
             src = turned.get(view, view)
             if src is None:
                 continue
@@ -178,7 +181,7 @@ for structure, files in structures.items():
             )
             # The structure panel's thumbnail (user decision 2026-12-03, as on the enemy page): the first model's
             # quarter view at 280 px.
-            if not models and view == (only[0] if only else "q34" if turned.get("q34", "q34") else "front") and structure not in thumbs:
+            if not models and view == (only[0] if only else VIEWS_OF[name][0] if name in VIEWS_OF else "q34" if turned.get("q34", "q34") else "front") and structure not in thumbs:
                 thumb = trimmed(Image.open(hd2 / ORIGINALS / f"{THUMB_FROM[structure]}.png").convert("RGBA")) if structure in THUMB_FROM else image.copy()
                 thumb.thumbnail((THUMB_SIDE, THUMB_SIDE), Image.LANCZOS)
                 small = io.BytesIO()

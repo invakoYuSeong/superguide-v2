@@ -137,9 +137,9 @@ const gameIcons = {
   },
   "cargo-container": {
     "src": "./assets/stratagems-game/cargo-container.svg",
-    "title": "Game texture 0a8458713904d40b",
+    "title": "Game texture 1f842d826d7ba629",
     "kind": "game",
-    "sha256": "601fba9f15c1ca4f72219337621f972964e9674f8279aafeb0f3ed0a9a7c9acf"
+    "sha256": "f6178b47646eed1029c9517731ddf7be7c3131f70eae3faa660b40e0c86440c9"
   },
   "commando": {
     "src": "./assets/stratagems-game/commando.svg",

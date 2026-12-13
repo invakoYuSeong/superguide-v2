@@ -319,8 +319,9 @@ function solveImpacts(enemy, target, attack, options) {
           piece.left -= explosion;
           mainLeft -= passed; spreadMain += passed;
         }
+        // Once, on the hit that destroys it (the rest of a shot that broke it hits the same spot, below).
+        if (partLeft > 0 && partLeft - partDamage <= 0) mainLeft -= part.destroyMainDamage || 0;
         partLeft -= partDamage;
-        if (partLeft <= 0) mainLeft -= part.destroyMainDamage || 0;
 
         const done = { ...base, stages, hits: shots, ...fireNotes() };
         // A fatal part kills outright, skipping the main bleed-out pool.
@@ -336,6 +337,11 @@ function solveImpacts(enemy, target, attack, options) {
           // A part that stays where it is once broken and lets excess damage overflow (the Harvester's eye) keeps passing
           // the damage of shots into the same spot to main (user decision 2026-11-30, as hd2-armor-inspector counts it).
           if (!part.next && part.staysWhenBroken && part.effect === 'break' && part.overflowCap === false && part.toMain > 0 && !target.isolated) { keptOn = true; continue; }
+          // The rounds of one shot land together (user's in-game finding 2026-12-13: one VG-70 Variable 'Total' through the
+          // Harvester's eye kills it): the rest of the shot that broke the part still hit it and pass their damage on, as
+          // the breaking round does. Only modes marked pelletsTogether (the Variable's volley and Total, user decision
+          // 2026-12-13), until other weapons are confirmed.
+          if (!part.next && applied < perShot && attack.pelletsTogether && part.effect === 'break' && part.toMain > 0 && !target.isolated) continue;
           if (!part.next) return { ...done, outcome: part.effect, via: 'part' };
           // Leftover arcs/bomblets of the same shot hitting the exposed layer is unverified.
           if (applied < perShot) return { ...base, stages, reason: 'leftover-events' };

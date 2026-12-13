@@ -8006,16 +8006,16 @@ export const enemyAnatomy = {
    }
   ]
  },
- "aa-emplacement": {
-  "page": "Anti-Air Emplacement",
-  "revision": 143857,
+ "cannon-turret": {
+  "page": "Cannon Turret",
+  "revision": 142046,
   "rows": [
    {
     "name": "Main",
     "role": "main",
     "part": "body",
-    "hp": 400,
-    "armor": 4,
+    "hp": 2100,
+    "armor": 5,
     "durability": 100,
     "exdr": 0,
     "toMain": null,
@@ -8023,65 +8023,42 @@ export const enemyAnatomy = {
     "bleed": null,
     "fatal": "yes",
     "images": [
-     "Anti-Air Emplacement Front.png",
-     "Anti-Air Emplacement Side.png",
-     "Anti-AIr Emplacement Rear.png"
+     "Cannon Turret Main Front.png",
+     "Cannon Turret Main Side.png",
+     "Cannon Turret Main Rear.png"
     ]
    },
    {
-    "name": "Heatsink",
-    "part": "heatsink",
-    "hp": 400,
-    "armor": 3,
+    "name": "Turret Front",
+    "part": "front",
+    "hp": null,
+    "hpText": "main",
+    "armor": 5,
     "durability": 100,
-    "exdr": 0,
+    "exdr": 100,
     "toMain": 100,
     "cap": true,
     "bleed": null,
     "fatal": "yes",
     "images": [
-     "Anti-Air Emplacement Vent Side.png",
-     "Anti-AIr Emplacement Vent Rear.png"
-    ]
-   }
-  ]
- },
- "mortar-emplacement": {
-  "page": "Mortar Emplacement",
-  "revision": 143858,
-  "rows": [
-   {
-    "name": "Main",
-    "role": "main",
-    "part": "body",
-    "hp": 400,
-    "armor": 4,
-    "durability": 100,
-    "exdr": 0,
-    "toMain": null,
-    "cap": null,
-    "bleed": null,
-    "fatal": "yes",
-    "images": [
-     "Mortar Emplacement Front.png",
-     "Mortar Emplacement Side.png",
-     "Mortar Emplacement Rear.png"
+     "Cannon Turret Frontal Armor Front.png",
+     "Cannon Turret Frontal Armor Side.png"
     ]
    },
    {
     "name": "Heatsink",
     "part": "heatsink",
-    "hp": 400,
+    "hp": 750,
     "armor": 3,
     "durability": 100,
     "exdr": 0,
-    "toMain": 100,
+    "toMain": 200,
     "cap": true,
     "bleed": null,
     "fatal": "yes",
     "images": [
-     "Mortar Emplacement Vent Side.png",
-     "Mortar Emplacement Vent Rear.png"
+     "Cannon Turret Vent 2.png",
+     "Cannon Turret Vent 1.png"
     ]
    }
   ]
@@ -8278,30 +8255,6 @@ export const enemyAnatomy = {
     "images": [
      "Dropship Thrusters Front.png",
      "Dropship Thrusters Side.png"
-    ]
-   }
-  ]
- },
- "dropship-base": {
-  "page": "Sabotage Air Base",
-  "revision": 144369,
-  "rows": [
-   {
-    "name": "Main",
-    "role": "main",
-    "part": "body",
-    "hp": 1000,
-    "armor": 5,
-    "durability": 100,
-    "exdr": 0,
-    "toMain": null,
-    "cap": null,
-    "bleed": null,
-    "fatal": "yes",
-    "images": [
-     "Parked Dropship Front.png",
-     "Parked Dropship Side.png",
-     "Parked Dropship Rear.png"
     ]
    }
   ]
@@ -10986,12 +10939,15 @@ export const enemyAnatomy = {
     "toMain": 0,
     "cap": true,
     "bleed": null,
-    "fatal": "no",
+    "fatal": "both",
     "images": [
      "Veracitor Lower Arms Front.png",
      "Veracitor Lower Arms Side.png",
      "Veracitor Lower Arms Rear.png"
-    ]
+    ],
+    "game": {
+     "fatal": "no"
+    }
    },
    {
     "name": "Arm Weakspots",

@@ -1661,6 +1661,7 @@ export const personalProfiles = {
         magazine: 49,
         ammoPerShot: 7,
         record: 'VG-70_P',
+        pelletsTogether: true,
         hitCondition: {
           kind: 'pellets',
           min: 1,
@@ -1687,6 +1688,7 @@ export const personalProfiles = {
         magazine: 49,
         ammoPerShot: 49,
         record: 'VG-70_P',
+        pelletsTogether: true,
         hitCondition: {
           kind: 'pellets',
           min: 1,

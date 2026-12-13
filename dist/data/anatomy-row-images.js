@@ -2581,5 +2581,55 @@ export const anatomyRowImages = {
       "thumbnailSha256": "15ad58783862ed87a62de6e819f75db6dfd24e49471cf1583647ea0b59bdf894",
       "retrievedAt": "2026-12-12"
     }
+  },
+  "cannon-turret": {
+    "Main": {
+      "src": "./assets/anatomy/row-cannon-turret-main.webp",
+      "thumbnail": "./assets/anatomy/row-cannon-turret-main-thumb.webp",
+      "title": "Cannon Turret Main Front.png",
+      "source": "https://helldivers.wiki.gg/wiki/File:Cannon_Turret_Main_Front.png",
+      "originalUrl": "https://helldivers.wiki.gg/images/Cannon_Turret_Main_Front.png?3052bb",
+      "renderedUrl": "https://helldivers.wiki.gg/images/thumb/Cannon_Turret_Main_Front.png/800px-Cannon_Turret_Main_Front.png?3052bb",
+      "thumbnailUrl": "https://helldivers.wiki.gg/images/thumb/Cannon_Turret_Main_Front.png/320px-Cannon_Turret_Main_Front.png?3052bb",
+      "width": 800,
+      "height": 533,
+      "thumbnailWidth": 320,
+      "thumbnailHeight": 213,
+      "sha256": "7c061e7bfb7612703beb358111a708d2560f87e516bb0ed94db6c7b0c5e5e9e2",
+      "thumbnailSha256": "bb27345f93af34d8ce57c757740f15624a120dcf6c0d09092229f15c7068c5e4",
+      "retrievedAt": "2026-12-13"
+    },
+    "Turret Front": {
+      "src": "./assets/anatomy/row-cannon-turret-turret-front.webp",
+      "thumbnail": "./assets/anatomy/row-cannon-turret-turret-front-thumb.webp",
+      "title": "Cannon Turret Frontal Armor Front.png",
+      "source": "https://helldivers.wiki.gg/wiki/File:Cannon_Turret_Frontal_Armor_Front.png",
+      "originalUrl": "https://helldivers.wiki.gg/images/Cannon_Turret_Frontal_Armor_Front.png?1b9465",
+      "renderedUrl": "https://helldivers.wiki.gg/images/thumb/Cannon_Turret_Frontal_Armor_Front.png/800px-Cannon_Turret_Frontal_Armor_Front.png?1b9465",
+      "thumbnailUrl": "https://helldivers.wiki.gg/images/thumb/Cannon_Turret_Frontal_Armor_Front.png/320px-Cannon_Turret_Frontal_Armor_Front.png?1b9465",
+      "width": 800,
+      "height": 533,
+      "thumbnailWidth": 320,
+      "thumbnailHeight": 213,
+      "sha256": "40eb4858981c2b7e738b7ae1005d79848da9050413e2f5c4aad4422471a5d26a",
+      "thumbnailSha256": "b9044947ced946e415de47477b0f03ebae680197e5002c919031d1dc28b3523f",
+      "retrievedAt": "2026-12-13"
+    },
+    "Heatsink": {
+      "src": "./assets/anatomy/row-cannon-turret-heatsink.webp",
+      "thumbnail": "./assets/anatomy/row-cannon-turret-heatsink-thumb.webp",
+      "title": "Cannon Turret Vent 2.png",
+      "source": "https://helldivers.wiki.gg/wiki/File:Cannon_Turret_Vent_2.png",
+      "originalUrl": "https://helldivers.wiki.gg/images/Cannon_Turret_Vent_2.png?95ee45",
+      "renderedUrl": "https://helldivers.wiki.gg/images/thumb/Cannon_Turret_Vent_2.png/800px-Cannon_Turret_Vent_2.png?95ee45",
+      "thumbnailUrl": "https://helldivers.wiki.gg/images/thumb/Cannon_Turret_Vent_2.png/320px-Cannon_Turret_Vent_2.png?95ee45",
+      "width": 800,
+      "height": 533,
+      "thumbnailWidth": 320,
+      "thumbnailHeight": 213,
+      "sha256": "ec6f079a8b305415a2de931bbe53b4f717507b2de8384f5368d58f5bd4553315",
+      "thumbnailSha256": "e06b1acb4f578db2cb743f00300f952876d599601c2752d5eeb9e722f88c5570",
+      "retrievedAt": "2026-12-13"
+    }
   }
 };

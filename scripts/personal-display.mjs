@@ -170,7 +170,7 @@ const CAUTIONS = {
     '쿠킹(손에 들고 시간을 보내기)이 되지 않고, 다른 수류탄보다 낮은 궤적으로 날아갑니다. 서보 보조·사막 돌격대 패시브가 투척 거리를 크게 늘려 줍니다.',
   ],
   'anti-tank-seeker': [
-    '던지면 드론이 사용자를 따라다니다가 가까운 적을 찾으면 날아가 부딪혀 터집니다. 제조소에 핑을 찍으면 벽을 지나 환풍구 근처에서 터져 보통 하나로 부서집니다.',
+    '던지면 드론이 사용자를 따라다니다가 가까운 적을 찾으면 날아가 부딪혀 터집니다. 제조기에 핑을 찍으면 벽을 지나 환풍구 근처에서 터져 보통 하나로 부서집니다.',
   ],
   'melta-mine': [
     '일반 신관이 없어 던진 자리에 붙어 있다가 중형·대형 적이 밟으면 터집니다. 대부분의 표면에 붙고, 안전한 거리에서 쏘면 직접 터뜨릴 수 있습니다. 엑소슈트 같은 차량을 탄 아군이 밟아도 터지니 조심하세요.',
@@ -218,7 +218,9 @@ export const EXTRA_STATS = {
   torcher: [{ label: '연속 분사', value: 12.4, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
   crisper: [{ label: '연속 분사', value: 6.1, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
   stoker: [{ label: '연속 분사', value: 6.1, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '하부 화염방사기 · 첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
-  'missile-pistol': [{ label: '최대 사거리', value: 200, unit: 'm', caption: '맞지 않으면 3초 뒤 폭발', after: 'reach' }],
+  // Lock-on range (user request 2026-12-13): the wiki pages' maximum lock-on distance (P-33 100 m, P-92 60 m).
+  'missile-pistol': [{ label: '최대 사거리', value: 200, unit: 'm', caption: '맞지 않으면 3초 뒤 폭발', after: 'reach' }, { label: '락온 거리', value: 100, unit: 'm', caption: '유도 모드', after: 'reach' }],
+  warrant: [{ label: '락온 거리', value: 60, unit: 'm', caption: '유도 모드', after: 'reach' }],
   breacher: [{ label: '지연 폭발', value: 6, unit: '초', caption: '쏜 뒤 붙은 탄이 터질 때까지', after: 'damage' }],
   // In-game measurement, current build, 2026-11-28: five blasts exactly 2.00 s apart in all nine records, each 3-8 m from the
   // last (user request 2026-12-03). Its hits (50-318, rising by 53 a bounce on one target) are left out.
@@ -341,7 +343,8 @@ export function playerDetails(weapon, box) {
   if (weapon.shrapnelCount > 0 && weapon.id !== 'hive') playerNotes.push('기본은 파편의 20%를 반올림한 개수가 같은 부위에 맞는다고 가정합니다. 명중률을 바꿔 다시 계산할 수 있으며, 파편 0개를 고르면 파편 피해는 제외합니다.');
   if (weapon.pellets > 1) playerNotes.push('표시 피해는 펠릿 한 개 기준입니다. 기본 명중률은 50%이고, 한 발의 펠릿 수에 명중률을 곱한 뒤 반올림합니다.');
   // The Hive's body releases six micro missiles (BE-3 HIVE_E shrapnel BE-3 HIVE MISSILE_P).
-  if (weapon.id === 'hive') playerNotes.push('표시 피해는 2초 뒤 몸통이 터지는 폭발입니다. 이때 초소형 미사일 6발이 나와 스스로 적을 쫓아가 터집니다.');
+  // The missiles home in on bug holes too (user request 2026-12-13).
+  if (weapon.id === 'hive') playerNotes.push('표시 피해는 2초 뒤 몸통이 터지는 폭발입니다. 이때 초소형 미사일 6발이 나와 스스로 적을 쫓아가 터집니다. 미사일은 버그 구멍으로도 유도됩니다.');
   // The Shear: the wiki page says its damage and heat depend on the magazine attachment.
   if (weapon.id === 'shear') playerNotes.push('피해와 발열은 탄창 부착물(표준 방열판, 급속 방열판, 고용량 방열판)에 따라 달라집니다. 완전히 과열되면 강력한 에너지 폭발을 내뿜은 뒤 방열판을 갈아야 합니다.');
   // The Immolation: G-8 page, Tactical Information: unlike most grenades, throwing it drops a carried SSSD Hard Drive (user

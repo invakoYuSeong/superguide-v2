@@ -28,6 +28,7 @@ QUALITY = 88
 # had scenery behind them, and the parked Air Base dropship, which had a mission icon (user decisions 2026-12-03).
 RENDERS = {
     "bunker-turret": "조립/cyborg_turret_small_autocannon_q34",
+    "cannon-turret": "조립/cyborg_turret_heavycannon_q34",
     "aa-emplacement": "조립/cyborg_turret_autocannons_q34",
     "mortar-emplacement": "조립/cyborg_turret_mortar_q34",
     "voteless-light": "적_자세/cha_corrupted_front",

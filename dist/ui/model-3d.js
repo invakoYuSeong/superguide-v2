@@ -70,10 +70,11 @@ function paintByMask(material, mask, lookup, uv1, size) {
 // demolition structures' fixes went with their 3D models (user decision 2026-12-03). The Watcher and the Obtruder fly:
 // held 1 m above the ground, out of it (user request 2026-12-03). The Gunship and the Dropship (4.5 and 5.5 m tall) fly
 // 3 m up, the Warp Ship and the Leviathan (about 8 m tall) 5 m, the Dragonroach 8 m (user requests 2026-12-07), the
-// Autonomous Strafer 8 m (user request 2026-12-09).
+// Autonomous Strafer 8 m (user request 2026-12-09). The Cannon Turret on its pillar (about 7.5 m down, user request
+// 2026-12-14) sits on the ground as the other turrets.
 const FIX = {
   ...Object.fromEntries(['assembled/cyborg_turret_small_autocannon.glb', 'assembled/cyborg_turret_autocannons.glb', 'assembled/cyborg_turret_mortar.glb',
-    'illuminate_attack_ship.glb'].map(file => [file, { ground: true }])),
+    'assembled/cyborg_turret_heavycannon.glb', 'illuminate_attack_ship.glb'].map(file => [file, { ground: true }])),
   'assembled/cyborg_gunship.glb': { fly: 3 }, 'cyborg_dropship.glb': { fly: 3 },
   'illuminate_dropship.glb': { fly: 5 }, 'assembled/illuminate_war_machine.glb': { fly: 5 }, 'cha_dragon.glb': { fly: 8 },
   '0x4c9a462b334458e7.glb': { fly: 8 },

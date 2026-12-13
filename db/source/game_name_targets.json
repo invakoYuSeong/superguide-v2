@@ -48,12 +48,18 @@
   "jet-brigade-devastator": { "game": "DEVASTATOR", "prefix": "제트 여단 " },
   "barrager-tank": { "game": "BARRAGER TANK" },
   "bunker-turret": { "game": "BUNKER TURRET" },
+  "cannon-turret": { "game": "CANNON TURRET" },
   "obtruder": { "game": "OBTRUDER" },
   "veracitor": { "game": "VERACITOR" }
  },
  "structures": {
   "fleet-carrier": { "game": "Fleet Carrier" },
   "gunship-facility": { "game": "GUNSHIP FACILITY" },
+  "fabricator": { "game": "FABRICATOR" },
+  "bulk-fabricator": { "game": "BULK FABRICATOR" },
+  "aa-emplacement": { "game": "AA EMPLACEMENT" },
+  "mortar-emplacement": { "game": "MORTAR EMPLACEMENT" },
+  "dropship-base": { "game": "SABOTAGE AIR BASE", "part": true },
   "warp-gate": { "game": "WARP GATEWAY" },
   "detector": { "game": "DETECTOR TOWER" },
   "orbital-cannon": { "game": "ORBITAL CANNONS" },

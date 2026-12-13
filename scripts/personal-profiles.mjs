@@ -260,10 +260,12 @@ export function buildPersonalProfiles(weapons, data, pages, checkedAt) {
     }
     if (['bushwhacker', 'double-freedom'].includes(weapon.id)) modes.push({ ...makeMode(weapon, weapon, 'all-barrels', '일제 사격'), ammoPerShot: weapon.barrels, hitCondition: { kind: 'pellets', min: 1, max: weapon.pellets * weapon.barrels } });
     if (weapon.id === 'variable') modes.push(
-      { ...makeMode(weapon, weapon, 'volley', '일제 사격'), ammoPerShot: 7, hitCondition: { kind: 'pellets', min: 1, max: 7, projectileName: '탄환', defaultPct: 100 } },
+      // pelletsTogether: the rest of the shot that breaks a part still passes its damage on (core/combat.js; user's
+      // in-game finding 2026-12-13, kept to the Variable).
+      { ...makeMode(weapon, weapon, 'volley', '일제 사격'), ammoPerShot: 7, pelletsTogether: true, hitCondition: { kind: 'pellets', min: 1, max: 7, projectileName: '탄환', defaultPct: 100 } },
       // 'Total' fires every round left at once; counted with a full magazine, all hitting by default like the
       // volley (user request 2026-11-26).
-      { ...makeMode(weapon, weapon, 'total', '전탄 발사'), ammoPerShot: weapon.magazine,
+      { ...makeMode(weapon, weapon, 'total', '전탄 발사'), ammoPerShot: weapon.magazine, pelletsTogether: true,
         hitCondition: { kind: 'pellets', min: 1, max: weapon.magazine, projectileName: '탄환', defaultPct: 100 },
         note: `탄창이 가득 찬 상태(${weapon.magazine}발)에서 남은 탄을 모두 쏜다고 보고 계산합니다. 남은 탄이 적으면 피해도 그만큼 줄어듭니다.` },
     );

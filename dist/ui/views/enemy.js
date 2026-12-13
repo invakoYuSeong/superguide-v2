@@ -222,9 +222,14 @@ function speedText([patrol, combat, charge]) {
   return faster ? html`<span title="${L(`질주(${num(sprint)})보다 빠름`, `Faster than a sprint (${num(sprint)})`)}">${parts.join(' · ')} m/s</span>` : `${parts.join(' · ')} m/s`;
 }
 
-// "난이도 N" / "Difficulty N" in a summary line: the wiki difficulty icon and the game's name for that level.
+// "난이도 N" / "Difficulty N" in a summary line: the wiki difficulty icon and the game's name for that level. The top
+// outposts named there carry their tier icon the same way (user request 2026-12-13): the Terminids' Mega Nest and the
+// Automatons' Fortress (assets/outposts/tier-bug_4.png, tier-bot_4.png).
+const OUTPOST_TIERS = [[/^(?:최상급 둥지|Mega Nests?)$/, './assets/outposts/tier-bug_4.png'], [/^(?:요새|(?:Automaton )?Fortress(?:es)?)$/, './assets/outposts/tier-bot_4.png']];
 function withDifficulty(text) {
-  return text.split(/((?:난이도|Difficulty) \d+)/).map((part, i) => {
+  return text.split(/((?:난이도|Difficulty) \d+|최상급 둥지|요새|Mega Nests?|(?:Automaton )?Fortress(?:es)?)/).map((part, i) => {
+    const tier = i % 2 ? OUTPOST_TIERS.find(([name]) => name.test(part)) : null;
+    if (tier) return html`<span class="difficulty"><img src="${tier[1]}" alt="">${part}</span>`;
     const level = i % 2 ? Number(part.match(/\d+/)[0]) : 0;
     const name = difficultyNames[level - 1];
     if (!name || !difficultyIcons[level]) return part;

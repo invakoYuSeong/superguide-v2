@@ -112,6 +112,13 @@ export async function buildEnemyAnatomy() {
       row[field] = layer[field];
       row.game = { ...row.game, [field]: wiki };
     }
+    // anatomyFatal (user decisions): the Fatal cell over the wiki's, the wiki's kept in `game` like anatomyGame.
+    for (const [name, value] of Object.entries(enemy.anatomyFatal || {})) {
+      const row = rows.find(item => item.name === name);
+      if (!row) throw new Error(`${enemy.id}: anatomyFatal ${name} has no row`);
+      row.game = { ...row.game, fatal: row.fatal };
+      row.fatal = value;
+    }
     out[enemy.id] = { page: titleOf(enemy), revision: page.revision, rows };
   }
   return { enemies: out, checkedAt: snapshot.retrievedAt };
