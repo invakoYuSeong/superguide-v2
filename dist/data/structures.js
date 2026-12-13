@@ -26,11 +26,10 @@ const enemyRenders = (id, iconSize, views, noIcon = false) => ({ ...(!noIcon && 
 // Structures with `page` and `revision` (added 2026-11-09) cite that wiki page in
 // db/source/wiki_structures.json; thresholds named in the Demolition summary
 // table (db/source/wiki_names.json, revision 141088) are taken from it.
-// Order within a faction (user decision 2026-12-11): outpost structures, side objectives, main objectives, then the
-// main objectives that never come at difficulty 10 (wiki mission pages: Broadcast 1-2, Transmission Network 2-3,
-// Orbital Cannon 4-6, Command Bunker 5-6). Placements the user set earlier stay (Fleet Carrier right of the Bulk
-// Fabricator, Overship next to the Warp Gateway, Gazer then Lightning Spire).
-export const structures = [
+// The list below is kept in its old order; `structures` is it sorted (user decision 2026-12-13, replacing the
+// 2026-12-11 order by mission kind): factions in the order they first appear, then within a faction by how it is
+// destroyed (byOrder below).
+const list = [
   building('container', '화물 컨테이너', '공용 시설', [route('shell', '컨테이너 문', 20)], '잠긴 화물 컨테이너에 공격을 맞히세요. 두 명이 버튼을 눌러 여는 벙커 및 혼자서 상호작용으로 여는 물자 포드와는 다릅니다.', { source: wiki('Points_of_Interest'), wikiPage: wiki('Minor_Places_of_Interest#Special_Loot') }),
   building('research', '불법 연구소', '공용 시설', [route('building', '목표 연구 시설', 50)], '임무에서 지정한 연구 시설 가까이에 폭발 중심을 맞추세요.', { wikiPage: wiki('Destroy_Rogue_Research_Station'), hellbombRange: 20 }),
   building('broadcast', '불법 방송탑', '공용 시설', [route('tower', '방송탑', 30)], '안테나가 달린 방송탑 본체를 노리세요.', { wikiPage: wiki('Terminate_Illegal_Broadcast') }),
@@ -117,4 +116,17 @@ export const structures = [
   building('dark-fluid-cell', '다크 플루이드 전지', '일루미닛', [route('cell', '전지 한 개', 20, false, { thresholdSource: 'game' })], '엑소스파이어 코어 방 벽 틈에 줄지어 있습니다. 148개 이상 부숴야 코어가 불안정해집니다.', { health: health(200, 1, 100, 0), page: 'Destroy Exospire', revision: 142853, wikiPage: wiki('Destroy_Exospire#Disrupt_Exospire_Core') }),
   building('void-blossom', '보이드 블로섬', '일루미닛', [route('flower', '꽃 한 송이', 20, false, { thresholdSource: 'game' })], '가운데 꽃술(장갑 1)을 맞히면 바로 부서집니다. 꽃잎은 장갑 3입니다. 부순 자리 5m 안에서는 12초 동안 키 입력이 반전되니 떨어져서 부수세요.', { page: 'Blitz: Suppress Toxic Pollination', revision: 131914, wikiPage: wiki('Blitz:_Suppress_Toxic_Pollination') }),
 ];
+
+// Order within a faction (user decision 2026-12-13): the outposts' structures first (OUTPOSTS, user exception
+// 2026-12-13: those of the old order's outpost group), then demolition force only, then demolition force or health,
+// then health only, then the ships out of reach; the first two by the force needed (the first route that has one),
+// then health, the third by health; then by name. The outposts' structures are sorted among themselves the same way.
+const OUTPOSTS = new Set(['bug-hole', 'titan-hole', 'fabricator', 'bulk-fabricator', 'aa-emplacement', 'mortar-emplacement', 'warp-ship', 'warp-gate']);
+const FACTION_ORDER = [...new Set(list.map(item => item.faction))];
+const way = item => item.outOfReach ? 3 : item.routes.every(route => route.healthOnly) ? 2 : item.health ? 1 : 0;
+const forceOf = item => item.routes.find(route => !route.healthOnly && route.threshold != null)?.threshold ?? Infinity;
+const byOrder = (a, b) => FACTION_ORDER.indexOf(a.faction) - FACTION_ORDER.indexOf(b.faction)
+  || Number(OUTPOSTS.has(b.id)) - Number(OUTPOSTS.has(a.id)) || way(a) - way(b)
+  || (way(a) < 2 ? forceOf(a) - forceOf(b) : 0) || (a.health?.hp ?? 0) - (b.health?.hp ?? 0) || a.name.localeCompare(b.name, 'ko');
+export const structures = [...list].sort(byOrder);
 
