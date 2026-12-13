@@ -104,7 +104,10 @@ eq(solveAccumulation({ ...sequenceEnemy, shield: { note: '보호막' } }, sequen
 eq(solveAccumulation(sequenceEnemy, { ...sequenceMode, beam: {} }), null);
 const pelletSequenceMode = { ...sequenceMode, hitCondition: { kind: 'pellets', min: 1, max: 4 } };
 eq(solveAccumulation(sequenceEnemy, pelletSequenceMode), null, 'unselected pellets stay unresolved');
-eq(solveAccumulation(changedSequence({ hp: 50, count: 3 }, { hp: 200 }), withHitAssumption(pelletSequenceMode, { hitCount: 4 })).hits, 3, 'remaining pellets never retarget another chunk in the same shot');
+// The rest of the pellets of the shot that broke a chunk still hit it and pass their damage on (user 2026-12-13): one
+// shot of 4 x 80 through a 50-health chunk takes the 200 main health, a normal route, so no piled-up one.
+eq(solveMatchup(changedSequence({ hp: 50, count: 3 }, { hp: 200 }), withHitAssumption(pelletSequenceMode, { hitCount: 4 })).best?.hits, 1, 'the whole shot that breaks a part passes on');
+eq(solveAccumulation(changedSequence({ hp: 50, count: 3 }, { hp: 200 }), withHitAssumption(pelletSequenceMode, { hitCount: 4 })), null, 'remaining pellets never retarget another chunk in the same shot');
 const redirectSequence = changedSequence({ hp: 50, count: 3, exdr: 100, overflowCap: true }, { hp: 450 });
 eq(solveAccumulation(redirectSequence, { ...sequenceMode, explosion: 100, explosionAp: 3 }).hits, 3, 'redirected blast counted once per targeted instance, outside transfer cap');
 eq(solveAccumulation(redirectSequence, { ...sequenceMode, explosion: 100, explosionAp: 3 }, { excludeMainExplosion: true }), null, 'main explosion exclusion respected');
