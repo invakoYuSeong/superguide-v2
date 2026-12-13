@@ -341,7 +341,8 @@ export function playerDetails(weapon, box) {
   if (weapon.shrapnelCount > 0 && weapon.id !== 'hive') playerNotes.push('기본은 파편의 20%를 반올림한 개수가 같은 부위에 맞는다고 가정합니다. 명중률을 바꿔 다시 계산할 수 있으며, 파편 0개를 고르면 파편 피해는 제외합니다.');
   if (weapon.pellets > 1) playerNotes.push('표시 피해는 펠릿 한 개 기준입니다. 기본 명중률은 50%이고, 한 발의 펠릿 수에 명중률을 곱한 뒤 반올림합니다.');
   // The Hive's body releases six micro missiles (BE-3 HIVE_E shrapnel BE-3 HIVE MISSILE_P).
-  if (weapon.id === 'hive') playerNotes.push('표시 피해는 2초 뒤 몸통이 터지는 폭발입니다. 이때 초소형 미사일 6발이 나와 스스로 적을 쫓아가 터집니다.');
+  // The missiles home in on bug holes too (user request 2026-12-13).
+  if (weapon.id === 'hive') playerNotes.push('표시 피해는 2초 뒤 몸통이 터지는 폭발입니다. 이때 초소형 미사일 6발이 나와 스스로 적을 쫓아가 터집니다. 미사일은 버그 구멍으로도 유도됩니다.');
   // The Shear: the wiki page says its damage and heat depend on the magazine attachment.
   if (weapon.id === 'shear') playerNotes.push('피해와 발열은 탄창 부착물(표준 방열판, 급속 방열판, 고용량 방열판)에 따라 달라집니다. 완전히 과열되면 강력한 에너지 폭발을 내뿜은 뒤 방열판을 갈아야 합니다.');
   // The Immolation: G-8 page, Tactical Information: unlike most grenades, throwing it drops a carried SSSD Hard Drive (user

@@ -226,7 +226,7 @@ export default {
   "급속 방열판 광선": "Rapid Heatsink beam",
   "과열 폭발 · 표준 방열판": "Overheat burst \u00b7 Standard Heatsink",
   "과열 폭발 · 급속 방열판": "Overheat burst \u00b7 Rapid Heatsink",
-  "표시 피해는 2초 뒤 몸통이 터지는 폭발입니다. 이때 초소형 미사일 6발이 나와 스스로 적을 쫓아가 터집니다.": "The damage shown is its body's blast 2 seconds after the throw. The blast lets out 6 micro missiles that home in on enemies by themselves and explode.",
+  "표시 피해는 2초 뒤 몸통이 터지는 폭발입니다. 이때 초소형 미사일 6발이 나와 스스로 적을 쫓아가 터집니다. 미사일은 버그 구멍으로도 유도됩니다.": "The damage shown is its body's blast 2 seconds after the throw. The blast lets out 6 micro missiles that home in on enemies by themselves and explode. The missiles home in on Bug Holes too.",
   "본체 폭발": "Body blast",
   "초소형 미사일 1발의 직격과 폭발을 분리했습니다. shrapnelCount는 본체가 방출하는 미사일 수입니다.": "Each micro missile has separate impact and blast damage. shrapnelCount is the number of missiles released.",
   "초소형 미사일 · 폭발 1회당 6발 (BE-3 HIVE MISSILE_P)": "Micro missiles · 6 per blast (BE-3 HIVE MISSILE_P)",

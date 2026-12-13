@@ -6682,7 +6682,7 @@ export const personalWeapons = [
     record: null,
     fuseType: 'timed',
     fuseOptions: [],
-    playerNotes: ['표시 피해는 2초 뒤 몸통이 터지는 폭발입니다. 이때 초소형 미사일 6발이 나와 스스로 적을 쫓아가 터집니다.'],
+    playerNotes: ['표시 피해는 2초 뒤 몸통이 터지는 폭발입니다. 이때 초소형 미사일 6발이 나와 스스로 적을 쫓아가 터집니다. 미사일은 버그 구멍으로도 유도됩니다.'],
     traitTags: [],
     image: 'BE-3 Hive Throwable Icon.png',
     sourceRevision: 144238,
