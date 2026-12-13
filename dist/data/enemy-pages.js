@@ -2812,7 +2812,7 @@ export const enemyPages = {
   "staggerReq": null,
   "spawning": [
    "주로 지휘 벙커 위에 있으며, 난이도 7부터 오토마톤이 점령한 소규모 관심 지점에도 나올 수 있습니다.",
-   "난이도 10에서는 오토마톤 요새를 지킵니다."
+   "난이도 10에서는 요새를 지킵니다."
   ],
   "spawningEn": [
    "Most often sits atop Command Bunkers, and starting at Difficulty 7 can appear at Automaton-held Minor Places of Interest.",
@@ -2861,7 +2861,7 @@ export const enemyPages = {
   "staggerReq": null,
   "spawning": [
    "난이도 3부터 오토마톤 전초기지에 나오고, 대궤도 캐넌 무력화 임무에서는 캐넌을 지키는 전초기지에도 있습니다.",
-   "난이도 7부터는 소규모 관심 지점을, 난이도 10에서는 오토마톤 요새를 지키기도 합니다.",
+   "난이도 7부터는 소규모 관심 지점을, 난이도 10에서는 요새를 지키기도 합니다.",
    "짧은 기둥 위에 세워진 포탑은 가까이 있는 헬다이버도 쏠 수 있습니다."
   ],
   "spawningEn": [

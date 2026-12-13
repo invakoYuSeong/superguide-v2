@@ -641,7 +641,7 @@
     "en": "Most often sits atop Command Bunkers, and starting at Difficulty 7 can appear at Automaton-held Minor Places of Interest."
    },
    {
-    "ko": "난이도 10에서는 오토마톤 요새를 지킵니다.",
+    "ko": "난이도 10에서는 요새를 지킵니다.",
     "en": "On Difficulty 10 it defends Automaton Fortresses."
    }
   ],
@@ -4568,7 +4568,7 @@
     "en": "From Difficulty 3 it appears at Automaton outposts, and in the Neutralize Orbital Defenses mission at the outposts guarding the cannons."
    },
    {
-    "ko": "난이도 7부터는 소규모 관심 지점을, 난이도 10에서는 오토마톤 요새를 지키기도 합니다.",
+    "ko": "난이도 7부터는 소규모 관심 지점을, 난이도 10에서는 요새를 지키기도 합니다.",
     "en": "From Difficulty 7 it can guard Minor Places of Interest, and at Difficulty 10 Automaton Fortresses."
    },
    {
