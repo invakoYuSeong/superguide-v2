@@ -166,7 +166,7 @@ function missionsBlock(structure) {
 // button at its top left opens them all large in the side sheet, one model and one view at a time by tabs. Views:
 // quarter view (45 degrees round, from above), front, side, half side (45 degrees round, eye level); the Stalker Lair
 // has only its burrow entrance view, and no view tabs (user request 2026-12-07).
-const VIEW_NAMES = { hole: L('굴 입구', 'Burrow entrance'), q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view') };
+const VIEW_NAMES = { hole: L('굴 입구', 'Burrow entrance'), q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), back: L('후면', 'Back'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view') };
 function structureArt(structure) {
   const thumb = structureThumbs[structure.id] ?? structure.thumb;
   if (!thumb) return structureImage(structure, 56);
