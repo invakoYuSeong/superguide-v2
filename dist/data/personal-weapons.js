@@ -7946,7 +7946,7 @@ export const personalWeapons = [
     record: null,
     fuseType: 'impact',
     fuseOptions: [],
-    playerNotes: ['던지면 드론이 사용자를 따라다니다가 가까운 적을 찾으면 날아가 부딪혀 터집니다. 제조소에 핑을 찍으면 벽을 지나 환풍구 근처에서 터져 보통 하나로 부서집니다.'],
+    playerNotes: ['던지면 드론이 사용자를 따라다니다가 가까운 적을 찾으면 날아가 부딪혀 터집니다. 제조기에 핑을 찍으면 벽을 지나 환풍구 근처에서 터져 보통 하나로 부서집니다.'],
     traitTags: ['guided'],
     extraStats: [
       { label: '탐지 반경', value: 50, unit: 'm', caption: '적을 찾아 날아가는 거리', after: 'reach' },

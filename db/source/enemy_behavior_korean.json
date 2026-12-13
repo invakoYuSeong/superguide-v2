@@ -262,7 +262,7 @@
   "revision": 138971,
   "spawning": [
    {
-    "ko": "난이도 1부터 일반 행성에서 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표 경비, 오토마톤 제조소로 나옵니다.",
+    "ko": "난이도 1부터 일반 행성에서 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표 경비, 제조기로 나옵니다.",
     "en": "Starting at Difficulty 1 on normal planets, it spawns from Bot Drops, in patrols, guarding Automaton Outposts and Objectives, or from Automaton Fabricators."
    },
    {
@@ -539,7 +539,7 @@
   "revision": 138833,
   "spawning": [
    {
-    "ko": "모든 난이도에서 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표 경비, 오토마톤 제조소로 나오며, 난이도 4부터는 소규모 관심 지점도 지킵니다.",
+    "ko": "모든 난이도에서 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표 경비, 제조기로 나오며, 난이도 4부터는 소규모 관심 지점도 지킵니다.",
     "en": "Appears on any difficulty from Bot Drops, in patrols, guarding Automaton Outposts and Objectives, or from Automaton Fabricators; starting at Difficulty 4 it also guards Minor Places of Interest."
    },
    {
@@ -994,7 +994,7 @@
   "revision": 138835,
   "spawning": [
    {
-    "ko": "모든 난이도에서 봇 투하, 순찰대 지휘, 오토마톤 전초기지·임무 목표 경비로 나옵니다. 다른 경량 오토마톤과 달리 오토마톤 제조소에서는 나오지 않습니다.",
+    "ko": "모든 난이도에서 봇 투하, 순찰대 지휘, 오토마톤 전초기지·임무 목표 경비로 나옵니다. 다른 경량 오토마톤과 달리 제조기에서는 나오지 않습니다.",
     "en": "Appears on any difficulty from Bot Drops, leading patrols, and guarding Automaton Outposts and Objectives. Unlike other light Automatons it does not come from Automaton Fabricators."
    },
    {
@@ -1047,7 +1047,7 @@
   "revision": 140049,
   "spawning": [
    {
-    "ko": "소각대 행성에서 난이도 1부터 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표 경비, 대형 제조소로 나오며, 난이도 4부터는 소규모 관심 지점도 지킵니다.",
+    "ko": "소각대 행성에서 난이도 1부터 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표 경비, 대규모 제조기로 나오며, 난이도 4부터는 소규모 관심 지점도 지킵니다.",
     "en": "Found on Incineration Corps planets starting at Difficulty 1, from Bot Drops, in patrols, guarding Automaton Outposts and Objectives, or from Bulk Fabricators; starting at Difficulty 4 it also guards Minor Places of Interest."
    }
   ],
@@ -1434,7 +1434,7 @@
     "en": "The belly doors break to armor penetration 3, and each door has its own health, so focus on one. You have to get underneath, though, which exposes you to the Devastators it deploys."
    },
    {
-    "ko": "상부 포탑은 관통 5가 필요합니다. 포탄이 철거력 50 시설(제조소, 탐지 탑, 교란기 등)을 부술 만큼 강해, 포격을 유도해 시설을 부술 수도 있습니다.",
+    "ko": "상부 포탑은 관통 5가 필요합니다. 포탄이 철거력 50 시설(제조기, 탐지 탑, 교란기 등)을 부술 만큼 강해, 포격을 유도해 시설을 부술 수도 있습니다.",
     "en": "The top cannon needs armor penetration 5. Its shells are strong enough to destroy demolition force 50 structures (Fabricators, Detector Towers, Jammers and more), so you can bait it into hitting them."
    }
   ],
@@ -1884,7 +1884,7 @@
   "revision": 141870,
   "spawning": [
    {
-    "ko": "난이도 4부터 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표·소규모 관심 지점 경비, 대형 제조소에서 나옵니다.",
+    "ko": "난이도 4부터 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표·소규모 관심 지점 경비, 대규모 제조기에서 나옵니다.",
     "en": "Appears from Difficulty 4. Comes from Bot Drops, in patrols, guarding Automaton Outposts, Objectives and Minor Places of Interest, and from Bulk Fabricators."
    },
    {
@@ -1951,7 +1951,7 @@
   "revision": 141867,
   "spawning": [
    {
-    "ko": "소각대가 침공한 행성에서 난이도 4부터 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표·소규모 관심 지점 경비, 대형 제조소에서 나옵니다.",
+    "ko": "소각대가 침공한 행성에서 난이도 4부터 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표·소규모 관심 지점 경비, 대규모 제조기에서 나옵니다.",
     "en": "Appears from Difficulty 4 on Incineration Corps planets. Comes from Bot Drops, in patrols, guarding Automaton Outposts, Objectives and Minor Places of Interest, and from Bulk Fabricators."
    }
   ],
@@ -2077,7 +2077,7 @@
   "revision": 141866,
   "spawning": [
    {
-    "ko": "난이도 4부터 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표·소규모 관심 지점 경비, 대형 제조소에서 나옵니다.",
+    "ko": "난이도 4부터 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표·소규모 관심 지점 경비, 대규모 제조기에서 나옵니다.",
     "en": "Appears from Difficulty 4. Comes from Bot Drops, in patrols, guarding Automaton Outposts, Objectives and Minor Places of Interest, and from Bulk Fabricators."
    },
    {
@@ -2260,7 +2260,7 @@
   "revision": 140048,
   "spawning": [
    {
-    "ko": "소각대가 침공한 행성에서 난이도 3부터 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표 경비, 대형 제조소에서 나옵니다.",
+    "ko": "소각대가 침공한 행성에서 난이도 3부터 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표 경비, 대규모 제조기에서 나옵니다.",
     "en": "Appears from Difficulty 3 on Incineration Corps planets, from Bot Drops, in patrols, guarding Automaton Outposts and Objectives, and from Bulk Fabricators."
    },
    {
@@ -2305,7 +2305,7 @@
   "revision": 140047,
   "spawning": [
    {
-    "ko": "소각대가 침공한 행성의 모든 난이도에서 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표 경비, 오토마톤 제조소에서 나옵니다.",
+    "ko": "소각대가 침공한 행성의 모든 난이도에서 나옵니다. 봇 투하, 순찰대, 오토마톤 전초기지·임무 목표 경비, 제조기에서 나옵니다.",
     "en": "Appears on all difficulties on Incineration Corps planets, from Bot Drops, in patrols, guarding Automaton Outposts and Objectives, and from Automaton Fabricators."
    },
    {
@@ -2358,7 +2358,7 @@
   "revision": 138837,
   "spawning": [
    {
-    "ko": "제트 여단이 침공·점령한 행성의 모든 난이도에서 나옵니다. 봇 투하, 순찰대 지휘, 오토마톤 전초기지·임무 목표 경비로 나오며, 다른 경량 오토마톤과 달리 오토마톤 제조소에서는 나오지 않습니다.",
+    "ko": "제트 여단이 침공·점령한 행성의 모든 난이도에서 나옵니다. 봇 투하, 순찰대 지휘, 오토마톤 전초기지·임무 목표 경비로 나오며, 다른 경량 오토마톤과 달리 제조기에서는 나오지 않습니다.",
     "en": "Appears on any difficulty on Jet Brigade planets, from Bot Drops, leading patrols, and guarding Automaton Outposts and Objectives. Unlike other light Automatons, it does not come from Automaton Fabricators."
    },
    {
@@ -2456,7 +2456,7 @@
     "en": "On Jet Brigade planets, all Hulks are replaced by Jet Brigade variants: the Hulk Scorcher and Hulk Bruiser, but not the Hulk Obliterator."
    },
    {
-    "ko": "다른 헐크처럼 봇 투하와 순찰대로 나오고, 오토마톤 전초기지·임무 목표·소규모 관심 지점·대형 제조소를 지킵니다.",
+    "ko": "다른 헐크처럼 봇 투하와 순찰대로 나오고, 오토마톤 전초기지·임무 목표·소규모 관심 지점·대규모 제조기를 지킵니다.",
     "en": "Like other Hulks, it comes from Bot Drops and patrols and guards Automaton Outposts, Objectives, Minor Places of Interest and Bulk Fabricators."
    }
   ],
@@ -2505,7 +2505,7 @@
     "en": "On Jet Brigade planets, all Hulks are replaced by Jet Brigade variants: the Hulk Scorcher and Hulk Bruiser, but not the Hulk Obliterator."
    },
    {
-    "ko": "다른 헐크처럼 봇 투하와 순찰대로 나오고, 오토마톤 전초기지·임무 목표·소규모 관심 지점·대형 제조소를 지킵니다.",
+    "ko": "다른 헐크처럼 봇 투하와 순찰대로 나오고, 오토마톤 전초기지·임무 목표·소규모 관심 지점·대규모 제조기를 지킵니다.",
     "en": "Like other Hulks, it comes from Bot Drops and patrols and guards Automaton Outposts, Objectives, Minor Places of Interest and Bulk Fabricators."
    }
   ],
@@ -2550,7 +2550,7 @@
   "revision": 139889,
   "spawning": [
    {
-    "ko": "난이도 2부터 나옵니다. 봇 투하·순찰대·오토마톤 제조소에서 나오고, 오토마톤 전초기지와 임무 목표를 지킵니다.",
+    "ko": "난이도 2부터 나옵니다. 봇 투하·순찰대·제조기에서 나오고, 오토마톤 전초기지와 임무 목표를 지킵니다.",
     "en": "First appears at Difficulty 2. Comes from Bot Drops, patrols and Automaton Fabricators, and guards Automaton Outposts and Objectives."
    },
    {
@@ -2603,7 +2603,7 @@
   "revision": 140765,
   "spawning": [
    {
-    "ko": "난이도 3 이상에서 나옵니다. 봇 투하·순찰대·오토마톤 제조소에서 나오고, 오토마톤 전초기지와 임무 목표를 지킵니다.",
+    "ko": "난이도 3 이상에서 나옵니다. 봇 투하·순찰대·제조기에서 나오고, 오토마톤 전초기지와 임무 목표를 지킵니다.",
     "en": "Appears at Difficulty 3 and above. Comes from Bot Drops, patrols and Automaton Fabricators, and guards Automaton Outposts and Objectives."
    },
    {
@@ -2701,7 +2701,7 @@
   "revision": 138978,
   "spawning": [
    {
-    "ko": "난이도 2부터 나옵니다. 봇 투하·순찰대·오토마톤 제조소에서 나오고, 오토마톤 전초기지와 임무 목표를 지킵니다.",
+    "ko": "난이도 2부터 나옵니다. 봇 투하·순찰대·제조기에서 나오고, 오토마톤 전초기지와 임무 목표를 지킵니다.",
     "en": "First appears at Difficulty 2. Comes from Bot Drops, patrols and Automaton Fabricators, and guards Automaton Outposts and Objectives."
    },
    {
@@ -2766,7 +2766,7 @@
   "revision": 138973,
   "spawning": [
    {
-    "ko": "난이도 5부터 나옵니다. 봇 투하·오토마톤 제조소·순찰대에서 나오고, 오토마톤 전초기지·임무 목표·소규모 관심 지점을 지킵니다.",
+    "ko": "난이도 5부터 나옵니다. 봇 투하·제조기·순찰대에서 나오고, 오토마톤 전초기지·임무 목표·소규모 관심 지점을 지킵니다.",
     "en": "First appears at Difficulty 5. Comes from Bot Drops, Automaton Fabricators and patrols, and guards Automaton Outposts, Objectives and Minor Places of Interest."
    }
   ],
@@ -2807,7 +2807,7 @@
   "revision": 143858,
   "spawning": [
    {
-    "ko": "난이도 4부터 오토마톤 전초기지 안에 보조 목표로 나옵니다. 주변에 제조소, 탄약, 샘플이 함께 있을 수 있습니다.",
+    "ko": "난이도 4부터 오토마톤 전초기지 안에 보조 목표로 나옵니다. 주변에 제조기, 탄약, 샘플이 함께 있을 수 있습니다.",
     "en": "From Difficulty 4 it appears inside Automaton outposts as an optional objective. Fabricators, ammo and samples can be around it."
    }
   ],
@@ -3210,7 +3210,7 @@
   "revision": 142800,
   "spawning": [
    {
-    "ko": "소각대가 침공한 행성에서 모든 난이도에 나옵니다. 봇 투하·순찰대·오토마톤 제조소에서 나오고, 오토마톤 전초기지와 임무 목표를 지킵니다.",
+    "ko": "소각대가 침공한 행성에서 모든 난이도에 나옵니다. 봇 투하·순찰대·제조기에서 나오고, 오토마톤 전초기지와 임무 목표를 지킵니다.",
     "en": "Appears on all difficulties on Incineration Corps planets. Comes from Bot Drops, patrols and Automaton Fabricators, and guards Automaton Outposts and Objectives."
    },
    {
@@ -3414,7 +3414,7 @@
   "revision": 138836,
   "spawning": [
    {
-    "ko": "난이도 2부터 나옵니다. 봇 투하·순찰대·오토마톤 제조소에서 나오고, 오토마톤 전초기지와 임무 목표를 지킵니다.",
+    "ko": "난이도 2부터 나옵니다. 봇 투하·순찰대·제조기에서 나오고, 오토마톤 전초기지와 임무 목표를 지킵니다.",
     "en": "First appears at Difficulty 2. Comes from Bot Drops, patrols and Automaton Fabricators, and guards Automaton Outposts and Objectives."
    },
    {
@@ -4095,7 +4095,7 @@
   "revision": 139995,
   "spawning": [
    {
-    "ko": "모든 난이도에서 봇 투하나 오토마톤 제조소에서 나오며, 오토마톤 전초기지·임무 목표 경비와 순찰대에 자주 섞여 있습니다. 난이도 4부터 소규모 관심 지점도 지킵니다.",
+    "ko": "모든 난이도에서 봇 투하나 제조기에서 나오며, 오토마톤 전초기지·임무 목표 경비와 순찰대에 자주 섞여 있습니다. 난이도 4부터 소규모 관심 지점도 지킵니다.",
     "en": "Found on all difficulties from Bot Drops or Automaton Fabricators, often guarding Automaton Outposts and Objectives or in patrols. From Difficulty 4 it also guards Minor Places of Interest."
    },
    {
@@ -4313,7 +4313,7 @@
   "revision": 139410,
   "spawning": [
    {
-    "ko": "난이도 6부터 오토마톤 전초기지, 대형 제조소, 봇 투하에서 나오고, 도시 지역이 아닌 곳에서는 순찰대로도 나옵니다.",
+    "ko": "난이도 6부터 오토마톤 전초기지, 대규모 제조기, 봇 투하에서 나오고, 도시 지역이 아닌 곳에서는 순찰대로도 나옵니다.",
     "en": "From Difficulty 6 it spawns in Automaton Outposts, from Bulk Fabricators and in Bot Drops, and in patrols outside the Metropolis biome."
    },
    {
@@ -4557,6 +4557,55 @@
    {
     "ko": "무리를 지어 순찰하며 옆이나 대각선으로 달려듭니다. 한 마리가 보이면 주변도 살피세요.",
     "en": "They patrol in packs and rush in from the side or at an angle. If you see one, look for others nearby."
+   }
+  ]
+ },
+ "Cannon Turret": {
+  "revision": 142046,
+  "spawning": [
+   {
+    "ko": "난이도 3부터 오토마톤 전초기지에 나오고, 대궤도 캐넌 무력화 임무에서는 캐넌을 지키는 전초기지에도 있습니다.",
+    "en": "From Difficulty 3 it appears at Automaton outposts, and in the Neutralize Orbital Defenses mission at the outposts guarding the cannons."
+   },
+   {
+    "ko": "난이도 7부터는 소규모 관심 지점을, 난이도 10에서는 오토마톤 요새를 지키기도 합니다.",
+    "en": "From Difficulty 7 it can guard Minor Places of Interest, and at Difficulty 10 Automaton Fortresses."
+   },
+   {
+    "ko": "짧은 기둥 위에 세워진 포탑은 가까이 있는 헬다이버도 쏠 수 있습니다.",
+    "en": "Turrets built on shorter pillars can fire at Helldivers close to them."
+   }
+  ],
+  "behavior": [
+   {
+    "ko": "헬다이버가 포신 앞을 지나가거나 근처에서 총격이 있을 때까지 하늘을 향해 있습니다.",
+    "en": "Points at the sky until a Helldiver walks in front of its barrel or gunfire comes near it."
+   },
+   {
+    "ko": "쏘기 약 1초 전에 붉은 빛이 깜박이고, 쏜 뒤 약 8초 동안 재장전합니다.",
+    "en": "A red light flashes about 1 second before it fires, and it reloads for about 8 seconds after."
+   }
+  ],
+  "tactics": [
+   {
+    "ko": "높은 기둥 위의 포탑은 포신을 아래로 숙이지 못해 바로 밑에 붙으면 쏘지 못합니다.",
+    "en": "On a tall pillar it cannot lower its barrel far enough to fire at anything right below it."
+   },
+   {
+    "ko": "약점은 뒤쪽의 주황색으로 빛나는 방열판입니다.",
+    "en": "Its weak spot is the glowing orange heatsink on the rear."
+   },
+   {
+    "ko": "폭발하는 포탄이라 빗맞아도 날아가거나 넘어질 수 있습니다.",
+    "en": "Its shells explode, so even a near miss can launch you or knock you down."
+   },
+   {
+    "ko": "사거리가 길지만 포탄이 느려, 멀리서는 계속 움직이면 피할 수 있습니다.",
+    "en": "It reaches far, but its shells are slow, so keep moving at long range to dodge them."
+   },
+   {
+    "ko": "선택 목표 '오토마톤 방어 시스템 침해하기'를 완료하면 헬다이버를 노리지 못합니다.",
+    "en": "Completing the optional objective Compromise Automaton Defenses stops it targeting Helldivers."
    }
   ]
  }

@@ -154,7 +154,8 @@ eq(Object.keys(enemySizeEvidence).sort(), Object.keys(enemySizes).sort(), 'every
 // Sizes follow the game data's class, the wiki's category where the game data has none (user decisions 2026-12-07);
 // only those neither has stay unmapped.
 const gameSizes = gameSizesOf(JSON.parse(await readFile(new URL('db/source/game_sheets/enemies.json', root), 'utf8')));
-eq(Object.keys(unmappedEnemySizes).sort(), ['aa-emplacement', 'dropship-base', 'mortar-emplacement']);
+// The three unmapped ones (emplacements, parked dropship) moved to the demolition page (2026-12-13): none left.
+eq(Object.keys(unmappedEnemySizes).sort(), []);
 eq(SIZE_NAMES, { small: '소형', medium: '중형', large: '대형', massive: '초대형' });
 for (const e of enemies) {
   const title = decodeURIComponent(new URL(e.source).pathname.slice('/wiki/'.length)).replaceAll('_', ' ');
@@ -172,7 +173,7 @@ eq(enemySize('bile-titan'), 'massive');
 eq(enemySize('hulk'), 'large');
 eq([enemySize('veracitor'), enemySize('gatekeeper'), enemySize('obtruder')], ['large', 'large', 'medium'], 'game data sizes where the wiki has none');
 eq(enemySize('vox-engine'), 'large', 'the game data wins over the wiki category (massive)');
-eq(enemySize('aa-emplacement'), null);
+eq(enemySize('aa-emplacement'), null, 'not an enemy any more');
 eq(isLargeEnemy('aa-emplacement'), false, 'unmapped is never inferred large');
 for (const value of [null, undefined, {}, '__proto__', 'toString', 'unknown']) eq(enemySize(value), null, 'unknown input stays null');
 const shuffledSizeSnapshot = structuredClone(sizeSnapshot);

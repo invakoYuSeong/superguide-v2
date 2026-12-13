@@ -1538,6 +1538,69 @@ export const additionalEnemies = [
       }
     ]
   },
+  // The Cannon Turret (user request 2026-12-13): an Annihilator Tank turret on a pillar, Anatomy from its own wiki page
+  // saved in db/source/wiki_structures.json (the same numbers as the game data's cyborg_turret_heavycannon).
+  {
+    "id": "cannon-turret",
+    "name": "캐넌 포탑",
+    "faction": "오토마톤",
+    "source": "https://helldivers.wiki.gg/wiki/Cannon_Turret",
+    "sourceRevision": 142046,
+    "checkedAt": "2026-12-13",
+    "anatomyRevision": 142046,
+    "anatomyCheckedAt": "2026-12-13",
+    "main": {
+      "hp": 2100,
+      "armor": 5,
+      "durability": 100,
+      "exdr": 0,
+      "constitution": 0
+    },
+    "note": "어나이얼레이터 탱크의 포탑을 기둥 위에 올린 고정 포탑입니다. 오토마톤 전초기지와 대궤도 캐넌을 지키고, 멀리서도 폭발하는 포탄을 쏩니다. 높은 기둥 위의 포탑은 포신을 아래로 숙이지 못해 바로 밑에 붙으면 쏘지 못합니다. 앞쪽은 장갑 5에 폭발 피해를 받지 않고, 뒤쪽의 주황색으로 빛나는 방열판(장갑 3)이 약점입니다.",
+    "parts": [
+      {
+        "id": "body",
+        "name": "포탑 본체",
+        "hp": 2100,
+        "armor": 5,
+        "durability": 100,
+        "exdr": 0,
+        "toMain": 100,
+        "overflowCap": true,
+        "effect": "kill",
+        "tip": "포탑 옆이나 위를 맞히세요. 장갑 5라 관통 5 이상만 피해를 줍니다.",
+        "sourcePart": "Main",
+        "mainOnly": true
+      },
+      {
+        "id": "front",
+        "name": "포탑 정면",
+        "hp": 2100,
+        "armor": 5,
+        "durability": 100,
+        "exdr": 100,
+        "toMain": 100,
+        "overflowCap": true,
+        "effect": "kill",
+        "tip": "포탑 앞면입니다. 본체 체력을 함께 쓰지만 폭발 피해는 들어가지 않습니다.",
+        "sourcePart": "Turret Front",
+        "mainOnly": true
+      },
+      {
+        "id": "heatsink",
+        "name": "후방 방열판",
+        "hp": 750,
+        "armor": 3,
+        "durability": 100,
+        "exdr": 0,
+        "toMain": 200,
+        "overflowCap": true,
+        "effect": "kill",
+        "tip": "포탑 뒤쪽의 주황색 방열판입니다. 장갑 3이라 관통 3 무기로도 부술 수 있고, 피해의 2배가 본체로 들어가며 파괴하면 포탑이 무너집니다.",
+        "sourcePart": "Heatsink"
+      }
+    ]
+  },
   {
     "id": "aa-emplacement",
     "name": "대공 거치포",

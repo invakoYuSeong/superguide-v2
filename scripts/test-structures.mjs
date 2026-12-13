@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { structures, demolitionProfiles, WIDE_BLASTS } from '../dist/data/demolition-data.js';
-import { enemies, weaponProfiles } from '../dist/data/combat-data.js';
+import { enemies, weaponProfiles, DEMOLITION_ONLY } from '../dist/data/combat-data.js';
+import { additionalEnemies } from '../dist/data/combat-enemies-additional.js';
 import { enemySizes, enemySizeEvidence, unmappedEnemySizes } from '../dist/data/enemy-sizes.js';
 import { pickerStructureImages, pickerEnemyImages } from '../dist/data/selector-images.js';
 import { solveDemolition, healthDamage } from '../dist/core/demolition.js';
@@ -85,7 +86,7 @@ for (const id of ['stalker-lair', 'infested-tower', 'spore-lung', 'bio-processor
 // is not from the wiki) or the game's destruction settings give it (thresholdSource 'game', HD2 project 2026-11-29).
 const alternateRoutes = structures.flatMap(structure => structure.routes.filter(route => route.thresholdSource !== undefined).map(route => [structure, route]));
 ok(alternateRoutes.every(([, route]) => ['user', 'game'].includes(route.thresholdSource) && Number.isFinite(route.threshold)), 'thresholdSource is "user" or "game", on a number');
-assert.deepEqual(alternateRoutes.map(([structure, route]) => `${structure.id}/${route.id}=${route.threshold}`), ['transmission-network/tower=30', 'lightning-spire/spire=30', 'dark-fluid-cell/cell=20', 'void-blossom/flower=20'], 'thresholds not from the wiki (game 30 for the Lightning Spire over 20 on the wiki, user decision 2026-12-01)');
+assert.deepEqual(alternateRoutes.map(([structure, route]) => `${structure.id}/${route.id}=${route.threshold}`), ['ammo-stockpile/stockpile=50', 'dropship-base/body=40', 'transmission-network/tower=30', 'transmission-network/dish=10', 'lightning-spire/spire=30', 'dark-fluid-cell/cell=20', 'void-blossom/flower=20'], 'thresholds not from the wiki (game 30 for the Lightning Spire over 20 on the wiki, user decision 2026-12-01)');
 for (const [structure, route] of alternateRoutes) {
   if (route.thresholdSource === 'user') ok(structure.page && structure.note?.includes(`철거력 ${route.threshold}은 위키 수치가 아니라`), `${structure.id}: note says the threshold ${route.threshold} is not from the wiki`);
   const passes = Object.values(demolitionProfiles).flatMap(profile => profile.modes.map(mode => solveDemolition(structure, profile, mode, { jammerDisabled: true })));
@@ -141,6 +142,10 @@ ok(hit(875) === 0 && hit(500) === 0 && hit(1000) === 1000 && hit(1100) === 1800,
 
 // --- Picker icons ------------------------------------------------------------------------
 for (const structure of structures) {
+  // A structure with its own pictures (enemy-page render, photo) has its icon checked with them below.
+  if (structure.icon) { ok(!pickerStructureImages[structure.id], `${structure.id}: one icon`); continue; }
+  // No game icon or model found for it yet (2026-12-13): the tile shows its name only.
+  if (structure.id === 'ammo-stockpile') { ok(!pickerStructureImages[structure.id], `${structure.id}: no icon yet`); continue; }
   const image = pickerStructureImages[structure.id];
   // Or the game's own UI texture, traced (scripts/tools/structure-icons.py, user decision 2026-12-07).
   ok(image?.src && (image.kind === 'game' ? image.src.endsWith('.svg') : new URL(image.source).hostname === 'helldivers.wiki.gg'), `${structure.id}: icon from the wiki or the game`);
@@ -150,24 +155,29 @@ for (const structure of structures) {
 }
 
 // --- Automaton defences moved to the enemy page (2026-11-09) ----------------------------
-// The emplacements, the Bunker Turret and the parked Air Base dropship are solved
-// as enemies. Their Anatomy is read from the same saved pages (scripts/anatomy-source.mjs)
-// and checked number by number in test-anatomy.mjs.
+// The emplacements, the Bunker Turret and the parked Air Base dropship were solved as enemies; the emplacements and the
+// dropship are demolition structures again (user decision 2026-12-13), their enemy records kept for the renders and
+// Anatomy they share, off the enemy list. Their Anatomy is read from the same saved pages
+// (scripts/anatomy-source.mjs) and checked number by number in test-anatomy.mjs.
 const anatomy = await anatomySnapshot();
 const moved = { 'aa-emplacement': 'Anti-Air Emplacement', 'mortar-emplacement': 'Mortar Emplacement', 'bunker-turret': 'Bunker Turret', 'dropship-base': 'Sabotage Air Base' };
 const antiTank = weaponProfiles['expendable-at'].modes[0];
 const ap3 = weaponProfiles['machine-gun'].modes[0];
 ok(antiTank.ap === 6 && ap3.ap === 3, 'reference attacks: EAT-17 (AP 6) and MG-43 (AP 3)');
 for (const [id, title] of Object.entries(moved)) {
-  const enemy = enemies.find(item => item.id === id);
+  const back = DEMOLITION_ONLY.has(id), enemy = back ? additionalEnemies.find(item => item.id === id) : enemies.find(item => item.id === id);
   const page = pages[title];
-  ok(!byId.has(id) && !pickerStructureImages[id], `${id}: no longer a demolition structure`);
+  if (back) {
+    const structure = byId.get(id);
+    ok(structure && !enemies.some(item => item.id === id), `${id}: a demolition structure, off the enemy list`);
+    ok(structure.health.hp === enemy.main.hp && structure.health.armor === enemy.main.armor && structure.revision === enemy.sourceRevision, `${id}: health and wiki revision as its enemy record`);
+  } else ok(!byId.has(id) && !pickerStructureImages[id], `${id}: no longer a demolition structure`);
   ok(enemy?.faction === '오토마톤', `${id}: an Automaton enemy`);
   ok(enemy.source === `https://helldivers.wiki.gg/wiki/${title.replaceAll(' ', '_')}` && enemy.sourceRevision === page.revision, `${id}: cites "${title}" revision ${page.revision}`);
   // Either snapshot may hold the page (an enemy Anatomy refetch can pick it up); test-anatomy.mjs compares the rows.
   const saved = anatomy.pages[title];
   ok(saved?.rows.length && enemy.anatomyRevision === saved.revision, `${id}: Anatomy rows of "${title}" revision ${saved?.revision}`);
-  ok((enemySizes[id] === null && typeof unmappedEnemySizes[id] === 'string') || (enemySizes[id] && enemySizeEvidence[id]?.gameSize === enemySizes[id]), `${id}: no wiki size category, so the game data's size or explicitly unmapped`);
+  if (!back) ok((enemySizes[id] === null && typeof unmappedEnemySizes[id] === 'string') || (enemySizes[id] && enemySizeEvidence[id]?.gameSize === enemySizes[id]), `${id}: no wiki size category, so the game data's size or explicitly unmapped`);
   // Every one of these pages says any anti-tank weapon destroys it in one shot.
   const { best } = solveMatchup(enemy, antiTank);
   ok(best?.hits === 1 && best.outcome === 'kill', `${id}: one anti-tank shot destroys it, as the wiki says`);
@@ -180,7 +190,7 @@ for (const [id, title] of Object.entries(moved)) {
 }
 // AP 3 gets through only the rear heatsink (armor 3), never the armor-4 body.
 for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
-  const { rows } = solveMatchup(enemies.find(item => item.id === id), ap3);
+  const { rows } = solveMatchup([...enemies, ...additionalEnemies].find(item => item.id === id), ap3);
   const route = part => rows.find(row => row.target.id === part);
   ok(route('body').hits == null && route('heatsink').hits > 0 && route('heatsink').outcome === 'kill', `${id}: AP 3 kills it only through the heatsink`);
 }
@@ -201,13 +211,17 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
 {
   const { structureRenders, structureThumbs } = await import('../dist/data/structure-renders.js');
   const { access } = await import('node:fs/promises');
-  for (const [id, models] of Object.entries(structureRenders)) {
+  // Structures that keep their pictures themselves (the enemy page's renders, a photo; 2026-12-13).
+  const own = Object.fromEntries(structures.filter(item => item.pictures).map(item => [item.id, [[item.id, item.pictures]]]));
+  for (const [id, models] of Object.entries({ ...structureRenders, ...own })) {
     ok(byId.has(id), `pictures for ${id}: a demolition structure`);
     for (const [model, shots] of models) for (const [view, src] of shots) ok(await access(new URL(`../dist/${src.replace(/^\.\//, '')}`, import.meta.url)).then(() => true, () => false), `${id} ${model} ${view}: missing ${src}`);
   }
-  // A structure waiting for its model from the HD2 project shows its icon until the pictures come (none now).
-  const AWAITING_PICTURES = new Set([]);
-  ok(structures.every(item => structureRenders[item.id] || AWAITING_PICTURES.has(item.id)), 'every structure has pictures');
+  for (const item of structures.filter(item => item.pictures)) for (const src of [item.icon.src, item.thumb[0]]) ok(await access(new URL(`../dist/${src.replace(/^\.\//, '')}`, import.meta.url)).then(() => true, () => false), `${item.id}: missing ${src}`);
+  // A structure waiting for its model from the HD2 project shows its icon until the pictures come (the ammunition
+  // stockpile: no model found, 2026-12-13).
+  const AWAITING_PICTURES = new Set(['ammo-stockpile']);
+  ok(structures.every(item => structureRenders[item.id] || item.pictures || AWAITING_PICTURES.has(item.id)), 'every structure has pictures');
   ok([...AWAITING_PICTURES].every(id => !structureRenders[id]), 'a structure off the waiting list once its pictures come');
   const view = await readFile(new URL('../dist/ui/views/demolition.js', import.meta.url), 'utf8');
   ok(Object.keys(structureRenders).every(id => structureThumbs[id]), 'every structure with pictures has a thumbnail');

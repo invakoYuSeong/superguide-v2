@@ -64,6 +64,9 @@ notes = json.loads((source / "시설아이콘.json").read_text(encoding="utf-8")
 # Icons asked of the HD2 project and not made yet keep the site's picture until they come (2026-12-09: the Fleet
 # Carrier, the Automaton symbol until then).
 PENDING = set()
+# Icons the user picked after the HD2 list was made, traced from the game texture straight into the site; a rerun keeps
+# them (2026-12-13: the Cooling Tower takes the side objective's own icon, texture 0x3e5ade3ba27a2eb1).
+KEEP = {"cooling-tower"}
 if set(notes) - set(COLOURS) or set(COLOURS) - set(notes) - PENDING:
     sys.exit(f"icons differ from the list: {sorted(set(notes) ^ set(COLOURS))}")
 
@@ -71,8 +74,8 @@ data_file = root / "dist" / "data" / "structure-images.js"
 text = data_file.read_bytes().decode("utf-8")
 pickers = root / "dist" / "assets" / "pickers"
 for id, colour in COLOURS.items():
-    if id not in notes:
-        print(f"{id}: no game icon yet, kept")
+    if id not in notes or id in KEEP:
+        print(f"{id}: no game icon yet, kept" if id not in notes else f"{id}: kept (picked by the user)")
         continue
     note = notes[id]
     svg = (source / note["svg"]).read_text(encoding="utf-8")
