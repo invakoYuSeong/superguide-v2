@@ -387,6 +387,15 @@ export function playerDetails(weapon, box) {
   if (weapon.id === 'accelerator-rifle') playerNotes.push('충전해도 피해가 같아 적 대응에서는 한 가지 사격으로 계산합니다.');
   else if (weapon.charge) playerNotes.push('충전 없이 쐈을 때와 완전히 충전했을 때를 따로 계산합니다. 두 피해를 합산하지 않습니다.');
   if (weapon.id === 'double-edge-sickle') playerNotes.push('열에 따라 피해와 관통이 달라집니다. 최고 관통 단계로 바뀌는 시점이 자료마다 달라 처치 탄수 계산은 보류했습니다.');
+  // Field tips for values the wiki and the game sheets do not give (user request 2026-12-14): a sentence each, no stat
+  // field (the Hive's targeting, the Lasgun's Personal Shield blast, the Crysknife's gas). The Shear's and the Lasgun's
+  // cooling moved to the '냉각까지' cell (user request 2026-12-14).
+  const FIELD_TIPS = {
+    hive: ["터지면 반경 40m 안에서 표적 후보를 최대 16개까지 모아 미사일을 나눠 쏩니다. 한 번 노린 적은 다시 노릴 확률이 줄어 미사일이 여러 적에게 퍼집니다. 40m는 표적을 찾는 거리이고, 미사일은 그보다 멀리 쫓아갈 수 있습니다."],
+    lasgun: ["개인 방어막에 맞으면 피해 1,000·관통 6·반경 12m의 큰 폭발이 일어납니다. 개인 방어막을 두른 동료 쪽으로는 쏘지 마세요."],
+    crysknife: ["찌르면 가스(피해 25, 관통 6)가 퍼집니다. 가스는 6초, 가스에 의한 혼란은 5초 동안 이어집니다."],
+  };
+  playerNotes.push(...(FIELD_TIPS[weapon.id] ?? []));
   if (weapon.id === 'thermite') playerNotes.push('달라붙은 뒤 타는 피해는 폭발과 별도로 본체 체력에 더합니다.');
   if (weapon.linkedAttacks.length) playerNotes.push(({
     arbitrator: '주 총열과 하부 산탄총을 전환해 사용합니다. 두 공격의 피해는 합산하지 않습니다.',
