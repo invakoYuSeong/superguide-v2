@@ -28,26 +28,13 @@ if (gamePlanets.build !== game.build) throw new Error('game_planets_ko.json and 
 const pageKey = text => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const planetPage = new Map((wiki.planetPages ?? []).map(title => [pageKey(title), title]));
 const wikiUrl = page => `https://helldivers.wiki.gg/wiki/${page.replaceAll(' ', '_')}`;
-// Each planet's sector (the game's Korean, without its ' 지역') and front (user request 2026-12-14): the galaxy map cut
-// into three equal parts around Super Earth, one for each enemy, and a sector goes by the middle of its planets. In
-// the API's map coordinates (y down) the Illuminate hold the part from -150 to -30 degrees, the Terminids -30 to 90
-// and the Automatons 90 to 210; every planet an enemy held when the war began lies in its own part (checked below).
-const sectorPlanets = new Map();
-for (const planet of galaxy.planets) sectorPlanets.set(planet.sector, [...sectorPlanets.get(planet.sector) ?? [], planet]);
-const frontOf = new Map([...sectorPlanets].map(([sector, list]) => {
-  const x = list.reduce((sum, planet) => sum + planet.x, 0), y = list.reduce((sum, planet) => sum + planet.y, 0);
-  const angle = Math.atan2(y, x) * 180 / Math.PI;
-  return [sector, angle >= -150 && angle < -30 ? 'illuminate' : angle >= -30 && angle < 90 ? 'terminid' : 'automaton'];
-}));
-const OWNER_FRONT = { Terminids: 'terminid', Automaton: 'automaton', Illuminate: 'illuminate' };
-const offFront = galaxy.planets.filter(planet => OWNER_FRONT[planet.initialOwner] && OWNER_FRONT[planet.initialOwner] !== frontOf.get(planet.sector));
-if (offFront.length) throw new Error(`planets outside their first owner's front: ${offFront.map(planet => `${planet.name} (${planet.sector})`).join(', ')}`);
+// Each planet's sector (user request 2026-12-14): the game's Korean, without its ' 지역'.
 const galaxyByName = new Map(galaxy.planets.map(planet => [planet.name, planet]));
 const sectorOf = name => {
   const { sector } = galaxyByName.get(name);
   const korean = game.strings.sectors[`${sector.toUpperCase()} SECTOR`];
   if (!korean?.endsWith(' 지역')) throw new Error(`${sector} Sector: no game Korean name ending in ' 지역' (run build-game-names.mjs)`);
-  return { sector: korean.slice(0, -3), sectorEn: sector, front: frontOf.get(sector) };
+  return { sector: korean.slice(0, -3), sectorEn: sector };
 };
 const ko = key => {
   const value = game.strings.planets[key];
