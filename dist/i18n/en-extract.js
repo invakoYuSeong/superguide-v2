@@ -31,7 +31,7 @@ export const fromPlanets = ({ conditions, gloomLevels, specialEffects, operation
     .concat(eventKinds, eventKinds.flatMap(kind => kind.lines.map((line, i) => ({ name: line, en: kind.linesEn[i] }))))
     .concat([...conditions, ...operationModifiers].flatMap(item => [...(item.detail ?? []).map((line, i) => ({ name: line, en: item.detailEn[i] })), ...(item.tips ?? []).map((line, i) => ({ name: line, en: item.tipsEn[i] }))]))
     .concat(biomes.filter(biome => biome.archetypeName).map(biome => ({ name: biome.archetypeName, en: biome.archetype })), biomes)
-    .concat(biomes.filter(biome => biome.description).map(biome => ({ name: biome.description, en: biome.descriptionEn })), biomes.flatMap(biome => biome.planets))
+    .concat(biomes.filter(biome => biome.description).map(biome => ({ name: biome.description, en: biome.descriptionEn })), biomes.flatMap(biome => biome.planets), biomes.flatMap(biome => biome.planets.map(planet => ({ name: planet.sector, en: planet.sectorEn }))))
     .concat(statusEffects.filter(item => item.name), statusEffects.flatMap(item => item.detail.map((line, i) => ({ name: line, en: item.detailEn[i] }))))
     .concat(hazards, hazards.flatMap(item => [...item.detail.map((line, i) => ({ name: line, en: item.detailEn[i] })), ...(item.tips ?? []).map((line, i) => ({ name: line, en: item.tipsEn[i] }))]))
 );

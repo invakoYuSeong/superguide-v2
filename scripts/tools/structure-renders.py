@@ -122,7 +122,9 @@ EXTRA_MODELS = {"warp-gate": ["il_spawner_fx.glb"], "warp-ship": ["il_encounter_
 # view, the Shrieker Nest's and the Spore Spewer's from their spawners' back.
 THUMB_FROM = {"stalker-lair": "bug_spawner_stalker_q34", "shrieker-nest": "bug_spawner_shrieker_back", "spore-spewer": "bug_fog_generator_back",
               # The Disruptor battery keeps its far side's quarter view (user request 2026-12-08).
-              "disruptor-psu": "il_scrambler_battery_q34_left"}
+              "disruptor-psu": "il_scrambler_battery_q34_left",
+              # The Monolith's from the front (user request 2026-12-14).
+              "monolith": "il_monolith_fx_front"}
 # Pictures of another model than the 3D one (user request 2026-12-08): the Shrieker Nest as its nest build d.
 PICTURES_OF = {"shrieker-nest": ["bug_spawner_shrieker_nest_d.glb"]}
 # The Cargo Container (closed and open): only the quarter view, no view tabs (user request 2026-12-08).

@@ -16,6 +16,7 @@ import { stratagemIcons } from '../dist/data/stratagem-icons.js';
 import { validateSvg } from './svg-safety.mjs';
 import { combatImages } from '../dist/data/combat-images.js';
 import { pickerEnemyImages, pickerStructureImages } from '../dist/data/selector-images.js';
+import { enemyListThumbs } from '../dist/data/enemy-list-thumbs.js';
 import { solveMatchup, hitDamage, blastFalloff } from '../dist/core/combat.js';
 import { ignitionThresholds, ignitionOf, IGNITION_DEFAULT } from '../dist/data/enemy-ignition.js';
 import { enemyGameStats } from '../dist/data/game-catalog.js';
@@ -60,6 +61,14 @@ for (const photo of photos) for (const src of [photo.src, photo.thumbnail].filte
   if (anatomy[src]) ok(sha256(await readFile(new URL(src.replace(/^\.\//, ''), dist))) === anatomy[src].sha256, `${src}: WebP matches manifest`);
 }
 for (const image of [...Object.values(pickerEnemyImages), ...Object.values(pickerStructureImages)]) if (image?.src) ok(await exists(image.src), `missing portrait ${image.src}`);
+// The small list portraits (enemy-list-thumbs.js): one for every enemy portrait, made from its current file
+// (run scripts/tools/enemy-list-thumbs.py again when a portrait changes).
+for (const [id, image] of Object.entries(pickerEnemyImages).filter(([, image]) => image?.src)) {
+  const thumb = enemyListThumbs[id];
+  ok(thumb && await exists(thumb.src) && thumb.width <= 120 && thumb.height <= 96, `${id}: no small list portrait (run scripts/tools/enemy-list-thumbs.py)`);
+  ok(thumb.sourceSha256 === sha256(await readFile(new URL(image.src.replace(/^\.\//, ''), dist))), `${id}: the small list portrait is older than its portrait (run scripts/tools/enemy-list-thumbs.py)`);
+}
+ok(Object.keys(enemyListThumbs).every(id => pickerEnemyImages[id]?.src), 'every small list portrait belongs to an enemy portrait');
 // The enemy page's large view of the 2D renders (enemy-render-images.js renderGallery).
 {
   const { renderGallery } = await import('../dist/data/enemy-render-images.js');

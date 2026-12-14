@@ -38,6 +38,9 @@ const boosters = Object.values((await source('booster_korean.json')).boosters);
 const objectives = Object.values((await source('structure_objectives.json')).structures).flat();
 const planet = await source('planet_korean.json');
 const targets = await source('game_name_targets.json');
+// Sectors of the playable galaxy map planets, as the game writes them ('ALTUS SECTOR'; the planet tab's clock speed list).
+const excludedPlanets = new Set(planet.excludedPlanets.map(entry => entry.name));
+const sectors = [...new Set((await source('galaxy_planets.json')).planets.filter(entry => !excludedPlanets.has(entry.name)).map(entry => `${entry.sector.toUpperCase()} SECTOR`))].sort();
 const planetEntries = [...planet.conditions, ...planet.gloom, ...planet.special, ...planet.modifiers, ...planet.events];
 const wanted = {
   shipModules: shipModules.map(module => module.en),
@@ -45,6 +48,7 @@ const wanted = {
   objectives: [...new Set(objectives.map(entry => entry.game))],
   planets: [...new Set([...planetEntries.flatMap(entry => [entry.name, entry.description]), ...(planet.hazards ?? []).map(entry => entry.name).filter(Boolean), ...(planet.eventKinds ?? []).flatMap(kind => kind.lines)])],
   status: planet.status.map(entry => entry.name).filter(Boolean),
+  sectors,
   difficulties: DIFFICULTIES,
   names: [...new Set(Object.entries(targets).filter(([key]) => key !== 'note').flatMap(([, group]) => Object.values(group).map(entry => entry.game)))],
 };

@@ -8,6 +8,7 @@ import { personalProfiles, personalUnsupported } from '../../core/personal-comba
 import { personalWeapons } from '../../data/personal-weapons.js';
 import { weaponImages } from '../../data/weapon-images.js';
 import { pickerEnemyImages } from '../../data/selector-images.js';
+import { enemyListThumbs } from '../../data/enemy-list-thumbs.js';
 import { renderGallery, renderMoreModels } from '../../data/enemy-render-images.js';
 import { modelTabName } from './enemy-model-names.js';
 import { stratagemIcons } from '../../data/stratagem-icons.js';
@@ -16,6 +17,7 @@ import { ignitionOf } from '../../data/enemy-ignition.js';
 import { enemyGameStats, helldiverStats } from '../../data/game-catalog.js';
 import { difficultyIcons } from '../../data/difficulty-icons.js';
 import { factionGuides } from '../../data/faction-data.js';
+import { subfactionIcons } from '../../data/subfaction-icons.js';
 import { stratagems, stratagemById, isCarried } from '../../core/catalog.js';
 import { solveMatchup, withHitAssumption, spearCannotLock, partPool, isFatal, FATAL, explosionsOf, ROUTE_DISTANCES } from '../../core/combat.js';
 import { blastZoneIds } from '../../data/blast-zone-ids.js';
@@ -32,6 +34,28 @@ import { displayName } from '../gear-shared.js';
 import { modeIcon } from '../mode-icons.js';
 
 const FACTIONS = ['테르미니드', '오토마톤', '일루미닛'];
+// The faction's and the subfaction's wiki icons before their names (user request 2026-12-14), tinted as on the faction
+// tab. A url() inside a custom property resolves against the stylesheet, so pass an absolute URL.
+// The '장갑' stat's note where the highest armor is a shield or a tougher shell than the body (user request
+// 2026-12-14), from the parts' armor and the enemy pages.
+const ARMOR_NOTES = {
+  'incendiary-mg-devastator': L('가장 높은 장갑 5는 방패입니다. 방패는 부술 수 없고 탄도 무기로는 피해를 주지 못합니다. 방패를 빼면 몸에서 가장 단단한 곳은 흉부 장갑(장갑 3)입니다.',
+    'The highest armor, 5, is the shield. It cannot be destroyed, and ballistic weapons do it no damage. Apart from the shield, the toughest part of the body is the chest armor (armor 3).'),
+  'conflagration-devastator': L('가장 높은 장갑 4는 방패입니다. 방패는 체력 800으로 부술 수 있습니다. 방패를 빼면 몸에서 가장 단단한 곳은 흉부 장갑(장갑 3)입니다.',
+    'The highest armor, 4, is the shield, which has 800 health and can be destroyed. Apart from the shield, the toughest part of the body is the chest armor (armor 3).'),
+  'hive-guard': L('본체는 장갑 2지만 머리 장갑과 앞다리 족판은 장갑 3입니다. 총에 맞으면 앞다리를 모아 웅크려 이 단단한 부위로 앞을 막습니다.',
+    'The body is armor 2, but the head armor and the front leg plates are armor 3. When shot it draws its front legs in and crouches, covering its front with these hard parts.'),
+  'rupture-warrior': L('본체는 장갑 1이지만 일반 워리어와 달리 머리와 앞발이 장갑 3인 단단한 외피입니다.',
+    'The body is armor 1, but unlike the plain Warrior its head and claws are a hard shell of armor 3.'),
+  'rupture-charger': L('본체는 장갑 4이고, 머리와 앞다리 정면 족판이 다른 차저보다 높은 장갑 5입니다. 앞다리 옆면 장갑은 4 그대로입니다.',
+    'The body is armor 4, and the head and the front leg plates are armor 5, higher than other Chargers. The side armor of the front legs stays at 4.'),
+  'rupture-spewer': L('본체는 장갑 2지만 머리 장갑과 앞다리가 장갑 3이라, 약점인 머리를 뚫으려면 관통 3이 필요합니다.',
+    'The body is armor 2, but the head armor and the front legs are armor 3, so the head, its weak spot, needs armor penetration 3.'),
+  crusher: L('가장 높은 장갑 4는 머리를 덮은 헬멧입니다. 나머지 부위는 모두 장갑 1이고, 헬멧은 체력 300이라 관통 4 이상 무기로 1~2발에 깨지며 그 아래 머리는 장갑 1입니다.',
+    'The highest armor, 4, is the helmet over its head. Every other part is armor 1; the helmet has 300 health, so armor penetration 4 or more breaks it in one or two shots, and the head under it is armor 1.'),
+};
+const FACTION_IDS = { '테르미니드': 'terminid', '오토마톤': 'automaton', '일루미닛': 'illuminate' };
+const factionIcon = (id, tint = id) => subfactionIcons[id] ? html`<span class="subfaction-icon" data-tint="${tint}" style="--icon:url('${new URL(subfactionIcons[id].src, location.href).href}')" aria-hidden="true"></span>` : '';
 const DEFAULT_ENEMY = 'charger';
 // Support weapons, and the stratagems listed as not calculated (the carried charges, user request 2026-12-09).
 const supportWeapons = stratagems.filter(item => (isCarried(item) && weaponProfiles[item.id]) || unsupportedWeapons[item.id]);
@@ -182,8 +206,9 @@ function rankWeapons(enemy, shieldCleared, group = state.group) {
 }
 
 // --- Pieces -------------------------------------------------------------------------
-const portrait = (enemy, cls = '', eager = false) => {
-  const image = pickerEnemyImages[enemy.id];
+// The list takes the small portrait (enemy-list-thumbs.js, user request 2026-12-14); the panel the full one.
+const portrait = (enemy, cls = '', eager = false, small = false) => {
+  const image = (small && enemyListThumbs[enemy.id]) || pickerEnemyImages[enemy.id];
   return image?.src ? html`<img class="${cls}" src="${image.src}" alt="" width="${image.width}" height="${image.height}" loading="${eager ? 'eager' : 'lazy'}" decoding="async">` : html`<span class="${cls}"></span>`;
 };
 // A very tall or very long picture (the Throwing Knife, the Stun Lance) lies diagonally in the small square, where it
@@ -199,8 +224,8 @@ function renderPicker() {
   if (q) list = search(list, q, enemy => ({ names: [enemy.name, T(enemy.name), enemy.id.replaceAll('-', ' ')], text: [enemy.faction, T(enemy.faction)] }));
   const groups = q ? [[L('검색 결과', 'Results'), list]] : FACTIONS.map(faction => [faction, list.filter(enemy => enemy.faction === faction)]).filter(([, items]) => items.length);
   render($('#enemy-list', root), groups.length && list.length ? groups.map(([name, items]) => html`
-    <div class="picker-group" data-faction="${name}">${name} · ${items.length}</div>
-    ${items.map(enemy => html`<button class="picker-item" type="button" data-enemy="${enemy.id}" aria-current="${enemy.id === state.enemy}">${portrait(enemy)}<span>${enemy.name}${sizeTag(enemy)}${enemy.id.startsWith('voteless-') ? html`<small>${L('체형별 수치 · 공통 이미지', 'Stats per build · shared image')}</small>` : ''}</span></button>`)}`)
+    <div class="picker-group" data-faction="${name}">${factionIcon(FACTION_IDS[name])}${name} · ${items.length}</div>
+    ${items.map(enemy => html`<button class="picker-item" type="button" data-enemy="${enemy.id}" aria-current="${enemy.id === state.enemy}">${portrait(enemy, '', false, true)}<span>${enemy.name}${sizeTag(enemy)}${enemy.id.startsWith('voteless-') ? html`<small>${L('체형별 수치 · 공통 이미지', 'Stats per build · shared image')}</small>` : ''}</span></button>`)}`)
     : html`<p class="empty" style="padding:24px 8px">${L('찾는 적이 없습니다.', 'No enemy found.')}</p>`);
   for (const button of $$('[data-faction-filter]', root)) button.setAttribute('aria-pressed', String(button.dataset.factionFilter === state.faction));
   $('.picker', root).classList.toggle('collapsed', !state.pickerOpen);
@@ -282,8 +307,10 @@ function hero(enemy) {
   const info = enemyPages[enemy.id];
   const sub = info?.subfaction && factionGuides.find(guide => guide.id === info.subfaction), game = enemyGameStats[enemy.id];
   const vitals = [
-    // Main health and armor, ignition and stun thresholds stay in the data only (user request 2026-12-03), and a value
-    // not verified is left out rather than shown as such.
+    // Main health, and the highest armor of the main body and its parts (user request 2026-12-14). Ignition and stun
+    // thresholds stay in the data only (user request 2026-12-03), and a value not verified is left out rather than
+    // shown as such.
+    [L('체력', 'Health'), num(m.hp)], [ARMOR_NOTES[enemy.id] ? tipLabel(L('장갑', 'Armor'), ARMOR_NOTES[enemy.id]) : L('장갑', 'Armor'), num(Math.max(m.armor, ...enemy.parts.map(part => part.armor)))],
     [L('내구도', 'Durability'), pct(m.durability)], [L('폭발 저항', 'Explosive resistance'), pct(m.exdr)],
     ...(m.constitution ? [[L('출혈 체력', 'Bleed-out health'), num(m.constitution)]] : []),
     // Fire resistance: the wiki infobox, or a game measurement where it has none (scripts/enemy-fire-measured.mjs).
@@ -298,7 +325,7 @@ function hero(enemy) {
   const zoom = renderGallery[enemy.id]?.length ? html`<button class="icon-button hero-zoom" type="button" data-render-gallery aria-label="${L('썸네일 이미지 크게 보기', 'View the picture large')}" title="${L('썸네일 이미지 크게 보기', 'View the picture large')}">${icon('expand', 16)}</button>` : '';
   return html`<section class="panel enemy-hero" data-faction="${enemy.faction}">
     ${zoom}${portrait(enemy, '', true)}
-    <div><span class="faction-tag">${enemy.faction}${sub ? html` · ${sub.name}` : ''}</span>${sizeTag(enemy)}<h1>${enemy.name}</h1>
+    <div><span class="faction-tag">${factionIcon(FACTION_IDS[enemy.faction])}${enemy.faction}${sub ? html` · ${factionIcon(sub.id, sub.side)}${sub.name}` : ''}</span>${sizeTag(enemy)}<h1>${enemy.name}</h1>
       <div class="vitals">${vitals.map(([label, value]) => html`<span>${label}<b>${value}</b></span>`)}</div>
       <p class="note">${enemy.note}</p>
       <p class="sources">${external(enemy.source, L('위키 항목', 'Wiki page'))}</p>

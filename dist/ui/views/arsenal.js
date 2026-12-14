@@ -20,7 +20,7 @@ const UNIT_EN = { '발': '', '회': '', '개': '', '초': 's' };
 // Grenadier Battlement fires the Grenade Launcher's round, the other two their game data sheet round (ballistics.js).
 const DETAIL_RECORDS = { 'hmg-emplacement': { standard: 'E/MG-101_P' }, 'at-emplacement': { standard: 'E/AT-12_P' }, 'grenadier-battlement': { standard: 'GL-21_P' } };
 import { warbondChip } from '../warbond-chip.js';
-import { bindTips, tipLabel, heatSwapCaption } from '../tips.js';
+import { bindTips, tipLabel, heatSwapCaption, coolLabel } from '../tips.js';
 import { recoilStats, gameErgonomics } from '../recoil-shared.js';
 import { chip, placed, chipRow, lowErgonomicsChip } from '../chips.js';
 import { HOLE_CONDITIONS, HOLE_TAGS, stratagemHoleTier } from '../hole-tags.js';
@@ -340,6 +340,12 @@ function spreadBlock(item) {
 }
 
 // Durable damage, magazine and spare ammo from the datamine (see data-support.js).
+// Time to cool down after firing up to the overheat point (stratagem-stats.js coolSeconds; user request 2026-12-14),
+// after '과열까지' wherever that cell is (the Laser Sentry's is an extra stat).
+const coolCell = item => {
+  const cool = stratagemStats[item.id]?.heat?.coolSeconds;
+  return cool != null ? statCell({ label: coolLabel(), text: num(cool), unit: L('초', 's') }) : '';
+};
 function ammoCells(item) {
   const heat = stratagemStats[item.id]?.heat;
   const cell = (label, text, unit, caption) => html`<div><dt>${label}</dt><dd>${text}${unit ? html`<small>${unit}</small>` : ''}</dd>${caption ? html`<div class="caption">${caption}</div>` : ''}</div>`;
@@ -710,7 +716,7 @@ const statGrid = (item, effects = [], expanded = false) => {
   if (FEAR_SLOW.has(item.id) && !item.extraStats?.some(cell => cell.label === '입자 피해')) direct.label = tipLabel(direct.label, FEAR_SLOW_NOTE());
   // Direct, durable, then blast damage (user request 2026-11-26). A bomb with no hit at all (noDirect: Stone Burner,
   // Hellbombs) leaves the direct cell out (user request 2026-12-11).
-  return html`<dl class="detail-grid">${absent(direct) || item.noDirect ? '' : statCell(direct)}${durable}${absent(blast) ? '' : statCell(blast)}${absent(ap) ? '' : statCell(ap)}${extra('damage')}${unverifiedArea || item.noReach ? '' : statCell(reach)}${extra('reach')}${turretCells(item)}${ammo}${extra('ammo')}${rateCell(item)}${reloadCell(item)}${sentryCells.map(statCell)}${timeCells.map(statCell)}${bodyCells.map(statCell)}${handling.map(statCell)}${effects}</dl>`;
+  return html`<dl class="detail-grid">${absent(direct) || item.noDirect ? '' : statCell(direct)}${durable}${absent(blast) ? '' : statCell(blast)}${absent(ap) ? '' : statCell(ap)}${extra('damage')}${unverifiedArea || item.noReach ? '' : statCell(reach)}${extra('reach')}${turretCells(item)}${ammo}${extra('ammo')}${coolCell(item)}${rateCell(item)}${reloadCell(item)}${sentryCells.map(statCell)}${timeCells.map(statCell)}${bodyCells.map(statCell)}${handling.map(statCell)}${effects}</dl>`;
 };
 
 // Weapons whose shot grows with the charge rather than switching modes (user request 2026-11-25): no mode tabs; the

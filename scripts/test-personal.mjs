@@ -243,6 +243,18 @@ const sheetLasgun = JSON.parse(await readFile(new URL('db/source/game_sheets/wea
 eq([sheetLasgun.빔.펄스_빔_수, GAME_VALUES.lasgun.beams, mode('lasgun').unit], [1, 1, '발']);
 eq([mode('lasgun').standard, mode('lasgun').durable, mode('lasgun').ap, weaponOf('lasgun').rpm, weaponOf('lasgun').heatCapacity.shots],
   [sheetLasgun.빔.피해.피해, sheetLasgun.빔.피해.내구_피해, sheetLasgun.빔.피해.관통[0], sheetLasgun.빔.분당_발사, sheetLasgun.열.과열까지_발사]);
+// '냉각까지' (user request 2026-12-14): every heat weapon has it, the Lasgun's from the game sheet (its overheated cooling
+// too), and the Shear's hand-entered tab values match the attachment table's heat sinks (100 heat at their cooling).
+{
+  const heatWeapons = personalWeapons.filter(w => w.heatCapacity?.seconds != null || w.heatCapacity?.shots != null);
+  ok(heatWeapons.length >= 9 && heatWeapons.every(w => w.cooling?.seconds > 0), 'every heat weapon has its time to cool down');
+  eq(weaponOf('lasgun').cooling, { seconds: Math.round(sheetLasgun.열.과열_온도 / sheetLasgun.열.초당_냉각 * 10) / 10, overheated: Math.round(sheetLasgun.열.과열_온도 / sheetLasgun.열.과열중_초당_냉각 * 10) / 10, delay: 0.5 });
+  const { attachmentParts } = await import('../dist/data/weapon-attachments.js');
+  const coolOf = id => Math.round(attachmentParts[id].effects.overheat / attachmentParts[id].effects.cooldown * 10) / 10;
+  const shear = weaponOf('shear').modeDetails ?? weaponOf('shear').details;
+  eq([shear.standard.heatsinkHeat.map(sink => sink.cool), shear['rapid-heatsink'].cooling.seconds],
+    [[coolOf('standard-heatsink-3'), coolOf('high-capacity-heatsink-3')], coolOf('rapid-heatsink')], 'Shear heat sinks cool as the attachment table says');
+}
 ok(!mode('lasgun').stream && !mode('lasgun').hitCondition && head('hunter-hardened', mode('lasgun')).hits > 0, 'a pulse is one hit');
 for (const w of personalWeapons.filter(w => w.pellets > 1 || w.id === 'trident')) {
   const pct = mode(w.id).hitCondition.defaultPct;

@@ -150,9 +150,9 @@ export const enemySizeEvidence = {
   "autonomous-strafer": {
     "title": "Autonomous Strafer",
     "source": "https://helldivers.wiki.gg/wiki/Autonomous_Strafer",
-    "category": null,
-    "pageid": null,
-    "revision": null,
+    "category": "Large Enemies",
+    "pageid": 23462,
+    "revision": 144527,
     "gameSize": "large"
   },
   "barrager-tank": {
@@ -286,9 +286,9 @@ export const enemySizeEvidence = {
   "cyborg-hound": {
     "title": "Cyborg Hound",
     "source": "https://helldivers.wiki.gg/wiki/Cyborg_Hound",
-    "category": null,
-    "pageid": null,
-    "revision": null,
+    "category": "Small Enemies",
+    "pageid": 23425,
+    "revision": 144543,
     "gameSize": "small"
   },
   "devastator": {
