@@ -35,6 +35,22 @@ import { modeIcon } from '../mode-icons.js';
 const FACTIONS = ['테르미니드', '오토마톤', '일루미닛'];
 // The faction's and the subfaction's wiki icons before their names (user request 2026-12-14), tinted as on the faction
 // tab. A url() inside a custom property resolves against the stylesheet, so pass an absolute URL.
+// The '장갑' stat's note where the highest armor is a shield or a tougher shell than the body (user request
+// 2026-12-14), from the parts' armor and the enemy pages.
+const ARMOR_NOTES = {
+  'incendiary-mg-devastator': L('가장 높은 장갑 5는 방패입니다. 방패는 부술 수 없고 탄도 무기로는 피해를 주지 못합니다. 방패를 빼면 몸에서 가장 단단한 곳은 흉부 장갑(장갑 3)입니다.',
+    'The highest armor, 5, is the shield. It cannot be destroyed, and ballistic weapons do it no damage. Apart from the shield, the toughest part of the body is the chest armor (armor 3).'),
+  'conflagration-devastator': L('가장 높은 장갑 4는 방패입니다. 방패는 체력 800으로 부술 수 있습니다. 방패를 빼면 몸에서 가장 단단한 곳은 흉부 장갑(장갑 3)입니다.',
+    'The highest armor, 4, is the shield, which has 800 health and can be destroyed. Apart from the shield, the toughest part of the body is the chest armor (armor 3).'),
+  'hive-guard': L('본체는 장갑 2지만 머리 장갑과 앞다리 족판은 장갑 3입니다. 총에 맞으면 앞다리를 모아 웅크려 이 단단한 부위로 앞을 막습니다.',
+    'The body is armor 2, but the head armor and the front leg plates are armor 3. When shot it draws its front legs in and crouches, covering its front with these hard parts.'),
+  'rupture-warrior': L('본체는 장갑 1이지만 일반 워리어와 달리 머리와 앞발이 장갑 3인 단단한 외피입니다.',
+    'The body is armor 1, but unlike the plain Warrior its head and claws are a hard shell of armor 3.'),
+  'rupture-charger': L('본체는 장갑 4이고, 머리와 앞다리 정면 족판이 다른 차저보다 높은 장갑 5입니다. 앞다리 옆면 장갑은 4 그대로입니다.',
+    'The body is armor 4, and the head and the front leg plates are armor 5, higher than other Chargers. The side armor of the front legs stays at 4.'),
+  'rupture-spewer': L('본체는 장갑 2지만 머리 장갑과 앞다리가 장갑 3이라, 약점인 머리를 뚫으려면 관통 3이 필요합니다.',
+    'The body is armor 2, but the head armor and the front legs are armor 3, so the head, its weak spot, needs armor penetration 3.'),
+};
 const FACTION_IDS = { '테르미니드': 'terminid', '오토마톤': 'automaton', '일루미닛': 'illuminate' };
 const factionIcon = (id, tint = id) => subfactionIcons[id] ? html`<span class="subfaction-icon" data-tint="${tint}" style="--icon:url('${new URL(subfactionIcons[id].src, location.href).href}')" aria-hidden="true"></span>` : '';
 const DEFAULT_ENEMY = 'charger';
@@ -290,7 +306,7 @@ function hero(enemy) {
     // Main health, and the highest armor of the main body and its parts (user request 2026-12-14). Ignition and stun
     // thresholds stay in the data only (user request 2026-12-03), and a value not verified is left out rather than
     // shown as such.
-    [L('체력', 'Health'), num(m.hp)], [L('장갑', 'Armor'), num(Math.max(m.armor, ...enemy.parts.map(part => part.armor)))],
+    [L('체력', 'Health'), num(m.hp)], [ARMOR_NOTES[enemy.id] ? tipLabel(L('장갑', 'Armor'), ARMOR_NOTES[enemy.id]) : L('장갑', 'Armor'), num(Math.max(m.armor, ...enemy.parts.map(part => part.armor)))],
     [L('내구도', 'Durability'), pct(m.durability)], [L('폭발 저항', 'Explosive resistance'), pct(m.exdr)],
     ...(m.constitution ? [[L('출혈 체력', 'Bleed-out health'), num(m.constitution)]] : []),
     // Fire resistance: the wiki infobox, or a game measurement where it has none (scripts/enemy-fire-measured.mjs).
