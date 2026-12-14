@@ -1546,25 +1546,39 @@ export const enemyPages = {
  },
  "cyborg-hound": {
   "page": "Cyborg Hound",
-  "revision": 144378,
-  "summaryRevision": 144378,
+  "revision": 144543,
+  "summaryRevision": 144543,
   "subfaction": "cyborgs",
   "fireMult": 1,
   "arcMult": null,
   "staggerReq": null,
   "spawning": [
-   "사이보그가 침공한 행성에서 난이도 1부터 나옵니다."
+   "사이보그가 침공한 행성에서 난이도 1부터 나옵니다.",
+   "보통 두 마리 이상 무리를 지어 래디컬이나 애지테이터와 함께 다닙니다. 순찰대로만 나오고 드롭십에서는 내리지 않습니다."
   ],
   "spawningEn": [
-   "Appears from difficulty 1 on planets invaded by the Cyborg Legion."
+   "Appears from difficulty 1 on planets invaded by the Cyborg Legion.",
+   "Usually comes in packs of two or more, with a Radical or an Agitator. It only comes in patrols and never arrives by dropship."
   ],
-  "behavior": [],
-  "behaviorEn": [],
+  "behavior": [
+   "헬다이버를 발견하면 곧바로 지그재그로 달려와 날아오는 탄을 피하고, 바로 앞까지 오면 근접 공격을 연달아 합니다."
+  ],
+  "behaviorEn": [
+   "On spotting a Helldiver it sprints straight at them in a zig-zag, dodging incoming fire, and at point-blank range it attacks in a series of melee strikes."
+  ],
   "tactics": [
-   "무리를 지어 순찰하며 옆이나 대각선으로 달려듭니다. 한 마리가 보이면 주변도 살피세요."
+   "매우 빠른 근접 적이라 순식간에 달려들어 큰 피해를 줍니다. 늘 무리를 지어 순찰하므로 한 마리를 처치하면 주변에 더 있을 가능성이 큽니다.",
+   "옆이나 대각선으로 달려들어 가까이 오기 전에 모두 처치하기 어렵습니다. 빨라서 달리거나 몸을 날려 피하기 어렵고, 여러 마리에게 둘러싸이기 쉽습니다. 옆으로 비켜서면 한 마리가 지나쳐 달려가게 만들 수 있습니다.",
+   "본체 체력이 낮아 스털워트, 브레이커, 리버레이터 카빈처럼 초당 피해가 큰 무기로 빠르게 처치할 수 있습니다. 퍼니셔, 퍼멜러처럼 경직을 크게 주는 주무기는 하운드를 떼어 놓는 데 효과적입니다.",
+   "관통 3 지정사수소총은 모두 머리를 한 발에 부술 수 있지만, 너무 가까이 오면 맞히기 어렵습니다.",
+   "스위퍼나 어멘드멘트처럼 총검이 달린 주무기는 가까이 붙었을 때 효과적이며, 총검으로 머리를 한 번 찌르면 처치됩니다. 일반 근접 공격으로도 잠시 경직시켜 처치할 틈을 만들 수 있습니다."
   ],
   "tacticsEn": [
-   "They patrol in packs and rush in from the side or at an angle. If you see one, look for others nearby."
+   "A very fast melee enemy that closes in quickly and hits hard. They always patrol in packs, so after killing one, expect more nearby.",
+   "They flank or charge in at an angle, which makes it hard to kill a pack before it arrives. Their speed makes running or diving away difficult, and several often surround their target. Stepping aside can make one overshoot its charge.",
+   "Its main health is low, so high-DPS weapons such as the Stalwart, the Breaker or the Liberator Carbine kill it quickly. Primaries with high stagger, such as the Punisher and the Pummeler, help keep Hounds away.",
+   "Every marksman rifle with armor penetration 3 destroys a Hound's head in one shot, but can struggle once they get too close.",
+   "Primaries with a bayonet, such as the Sweeper or the Amendment, work well once Hounds close in: one thrust to the head kills. A normal quick melee strike also staggers a Hound, giving a short window to kill it."
   ]
  },
  "commissar": {
@@ -2944,8 +2958,8 @@ export const enemyPages = {
  },
  "autonomous-strafer": {
   "page": "Autonomous Strafer",
-  "revision": 144399,
-  "summaryRevision": 144399,
+  "revision": 144527,
+  "summaryRevision": 144527,
   "subfaction": "botnet",
   "fireMult": 0,
   "arcMult": null,
@@ -2957,27 +2971,31 @@ export const enemyPages = {
    "Appears only on planets where the Botnet Squadron is present. It flies in from beyond the mission area now and then during a mission; it never comes as part of a patrol or right at the start of a mission."
   ],
   "behavior": [
-   "평소에는 스팅레이처럼 800m 넘게 떨어져 매우 빠르게 지도를 돌며, 뒤에 남는 붉은 꼬리로 알아볼 수 있습니다. 공격하기 전에 지도를 2~3바퀴 돌고, 건물이나 높은 지형이 많으면 공격하기 좋은 자리를 찾을 때까지 돕니다.",
-   "공격할 때는 속도를 줄이고 약 45도로 내려오며, 이글 기총소사처럼 나란한 레이저 두 줄을 쏩니다. 이글 기총소사보다 연사가 훨씬 느리고 오래갑니다. 다 쏘면 급히 기수를 들어 돌아 나가 다시 지도를 돕니다."
+   "평소에는 스팅레이처럼 800m 넘게 떨어져 빠르게 임무 지역을 돌며, 뒤에 남는 붉은 꼬리로 알아볼 수 있습니다. 공격하기 전에 임무 지역을 2~3바퀴 돌고, 건물이나 높은 지형이 많으면 공격할 자리를 찾을 때까지 돕니다.",
+   "공격하기 전과 공격하는 동안 날카로운 사이렌을 울립니다. 공격할 때는 속도를 줄이고 약 45도로 내려오며, 이글 기총소사처럼 융합 개틀링 캐넌 두 줄을 나란히 쏩니다. 다 쏘면 급히 기수를 들어 돌아 나간 뒤 다시 임무 지역을 돕니다."
   ],
   "behaviorEn": [
-   "Normally it circles the map at great speed more than 800 m away, like a Stingray, and its red trail gives it away. It loops the map 2~3 times before attacking, and where buildings or high ground crowd the area it keeps circling until it finds a good spot.",
-   "To attack it slows down and dives at about 45 degrees, firing two parallel streams of lasers like an Eagle Strafing Run, much slower but much longer. When the burst ends it pulls up hard, loops back and resumes circling."
+   "Normally it circles the mission area at high speed more than 800 m away, like a Stingray, and its red trail gives it away. It loops the mission area 2~3 times before attacking, and where buildings or high ground crowd the area it keeps circling until it finds a spot for its run.",
+   "It sounds a shrieking siren before and during its attack. To attack it slows down and dives at about 45 degrees, firing two parallel streams from its Fusion Gatling Cannons like an Eagle Strafing Run. When the run ends it pulls up hard, loops back and resumes circling the mission area."
   ],
   "tactics": [
-   "공격 경로를 미리 알려 주는 빛은 없습니다. 급강하할 때 울리는 사이렌 소리로 알아차리세요.",
-   "가장 노리기 좋은 때는 급강하해 공격하는 순간이며, 관통 3 이상 무기라면 어느 것으로도 격추할 수 있습니다. 지도를 도는 동안에는 멀고 빨라 대부분의 무기로는 맞히기 어렵습니다. 그때는 레일건, 퀘이사 캐넌처럼 한 발 피해가 크고 탄이 빠르며 거리에 따른 피해 감소가 적은 무기나 레이저 캐넌을 쓰세요.",
+   "공격하기 전에 울리는 사이렌 소리로 다가오는 것을 알아차리세요. 높은 곳에서 시작하는 공격이라 늦게 알아차리면 반격하기 어려우니, 공격을 시작할 때 노리는 것이 중요합니다.",
+   "가장 노리기 좋은 때는 급강하해 공격하는 순간이며, 관통 3 무기라면 어느 것으로도 격추할 수 있습니다. 노바, 오토캐넌, 에이펙스처럼 스팅레이나 건십을 잡기 좋은 무기가 이 기체에도 좋습니다. 급강하하는 동안에는 경로가 일정해 맞히기 쉽습니다.",
+   "공격을 마치고 180도 돌아 나갈 때는 느리고 크게 보여, 탈론처럼 피해가 낮은 무기로도 빠르게 격추할 수 있습니다.",
+   "임무 지역을 도는 동안에는 멀고 빨라 대부분의 무기로는 맞히기 어렵습니다. 그때는 레일건, 퀘이사 캐넌처럼 한 발 피해가 크고 탄이 빠르며 거리에 따른 피해 감소가 적은 무기나 레이저 캐넌을 쓰세요.",
    "기체 윗면을 비스듬히 맞히면 튕겨 나갈 수 있습니다. 급강하 도중 격추하면 불붙은 잔해가 공격 방향으로 날아오니 주의하세요.",
    "W.A.S.P. 발사기와 스피어의 미사일이 기체를 추적해도 급강하 중이 아니면 빠른 방향 전환으로 빗나가기 쉽습니다. 지대공 미사일 기지도 이 기체를 노립니다.",
-   "기총 두 줄 사이에 자리를 잡으면 피해를 줄일 수 있습니다. 일부 탄은 폭발하므로 완전히 안전하지는 않습니다.",
+   "스팅레이나 이글 기총소사보다 탄의 피해가 낮고 폭발 피해도 크지 않아, 치명적이기보다는 성가신 적입니다. 기총 두 줄 사이에 자리를 잡으면 피해를 크게 줄일 수 있습니다.",
    "높은 난이도에서는 여러 대가 잇달아 공격할 수 있습니다. 첫 기체가 지나가도 다음 사이렌에 귀를 기울이세요."
   ],
   "tacticsEn": [
-   "No light marks its strafing path: listen for the siren it sounds as it dives.",
-   "It is most exposed during its dive: any weapon with armor penetration 3 or more can bring it down then. While circling it is too far and fast for most weapons; use one with big single-shot damage, fast rounds and little damage falloff, such as the Railgun or the Quasar Cannon, or the Laser Cannon.",
+   "Its siren warns that an attack is coming. The run starts high up, so it is hard to fight back if noticed late: catch it as it starts its run.",
+   "It is most exposed during its dive: any weapon with armor penetration 3 can bring it down then. Weapons good against Stingrays and Gunships, such as the Nova, the Autocannon and the Apex, suit it too. During the dive its path is predictable and easy to hit.",
+   "As it turns 180 degrees after its run it moves slowly and shows a large profile, so even a low-damage weapon such as the Talon can down it quickly.",
+   "While circling it is too far and fast for most weapons; use one with big single-shot damage, fast rounds and little damage falloff, such as the Railgun or the Quasar Cannon, or the Laser Cannon.",
    "Hits at a shallow angle can glance off the top of the craft. If it goes down during a dive, watch for burning wreckage flying along its attack path.",
-   "The W.A.S.P. Launcher and the Spear can track the Strafer, but fast turns often shake them off outside a dive. SAM Sites also target it.",
-   "The gap between the two streams of fire limits the damage you take. Some rounds explode, so the gap is not completely safe.",
+   "The W.A.S.P. Launcher and the Spear can track the Strafer, but fast turns often shake them off outside a dive. SEAF SAM Sites also target it.",
+   "Its rounds hit lighter than a Stingray's or an Eagle Strafing Run's and carry little explosive damage, so it harasses more than it kills. Standing between its two streams of fire keeps the damage small.",
    "On higher difficulties several Strafers may attack in quick succession. Listen for another siren after the first pass."
   ]
  },

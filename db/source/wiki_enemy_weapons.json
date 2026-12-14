@@ -4527,6 +4527,26 @@
      "push": "10"
     }
    ]
+  },
+  "Autonomous Strafer": {
+   "title": "Autonomous Strafer",
+   "revision": 144527,
+   "boxes": [
+    {
+     "title": "Fusion Gatling Cannons",
+     "file": "Spawner Fusion Gatling Guns.png",
+     "alt": "Drawing of a mounted Automaton Heavy Fusion Cycler.",
+     "description": "Quad-barreled Fusion Repeaters designed to provide effective strafing fire. The Fusion Gatling Cannons allows the Autonomous Strafer to rapidly strafe an area with explosive shells to harass ground units.",
+     "damage": "{{damage|12 Ballistic Damage}}",
+     "damage durable": "{{damage|8 Durable Damage}}",
+     "ap": "3/3/2/0",
+     "rof": "950RPM",
+     "spread": "↔[35.00] ↕[35.00]",
+     "demo": "10",
+     "stagger": "2",
+     "push": "2"
+    }
+   ]
   }
  }
 }

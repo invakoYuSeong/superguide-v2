@@ -5400,6 +5400,36 @@ export const enemyWeapons = {
    }
   ]
  },
+ "autonomous-strafer": {
+  "page": "Autonomous Strafer",
+  "revision": 144527,
+  "attacks": [
+   {
+    "name": "융합 개틀링 캐넌",
+    "en": "Fusion Gatling Cannons",
+    "damage": 12,
+    "damageType": "ballistic",
+    "ap": 3,
+    "explosion": null,
+    "explosionAp": null,
+    "hits": {
+     "50": 9,
+     "100": 11,
+     "150": 14
+    },
+    "stagger": [
+     {
+      "value": 2
+     }
+    ],
+    "push": [
+     {
+      "value": 2
+     }
+    ]
+   }
+  ]
+ },
  "war-strider": {
   "page": "War Strider",
   "revision": 139410,
