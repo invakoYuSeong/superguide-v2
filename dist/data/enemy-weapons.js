@@ -5260,6 +5260,47 @@ export const enemyWeapons = {
    }
   ]
  },
+ "cannon-turret": {
+  "page": "Cannon Turret",
+  "revision": 142046,
+  "attacks": [
+   {
+    "name": "융합 주포 (거치형)",
+    "en": "Fusion Battle Cannon (Mounted)",
+    "damage": 1500,
+    "damageType": "ballistic",
+    "ap": 6,
+    "explosion": 100,
+    "explosionAp": 4,
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max",
+    "stagger": [
+     {
+      "value": 60,
+      "part": "Impact"
+     },
+     {
+      "value": 50,
+      "part": "Blast"
+     }
+    ],
+    "push": [
+     {
+      "value": 30,
+      "part": "Impact"
+     },
+     {
+      "value": 70,
+      "part": "Blast"
+     }
+    ]
+   }
+  ]
+ },
  "gunship": {
   "page": "Gunship",
   "revision": 142465,
