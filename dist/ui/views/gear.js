@@ -23,7 +23,7 @@ import { recoilSimBlock } from '../recoil-sim.js';
 import { modeIcon } from '../mode-icons.js';
 import { detailColumns, detailDisclosure, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { warbondChip } from '../warbond-chip.js';
-import { bindTips, tipLabel, heatSwapCaption } from '../tips.js';
+import { bindTips, tipLabel, heatSwapCaption, coolLabel } from '../tips.js';
 import { GROUPS, groupOf, typeName, weaponById, displayName, orderTypes, oneHanded, holeTier, HOLE_OUTER, HOLE_INNER, HOLE_CONDITIONS } from '../gear-shared.js';
 import { recoilStats, gameErgonomics } from '../recoil-shared.js';
 import { chip, placed, chipRow, lowErgonomicsChip } from '../chips.js';
@@ -346,6 +346,20 @@ function detailRows(w) {
     // A count of shots (Talon): only that many in a row overheats it; fewer, and it cools down between them.
     else if (w.heatCapacity.seconds == null && w.heatCapacity.shots != null) add(L('과열까지', 'Until overheat'), num(w.heatCapacity.shots), L('발', ' shots'), warm);
     else add(L('과열까지', 'Until overheat'), w.heatCapacity.seconds != null ? num(w.heatCapacity.seconds) : w.heatCapacity.raw, w.heatCapacity.seconds != null ? s : '', [w.heatCapacity.shots ? L(`약 ${w.heatCapacity.shots}발`, `About ${w.heatCapacity.shots} shots`) : '', warm].filter(Boolean).join(' · '));
+    // Time to cool down after firing up to the overheat point (user request 2026-12-14): each heat sink's in one cell where
+    // the attachment table has several; a weapon that keeps firing after it overheats (the Lasgun) also its overheated time.
+    // Its caption: the wait after firing before it starts to cool (the Lasgun; the counterpart of '발사 전 예열', user request
+    // 2026-12-14) and the overheated time.
+    const coolNote = [w.cooling?.delay != null ? L(`발사 후 대기 ${num(w.cooling.delay)}초`, `${num(w.cooling.delay)} s wait after firing`) : '',
+      w.cooling?.overheated != null ? L(`과열되면 ${num(w.cooling.overheated)}초`, `${num(w.cooling.overheated)} s once overheated`) : ''].filter(Boolean).join(' · ');
+    // Heat sinks that cool alike share one entry ('표준·고용량 18.5', the Sai; user request 2026-12-14).
+    const coolGroups = (sinks ?? []).reduce((groups, sink) => {
+      const last = groups.at(-1);
+      if (last && last.cool === sink.cool) last.names.push(sinkName(sink)); else groups.push({ cool: sink.cool, names: [sinkName(sink)] });
+      return groups;
+    }, []);
+    if (sinks?.length > 1 && sinks.every(sink => sink.cool != null)) add(coolLabel(w.cooling?.delay), html`${coolGroups.map((group, i) => html`${i ? ' · ' : ''}<small class="dd-name">${group.names.join('·')}</small>${num(group.cool)}`)}`, s, coolNote);
+    else if (w.cooling?.seconds != null) add(coolLabel(w.cooling.delay), num(w.cooling.seconds), s, coolNote);
     // Heat sinks that each carry their own spares (the Shear's shared tab) name them in one cell too.
     if (sinks?.length > 1 && sinks.every(sink => sink.spare != null)) add(L('예비 탄창', 'Spare magazines'), html`${sinks.map((sink, i) => html`${i ? ' · ' : ''}<small class="dd-name">${sinkName(sink)}</small>${num(sink.spare)}`)}`, L('개', ''));
     else if (w.magazine == null && w.spareMags != null) add(L('예비 탄창', 'Spare magazines'), num(w.spareMags), L('개', ''));

@@ -115,13 +115,14 @@ export function modeDetails(weapon, data, wikitext, warn = message => console.wa
     // The Standard and High Capacity heat sinks fire the same beam and burst, so they share one tab, their times to
     // overheat and spare heat sinks side by side (user request 2026-12-12; game sheet 25 and 14.5 heat a second).
     details.standard = { dot: weapon.dot, heatsinkHeat: [
-      { name: 'Standard Heatsink', ko: '표준 방열판', seconds: 4, shots: null, spare: 6 },
-      { name: 'High Capacity Heatsink', ko: '고용량 방열판', seconds: 6.9, shots: null, spare: 5 },
+      { name: 'Standard Heatsink', ko: '표준 방열판', seconds: 4, shots: null, spare: 6, cool: 6.7 },
+      { name: 'High Capacity Heatsink', ko: '고용량 방열판', seconds: 6.9, shots: null, spare: 5, cool: 13.3 },
     ], parts: { beam: part('beam-las-5-scythe-b'), burst: part('projectile-las-22-overheat-p') } };
     // Each heat sink's heat from the game sheet (build 27243501, 부착물 바꾸는_값.열; user decision 2026-12-12): overheat at
     // 100 by its heat a second (standard 25, rapid 50, high capacity 14.5), its warm-up (100 charge at 300 or 200 a
     // second) and its spare heat sinks (방열판_최대: 6, 9, 5).
-    details['rapid-heatsink'] = { dot: weapon.dot, heatCapacity: { seconds: 2, shots: null, raw: '2s' }, warmUp: 0.5, spareMags: 9,
+    // Cooling (cool, cooling.seconds; user request 2026-12-14): 100 heat at 15, 7.5 and 15 a second (부착물 냉각).
+    details['rapid-heatsink'] = { dot: weapon.dot, heatCapacity: { seconds: 2, shots: null, raw: '2s' }, cooling: { seconds: 6.7 }, warmUp: 0.5, spareMags: 9,
       parts: { beam: part('beam-las-22-rapid-heatsink-b'), burst: part('projectile-las-22-overheat-rapid-p') } };
   }
   if (weapon.id === 'variable') {
@@ -303,6 +304,24 @@ export const GAME_VALUES = {
 // shot less what cools between two shots, counted in whole shots. The default heat sink keeps the weapon's own value.
 // The Shear's heat sinks are its tabs instead (modeDetails).
 const round1 = value => Math.round(value * 10 + 1e-9) / 10;
+// Time to cool down after firing up to the overheat point ('냉각까지', user request 2026-12-14): the overheat point over
+// the cooling a second, from the wiki datamine's heatdata (heat_loss_per_second), or the game sheet's (열.초당_냉각)
+// for a weapon the datamine does not have (the Lasgun). A weapon that keeps its heat sink when it overheats (the
+// Lasgun) also cools at its own rate while overheated (heat_loss_overheat, 열.과열중_초당_냉각).
+// The wait before it starts to cool, a field tip value moved into the '냉각까지' note (user request 2026-12-14).
+const COOL_DELAY = { lasgun: 0.5 };
+export function coolingOf(weapon, data, sheet) {
+  const capacity = weapon.heatCapacity ?? {};
+  if (capacity.seconds == null && capacity.shots == null) return {};
+  const key = Object.keys(data.weapons).find(name => name.startsWith(`${weapon.code} `));
+  const dm = key && data.weapons[key].heatdata;
+  const row = !dm?.heat_loss_per_second && sheet.무기.find(r => r.코드 === weapon.code && r.열);
+  if (!dm?.heat_loss_per_second && !row) throw new Error(`${weapon.id}: no cooling in the datamine or the game sheet`);
+  const [overheat, loss, overLoss, swaps] = dm?.heat_loss_per_second
+    ? [dm.overheat_temp, dm.heat_loss_per_second, dm.heat_loss_overheat, dm.needs_reload === 1]
+    : [row.열.과열_온도, row.열.초당_냉각, row.열.과열중_초당_냉각, row.열.과열뒤_재장전];
+  return { cooling: { seconds: round1(overheat / loss), ...(!swaps && { overheated: round1(overheat / overLoss) }), ...(COOL_DELAY[weapon.id] != null && { delay: COOL_DELAY[weapon.id] }) } };
+}
 // Measured in game (2026-11-28 and 11-29, user decision 2026-11-29; once cells of their own): the Sai from 0 heat, firing
 // nonstop. They go before the computed values.
 const MEASURED_SINKS = { sai: { 'High Capacity Heatsink': { seconds: 6.7, shots: 90 }, 'High Dissipation Heatsink': { seconds: 5.4, shots: 73 } } };
@@ -314,13 +333,15 @@ export function heatsinkHeat(weapon, sheet, attachments) {
   if (!row) throw new Error(`${weapon.id}: no game sheet heat row with the Standard Heatsink`);
   const heat = row.열, rpm = row.분당_발사?.[0];
   const one = item => {
-    const measured = MEASURED_SINKS[weapon.id]?.[item.part.name];
-    if (measured) return measured;
-    if (item.level === 1 && item.cost === 0) return { seconds: weapon.heatCapacity.seconds, shots: weapon.heatCapacity.shots };
     const e = item.part.effects ?? {}, overheat = e.overheat ?? heat.과열_온도;
-    if (heat.초당_열 > 0) return { seconds: round1(overheat / heat.초당_열), shots: null };
+    // Time to cool down (user request 2026-12-14): the heat sink's overheat point over its cooling a second.
+    const cool = round1(overheat / (e.cooldown ?? heat.초당_냉각));
+    const measured = MEASURED_SINKS[weapon.id]?.[item.part.name];
+    if (measured) return { ...measured, cool };
+    if (item.level === 1 && item.cost === 0) return { seconds: weapon.heatCapacity.seconds, shots: weapon.heatCapacity.shots, cool };
+    if (heat.초당_열 > 0) return { seconds: round1(overheat / heat.초당_열), shots: null, cool };
     const gap = 60 / rpm, shots = Math.floor(overheat / ((e.heatPerShot ?? heat.발사당_열) - (e.cooldown ?? heat.초당_냉각) * gap));
-    return { seconds: round1(shots * gap), shots };
+    return { seconds: round1(shots * gap), shots, cool };
   };
   // Each heat sink's spare heat sinks (the attachment table's max magazines; user request 2026-12-12), else the weapon's.
   const spare = item => item.level === 1 && item.cost === 0 ? weapon.spareMags : item.part.effects?.maxMags ?? weapon.spareMags;
