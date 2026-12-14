@@ -5260,6 +5260,47 @@ export const enemyWeapons = {
    }
   ]
  },
+ "cannon-turret": {
+  "page": "Cannon Turret",
+  "revision": 142046,
+  "attacks": [
+   {
+    "name": "융합 주포 (거치형)",
+    "en": "Fusion Battle Cannon (Mounted)",
+    "damage": 1500,
+    "damageType": "ballistic",
+    "ap": 6,
+    "explosion": 100,
+    "explosionAp": 4,
+    "hits": {
+     "50": 1,
+     "100": 1,
+     "150": 1
+    },
+    "hitsKind": "max",
+    "stagger": [
+     {
+      "value": 60,
+      "part": "Impact"
+     },
+     {
+      "value": 50,
+      "part": "Blast"
+     }
+    ],
+    "push": [
+     {
+      "value": 30,
+      "part": "Impact"
+     },
+     {
+      "value": 70,
+      "part": "Blast"
+     }
+    ]
+   }
+  ]
+ },
  "gunship": {
   "page": "Gunship",
   "revision": 142465,
@@ -5395,6 +5436,36 @@ export const enemyWeapons = {
     "push": [
      {
       "value": 40
+     }
+    ]
+   }
+  ]
+ },
+ "autonomous-strafer": {
+  "page": "Autonomous Strafer",
+  "revision": 144527,
+  "attacks": [
+   {
+    "name": "융합 개틀링 캐넌",
+    "en": "Fusion Gatling Cannons",
+    "damage": 12,
+    "damageType": "ballistic",
+    "ap": 3,
+    "explosion": null,
+    "explosionAp": null,
+    "hits": {
+     "50": 9,
+     "100": 11,
+     "150": 14
+    },
+    "stagger": [
+     {
+      "value": 2
+     }
+    ],
+    "push": [
+     {
+      "value": 2
      }
     ]
    }

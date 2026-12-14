@@ -537,6 +537,33 @@
     }
    ]
   },
+  "Cannon Turret": {
+   "title": "Cannon Turret",
+   "revision": 142046,
+   "boxes": [
+    {
+     "many": "true",
+     "title": "Fusion Battle Cannon (Mounted)",
+     "file": "Tank Annihilator Fusion Heavy Cannon.png",
+     "alt": "A drawing of the Cannon Turret",
+     "description": "A former Annihilator Tank turret now mounted upon a concrete pillar. The \"Cannon Turret\" takes advantage of more specialised targeting systems to lay down accurate explosive against any attacking force, often prioritizing vehicles over infantry.",
+     "damage": "{{Damage|1500 Ballistic Damage}}",
+     "damage durable": "{{Damage|1500 Durable Damage}}",
+     "aoe_damage": "{{Damage|Explosion|100 Blast Damage|notext}}",
+     "aoe_inner": "1.2m",
+     "aoe_outer": "6m",
+     "aoe_shockwave": "8m",
+     "aoe_ap": "4/3/4",
+     "ap": "6/5/5/0",
+     "rof": "10RPM / 6.0s (Practical) <br> 60RPM (Theoretical)",
+     "spread": "↔[20.00] ↕[20.00]",
+     "demo": "50 (Impact + Blast)",
+     "stagger": "60 (Impact), 50 (Blast) <br> ({{Damage|Stagger|Both Ragdoll|notext}})",
+     "push": "30 (Impact), 70 (Blast)",
+     "extra": "Write anything extra here"
+    }
+   ]
+  },
   "Caustic Charger": {
    "title": "Caustic Charger",
    "revision": 142179,
@@ -4525,6 +4552,26 @@
      "demo": "20",
      "stagger": "15",
      "push": "10"
+    }
+   ]
+  },
+  "Autonomous Strafer": {
+   "title": "Autonomous Strafer",
+   "revision": 144527,
+   "boxes": [
+    {
+     "title": "Fusion Gatling Cannons",
+     "file": "Spawner Fusion Gatling Guns.png",
+     "alt": "Drawing of a mounted Automaton Heavy Fusion Cycler.",
+     "description": "Quad-barreled Fusion Repeaters designed to provide effective strafing fire. The Fusion Gatling Cannons allows the Autonomous Strafer to rapidly strafe an area with explosive shells to harass ground units.",
+     "damage": "{{damage|12 Ballistic Damage}}",
+     "damage durable": "{{damage|8 Durable Damage}}",
+     "ap": "3/3/2/0",
+     "rof": "950RPM",
+     "spread": "↔[35.00] ↕[35.00]",
+     "demo": "10",
+     "stagger": "2",
+     "push": "2"
     }
    ]
   }

@@ -70,14 +70,14 @@
   },
   "Autonomous Strafer": {
    "title": "Autonomous Strafer",
-   "revision": 144399,
+   "revision": 144527,
    "faction": "Botnet Squadron",
    "fireMult": null,
    "arcMult": null,
    "staggerReq": null,
    "minDifficulty": null,
-   "spawning": "{{PAGENAME}} spawn intermittently throughout a mission, coming into range from beyond the mission area. They are unable to naturally spawn as part of an enemy patrol, and cannot spawn at the beginning of a mission.\n\nThey can only spawn on planets where the Botnet Squadron is present.",
-   "behavior": "{{PAGENAME}}s passively fly around the map at blinding speeds, encircling Helldivers at distances of over 800+ meters, similar [[Stingray]]s. They can be spotted while flying thanks to red trails that follow behind them. They initially fly 2-3 loops around the entire map before engaging enemies. This can change, however, if the density of buildings or high-rise terrain is too great. This will cause the Strafer to orbit the battlefield in search of a good spot for a strafing run. \n\nThey attack by slowing down and descending at approximately a 45-degree angle while firing twin bursts of lasers in parallel to each other similar to an [[Eagle Strafing Run]]. However, the firing speed is significantly slower, and it lasts much longer.\n\nWhen the unit has finished its burst, it will then rapidly pull up and loop back on itself before flipping over and continuing the encirclement of the battlefield."
+   "spawning": "{{PAGENAME}} spawn intermittently throughout a mission, coming into range from beyond the mission area. They are unable to spawn as part of an enemy patrol, and cannot spawn at the beginning of a mission.\n\nThey can only spawn on planets where the {{Botnet Squadron|text}} is present.",
+   "behavior": "{{PAGENAME}}s passively fly around the map at high speeds, encircling Helldivers at distances of over 800+ meters, similar to [[Stingray]]s. Autonomous Strafers can be spotted while flying thanks to red trails that follow behind them. Autonomous Strafers initially fly 2-3 loops around the entire mission area before engaging enemies. This can change, however, if the density of buildings or high-rise terrain is too great. This will cause the Autonomous Strafer to orbit the mission area in search of an spot for a strafing run. \n\nBefore and during their attack, Autonomous Strafers will sound a shrieking siren, this can be used to alert Helldivers to their presence. Autonomous Strafers attack by slowing down and descending at an approximately 45-degree angle while firing twin bursts of Fusion Gatling Cannons parallel to each other, similar to an [[Eagle Strafing Run]].\n\nWhen an Autonomous Strafer has finished its strafing run, it will then rapidly pull up and loop back on itself before flipping over and continuing the encirclement of the mission area."
   },
   "Barrager Tank": {
    "title": "Barrager Tank",
@@ -268,14 +268,14 @@
   },
   "Cyborg Hound": {
    "title": "Cyborg Hound",
-   "revision": 144378,
+   "revision": 144543,
    "faction": "Cyborg Legion",
    "fireMult": null,
    "arcMult": null,
    "staggerReq": null,
    "minDifficulty": "1",
-   "spawning": "The {{PAGENAME}} is present on any planet invaded by the {{Cyborg Legion|text=Cyborg Legion}} and spawns from {{Difficulty|1}}.",
-   "behavior": "{{empty section}}"
+   "spawning": "The {{PAGENAME}} is present on any planet invaded by the {{Cyborg Legion|text=Cyborg Legion}} and spawns from {{Difficulty|1}} onwards.\n\nCyborg Hounds are typically found in packs of at least two, accompanied by either a [[Radical]] or [[Agitator]]. Cyborg Hounds only spawn as a part of patrols and do not appear in [[Dropship]]s.",
+   "behavior": "Upon spotting a Helldiver, Cyborg Hounds will immediately start sprinting towards them in a zig-zag fashion, avoiding incoming fire. When in point-blank range, Hounds will engage in a series of melee attacks."
   },
   "Devastator": {
    "title": "Devastator",

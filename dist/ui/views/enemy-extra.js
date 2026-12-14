@@ -297,7 +297,10 @@ const FLESH_ALSO = { 'elevated-overseer': { torso: ['torso'] }, 'factory-strider
 // feet as the wiki's picture shows them (the site part is the lower thigh armor's flesh).
 // The Factory Strider's Head Body, the box low on its face plate as the wiki's picture marks it, with no see-through
 // head armor (user request 12-09).
+// The Cyborg Hound's Shoulders and Hips, one site part (its four plates): each row its own two plates, front or rear, as
+// the wiki's pictures show them (user request 2026-12-14: the Hips row had no green, the Shoulders row painted all four).
 const ROW_PAINT = { 'warp-ship': { Shield: ['효과:보호막'] }, 'factory-strider': { 'Head Body': ['head_body', ...STRIDER_FACE] },
+  'cyborg-hound': { Shoulders: ['c21268e3', '0e35684a'], Hips: ['ce0d41ab', '3720f44c'] },
   harvester: { 'Armor Broken: Lower Leg Internals': ['39241507', 'ff9a5522', 'e3f951e2', 'left_lower_leg', 'right_lower_leg', 'back_lower_leg'] } };
 function modelZones(enemy, layers, row) {
   // A part carried only by another model of the enemy (the Factory Strider's Stratagem Scrambler, on the jammer Factory

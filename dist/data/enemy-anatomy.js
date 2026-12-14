@@ -4276,7 +4276,7 @@ export const enemyAnatomy = {
  },
  "cyborg-hound": {
   "page": "Cyborg Hound",
-  "revision": 144378,
+  "revision": 144543,
   "rows": [
    {
     "name": "Main",
@@ -8137,7 +8137,7 @@ export const enemyAnatomy = {
  },
  "autonomous-strafer": {
   "page": "Autonomous Strafer",
-  "revision": 144399,
+  "revision": 144527,
   "rows": [
    {
     "name": "Main",
