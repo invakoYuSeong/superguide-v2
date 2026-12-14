@@ -454,6 +454,8 @@ main[aria-busy] { opacity: .5; transition: opacity .2s .15s; }
 .subfaction-icon[data-tint="terminid"] { background: #ffb901; }
 .subfaction-icon[data-tint="automaton"] { background: #ff6161; }
 .subfaction-icon[data-tint="illuminate"] { background: #cd8aea; }
+/* Small beside the enemy list's faction headings and the enemy panel's faction line (user request 2026-12-14). */
+.picker-group .subfaction-icon, .faction-tag .subfaction-icon { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
 .subfaction-icon.large { width: 26px; height: 26px; margin-right: 8px; vertical-align: -4px; }
 /* The Leviathan Blockade PNG fills only about 75% of its square (transparent margin): enlarge it to match the SVG icons. */
 .subfaction-icon[data-icon="leviathan"] { -webkit-mask-size: 132%; mask-size: 132%; }

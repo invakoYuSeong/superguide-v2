@@ -16,6 +16,7 @@ import { ignitionOf } from '../../data/enemy-ignition.js';
 import { enemyGameStats, helldiverStats } from '../../data/game-catalog.js';
 import { difficultyIcons } from '../../data/difficulty-icons.js';
 import { factionGuides } from '../../data/faction-data.js';
+import { subfactionIcons } from '../../data/subfaction-icons.js';
 import { stratagems, stratagemById, isCarried } from '../../core/catalog.js';
 import { solveMatchup, withHitAssumption, spearCannotLock, partPool, isFatal, FATAL, explosionsOf, ROUTE_DISTANCES } from '../../core/combat.js';
 import { blastZoneIds } from '../../data/blast-zone-ids.js';
@@ -32,6 +33,10 @@ import { displayName } from '../gear-shared.js';
 import { modeIcon } from '../mode-icons.js';
 
 const FACTIONS = ['테르미니드', '오토마톤', '일루미닛'];
+// The faction's and the subfaction's wiki icons before their names (user request 2026-12-14), tinted as on the faction
+// tab. A url() inside a custom property resolves against the stylesheet, so pass an absolute URL.
+const FACTION_IDS = { '테르미니드': 'terminid', '오토마톤': 'automaton', '일루미닛': 'illuminate' };
+const factionIcon = (id, tint = id) => subfactionIcons[id] ? html`<span class="subfaction-icon" data-tint="${tint}" style="--icon:url('${new URL(subfactionIcons[id].src, location.href).href}')" aria-hidden="true"></span>` : '';
 const DEFAULT_ENEMY = 'charger';
 // Support weapons, and the stratagems listed as not calculated (the carried charges, user request 2026-12-09).
 const supportWeapons = stratagems.filter(item => (isCarried(item) && weaponProfiles[item.id]) || unsupportedWeapons[item.id]);
@@ -199,7 +204,7 @@ function renderPicker() {
   if (q) list = search(list, q, enemy => ({ names: [enemy.name, T(enemy.name), enemy.id.replaceAll('-', ' ')], text: [enemy.faction, T(enemy.faction)] }));
   const groups = q ? [[L('검색 결과', 'Results'), list]] : FACTIONS.map(faction => [faction, list.filter(enemy => enemy.faction === faction)]).filter(([, items]) => items.length);
   render($('#enemy-list', root), groups.length && list.length ? groups.map(([name, items]) => html`
-    <div class="picker-group" data-faction="${name}">${name} · ${items.length}</div>
+    <div class="picker-group" data-faction="${name}">${factionIcon(FACTION_IDS[name])}${name} · ${items.length}</div>
     ${items.map(enemy => html`<button class="picker-item" type="button" data-enemy="${enemy.id}" aria-current="${enemy.id === state.enemy}">${portrait(enemy)}<span>${enemy.name}${sizeTag(enemy)}${enemy.id.startsWith('voteless-') ? html`<small>${L('체형별 수치 · 공통 이미지', 'Stats per build · shared image')}</small>` : ''}</span></button>`)}`)
     : html`<p class="empty" style="padding:24px 8px">${L('찾는 적이 없습니다.', 'No enemy found.')}</p>`);
   for (const button of $$('[data-faction-filter]', root)) button.setAttribute('aria-pressed', String(button.dataset.factionFilter === state.faction));
@@ -298,7 +303,7 @@ function hero(enemy) {
   const zoom = renderGallery[enemy.id]?.length ? html`<button class="icon-button hero-zoom" type="button" data-render-gallery aria-label="${L('썸네일 이미지 크게 보기', 'View the picture large')}" title="${L('썸네일 이미지 크게 보기', 'View the picture large')}">${icon('expand', 16)}</button>` : '';
   return html`<section class="panel enemy-hero" data-faction="${enemy.faction}">
     ${zoom}${portrait(enemy, '', true)}
-    <div><span class="faction-tag">${enemy.faction}${sub ? html` · ${sub.name}` : ''}</span>${sizeTag(enemy)}<h1>${enemy.name}</h1>
+    <div><span class="faction-tag">${factionIcon(FACTION_IDS[enemy.faction])}${enemy.faction}${sub ? html` · ${factionIcon(sub.id, sub.side)}${sub.name}` : ''}</span>${sizeTag(enemy)}<h1>${enemy.name}</h1>
       <div class="vitals">${vitals.map(([label, value]) => html`<span>${label}<b>${value}</b></span>`)}</div>
       <p class="note">${enemy.note}</p>
       <p class="sources">${external(enemy.source, L('위키 항목', 'Wiki page'))}</p>
