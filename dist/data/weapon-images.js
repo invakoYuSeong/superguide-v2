@@ -81,7 +81,7 @@ export const weaponImages = {
   "scorcher": {"src": "./assets/weapons/scorcher.webp", "width": 480, "height": 194, "file": "plasma_rifle_side", "game": true, "sha256": "aedb80155d0ddb82bec951c66afbfd36df60c3d307608dfc4eab4db0a43daa87"},
   "scythe": {"src": "./assets/weapons/scythe.webp", "width": 480, "height": 180, "file": "laser_rifle_side", "game": true, "sha256": "47f4cc4c6f7e6a51c399033f689aecfafdfe44902aeda6550f334a5ef9569820"},
   "seeker": {"src": "./assets/weapons/seeker.webp", "width": 189, "height": 480, "file": "self_destruct_drone_side", "game": true, "sha256": "735c6f33f2c0d4f4f301ec3f539219d8c3e39f2fbdf6c0f2224f8a5ef24fc45a"},
-  "senator": {"src": "./assets/weapons/senator.webp", "width": 480, "height": 224, "file": "revolver_pistol_side", "game": true, "sha256": "d0bae3f3619f0e38a7fe26dc18d660186037eb929e6559f8c4545b3ce57e5305"},
+  "senator": {"src": "./assets/weapons/senator.webp", "width": 480, "height": 224, "file": "revolver_pistol_side", "game": true, "sha256": "cf919d41e91feb01250b797fe3b01b3c2d7a7d5f1a8e8f70aca72c2625dc2f81"},
   "shear": {"src": "./assets/weapons/shear.webp", "width": 480, "height": 196, "file": "laser_rifle_charge_side", "game": true, "sha256": "af36cced9507875d0f86718ae5fe96a13871d247e51b0c23c8c379bfbdea788c"},
   "shield": {"src": "./assets/weapons/shield.webp", "width": 480, "height": 480, "file": "energy_shield_grenade_bottom", "game": true, "sha256": "aacbf0e89608b5dfef9801a66877a8cbb1c9ff8d9ee3aa94847f7b38a29fb9c2"},
   "shotgun": {"src": "./assets/weapons/shotgun.webp", "width": 480, "height": 103, "file": "shotgun_nacho_side", "game": true, "sha256": "da9e6218ada3b336f6fecd89ca82684f0c43dbae4c47a27169ea52bf93dbb9e9"},
