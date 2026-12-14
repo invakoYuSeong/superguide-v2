@@ -153,7 +153,7 @@ function timeTab() {
         const { planet, biome } = biomeOfPlanet.get(item.en) ?? {};
         const day = Math.round(1440 / Math.abs(item.rate));
         return html`<tr ${item.rate < 0 ? 'data-reverse' : ''}><th scope="row">${planet ? planetLink(planet) : item.en}${planet && lang !== 'en' && planet.name !== planet.en ? html`<small>${planet.en}</small>` : ''}</th>
-          <td>${planet ? (lang === 'en' ? planet.sectorEn : planet.sector) : '-'}</td>
+          <td>${planet ? (lang === 'en' ? planet.sectorEn : html`${planet.sector}<small>${planet.sectorEn}</small>`) : '-'}</td>
           <td>${biome ? html`<a href="#/planets?tab=biomes&b=${biome.id}">${title(biome)}</a>` : '-'}</td>
           <td><b>${L(`${item.rate}배`, `${item.rate}x`)}</b>${item.rate < 0 ? html`<small>${L('거꾸로 흐름', 'runs backwards')}</small>` : ''}</td>
           <td>${duration(day)}</td></tr>`;
