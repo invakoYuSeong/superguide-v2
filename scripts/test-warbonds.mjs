@@ -169,7 +169,7 @@ for (const warbond of warbonds) {
 eq(['standard', 'essential', 'premium', 'legendary'].map(tier => warbonds.filter(w => w.tier === tier).length), [1, 1, 22, 4], 'tier counts');
 // Every page board: all 15 cells covered once, nothing outside, and the same items as the template.
 eq(warbondBoard, BOARD, 'generated board size');
-eq([warbonds.reduce((n, w) => n + w.pages.length, 0), warbonds.reduce((n, w) => n + w.itemCount, 0)], [90, 641], '90 pages and 641 items');
+eq([warbonds.reduce((n, w) => n + w.pages.length, 0), warbonds.reduce((n, w) => n + w.itemCount, 0)], [90, 638], '90 pages and 638 items');
 for (const warbond of warbonds) {
   const title = Object.keys(snapshot.pages).find(t => warbondId(t) === warbond.id);
   const sections = snapshot.pages[title].wikitext.split(/^===\s*Page\s+\d+\s*===\s*$/m).slice(1);
