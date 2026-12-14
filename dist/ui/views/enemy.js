@@ -51,8 +51,8 @@ const ARMOR_NOTES = {
     'The body is armor 4, and the head and the front leg plates are armor 5, higher than other Chargers. The side armor of the front legs stays at 4.'),
   'rupture-spewer': L('본체는 장갑 2지만 머리 장갑과 앞다리가 장갑 3이라, 약점인 머리를 뚫으려면 관통 3이 필요합니다.',
     'The body is armor 2, but the head armor and the front legs are armor 3, so the head, its weak spot, needs armor penetration 3.'),
-  crusher: L('가장 높은 장갑 4는 머리를 덮은 헬멧입니다. 나머지 부위는 모두 장갑 1이고, 헬멧은 체력 300이라 관통 4 이상 무기로 1~2발에 깨지며 그 아래 머리는 장갑 1입니다.',
-    'The highest armor, 4, is the helmet over its head. Every other part is armor 1; the helmet has 300 health, so armor penetration 4 or more breaks it in one or two shots, and the head under it is armor 1.'),
+  crusher: L('헬멧은 체력 300, 장갑 4이며 파괴되면 장갑 1인 머리가 노출됩니다. 나머지 부위는 모두 장갑 1입니다.',
+    'The helmet has 300 health and 4 armor. When it breaks, it exposes the head, which has 1 armor. All other body parts also have 1 armor.'),
 };
 const FACTION_IDS = { '테르미니드': 'terminid', '오토마톤': 'automaton', '일루미닛': 'illuminate' };
 const factionIcon = (id, tint = id) => subfactionIcons[id] ? html`<span class="subfaction-icon" data-tint="${tint}" style="--icon:url('${new URL(subfactionIcons[id].src, location.href).href}')" aria-hidden="true"></span>` : '';
