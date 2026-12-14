@@ -1361,7 +1361,7 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 /* One stratagem a line (user request 2026-11-26). */
 .module-affected ul { margin: 6px 0 0; padding-left: 18px; line-height: 1.7; }
 /* Planet clock speed table (planet tab 'time'). */
-.time-table { min-width: 560px; }
+.time-table { min-width: 660px; }
 .time-table tbody th { width: auto; color: var(--text); font-size: 14px; font-weight: 700; }
 .time-table tbody th small { display: block; color: var(--text-3); font-size: 12px; font-weight: 500; }
 .time-table td a, .time-table th a { color: var(--accent-text); font-weight: 650; }

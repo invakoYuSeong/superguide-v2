@@ -186,4 +186,6 @@ for (const effect of stratagemEffects) {
   const linked = planets.biomes.flatMap(biome => biome.planets).filter(planet => planet.wiki);
   ok(linked.every(planet => pages.has(planet.wiki)) && linked.length > 250, 'every linked planet has a wiki page, and most planets are linked');
 }
+// Clock speed list: each planet's sector (game Korean, user request 2026-12-14).
+ok(planets.biomes.every(biome => biome.planets.every(planet => planet.sector && planet.sectorEn)), 'every planet has a sector');
 console.log(`PASS planets: ${checks} checks (${planets.conditions.length} conditions, ${planets.gloomLevels.length} Gloom levels, ${planets.operationModifiers.length} modifiers, ${planets.eventEffects.length} events, ${planets.biomes.length} biomes, ${planets.statusEffects.length} status effects, ${planets.playablePlanetCount} playable planets, game build ${game.build}).`);

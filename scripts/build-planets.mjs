@@ -28,6 +28,14 @@ if (gamePlanets.build !== game.build) throw new Error('game_planets_ko.json and 
 const pageKey = text => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const planetPage = new Map((wiki.planetPages ?? []).map(title => [pageKey(title), title]));
 const wikiUrl = page => `https://helldivers.wiki.gg/wiki/${page.replaceAll(' ', '_')}`;
+// Each planet's sector (user request 2026-12-14): the game's Korean, without its ' 지역'.
+const galaxyByName = new Map(galaxy.planets.map(planet => [planet.name, planet]));
+const sectorOf = name => {
+  const { sector } = galaxyByName.get(name);
+  const korean = game.strings.sectors[`${sector.toUpperCase()} SECTOR`];
+  if (!korean?.endsWith(' 지역')) throw new Error(`${sector} Sector: no game Korean name ending in ' 지역' (run build-game-names.mjs)`);
+  return { sector: korean.slice(0, -3), sectorEn: sector };
+};
 const ko = key => {
   const value = game.strings.planets[key];
   if (!value) throw new Error(`no game Korean for "${key}" (run scripts/build-game-names.mjs)`);
@@ -92,7 +100,7 @@ const biomes = Object.entries(wiki.biomes).map(([title, biome]) => {
     id: slug(title), name, en: title, archetype: biome.archetype, archetypeName: text.archetypeNames[biome.archetype] ?? null, internal,
     description: description?.ko ?? null, descriptionEn: description?.en ?? null,
     conditions: biome.conditions.map(page => text.conditions.find(item => item.page === page)?.id).filter(Boolean),
-    planets: [...gameByName.values()].filter(planet => planet.biome === internal && playableSet.has(planet.en)).map(({ ko: name, en }) => ({ name, en, ...(planetPage.has(pageKey(en)) && { wiki: planetPage.get(pageKey(en)) }) })).sort((a, b) => a.name.localeCompare(b.name, 'ko')),
+    planets: [...gameByName.values()].filter(planet => planet.biome === internal && playableSet.has(planet.en)).map(({ ko: name, en }) => ({ name, en, ...sectorOf(en), ...(planetPage.has(pageKey(en)) && { wiki: planetPage.get(pageKey(en)) }) })).sort((a, b) => a.name.localeCompare(b.name, 'ko')),
     wiki: wikiUrl(title), revision: biome.revision,
   };
 });
