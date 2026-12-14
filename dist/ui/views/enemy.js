@@ -8,6 +8,7 @@ import { personalProfiles, personalUnsupported } from '../../core/personal-comba
 import { personalWeapons } from '../../data/personal-weapons.js';
 import { weaponImages } from '../../data/weapon-images.js';
 import { pickerEnemyImages } from '../../data/selector-images.js';
+import { enemyListThumbs } from '../../data/enemy-list-thumbs.js';
 import { renderGallery, renderMoreModels } from '../../data/enemy-render-images.js';
 import { modelTabName } from './enemy-model-names.js';
 import { stratagemIcons } from '../../data/stratagem-icons.js';
@@ -205,8 +206,9 @@ function rankWeapons(enemy, shieldCleared, group = state.group) {
 }
 
 // --- Pieces -------------------------------------------------------------------------
-const portrait = (enemy, cls = '', eager = false) => {
-  const image = pickerEnemyImages[enemy.id];
+// The list takes the small portrait (enemy-list-thumbs.js, user request 2026-12-14); the panel the full one.
+const portrait = (enemy, cls = '', eager = false, small = false) => {
+  const image = (small && enemyListThumbs[enemy.id]) || pickerEnemyImages[enemy.id];
   return image?.src ? html`<img class="${cls}" src="${image.src}" alt="" width="${image.width}" height="${image.height}" loading="${eager ? 'eager' : 'lazy'}" decoding="async">` : html`<span class="${cls}"></span>`;
 };
 // A very tall or very long picture (the Throwing Knife, the Stun Lance) lies diagonally in the small square, where it
@@ -223,7 +225,7 @@ function renderPicker() {
   const groups = q ? [[L('검색 결과', 'Results'), list]] : FACTIONS.map(faction => [faction, list.filter(enemy => enemy.faction === faction)]).filter(([, items]) => items.length);
   render($('#enemy-list', root), groups.length && list.length ? groups.map(([name, items]) => html`
     <div class="picker-group" data-faction="${name}">${factionIcon(FACTION_IDS[name])}${name} · ${items.length}</div>
-    ${items.map(enemy => html`<button class="picker-item" type="button" data-enemy="${enemy.id}" aria-current="${enemy.id === state.enemy}">${portrait(enemy)}<span>${enemy.name}${sizeTag(enemy)}${enemy.id.startsWith('voteless-') ? html`<small>${L('체형별 수치 · 공통 이미지', 'Stats per build · shared image')}</small>` : ''}</span></button>`)}`)
+    ${items.map(enemy => html`<button class="picker-item" type="button" data-enemy="${enemy.id}" aria-current="${enemy.id === state.enemy}">${portrait(enemy, '', false, true)}<span>${enemy.name}${sizeTag(enemy)}${enemy.id.startsWith('voteless-') ? html`<small>${L('체형별 수치 · 공통 이미지', 'Stats per build · shared image')}</small>` : ''}</span></button>`)}`)
     : html`<p class="empty" style="padding:24px 8px">${L('찾는 적이 없습니다.', 'No enemy found.')}</p>`);
   for (const button of $$('[data-faction-filter]', root)) button.setAttribute('aria-pressed', String(button.dataset.factionFilter === state.faction));
   $('.picker', root).classList.toggle('collapsed', !state.pickerOpen);
