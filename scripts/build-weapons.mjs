@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { matchKoreanNames } from './fetch-weapons-source.mjs';
 import { infoboxExtras, infoboxDisagreements, reviewedConflicts } from './weapon-infobox.mjs';
 import { buildPersonalProfiles } from './personal-profiles.mjs';
-import { playerDetails, variantDisplayName, modeDetails, throwChoices, actionDetails, heatsinkHeat, MEASURED, GAME_VALUES } from './personal-display.mjs';
+import { playerDetails, variantDisplayName, modeDetails, throwChoices, actionDetails, heatsinkHeat, coolingOf, MEASURED, GAME_VALUES } from './personal-display.mjs';
 import * as weaponAttachmentData from '../dist/data/weapon-attachments.js';
 
 const root = new URL('../', import.meta.url);
@@ -375,6 +375,7 @@ const personalWeapons = siteWeapons.map(weapon => ({
   // In-game measurements over the wiki values, on the site only (db/weapons.js keeps the wiki).
   ...MEASURED[weapon.id],
   ...heatsinkHeat({ ...weapon, ...MEASURED[weapon.id] }, gameWeaponSheet, weaponAttachmentData),
+  ...coolingOf({ ...weapon, ...MEASURED[weapon.id] }, data, gameWeaponSheet),
   image: parseInfobox(pagesSource.pages[weapon.en].wikitext).image?.replace(/\{\{\s*PAGENAME\s*\}\}/gi, weapon.en) || null,
   sourceRevision: pagesSource.pages[weapon.en].revision,
   variants: weapon.variants.map((variant, index) => ({ ...pick(variant, ['id', 'name', ...perHitFields]), displayName: variantDisplayName(weapon, variant, index) })),
