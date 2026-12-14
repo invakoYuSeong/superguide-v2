@@ -2997,6 +2997,12 @@ export const enemyPages = {
    "The W.A.S.P. Launcher and the Spear can track the Strafer, but fast turns often shake them off outside a dive. SEAF SAM Sites also target it.",
    "Its rounds hit lighter than a Stingray's or an Eagle Strafing Run's and carry little explosive damage, so it harasses more than it kills. Standing between its two streams of fire keeps the damage small.",
    "On higher difficulties several Strafers may attack in quick succession. Listen for another siren after the first pass."
+  ],
+  "tips": [
+   "격추된 기체는 떨어지며 폭발합니다. 폭발은 두 가지로, 피해 300·관통 6·반경 8m인 것과 피해 200·관통 3·반경 7m인 것이 있습니다. 머리 위에서 격추했다면 떨어지는 자리에서 벗어나세요."
+  ],
+  "tipsEn": [
+   "A downed Strafer explodes as it falls. There are two blasts: 300 damage, armor penetration 6, 8 m radius, and 200 damage, armor penetration 3, 7 m radius. If you shoot one down overhead, get away from where it falls."
   ]
  },
  "dropship": {

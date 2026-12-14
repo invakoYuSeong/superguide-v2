@@ -506,6 +506,8 @@ export const armorPassives = [
       {"name":"착용하면 이동 시 소음이 15%만큼 줄어듭니다.","en":"Wearer makes 15% less noise when moving."},
       {"name":"나뭇잎과 유사한 은폐 효과를 통해 착용자가 움직이지 않고 웅크리거나 엎드린 자세를 유지하는 동안 적의 탐지 범위를 줄여줍니다.","en":"Mimics foliage-level concealment, reducing enemy detection range while the wearer remains stationary and crouched or prone."}
     ],
+    "tips": ["웅크리거나 엎드린 채 거의 움직이지 않으면, 수평으로 12m 이상 떨어진 적은 눈으로 착용자를 찾아내지 못합니다. 12m보다 가까운 적, 소리, 이미 착용자를 쫓던 적에게는 그대로 들킬 수 있습니다."],
+    "tipsEn": ["Crouched or prone and nearly still, you cannot be spotted by sight from 12 m or more away horizontally. Enemies closer than 12 m, noise, and enemies already tracking you can still find you."],
     "source": "https://helldivers.wiki.gg/wiki/Stationary_Shroud",
     "revision": 141715,
     "revisionTimestamp": "2026-11-04T13:42:39Z"
