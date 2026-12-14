@@ -217,8 +217,8 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
   }
   for (const item of structures.filter(item => item.pictures)) for (const src of [item.icon?.src, item.thumb[0]].filter(Boolean)) ok(await access(new URL(`../dist/${src.replace(/^\.\//, '')}`, import.meta.url)).then(() => true, () => false), `${item.id}: missing ${src}`);
   // A structure waiting for its model from the HD2 project shows its icon until the pictures come (the ammunition
-  // stockpile: no model found, 2026-12-13).
-  const AWAITING_PICTURES = new Set(['ammo-stockpile']);
+  // stockpile waited from 2026-12-13 to 12-14).
+  const AWAITING_PICTURES = new Set([]);
   ok(structures.every(item => structureRenders[item.id] || item.pictures || AWAITING_PICTURES.has(item.id)), 'every structure has pictures');
   ok([...AWAITING_PICTURES].every(id => !structureRenders[id]), 'a structure off the waiting list once its pictures come');
   const view = await readFile(new URL('../dist/ui/views/demolition.js', import.meta.url), 'utf8');
