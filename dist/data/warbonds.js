@@ -1998,18 +1998,18 @@ export const warbonds = [
     "date": "2026-12-15",
     "unreleased": true,
     "price": 1500,
-    "creditClaim": null,
-    "creditClaimStatus": "미확인",
+    "creditClaim": 0,
+    "creditClaimStatus": "confirmed",
     "allPages": null,
     "allPagesStatus": "미확인",
     "totalCost": null,
     "totalStatus": "미확인",
-    "itemCount": 22,
+    "itemCount": 19,
     "counts": {"weapons":2,"stratagems":2},
     "cover": "Helldivers 2 X Dune Legendary Warbond Cover.png",
     "source": "https://helldivers.wiki.gg/wiki/Desert_Legionnaires_Legendary_Warbond",
-    "revision": 144200,
-    "revisionTimestamp": "2026-12-10T21:37:47Z",
+    "revision": 144553,
+    "revisionTimestamp": "2026-12-13T21:26:46Z",
     "pages": [
       {
         "number": 1,
@@ -2020,13 +2020,12 @@ export const warbonds = [
         "costStatus": "미확인",
         "layoutStatus": "미확인",
         "items": [
-          {"name":"100 Super Credits","type":"Currency","kind":"super-credits","col":1,"row":1,"colspan":1,"rowspan":1,"image":"Super Credit.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":0,"superCredits":100,"link":"Super Credits"},
-          {"name":"CE-96 Lasgun","type":"Energy-Based Primary","kind":"primary","col":2,"row":1,"colspan":1,"rowspan":1,"image":"CE-96 Lasgun Primary Render.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"ref":{"view":"gear","id":"lasgun"}},
-          {"name":"PS-26 Death Commando","type":"Helmet","kind":"helmet","col":3,"row":1,"colspan":1,"rowspan":1,"image":"PS-26 Death Commando Helmet Render.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
-          {"name":"PS-26 Death Commando","type":"Light Armor","kind":"armor","col":4,"row":1,"colspan":1,"rowspan":1,"image":"PS-26 Death Commando Armor Render.png","weight":"light","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
-          {"name":"Spice Gray Hellpod","ko":"스파이스 그레이 헬포드 패턴","type":"Pattern","kind":"pattern","col":5,"row":1,"colspan":1,"rowspan":1,"image":"Spice Gray Hellpod Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray Pattern"},
-          {"name":"Herald of Death","ko":"죽음의 전령","type":"Cape","kind":"cape","col":1,"row":2,"colspan":1,"rowspan":1,"image":"Herald of Death Cape Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
-          {"name":"Herald of Death","ko":"죽음의 전령","type":"Player Card","kind":"player-card","col":2,"row":2,"colspan":1,"rowspan":1,"image":"Herald of Death Player Card Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null}
+          {"name":"CE-96 Lasgun","type":"Energy-Based Primary","kind":"primary","col":1,"row":1,"colspan":1,"rowspan":1,"image":"CE-96 Lasgun Primary Render.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"ref":{"view":"gear","id":"lasgun"}},
+          {"name":"PS-26 Death Commando","type":"Helmet","kind":"helmet","col":2,"row":1,"colspan":1,"rowspan":1,"image":"PS-26 Death Commando Helmet Render.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
+          {"name":"PS-26 Death Commando","type":"Light Armor","kind":"armor","col":3,"row":1,"colspan":1,"rowspan":1,"image":"PS-26 Death Commando Armor Render.png","weight":"light","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
+          {"name":"Herald of Death","ko":"죽음의 전령","type":"Cape","kind":"cape","col":4,"row":1,"colspan":1,"rowspan":1,"image":"Herald of Death Cape Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
+          {"name":"Herald of Death","ko":"죽음의 전령","type":"Player Card","kind":"player-card","col":5,"row":1,"colspan":1,"rowspan":1,"image":"Herald of Death Player Card Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
+          {"name":"Spice Gray Hellpod","ko":"스파이스 그레이 헬포드 패턴","type":"Pattern","kind":"pattern","col":1,"row":2,"colspan":1,"rowspan":1,"image":"Spice Gray Hellpod Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray Pattern"}
         ]
       },
       {
@@ -2038,15 +2037,13 @@ export const warbonds = [
         "costStatus": "미확인",
         "layoutStatus": "미확인",
         "items": [
-          {"name":"100 Super Credits","type":"Currency","kind":"super-credits","col":1,"row":1,"colspan":1,"rowspan":1,"image":"Super Credit.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":0,"superCredits":100,"link":"Super Credits"},
-          {"name":"CQC-63 Crysknife","type":"Melee","kind":"secondary","col":2,"row":1,"colspan":1,"rowspan":1,"image":"CQC-63 Crysknife Render.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"ref":{"view":"gear","id":"crysknife"}},
-          {"name":"PS-01 Interplanetary Soldier","type":"Helmet","kind":"helmet","col":3,"row":1,"colspan":1,"rowspan":1,"image":"PS-01 Interplanetary Soldier Helmet Render.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
-          {"name":"PS-01 Interplanetary Soldier","type":"Medium Armor","kind":"armor","col":4,"row":1,"colspan":1,"rowspan":1,"image":"PS-01 Interplanetary Soldier Armor Render.png","weight":"medium","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
-          {"name":"Spice Gray FRV","type":"Pattern","kind":"pattern","col":5,"row":1,"colspan":1,"rowspan":1,"image":"Spice Gray FRV Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray Pattern"},
-          {"name":"Spice Gray Exosuit","ko":"스파이스 그레이 엑소슈트 패턴","type":"Pattern","kind":"pattern","col":1,"row":2,"colspan":1,"rowspan":1,"image":"Spice Gray Exosuit Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray  Pattern"},
-          {"name":"Spice Gray Shuttle","ko":"스파이스 그레이 수송선 패턴","type":"Pattern","kind":"pattern","col":2,"row":2,"colspan":1,"rowspan":1,"image":"Spice Gray Shuttle Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray Pattern"},
-          {"name":"Conqueror's Mantle","ko":"정복자의 망토","type":"Cape","kind":"cape","col":3,"row":2,"colspan":1,"rowspan":1,"image":"Conquerors Mantle Cape Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
-          {"name":"Conqueror's Mantle","ko":"정복자의 망토","type":"Player Card","kind":"player-card","col":4,"row":2,"colspan":1,"rowspan":1,"image":"Conquerors Mantle Player Card Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null}
+          {"name":"DI-2 Shield Piercer","type":"Support Weapon","kind":"stratagem","col":1,"row":1,"colspan":1,"rowspan":1,"image":"Shield Piercer Stratagem Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"ref":{"view":"arsenal","id":"shield-piercer"}},
+          {"name":"PS-01 Interplanetary Soldier","type":"Helmet","kind":"helmet","col":2,"row":1,"colspan":1,"rowspan":1,"image":"PS-01 Interplanetary Soldier Helmet Render.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
+          {"name":"PS-01 Interplanetary Soldier","type":"Medium Armor","kind":"armor","col":3,"row":1,"colspan":1,"rowspan":1,"image":"PS-01 Interplanetary Soldier Armor Render.png","weight":"medium","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
+          {"name":"Spice Gray FRV","type":"Pattern","kind":"pattern","col":4,"row":1,"colspan":1,"rowspan":1,"image":"Spice Gray FRV Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray Pattern"},
+          {"name":"Spice Gray Shuttle","ko":"스파이스 그레이 수송선 패턴","type":"Pattern","kind":"pattern","col":5,"row":1,"colspan":1,"rowspan":1,"image":"Spice Gray Shuttle Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray Pattern"},
+          {"name":"Conqueror's Mantle","ko":"정복자의 망토","type":"Cape","kind":"cape","col":1,"row":2,"colspan":1,"rowspan":1,"image":"Conquerors Mantle Cape Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
+          {"name":"Conqueror's Mantle","ko":"정복자의 망토","type":"Player Card","kind":"player-card","col":2,"row":2,"colspan":1,"rowspan":1,"image":"Conquerors Mantle Player Card Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null}
         ]
       },
       {
@@ -2058,10 +2055,10 @@ export const warbonds = [
         "costStatus": "미확인",
         "layoutStatus": "미확인",
         "items": [
-          {"name":"100 Super Credits","type":"Currency","kind":"super-credits","col":1,"row":1,"colspan":1,"rowspan":1,"image":"Super Credit.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":0,"superCredits":100,"link":"Super Credits"},
-          {"name":"BOM-30 Stone Burner","type":"Stratagems","kind":"stratagem","col":2,"row":1,"colspan":1,"rowspan":1,"image":"Stone Burner Stratagem Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":0,"ref":{"view":"arsenal","id":"stone-burner"}},
-          {"name":"DI-2 Shield Piercer","type":"Support Weapon","kind":"stratagem","col":3,"row":1,"colspan":1,"rowspan":1,"image":"Shield Piercer Stratagem Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"ref":{"view":"arsenal","id":"shield-piercer"}},
-          {"name":"Spice Gray Tank","type":"Pattern","kind":"pattern","col":4,"row":1,"colspan":1,"rowspan":1,"image":"Spice Gray Tank Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray Pattern"},
+          {"name":"BOM-30 Stone Burner","type":"Stratagems","kind":"stratagem","col":1,"row":1,"colspan":1,"rowspan":1,"image":"Stone Burner Stratagem Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":0,"ref":{"view":"arsenal","id":"stone-burner"}},
+          {"name":"Spice Gray Tank","type":"Pattern","kind":"pattern","col":2,"row":1,"colspan":1,"rowspan":1,"image":"Spice Gray Tank Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray Pattern"},
+          {"name":"Spice Gray Exosuit","ko":"스파이스 그레이 엑소슈트 패턴","type":"Pattern","kind":"pattern","col":3,"row":1,"colspan":1,"rowspan":1,"image":"Spice Gray Exosuit Pattern Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"link":"Spice Gray  Pattern"},
+          {"name":"CQC-63 Crysknife","type":"Melee","kind":"secondary","col":4,"row":1,"colspan":1,"rowspan":1,"image":"CQC-63 Crysknife Render.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null,"ref":{"view":"gear","id":"crysknife"}},
           {"name":"Long Live the Fighters","ko":"전사들이여, 만수무강하기를.","type":"Emote","kind":"emote","col":5,"row":1,"colspan":1,"rowspan":1,"image":"Long Live the Fighters Emote Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null},
           {"name":"Chosen One","type":"Title","kind":"title","col":1,"row":2,"colspan":1,"rowspan":1,"image":"Chosen One Title Icon.png","cost":null,"costStatus":"미확인","templateCost":null,"tableCost":null}
         ]
@@ -2289,33 +2286,29 @@ export const warbonds = [
 
 export const warbondDiscrepancies = [
   {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":null,"item":null,"field":"all-items","template":0,"code":"all-items-missing"},
-  {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":null,"item":null,"field":"credit-claim","table":300,"infobox":"None","code":"credit-claim-none"},
-  {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":1,"item":null,"field":"template","template":null,"table":7,"code":"template-missing"},
-  {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":1,"item":"100 Super Credits (Currency)","field":"cost","template":"{{Currency|Medals|00|notext}}","table":0,"code":"cost-unreadable"},
+  {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":1,"item":null,"field":"template","template":null,"table":6,"code":"template-missing"},
   {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":1,"item":"CE-96 Lasgun (Energy-Based Primary)","field":"cost","template":"{{Currency|Medals|??|notext}}","table":null,"code":"cost-unreadable"},
   {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":1,"item":"PS-26 Death Commando (Helmet)","field":"cost","template":"{{Currency|Medals|??|notext}}","table":null,"code":"cost-unreadable"},
   {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":1,"item":"PS-26 Death Commando (Light Armor)","field":"cost","template":"{{Currency|Medals|??|notext}}","table":null,"code":"cost-unreadable"},
-  {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":1,"item":"Spice Gray Hellpod (Pattern)","field":"cost","template":"{{Currency|Medals|??|notext}}","table":null,"code":"cost-unreadable"},
   {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":1,"item":"Herald of Death (Cape)","field":"cost","template":"{{Currency|Medals|??|notext}}","table":null,"code":"cost-unreadable"},
   {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":1,"item":"Herald of Death (Player Card)","field":"cost","template":"{{Currency|Medals|??|notext}}","table":null,"code":"cost-unreadable"},
-  {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":2,"item":null,"field":"template","template":null,"table":9,"code":"template-missing"},
-  {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":2,"item":"100 Super Credits (Currency)","field":"cost","template":"{{Currency|Medals|00|notext}}","table":0,"code":"cost-unreadable"},
-  {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":2,"item":"CQC-63 Crysknife (Melee)","field":"cost","template":"{{Currency|Medals|}}","table":null,"code":"cost-unreadable"},
+  {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":1,"item":"Spice Gray Hellpod (Pattern)","field":"cost","template":"{{Currency|Medals|??|notext}}","table":null,"code":"cost-unreadable"},
+  {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":2,"item":null,"field":"template","template":null,"table":7,"code":"template-missing"},
+  {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":2,"item":"DI-2 Shield Piercer (Support Weapon)","field":"cost","template":"{{Currency|Medals|??|notext}}","table":null,"code":"cost-unreadable"},
   {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":2,"item":"PS-01 Interplanetary Soldier (Helmet)","field":"cost","template":"{{Currency|Medals|??|notext}}","table":null,"code":"cost-unreadable"},
   {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":2,"item":"PS-01 Interplanetary Soldier (Medium Armor)","field":"cost","template":"{{Currency|Medals|??|notext}}","table":null,"code":"cost-unreadable"},
   {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":2,"item":"Spice Gray FRV (Pattern)","field":"cost","template":"{{Currency|Medals|??|notext}}","table":null,"code":"cost-unreadable"},
-  {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":2,"item":"Spice Gray Exosuit (Pattern)","field":"cost","template":"{{Currency|Medals|??|notext}}","table":null,"code":"cost-unreadable"},
   {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":2,"item":"Spice Gray Shuttle (Pattern)","field":"cost","template":"{{Currency|Medals|??|notext}}","table":null,"code":"cost-unreadable"},
   {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":2,"item":"Conqueror's Mantle (Cape)","field":"cost","template":"{{Currency|Medals|??|notext}}","table":null,"code":"cost-unreadable"},
   {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":2,"item":"Conqueror's Mantle (Player Card)","field":"cost","template":"{{Currency|Medals|??|notext}}","table":null,"code":"cost-unreadable"},
   {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":2,"item":null,"field":"unlock","template":null,"code":"unlock-missing"},
   {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":3,"item":null,"field":"template","template":null,"table":6,"code":"template-missing"},
-  {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":3,"item":"100 Super Credits (Currency)","field":"cost","template":"{{Currency|Medals|00|notext}}","table":0,"code":"cost-unreadable"},
   {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":3,"item":"BOM-30 Stone Burner (Stratagems)","field":"cost","template":"{{Currency|Medals|00|notext}}","table":0,"code":"cost-unreadable"},
-  {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":3,"item":"DI-2 Shield Piercer (Support Weapon)","field":"cost","template":"{{Currency|Medals|}}","table":null,"code":"cost-unreadable"},
   {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":3,"item":"Spice Gray Tank (Pattern)","field":"cost","template":"{{Currency|Medals|??|notext}}","table":null,"code":"cost-unreadable"},
-  {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":3,"item":"Long Live the Fighters (Emote)","field":"cost","template":"{{Currency|Medals|}}","table":null,"code":"cost-unreadable"},
-  {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":3,"item":"Chosen One (Title)","field":"cost","template":"{{Currency|Medals|}}","table":null,"code":"cost-unreadable"},
+  {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":3,"item":"Spice Gray Exosuit (Pattern)","field":"cost","template":"{{Currency|Medals|??|notext}}","table":null,"code":"cost-unreadable"},
+  {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":3,"item":"CQC-63 Crysknife (Melee)","field":"cost","template":"{{Currency|Medals|??|notext}}","table":null,"code":"cost-unreadable"},
+  {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":3,"item":"Long Live the Fighters (Emote)","field":"cost","template":"{{Currency|Medals|??|notext}}","table":null,"code":"cost-unreadable"},
+  {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":3,"item":"Chosen One (Title)","field":"cost","template":"{{Currency|Medals|??|notext}}","table":null,"code":"cost-unreadable"},
   {"warbondId":"desert-legionnaires","warbond":"Desert Legionnaires Legendary Warbond","page":3,"item":null,"field":"unlock","template":null,"code":"unlock-missing"}
 ];
 
