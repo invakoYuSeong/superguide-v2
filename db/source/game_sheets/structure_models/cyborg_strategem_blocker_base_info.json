@@ -4,15 +4,15 @@
  "사이트_이름": "스트라타젬 교란기",
  "사이트_철거력": 50,
  "짝": "맞음",
- "메모": "",
+ "메모": "앞 단말기는 레벨 배치 조각(LAYOUT jammer, 12-14)",
  "unit": "content/objectives/obj_cyborgs/cyborg_strategem_blocker/cyborg_strategem_blocker_base",
  "unit_해시": "0xcdb573e646581547",
  "철거_등급": 5,
  "철거력": 50,
  "glb": "cyborg_strategem_blocker_base.glb",
- "glb_바이트": 366764,
+ "glb_바이트": 403496,
  "삼각형": 8000,
- "원본_보이는_삼각형": 54381,
+ "원본_보이는_삼각형": 71486,
  "크기_m": {
   "x": [
    -8.63,
@@ -27,7 +27,65 @@
    7.4
   ]
  },
- "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 자세",
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 기준 unit(조합 첫째) 원점, 바인드 자세. 조합_배치 행렬 = 조각 glb 좌표 -> 이 모델 좌표(4x4 row-major)",
+ "조합": [
+  "content/objectives/obj_cyborgs/cyborg_strategem_blocker/cyborg_strategem_blocker_base",
+  "content/objectives/obj_cyborgs/cyborg_generic_objective_terminal/cy_objective_terminal"
+ ],
+ "조합_배치": [
+  {
+   "unit": "content/objectives/obj_cyborgs/cyborg_strategem_blocker/cyborg_strategem_blocker_base",
+   "행렬": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/objectives/obj_cyborgs/cyborg_generic_objective_terminal/cy_objective_terminal",
+   "행렬": [
+    -1.0,
+    -0.0,
+    -0.0,
+    -0.048095,
+    0.0,
+    1.0,
+    -0.0,
+    -0.000259,
+    0.0,
+    -0.0,
+    -1.0,
+    5.075195,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  }
+ ],
+ "배치_근거": {
+  "레벨": "0x4ca97acc7ddf38fc",
+  "기준_unit_uuid": "0x56387639c738d084",
+  "고른_법": "기준 unit 인스턴스 중 수평 6.0 m 안 조각이 가장 많은 것",
+  "조각_수": {
+   "cyborg_strategem_blocker_base": 1,
+   "cy_objective_terminal": 1
+  },
+  "출처": "filediver --level-format json(게임 .level 의 unit 위치, 회전 사원수 xyzw, 크기)"
+ },
  "색": {
   "방식": "filediver '정확한 HD2 셰이더' .blend 재질의 Bake_Color(셰이더 템플릿 출력, 없으면 바탕색)를 원본 UV 를 다시 배치한 텍스처에 구움(도구/model_color.py)",
   "텍스처_px": 1024,
@@ -35,8 +93,8 @@
   "빠지는_것": "광택, 금속감, 투명 구멍 무늬(격자 등), 실시간 데칼(발광은 '발광' 칸)",
   "고화질_원본": {
    "경로": "작업공간/고화질모델_20261130/glb/철거/cyborg_strategem_blocker_base.glb",
-   "바이트": 9596572,
-   "삼각형": 54381,
+   "바이트": 10216676,
+   "삼각형": 71442,
    "텍스처_px": 4096,
    "git": "밖(저장소에 안 넣음)"
   },
@@ -69,6 +127,10 @@
    "상자_차이_m": 0.005
   }
  },
+ "정면": {
+  "glTF_방향": "+Z",
+  "까닭": "붉은 빛 단말기 입구(파괴 목표 쪽)가 unit 뒤(-Y, glTF +Z) 쪽, unit 앞(+Y) 쪽은 격자 망 벽(사용자 지정 12-14)"
+ },
  "발광": {
   "방식": "원본 .blend 발광(템플릿 Bake_Emissive, filediver Principled 발광, 게임 머티리얼 변수)을 따로 구워 glb emissiveTexture 로(도구/model_glow.py)",
   "glTF": "emissiveTexture(JPEG, baseColor 와 같은 UV, 모든 재질 같이 씀) x emissiveFactor 1 x KHR_materials_emissive_strength 2",
@@ -76,11 +138,10 @@
   "블룸": "glb 에 없음. 빛 번짐은 사이트 후처리(UnrealBloomPass 등)에서",
   "그림_px": 1024,
   "사이트_구움": {
-   "원본_최대_밝기": 0.839,
-   "그림_최대": 0.839,
-   "발광_화소": 1379,
-   "발광_화소_pct": 0.132
-  },
-  "유닛_조명_빛": "KEEP_LIGHTS 모델은 유닛 조명(게임 색, 세기)이 비춘 직접광 x 0.15 도 발광 그림에 더함 [근사]"
+   "원본_최대_밝기": 0.956,
+   "그림_최대": 0.956,
+   "발광_화소": 715,
+   "발광_화소_pct": 0.068
+  }
  }
 }
