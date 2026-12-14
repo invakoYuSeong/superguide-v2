@@ -5,6 +5,7 @@
 import { outposts, outpostTiers } from '../../data/outposts.js';
 import { structures } from '../../data/demolition-data.js';
 import { pickerStructureImages, pickerEnemyImages } from '../../data/selector-images.js';
+import { enemyListThumbs } from '../../data/enemy-list-thumbs.js';
 import { num } from '../../core/explain.js';
 import { L } from '../../core/i18n.js';
 import { html, render, $, icon } from '../dom.js';
@@ -38,7 +39,7 @@ function objective({ key, to, count, range }) {
   if (!to) return { key, name: NAMES[key], count, href: null, image: null, force: null };
   if (to.startsWith('enemy:')) {
     const enemy = to.slice(6);
-    return { key, name: NAMES[key], count, range, href: `#/enemy/${enemy}`, image: pickerEnemyImages[enemy]?.src, force: null };
+    return { key, name: NAMES[key], count, range, href: `#/enemy/${enemy}`, image: (enemyListThumbs[enemy] ?? pickerEnemyImages[enemy])?.src, force: null };
   }
   const structure = structureById.get(to);
   const route = structure.routes[0];
