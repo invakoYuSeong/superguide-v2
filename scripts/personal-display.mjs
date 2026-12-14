@@ -268,6 +268,12 @@ export const MEASURED = {
   hyena: { reloadTactical: 1.5 },
   breaker: { reloadTactical: 1.8 },
   'breaker-spray-pray': { reloadTactical: 2.1 },
+  // In-game tests, older game build 25480438, 2026-12-14 (user decision 2026-12-14). The Mist's tactical reload matches
+  // the game files' 1.51 s; the wiki's 1.35 s does not. The Pacifier, Tenderizer, StA-11 and Pistol measured the same as
+  // the site already shows.
+  'liberator-carbine': { reloadTactical: 1.6 },
+  reprimand: { reload: 3.5 },
+  mist: { reloadTactical: 1.5 },
   trident: { heatCapacity: { seconds: 2.8, shots: 14, raw: '2.8s (14)' } },
   sai: { heatCapacity: { seconds: 4.6, shots: 62, raw: '4.6s (62)' } },
   // The frag grenade keeps the wiki fuse 2.4 s, the same as the game files; the measured 2.5 s likely took in the throw
