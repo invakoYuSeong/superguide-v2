@@ -1,6 +1,6 @@
 # 인수인계
 
-2026-12-14 · Codex · [초안 PR #35](https://github.com/modocracy/superguide-v2/pull/35) · `codex/warbond-count-reload-review`. 사용자 요청에 따라 병합하지 않는다.
+2026-12-14 · Codex · [PR #35](https://github.com/modocracy/superguide-v2/pull/35) · 크러셔 장갑 설명, 채권 집계 및 재장전 표시 검사. 사용자는 코드 리뷰와 검증을 통과하면 병합하도록 요청했다.
 
 ## 끝난 일
 
