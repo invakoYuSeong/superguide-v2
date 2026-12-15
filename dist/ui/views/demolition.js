@@ -147,7 +147,7 @@ function conditionToggles(needShield, needJammer) {
   if (!needShield && !needJammer) return '';
   return html`<div style="display:grid;gap:8px">
     ${needShield ? html`<label class="toggle"><input type="checkbox" data-opt="shieldCleared" ${state.shieldCleared ? raw('checked') : ''}><div><b>${L('워프 함선 보호막을 이미 벗겼다고 가정', 'Assume the Warp Ship shield is already down')}</b><span>${L('켜지 않으면 보호막을 통과하지 못하는 공격은 ‘조건부’로 표시합니다.', 'If off, attacks that cannot get through the shield are marked “Conditional”.')}</span></div></label>` : ''}
-    ${needJammer ? html`<label class="toggle"><input type="checkbox" data-opt="jammerDisabled" ${state.jammerDisabled ? raw('checked') : ''}><div><b>${L('교란기를 이미 껐다고 가정', 'Assume the jammer is already off')}</b><span>${L('교란기가 켜져 있으면 궤도·이글 같은 호출 공격은 쓸 수 없습니다.', 'While the jammer is on, called-in attacks such as Orbitals and Eagles cannot be used.')}</span></div></label>` : ''}
+    ${needJammer ? html`<label class="toggle"><input type="checkbox" data-opt="jammerDisabled" ${state.jammerDisabled ? raw('checked') : ''}><div><b>${L('교란기를 이미 껐다고 가정', 'Assume the jammer is already off')}</b><span>${L('교란기가 켜져 있으면 궤도·이글·버저드 같은 호출 공격은 쓸 수 없습니다.', 'While the jammer is on, called-in attacks such as Orbitals, Eagles and Buzzards cannot be used.')}</span></div></label>` : ''}
   </div>`;
 }
 

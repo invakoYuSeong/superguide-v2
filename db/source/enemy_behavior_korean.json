@@ -219,8 +219,8 @@
   ],
   "behavior": [
    {
-    "ko": "서 있는 동안 150m 안의 헬다이버는 이글 스트라타젬을 쓸 수 없습니다. 호출 코드 자리에 '대공으로 인해 차단됨'이라고 뜹니다.",
-    "en": "While it stands, Helldivers within 150m cannot use Eagle stratagems; the call-in code is replaced by an \"Obstructed by Anti-Air\" message."
+    "ko": "서 있는 동안 150m 안의 헬다이버는 이글 및 버저드 스트라타젬을 쓸 수 없습니다. 호출 코드 자리에 '대공으로 인해 차단됨'이라고 뜹니다.",
+    "en": "While it stands, Helldivers within 150m cannot use Eagle or Buzzard stratagems; the call-in code is replaced by an \"Obstructed by Anti-Air\" message."
    },
    {
     "ko": "가끔 하늘로 쏘아 올려 위치가 드러납니다.",
@@ -249,8 +249,8 @@
     "en": "The Railgun needs one shot charged to 80%, and the Epoch one uncharged shot. A Thermite destroys it if it sticks, a High Explosive grenade only if it bursts right next to it, and Dynamite can even take out two at once."
    },
    {
-    "ko": "이글을 뺀 공격 스트라타젬, 거치형 스트라타젬, 대전차 지뢰로도 부술 수 있고, 지옥폭탄을 불러도 됩니다.",
-    "en": "Offensive stratagems other than Eagles, emplacement stratagems and Anti-Tank Mines can destroy it too, as can a called-in Hellbomb."
+    "ko": "이글 및 버저드를 뺀 공격 스트라타젬, 거치형 스트라타젬, 대전차 지뢰로도 부술 수 있고, 지옥폭탄을 불러도 됩니다.",
+    "en": "Offensive stratagems other than Eagles and Buzzards, emplacement stratagems and Anti-Tank Mines can destroy it too, as can a called-in Hellbomb."
    },
    {
     "ko": "전단기는 기본 방열판으로 과열 폭발을 일으켜 파괴할 수 있습니다. 급속 방열판을 끼우면 과열시키지 않아도 광선으로 피해를 줄 수 있습니다.",
