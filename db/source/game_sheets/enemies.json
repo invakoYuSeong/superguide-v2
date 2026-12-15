@@ -128,7 +128,7 @@
    ]
   },
   {
-   "경로": "0x4c9a462b334458e7",
+   "경로": "content/fac_cyborgs/vehicles/cyborg_fighter/cyborg_fighter",
    "en": "Autonomous Strafer",
    "ko": "자율 기총소사기",
    "설명_en": "",
@@ -221,7 +221,7 @@
    ]
   },
   {
-   "경로": "0x6914d7705e2e23c5",
+   "경로": "content/fac_cyborgs/cha_cyborg_dog/cha_cyborg_dog",
    "en": "Cyborg Hound",
    "ko": "사이보그 하운드",
    "설명_en": "",
