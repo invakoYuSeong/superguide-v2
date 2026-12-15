@@ -73,7 +73,8 @@ export function healthDamage(structure, attack, { hitPct } = {}) {
 }
 
 /**
- * outcome: demolish | health | conditional | blocked | unknown
+ * outcome: demolish | health | conditional | blocked | unknown | antiair (it would, but the structure is an
+ * Anti-Air Emplacement and the attack an Eagle or Buzzard strike, which cannot be called in near it)
  * conditions: [{ kind: 'opening'|'aim'|'shield'|'jammer', text? }]
  */
 export function solveDemolition(structure, profile, attack, { shieldCleared = false, jammerDisabled = false, hitPct } = {}) {
@@ -102,6 +103,7 @@ export function solveDemolition(structure, profile, attack, { shieldCleared = fa
   else if (structure.health && !health) Object.assign(result, { reason: 'health-unknown', ...(attack.healthNote && { healthNote: attack.healthNote }) });
   else Object.assign(result, { outcome: 'blocked', reason: attack.damage?.none && structure.health ? 'blocked-no-damage' : health ? 'blocked-armor' : 'blocked-force' });
 
+  if (result.method && structure.antiAir && profile.aircraft) return Object.assign(result, { outcome: 'antiair', reason: 'anti-air' });
   if (result.method) {
     if (result.route?.opening) result.conditions.push({ kind: 'opening', route: result.route });
     if (profile.conditionalAim) result.conditions.push({ kind: 'aim', text: profile.note });
@@ -116,6 +118,7 @@ export function solveDemolition(structure, profile, attack, { shieldCleared = fa
 export function structureOverview(structure, stratagems, profiles, options = {}) {
   const entries = [];
   let unknown = 0, blocked = 0;
+  const antiAir = [];
   for (const weapon of stratagems) {
     const profile = profiles[weapon.id];
     // Gear with no attack at all (supply, mobility, mission stratagems) is neither unverified nor blocked: left out
@@ -127,11 +130,12 @@ export function structureOverview(structure, stratagems, profiles, options = {})
     if (viable.length) {
       const outcome = viable.find(attack => attack.result.outcome !== 'conditional')?.result.outcome || 'conditional';
       entries.push({ weapon, profile, attacks: viable, outcome });
-    } else if (!attacks.length || attacks.some(attack => attack.result.outcome === 'unknown')) unknown++;
+    } else if (attacks.some(attack => attack.result.outcome === 'antiair')) antiAir.push({ weapon, profile, attacks: attacks.filter(attack => attack.result.outcome === 'antiair'), outcome: 'antiair' });
+    else if (!attacks.length || attacks.some(attack => attack.result.outcome === 'unknown')) unknown++;
     else blocked++;
   }
   const conditional = entries.filter(entry => entry.outcome === 'conditional').length;
-  return { structure, entries, possible: entries.length - conditional, conditional, unknown, blocked };
+  return { structure, entries, antiAir, possible: entries.length - conditional, conditional, unknown, blocked };
 }
 
 /** Weapon-first view: one attack mode against every structure. */

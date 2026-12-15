@@ -192,6 +192,10 @@ export const demolitionProfiles = {
   ], { source: wiki('Module:Decodedata-Attacks/weapons_data.json'), note: '과충전 자폭은 제외합니다.' }),
 };
 
+// Eagle and Buzzard strikes: an Anti-Air Emplacement (structure.antiAir) keeps them from being called in near it
+// (user request 2026-12-15).
+for (const [id, item] of Object.entries(demolitionProfiles)) if (/^(eagle|buzzard)-/.test(id)) item.aircraft = true;
+
 // Health path for stratagems: damage per shot from the wiki attack datamine (dist/data/stratagem-attacks.js,
 // scripts/build-stratagem-attacks.mjs) on the modes that only had demolition force.
 for (const [id, modes] of Object.entries(stratagemAttackDamage)) {
