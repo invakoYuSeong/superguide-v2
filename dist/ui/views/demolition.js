@@ -47,7 +47,8 @@ function sourceLinks(structure) {
   const own = [structure.wikiPage, structure.source, tactics, structure.healthSource].find(url => url && !GENERIC_PAGES.has(url));
   // No '위키 항목' where a mission it appears in already links that page (user request 2026-12-08).
   const linked = (structureObjectives[structure.id] ?? []).some(item => item.wiki === own);
-  return html`${structure.source === demolitionSource ? external(structure.source, L('시설 철거 조건', 'Demolition requirements')) : ''}${own && !linked ? external(own, L('위키 항목', 'Wiki page')) : ''}`;
+  // And the outpost it stands in (user request 2026-12-15: the Bug Nest, Automaton Outpost and Illuminate Encampment).
+  return html`${structure.source === demolitionSource ? external(structure.source, L('시설 철거 조건', 'Demolition requirements')) : ''}${own && !linked ? external(own, L('위키 항목', 'Wiki page')) : ''}${structure.outpostPage ? external(structure.outpostPage, L('전초기지 위키 항목', 'Outpost wiki page')) : ''}`;
 }
 const gearById = new Map(personalWeapons.map(w => [w.id, w]));
 // The gear with a known demolition force, counted with the stratagems in the page head (user request 2026-12-03).
