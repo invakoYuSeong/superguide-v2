@@ -1263,7 +1263,8 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .gear-traits { gap: 4px; min-height: 22px; }
 .gear-id { margin-top: 0; }
 .gear-block { min-width: 0; }
-.w-thumb { display: grid; place-items: center; flex: none; border-radius: 7px; background: var(--surface-2); overflow: hidden; }
+/* One fixed cell, so the picture's max-height (a share of the box) holds and tall throwables fit whole (user request 2026-12-15). */
+.w-thumb { display: grid; grid-template: 100% / 100%; place-items: center; flex: none; border-radius: 7px; background: var(--surface-2); overflow: hidden; }
 .w-thumb img { max-width: 92%; max-height: 80%; object-fit: contain; }
 span.w-thumb.tall img { max-width: none; max-height: none; width: auto; transform: rotate(45deg); }
 span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: auto; transform: rotate(-45deg); }
