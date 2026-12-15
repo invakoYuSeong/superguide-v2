@@ -67,7 +67,8 @@ PENDING = set()
 # Icons the user picked after the HD2 list was made, traced from the game texture straight into the site; a rerun keeps
 # them (2026-12-13: the Cooling Tower takes the side objective's own icon, texture 0x3e5ade3ba27a2eb1). The Stockpiled
 # Ammunition's icon (texture 0x841737ebbeeb4c25, the wiki's 'Destroy Stockpiled Ammunition TO Icon', cyan as the Fuel
-# Reserve's) is not on the HD2 list, so this script leaves its entry alone.
+# Reserve's) is not on the HD2 list, so this script leaves its entry alone; nor are the AA and Mortar Emplacements'
+# tactical objective icons (user request 2026-12-15, textures 0x00fba3fcebb76b23 and 0x1ae253c6c93122af, cyan).
 KEEP = {"cooling-tower"}
 if set(notes) - set(COLOURS) or set(COLOURS) - set(notes) - PENDING:
     sys.exit(f"icons differ from the list: {sorted(set(notes) ^ set(COLOURS))}")
