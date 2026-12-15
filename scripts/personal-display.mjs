@@ -115,14 +115,16 @@ export function modeDetails(weapon, data, wikitext, warn = message => console.wa
     // The Standard and High Capacity heat sinks fire the same beam and burst, so they share one tab, their times to
     // overheat and spare heat sinks side by side (user request 2026-12-12; game sheet 25 and 14.5 heat a second).
     details.standard = { dot: weapon.dot, heatsinkHeat: [
-      { name: 'Standard Heatsink', ko: '표준 방열판', seconds: 4, shots: null, spare: 6, cool: 6.7 },
-      { name: 'High Capacity Heatsink', ko: '고용량 방열판', seconds: 6.9, shots: null, spare: 5, cool: 13.3 },
+      { name: 'Standard Heatsink', ko: '표준 방열판', seconds: 4, shots: null, spare: 6, cool: 6.7, delay: 1 },
+      { name: 'High Capacity Heatsink', ko: '고용량 방열판', seconds: 6.9, shots: null, spare: 5, cool: 13.3, delay: 0.2 },
     ], parts: { beam: part('beam-las-5-scythe-b'), burst: part('projectile-las-22-overheat-p') } };
     // Each heat sink's heat from the game sheet (build 27243501, 부착물 바꾸는_값.열; user decision 2026-12-12): overheat at
     // 100 by its heat a second (standard 25, rapid 50, high capacity 14.5), its warm-up (100 charge at 300 or 200 a
     // second) and its spare heat sinks (방열판_최대: 6, 9, 5).
-    // Cooling (cool, cooling.seconds; user request 2026-12-14): 100 heat at 15, 7.5 and 15 a second (부착물 냉각).
-    details['rapid-heatsink'] = { dot: weapon.dot, heatCapacity: { seconds: 2, shots: null, raw: '2s' }, cooling: { seconds: 6.7 }, warmUp: 0.5, spareMags: 9,
+    // Cooling (cool, cooling.seconds; user request 2026-12-14): 100 heat at 15, 7.5 and 15 a second (부착물 냉각). The wait
+    // before it starts to cool (delay; user decision 2026-12-15): 100 charge draining at 100, 500 and 50 a second
+    // (부착물 충전_발사, 충전_초당_감소).
+    details['rapid-heatsink'] = { dot: weapon.dot, heatCapacity: { seconds: 2, shots: null, raw: '2s' }, cooling: { seconds: 6.7, delay: 2 }, warmUp: 0.5, spareMags: 9,
       parts: { beam: part('beam-las-22-rapid-heatsink-b'), burst: part('projectile-las-22-overheat-rapid-p') } };
   }
   if (weapon.id === 'variable') {
@@ -275,6 +277,16 @@ export const MEASURED = {
   'liberator-carbine': { reloadTactical: 1.6 },
   reprimand: { reload: 3.5 },
   mist: { reloadTactical: 1.5 },
+  // In-game tests, older game build 25480438 (the Liberator Legacy the current build), 2026-12-14 (user decision
+  // 2026-12-15). The Dominator, Sightliner and Warrant replace the wiki's tactical reload; the Breaker Incendiary, Pummeler
+  // and Liberator Legacy their default magazine's. The One-Two, StA-52, Amendment, Verdict and Liberator Concussive
+  // measured the same as the site already shows.
+  dominator: { reloadTactical: 2.6 },
+  sightliner: { reloadTactical: 1.9 },
+  warrant: { reloadTactical: 1.3 },
+  'breaker-incendiary': { reloadTactical: 2.1 },
+  pummeler: { reloadTactical: 1.9 },
+  'liberator-legacy': { reloadTactical: 1.9 },
   trident: { heatCapacity: { seconds: 2.8, shots: 14, raw: '2.8s (14)' } },
   sai: { heatCapacity: { seconds: 4.6, shots: 62, raw: '4.6s (62)' } },
   // The frag grenade keeps the wiki fuse 2.4 s, the same as the game files; the measured 2.5 s likely took in the throw
@@ -314,8 +326,12 @@ const round1 = value => Math.round(value * 10 + 1e-9) / 10;
 // the cooling a second, from the wiki datamine's heatdata (heat_loss_per_second), or the game sheet's (열.초당_냉각)
 // for a weapon the datamine does not have (the Lasgun). A weapon that keeps its heat sink when it overheats (the
 // Lasgun) also cools at its own rate while overheated (heat_loss_overheat, 열.과열중_초당_냉각).
-// The wait before it starts to cool, a field tip value moved into the '냉각까지' note (user request 2026-12-14).
-const COOL_DELAY = { lasgun: 0.5 };
+// The wait before it starts to cool (user decision 2026-12-15): the warm-up charge left when you stop drains first, the
+// game sheet's 열.예열 발사_충전 over 놓으면_초당_감소 (none where it is 0). The Lasgun shows none: in game it does not
+// stop cooling for that while but cools slowly (user decision 2026-12-15).
+const round2 = value => Math.round(value * 100 + 1e-9) / 100;
+export const coolDelayOf = charge => charge?.발사_충전 > 0 ? round2(charge.발사_충전 / charge.놓으면_초당_감소) : null;
+const NO_DELAY = new Set(['lasgun']);
 export function coolingOf(weapon, data, sheet) {
   const capacity = weapon.heatCapacity ?? {};
   if (capacity.seconds == null && capacity.shots == null) return {};
@@ -326,7 +342,8 @@ export function coolingOf(weapon, data, sheet) {
   const [overheat, loss, overLoss, swaps] = dm?.heat_loss_per_second
     ? [dm.overheat_temp, dm.heat_loss_per_second, dm.heat_loss_overheat, dm.needs_reload === 1]
     : [row.열.과열_온도, row.열.초당_냉각, row.열.과열중_초당_냉각, row.열.과열뒤_재장전];
-  return { cooling: { seconds: round1(overheat / loss), ...(!swaps && { overheated: round1(overheat / overLoss) }), ...(COOL_DELAY[weapon.id] != null && { delay: COOL_DELAY[weapon.id] }) } };
+  const delay = NO_DELAY.has(weapon.id) ? null : coolDelayOf(sheet.무기.find(r => r.코드 === weapon.code && r.열?.예열)?.열.예열);
+  return { cooling: { seconds: round1(overheat / loss), ...(!swaps && { overheated: round1(overheat / overLoss) }), ...(delay != null && { delay }) } };
 }
 // Measured in game (2026-11-28 and 11-29, user decision 2026-11-29; once cells of their own): the Sai from 0 heat, firing
 // nonstop. They go before the computed values.
