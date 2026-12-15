@@ -45,12 +45,16 @@ const ICON_OF = {
 // Environmental hazards show their game model's quarter view (hazard-renders.js, user request 2026-12-07), which opens
 // all the model's pictures large, or else a square photo from their wiki page (hazard-images.js), in the icon slot.
 // Lava and the Lava Geyser show game scenes instead (hazard-scenes.js, user request 2026-12-08), opened the same way.
+// A model picture cut to fill its slot (the Sinkhole's mouth, user request 2026-12-15) fills it as the photos do.
 const thumbOf = id => sceneThumbs[id] ?? hazardThumbs[id];
 const hazardZoom = item => L(`${title(item)} 이미지 크게 보기`, `View ${title(item)} large`);
-const effectIcon = item => thumbOf(item.id) ? html`<button class="info-icon render${sceneThumbs[item.id] ? ' photo' : ''}" type="button" data-hazard-pictures="${item.id}" aria-label="${hazardZoom(item)}" title="${hazardZoom(item)}"><img src="${thumbOf(item.id)[0]}" alt="" width="${thumbOf(item.id)[1]}" height="${thumbOf(item.id)[2]}" loading="lazy" decoding="async"><span class="zoom-mark" aria-hidden="true">${icon('expand', 12)}</span></button>`
+const effectIcon = item => thumbOf(item.id) ? html`<button class="info-icon render${sceneThumbs[item.id] || hazardThumbs[item.id]?.[3] ? ' photo' : ''}" type="button" data-hazard-pictures="${item.id}" aria-label="${hazardZoom(item)}" title="${hazardZoom(item)}"><img src="${thumbOf(item.id)[0]}" alt="" width="${thumbOf(item.id)[1]}" height="${thumbOf(item.id)[2]}" loading="lazy" decoding="async"><span class="zoom-mark" aria-hidden="true">${icon('expand', 12)}</span></button>`
   : hazardImages[item.id] ? html`<span class="info-icon photo"><img src="${hazardImages[item.id].src}" alt="" width="64" height="64" loading="lazy" decoding="async"></span>`
   : item.icon ? html`<span class="info-icon"><img src="${item.icon.src}" alt="" width="56" height="56" loading="lazy" decoding="async"></span>`
   : ICON_OF[item.id] ? html`<span class="info-icon drawn" aria-hidden="true">${icon(ICON_OF[item.id], 30)}</span>` : html`<span class="info-icon" aria-hidden="true"></span>`;
+
+// Modifiers that bring an enemy link to its page on the Enemies tab (user request 2026-12-15).
+const ENEMY_OF = { 'roving-shriekers': 'shrieker', 'gunship-patrols': 'gunship', 'leviathan-blockade': 'leviathan' };
 
 function effectCard(item) {
   return html`<li class="info-item" id="planet-${item.id}" ${item.id === state.biome ? 'data-focus' : ''}>
@@ -62,7 +66,7 @@ function effectCard(item) {
       ${(lang === 'en' ? item.detailEn : item.detail)?.map(line => html`<p class="info-detail">${line}</p>`) ?? ''}
       ${item.tips ? html`<p class="info-tips-label">${L('실전 팁', 'Field tips')}</p>${(lang === 'en' ? item.tipsEn : item.tips).map(line => html`<p class="info-detail">${line}</p>`)}` : ''}
       ${item.biomes?.length ? html`<p class="armor-source">${L('나오는 생물군계', 'Biomes')}: ${item.biomes.map((id, i) => html`${i ? ' · ' : ''}<a href="#/planets?tab=biomes&b=${id}">${biomeById.get(id) ? title(biomeById.get(id)) : id}</a>`)}</p>` : ''}
-      ${item.wiki ? html`<p class="armor-source">${external(item.wiki, L('위키 항목', 'Wiki page'), String(title(item)))}</p>` : ''}
+      ${item.wiki || ENEMY_OF[item.id] ? html`<p class="armor-source">${item.wiki ? external(item.wiki, L('위키 항목', 'Wiki page'), String(title(item))) : ''}${ENEMY_OF[item.id] ? html`<a class="ext"${item.wiki ? raw(' style="margin-left:14px"') : ''} href="#/enemy/${ENEMY_OF[item.id]}" aria-label="${L(`적 대응 · ${String(title(item))}`, `Enemies · ${String(title(item))}`)}">${L('적 대응', 'Enemies')}</a>` : ''}</p>` : ''}
     </div>
   </li>`;
 }
