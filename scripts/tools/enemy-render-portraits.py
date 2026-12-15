@@ -323,8 +323,12 @@ def ground_cut(image, render, spread=0.8):
     return out
 
 
-# The back too for the Automaton emplacements and turrets (user request 2026-12-15).
-WITH_BACK = {"aa-emplacement", "mortar-emplacement", "bunker-turret", "cannon-turret"}
+# The back too for the Automaton emplacements and turrets, and for the large units with something to see behind (user
+# requests 2026-12-15). The back is the plain render: the effect-state renders have only the four sides.
+WITH_BACK = {"aa-emplacement", "mortar-emplacement", "bunker-turret", "cannon-turret",
+             "heavy-devastator", "incendiary-mg-devastator", "scout-strider", "hulk", "hulk-obliterator", "hulk-bruiser",
+             "hulk-firebomber", "jet-brigade-hulk-scorcher", "jet-brigade-hulk-bruiser", "annihilator-tank", "shredder-tank",
+             "barrager-tank", "war-strider", "vox-engine", "elevated-overseer", "crescent-overseer"}
 
 
 def gallery_shots(name, render, views=None):
