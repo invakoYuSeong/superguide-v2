@@ -179,7 +179,7 @@ def original(render):
     with no .json of its own (the Watcher's _active renders) is the PNG of the same name."""
     if "." in pathlib.Path(render).name:
         return render_file(render)
-    match = re.search(r"_(front|side|q34|eye45)$", render)
+    match = re.search(r"_(front|side|q34|eye45|back)$", render)
     base, view = render[: match.start()], match.group(1)
     meta = source.parents[4] / ORIGINALS / f"{base}.json"
     if meta.exists():
@@ -323,11 +323,21 @@ def ground_cut(image, render, spread=0.8):
     return out
 
 
+# The back too for the Automaton emplacements and turrets, and for the large units with something to see behind (user
+# requests 2026-12-15). The back is the plain render: the effect-state renders have only the four sides.
+WITH_BACK = {"aa-emplacement", "mortar-emplacement", "bunker-turret", "cannon-turret",
+             "heavy-devastator", "incendiary-mg-devastator", "scout-strider", "hulk", "hulk-obliterator", "hulk-bruiser",
+             "hulk-firebomber", "jet-brigade-hulk-scorcher", "jet-brigade-hulk-bruiser", "annihilator-tank", "shredder-tank",
+             "barrager-tank", "war-strider", "vox-engine", "elevated-overseer", "crescent-overseer"}
+
+
 def gallery_shots(name, render, views=None):
-    """The four sides of a render as 1024 px WebP in dist/assets/enemy-renders/<name>-<view>.webp."""
-    views = views or {v: re.sub(r"_(front|side|q34|eye45)$", f"_{v}", render) for v in VIEWS}
+    """The four sides of a render (and its back for WITH_BACK) as 1024 px WebP in
+    dist/assets/enemy-renders/<name>-<view>.webp."""
+    order = VIEWS + (["back"] if name in WITH_BACK else [])
+    views = views or {v: re.sub(r"_(front|side|q34|eye45)$", f"_{v}", render) for v in order}
     shots = []
-    for view in VIEWS:
+    for view in order:
         file = original(views[view])
         if not file.exists():
             continue
