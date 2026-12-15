@@ -53,6 +53,9 @@ const effectIcon = item => thumbOf(item.id) ? html`<button class="info-icon rend
   : item.icon ? html`<span class="info-icon"><img src="${item.icon.src}" alt="" width="56" height="56" loading="lazy" decoding="async"></span>`
   : ICON_OF[item.id] ? html`<span class="info-icon drawn" aria-hidden="true">${icon(ICON_OF[item.id], 30)}</span>` : html`<span class="info-icon" aria-hidden="true"></span>`;
 
+// Modifiers that bring an enemy link to its page on the Enemies tab (user request 2026-12-15).
+const ENEMY_OF = { 'roving-shriekers': 'shrieker', 'gunship-patrols': 'gunship', 'leviathan-blockade': 'leviathan' };
+
 function effectCard(item) {
   return html`<li class="info-item" id="planet-${item.id}" ${item.id === state.biome ? 'data-focus' : ''}>
     ${effectIcon(item)}
@@ -63,7 +66,7 @@ function effectCard(item) {
       ${(lang === 'en' ? item.detailEn : item.detail)?.map(line => html`<p class="info-detail">${line}</p>`) ?? ''}
       ${item.tips ? html`<p class="info-tips-label">${L('실전 팁', 'Field tips')}</p>${(lang === 'en' ? item.tipsEn : item.tips).map(line => html`<p class="info-detail">${line}</p>`)}` : ''}
       ${item.biomes?.length ? html`<p class="armor-source">${L('나오는 생물군계', 'Biomes')}: ${item.biomes.map((id, i) => html`${i ? ' · ' : ''}<a href="#/planets?tab=biomes&b=${id}">${biomeById.get(id) ? title(biomeById.get(id)) : id}</a>`)}</p>` : ''}
-      ${item.wiki ? html`<p class="armor-source">${external(item.wiki, L('위키 항목', 'Wiki page'), String(title(item)))}</p>` : ''}
+      ${item.wiki || ENEMY_OF[item.id] ? html`<p class="armor-source">${item.wiki ? external(item.wiki, L('위키 항목', 'Wiki page'), String(title(item))) : ''}${ENEMY_OF[item.id] ? html`<a class="ext" href="#/enemy/${ENEMY_OF[item.id]}" aria-label="${L(`적 대응 · ${String(title(item))}`, `Enemies · ${String(title(item))}`)}">${L('적 대응', 'Enemies')}</a>` : ''}</p>` : ''}
     </div>
   </li>`;
 }
