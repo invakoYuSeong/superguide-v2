@@ -43,6 +43,9 @@ const ARMOR_NOTES = {
     'The highest armor, 5, is the shield. It cannot be destroyed, and ballistic weapons do it no damage. Apart from the shield, the toughest part of the body is the chest armor (armor 3).'),
   'conflagration-devastator': L('가장 높은 장갑 4는 방패입니다. 방패는 체력 800으로 부술 수 있습니다. 방패를 빼면 몸에서 가장 단단한 곳은 흉부 장갑(장갑 3)입니다.',
     'The highest armor, 4, is the shield, which has 800 health and can be destroyed. Apart from the shield, the toughest part of the body is the chest armor (armor 3).'),
+  // The Heavy Devastator's shield is the Conflagration Devastator's (user request 2026-12-15).
+  'heavy-devastator': L('가장 높은 장갑 4는 방패입니다. 방패는 체력 800으로 부술 수 있습니다. 방패를 빼면 몸에서 가장 단단한 곳은 흉부 장갑(장갑 3)입니다.',
+    'The highest armor, 4, is the shield, which has 800 health and can be destroyed. Apart from the shield, the toughest part of the body is the chest armor (armor 3).'),
   'hive-guard': L('본체는 장갑 2지만 머리 장갑과 앞다리 족판은 장갑 3입니다. 총에 맞으면 앞다리를 모아 웅크려 이 단단한 부위로 앞을 막습니다.',
     'The body is armor 2, but the head armor and the front leg plates are armor 3. When shot it draws its front legs in and crouches, covering its front with these hard parts.'),
   'rupture-warrior': L('본체는 장갑 1이지만 일반 워리어와 달리 머리와 앞발이 장갑 3인 단단한 외피입니다.',
