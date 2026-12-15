@@ -327,11 +327,11 @@ const round1 = value => Math.round(value * 10 + 1e-9) / 10;
 // for a weapon the datamine does not have (the Lasgun). A weapon that keeps its heat sink when it overheats (the
 // Lasgun) also cools at its own rate while overheated (heat_loss_overheat, 열.과열중_초당_냉각).
 // The wait before it starts to cool (user decision 2026-12-15): the warm-up charge left when you stop drains first, the
-// game sheet's 열.예열 발사_충전 over 놓으면_초당_감소 (none where it is 0). In game the Lasgun does not stop cooling for
-// that while but cools slowly, so it is shown as such (slow).
+// game sheet's 열.예열 발사_충전 over 놓으면_초당_감소 (none where it is 0). The Lasgun shows none: in game it does not
+// stop cooling for that while but cools slowly (user decision 2026-12-15).
 const round2 = value => Math.round(value * 100 + 1e-9) / 100;
 export const coolDelayOf = charge => charge?.발사_충전 > 0 ? round2(charge.발사_충전 / charge.놓으면_초당_감소) : null;
-const SLOW_START = new Set(['lasgun']);
+const NO_DELAY = new Set(['lasgun']);
 export function coolingOf(weapon, data, sheet) {
   const capacity = weapon.heatCapacity ?? {};
   if (capacity.seconds == null && capacity.shots == null) return {};
@@ -342,8 +342,8 @@ export function coolingOf(weapon, data, sheet) {
   const [overheat, loss, overLoss, swaps] = dm?.heat_loss_per_second
     ? [dm.overheat_temp, dm.heat_loss_per_second, dm.heat_loss_overheat, dm.needs_reload === 1]
     : [row.열.과열_온도, row.열.초당_냉각, row.열.과열중_초당_냉각, row.열.과열뒤_재장전];
-  const delay = coolDelayOf(sheet.무기.find(r => r.코드 === weapon.code && r.열?.예열)?.열.예열);
-  return { cooling: { seconds: round1(overheat / loss), ...(!swaps && { overheated: round1(overheat / overLoss) }), ...(delay != null && { delay, ...(SLOW_START.has(weapon.id) && { slow: true }) }) } };
+  const delay = NO_DELAY.has(weapon.id) ? null : coolDelayOf(sheet.무기.find(r => r.코드 === weapon.code && r.열?.예열)?.열.예열);
+  return { cooling: { seconds: round1(overheat / loss), ...(!swaps && { overheated: round1(overheat / overLoss) }), ...(delay != null && { delay }) } };
 }
 // Measured in game (2026-11-28 and 11-29, user decision 2026-11-29; once cells of their own): the Sai from 0 heat, firing
 // nonstop. They go before the computed values.

@@ -1057,7 +1057,7 @@ export const personalWeapons = [
     fuseOptions: [],
     playerNotes: ['광선 한 줄기를 한 발로 계산합니다. 출시 전 게임 자료 기준이며 실제 임무에서는 아직 확인하지 못했습니다.', '개인 방어막에 맞으면 피해 1,000·관통 6·반경 12m의 큰 폭발이 일어납니다. 개인 방어막을 두른 동료 쪽으로는 쏘지 마세요.'],
     traitTags: [],
-    cooling: { seconds: 4, overheated: 10, delay: 0.5, slow: true },
+    cooling: { seconds: 4, overheated: 10 },
     image: 'CE-96 Lasgun Primary Render.png',
     sourceRevision: 143726,
     variants: [],
