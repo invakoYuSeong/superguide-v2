@@ -40,14 +40,20 @@ MODELS = {
     "ice-plant": ["hazard_freezing_plant_01"],
     # The Terminid planets' pit (user request 2026-12-09, no wiki page).
     "bug-pit": ["bug_pit"],
+    # The Terminid Metropolises' sinkhole (user request 2026-12-15, no wiki page or game name).
+    "sinkhole": ["central_core_hole_01"],
     "moor-mushroom": ["moor_mushroom_group"],
     "spike-plant": ["hazard_spiky_cluster_01"],
     "volcano-plant": ["chimney_01"],
 }
 
 # The Lava Pits show their wiki photo again (user request 2026-12-08); no model here zooms or skips views.
-ONLY_VIEWS = {}
+# The sinkhole shows its quarter view and front only (user request 2026-12-15).
+ONLY_VIEWS = {"central_core_hole_01": ["q34", "front"]}
 ZOOM = {}
+# A thumbnail cut from part of the quarter view (left, top, right, bottom as fractions of it): the sinkhole's mouth
+# without the shaft below (user request 2026-12-15).
+THUMB_CROP = {"sinkhole": (0.27, 0.02, 0.71, 0.44)}
 
 root = pathlib.Path(__file__).resolve().parents[2]
 source = pathlib.Path(sys.argv[1])
@@ -131,7 +137,8 @@ for hazard, names in MODELS.items():
                 ]
             )
             if not models and view == "q34":
-                thumb = image.copy()
+                crop = THUMB_CROP.get(hazard)
+                thumb = image.crop(tuple(round(f * size) for f, size in zip(crop, image.size * 2))) if crop else image.copy()
                 thumb.thumbnail((THUMB_SIDE, THUMB_SIDE), Image.LANCZOS)
                 thumb_file = out_dir / f"{hazard}-thumb.webp"
                 thumb_file.write_bytes(webp(thumb, 88, 6))
