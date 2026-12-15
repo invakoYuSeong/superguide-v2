@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { coolDelayOf } from './personal-display.mjs';
 // Reads cooldown facts out of the wikitext saved by fetch-stratagem-stats.mjs.
 // Shared by build-stratagem-stats.mjs and test-stratagem-stats.mjs.
 export const field = (text, key) => {
@@ -220,8 +221,10 @@ export function heatOf(found, title, strat) {
   const heat = found?.entry?.heatdata ?? strat.weapons?.[bare]?.heatdata;
   if (!(heat?.overheat_temp > 0 && heat.heat_per_second > 0)) return null;
   const heatsinks = Number.isFinite(found?.entry?.mags) && found.entry.roundtype === 'heat' ? found.entry.mags : null;
-  // coolSeconds: from the overheat point to cold at heat_loss_per_second ('냉각까지', user request 2026-12-14).
-  const cool = heat.heat_loss_per_second > 0 ? { coolSeconds: Math.round(heat.overheat_temp / heat.heat_loss_per_second * 10) / 10 } : {};
+  // coolSeconds: from the overheat point to cold at heat_loss_per_second ('냉각까지', user request 2026-12-14). coolDelay:
+  // the wait before it starts to cool, from the game sheet's warm-up charge (coolDelayOf; user decision 2026-12-15).
+  const delay = coolDelayOf(gameWeapons.find(r => r.코드 === title.split(' ')[0] && r.열?.예열)?.열.예열);
+  const cool = heat.heat_loss_per_second > 0 ? { coolSeconds: Math.round(heat.overheat_temp / heat.heat_loss_per_second * 10) / 10, ...(delay != null && { coolDelay: delay }) } : {};
   return { overheatTemp: heat.overheat_temp, perSecond: heat.heat_per_second, seconds: Math.round(heat.overheat_temp / heat.heat_per_second * 100) / 100, ...cool, ...(heatsinks != null && { heatsinks }) };
 }
 

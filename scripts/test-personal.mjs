@@ -248,7 +248,9 @@ eq([mode('lasgun').standard, mode('lasgun').durable, mode('lasgun').ap, weaponOf
 {
   const heatWeapons = personalWeapons.filter(w => w.heatCapacity?.seconds != null || w.heatCapacity?.shots != null);
   ok(heatWeapons.length >= 9 && heatWeapons.every(w => w.cooling?.seconds > 0), 'every heat weapon has its time to cool down');
-  eq(weaponOf('lasgun').cooling, { seconds: Math.round(sheetLasgun.열.과열_온도 / sheetLasgun.열.초당_냉각 * 10) / 10, overheated: Math.round(sheetLasgun.열.과열_온도 / sheetLasgun.열.과열중_초당_냉각 * 10) / 10, delay: 0.5 });
+  eq(weaponOf('lasgun').cooling, { seconds: Math.round(sheetLasgun.열.과열_온도 / sheetLasgun.열.초당_냉각 * 10) / 10, overheated: Math.round(sheetLasgun.열.과열_온도 / sheetLasgun.열.과열중_초당_냉각 * 10) / 10, delay: 0.5, slow: true });
+  // The wait before cooling (user decision 2026-12-15): the warm-up charge over its drain, none without one.
+  eq(['sickle', 'double-edge-sickle', 'scythe', 'dagger', 'sai', 'trident', 'talon'].map(id => weaponOf(id).cooling.delay ?? 0), [0.67, 0.67, 0.1, 0.1, 0, 0, 0], 'wait before cooling');
   const { attachmentParts } = await import('../dist/data/weapon-attachments.js');
   const coolOf = id => Math.round(attachmentParts[id].effects.overheat / attachmentParts[id].effects.cooldown * 10) / 10;
   const shear = weaponOf('shear').modeDetails ?? weaponOf('shear').details;
