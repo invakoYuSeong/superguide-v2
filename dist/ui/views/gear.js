@@ -350,7 +350,11 @@ function detailRows(w) {
     // the attachment table has several; a weapon that keeps firing after it overheats (the Lasgun) also its overheated time.
     // Its caption: the wait after firing before it starts to cool (the Lasgun; the counterpart of '발사 전 예열', user request
     // 2026-12-14) and the overheated time.
-    const coolNote = [w.cooling?.delay != null ? L(`발사 후 대기 ${num(w.cooling.delay)}초`, `${num(w.cooling.delay)} s wait after firing`) : '',
+    // Heat sinks that wait differently name each (the Shear's shared tab; user decision 2026-12-15).
+    const sinkDelays = sinks?.length > 1 && new Set(sinks.map(sink => sink.delay)).size > 1
+      ? sinks.map(sink => `${sinkName(sink)} ${num(sink.delay)}`).join(' · ') : null;
+    const delay = sinkDelays ?? (w.cooling?.delay != null ? num(w.cooling.delay) : null);
+    const coolNote = [delay != null ? L(`발사 후 대기 ${delay}초`, `${delay} s wait after firing`) : '',
       w.cooling?.overheated != null ? L(`과열되면 ${num(w.cooling.overheated)}초`, `${num(w.cooling.overheated)} s once overheated`) : ''].filter(Boolean).join(' · ');
     // Heat sinks that cool alike share one entry ('표준·고용량 18.5', the Sai; user request 2026-12-14).
     const coolGroups = (sinks ?? []).reduce((groups, sink) => {
@@ -358,8 +362,8 @@ function detailRows(w) {
       if (last && last.cool === sink.cool) last.names.push(sinkName(sink)); else groups.push({ cool: sink.cool, names: [sinkName(sink)] });
       return groups;
     }, []);
-    if (sinks?.length > 1 && sinks.every(sink => sink.cool != null)) add(coolLabel(w.cooling?.delay), html`${coolGroups.map((group, i) => html`${i ? ' · ' : ''}<small class="dd-name">${group.names.join('·')}</small>${num(group.cool)}`)}`, s, coolNote);
-    else if (w.cooling?.seconds != null) add(coolLabel(w.cooling.delay), num(w.cooling.seconds), s, coolNote);
+    if (sinks?.length > 1 && sinks.every(sink => sink.cool != null)) add(coolLabel(delay != null), html`${coolGroups.map((group, i) => html`${i ? ' · ' : ''}<small class="dd-name">${group.names.join('·')}</small>${num(group.cool)}`)}`, s, coolNote);
+    else if (w.cooling?.seconds != null) add(coolLabel(delay != null), num(w.cooling.seconds), s, coolNote);
     // Heat sinks that each carry their own spares (the Shear's shared tab) name them in one cell too.
     if (sinks?.length > 1 && sinks.every(sink => sink.spare != null)) add(L('예비 탄창', 'Spare magazines'), html`${sinks.map((sink, i) => html`${i ? ' · ' : ''}<small class="dd-name">${sinkName(sink)}</small>${num(sink.spare)}`)}`, L('개', ''));
     else if (w.magazine == null && w.spareMags != null) add(L('예비 탄창', 'Spare magazines'), num(w.spareMags), L('개', ''));

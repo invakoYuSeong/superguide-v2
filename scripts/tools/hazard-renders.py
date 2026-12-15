@@ -40,14 +40,20 @@ MODELS = {
     "ice-plant": ["hazard_freezing_plant_01"],
     # The Terminid planets' pit (user request 2026-12-09, no wiki page).
     "bug-pit": ["bug_pit"],
+    # The Terminid Metropolises' sinkhole (user request 2026-12-15, no wiki page or game name).
+    "sinkhole": ["central_core_hole_01"],
     "moor-mushroom": ["moor_mushroom_group"],
     "spike-plant": ["hazard_spiky_cluster_01"],
     "volcano-plant": ["chimney_01"],
 }
 
 # The Lava Pits show their wiki photo again (user request 2026-12-08); no model here zooms or skips views.
-ONLY_VIEWS = {}
+# The sinkhole shows its quarter view and front only (user request 2026-12-15).
+ONLY_VIEWS = {"central_core_hole_01": ["q34", "front"]}
 ZOOM = {}
+# A thumbnail cut from part of the quarter view (left, top, right, bottom as fractions of it): the sinkhole's mouth
+# without the shaft below (user request 2026-12-15). Cut square, it fills its card's slot as the photos do.
+THUMB_CROP = {"sinkhole": (0.27, 0.02, 0.71, 0.44)}
 
 root = pathlib.Path(__file__).resolve().parents[2]
 source = pathlib.Path(sys.argv[1])
@@ -131,7 +137,8 @@ for hazard, names in MODELS.items():
                 ]
             )
             if not models and view == "q34":
-                thumb = image.copy()
+                crop = THUMB_CROP.get(hazard)
+                thumb = image.crop(tuple(round(f * size) for f, size in zip(crop, image.size * 2))) if crop else image.copy()
                 thumb.thumbnail((THUMB_SIDE, THUMB_SIDE), Image.LANCZOS)
                 thumb_file = out_dir / f"{hazard}-thumb.webp"
                 thumb_file.write_bytes(webp(thumb, 88, 6))
@@ -139,7 +146,7 @@ for hazard, names in MODELS.items():
                     f"./assets/hazard-renders/{thumb_file.name}",
                     thumb.width,
                     thumb.height,
-                ]
+                ] + ([True] if crop else [])
         if shots:
             models.append([name, shots])
     if models:
@@ -150,7 +157,7 @@ for hazard, names in MODELS.items():
     "// Per environmental hazard, its models' pictures: [model, [[view, file, width, height], ...]], the views being the\n"
     "// quarter view (45 degrees round, from above), front, side and three-quarter view (45 degrees round, eye level).\n"
     f"export const hazardRenders = {json.dumps(records, ensure_ascii=False)};\n"
-    "// The hazard card's small picture: [file, width, height].\n"
+    "// The hazard card's small picture: [file, width, height], and true where it fills its slot (cut from a view).\n"
     f"export const hazardThumbs = {json.dumps(thumbs, ensure_ascii=False)};\n",
     encoding="utf-8",
     newline="\n",

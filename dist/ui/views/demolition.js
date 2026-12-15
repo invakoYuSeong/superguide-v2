@@ -47,7 +47,8 @@ function sourceLinks(structure) {
   const own = [structure.wikiPage, structure.source, tactics, structure.healthSource].find(url => url && !GENERIC_PAGES.has(url));
   // No '위키 항목' where a mission it appears in already links that page (user request 2026-12-08).
   const linked = (structureObjectives[structure.id] ?? []).some(item => item.wiki === own);
-  return html`${structure.source === demolitionSource ? external(structure.source, L('시설 철거 조건', 'Demolition requirements')) : ''}${own && !linked ? external(own, L('위키 항목', 'Wiki page')) : ''}`;
+  // And the outpost it stands in (user request 2026-12-15: the Bug Nest, Automaton Outpost and Illuminate Encampment).
+  return html`${structure.source === demolitionSource ? external(structure.source, L('시설 철거 조건', 'Demolition requirements')) : ''}${own && !linked ? external(own, L('위키 항목', 'Wiki page')) : ''}${structure.outpostPage ? external(structure.outpostPage, L('전초기지 위키 항목', 'Outpost wiki page')) : ''}`;
 }
 const gearById = new Map(personalWeapons.map(w => [w.id, w]));
 // The gear with a known demolition force, counted with the stratagems in the page head (user request 2026-12-03).
@@ -67,6 +68,8 @@ const OUTCOME = {
   health: { label: L('체력 파괴', 'Via health'), tone: 'health' },
   conditional: { label: L('조건부', 'Conditional'), tone: 'conditional' },
   blocked: { label: L('불가', 'Cannot'), tone: 'blocked' },
+  // An Eagle or Buzzard strike the Anti-Air Emplacement keeps from being called in (user request 2026-12-15).
+  antiair: { label: L('대공에 막힘', 'Blocked by anti-air'), tone: 'blocked' },
   unknown: { label: L('자료 미확인', 'Unverified'), tone: 'unknown' },
 };
 const REASON = {
@@ -113,6 +116,7 @@ function reachText(reach) {
 }
 
 function howText(result) {
+  if (result.reason === 'anti-air') return L('대공 거치포의 반경 150m 안에서는 부를 수 없습니다.', 'Cannot be called in within 150 m of the AA Emplacement.');
   if (result.method === 'health') {
     const openings = result.routes.filter(row => row.verdict === 'pass' && row.route.opening).map(row => row.route.name);
     // A call-in that sends several shells or bombs (result.perCall) says how many calls that is.
@@ -146,17 +150,17 @@ function conditionToggles(needShield, needJammer) {
   if (!needShield && !needJammer) return '';
   return html`<div style="display:grid;gap:8px">
     ${needShield ? html`<label class="toggle"><input type="checkbox" data-opt="shieldCleared" ${state.shieldCleared ? raw('checked') : ''}><div><b>${L('워프 함선 보호막을 이미 벗겼다고 가정', 'Assume the Warp Ship shield is already down')}</b><span>${L('켜지 않으면 보호막을 통과하지 못하는 공격은 ‘조건부’로 표시합니다.', 'If off, attacks that cannot get through the shield are marked “Conditional”.')}</span></div></label>` : ''}
-    ${needJammer ? html`<label class="toggle"><input type="checkbox" data-opt="jammerDisabled" ${state.jammerDisabled ? raw('checked') : ''}><div><b>${L('교란기를 이미 껐다고 가정', 'Assume the jammer is already off')}</b><span>${L('교란기가 켜져 있으면 궤도·이글 같은 호출 공격은 쓸 수 없습니다.', 'While the jammer is on, called-in attacks such as Orbitals and Eagles cannot be used.')}</span></div></label>` : ''}
+    ${needJammer ? html`<label class="toggle"><input type="checkbox" data-opt="jammerDisabled" ${state.jammerDisabled ? raw('checked') : ''}><div><b>${L('교란기를 이미 껐다고 가정', 'Assume the jammer is already off')}</b><span>${L('교란기가 켜져 있으면 궤도·이글·버저드 같은 호출 공격은 쓸 수 없습니다.', 'While the jammer is on, called-in attacks such as Orbitals, Eagles and Buzzards cannot be used.')}</span></div></label>` : ''}
   </div>`;
 }
 
-// Missions whose objective is this structure; ones that never reach difficulty 10 are dimmed.
+// Missions whose objective is this structure (or, marked appears, whose map has it: the Hive World Gate); ones that never reach difficulty 10 are dimmed.
 const titleCase = text => text === text.toUpperCase() ? text.toLowerCase().replace(/(^|[\s:(-])([a-z])/g, (_, gap, letter) => gap + letter.toUpperCase()) : text;
 function missionsBlock(structure) {
   const list = structureObjectives[structure.id];
   if (!list?.length) return '';
   const range = item => item.min == null ? '' : item.min === item.max ? L(`난이도 ${item.min}`, `difficulty ${item.min}`) : L(`난이도 ${item.min}~${item.max}`, `difficulty ${item.min}-${item.max}`);
-  return html`<div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('나오는 임무', 'Missions that target it')}</div>
+  return html`<div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('나오는 임무', list.some(item => item.appears) ? 'Missions it appears in' : 'Missions that target it')}</div>
     <ul class="mission-list">${list.map(item => html`<li class="${item.max != null && item.max < 10 ? 'faint' : ''}">${badge(item.kind === 'main' ? L('주요 목표', 'Main objective') : L('전술 목표', 'Tactical objective'), item.kind === 'main' ? 'accent' : 'outline')}
       <a href="${item.wiki}" target="_blank" rel="noopener noreferrer">${lang === 'en' ? titleCase(item.en) : item.name}<span aria-hidden="true"> ↗</span></a>${range(item) ? html` <span class="faint">· ${range(item)}${item.max != null && item.max < 10 ? L(' (난이도 10에는 없음)', ' (not at difficulty 10)') : ''}</span>` : ''}</li>`)}</ul></div>`;
 }
@@ -272,7 +276,8 @@ function structureResults(structure) {
     ['demolish', L('바로 철거', 'Demolishes outright'), L('한 번의 명중이나 폭발로 무너뜨립니다.', 'One hit or explosion brings it down.')],
     ['health', L('체력으로 파괴', 'Destroys through health'), L('여러 번 맞혀 체력을 깎아 부숩니다.', 'Wears its health down over several hits.')],
     ['conditional', L('조건부', 'Conditional'), L('아래 조건을 충족해야 합니다.', 'Only if the condition below is met.')],
-  ].map(([outcome, title, hint]) => ({ outcome, title, hint, entries: overview.entries.filter(entry => entry.outcome === outcome) })).filter(group => group.entries.length);
+    ['antiair', L('대공에 막힘', 'Blocked by anti-air'), L('이글·버저드는 대공 거치포가 서 있는 동안 150 m 안에서 부를 수 없습니다.', 'Eagles and Buzzards cannot be called in within 150 m while it stands.')],
+  ].map(([outcome, title, hint]) => ({ outcome, title, hint, entries: outcome === 'antiair' ? overview.antiAir : overview.entries.filter(entry => entry.outcome === outcome) })).filter(group => group.entries.length);
   const needJammer = structure.condition === 'jammer' && overview.entries.some(entry => entry.profile.requiresCallIn);
   return html`
     ${conditionToggles(structure.condition === 'shield', needJammer)}
@@ -310,8 +315,8 @@ const gearHead = w => ({ name: displayName(w), icon: gearIcon(w, 44), href: `#/g
 function weaponResults(head, profile) {
   const mode = profile.modes.find(item => item.id === state.mode) || profile.modes[0];
   const rows = structures.map(structure => solveDemolition(structure, profile, mode, state));
-  // Grouped by verdict, in the order the badges read: demolishes, via health, conditional, unverified, cannot.
-  const order = { demolish: 0, health: 1, conditional: 2, unknown: 3, blocked: 4 };
+  // Grouped by verdict, in the order the badges read: demolishes, via health, conditional, blocked by anti-air, unverified, cannot.
+  const order = { demolish: 0, health: 1, conditional: 2, antiair: 3, unknown: 4, blocked: 5 };
   const sorted = rows.map((row, index) => ({ row, index })).sort((a, b) => order[a.row.outcome] - order[b.row.outcome] || a.index - b.index).map(item => item.row);
   const shown = sorted.filter(row => row.outcome !== 'blocked');
   const blocked = sorted.filter(row => row.outcome === 'blocked');
@@ -361,7 +366,7 @@ function resultCard(row, profile, mode) {
     <p class="how">${howText(row)}</p>
     ${row.conditions.map(condition => html`<p style="color:var(--bleed)">· ${conditionText(condition, profile)}</p>`)}
     <details class="disclosure"><summary>${L('판정 근거', 'Why')}</summary><div>
-      <ul class="notes">${row.routes.map(result => html`<li>${result.route.name}: ${L('철거력', 'demolition force')} ${thresholdText(result.route)}${result.route.explosiveOnly ? html` (${blastIcon()}${L('내부 폭발', 'explosion inside')})` : ''} — ${result.parts.filter(part => part.verdict !== 'n/a').map(part => `${part.kind === 'direct' ? L('직접', 'direct') : L('폭발', 'blast')} ${forceText(mode[part.kind], mode.forceUnknown)} ${verdictWord[part.verdict]}`).join(' / ')}</li>`)}</ul>
+      <ul class="notes">${row.routes.map(result => result.route.healthOnly ? html`<li>${result.route.name}: ${L('체력으로만', 'through health only')}</li>` : html`<li>${result.route.name}: ${L('철거력', 'demolition force')} ${thresholdText(result.route)}${result.route.explosiveOnly ? html` (${blastIcon()}${L('내부 폭발', 'explosion inside')})` : ''} — ${result.parts.filter(part => part.verdict !== 'n/a').map(part => `${part.kind === 'direct' ? L('직접', 'direct') : L('폭발', 'blast')} ${forceText(mode[part.kind], mode.forceUnknown)} ${verdictWord[part.verdict]}`).join(' / ')}</li>`)}</ul>
       ${row.health?.perSecond ? html`<p class="note">${L('체력 계산', 'Health math')}: ${L('초당', 'per second')} ${num(row.health.total)}${row.health.hits ? L(` → ${num(s.health.hp)} ÷ ${num(row.health.total)}${row.health.warmUp ? ` + 예열 ${num(row.health.warmUp)}` : ''} = ${num(row.health.hits)}초 (0.1초 단위 올림)`, ` → ${num(s.health.hp)} ÷ ${num(row.health.total)}${row.health.warmUp ? ` + ${num(row.health.warmUp)} warm-up` : ''} = ${num(row.health.hits)} s (rounded up to 0.1 s)`) : L(' → 피해 없음', ' → no damage')}</p>`
       : row.health ? html`<p class="note">${L('체력 계산', 'Health math')}${row.health.hitCount != null ? L(` (${HIT_KINDS[mode.hits.kind].noun} ${row.health.hitCount}${HIT_KINDS[mode.hits.kind].unit} 명중, 명중률 ${row.health.hitPct}%)`, ` (${row.health.hitCount} ${HIT_KINDS[mode.hits.kind].noun} hit, ${row.health.hitPct}%)`) : ''}: ${L('직격', 'direct')} ${num(row.health.direct)} + ${L('폭발', 'blast')} ${num(row.health.explosion)} = ${num(row.health.total)}${row.health.hits ? L(` → ${num(s.health.hp)} ÷ ${num(row.health.total)} = ${num(row.health.hits)}${row.unit} (올림)`, ` → ${num(s.health.hp)} ÷ ${num(row.health.total)} = ${num(row.health.hits)}${unitText(row.unit, row.health.hits)} (rounded up)`) : L(' → 피해 없음', ' → no damage')}</p>` : s.health ? html`<p class="note">${row.healthNote ? L(`체력 계산: ${row.healthNote}`, `Health math: ${T(row.healthNote)}`) : L('체력 계산: 이 공격의 시설 피해가 확인되지 않았습니다.', 'Health math: this attack\'s structure damage is unverified.')}</p>` : ''}
       <p class="note">${s.tip}</p>

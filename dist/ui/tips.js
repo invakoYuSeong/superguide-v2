@@ -48,11 +48,11 @@ export function bindTips() {
 // A heat weapon's reload caption (user request 2026-12-12): 'When overheated · swapped before overheating N s', the
 // reason why the overheated reload is the faster one in a tooltip on 'swapped before overheating'.
 // '냉각까지' with its note (user request 2026-12-14): what the time counts and how planet temperature changes it (the
-// datamine's hot and cold cooling, 0.75 and 1.5 times, as the planet tab's Extreme Cold and Intense Heat say). delay: the
-// caption's '발사 후 대기' is shown (the Lasgun), so the note says what it is.
-export const coolLabel = delay => tipLabel(L('냉각까지', 'Until cooled'), [
+// datamine's hot and cold cooling, 0.75 and 1.5 times, as the planet tab's Extreme Cold and Intense Heat say). waits: the
+// caption's '발사 후 대기' is shown, so the note says what it is.
+export const coolLabel = waits => tipLabel(L('냉각까지', 'Until cooled'), [
   L('과열 직전까지 쏜 뒤 멈췄을 때 열이 다 식을 때까지 걸리는 시간입니다.', 'How long the heat takes to drain after you stop just short of overheating.'),
-  delay != null ? L("'발사 후 대기'는 멈춘 뒤 식기 시작할 때까지의 시간입니다.", "'Wait after firing' is how long after you stop it starts to cool.") : '',
+  waits ? L("'발사 후 대기'는 멈춘 뒤 식기 시작할 때까지의 시간입니다.", "'Wait after firing' is how long after you stop it starts to cool.") : '',
   L('혹한에서는 33% 짧아지고 혹서에서는 33% 길어집니다.', 'Extreme Cold makes it 33% shorter and Intense Heat 33% longer.'),
 ].filter(Boolean).join(' '));
 export const heatSwapCaption = seconds => html`${L('과열됐을 때', 'When overheated')} · ${tipLabel(L('과열 전에 교체', 'Swapped before overheating'),

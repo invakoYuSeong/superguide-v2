@@ -343,8 +343,9 @@ function spreadBlock(item) {
 // Time to cool down after firing up to the overheat point (stratagem-stats.js coolSeconds; user request 2026-12-14),
 // after '과열까지' wherever that cell is (the Laser Sentry's is an extra stat).
 const coolCell = item => {
-  const cool = stratagemStats[item.id]?.heat?.coolSeconds;
-  return cool != null ? statCell({ label: coolLabel(), text: num(cool), unit: L('초', 's') }) : '';
+  const { coolSeconds: cool, coolDelay: delay } = stratagemStats[item.id]?.heat ?? {};
+  return cool != null ? statCell({ label: coolLabel(delay != null), text: num(cool), unit: L('초', 's'),
+    ...(delay != null && { caption: L(`발사 후 대기 ${num(delay)}초`, `${num(delay)} s wait after firing`) }) }) : '';
 };
 function ammoCells(item) {
   const heat = stratagemStats[item.id]?.heat;

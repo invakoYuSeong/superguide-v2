@@ -1,0 +1,20 @@
+{
+ "file": "cha_cyborg_dog.glb",
+ "size": 2048,
+ "uv": "uv1",
+ "zones": [
+  "0e35684a",
+  "3720f44c",
+  "46a7ad38",
+  "5662d4b7",
+  "82b0e78e",
+  "89c5d0f4",
+  "c21268e3",
+  "c4410eb0",
+  "ce0d41ab",
+  "default",
+  "head_zone",
+  "left_leg_zone",
+  "right_leg_zone"
+ ]
+}

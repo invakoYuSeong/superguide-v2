@@ -3,8 +3,8 @@
  "좌표": "glTF(Y 위, 앞 -Z, m), 행렬 4x4 row-major: 장비 glb 좌표 -> 몸 glb 좌표. glb 경로는 사이트용 폴더 기준",
  "몸": [
   {
-   "조립": "0x91ebd77931110afc",
-   "부모_엔티티": "0x91ebd77931110afc",
+   "조립": "cha_soldier_riotgunner",
+   "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier_riotgunner",
    "몸": "cha_soldier_heavy_weapon",
    "glb": "적_모델/cha_soldier_heavy_weapon.glb",
    "장비": [

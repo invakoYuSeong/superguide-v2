@@ -43,6 +43,9 @@ const ARMOR_NOTES = {
     'The highest armor, 5, is the shield. It cannot be destroyed, and ballistic weapons do it no damage. Apart from the shield, the toughest part of the body is the chest armor (armor 3).'),
   'conflagration-devastator': L('가장 높은 장갑 4는 방패입니다. 방패는 체력 800으로 부술 수 있습니다. 방패를 빼면 몸에서 가장 단단한 곳은 흉부 장갑(장갑 3)입니다.',
     'The highest armor, 4, is the shield, which has 800 health and can be destroyed. Apart from the shield, the toughest part of the body is the chest armor (armor 3).'),
+  // The Heavy Devastator's shield is the Conflagration Devastator's (user request 2026-12-15).
+  'heavy-devastator': L('가장 높은 장갑 4는 방패입니다. 방패는 체력 800으로 부술 수 있습니다. 방패를 빼면 몸에서 가장 단단한 곳은 흉부 장갑(장갑 3)입니다.',
+    'The highest armor, 4, is the shield, which has 800 health and can be destroyed. Apart from the shield, the toughest part of the body is the chest armor (armor 3).'),
   'hive-guard': L('본체는 장갑 2지만 머리 장갑과 앞다리 족판은 장갑 3입니다. 총에 맞으면 앞다리를 모아 웅크려 이 단단한 부위로 앞을 막습니다.',
     'The body is armor 2, but the head armor and the front leg plates are armor 3. When shot it draws its front legs in and crouches, covering its front with these hard parts.'),
   'rupture-warrior': L('본체는 장갑 1이지만 일반 워리어와 달리 머리와 앞발이 장갑 3인 단단한 외피입니다.',
@@ -307,10 +310,11 @@ function hero(enemy) {
   const info = enemyPages[enemy.id];
   const sub = info?.subfaction && factionGuides.find(guide => guide.id === info.subfaction), game = enemyGameStats[enemy.id];
   const vitals = [
-    // Main health, and the highest armor of the main body and its parts (user request 2026-12-14). Ignition and stun
+    // Main health, and the highest armor of the main body, its parts and its shield (user requests 2026-12-14, 12-15: the
+    // Heavy Devastator's shield is not one of its parts). Ignition and stun
     // thresholds stay in the data only (user request 2026-12-03), and a value not verified is left out rather than
     // shown as such.
-    [L('체력', 'Health'), num(m.hp)], [ARMOR_NOTES[enemy.id] ? tipLabel(L('장갑', 'Armor'), ARMOR_NOTES[enemy.id]) : L('장갑', 'Armor'), num(Math.max(m.armor, ...enemy.parts.map(part => part.armor)))],
+    [L('체력', 'Health'), num(m.hp)], [ARMOR_NOTES[enemy.id] ? tipLabel(L('장갑', 'Armor'), ARMOR_NOTES[enemy.id]) : L('장갑', 'Armor'), num(Math.max(m.armor, ...enemy.parts.map(part => part.armor), enemy.shield?.armor ?? 0))],
     [L('내구도', 'Durability'), pct(m.durability)], [L('폭발 저항', 'Explosive resistance'), pct(m.exdr)],
     ...(m.constitution ? [[L('출혈 체력', 'Bleed-out health'), num(m.constitution)]] : []),
     // Fire resistance: the wiki infobox, or a game measurement where it has none (scripts/enemy-fire-measured.mjs).
@@ -834,7 +838,7 @@ function showMatchupSheet(keepScroll = false) {
 // The enemy's 2D renders (the HD2 project's, of the game model) large in the side sheet, one side at a time by tabs,
 // the three-quarter view from above (the thumbnail's) first (user request 2026-12-03).
 // q34: 45 degrees round from the front, 29 degrees above; eye45: 45 degrees round at eye level (the renders' cameras).
-const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view') };
+const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), back: L('후면', 'Back'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view') };
 // Further models (renderMoreModels: the Stalker cloaked, the Harvester shielded...) by model tabs above the views, laid
 // out as the Demolition tab's pictures (user requests 2026-12-07).
 const galleryTabs = (enemy, models) => {

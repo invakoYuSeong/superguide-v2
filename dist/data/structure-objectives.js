@@ -175,6 +175,59 @@ export const structureObjectives = {
    "revision": 142541
   }
  ],
+ "ammo-stockpile": [
+  {
+   "name": "보급 기지 파괴하기",
+   "en": "SABOTAGE SUPPLY BASES",
+   "kind": "main",
+   "min": 1,
+   "max": 10,
+   "wiki": "https://helldivers.wiki.gg/wiki/Sabotage_Supply_Bases",
+   "revision": 142543
+  },
+  {
+   "name": "비축 탄약 파괴하기",
+   "en": "DESTROY STOCKPILED AMMUNITION",
+   "kind": "tactical",
+   "min": null,
+   "max": null,
+   "wiki": "https://helldivers.wiki.gg/wiki/Destroy_Stockpiled_Ammunition",
+   "revision": 142540
+  }
+ ],
+ "aa-emplacement": [
+  {
+   "name": "오토마톤 대공 거치포 파괴하기",
+   "en": "Destroy Automaton Anti-Air Emplacements",
+   "kind": "tactical",
+   "min": 4,
+   "max": 10,
+   "wiki": "https://helldivers.wiki.gg/wiki/Anti-Air_Emplacement",
+   "revision": 143857
+  }
+ ],
+ "mortar-emplacement": [
+  {
+   "name": "오토마톤 박격포 거치포 파괴하기",
+   "en": "Destroy Automaton Mortar emplacements",
+   "kind": "tactical",
+   "min": 4,
+   "max": 10,
+   "wiki": "https://helldivers.wiki.gg/wiki/Mortar_Emplacement",
+   "revision": 143858
+  }
+ ],
+ "dropship-base": [
+  {
+   "name": "항공 기지 파괴하기",
+   "en": "SABOTAGE AIR BASE",
+   "kind": "main",
+   "min": 3,
+   "max": 10,
+   "wiki": "https://helldivers.wiki.gg/wiki/Sabotage_Air_Base",
+   "revision": 144369
+  }
+ ],
  "bio-processor": [
   {
    "name": "바이오 프로세서 파괴하기",
@@ -257,28 +310,6 @@ export const structureObjectives = {
    "revision": 144380
   }
  ],
- "warp-ship": [
-  {
-   "name": "일루미닛 워프 함선 파괴하기",
-   "en": "DESTROY ILLUMINATE WARP SHIPS",
-   "kind": "main",
-   "min": 1,
-   "max": 10,
-   "wiki": "https://helldivers.wiki.gg/wiki/Blitz:_Destroy_Illuminate_Warp_Ships",
-   "revision": 144411
-  }
- ],
- "warp-gate": [
-  {
-   "name": "워프 게이트웨이 파괴하기",
-   "en": "DESTROY WARP GATEWAYS",
-   "kind": "main",
-   "min": 1,
-   "max": 10,
-   "wiki": "https://helldivers.wiki.gg/wiki/Blitz:_Destroy_Illuminate_Warp_Gateways",
-   "revision": 144410
-  }
- ],
  "disruptor-psu": [
   {
    "name": "인지 분열기",
@@ -350,6 +381,38 @@ export const structureObjectives = {
    "max": 10,
    "wiki": "https://helldivers.wiki.gg/wiki/Blitz:_Suppress_Toxic_Pollination",
    "revision": 131914
+  }
+ ],
+ "hive-world-gate": [
+  {
+   "name": "E-711 추출하기",
+   "en": "EXTRACT E-711",
+   "kind": "main",
+   "min": 1,
+   "max": 10,
+   "wiki": "https://helldivers.wiki.gg/wiki/Extract_E-711",
+   "revision": 136577,
+   "appears": true
+  },
+  {
+   "name": "스포어 렁 파괴하기",
+   "en": "DESTROY SPORE LUNG",
+   "kind": "main",
+   "min": 3,
+   "max": 10,
+   "wiki": "https://helldivers.wiki.gg/wiki/Destroy_Spore_Lung",
+   "revision": 141656,
+   "appears": true
+  },
+  {
+   "name": "핵무기로 육성장 공격하기",
+   "en": "NUKE NURSERY",
+   "kind": "main",
+   "min": 4,
+   "max": 10,
+   "wiki": "https://helldivers.wiki.gg/wiki/Nuke_Nursery",
+   "revision": 130609,
+   "appears": true
   }
  ]
 };
