@@ -175,6 +175,59 @@ export const structureObjectives = {
    "revision": 142541
   }
  ],
+ "ammo-stockpile": [
+  {
+   "name": "보급 기지 파괴하기",
+   "en": "SABOTAGE SUPPLY BASES",
+   "kind": "main",
+   "min": 1,
+   "max": 10,
+   "wiki": "https://helldivers.wiki.gg/wiki/Sabotage_Supply_Bases",
+   "revision": 142543
+  },
+  {
+   "name": "비축 탄약 파괴하기",
+   "en": "DESTROY STOCKPILED AMMUNITION",
+   "kind": "tactical",
+   "min": null,
+   "max": null,
+   "wiki": "https://helldivers.wiki.gg/wiki/Destroy_Stockpiled_Ammunition",
+   "revision": 142540
+  }
+ ],
+ "aa-emplacement": [
+  {
+   "name": "오토마톤 대공 거치포 파괴하기",
+   "en": "Destroy Automaton Anti-Air Emplacements",
+   "kind": "tactical",
+   "min": 4,
+   "max": 10,
+   "wiki": "https://helldivers.wiki.gg/wiki/Anti-Air_Emplacement",
+   "revision": 143857
+  }
+ ],
+ "mortar-emplacement": [
+  {
+   "name": "오토마톤 박격포 거치포 파괴하기",
+   "en": "Destroy Automaton Mortar emplacements",
+   "kind": "tactical",
+   "min": 4,
+   "max": 10,
+   "wiki": "https://helldivers.wiki.gg/wiki/Mortar_Emplacement",
+   "revision": 143858
+  }
+ ],
+ "dropship-base": [
+  {
+   "name": "항공 기지 파괴하기",
+   "en": "SABOTAGE AIR BASE",
+   "kind": "main",
+   "min": 3,
+   "max": 10,
+   "wiki": "https://helldivers.wiki.gg/wiki/Sabotage_Air_Base",
+   "revision": 144369
+  }
+ ],
  "bio-processor": [
   {
    "name": "바이오 프로세서 파괴하기",
