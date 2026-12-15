@@ -169,10 +169,17 @@ for (const warbond of warbonds) {
 eq(['standard', 'essential', 'premium', 'legendary'].map(tier => warbonds.filter(w => w.tier === tier).length), [1, 1, 22, 4], 'tier counts');
 // Every page board: all 15 cells covered once, nothing outside, and the same items as the template.
 eq(warbondBoard, BOARD, 'generated board size');
-eq([warbonds.reduce((n, w) => n + w.pages.length, 0), warbonds.reduce((n, w) => n + w.itemCount, 0)], [90, 638], '90 pages and 638 items');
+const warbondPages = warbonds.flatMap(w => w.pages);
+const rewardCount = warbondPages.reduce((n, page) => n + page.items.length, 0);
+eq([warbondPages.length, rewardCount], [90, 638], '90 pages and 638 items');
+const readme = await readFile(new URL('README.md', root), 'utf8');
+const storeRow = readme.split('\n').find(line => line.startsWith('| 스토어 |'));
+eq(storeRow?.match(/전쟁 채권 (\d+)종.*?보상 (\d+)칸/)?.slice(1).map(Number),
+  [warbonds.length, rewardCount], 'README.md: update the store totals including preview Warbonds');
 for (const warbond of warbonds) {
   const title = Object.keys(snapshot.pages).find(t => warbondId(t) === warbond.id);
   const sections = snapshot.pages[title].wikitext.split(/^===\s*Page\s+\d+\s*===\s*$/m).slice(1);
+  eq(warbond.itemCount, warbond.pages.reduce((n, p) => n + p.items.length, 0), `${warbond.id}: item count`);
   // An announced warbond's page has only the item table (Desert Legionnaires, 2026-12-09): its rows are the items and its
   // layout is unconfirmed (the sheet shows one cell per item).
   if (warbond.unreleased) {
@@ -182,7 +189,6 @@ for (const warbond of warbonds) {
     continue;
   }
   eq(warbond.pages.map(p => p.items.length), sections.map(s => new Set([...s.split(/\n==[^=]/)[0].matchAll(/\|\s*(\d+)_name\s*=/g)].map(m => m[1])).size), `${warbond.id}: items per page match the template`);
-  eq(warbond.itemCount, warbond.pages.reduce((n, p) => n + p.items.length, 0), `${warbond.id}: item count`);
   for (const p of warbond.pages) {
     const board = boardOf(warbond.tier, warbond.pages);
     eq(warbond.board ?? BOARD, board, `${warbond.id}: board size`);

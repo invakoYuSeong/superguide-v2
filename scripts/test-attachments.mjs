@@ -10,7 +10,7 @@ import { personalWeapons } from '../dist/data/personal-weapons.js';
 import { weaponDetail, attachmentEffects } from '../dist/ui/views/gear.js';
 import { escape } from '../dist/ui/dom.js';
 import { num } from '../dist/core/explain.js';
-import { setLang } from '../dist/core/i18n.js';
+import { L, setLang } from '../dist/core/i18n.js';
 
 const root = new URL('../', import.meta.url);
 let checks = 0;
@@ -161,12 +161,28 @@ for (const [id, list] of Object.entries(weaponAttachments)) {
   const section = content.slice(content.indexOf('gear-attach-block'));
   for (const item of list) ok(section.includes(`<th scope="row">${escape(attachmentParts[item.part].name)}</th>`), `${id} / ${attachmentParts[item.part].name}: English name in English`);
 }
-setLang('ko');
-
 const total = Object.values(weaponAttachments).reduce((sum, list) => sum + list.length, 0);
+function reloadText(id) {
+  const html = String(weaponDetail(personalWeapons.find(w => w.id === id)));
+  const row = html.split(`<dt>${L('재장전', 'Reload')}</dt>`, 2)[1]?.split('<dt>', 1)[0];
+  ok(row, `${id}: missing reload row`);
+  return row.replace(/<span class="sr-only">[^<]*<\/span>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+// Check the two times together so a display override cannot silently replace the other field.
+for (const lang of ['en', 'ko']) {
+  setLang(lang);
+  for (const [id, empty, tactical] of [
+    ['liberator-carbine', 2.5, 1.6],
+    ['reprimand', 3.5, 2.1],
+    ['mist', 2.3, 1.5],
+  ]) {
+    const expected = L(`${empty} 초 전술 재장전 ${tactical}초`, `${empty} s Tactical reload ${tactical}s`);
+    assert.equal(reloadText(id), expected, `${id}: empty and tactical reload (${lang})`);
+    checks++;
+  }
+}
 // A weapon whose wiki infobox leaves the tactical reload out takes it from its default magazine (the free level 1
 // one), and a heat weapon reads its heat sink's overheated and before-overheat times (user request 2026-11-25).
-const reloadText = id => { const html = String(weaponDetail(personalWeapons.find(w => w.id === id))); const at = html.indexOf('<dt>재장전</dt>'); return html.slice(at, at + 1200).replace(/<span class="sr-only">[^<]*<\/span>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '); };
 ok(reloadText('hyena').includes('2.5 초') && reloadText('hyena').includes('전술 재장전 1.5초'), 'hyena: tactical reload from its default magazine');
 ok(reloadText('liberator-concussive').includes('3.5 초') && reloadText('liberator-concussive').includes('전술 재장전 2.3초'), 'liberator concussive: reload and tactical reload from its default magazine');
 ok(reloadText('scythe').includes('1.8 초') && reloadText('scythe').includes('과열 전에 교체 하면 3초'), 'scythe: overheated and before-overheat times from its heat sink');
