@@ -52,7 +52,7 @@ MODELS = {
 ONLY_VIEWS = {"central_core_hole_01": ["q34", "front"]}
 ZOOM = {}
 # A thumbnail cut from part of the quarter view (left, top, right, bottom as fractions of it): the sinkhole's mouth
-# without the shaft below (user request 2026-12-15).
+# without the shaft below (user request 2026-12-15). Cut square, it fills its card's slot as the photos do.
 THUMB_CROP = {"sinkhole": (0.27, 0.02, 0.71, 0.44)}
 
 root = pathlib.Path(__file__).resolve().parents[2]
@@ -146,7 +146,7 @@ for hazard, names in MODELS.items():
                     f"./assets/hazard-renders/{thumb_file.name}",
                     thumb.width,
                     thumb.height,
-                ]
+                ] + ([True] if crop else [])
         if shots:
             models.append([name, shots])
     if models:
@@ -157,7 +157,7 @@ for hazard, names in MODELS.items():
     "// Per environmental hazard, its models' pictures: [model, [[view, file, width, height], ...]], the views being the\n"
     "// quarter view (45 degrees round, from above), front, side and three-quarter view (45 degrees round, eye level).\n"
     f"export const hazardRenders = {json.dumps(records, ensure_ascii=False)};\n"
-    "// The hazard card's small picture: [file, width, height].\n"
+    "// The hazard card's small picture: [file, width, height], and true where it fills its slot (cut from a view).\n"
     f"export const hazardThumbs = {json.dumps(thumbs, ensure_ascii=False)};\n",
     encoding="utf-8",
     newline="\n",
