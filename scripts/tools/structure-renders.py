@@ -138,8 +138,8 @@ POI = {"bunker": [("조립", "bunker_cache"), ("조립", "bunker_cache_open")],
 # and zoomed in on the bug hole (user request 2026-12-07).
 ONLY_VIEWS = {f"bug_tac_stalkerlair_0{n}": ["hole"] for n in (1, 2, 3)}
 # Models shown in these views only, the first the thumbnail (user request 2026-12-13: the Hive World gate, a flat wall,
-# from the front and the back).
-VIEWS_OF = {"bug_membrane_door": ["front", "back"]}
+# from the front and the back). The Overship from the front only (user request 2026-12-15).
+VIEWS_OF = {"bug_membrane_door": ["front", "back"], "il_mothership": ["front"], "il_mothership_off": ["front"]}
 # Zoomed in on the mounds and their bug holes (user request 2026-12-07): centre and share of the 2048 px picture, set by
 # eye (the third has two mounds).
 ZOOM = {"bug_tac_stalkerlair_01": (0.515, 0.55, 0.55), "bug_tac_stalkerlair_02": (0.51, 0.52, 0.5), "bug_tac_stalkerlair_03": (0.49, 0.57, 0.75)}
