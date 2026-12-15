@@ -77,7 +77,7 @@ const FIX = {
     'assembled/cyborg_turret_heavycannon.glb', 'illuminate_attack_ship.glb'].map(file => [file, { ground: true }])),
   'assembled/cyborg_gunship.glb': { fly: 3 }, 'cyborg_dropship.glb': { fly: 3 },
   'illuminate_dropship.glb': { fly: 5 }, 'assembled/illuminate_war_machine.glb': { fly: 5 }, 'cha_dragon.glb': { fly: 8 },
-  '0x4c9a462b334458e7.glb': { fly: 8 },
+  'cyborg_fighter.glb': { fly: 8 },
   'assembled/cha_observer.glb': { hang: 1 }, 'cha_observer_alert.glb': { hang: 1 },
   '0x34dfd23365472e9e.glb': { hang: 1 },
   // The Jet Brigade Hulks' models keep the plain Hulk's heatsink (its back plate, vent glow and prongs), which pokes

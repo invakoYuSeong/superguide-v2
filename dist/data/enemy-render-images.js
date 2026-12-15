@@ -913,7 +913,7 @@ export const renderPickerImages = {
   },
   "cyborg-hound": {
     "src": "./assets/pickers/enemy-cyborg-hound-render.webp",
-    "title": "0x6914d7705e2e23c5_q34.webp",
+    "title": "cha_cyborg_dog_q34.webp",
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 239,
@@ -923,7 +923,7 @@ export const renderPickerImages = {
   },
   "autonomous-strafer": {
     "src": "./assets/pickers/enemy-autonomous-strafer-render.webp",
-    "title": "0x4c9a462b334458e7_q34.webp",
+    "title": "cyborg_fighter_q34.webp",
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 166,

@@ -127,8 +127,8 @@ RENDERS = {
     "warp-ship": "적/illuminate_dropship_q34",
     "leviathan": "조립/illuminate_war_machine_q34",
     # The game 8.0.0 enemies the wiki has no portrait of yet (2026-12-09).
-    "cyborg-hound": "적/0x6914d7705e2e23c5_q34",
-    "autonomous-strafer": "적/0x4c9a462b334458e7_q34",
+    "cyborg-hound": "적/cha_cyborg_dog_q34",
+    "autonomous-strafer": "적/cyborg_fighter_q34",
 }
 
 # The enemy page's large view (user request 2026-12-03): each enemy's render from four sides, as 512 px WebP in

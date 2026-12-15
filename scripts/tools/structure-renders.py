@@ -106,7 +106,7 @@ RENDER_OF = {"il_teslatower": "il_teslatower_active", "il_laser_tower": "il_lase
              # The Fabricators with their effects on, as the HD2 project's viewer shows them first (user request 2026-12-08).
              "cyborg_spawner_factory": "cyborg_spawner_factory_active", "colony_cyborg_spawner": "colony_cyborg_spawner_active",
              # The Fleet Carrier with its windows lit and its red searchlights on (user request 2026-12-09).
-             "0xe55d20ee3bd39ed4": "0xe55d20ee3bd39ed4_active"}
+             "cyborg_mothership": "cyborg_mothership_active"}
 # Models whose front is another side (user requests 2026-12-03): each view taken from the render named here (None: left
 # out). The Terrorist Memorials face their back, the quarter and three-quarter views rendered from behind by the HD2
 # project (2026-12-03).
