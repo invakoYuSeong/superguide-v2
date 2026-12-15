@@ -382,5 +382,37 @@ export const structureObjectives = {
    "wiki": "https://helldivers.wiki.gg/wiki/Blitz:_Suppress_Toxic_Pollination",
    "revision": 131914
   }
+ ],
+ "hive-world-gate": [
+  {
+   "name": "E-711 추출하기",
+   "en": "EXTRACT E-711",
+   "kind": "main",
+   "min": 1,
+   "max": 10,
+   "wiki": "https://helldivers.wiki.gg/wiki/Extract_E-711",
+   "revision": 136577,
+   "appears": true
+  },
+  {
+   "name": "스포어 렁 파괴하기",
+   "en": "DESTROY SPORE LUNG",
+   "kind": "main",
+   "min": 3,
+   "max": 10,
+   "wiki": "https://helldivers.wiki.gg/wiki/Destroy_Spore_Lung",
+   "revision": 141656,
+   "appears": true
+  },
+  {
+   "name": "핵무기로 육성장 공격하기",
+   "en": "NUKE NURSERY",
+   "kind": "main",
+   "min": 4,
+   "max": 10,
+   "wiki": "https://helldivers.wiki.gg/wiki/Nuke_Nursery",
+   "revision": 130609,
+   "appears": true
+  }
  ]
 };
