@@ -838,7 +838,7 @@ function showMatchupSheet(keepScroll = false) {
 // The enemy's 2D renders (the HD2 project's, of the game model) large in the side sheet, one side at a time by tabs,
 // the three-quarter view from above (the thumbnail's) first (user request 2026-12-03).
 // q34: 45 degrees round from the front, 29 degrees above; eye45: 45 degrees round at eye level (the renders' cameras).
-const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view') };
+const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), back: L('후면', 'Back'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view') };
 // Further models (renderMoreModels: the Stalker cloaked, the Harvester shielded...) by model tabs above the views, laid
 // out as the Demolition tab's pictures (user requests 2026-12-07).
 const galleryTabs = (enemy, models) => {
