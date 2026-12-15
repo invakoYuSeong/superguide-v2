@@ -318,6 +318,24 @@ export const pickerStructureImages = {
     "sha256": "3588be8a815d48634bce9dd41accd44617a2f2206213f32733b70c473ad9dadb",
     "kind": "game"
   },
+  "aa-emplacement": {
+    "src": "./assets/pickers/structure-aa-emplacement.svg",
+    "title": "Game UI texture 0x00fba3fcebb76b23",
+    "source": "HD2 game UI texture, traced by the HD2 analysis project",
+    "width": 256,
+    "height": 256,
+    "sha256": "20fa29fc6bb9f575f6aa304feec4606212af7c031a9d14f458955b88152a347d",
+    "kind": "game"
+  },
+  "mortar-emplacement": {
+    "src": "./assets/pickers/structure-mortar-emplacement.svg",
+    "title": "Game UI texture 0x1ae253c6c93122af",
+    "source": "HD2 game UI texture, traced by the HD2 analysis project",
+    "width": 256,
+    "height": 256,
+    "sha256": "a5a86c45adbd38bb3987d0f8113fc214ed6794f9eb8b105ac901588132eaad87",
+    "kind": "game"
+  },
   "dropship-base": {
     "src": "./assets/pickers/structure-dropship-base.svg",
     "title": "Game UI texture 0x40e0c88e73076109",
