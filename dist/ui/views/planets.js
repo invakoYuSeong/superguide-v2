@@ -66,7 +66,7 @@ function effectCard(item) {
       ${(lang === 'en' ? item.detailEn : item.detail)?.map(line => html`<p class="info-detail">${line}</p>`) ?? ''}
       ${item.tips ? html`<p class="info-tips-label">${L('실전 팁', 'Field tips')}</p>${(lang === 'en' ? item.tipsEn : item.tips).map(line => html`<p class="info-detail">${line}</p>`)}` : ''}
       ${item.biomes?.length ? html`<p class="armor-source">${L('나오는 생물군계', 'Biomes')}: ${item.biomes.map((id, i) => html`${i ? ' · ' : ''}<a href="#/planets?tab=biomes&b=${id}">${biomeById.get(id) ? title(biomeById.get(id)) : id}</a>`)}</p>` : ''}
-      ${item.wiki || ENEMY_OF[item.id] ? html`<p class="armor-source">${item.wiki ? external(item.wiki, L('위키 항목', 'Wiki page'), String(title(item))) : ''}${ENEMY_OF[item.id] ? html`<a class="ext" href="#/enemy/${ENEMY_OF[item.id]}" aria-label="${L(`적 대응 · ${String(title(item))}`, `Enemies · ${String(title(item))}`)}">${L('적 대응', 'Enemies')}</a>` : ''}</p>` : ''}
+      ${item.wiki || ENEMY_OF[item.id] ? html`<p class="armor-source">${item.wiki ? external(item.wiki, L('위키 항목', 'Wiki page'), String(title(item))) : ''}${ENEMY_OF[item.id] ? html`<a class="ext"${item.wiki ? raw(' style="margin-left:14px"') : ''} href="#/enemy/${ENEMY_OF[item.id]}" aria-label="${L(`적 대응 · ${String(title(item))}`, `Enemies · ${String(title(item))}`)}">${L('적 대응', 'Enemies')}</a>` : ''}</p>` : ''}
     </div>
   </li>`;
 }
