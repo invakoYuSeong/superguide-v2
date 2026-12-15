@@ -310,10 +310,11 @@ function hero(enemy) {
   const info = enemyPages[enemy.id];
   const sub = info?.subfaction && factionGuides.find(guide => guide.id === info.subfaction), game = enemyGameStats[enemy.id];
   const vitals = [
-    // Main health, and the highest armor of the main body and its parts (user request 2026-12-14). Ignition and stun
+    // Main health, and the highest armor of the main body, its parts and its shield (user requests 2026-12-14, 12-15: the
+    // Heavy Devastator's shield is not one of its parts). Ignition and stun
     // thresholds stay in the data only (user request 2026-12-03), and a value not verified is left out rather than
     // shown as such.
-    [L('체력', 'Health'), num(m.hp)], [ARMOR_NOTES[enemy.id] ? tipLabel(L('장갑', 'Armor'), ARMOR_NOTES[enemy.id]) : L('장갑', 'Armor'), num(Math.max(m.armor, ...enemy.parts.map(part => part.armor)))],
+    [L('체력', 'Health'), num(m.hp)], [ARMOR_NOTES[enemy.id] ? tipLabel(L('장갑', 'Armor'), ARMOR_NOTES[enemy.id]) : L('장갑', 'Armor'), num(Math.max(m.armor, ...enemy.parts.map(part => part.armor), enemy.shield?.armor ?? 0))],
     [L('내구도', 'Durability'), pct(m.durability)], [L('폭발 저항', 'Explosive resistance'), pct(m.exdr)],
     ...(m.constitution ? [[L('출혈 체력', 'Bleed-out health'), num(m.constitution)]] : []),
     // Fire resistance: the wiki infobox, or a game measurement where it has none (scripts/enemy-fire-measured.mjs).
