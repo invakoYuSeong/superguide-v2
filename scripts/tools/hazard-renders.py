@@ -3,7 +3,7 @@ request 2026-12-07, laid out as on the Demolition tab), from four sides.
 
 For every model listed below, each view is cut to the object and written as 1024 px WebP to
 dist/assets/hazard-renders/<model>-<view>.webp, from the 2048 px original (the HD2 project's
-작업공간/고화질모델_20261130/render2d, git-ignored there), or from the 512 px site render (2D_그림) where that is over an
+자원/작업/render2d, git-ignored there), or from the 512 px site render (2D_그림) where that is over an
 hour newer. Each hazard's card shows its first model's quarter view as a small picture
 (<hazard>-thumb.webp). dist/data/hazard-renders.js lists them.
 
@@ -25,7 +25,7 @@ FOLDERS = ["중립", "조립"]
 MAX_SIDE = 1024
 THUMB_SIDE = 128
 QUALITY = 80
-ORIGINALS = "작업공간/고화질모델_20261130/render2d"
+ORIGINALS = "자원/작업/render2d"
 # Site hazard id: its game models (the HD2 project's model list, 분류 '행성 위험물', and the Damaged Hellbomb).
 MODELS = {
     "contact-mine": ["cy_mine_01"],
@@ -57,7 +57,9 @@ THUMB_CROP = {"sinkhole": (0.27, 0.02, 0.71, 0.44)}
 
 root = pathlib.Path(__file__).resolve().parents[2]
 source = pathlib.Path(sys.argv[1])
-hd2 = source.parents[4]
+# The HD2 project root: the folder above the given one that holds its 자원 folder (the site renders may sit in
+# 소스/자료/게임시트/사이트용 or, after the HD2 project moves them, 자원/배포; 2026-12-15).
+hd2 = next(p for p in source.parents if (p / "자원").is_dir())
 out_dir = root / "dist" / "assets" / "hazard-renders"
 out_dir.mkdir(exist_ok=True)
 

@@ -132,7 +132,9 @@ async function importGameSheets(args) {
   // Left out too: the Gazer MK2 (il_turret_tactical_obj), not a site structure and the same mesh as the Gazer.
   const SKIP = new Set(['il_turret_tactical_obj'].flatMap(name => [`${name}.glb`, `${name}_info.json`]));
   for (const [folder, site, notes, what] of [['적_모델', 'enemy-models', 'enemy_models', 'enemy'], ['캐릭터_모델', 'character-models', 'character_models', 'character'], ['철거_모델', 'structure-models', 'structure_models', 'structure']]) {
-    const models = join(input, '사이트용', folder);
+    // 자원/배포 (where the HD2 project moves its site folder, 2026-12-15) first, else 사이트용 beside the sheets.
+    const moved = join(input, '..', '..', '..', '자원', '배포', folder);
+    const models = (await readdir(moved).catch(() => [])).length ? moved : join(input, '사이트용', folder);
     const modelFiles = (await readdir(models).catch(() => [])).filter(file => !SKIP.has(file) && (folder !== '캐릭터_모델' || /^(avatar_helldiver(\.glb|_info\.json)|README\.md)$/.test(file)));
     if (!modelFiles.length) continue;
     const siteModels = new URL(`../../dist/assets/${site}/`, import.meta.url), modelInfo = new URL(`${notes}/`, out);

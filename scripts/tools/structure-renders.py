@@ -3,7 +3,7 @@
 
 For every model dist/data/structure-models.js lists for a structure, each view is cut to the object and written as
 1024 px WebP to dist/assets/structure-renders/<model>-<view>.webp, from the 2048 px original (the HD2 project's
-작업공간/고화질모델_20261130/render2d/철거, git-ignored there) where it is, else the 512 px site render (2D_그림/철거).
+자원/작업/render2d/철거, git-ignored there) where it is, else the 512 px site render (2D_그림/철거).
 dist/data/structure-renders.js lists them.
 
 Usage: python -Xutf8 scripts/tools/structure-renders.py "C:/HD2/소스/자료/게임시트/사이트용/2D_그림"
@@ -24,11 +24,13 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="repla
 VIEWS = ["q34", "front", "side", "eye45"]
 MAX_SIDE = 1024
 QUALITY = 80
-ORIGINALS = "작업공간/고화질모델_20261130/render2d/철거"
+ORIGINALS = "자원/작업/render2d/철거"
 
 root = pathlib.Path(__file__).resolve().parents[2]
 source = pathlib.Path(sys.argv[1])
-hd2 = source.parents[4]
+# The HD2 project root: the folder above the given one that holds its 자원 folder (the site renders may sit in
+# 소스/자료/게임시트/사이트용 or, after the HD2 project moves them, 자원/배포; 2026-12-15).
+hd2 = next(p for p in source.parents if (p / "자원").is_dir())
 out_dir = root / "dist" / "assets" / "structure-renders"
 out_dir.mkdir(exist_ok=True)
 models_js = (root / "dist" / "data" / "structure-models.js").read_text(encoding="utf-8")

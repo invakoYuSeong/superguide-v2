@@ -93,7 +93,7 @@ RENDERS = {
     "dragonroach": "조립/cha_dragon_q34",
     "bile-titan": "적/cha_strider_q34",
     "spore-burst-bile-titan": "적/cha_strider_gloom_q34",
-    "hive-lord": "작업공간/고화질모델_20261130/render2d/적_자세/cha_hive_lord__attack_low_eye.png",
+    "hive-lord": "자원/작업/render2d/적_자세/cha_hive_lord__attack_low_eye.png",
     "jet-brigade-trooper": "조립/cha_conscript_jump_q34",
     "pyro-trooper": "조립/cha_conscript_flamer_q34",
     "brawler": "조립/cha_conscript_melee_q34",
@@ -134,15 +134,15 @@ RENDERS = {
 # The enemy page's large view (user request 2026-12-03): each enemy's render from four sides, as 512 px WebP in
 # dist/assets/enemy-renders/<id>-<view>.webp; the views of the portrait's render unless set here.
 VIEWS = ["front", "q34", "side", "eye45"]
-# From the 2048 px originals (the HD2 project's 작업공간/고화질모델_20261130/render2d, git-ignored there) where they are,
+# From the 2048 px originals (the HD2 project's 자원/작업/render2d, git-ignored there) where they are,
 # else the 512 px site renders (user request 2026-12-03: the large view was blurry next to the 800 px wiki photos).
 GALLERY_MAX = 1024
-ORIGINALS = "작업공간/고화질모델_20261130/render2d"
+ORIGINALS = "자원/작업/render2d"
 GALLERY_QUALITY = 80
 GALLERY = {
     "hive-lord": {
         "front": "적_자세/cha_hive_lord__hesitate_front",
-        "q34": "작업공간/고화질모델_20261130/render2d/적_자세/cha_hive_lord__attack_low_eye.png",
+        "q34": "자원/작업/render2d/적_자세/cha_hive_lord__attack_low_eye.png",
         "side": "적_자세/cha_hive_lord__hesitate_side",
         "eye45": "적_자세/cha_hive_lord__hesitate_eye45",
     },
@@ -150,6 +150,9 @@ GALLERY = {
 
 root = pathlib.Path(__file__).resolve().parents[2]
 source = pathlib.Path(sys.argv[1])
+# The HD2 project root: the folder above the given one that holds its 자원 folder (the site renders may sit in
+# 소스/자료/게임시트/사이트용 or, after the HD2 project moves them, 자원/배포; 2026-12-15).
+hd2 = next(p for p in source.parents if (p / "자원").is_dir())
 pickers = root / "dist" / "assets" / "pickers"
 renders = root / "dist" / "assets" / "enemy-renders"
 renders.mkdir(exist_ok=True)
@@ -181,13 +184,13 @@ def original(render):
         return render_file(render)
     match = re.search(r"_(front|side|q34|eye45|back)$", render)
     base, view = render[: match.start()], match.group(1)
-    meta = source.parents[4] / ORIGINALS / f"{base}.json"
+    meta = hd2 / ORIGINALS / f"{base}.json"
     if meta.exists():
         info = json.loads(meta.read_text(encoding="utf-8"))
         name = (info.get("효과_세벌", {}).get("기본", {}).get(view) or info.get("방향", {}).get(view) or {}).get("파일")
         if name and (meta.parent / name).exists():
             return meta.parent / name
-    png = source.parents[4] / ORIGINALS / f"{render}.png"
+    png = hd2 / ORIGINALS / f"{render}.png"
     return png if png.exists() else render_file(render)
 
 
@@ -217,10 +220,10 @@ def current(render, file):
 
 
 def render_file(render):
-    """A render name with its extension is an original under the HD2 project root (its 작업공간 renders, git-ignored
+    """A render name with its extension is an original under the HD2 project root (its 자원/작업 renders, git-ignored
     there); otherwise a WebP under 2D_그림."""
     if "." in pathlib.Path(render).name:
-        return source.parents[4] / render
+        return hd2 / render
     return source / f"{render}.webp"
 
 
@@ -273,7 +276,7 @@ def ground_cut(image, render, spread=0.8):
     name = re.sub(r"_(front|side|q34|eye45)$", "", pathlib.Path(render).name)
     meta = json.loads(
         (
-            source.parents[4] / ORIGINALS / pathlib.Path(render).parent / f"{name}.json"
+            hd2 / ORIGINALS / pathlib.Path(render).parent / f"{name}.json"
         ).read_text(encoding="utf-8")
     )
     info = meta["방향"][view]
