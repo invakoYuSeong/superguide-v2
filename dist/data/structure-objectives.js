@@ -310,28 +310,6 @@ export const structureObjectives = {
    "revision": 144380
   }
  ],
- "warp-ship": [
-  {
-   "name": "일루미닛 워프 함선 파괴하기",
-   "en": "DESTROY ILLUMINATE WARP SHIPS",
-   "kind": "main",
-   "min": 1,
-   "max": 10,
-   "wiki": "https://helldivers.wiki.gg/wiki/Blitz:_Destroy_Illuminate_Warp_Ships",
-   "revision": 144411
-  }
- ],
- "warp-gate": [
-  {
-   "name": "워프 게이트웨이 파괴하기",
-   "en": "DESTROY WARP GATEWAYS",
-   "kind": "main",
-   "min": 1,
-   "max": 10,
-   "wiki": "https://helldivers.wiki.gg/wiki/Blitz:_Destroy_Illuminate_Warp_Gateways",
-   "revision": 144410
-  }
- ],
  "disruptor-psu": [
   {
    "name": "인지 분열기",
