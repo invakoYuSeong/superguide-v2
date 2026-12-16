@@ -1,6 +1,7 @@
 // "How the numbers work" sheet, with a worked example computed live by the engine.
 import { enemies, weaponProfiles, damageSource } from '../../data/combat-data.js';
-import { hitDamage, solveRoute, armorFactor } from '../../core/combat.js';
+import { hitDamage, solveRoute, armorFactor, passCost, apAfterPass } from '../../core/combat.js';
+import { ballisticsOf, falloffThrough } from '../../core/ballistics.js';
 import { num } from '../../core/explain.js';
 import { L } from '../../core/i18n.js';
 import { helldiverArmor } from '../../data/enemy-weapons.js';
@@ -30,6 +31,40 @@ function workedExample() {
   </div>`;
 }
 
+// Section 6: the AP a round needs to pass through, by armor and durability, from the engine's own rule.
+const leastToPass = part => { let ap = part.armor; while (apAfterPass(ap, part) == null) ap++; return ap; };
+const passBands = () => [[0, L('25% 미만', 'under 25%')], [25, L('25~74%', '25-74%')], [75, L('75% 이상', '75% and up')]];
+const passTable = () => html`<div class="compare-scroll" tabindex="0" role="region" aria-label="${L('뚫는 데 필요한 관통', 'AP needed to pass through')}"><table class="compare-table ballistic-table">
+  <caption>${L('뚫는 데 필요한 관통 (괄호는 뚫으면서 쓰는 관통)', 'AP needed to pass through (AP spent in brackets)')}</caption>
+  <thead><tr><th scope="col">${L('장갑 / 내구도', 'Armor / durability')}</th>${passBands().map(([, name]) => html`<th scope="col">${name}</th>`)}</tr></thead>
+  <tbody>${[0, 1, 2].map(armor => html`<tr><th scope="row">${L('장갑', 'Armor')} ${armor}</th>${passBands().map(([durability]) => {
+    const part = { armor, durability };
+    return html`<td>${leastToPass(part)}+ (${passCost(part)})</td>`;
+  })}</tr>`)}</tbody></table></div>`;
+
+// A worked pass-through: the Apex from behind a Charger, through the butt into the flesh inside the torso.
+function passExample() {
+  const enemy = enemies.find(item => item.id === 'charger');
+  const butt = enemy.parts.find(item => item.id === 'butt'), flesh = enemy.parts.find(item => item.id === 'torso-armor').next;
+  const mode = weaponProfiles.apex.modes[0], share = falloffThrough(ballisticsOf(mode));
+  const need = leastToPass(butt);
+  const first = hitDamage(mode, butt, enemy.main).direct, full = hitDamage(mode, flesh, enemy.main).direct, second = Math.floor(full * share);
+  const toMain = (damage, part) => Math.ceil(damage * part.toMain / 100);
+  const a = toMain(first, butt), b = toMain(second, flesh), pct = Math.round(share * 100);
+  return html`<div class="formula">${L(html`
+    <p><b>예시: 에이펙스 → 차저 뒤에서 후방 복부를 뚫고 몸통 속 살점까지</b></p>
+    <div class="step"><i>1</i><span>후방 복부 장갑 ${butt.armor}, 내구도 ${butt.durability}% → 관통 ${need}부터 뚫음 · 에이펙스 관통 ${mode.ap}</span><b>뚫음</b></div>
+    <div class="step"><i>2</i><span>후방 복부 ${num(first)} × 본체 전달 ${butt.toMain}%</span><b>${num(a)}</b></div>
+    <div class="step"><i>3</i><span>속 살점 ${num(full)} × 느려진 탄 ${pct}% = ${num(second)} × 본체 전달 ${flesh.toMain}%</span><b>${num(b)}</b></div>
+    <div class="step"><i>4</i><span>본체에 들어간 피해 (본체 체력 ${num(enemy.main.hp)})</span><b>${num(a + b)}</b></div>`, html`
+    <p><b>Example: Apex from behind a Charger, through the butt into the flesh inside the torso</b></p>
+    <div class="step"><i>1</i><span>Butt armor ${butt.armor}, ${butt.durability}% durable → passes from AP ${need} · Apex AP ${mode.ap}</span><b>Passes</b></div>
+    <div class="step"><i>2</i><span>Butt ${num(first)} × ${butt.toMain}% to main</span><b>${num(a)}</b></div>
+    <div class="step"><i>3</i><span>Inner flesh ${num(full)} × ${pct}% for the slowed round = ${num(second)} × ${flesh.toMain}% to main</span><b>${num(b)}</b></div>
+    <div class="step"><i>4</i><span>Damage to main (main health ${num(enemy.main.hp)})</span><b>${num(a + b)}</b></div>`)}
+  </div>`;
+}
+
 // Armor rating factors from the wiki armor table (enemy-weapons.js, Template:Armor Ratings).
 const RATING_ROWS = [50, 70, 79, 100, 125, 150, 200];
 const ratingList = () => RATING_ROWS.filter(rating => helldiverArmor.factors[rating] != null).map(rating => `${rating}: x${helldiverArmor.factors[rating]}`).join(', ');
@@ -38,7 +73,14 @@ const COMBAT_PAGE = 'https://helldivers.wiki.gg/wiki/Combat';
 // Wiki Damage page (revision 142577) and Combat page (revision 142474): rules the counts here leave out.
 const moreKorean = () => html`
     <section><h3>5. 출혈</h3><p>본체 체력이 바닥나면 적은 '쓰러진' 상태가 되고, 남은 '출혈 체력'이 초마다 줄어 죽습니다. 예를 들어 차저는 출혈 체력 750이 초당 100씩 줄어듭니다. 팩토리 스트라이더 다리처럼 줄지 않는 부위는 그만큼 체력이 더 있는 셈입니다(다리 1,500 + 2,000).</p></section>
-    <section><h3>6. 과관통</h3><p>관통이 장갑보다 충분히 높으면 탄이 부위나 적을 뚫고 다음 대상까지 맞힙니다. 뚫을 때 내는 관통은 장갑 값에 내구도 몫(내구도 25% 미만 1, 75% 미만 2, 그 이상 3)을 더한 만큼이고, 내기 전과 낸 뒤 모두 관통이 장갑보다 높아야 계속 날아갑니다. 그래서 장갑 0은 관통 2·3·4 이상, 장갑 1은 관통 4·5·6 이상이 있어야 뚫습니다(내구도 순). 한 적의 여러 부위를 지나도 가장 큰 값 한 번만 내고, 뚫으면서 느려진 탄은 다음 대상에게 주는 피해가 줄어들 수 있습니다. 예: 스털워트(관통 2)는 무권자 몸통(장갑 0, 내구도 0%)을 뚫고 관통 1로 다음 적을 맞힙니다.</p></section>
+    <section><h3>6. 과관통</h3><p>관통이 장갑보다 충분히 높은 탄은 맞힌 대상을 뚫고 나가 그 뒤의 대상까지 맞힙니다.</p><ul>
+      <li><b>뚫으면서 쓰는 관통</b>: 장갑 값 + 내구도 몫(내구도 25% 미만 1, 75% 미만 2, 75% 이상 3).</li>
+      <li><b>뚫는 조건</b>: 관통이 쓰기 전에도, 쓰고 난 뒤에도 장갑보다 높아야 합니다. 뚫지 못해도 맞은 부위에는 1번대로 피해가 들어갑니다.</li>
+      <li><b>다음 적</b>에게는 남은 관통으로 장갑을 다시 따집니다. 예: 스털워트(관통 2)는 무권자 몸통(장갑 0, 내구도 0%)을 뚫고 관통 1로 다음 적을 맞힙니다.</li>
+      <li><b>한 적의 여러 부위</b>를 지날 때는 부위마다 관통을 쓰지 않습니다. 그중 가장 큰 값을 한 번만, 다음 적으로 넘어갈 때 씁니다.</li>
+      <li><b>느려진 탄</b>: 뚫고 나간 탄은 속도를 잃고, 그만큼 피해도 줄어듭니다(7번의 속도 공식). 대부분의 탄은 25% 느려져 피해가 약 67%로, 에이펙스는 10% 느려져 약 86%로, 오토캐넌의 APHET는 55% 느려져 약 40%로 줄어듭니다. 레일건과 스피어건은 느려지지 않습니다. 무기마다 다른 값은 장비 상세의 '과관통 감속'에 있습니다.</li>
+      <li><b>맞는 각도</b>: 탄은 맞는 각도에 따라 관통이 네 단계로 나뉩니다(25°, 60°, 80° 기준). 비스듬히 맞아 관통이 낮아지면 뚫는 조건도 그 관통으로 따지므로, 정면에서는 뚫던 탄이 멈추거나 튕길 수 있습니다.</li>
+    </ul>${passTable()}${passExample()}<p>'적 대응'의 횟수는 한 발이 한 부위만 맞힌다고 보고 셉니다. 뒤 부위까지 뚫고 맞히면 이보다 적게 듭니다.</p></section>
     <section><h3>7. 거리에 따른 감쇠</h3><p>탄은 날아가며 느려지고, 느려진 만큼 피해가 줄어듭니다(피해 배율 = 0.25 + 0.75 x (맞을 때 속도 / 처음 속도)<sup>2</sup>). 도미네이터처럼 로켓 추진탄이나 스피어, 워런트 같은 유도탄은 줄지 않습니다. 위키는 이를 거리로 바꾼 어림 공식(피해 배율 = 1 - 0.75 x (1 - e<sup>-2Dx</sup>), D = 0.0004712389 x 구경<sup>2</sup> x 항력계수 / 질량)을 싣고 있고, 중력과 궤적은 무시합니다. 관통은 거리와 상관없이 그대로입니다. 쏘는 사람이 앞으로 달리면 그 속도가 탄에 더해져 100%를 조금 넘을 수도 있습니다. 적 대응 화면에서 사격 거리를 고르면 이 공식으로 탄의 직격 피해를 줄여 다시 계산합니다(기본 0m는 감쇠 없음). 폭발 피해는 거리로 줄지 않습니다.</p></section>
     <section><h3>8. 폭발의 세 구간</h3><ul>
       <li><b>안쪽 반경</b>: 피해 100%, 관통 그대로. 장애물 너머까지 닿습니다.</li>
@@ -78,7 +120,14 @@ const korean = () => html`
 
 const moreEnglish = () => html`
     <section><h3>5. Bleeding out</h3><p>When main health runs out the enemy is downed, and its remaining bleed-out health drains every second until it dies. A Charger, for example, has 750 bleed-out health draining at 100 per second. Parts that never drain, like a Factory Strider's legs, simply have that much more health (1,500 leg + 2,000).</p></section>
-    <section><h3>6. Overpenetration</h3><p>With enough AP over the armor, a projectile passes through a part or an enemy and hits the next one. A pass costs the armor value plus a durability share (1 under 25% durable, 2 under 75%, 3 above), and the AP must beat the armor both before and after paying it. So armor 0 takes AP 2, 3 or 4 and armor 1 takes AP 4, 5 or 6 to pass, by durability. Passing several parts of one enemy charges only the largest cost, and a round slowed by the pass can deal less to the next target. Example: the Stalwart (AP 2) goes through a Voteless torso (armor 0, 0% durable) and hits the next enemy at AP 1.</p></section>
+    <section><h3>6. Overpenetration</h3><p>A round with enough AP over the armor goes through what it hits and on into whatever is behind it.</p><ul>
+      <li><b>AP spent</b>: the armor value plus a durability share (1 under 25% durable, 2 under 75%, 3 from 75%).</li>
+      <li><b>To pass</b>, the AP must beat the armor both before and after paying. A round that stops still damages the part it hit, as in 1.</li>
+      <li><b>The next enemy</b> is checked against the AP left. Example: the Stalwart (AP 2) goes through a Voteless torso (armor 0, 0% durable) and hits the next enemy at AP 1.</li>
+      <li><b>Several parts of one enemy</b> do not each take their cost: only the largest is paid, once, as the round goes on to the next enemy.</li>
+      <li><b>Slowed rounds</b>: a round loses speed as it passes through, and damage with it (the speed formula in 7). Most rounds slow by 25% and deal about 67%, the Apex by 10% (about 86%), the Autocannon's APHET by 55% (about 40%). The Railgun and the Speargun are not slowed. Each weapon's value is in its details under 'Slowed by a pass-through'.</li>
+      <li><b>Impact angle</b>: a round has four AP values by impact angle (split at 25°, 60° and 80°). A slanted hit that lowers the AP is also checked for passing at that lower AP, so a round that passes head-on may stop or ricochet.</li>
+    </ul>${passTable()}${passExample()}<p>Hit counts on the enemy page take each shot as hitting one part. A shot that also reaches a part behind needs fewer.</p></section>
     <section><h3>7. Damage falloff</h3><p>Projectiles slow down in flight and deal less damage as they do (damage factor = 0.25 + 0.75 x (impact speed / initial speed)<sup>2</sup>). Rocket-propelled rounds like the Dominator's and guided ones like the Spear and Warrant do not fall off. The wiki turns this into an approximate formula by distance (damage factor = 1 - 0.75 x (1 - e<sup>-2Dx</sup>), D = 0.0004712389 x caliber<sup>2</sup> x drag coefficient / mass) that ignores gravity and the flight path. AP stays the same at any range. Running forward adds your speed to the round, so it can deal a little over 100%. Pick a shooting distance on the enemy page to recount a shot's direct damage with it (the default 0 m has no falloff). Explosion damage does not fall off with range.</p></section>
     <section><h3>8. The three blast zones</h3><ul>
       <li><b>Inner radius</b>: 100% damage at full AP. It reaches past obstacles.</li>

@@ -18,6 +18,11 @@ const sumKnown = values => values.every(known) ? values.reduce((sum, value) => s
 
 // Penetration: below the armor value nothing gets through, equal value 65%.
 export const armorFactor = (ap, armor) => ap < armor ? 0 : ap === armor ? 0.65 : 1;
+// Overpenetration: passing through a part costs its armor plus 1, 2 or 3 AP by durability (from 25% and from 75%), and
+// the AP must beat the armor both before and after paying. The AP left meets the next target; parts of one target do
+// not each take their cost. Returns the AP left, or null when the round stops. Hit counts do not use it (one part a hit).
+export const passCost = part => part.armor + (part.durability >= 75 ? 3 : part.durability >= 25 ? 2 : 1);
+export const apAfterPass = (ap, part) => ap > part.armor && ap - passCost(part) > part.armor ? ap - passCost(part) : null;
 
 // Static constitution is extra health that never decays (not a bleed timer).
 export const partPool = part => part.hp + (part.staticConstitution || 0);

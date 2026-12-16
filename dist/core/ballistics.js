@@ -30,6 +30,10 @@ export const timeAt = (b, x) => { const d = dragOf(b); return d ? (Math.exp(d * 
 // Damage multiplier after `x` metres of flight: 0.25 + 0.75 * (speed / v0)^2.
 export const falloffAt = (b, x) => (x > 0 ? 0.25 + 0.75 * (speedAt(b, x) / b.velocity) ** 2 : 1);
 
+// Damage multiplier of a round that has passed through a target after `x` metres: it leaves slower by its record's
+// `slow` share, on the same speed curve.
+export const falloffThrough = (b, x = 0) => 0.25 + 0.75 * (speedAt(b, x) / b.velocity * (1 - b.slow)) ** 2;
+
 // Distance at which damage falls to `share` (0.25-1), or null when it never does.
 export function distanceAt(b, share) {
   const d = dragOf(b);

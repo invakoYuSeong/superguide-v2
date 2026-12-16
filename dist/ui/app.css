@@ -922,6 +922,8 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .compare-table.ballistic-table td, .compare-table.ballistic-table th { white-space: nowrap; padding: 7px 10px; }
 .compare-table.ballistic-table thead th { font-size: 13px; }
 .compare-table.ballistic-table tbody th { width: auto; }
+.method > section { min-width: 0; }
+.method .compare-scroll { margin: 12px 0; }
 /* Range by angle (user request 2026-11-30): the farthest angle stands out. */
 .ballistic-table caption { caption-side: top; text-align: left; padding: 0 0 6px; font-size: 12.5px; font-weight: 700; color: var(--text-2); }
 .ballistic-table tr[data-best] :is(th, td) { color: var(--accent-text); font-weight: 750; }

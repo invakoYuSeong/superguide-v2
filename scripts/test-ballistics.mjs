@@ -6,9 +6,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { ballisticsOutput } from './build-ballistics.mjs';
 import { projectileBallistics } from '../dist/data/ballistics.js';
-import { dragOf, falloffAt, distanceAt, trajectory, ballisticsOf, speedAt, timeAt, arcAt, farthestArc, GAME_GRAVITY, MUZZLE_HEIGHT } from '../dist/core/ballistics.js';
+import { dragOf, falloffAt, falloffThrough, distanceAt, trajectory, ballisticsOf, speedAt, timeAt, arcAt, farthestArc, GAME_GRAVITY, MUZZLE_HEIGHT } from '../dist/core/ballistics.js';
 import { num } from '../dist/core/explain.js';
-import { hitDamage, solveMatchup } from '../dist/core/combat.js';
+import { hitDamage, solveMatchup, passCost, apAfterPass } from '../dist/core/combat.js';
 import { compareAttacks } from '../dist/core/compare.js';
 import { personalProfiles } from '../dist/data/personal-profiles.js';
 import { weaponProfiles, enemies } from '../dist/data/combat-data.js';
@@ -22,6 +22,16 @@ const near = (a, b, tolerance, message) => check(Math.abs(a - b) <= tolerance, `
 // Generated file is the build output of the current datamine snapshot.
 const file = await readFile(new URL('../dist/data/ballistics.js', import.meta.url), 'utf8');
 check(file === ballisticsOutput, 'dist/data/ballistics.js is out of date: run node scripts/build-ballistics.mjs');
+
+// Overpenetration: the least AP that passes by armor (0, 1) and durability band, 25% and 75% in the higher band; the AP
+// left; and the damage left after the round's slowdown (none for the Railgun and the Speargun).
+for (const [armor, durability, least] of [[0, 0, 2], [0, 24, 2], [0, 25, 3], [0, 74, 3], [0, 75, 4], [0, 100, 4], [1, 20, 4], [1, 25, 5], [1, 74, 5], [1, 75, 6]]) {
+  const part = { armor, durability };
+  check(apAfterPass(least, part) === least - passCost(part) && apAfterPass(least - 1, part) === null, `armor ${armor}, ${durability}% durable passes from AP ${least}`);
+}
+check(apAfterPass(5, { armor: 1, durability: 20 }) === 3 && apAfterPass(5, { armor: 1, durability: 75 }) === null, 'AP 5 against armor 1');
+for (const [record, share] of [['AMW-20_P', 0.8575], ['APW-1_P', 0.6719], ['AC-8_P', 0.4019], ['RS-422_P', 1], ['S-11_P', 1]]) near(falloffThrough(projectileBallistics[record]), share, 1e-3, `${record} after a pass`);
+near(falloffThrough(projectileBallistics['AMW-20_P'], 100), 0.25 + 0.75 * 0.81 * (falloffAt(projectileBallistics['AMW-20_P'], 100) - 0.25) / 0.75, 1e-9, 'range and pass-through slow the same speed');
 
 // Wiki Damage page: D = 0.0004712389 * size^2 * Cd / mass, L = 1 - 0.75 * (1 - e^(-2Dx)).
 const sample = { velocity: 900, caliber: 5.5, mass: 4.5, drag: 0.3, gravity: 1, lifetime: 0 };
