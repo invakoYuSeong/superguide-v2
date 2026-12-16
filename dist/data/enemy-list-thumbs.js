@@ -41,7 +41,7 @@ export const enemyListThumbs = {
   "src": "./assets/pickers/small/enemy-autonomous-strafer-render.webp",
   "width": 120,
   "height": 71,
-  "sourceSha256": "9cbfcd6a89cfe4dcae221d87024744cb60e038017b77d7cea69aca536e4abb85"
+  "sourceSha256": "c0f1e30b093ba2e11495bcd0fb6819de56a5873e595de3a5581ec8eb082b9172"
  },
  "barrager-tank": {
   "src": "./assets/pickers/small/enemy-barrager-tank-render.webp",
