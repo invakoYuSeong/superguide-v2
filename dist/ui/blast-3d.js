@@ -46,7 +46,9 @@ export function loadModel(url) {
 // is off) nor an effect seen only while the enemy acts (`기본_보임` false), as the HD2 project's models mark them
 // (2026-12-02); the loader keeps a node's extras in userData, on a group above the meshes of a piece.
 export function shownByDefault(object) {
-  for (let o = object; o; o = o.parent) if (o.userData.hidden || o.userData.기본_보임 === false) return false;
+  // An effect that needs the game's own drawing (셰이더: the Strafer's and the Gunship's jet wash and searchlight) is not
+  // drawn: the site does not carry the game's shader code (user decision 2026-12-16).
+  for (let o = object; o; o = o.parent) if (o.userData.hidden || o.userData.기본_보임 === false || o.userData.셰이더) return false;
   return true;
 }
 // The Helldiver, coloured, its feet at the origin and facing -z.
