@@ -140,7 +140,7 @@ export const factionGuides = [
   // Leviathan (wiki Leviathan rev 140064): not a sub-faction in the game but its own threat on planets with the Leviathan
   // Blockade operation modifier; shown as one (user request 2026-11-27).
   { id: 'leviathan', side: 'illuminate', name: '리바이어던', en: 'Leviathan', source: wiki('Leviathan'), checkedAt: '2026-11-27',
-    intro: '메가시티 상공을 떠다니는 거대 전함입니다. 난이도 8 이상에서 최대 5대까지 나오며, 배 아래 분해 컬버린 4문과 플라스마 폭탄으로 공격합니다.',
+    intro: '대도시 상공을 떠다니는 거대 전함입니다. 난이도 8 이상에서 최대 5대까지 나오며, 배 아래 분해 컬버린 4문과 플라스마 폭탄으로 공격합니다.',
     coverage: '리바이어던 한 종을 안내합니다. 본체 체력 15,000이라 대전차 무기로 지느러미나 꼬리를 부숴 드러난 내부를 노리는 경로를 표시합니다.',
     units: [unit('leviathan', '분해 컬버린 하나가 반 초 만에 헬다이버를 쓰러뜨리니 계속 움직이세요. 포탑은 관통 4 이상 지원 무기로 부술 수 있고, 퀘이사 캐넌과 일회성 대전차는 한 발에 부숩니다. 처치하려면 뒤쪽 지느러미나 꼬리를 부숴 드러난 내부를 노립니다.', ['rear-fin', 'tail'])] },
   { id: 'invasion', side: 'illuminate', name: '침공 함대', en: 'Invasion Fleet', source: wiki('Invasion_Fleet'),

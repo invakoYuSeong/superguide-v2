@@ -3874,7 +3874,7 @@ export const enemyPages = {
   "staggerReq": null,
   "spawning": [
    "스팅레이처럼 임무 지역 바깥에서 나타납니다. 난이도 8 이상에서는 한 번에 최대 5대까지 나올 수 있습니다.",
-   "메가시티에서만 나옵니다."
+   "대도시에서만 나옵니다."
   ],
   "spawningEn": [
    "Spawns outside the mission area, like the Stingray. At Difficulty 8 and above, up to 5 can be present at once.",
