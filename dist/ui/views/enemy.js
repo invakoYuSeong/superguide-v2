@@ -28,7 +28,7 @@ import { ballisticsOf, falloffAt, fallsWithRange } from '../../core/ballistics.j
 import { passThroughShots } from '../../core/pass-through.js';
 import { wikiReference } from '../../core/factions.js';
 import { search } from '../../core/search.js';
-import { num, pct, unitOf, outcomeOf, countText, attackStats, assumptionText, aimText, routeNotes, assumptionSummary, assumptionTag, deliveryOf, josa, stageName, stageCount } from '../../core/explain.js';
+import { num, pct, unitOf, outcomeOf, countText, attackStats, assumptionText, aimText, routeNotes, assumptionSummary, assumptionTag, deliveryOf, josa, stageName, stageCount, countsByStage } from '../../core/explain.js';
 import { html, raw, render, $, $$, icon, badge, external } from '../dom.js';
 import { L, T, lang } from '../../core/i18n.js';
 import { displayName } from '../gear-shared.js';
@@ -448,7 +448,7 @@ function stageLines(row, enemy, mode) {
     const contact = mode?.stream?.gas ? L('가스 중독 약', 'Poisoned about') : mode?.delivery === 'saw' ? L('톱날 접촉 약', 'Blade contact about') : mode?.stream?.fire ? L('불길 접촉 약', 'Flame contact about') : L('광선 접촉 약', 'Beam contact about');
     const burned = Number.isFinite(stage.burnTotal) && stage.burnTotal > 0 ? html` · ${mode?.stream?.gas ? L('가스 피해', 'gas damage') : L('화상', 'burning')} <code>${num(Math.round(stage.burnTotal))}</code>` : '';
     const beam = Number.isFinite(stage.contactSeconds) ? html`<div>${contact} <code>${num(stage.contactSeconds)}${L('초', 's')}</code> · ${L('부위 누적', 'part total')} <code>${num(stage.partTotal)}</code> · ${L('본체 전달', 'to main')} <code>${num(stage.mainTotal)}</code>${burned}</div>` : '';
-    const header = html`<b>${stageName(stage)}</b> — ${L('체력', 'health')} ${num(partPool(stage.part))}, ${L('장갑', 'armor')} ${num(stage.part.armor)}, ${L('내구도', 'durability')} ${pct(stage.part.durability)}${row.stages.length > 1 && !Number.isFinite(stage.contactSeconds) && stage.hits > 0 ? html` → <b>${num(stage.hits)}${unitOf(mode, stage.hits).unit}</b>` : ''}${stage.carried ? html`<div class="faint">${L(`장갑 부위를 파괴한 탄의 폭발이 ${num(stage.carried)} 피해를 먼저 줍니다.`, `The blast of the round that broke the armor deals ${num(stage.carried)} first.`)}</div>` : ''}`;
+    const header = html`<b>${stageName(stage)}</b> — ${L('체력', 'health')} ${num(partPool(stage.part))}, ${L('장갑', 'armor')} ${num(stage.part.armor)}, ${L('내구도', 'durability')} ${pct(stage.part.durability)}${countsByStage(row) && !Number.isFinite(stage.contactSeconds) && stage.hits > 0 ? html` → <b>${num(stage.hits)}${unitOf(mode, stage.hits).unit}</b>` : ''}${stage.carried ? html`<div class="faint">${L(`장갑 부위를 파괴한 탄의 폭발이 ${num(stage.carried)} 피해를 먼저 줍니다.`, `The blast of the round that broke the armor deals ${num(stage.carried)} first.`)}</div>` : ''}`;
     return html`<li>${header}${lines}${beam}<div class="faint">${transfer}${index === 0 ? L(` · 본체 체력 ${num(main.hp)}`, ` · main health ${num(main.hp)}`) : ''}</div></li>`;
   });
 }
@@ -560,7 +560,7 @@ function verdict(enemy, weapon, mode, matchup, reference) {
     const outcome = outcomeOf(best);
     return html`<div class="verdict" data-tone="${outcome.tone}">${label}
       <h3><span class="big">${best.blastKill ? L(`1${mode?.stream?.countUnit ?? '개'}`, mode?.stream?.countUnit === '발' ? '1 shot' : '1 grenade') : html`${num(best.hits)}${L('', best.lowerBound ? '+' : '')}${unitFor(best.hits)}`}</span>${best.lowerBound ? L(' 이상', '') : ''} · ${best.target.name} · ${outcome.label}</h3>
-      <p>${best.stages.length > 1 ? best.stages.map(stage => stageCount(stage, mode)).join(' → ') + ' · ' : ''}${best.target.tip}</p>
+      <p>${countsByStage(best) ? best.stages.map(stage => stageCount(stage, mode)).join(' → ') + ' · ' : best.stages.length > 1 ? L('폭발이 주변 부위에도 닿는 것까지 합산', 'Counts the parts around it the blast also hits') + ' · ' : ''}${best.target.tip}</p>
       ${spear ? html`<p style="color:var(--bleed)">${L('스피어는 이 적에게 직접 락온할 수 없습니다. 다른 표적으로 쏜 미사일이 이 부위에 맞았을 때의 참고값입니다.', 'The Spear cannot lock on to this enemy directly. This is a reference value for when a missile fired at another target hits this part.')}</p>` : ''}
       ${best.lowerBound ? html`<p>${best.notes[0]}</p>` : ''}
     </div>`;

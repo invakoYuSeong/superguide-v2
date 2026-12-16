@@ -15,6 +15,11 @@ export function strongest(list) {
 export const pct = value => Number.isFinite(value) ? `${num(value)}%` : L('미확인', 'Unverified');
 export const stageName = stage => stage.copy ? `${T(stage.part.name)} (${L(`${stage.copy}번째`, `copy ${stage.copy}`)})` : T(stage.part.name);
 
+// A blast route (combat.js withBlastRoute) counts the blast on every part around, so the layers' own counts do not add up
+// to it: no count by layer, and no 'aim the next shot' line (2026-12-16: '1발' stood over 'helmet 1발 → head 1발').
+export const countsByStage = row => row.stages.length > 1 && !row.blastRoute;
+const NEXT = { 개: '것', 회: '타격' };
+
 /** 'Part 2발' of one layer of a route; a layer the armor-breaking round's blast already finished takes no shot of its own. */
 export const stageCount = (stage, mode) => Number.isFinite(stage.contactSeconds) ? stageName(stage)
   : stage.hits === 0 && stage.carried ? L(`${stageName(stage)}(같은 탄의 폭발)`, `${stageName(stage)} (same round's blast)`)
@@ -235,9 +240,9 @@ export function aimText(row, mode) {
   else if (target.next && row.stages.length > 1 && (mode?.beam || mode?.stream)) lines.push(L(`같은 자리에 광선을 계속 비추면 장갑이 타서 없어진 뒤 ${josa(target.next.name, ['으로', '로'])} 이어서 닿습니다.`,
     `Keep the beam on the same spot: once the armor burns away, it carries on into ${T(target.next.name)}.`));
   // The round that breaks the armor kills with its blast on the layer under it: no following shot to aim.
-  else if (target.next && row.stages.length > 1 && row.stages.at(-1).hits === 0) lines.push(L(`장갑 부위를 파괴한 탄의 폭발이 드러난 부위에도 닿아 그대로 처치됩니다.`,
+  else if (target.next && countsByStage(row) && row.stages.at(-1).hits === 0) lines.push(L(`장갑 부위를 파괴한 탄의 폭발이 드러난 부위에도 닿아 그대로 처치됩니다.`,
     'The blast of the round that breaks the armor also reaches the exposed part and finishes it.'));
-  else if (target.next && row.stages.length > 1) lines.push(L(`장갑 부위가 파괴되면 다음 ${mode?.unitLabel || unitOf(mode).unit}부터 ${josa(target.next.name, ['을', '를'])} 노리세요. 초과 피해는 넘어가지 않습니다.${row.stages.some(stage => stage.carried) ? ' 장갑 부위를 파괴한 탄의 폭발은 드러난 부위에도 닿습니다.' : ''}`,
+  else if (target.next && countsByStage(row)) lines.push(L(`장갑 부위가 파괴되면 다음 ${mode?.unitLabel || (NEXT[unitOf(mode).unit] ?? unitOf(mode).unit)}부터 ${josa(target.next.name, ['을', '를'])} 노리세요. 초과 피해는 넘어가지 않습니다.${row.stages.some(stage => stage.carried) ? ' 장갑 부위를 파괴한 탄의 폭발은 드러난 부위에도 닿습니다.' : ''}`,
     `Once the armor breaks, aim the following ${unitOf(mode).word} at ${T(target.next.name)}. Excess damage does not carry over.${row.stages.some(stage => stage.carried) ? ' The blast of the round that breaks the armor also reaches the exposed part.' : ''}`));
   return lines.filter(Boolean);
 }
