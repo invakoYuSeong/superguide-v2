@@ -23,6 +23,8 @@ const FILES = [
   ['무기.json', 'weapons.json'],
   ['적.json', 'enemies.json'],
   ['시스템.json', 'system.json'],
+  // The Helldiver's eye and trigger hand height by stance, and how high some flying enemies hover (도구/stance_heights.py).
+  ['자세_높이.json', 'stance.json'],
   ['README.md', 'README.md'],
   ['반동_재현.md', 'recoil_reconstruction.md'],
   // Strike simulation (scripts/build-strike-sim.mjs): measured Eagle drop layouts, and the values the game data does
@@ -82,6 +84,7 @@ const SECTIONS = {
 };
 const RECORDS = {
   'system.json': ['헬다이버_조작'],
+  'stance.json': ['헬다이버_자세'],
   'strike_measured.json': ['궤도_포격', '이글'],
   'strike_sim.json': ['탄착_반경', '첫_착탄', '지속_효과'],
 };
@@ -132,7 +135,9 @@ async function importGameSheets(args) {
   // Left out too: the Gazer MK2 (il_turret_tactical_obj), not a site structure and the same mesh as the Gazer.
   const SKIP = new Set(['il_turret_tactical_obj'].flatMap(name => [`${name}.glb`, `${name}_info.json`]));
   for (const [folder, site, notes, what] of [['적_모델', 'enemy-models', 'enemy_models', 'enemy'], ['캐릭터_모델', 'character-models', 'character_models', 'character'], ['철거_모델', 'structure-models', 'structure_models', 'structure']]) {
-    const models = join(input, '사이트용', folder);
+    // 자원/배포 (where the HD2 project moves its site folder, 2026-12-15) first, else 사이트용 beside the sheets.
+    const moved = join(input, '..', '..', '..', '자원', '배포', folder);
+    const models = (await readdir(moved).catch(() => [])).length ? moved : join(input, '사이트용', folder);
     const modelFiles = (await readdir(models).catch(() => [])).filter(file => !SKIP.has(file) && (folder !== '캐릭터_모델' || /^(avatar_helldiver(\.glb|_info\.json)|README\.md)$/.test(file)));
     if (!modelFiles.length) continue;
     const siteModels = new URL(`../../dist/assets/${site}/`, import.meta.url), modelInfo = new URL(`${notes}/`, out);

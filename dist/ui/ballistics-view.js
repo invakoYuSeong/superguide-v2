@@ -8,7 +8,7 @@ import { L } from '../core/i18n.js';
 import { tipLabel } from './tips.js';
 import { num } from '../core/explain.js';
 import { projectileBallistics } from '../data/ballistics.js';
-import { arcAt, dragOf, falloffAt, farthestArc, MUZZLE_HEIGHT, speedAt, timeAt, trajectory } from '../core/ballistics.js';
+import { arcAt, dragOf, falloffAt, falloffThrough, farthestArc, MUZZLE_HEIGHT, speedAt, timeAt, trajectory } from '../core/ballistics.js';
 
 const MAX = 200;
 // A shot that drops a lot (the Ultimatum, grenade fragments) is drawn only out to the farthest of these ranges where
@@ -158,6 +158,9 @@ function recordBlock(label, recordId, propelled, extra = '') {
       ${cell(L('탄 수명', 'Lifetime'), b.lifetime ? num(b.lifetime) : L('제한 없음', 'No limit'), b.lifetime ? L('초', 's') : '', endX != null ? L(`약 ${num(Math.round(endX))}m에서 사라짐`, `Gone at about ${num(Math.round(endX))} m`) : THERMITE_ON_EXPIRY.has(recordId) ? L('탄 수명이 끝나면 테르밋 효과 발동', 'Sets off its thermite when the lifetime runs out')
         : b.lifetime ? L(`약 ${num(lifeReach(b))}m까지 날아감`, `Flies about ${num(lifeReach(b))} m`) : '')}
       ${cell(L('각도별 관통', 'Penetration by angle'), ap, '', L('25° 미만 · 26~60° · 61~80° · 81~90°', 'Under 25° · 26-60° · 61-80° · 81-90°'))}
+      ${b.slow == null || b.bursts ? '' : cell(L('과관통 감속', 'Slowed by a pass-through'), num(Math.round(b.slow * 100)), '%', b.slow >= 1 ? L('뚫으면 멈춤', 'Stops when it passes')
+        : propelled ? L('대상을 뚫을 때 잃는 속도', 'Speed lost passing through a target')
+        : L(`뚫고 나간 뒤 피해 ${num(Math.round(falloffThrough(b) * 100))}%`, `${num(Math.round(falloffThrough(b) * 100))}% damage after the pass`))}
       ${extra}
     </dl>
     <div class="ballistic-charts">

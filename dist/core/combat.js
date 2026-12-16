@@ -18,6 +18,12 @@ const sumKnown = values => values.every(known) ? values.reduce((sum, value) => s
 
 // Penetration: below the armor value nothing gets through, equal value 65%.
 export const armorFactor = (ap, armor) => ap < armor ? 0 : ap === armor ? 0.65 : 1;
+// Overpenetration: passing through a part costs its armor plus 1, 2 or 3 AP by durability (from 25% and from 75%), and
+// the AP must beat the armor both before and after paying. The AP left meets the next target; parts of one target do
+// not each take their cost. Returns the AP left, or null when the round stops. The matchup's counts do not use it (one part
+// a hit); pass-through.js does.
+export const passCost = part => part.armor + (part.durability >= 75 ? 3 : part.durability >= 25 ? 2 : 1);
+export const apAfterPass = (ap, part) => ap > part.armor && ap - passCost(part) > part.armor ? ap - passCost(part) : null;
 
 // Static constitution is extra health that never decays (not a bleed timer).
 export const partPool = part => part.hp + (part.staticConstitution || 0);
@@ -85,7 +91,9 @@ function directDamage(attack, part, directHit, distance = 0) {
   const extra = oneDirect(attack.extraDirect, part, directHit, 0);
   return known(first) && known(extra) ? first + extra : null;
 }
-function oneDirect(attack, part, directHit, distance = 0) {
+// share: the damage share the round's speed leaves, in place of the distance's (core/pass-through.js).
+export const directAtShare = (attack, part, share) => oneDirect(attack, part, true, 0, share);
+function oneDirect(attack, part, directHit, distance = 0, share = null) {
   if (!directHit || attack.standard === 0 && attack.durable === 0) return 0;
   if (known(attack.ap) && attack.ap < part.armor) return 0;
   if (![attack.ap, part.durability, part.armor].every(known)) return null;
@@ -93,7 +101,7 @@ function oneDirect(attack, part, directHit, distance = 0) {
   // Above 100% (Megafactory Gates, 800%) the blend can fall below zero: no damage.
   const d = part.durability;
   // A projectile loses damage with the speed drag takes off over `distance` metres (ballistics.js).
-  const range = distance > 0 && fallsWithRange(attack) ? falloffAt(ballisticsOf(attack), distance) : 1;
+  const range = share ?? (distance > 0 && fallsWithRange(attack) ? falloffAt(ballisticsOf(attack), distance) : 1);
   const scale = value => range === 1 || !known(value) ? value : floor(value * range);
   let blended = null;
   if (d === 0) blended = scale(attack.standard);
@@ -159,6 +167,19 @@ export function withHitAssumption(mode, { hitCount = '',
     primaryHit: kind === 'shrapnel' ? mode.delivery === 'explosive' ? 'blast' : 'direct' : primaryHit,
     bombletDirect: kind === 'shrapnel' ? true : bombletDirect } };
 }
+
+// Arc damage against an enemy with its own arc multiplier (enemy.arcMult, the wiki infobox arc_mult: the Fleshmob's 1.8),
+// worked out on the weapon's damage as the fire multiplier is. Only the arcs themselves (delivery 'arc'), not a grenade
+// that carries them. options.arcMult === false leaves it out (the legacy replay).
+export function againstEnemy(enemy, attack, options = {}) {
+  const mult = enemy?.arcMult;
+  if (!mult || mult === 1 || options.arcMult === false || !attack) return attack;
+  const scale = value => known(value) ? Math.round(value * mult * 1e6) / 1e6 : value;
+  const own = a => a?.delivery === 'arc' ? { ...a, standard: scale(a.standard), durable: scale(a.durable) } : a;
+  return { ...own(attack), ...(attack.events && { events: attack.events.map(event => ({ ...event, attack: own(event.attack) })) }) };
+}
+const arcNote = (enemy, attack, scaled) => scaled === attack || attack.delivery !== 'arc' ? []
+  : [L(`이 적은 아크 피해를 ${enemy.arcMult}배로 받습니다. 그 값으로 계산했습니다.`, `This enemy takes x${enemy.arcMult} arc damage, which is counted.`)];
 
 // --- Routes ------------------------------------------------------------------
 

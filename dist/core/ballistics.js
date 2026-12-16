@@ -30,6 +30,10 @@ export const timeAt = (b, x) => { const d = dragOf(b); return d ? (Math.exp(d * 
 // Damage multiplier after `x` metres of flight: 0.25 + 0.75 * (speed / v0)^2.
 export const falloffAt = (b, x) => (x > 0 ? 0.25 + 0.75 * (speedAt(b, x) / b.velocity) ** 2 : 1);
 
+// Damage multiplier of a round that has passed through a target after `x` metres: it leaves slower by its record's
+// `slow` share, on the same speed curve.
+export const falloffThrough = (b, x = 0) => 0.25 + 0.75 * (speedAt(b, x) / b.velocity * (1 - b.slow)) ** 2;
+
 // Distance at which damage falls to `share` (0.25-1), or null when it never does.
 export function distanceAt(b, share) {
   const d = dragOf(b);
@@ -61,11 +65,11 @@ export function trajectory(b, maxX = 200) {
   return result;
 }
 
-// How high the weapon is above the ground when standing: the Helldiver's weapon attach joint in the bind pose, 1.339 m
-// (game data sheet system.json 헬다이버_조작.관절_높이_m.attach_weapon, game 26568081; the aim joint is 1.329 m). It
-// replaced a 1.5 m shoulder-height estimate (user request 2026-11-30). The muzzle itself sits a little ahead of the
-// joint on each weapon; that is not counted.
-export const MUZZLE_HEIGHT = 1.339;
+// How high the weapon is above the ground when standing and aiming: the Helldiver's trigger hand in the aiming pose,
+// 1.291 m (game data sheet stance.json 헬다이버_자세.서서_조준.오른손; 0.82 m crouched). It replaced the weapon attach
+// joint of the bind pose, arms held out, 1.339 m (2026-12-16), and before that a 1.5 m estimate. The muzzle itself sits
+// a little ahead of the hand on each weapon; that is not counted.
+export const MUZZLE_HEIGHT = 1.291;
 
 // A shot fired `deg` degrees up from `height` metres above level ground, stepped like trajectory() (drag and gravity),
 // until it reaches the ground (user request 2026-11-30: range and flight time by angle for the shots that drop a lot).

@@ -72,6 +72,7 @@ export default {
   "후방 장갑판": "Rear Armor Plates",
   "몸통 장갑 → 내부 살점": "Torso Armor → Inner Flesh",
   "노출된 몸통 살점": "Exposed Inner Flesh",
+  "몸통 속 살점": "Inner Flesh",
   "포자 혹 한 개": "One Spore Flesh",
   "럽처 차저": "Rupture Charger",
   "앞다리 측면 장갑 → 살점": "Front Leg Side Armor → Flesh",
