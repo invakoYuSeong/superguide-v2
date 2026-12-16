@@ -4,8 +4,9 @@
 // A round aimed for its drop comes in at almost the same angle whatever the weapon (within 0.7 degrees at 50 m and 1.5
 // at 100 m), so one line serves every weapon; what each does along it is worked out live (dist/core/pass-through.js).
 // Every enemy was traced, 24 directions round; only these are shown: the other parts where it would save shots are on
-// enemies whose limb shapes are estimates in the default pose. The Behemoth is held back: its count does not match what
-// the wiki's Speargun page says (two spears through its rear do not kill it).
+// enemies whose limb shapes are estimates in the default pose. The wiki's Speargun page says two spears do not kill a
+// Behemoth; measured in game (2026-12-16) the first does what is counted here, and the second was stopped by its back
+// armor or a leg as it had turned, so the count stands for rounds that all take the line.
 // Usage: node scripts/build-pass-through.mjs
 import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -16,7 +17,7 @@ import { MUZZLE_HEIGHT } from '../dist/core/ballistics.js';
 import { ROUTE_DISTANCES } from '../dist/core/combat.js';
 
 // part: the site part hit first; through: the zones behind it on the line, with their names (English in dist/i18n/en).
-const SHOWN = Object.fromEntries(['charger', 'spore-charger', 'rupture-charger'].map(id => [id, { part: 'butt', first: 'body_rear',
+const SHOWN = Object.fromEntries(['charger', 'behemoth', 'spore-charger', 'rupture-charger'].map(id => [id, { part: 'butt', first: 'body_rear',
   through: [['torso_inside', '몸통 속 살점']] }]));
 // About 4 in 10 of those rounds then meet the underside too; it changes no count, so the line ends before it.
 const STEP = 0.03;

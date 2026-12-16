@@ -2,7 +2,7 @@
 // examples are computed live by the engine, so they cannot drift from the counts (reworked 2026-12-16, user request).
 import { enemies, weaponProfiles, damageSource } from '../../data/combat-data.js';
 import { hitDamage, solveRoute, armorFactor, blastFalloff, passCost, apAfterPass } from '../../core/combat.js';
-import { ballisticsOf, falloffAt, falloffThrough } from '../../core/ballistics.js';
+import { ballisticsOf, falloffAt } from '../../core/ballistics.js';
 import { stratagemById } from '../../core/catalog.js';
 import { num } from '../../core/explain.js';
 import { L, lang } from '../../core/i18n.js';
@@ -89,21 +89,21 @@ const passTable = () => html`<div class="compare-scroll" tabindex="0" role="regi
 function passExample() {
   const enemy = enemies.find(item => item.id === 'charger');
   const butt = enemy.parts.find(item => item.id === 'butt'), flesh = enemy.parts.find(item => item.id === 'torso-armor').next;
-  const mode = weaponProfiles.apex.modes[0], share = falloffThrough(ballisticsOf(mode));
+  const mode = weaponProfiles.apex.modes[0];
   const need = leastToPass(butt);
-  const first = hitDamage(mode, butt, enemy.main).direct, full = hitDamage(mode, flesh, enemy.main).direct, second = Math.floor(full * share);
+  const first = hitDamage(mode, butt, enemy.main).direct, second = hitDamage(mode, flesh, enemy.main).direct;
   const toMain = (damage, part) => Math.ceil(damage * part.toMain / 100);
-  const a = toMain(first, butt), b = toMain(second, flesh), pct = Math.round(share * 100);
+  const a = toMain(first, butt), b = toMain(second, flesh);
   return html`<div class="formula">${L(html`
     <p><b>예시: 에이펙스 → 차저 뒤에서 후방 복부를 뚫고 몸통 속 살점까지</b></p>
     <div class="step"><i>1</i><span>후방 복부 장갑 ${butt.armor}, 내구도 ${butt.durability}% → 관통 ${need}부터 뚫음 · 에이펙스 관통 ${mode.ap}</span><b>뚫음</b></div>
     <div class="step"><i>2</i><span>후방 복부 ${num(first)} × 본체 전달 ${butt.toMain}%</span><b>${num(a)}</b></div>
-    <div class="step"><i>3</i><span>속 살점 ${num(full)} × 느려진 탄 ${pct}% = ${num(second)} × 본체 전달 ${flesh.toMain}%</span><b>${num(b)}</b></div>
+    <div class="step"><i>3</i><span>속 살점 ${num(second)} × 본체 전달 ${flesh.toMain}%</span><b>${num(b)}</b></div>
     <div class="step"><i>4</i><span>본체에 들어간 피해 (본체 체력 ${num(enemy.main.hp)})</span><b>${num(a + b)}</b></div>`, html`
     <p><b>Example: Apex from behind a Charger, through the butt into the flesh inside the torso</b></p>
     <div class="step"><i>1</i><span>Butt armor ${butt.armor}, ${butt.durability}% durable → passes from AP ${need} · Apex AP ${mode.ap}</span><b>Passes</b></div>
     <div class="step"><i>2</i><span>Butt ${num(first)} × ${butt.toMain}% to main</span><b>${num(a)}</b></div>
-    <div class="step"><i>3</i><span>Inner flesh ${num(full)} × ${pct}% for the slowed round = ${num(second)} × ${flesh.toMain}% to main</span><b>${num(b)}</b></div>
+    <div class="step"><i>3</i><span>Inner flesh ${num(second)} × ${flesh.toMain}% to main</span><b>${num(b)}</b></div>
     <div class="step"><i>4</i><span>Damage to main (main health ${num(enemy.main.hp)})</span><b>${num(a + b)}</b></div>`)}
   </div>`;
 }
@@ -158,7 +158,9 @@ const koreanGroups = at => [
       <p>관통이 쓰기 전에도, 쓰고 난 뒤에도 장갑보다 높아야 뚫습니다. 부서지는 장갑판은 관통이 장갑의 3배 이상이기도 해야 합니다. 뚫지 못해도 맞은 부위에는 피해가 들어갑니다(${at('armor')}).</p>${passTable()}<ul>
       <li><b>다음 적</b>에게는 남은 관통으로 장갑을 다시 따집니다. 예: 스털워트(관통 2)는 무권자 몸통(장갑 0, 내구도 0%)을 뚫고 관통 1로 다음 적을 맞힙니다.</li>
       <li><b>한 적의 여러 부위</b>를 지날 때는 부위마다 관통을 쓰지 않습니다. 그중 가장 큰 값을 한 번만, 다음 적으로 넘어갈 때 씁니다.</li>
-      <li><b>느려진 탄</b>은 거리로 느려졌을 때처럼 피해가 줄어듭니다(${at('range')}). 대부분의 탄은 25% 느려져 피해가 약 67%로, 에이펙스는 약 86%로, 오토캐넌의 APHET는 약 40%로 줄고, 레일건과 작살총은 줄지 않습니다. 무기마다 다른 값은 장비 상세의 '과관통 감속'에 있습니다.</li></ul>${passExample()}
+      <li><b>느려진 탄</b>은 거리로 느려졌을 때처럼 피해가 줄어듭니다(${at('range')}). 대부분의 탄은 지날 때마다 25% 느려져 피해가 67%, 49%, 38%로 줄고, 에이펙스는 한 번에 86%가 되며, 레일건과 작살총은 줄지 않습니다. 무기마다 다른 값은 장비 상세의 '과관통 감속'에 있습니다.</li>
+      <li><b>거의 같은 순간에 지난 부위</b>끼리는 피해가 줄지 않습니다. 빠른 탄은 한 적 안에서 대부분 온전한 피해를 주고, 뒤에 선 적부터 줄어듭니다.</li>
+      <li><b>맞으면 터지는 탄</b>(유탄, 로켓 등)은 처음 맞은 부위에서 터지고 더 가지 않습니다.</li></ul>${passExample()}
       <p>'적 대응'의 횟수와 순위는 한 발이 한 부위만 맞힌다고 보고 셉니다. 차저의 후방 복부처럼 뒤에 약한 부위가 있는 곳은 '뚫고 맞히면' 횟수를 따로 보여 줍니다.</p>
       <p>탄은 떨어지는 만큼 위로 겨누면 거의 같은 각도로 들어갑니다. 그래서 어느 부위를 뚫고 가는지는 무기보다 쏘는 방향이 정합니다. 차저는 바로 뒤에서 몸통 쪽으로 쏠 때 속 살점까지 가장 잘 닿습니다.</p>`]]],
   ['폭발과 철거', [
@@ -231,7 +233,9 @@ const englishGroups = at => [
       <p>The AP must beat the armor both before and after paying. A breakable armor plate also takes at least three times its armor. A round that stops still damages the part it hit (${at('armor')}).</p>${passTable()}<ul>
       <li><b>The next enemy</b> is checked against the AP left. Example: the Stalwart (AP 2) goes through a Voteless torso (armor 0, 0% durable) and hits the next enemy at AP 1.</li>
       <li><b>Several parts of one enemy</b> do not each take their cost: only the largest is paid, once, as the round goes on to the next enemy.</li>
-      <li><b>Slowed rounds</b> deal less, as they do over distance (${at('range')}). Most rounds slow by 25% and deal about 67%, the Apex about 86% and the Autocannon's APHET about 40%; the Railgun and the Speargun lose nothing. Each weapon's value is in its details under 'Slowed by a pass-through'.</li></ul>${passExample()}
+      <li><b>Slowed rounds</b> deal less, as they do over distance (${at('range')}). Most rounds slow by 25% at each pass and deal 67%, 49%, then 38%; the Apex keeps 86% after one, and the Railgun and the Speargun lose nothing. Each weapon's value is in its details under 'Slowed by a pass-through'.</li>
+      <li><b>Parts passed at almost the same moment</b> all take the same damage. Fast rounds mostly keep full damage inside one enemy and lose it from the next enemy on.</li>
+      <li><b>Rounds that go off on impact</b> (grenades, rockets) burst at the first part and go no further.</li></ul>${passExample()}
       <p>Hit counts and rankings on the enemy page take each shot as hitting one part. Where a weak part lies behind, as at a Charger's rear, the count 'Passing through' is shown beside them.</p>
       <p>Aimed high for its drop, a round comes in at almost the same angle at any range, so what it passes through depends on where you shoot from more than on the weapon. A Charger's inner flesh is easiest to reach from straight behind, shooting toward the torso.</p>`]]],
   ['Explosions and demolition', [

@@ -3,7 +3,10 @@
 // shapes (scripts/build-pass-through.mjs, data/pass-through.js); this is the damage along one line.
 // - A round goes on from a part when its AP beats the armor before and after paying for the pass (combat.js apAfterPass).
 //   Parts of one enemy do not each take their cost, so every part is checked against the round's full AP.
-// - Each part it passes takes the round's slow share off its speed, and with it damage (ballistics.js).
+// - Each part it passes takes the round's slow share off its speed, and with it damage (ballistics.js): 67, 49 and 38%
+//   after one, two and three parts for a share of 25% (game measurement 2026-12-16). Parts met within one game tick
+//   (about 0.005 s of flight) all take the same damage; the passes tell from the next tick on. Where a tick begins is
+//   not known, so parts closer than half a tick's flight count as one tick, the likelier case.
 // - A layer under a standing plate the round came through is left to the plate.
 import { apAfterPass, directAtShare, passOn } from './combat.js';
 import { ballisticsOf, fallsWithRange, speedAt, timeAt } from './ballistics.js';
@@ -17,20 +20,24 @@ export const passesThrough = attack => {
     && !attack.stream && !attack.extraDirect && (attack.standard > 0 || attack.durable > 0));
 };
 
+const TICK = 0.005; // s
 const BODY = main => ({ id: null, armor: main.armor, durability: main.durability, toMain: 100, mainOnly: true });
 
 /** What one round does along `line` ([{zone, gap}], gap: metres after the first part) with the zones `gone` broken. */
 export function roundAlong(line, main, attack, distance, gone = new Set()) {
   const b = ballisticsOf(attack), hits = [], through = new Set();
-  let kept = 1;
+  let kept = 1, passed = 0, tickAt = null;
   for (const { zone: met, gap = 0 } of line) {
     const zone = met ?? BODY(main);
     if (met && (gone.has(met.id) || met.under && through.has(met.under))) continue;
-    const speed = (fallsWithRange(attack) ? speedAt(b, distance + gap) / b.velocity : 1) * kept;
+    const flight = fallsWithRange(attack) ? speedAt(b, distance + gap) / b.velocity : 1;
+    if (tickAt == null) tickAt = gap;
+    else if (gap - tickAt >= b.velocity * flight * kept * TICK / 2) { kept *= (1 - b.slow) ** passed; passed = 0; tickAt = gap; }
+    const speed = flight * kept;
     hits.push({ zone, damage: directAtShare(attack, zone, 0.25 + 0.75 * speed ** 2) });
     if (apAfterPass(attack.ap, zone) == null) break;
     through.add(zone.id);
-    kept *= 1 - b.slow;
+    passed++;
   }
   return hits;
 }

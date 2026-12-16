@@ -463,8 +463,8 @@ function throughLine(row, enemy, mode) {
   const through = row.shieldShots ? null : passThroughShots(enemy.id, row.target.id, mode, state.distance, row.hits);
   if (!through) return '';
   const [first, ...behind] = through.names.map(name => T(name)), unit = unitOf(mode, through.hits).unit;
-  return html`<p class="part-through">${tipLabel(L('뚫고 맞히면', 'Passing through'), L(`뒤에서 쏜 탄이 매번 ${first}를 뚫고 ${behind.join(', ')}까지 맞힐 때의 횟수입니다. 바로 뒤에서 ${first}를 맞힌 탄의 약 ${through.share}%가 이 길로 지나갑니다. 몸통 쪽을 향해 쏘세요.`,
-    `The count when every round fired from behind goes through this part (${first}) and hits what is behind it too (${behind.join(', ')}). About ${through.share}% of the rounds that hit it from straight behind go this way. Shoot toward the torso.`))} <b>${num(through.hits)}${unit}</b></p>`;
+  return html`<p class="part-through">${tipLabel(L('뚫고 맞히면', 'Passing through'), L(`뒤에서 쏜 탄이 매번 ${first}를 뚫고 ${behind.join(', ')}까지 맞힐 때의 횟수입니다. 바로 뒤에서 ${first}를 맞힌 탄의 약 ${through.share}%가 이 길로 지나갑니다. 몸통 쪽을 향해 쏘세요. 맞은 적이 몸을 틀면 다음 탄이 등 장갑이나 다리에 막힐 수 있습니다.`,
+    `The count when every round fired from behind goes through this part (${first}) and hits what is behind it too (${behind.join(', ')}). About ${through.share}% of the rounds that hit it from straight behind go this way. Shoot toward the torso. If the enemy turns after a hit, the next round can be stopped by its back armor or a leg.`))} <b>${num(through.hits)}${unit}</b></p>`;
 }
 function partCard(row, enemy, mode, isBest) {
   const target = row.target;

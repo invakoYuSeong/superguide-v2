@@ -1,6 +1,6 @@
 // Pass-through shots (dist/core/pass-through.js, data/pass-through.js): the line tracer agrees with the blast
 // simulation's distances, the generated lines are current and hold for a dropping round and a crouched Helldiver, counts
-// for one part alone are the matchup's own, and the Charger's rear gives the counts worked out by hand.
+// for one part alone are the matchup's own, and the Charger's rear gives the counts worked out by hand and measured in game.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { crossing } from './pass-geometry.mjs';
@@ -50,11 +50,21 @@ const shots = (enemy, weapon, mode = 0, distance = 0) => {
 };
 // Speargun: 350 x 150% + 537 x 300% = 525 + 1,611 to a main of 2,400 (the two spears of the wiki).
 assert.deepEqual(shots('charger', 'speargun'), [3, 2]); assert.deepEqual(shots('spore-charger', 'speargun'), [4, 2]); assert.deepEqual(shots('rupture-charger', 'speargun'), [3, 2]);
-assert.deepEqual(shots('charger', 'railgun'), [4, 2]); assert.deepEqual(shots('charger', 'anti-materiel'), [4, 3]);
+assert.deepEqual(shots('charger', 'railgun'), [4, 2]); assert.deepEqual(shots('charger', 'anti-materiel'), [4, 2]); assert.deepEqual(shots('behemoth', 'speargun'), [4, 2]);
 // The Apex breaks the rear with one round either way; on the Spore Charger only the round that goes through does it alone.
 assert.deepEqual(shots('charger', 'apex'), [1, null]); assert.deepEqual(shots('spore-charger', 'apex'), [2, 1]);
-assert.deepEqual(roundAlong(passLines.charger.butt.line.map(zone => ({ zone })), passLines.charger.butt.main, weaponProfiles.apex.modes[0], 0).map(h => h.damage), [1054, 1169]);
-// Too little AP stops at the first part; a shell that goes off where it hits is not counted; the Behemoth is held back.
-assert.deepEqual(shots('charger', 'machine-gun')[1], null); check(!passesThrough(weaponProfiles.autocannon.modes[0]), 'APHET is not counted'); check(!passLines.behemoth, 'no Behemoth line');
-checks += 8;
+assert.deepEqual(roundAlong(passLines.charger.butt.line.map(zone => ({ zone })), passLines.charger.butt.main, weaponProfiles.apex.modes[0], 0).map(h => h.damage), [1054, 1364]);
+// Measured in game (2026-12-16): an Anti-Materiel round's two parts of a Charger in one tick take 268 and 380 (270 and 382
+// here), a Speargun's on a Behemoth 272 and 530; parts a tick or more apart lose 67, 49 and 38%.
+const along = (id, weapon, gaps) => roundAlong(gaps.map((gap, i) => ({ zone: { ...passLines[id].butt.line[i ? 1 : 0], id: `${i}` }, gap })), passLines[id].butt.main, weaponProfiles[weapon].modes[0], 0).map(h => h.damage);
+assert.deepEqual(along('charger', 'anti-materiel', [0, 1.26]), [270, 382]); assert.deepEqual(along('charger', 'anti-materiel', [0, 5]), [270, 256]);
+assert.deepEqual(along('behemoth', 'speargun', [0, 1.26]), [275, 535]);
+{
+  const soft = i => ({ id: `s${i}`, armor: 0, durability: 0, toMain: 0, hp: 9999 }), rifle = { ...weaponProfiles['anti-materiel'].modes[0], standard: 1000, durable: 1000 };
+  assert.deepEqual(roundAlong([0, 5, 10, 15].map((gap, i) => ({ zone: soft(i), gap })), { hp: 1 }, rifle, 0).map(h => Math.round(h.damage / 10)), [100, 67, 49, 38]);
+  assert.deepEqual(roundAlong([0, 0.2, 0.4, 6].map((gap, i) => ({ zone: soft(i), gap })), { hp: 1 }, rifle, 0).map(h => Math.round(h.damage / 10)), [100, 100, 100, 38], 'passes in one tick all tell on the next');
+}
+// Too little AP stops at the first part; a shell that goes off where it hits is not counted.
+assert.deepEqual(shots('charger', 'machine-gun')[1], null); check(!passesThrough(weaponProfiles.autocannon.modes[0]), 'APHET is not counted');
+checks += 13;
 console.log(`PASS ${checks} pass-through checks (${modes.length} weapon modes, ${Object.keys(passLines).length} enemies)`);
