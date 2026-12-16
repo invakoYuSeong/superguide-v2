@@ -77,8 +77,8 @@ function workedExample() {
 // Overpenetration: the AP a round needs to pass through, by armor and durability, from the engine's own rule.
 const leastToPass = part => { let ap = part.armor; while (apAfterPass(ap, part) == null) ap++; return ap; };
 const passBands = () => [[0, L('25% 미만', 'under 25%')], [25, L('25~74%', '25-74%')], [75, L('75% 이상', '75% and up')]];
-const passTable = () => html`<div class="compare-scroll" tabindex="0" role="region" aria-label="${L('뚫는 데 필요한 관통', 'AP needed to pass through')}"><table class="compare-table ballistic-table">
-  <caption>${L('뚫는 데 필요한 관통 (괄호는 뚫으면서 쓰는 관통)', 'AP needed to pass through (AP spent in brackets)')}</caption>
+const passTable = () => html`<div class="compare-scroll" tabindex="0" role="region" aria-label="${L('과관통에 필요한 수치', 'AP needed to overpenetrate')}"><table class="compare-table ballistic-table">
+  <caption>${L('과관통에 필요한 수치 (괄호는 관통 감소량)', 'AP needed to overpenetrate (AP lost in brackets)')}</caption>
   <thead><tr><th scope="col">${L('장갑 / 내구도', 'Armor / durability')}</th>${passBands().map(([, name]) => html`<th scope="col">${name}</th>`)}</tr></thead>
   <tbody>${[0, 1, 2].map(armor => html`<tr><th scope="row">${L('장갑', 'Armor')} ${armor}</th>${passBands().map(([durability]) => {
     const part = { armor, durability };
@@ -148,16 +148,16 @@ const koreanGroups = at => [
       <li><b>출혈 유발</b>: 본체 체력이 바닥나면 '출혈 체력'이 초마다 줄어 죽습니다. 차저는 출혈 체력 750이 초당 100씩 줄어듭니다.</li>
       <li><b>부위 파괴</b>: 다리나 무기처럼 부서져도 적이 살아 있는 경우입니다.</li>
       <li>줄지 않는 추가 체력은 그만큼 체력이 더 있는 셈입니다. 팩토리 스트라이더 다리는 1,500 + 2,000입니다.</li></ul>`],
-    ['break', '장갑이 깨지는 순간', html`<p>다리처럼 장갑 아래에 살점이 있는 부위는, 장갑을 깬 한 발을 이렇게 계산합니다.</p><ul>
-      <li><b>장갑을 파괴한 탄의 남는 피해는 살점으로 넘어가지 않습니다.</b> 예: 퀘이사 캐넌(직격 2,000)으로 차저 다리 장갑(체력 800)을 깨면 1,200이 남지만, 살점은 이 피해를 받지 않습니다.</li>
-      <li><b>장갑을 깬 탄의 폭발은 같은 순간 드러난 살점에도 닿습니다.</b> 이때는 폭발의 관통을 살점의 장갑과 비교하고, 살점의 '폭발 저항'만큼 덜 들어갑니다. 예: 퀘이사 캐넌의 폭발 150 x 75% = 112, 차저 다리 살점 800 → 688.</li>
-      <li>폭발이 없는 탄으로 장갑을 깨면 살점 체력은 그대로입니다.</li>
-      <li>본체로 넘어가는 피해는 장갑에 남은 체력에 막히지 않습니다('전달 상한'이 있는 부위는 제외). 예: 차저 앞다리 장갑을 퀘이사 캐넌으로 깨면 2,000 x 60% = 1,200이 본체에서 빠집니다.</li></ul>`],
+    ['break', '부위 파괴', html`<p>다리처럼 장갑 아래에 살점이 있는 부위는, 장갑 부위를 파괴한 한 발을 이렇게 계산합니다.</p><ul>
+      <li><b>장갑 부위를 파괴하고 남은 피해는 살점으로 넘어가지 않습니다.</b> 예: 퀘이사 캐넌(직격 2,000)으로 차저 다리 장갑(체력 800)을 파괴하면 1,200이 남지만, 살점은 이 피해를 받지 않습니다.</li>
+      <li><b>장갑 부위를 파괴한 탄의 폭발은 같은 순간 드러난 살점에도 닿습니다.</b> 이때는 폭발의 관통을 살점의 장갑과 비교하고, 살점의 '폭발 저항'만큼 덜 들어갑니다. 예: 퀘이사 캐넌의 폭발 150 x 75% = 112, 차저 다리 살점 800 → 688.</li>
+      <li>폭발이 없는 탄으로 장갑 부위를 파괴하면 살점 체력은 그대로입니다.</li>
+      <li>본체로 넘어가는 피해는 장갑에 남은 체력에 막히지 않습니다('전달 상한'이 있는 부위는 제외). 예: 차저 앞다리 장갑을 퀘이사 캐넌으로 파괴하면 2,000 x 60% = 1,200이 본체에서 빠집니다.</li></ul>`],
     ['pass', '과관통', html`<p>관통이 장갑보다 충분히 높은 탄은 맞힌 대상을 뚫고 나가 그 뒤의 대상까지 맞힙니다.</p>
-      ${rule('뚫으면서 쓰는 관통 = 장갑 + 1 (내구도 25% 미만) / 2 (75% 미만) / 3 (75% 이상)')}
-      <p>관통이 쓰기 전에도, 쓰고 난 뒤에도 장갑보다 높아야 뚫습니다. 부서지는 장갑판은 관통이 장갑의 3배 이상이기도 해야 합니다. 뚫지 못해도 맞은 부위에는 피해가 들어갑니다(${at('armor')}).</p>${passTable()}<ul>
+      ${rule('관통 감소량 = 장갑 + 1 (내구도 25% 미만) / 2 (75% 미만) / 3 (75% 이상)')}
+      <p>탄이 대상을 뚫고 나가면 관통이 이만큼 줄어듭니다. 줄어들기 전의 관통과 줄어든 뒤의 관통이 모두 장갑보다 높아야 뚫습니다. 파괴할 수 있는 장갑판은 관통이 장갑의 3배 이상이기도 해야 합니다. 뚫지 못해도 맞은 부위에는 피해가 들어갑니다(${at('armor')}).</p>${passTable()}<ul>
       <li><b>다음 적</b>에게는 남은 관통으로 장갑을 다시 따집니다. 예: 스털워트(관통 2)는 무권자 몸통(장갑 0, 내구도 0%)을 뚫고 관통 1로 다음 적을 맞힙니다.</li>
-      <li><b>한 적의 여러 부위</b>를 지날 때는 부위마다 관통을 쓰지 않습니다. 그중 가장 큰 값을 한 번만, 다음 적으로 넘어갈 때 씁니다.</li>
+      <li><b>한 적의 여러 부위</b>를 지날 때는 부위마다 관통이 줄지 않습니다. 그중 가장 큰 감소량만큼 한 번만, 다음 적으로 넘어갈 때 줄어듭니다.</li>
       <li><b>느려진 탄</b>은 거리로 느려졌을 때처럼 피해가 줄어듭니다(${at('range')}). 대부분의 탄은 지날 때마다 25% 느려져 피해가 67%, 49%, 38%로 줄고, 에이펙스는 한 번에 86%가 되며, 레일건과 작살총은 줄지 않습니다. 무기마다 다른 값은 장비 상세의 '과관통 감속'에 있습니다.</li>
       <li><b>거의 같은 순간에 지난 부위</b>끼리는 피해가 줄지 않습니다. 빠른 탄은 한 적 안에서 대부분 온전한 피해를 주고, 뒤에 선 적부터 줄어듭니다.</li>
       <li><b>맞으면 터지는 탄</b>(유탄, 로켓 등)은 처음 맞은 부위에서 터지고 더 가지 않습니다.</li></ul>${passExample()}
@@ -223,16 +223,16 @@ const englishGroups = at => [
       <li><b>Bleeds out</b>: main health is gone and the bleed-out health drains every second. A Charger has 750, draining at 100 per second.</li>
       <li><b>Part destroyed</b>: a part that breaks without killing, like a leg or a weapon.</li>
       <li>Extra health that never drains simply counts as more health: a Factory Strider's leg is 1,500 + 2,000.</li></ul>`],
-    ['break', 'The moment armor breaks', html`<p>For parts with flesh under the armor, such as legs, the shot that breaks the armor counts like this.</p><ul>
+    ['break', 'Destroying a part', html`<p>For parts with flesh under the armor, such as legs, the shot that breaks the armor counts like this.</p><ul>
       <li><b>Damage left over from the shot that breaks the armor does not carry over to the flesh.</b> Example: a Quasar Cannon hit (2,000) on a Charger's leg armor (800 health) has 1,200 left over, and the flesh takes none of it.</li>
       <li><b>The explosion of the shot that breaks the armor also reaches the flesh exposed at that moment.</b> Its AP is checked against the flesh's armor, and the flesh's explosive resistance reduces it. Example: the Quasar Cannon's explosion deals 150 x 75% = 112, taking the Charger's leg flesh from 800 to 688.</li>
       <li>Breaking the armor with a shot that has no explosion leaves the flesh at full health.</li>
       <li>Damage passed to main health is not limited by the health the armor had left (except on parts with a transfer cap). Example: breaking a Charger's front leg armor with the Quasar Cannon takes 2,000 x 60% = 1,200 from main health.</li></ul>`],
     ['pass', 'Overpenetration', html`<p>A round with enough AP over the armor goes through what it hits and on into whatever is behind it.</p>
-      ${rule('AP spent = armor + 1 (under 25% durable) / 2 (under 75%) / 3 (75% and up)')}
-      <p>The AP must beat the armor both before and after paying. A breakable armor plate also takes at least three times its armor. A round that stops still damages the part it hit (${at('armor')}).</p>${passTable()}<ul>
+      ${rule('AP lost = armor + 1 (under 25% durable) / 2 (under 75%) / 3 (75% and up)')}
+      <p>A round that goes through a target loses this much AP. Its AP must beat the armor both before and after the loss. A breakable armor plate also takes at least three times its armor. A round that stops still damages the part it hit (${at('armor')}).</p>${passTable()}<ul>
       <li><b>The next enemy</b> is checked against the AP left. Example: the Stalwart (AP 2) goes through a Voteless torso (armor 0, 0% durable) and hits the next enemy at AP 1.</li>
-      <li><b>Several parts of one enemy</b> do not each take their cost: only the largest is paid, once, as the round goes on to the next enemy.</li>
+      <li><b>Several parts of one enemy</b> do not each lower its AP: only the largest loss applies, once, as the round goes on to the next enemy.</li>
       <li><b>Slowed rounds</b> deal less, as they do over distance (${at('range')}). Most rounds slow by 25% at each pass and deal 67%, 49%, then 38%; the Apex keeps 86% after one, and the Railgun and the Speargun lose nothing. Each weapon's value is in its details under 'Slowed by a pass-through'.</li>
       <li><b>Parts passed at almost the same moment</b> all take the same damage. Fast rounds mostly keep full damage inside one enemy and lose it from the next enemy on.</li>
       <li><b>Rounds that go off on impact</b> (grenades, rockets) burst at the first part and go no further.</li></ul>${passExample()}
