@@ -36,7 +36,6 @@ const tileArt = {
   'Conductor of Brilliance Player Card Icon.png': 'Conductor of Brilliance_Player_Card_Icon.png',
   'G-142 Pyrotech Throwable Render.png': 'G-142_Pyrotech_Throwable_Render.png',
   "Dissident's Nightmare Cape Icon.png": "Dissident's Nightmare Cape Armory.png",
-  "Conqueror's Mantle Cape Icon.png": 'Conquerors Mantle Cape Icon.png',
   "Conqueror's Mantle Player Card Icon.png": 'Conquerors Mantle Player Card Icon.png',
 };
 function boardImage(item, kind) {
@@ -123,6 +122,9 @@ export function buildWarbonds(snapshot, koreanNames, { weapons = personalWeapons
     // The title page uses [REDACTED]. Boundary Banker redirects to Boundary Banner.
     for (const page of parsed.pages) for (const item of page.items) {
       if (item.type === 'Title' && item.name === 'Redacted' && item.image === 'Redacted Title Icon.svg') item.name = '[REDACTED]';
+      // Tile spellings the item table, the item's own page and the game text do not share (Desert Legionnaires).
+      if (item.name === 'Spice Grey Shuttle') item.name = 'Spice Gray Shuttle';
+      if (item.type === 'Title' && item.name === 'Chosen One') item.name = 'The Chosen One';
       if (item.name === 'Boundary Banker' && item.image?.startsWith('Boundary Banner ')) item.name = 'Boundary Banner';
       if (item.type?.endsWith(' Armor') && item.link && item.name === `${item.link} ${item.type}`) item.name = item.link;
     }
