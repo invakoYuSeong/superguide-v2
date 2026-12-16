@@ -249,17 +249,17 @@
   },
   "shield-piercer": {
    "title": "DI-2 Shield Piercer",
-   "revision": 144136,
-   "timestamp": "2026-12-10T16:02:53Z",
-   "infobox": "{{Infobox Support Weapon\n| title = DI-2 Shield Piercer\n| stratagem_image = Shield Piercer Stratagem Icon Background.svg\n| permit_type = Supply\n| unlock_level = \n| unlock_cost = \n| source= [[Desert Legionnaires Legendary Warbond|Desert Legionnaires]]\n| traits = Support Weapon {{*}} Guided\n| stratagem_code = \n| stratagem_type = Support Weapon\n| base_cooldown = \n| weapon_image = DI-2 Shield Piercer Support Render.png\n| damage = \n| penetration = \n| capacity = \n| fire_rate = \n| firing_modes = \n| weapon_category = Support Weapons\n| supply_box_refill = \n| ammo_box_refill = \n}}",
-   "statsTable": ""
+   "revision": 144820,
+   "timestamp": "2026-12-15T23:19:08Z",
+   "infobox": "{{Infobox Support Weapon\n| title = DI-2 Shield Piercer\n| stratagem_image = Shield Piercer Stratagem Icon Background.svg\n| permit_type = Supply\n| unlock_cost = {{Currency|Medals|110}}\n| source= [[Desert Legionnaires Legendary Warbond#Page3|Desert Legionnaires]]\n| traits = Support Weapon {{*}} Anti-Tan {{*}} Guided {{*}} Anti-Shield\n| stratagem_code = {{Stratagem_code|down|up|left|right|down|up}}\n| stratagem_type = Support Weapon\n| base_cooldown = 480s\n| weapon_image = DI-2 Shield Piercer Support Render.png\n| damage = 1000\n| penetration = {{Armor|6|AP}}\n| capacity = 3\n| fire_rate = 100 rpm\n| firing_modes = Guided {{*}} Non-Guided\n| weapon_category = Support Weapons\n| supply_box_refill = 12\n| ammo_box_refill = 3\n}}",
+   "statsTable": "{{Stratagem Stats Table\n| call_time = 7.75\n| call_time_upgraded = 4.75\n| uses = Unlimited\n| cooldown = 480\n| cooldown_upgraded = 432\n}}"
   },
   "stone-burner": {
    "title": "BOM-30 Stone Burner",
-   "revision": 144137,
-   "timestamp": "2026-12-10T16:02:57Z",
-   "infobox": "{{Infobox Stratagem\n |title          = BOM-30 Stone Burner\n |image          = Stone Burner Stratagem Icon Background.svg\n |permit_type    = Supply\n |unlock_cost    = {{Currency|Medals|}}\n |source    =  [[Desert Legionnaires Legendary Warbond|Desert Legionnaires]]\n |traits         = Hellpod {{*}} Explosive\n |stratagem_code = \n |stratagem_type = Support Weapon\n | base_cooldown = \n}}",
-   "statsTable": ""
+   "revision": 144813,
+   "timestamp": "2026-12-15T21:58:21Z",
+   "infobox": "{{Infobox Stratagem\n |title          = BOM-30 Stone Burner\n |image          = Stone Burner Stratagem Icon Background.svg\n |permit_type    = Supply\n |unlock_cost    = {{Currency|Medals|110}}\n |source    =  [[Desert Legionnaires Legendary Warbond#Page3|Desert Legionnaires]]\n | traits = Explosive {{*}} Anti-Tank {{*}} Utility Item {{*}} Remote Detonated {{*}} Two-Handed Carry\n |stratagem_code = {{Stratagem code|down|right|up|down|down}}\n |stratagem_type = Utility Item\n | base_cooldown = 300s\n}}",
+   "statsTable": "{{Stratagem Stats Table\n| call_time = 9.75\n| uses = Unlimited\n| cooldown = 300\n| cooldown_upgraded = 285\n}}"
   },
   "orbital-precision": {
    "title": "Orbital Precision Strike",

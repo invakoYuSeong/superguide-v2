@@ -18,6 +18,12 @@ const sumKnown = values => values.every(known) ? values.reduce((sum, value) => s
 
 // Penetration: below the armor value nothing gets through, equal value 65%.
 export const armorFactor = (ap, armor) => ap < armor ? 0 : ap === armor ? 0.65 : 1;
+// Overpenetration: passing through a part costs its armor plus 1, 2 or 3 AP by durability (from 25% and from 75%), and
+// the AP must beat the armor both before and after paying. The AP left meets the next target; parts of one target do
+// not each take their cost. Returns the AP left, or null when the round stops. The matchup's counts do not use it (one part
+// a hit); pass-through.js does.
+export const passCost = part => part.armor + (part.durability >= 75 ? 3 : part.durability >= 25 ? 2 : 1);
+export const apAfterPass = (ap, part) => ap > part.armor && ap - passCost(part) > part.armor ? ap - passCost(part) : null;
 
 // Static constitution is extra health that never decays (not a bleed timer).
 export const partPool = part => part.hp + (part.staticConstitution || 0);
@@ -60,10 +66,10 @@ export function explosionsOf(attack) {
 
 // Blast falloff curves from helldiversotl.com/research/explosion-falloff (game code 7.1.0, the standard
 // curve also measured live; the wiki says linear): x = 0 at the inner radius, 1 at the outer radius.
-// Standard blasts lose strength fast (1 - sqrt x); wide blasts, which the page names only for the
-// Eagle 500kg main blast, keep most of it (1 - x^2). Demolition force falls off by the same factor.
+// Standard blasts lose strength fast (1 - sqrt x); wide blasts (the Eagle 500kg's main blast, the Hellbombs and the
+// SEAF mini-nuke, as the wiki Damage page names the 500kg and the Hellbomb family) keep most of it (1 - x^2). Demolition force falls off by the same factor.
 // Combat profiles hold no wide blast (the 500kg is a stratagem), so blastAt uses the standard curve.
-export const WIDE_BLASTS = new Set(['eagle-500kg']);
+export const WIDE_BLASTS = new Set(['eagle-500kg', 'seaf-artillery/mini-nuke', 'hellbomb', 'portable-hellbomb']);
 export const blastFalloff = (x, wide = false) => (x <= 0 ? 1 : x >= 1 ? 0 : wide ? 1 - x * x : 1 - Math.sqrt(x));
 
 // Explosion strength at a distance from its centre: full inside the inner
@@ -85,7 +91,9 @@ function directDamage(attack, part, directHit, distance = 0) {
   const extra = oneDirect(attack.extraDirect, part, directHit, 0);
   return known(first) && known(extra) ? first + extra : null;
 }
-function oneDirect(attack, part, directHit, distance = 0) {
+// share: the damage share the round's speed leaves, in place of the distance's (core/pass-through.js).
+export const directAtShare = (attack, part, share) => oneDirect(attack, part, true, 0, share);
+function oneDirect(attack, part, directHit, distance = 0, share = null) {
   if (!directHit || attack.standard === 0 && attack.durable === 0) return 0;
   if (known(attack.ap) && attack.ap < part.armor) return 0;
   if (![attack.ap, part.durability, part.armor].every(known)) return null;
@@ -93,7 +101,7 @@ function oneDirect(attack, part, directHit, distance = 0) {
   // Above 100% (Megafactory Gates, 800%) the blend can fall below zero: no damage.
   const d = part.durability;
   // A projectile loses damage with the speed drag takes off over `distance` metres (ballistics.js).
-  const range = distance > 0 && fallsWithRange(attack) ? falloffAt(ballisticsOf(attack), distance) : 1;
+  const range = share ?? (distance > 0 && fallsWithRange(attack) ? falloffAt(ballisticsOf(attack), distance) : 1);
   const scale = value => range === 1 || !known(value) ? value : floor(value * range);
   let blended = null;
   if (d === 0) blended = scale(attack.standard);
@@ -160,6 +168,19 @@ export function withHitAssumption(mode, { hitCount = '',
     bombletDirect: kind === 'shrapnel' ? true : bombletDirect } };
 }
 
+// Arc damage against an enemy with its own arc multiplier (enemy.arcMult, the wiki infobox arc_mult: the Fleshmob's 1.8),
+// worked out on the weapon's damage as the fire multiplier is. Only the arcs themselves (delivery 'arc'), not a grenade
+// that carries them. options.arcMult === false leaves it out (the legacy replay).
+export function againstEnemy(enemy, attack, options = {}) {
+  const mult = enemy?.arcMult;
+  if (!mult || mult === 1 || options.arcMult === false || !attack) return attack;
+  const scale = value => known(value) ? Math.round(value * mult * 1e6) / 1e6 : value;
+  const own = a => a?.delivery === 'arc' ? { ...a, standard: scale(a.standard), durable: scale(a.durable) } : a;
+  return { ...own(attack), ...(attack.events && { events: attack.events.map(event => ({ ...event, attack: own(event.attack) })) }) };
+}
+const arcNote = (enemy, attack, scaled) => scaled === attack || attack.delivery !== 'arc' ? []
+  : [L(`이 적은 아크 피해를 ${enemy.arcMult}배로 받습니다. 그 값으로 계산했습니다.`, `This enemy takes x${enemy.arcMult} arc damage, which is counted.`)];
+
 // --- Routes ------------------------------------------------------------------
 
 const hasUnknownCap = part => part.capUnverified && part.overflowCap == null || Boolean(part.next && hasUnknownCap(part.next));
@@ -175,7 +196,12 @@ const CAP_NOTE = L('본체 전달 상한은 자료 미확인입니다. 상한 �
  *   conditional: boolean, reason?: string, detail?: string, notes: string[], lowerBound?: boolean }}
  * outcome: kill | bleed | break | armor | down | blocked | shield | unknown
  */
-export function solveRoute(enemy, target, attack, options = {}) {
+export function solveRoute(enemy, target, weaponAttack, options = {}) {
+  const attack = againstEnemy(enemy, weaponAttack, options);
+  if (attack !== weaponAttack) {
+    const route = solveRoute(enemy, target, attack, { ...options, arcMult: false });
+    return route.hits == null ? route : { ...route, notes: [...arcNote(enemy, weaponAttack, attack), ...(route.notes ?? [])] };
+  }
   // An unknown transfer cap is not "no cap": solve both ways and only publish
   // a count when both agree.
   if (hasUnknownCap(target) && !target.unknownReason) {
@@ -270,6 +296,12 @@ function solveImpacts(enemy, target, attack, options) {
   const others = spread > 1 && !target.isolated && !part.next && !part.mainOnly && !FATAL.includes(part.effect)
     ? Array.from({ length: spread - 1 }, () => ({ left: partPool(part), cap: transferCap(part) })) : [];
   let spreadMain = 0;
+  // The blast of the round whose direct hit breaks the armor also reaches the layer that shows at that moment (game
+  // measurement 2026-12-15: 8 of 8 Quasar rounds on Charger, Behemoth and Impaler leg armor): checked against that layer's
+  // armor and explosive resistance, in place of the armor's. The direct hit's excess still stays with the armor. Only a
+  // plain round; a blast that breaks the armor itself, and the rest of a multi-hit shot, are not measured and stay as they
+  // were. options.armorBlast === false keeps the old count (the legacy replay).
+  let carry = null;
   const notesOf = () => [
     ...(burned > 0 ? [L(`점화 기준치 ${options.ignition.value}에 닿아 불이 붙고, 발 사이 화상이 본체 체력을 ${Math.round(burned)}만큼 더 깎았습니다.`, `It caught fire at the ignition threshold of ${options.ignition.value}; burning between shots took ${Math.round(burned)} more off main health.`)] : []),
     ...(spreadMain > 0 ? [L(`폭발이 같은 부위 ${spread}개에 함께 맞는다고 가정했습니다. 다른 ${spread - 1}개가 받은 폭발로 본체 체력이 ${Math.round(spreadMain)}만큼 더 깎였습니다.`, `Assumes the blast catches ${spread} pieces of this part at once; the blast on the other ${spread - 1} took ${Math.round(spreadMain)} more off main health.`)] : []),
@@ -293,6 +325,24 @@ function solveImpacts(enemy, target, attack, options) {
     // keptOn: the part broke but stays (staysWhenBroken), and the shots go on into the same spot.
     let keptOn = false;
     let advanced = false;
+    if (carry) {
+      const { explosion, mainExplosion, blasts } = carry;
+      carry = null;
+      stage.carried = explosion + mainExplosion;
+      const passed = passOn(splitTransfer ? blasts.map(blast => blast.toPart) : [explosion], part.toMain, part.overflowCap, capLeft, options.legacyTransfer);
+      capLeft = passed.left;
+      mainLeft -= passed.transfer + mainExplosion + (explosion > 0 && partLeft <= explosion ? part.destroyMainDamage || 0 : 0);
+      partLeft -= explosion;
+      const done = { ...base, stages, hits: shots, ...fireNotes() };
+      if (partLeft <= 0 && part.effect === 'kill') return { ...done, outcome: 'kill', via: 'part' };
+      if (partLeft <= -(part.constitution || Infinity) && part.effect === 'bleed') return { ...done, outcome: 'kill', via: 'part' };
+      if (mainLeft <= 0) return { ...done, outcome: main.constitution && mainLeft > -main.constitution ? 'bleed' : 'kill', via: 'main' };
+      if (partLeft <= 0) {
+        if (!part.next) return { ...done, outcome: part.effect, via: 'part' };
+        part = part.next;
+        continue;
+      }
+    }
     for (let shot = 0; shot < MAX_HITS && !advanced; shot++) {
       if (lit && burnGap > 0) {
         mainLeft -= burnGap; burned += burnGap;
@@ -303,9 +353,11 @@ function solveImpacts(enemy, target, attack, options) {
       let applied = 0;
       eventsInShot: for (const event of hits) for (let i = 0; i < event.times; i++) {
         applied++;
-        const { direct, explosion, mainExplosion, blasts } = event.damage;
+        const { direct, blasts } = event.damage;
+        const opens = part.next && !multi && !target.isolated && options.armorBlast !== false && direct > 0 && blasts.length > 0 && partLeft <= direct && copy >= (part.copies || 1);
+        const { explosion, mainExplosion } = opens ? { explosion: 0, mainExplosion: 0 } : event.damage;
         const partDamage = direct + explosion;
-        const passed = passOn(splitTransfer ? [direct, ...blasts.map(blast => blast.toPart)] : [partDamage], part.toMain, part.overflowCap, capLeft, options.legacyTransfer);
+        const passed = passOn(opens ? [direct] : splitTransfer ? [direct, ...blasts.map(blast => blast.toPart)] : [partDamage], part.toMain, part.overflowCap, capLeft, options.legacyTransfer);
         const transfer = passed.transfer;
         capLeft = passed.left;
         mainLeft -= transfer + mainExplosion;
@@ -346,6 +398,11 @@ function solveImpacts(enemy, target, attack, options) {
           // Leftover arcs/bomblets of the same shot hitting the exposed layer is unverified.
           if (applied < perShot) return { ...base, stages, reason: 'leftover-events' };
           part = part.next;
+          if (opens) {
+            const inner = hitDamage(event.attack, part, main, { ...options, directHit: false });
+            if (![inner.explosion, inner.mainExplosion].every(known)) return { ...base, stages, reason: 'data-missing' };
+            if (inner.explosion + inner.mainExplosion > 0) carry = inner;
+          }
           advanced = true;
           break;
         }

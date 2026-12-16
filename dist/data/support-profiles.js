@@ -20,13 +20,13 @@ export const weaponProfiles = {
   'meltagun': {
     ...reviewedImpact('40-K_Meltagun', [
       ...[
-        ['near', '근거리 · 최대 피해', 2600],
+        ['near', '10m 이내 · 최대 피해', 2600],
         ['max-range', '15m · 최대 사거리', 1560],
       ].map(([id, name, dps]) => shot(id, name, Math.round(dps * 1.4), Math.round(dps * 1.4), 7, 0, 0, {
         delivery: 'beam', range: 15,
         beam: { duration: 1.4, standardPerSecond: dps, durablePerSecond: dps },
       })),
-    ], '한 발은 약 1.4초 동안 이어지는 광선입니다. 사거리 끝(15m)에서는 피해가 40% 줄며, 그 사이 거리의 감소 폭은 알려지지 않아 계산하지 않습니다. 폭발·화상 피해는 없고, 충전·재장전 시간은 횟수에 넣지 않습니다.'),
+    ], '한 발은 약 1.4초 동안 이어지는 광선입니다. 10m까지는 피해가 그대로이고, 거기서부터 고르게 줄어 사거리 끝(15m)에서 60%가 됩니다. 폭발·화상 피해는 없고, 충전·재장전 시간은 횟수에 넣지 않습니다.'),
     sourceRevision: 134789, damageRevision: 134890,
     extraSource: wiki('Module:Decodedata-Attacks/weapons_data.json'),
   },
@@ -100,7 +100,7 @@ export const weaponProfiles = {
         { id: 'main', name: '주폭발', standard: 2500, durable: 2500, ap: 7, innerRadius: 10, radius: 25 },
       ],
     }),
-  ], '충돌할 때의 피해도 폭발입니다. 두 폭발에 관통·반경·폭발 저항을 각각 적용해 이 부위에 들어오는 피해만 더하며, 두 폭발 모두 최대 피해 반경 안에 든다고 봅니다. 장갑이 깨진 뒤 남은 폭발이 안쪽까지 닿는지는 알려지지 않아 빼고 계산합니다.'),
+  ], '충돌할 때의 피해도 폭발입니다. 두 폭발에 관통·반경·폭발 저항을 각각 적용해 이 부위에 들어오는 피해만 더하며, 두 폭발 모두 최대 피해 반경 안에 든다고 봅니다. 장갑 부위가 파괴된 뒤 남은 폭발이 안쪽까지 닿는지는 알려지지 않아 빼고 계산합니다.'),
   'c4-pack': {
     ...profile('B/MD_C4_Pack', [shot('charge', '장약 한 개 기폭', 0, 0, 0, 2000, 7, { explosionDurable: 2000, innerRadius: 3, radius: 7, unit: '개', delivery: 'adhesive' })], '장약 하나하나가 같은 부위에 최대 폭발 피해를 준다고 보고 계산합니다. 붙인 위치에 따라 여러 부위에 함께 들어가는 피해나 가려짐, 실제로 붙는지는 따지지 않아 실제 개수와 다를 수 있습니다.'),
     sourceRevision: 133871, checkedAt: '2026-09-16',

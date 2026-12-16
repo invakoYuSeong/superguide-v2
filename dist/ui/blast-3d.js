@@ -46,7 +46,9 @@ export function loadModel(url) {
 // is off) nor an effect seen only while the enemy acts (`기본_보임` false), as the HD2 project's models mark them
 // (2026-12-02); the loader keeps a node's extras in userData, on a group above the meshes of a piece.
 export function shownByDefault(object) {
-  for (let o = object; o; o = o.parent) if (o.userData.hidden || o.userData.기본_보임 === false) return false;
+  // An effect that needs the game's own drawing (셰이더: the Strafer's and the Gunship's jet wash and searchlight) is not
+  // drawn: the site does not carry the game's shader code (user decision 2026-12-16).
+  for (let o = object; o; o = o.parent) if (o.userData.hidden || o.userData.기본_보임 === false || o.userData.셰이더) return false;
   return true;
 }
 // The Helldiver, coloured, its feet at the origin and facing -z.
@@ -216,7 +218,7 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
       const byZone = new Map(res.rows.map(r => [enemy.zones.indexOf(r.zone), r]));
       // The part the round itself hits shows as reached too (a bullet has no blast; user request 2026-12-01).
       const struck = res.strike?.damage > 0 ? enemy.zones.indexOf(res.strike.zone) : -1;
-      if (struck >= 0 && !(byZone.get(struck)?.factor > 0)) byZone.set(struck, { factor: 1, seen: true, d: 0 });
+      for (const i of [struck, ...(res.passed ?? []).filter(h => h.zone && h.damage > 0).map(h => enemy.zones.indexOf(h.zone))]) if (i >= 0 && !(byZone.get(i)?.factor > 0)) byZone.set(i, { factor: 1, seen: true, d: 0 });
       // Over the model the shapes are a faint overlay.
       const overlay = modelMeshes.length ? 0.35 : 1;
       for (const m of [...modelMeshes, ...zoneMeshes]) {
@@ -232,6 +234,7 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
       }
       const pts = [];
       for (const r of res.rows) if (r.factor > 0 && r.pt) pts.push(at.x, at.y, at.z, ...toThree(r.pt).toArray());
+      if (res.path) pts.push(...res.path.flatMap(q => toThree(q).toArray()));
       rays.geometry.dispose(); rays.geometry = new THREE.BufferGeometry(); rays.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
       render();
     },

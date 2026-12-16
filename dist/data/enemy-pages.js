@@ -3579,11 +3579,11 @@ export const enemyPages = {
   "staggerReq": 45,
   "spawning": [
    "지도 곳곳의 관심 지점 근처, 순찰대, 적 증원으로 나옵니다. 난이도가 높을수록 한 번에 나오는 수가 늘어납니다.",
-   "적임자나 보트 스내처가 있는 행성에서는 나오지 않습니다."
+   "적임자가 있는 행성에서는 나오지 않습니다. 단, 침공 함대도 함께 있으면 나옵니다."
   ],
   "spawningEn": [
    "Spawns near POIs across the map, in patrols, and from enemy reinforcements, in larger numbers at higher difficulties.",
-   "Absent on planets with Appropriators or Vote Snatchers."
+   "Absent on planets with Appropriators, unless the Invasion Fleet is also present."
   ],
   "behavior": [
    "무권자, 오버시어와 함께 돌아다니거나 특정 구역을 지킵니다. SEAF 자산이나 헬다이버를 발견하면 거리에 따라 행동이 달라집니다.",
@@ -3874,7 +3874,7 @@ export const enemyPages = {
   "staggerReq": null,
   "spawning": [
    "스팅레이처럼 임무 지역 바깥에서 나타납니다. 난이도 8 이상에서는 한 번에 최대 5대까지 나올 수 있습니다.",
-   "메가시티에서만 나옵니다."
+   "대도시에서만 나옵니다."
   ],
   "spawningEn": [
    "Spawns outside the mission area, like the Stingray. At Difficulty 8 and above, up to 5 can be present at once.",

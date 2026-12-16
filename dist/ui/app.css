@@ -587,11 +587,14 @@ html:has(dialog:modal), html:has(dialog:modal) body { overflow: hidden; }
 @container page (max-width: 560px) {
   .sheet-top .sheet-top-button { padding: 4px 7px; }
   .sheet-top .sheet-top-button span { font-size: 0; gap: 0; }
-  .sheet-top .sheet-top-modes { flex-wrap: nowrap; }
+  /* With large text the tabs scroll sideways, so the close button stays on screen. */
+  .sheet-top .sheet-top-modes { flex-wrap: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .sheet-top > :is(.icon-button, .sheet-top-button) { flex: none; }
   .sheet-top.has-modes { gap: 6px; padding-inline: 10px; }
   .sheet-top .sheet-top-modes button { padding: 4px 5px; font-size: 12px; }
 }
 .sheet-content { padding: 20px 20px 40px; display: grid; gap: 20px; }
+.sheet-content > .block { min-width: 0; }
 .detail-id { display: flex; gap: 14px; align-items: center; }
 .detail-id h2 { font-size: 24px; font-weight: 800; }
 .detail-id p { color: var(--text-3); font-size: 13.5px; }
@@ -836,6 +839,8 @@ model-3d:not(:defined), model-3d:empty { display: block; min-height: 300px; } /*
 .blast-sim-table tr.focus > * { background: var(--accent-soft); }
 .blast-sim-views .ray { stroke: var(--bleed); stroke-width: 1; stroke-opacity: .7; }
 .blast-sim-views .ray-end { fill: var(--bleed); }
+.blast-sim-views .shot-path { stroke: var(--accent); stroke-width: 2.5; }
+.blast-sim-views .shot-end { fill: var(--accent); stroke: var(--field); stroke-width: 1.5; }
 .blast-sim-views .outer { fill: var(--bleed); fill-opacity: .06; stroke: var(--bleed); stroke-dasharray: 4 4; }
 .blast-sim-views .inner { fill: var(--bleed); fill-opacity: .12; stroke: var(--bleed); }
 .blast-sim-views .centre { fill: var(--accent); stroke: var(--field); stroke-width: 2; }
@@ -922,6 +927,11 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .compare-table.ballistic-table td, .compare-table.ballistic-table th { white-space: nowrap; padding: 7px 10px; }
 .compare-table.ballistic-table thead th { font-size: 13px; }
 .compare-table.ballistic-table tbody th { width: auto; }
+.method > section { min-width: 0; }
+.method .compare-scroll { margin: 12px 0; }
+.method .compare-table caption { padding: 8px 10px; }
+.method section > p + p, .method section > ul + p, .method .formula + p { margin-top: 10px; }
+.method section > .formula { margin: 12px 0; }
 /* Range by angle (user request 2026-11-30): the farthest angle stands out. */
 .ballistic-table caption { caption-side: top; text-align: left; padding: 0 0 6px; font-size: 12.5px; font-weight: 700; color: var(--text-2); }
 .ballistic-table tr[data-best] :is(th, td) { color: var(--accent-text); font-weight: 750; }
@@ -1082,6 +1092,8 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .part-count { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; }
 .part-count b { font: 700 34px/1 var(--cond); }
 .part-count span { font-size: 13px; color: var(--text-3); font-weight: 600; }
+.part-through { margin: 6px 0 0; font-size: 14px; color: var(--text-2); }
+.part-through b { color: var(--accent-text); font-weight: 800; }
 .part-count.none b { font-size: 15px; color: var(--text-3); font-weight: 650; }
 .part-photo { all: unset; cursor: zoom-in; width: 128px; aspect-ratio: 3 / 2; border-radius: 8px; overflow: hidden; position: relative; background: #1a1d1a; border: 1px solid var(--line); }
 .part-photo img { position: absolute; max-width: none; }
@@ -1211,6 +1223,22 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 /* --- Method ------------------------------------------------------------------------- */
 .method { display: grid; gap: 18px; }
 .method h3 { font-size: 16px; font-weight: 800; }
+.method h4 { font-size: 16px; font-weight: 800; }
+.method > section[data-method] { scroll-margin-top: 76px; }
+.method > section[data-method]:focus { outline: none; }
+.method-group { margin: 14px 0 -4px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); }
+.method h3.method-group { font-size: 19px; }
+.method-rule { margin: 8px 0; padding: 9px 12px; border-left: 3px solid var(--accent); background: var(--surface-2); }
+.method p.method-rule { color: var(--text); font-weight: 650; }
+.method ol.method-steps { padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); counter-reset: step; }
+.method-steps li { counter-increment: step; }
+.method-step { width: 100%; height: 100%; padding: 10px 12px; display: grid; align-content: start; gap: 2px; text-align: left; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
+.method-step b::before { content: counter(step) ". "; color: var(--accent-text); }
+.method-step small { font-size: 12.5px; color: var(--text-3); }
+.method-step:hover { border-color: var(--accent); }
+.method-toc { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 18px; padding: 12px 14px; background: var(--surface-2); }
+.method-toc div { display: grid; align-content: start; justify-items: start; gap: 3px; font-size: 14px; }
+.method-toc button { text-align: left; }
 .method p, .method li { color: var(--text-2); font-size: 14.5px; }
 .method ol, .method ul { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 6px; }
 .formula { padding: 14px 16px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); font-size: 14px; display: grid; gap: 8px; }

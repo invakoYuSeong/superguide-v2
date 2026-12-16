@@ -4,7 +4,7 @@
 Each render in RENDERS is cut to its long edge MAX_SIDE as WebP into dist/assets/pickers/enemy-<id>-render.webp, and
 dist/data/enemy-render-images.js lists them (selector-images.js puts them over the wiki portraits).
 
-Usage: python -Xutf8 scripts/tools/enemy-render-portraits.py "C:/HD2/소스/자료/게임시트/사이트용/2D_그림"
+Usage: python -Xutf8 scripts/tools/enemy-render-portraits.py "C:/HD2/자원/배포/2D_그림"
 (requires Pillow with WebP)
 """
 
@@ -93,7 +93,7 @@ RENDERS = {
     "dragonroach": "조립/cha_dragon_q34",
     "bile-titan": "적/cha_strider_q34",
     "spore-burst-bile-titan": "적/cha_strider_gloom_q34",
-    "hive-lord": "작업공간/고화질모델_20261130/render2d/적_자세/cha_hive_lord__attack_low_eye.png",
+    "hive-lord": "자원/작업/render2d/적_자세/cha_hive_lord__attack_low_eye.png",
     "jet-brigade-trooper": "조립/cha_conscript_jump_q34",
     "pyro-trooper": "조립/cha_conscript_flamer_q34",
     "brawler": "조립/cha_conscript_melee_q34",
@@ -128,21 +128,28 @@ RENDERS = {
     "leviathan": "조립/illuminate_war_machine_q34",
     # The game 8.0.0 enemies the wiki has no portrait of yet (2026-12-09).
     "cyborg-hound": "적/cha_cyborg_dog_q34",
-    "autonomous-strafer": "적/cyborg_fighter_q34",
+    "autonomous-strafer": "적/cyborg_fighter_off_q34",  # its jets end in a stray red bit behind the wing from here
 }
 
 # The enemy page's large view (user request 2026-12-03): each enemy's render from four sides, as 512 px WebP in
 # dist/assets/enemy-renders/<id>-<view>.webp; the views of the portrait's render unless set here.
 VIEWS = ["front", "q34", "side", "eye45"]
-# From the 2048 px originals (the HD2 project's 작업공간/고화질모델_20261130/render2d, git-ignored there) where they are,
+# From the 2048 px originals (the HD2 project's 자원/작업/render2d, git-ignored there) where they are,
 # else the 512 px site renders (user request 2026-12-03: the large view was blurry next to the 800 px wiki photos).
 GALLERY_MAX = 1024
-ORIGINALS = "작업공간/고화질모델_20261130/render2d"
+ORIGINALS = "자원/작업/render2d"
 GALLERY_QUALITY = 80
 GALLERY = {
+    # Its jets in the views that show them whole (the portrait's render has them off).
+    "autonomous-strafer": {
+        "front": "적/cyborg_fighter_front",
+        "q34": "적/cyborg_fighter_off_q34",
+        "side": "적/cyborg_fighter_side",
+        "eye45": "적/cyborg_fighter_eye45",
+    },
     "hive-lord": {
         "front": "적_자세/cha_hive_lord__hesitate_front",
-        "q34": "작업공간/고화질모델_20261130/render2d/적_자세/cha_hive_lord__attack_low_eye.png",
+        "q34": "자원/작업/render2d/적_자세/cha_hive_lord__attack_low_eye.png",
         "side": "적_자세/cha_hive_lord__hesitate_side",
         "eye45": "적_자세/cha_hive_lord__hesitate_eye45",
     },
@@ -150,6 +157,9 @@ GALLERY = {
 
 root = pathlib.Path(__file__).resolve().parents[2]
 source = pathlib.Path(sys.argv[1])
+# The HD2 project root: the folder above the given one that holds its 자원 folder (the site renders may sit in
+# 소스/자료/게임시트/사이트용 or, after the HD2 project moves them, 자원/배포; 2026-12-15).
+hd2 = next(p for p in source.parents if (p / "자원").is_dir())
 pickers = root / "dist" / "assets" / "pickers"
 renders = root / "dist" / "assets" / "enemy-renders"
 renders.mkdir(exist_ok=True)
@@ -179,15 +189,15 @@ def original(render):
     with no .json of its own (the Watcher's _active renders) is the PNG of the same name."""
     if "." in pathlib.Path(render).name:
         return render_file(render)
-    match = re.search(r"_(front|side|q34|eye45|back)$", render)
+    match = re.search(r"_(front|side|q34|eye45|back|bottom)$", render)
     base, view = render[: match.start()], match.group(1)
-    meta = source.parents[4] / ORIGINALS / f"{base}.json"
+    meta = hd2 / ORIGINALS / f"{base}.json"
     if meta.exists():
         info = json.loads(meta.read_text(encoding="utf-8"))
         name = (info.get("효과_세벌", {}).get("기본", {}).get(view) or info.get("방향", {}).get(view) or {}).get("파일")
         if name and (meta.parent / name).exists():
             return meta.parent / name
-    png = source.parents[4] / ORIGINALS / f"{render}.png"
+    png = hd2 / ORIGINALS / f"{render}.png"
     return png if png.exists() else render_file(render)
 
 
@@ -217,10 +227,10 @@ def current(render, file):
 
 
 def render_file(render):
-    """A render name with its extension is an original under the HD2 project root (its 작업공간 renders, git-ignored
+    """A render name with its extension is an original under the HD2 project root (its 자원/작업 renders, git-ignored
     there); otherwise a WebP under 2D_그림."""
     if "." in pathlib.Path(render).name:
-        return source.parents[4] / render
+        return hd2 / render
     return source / f"{render}.webp"
 
 
@@ -232,7 +242,7 @@ def render_file(render):
 MODEL_1 = {"watcher": "적/cha_observer_active_q34"}
 MORE_MODELS = {
     "stalker": ["적/cha_stalker_cloak_q34"],
-    "watcher": ["적/cha_observer_alert_q34"],
+    "watcher": ["적/cha_observer_alert_active_q34"],  # the purple cone on
     "agitator": ["조립/cha_cyborg_elite_helmet_broken_q34"],
     "crusher": ["조립/cha_bodyhorror_helmetguy_helmet_broken_front"],
     # Its shield up and its staff in the other hand (user request 2026-12-07: the shield look lacked the staff).
@@ -240,7 +250,7 @@ MORE_MODELS = {
     "harvester": ["적/cha_tripod_active_q34"],
     "veracitor": ["적/cha_exomech_melee_default_q34"],
     "gatekeeper": ["조립/cha_exomech_ranged_default_q34"],
-    "warp-ship": ["조립/illuminate_dropship_q34"],
+    "warp-ship": ["적/illuminate_dropship_active_q34"],  # the hull under its shield; the assembled render is all shield
     "wretch": ["적/cha_bodyhorror_bladed_q34"],  # standing, its picture before the low pose
     # Attacking, its tentacles in the ground (user request 2026-12-07): GROUND_CUT hides them below the ground.
     "impaler": ["적_자세/cha_impaler__attack_q34"],
@@ -273,7 +283,7 @@ def ground_cut(image, render, spread=0.8):
     name = re.sub(r"_(front|side|q34|eye45)$", "", pathlib.Path(render).name)
     meta = json.loads(
         (
-            source.parents[4] / ORIGINALS / pathlib.Path(render).parent / f"{name}.json"
+            hd2 / ORIGINALS / pathlib.Path(render).parent / f"{name}.json"
         ).read_text(encoding="utf-8")
     )
     info = meta["방향"][view]
@@ -329,12 +339,14 @@ WITH_BACK = {"aa-emplacement", "mortar-emplacement", "bunker-turret", "cannon-tu
              "heavy-devastator", "incendiary-mg-devastator", "scout-strider", "hulk", "hulk-obliterator", "hulk-bruiser",
              "hulk-firebomber", "jet-brigade-hulk-scorcher", "jet-brigade-hulk-bruiser", "annihilator-tank", "shredder-tank",
              "barrager-tank", "war-strider", "vox-engine", "elevated-overseer", "crescent-overseer"}
+# The underside too (user request 2026-12-16): what a Helldiver under them shoots at. The plain render, as the back.
+WITH_BOTTOM = {"vox-engine", "factory-strider"}
 
 
 def gallery_shots(name, render, views=None):
-    """The four sides of a render (and its back for WITH_BACK) as 1024 px WebP in
+    """The four sides of a render (and its back for WITH_BACK, its underside for WITH_BOTTOM) as 1024 px WebP in
     dist/assets/enemy-renders/<name>-<view>.webp."""
-    order = VIEWS + (["back"] if name in WITH_BACK else [])
+    order = VIEWS + (["back"] if name in WITH_BACK else []) + (["bottom"] if name in WITH_BOTTOM else [])
     views = views or {v: re.sub(r"_(front|side|q34|eye45)$", f"_{v}", render) for v in order}
     shots = []
     for view in order:

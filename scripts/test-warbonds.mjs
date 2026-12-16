@@ -387,8 +387,8 @@ for (const [language, marker] of [['en', 'Unconfirmed'], ['ko', '미확인'], ['
 }
 const cardsHtml = String(listContent());
 const { warbonds: cards } = await import('../dist/data/warbond-list.js');
-eq(cards.filter(w => w.unsure).map(w => w.id), ['desert-legionnaires'], 'only the preview has unresolved fields');
-eq(cardsHtml.match(/일부 미확인/g)?.length, 1, 'one preview badge in the full list');
+eq(cards.filter(w => w.unsure && !w.unreleased).map(w => w.id), [], 'only a preview may have unresolved fields');
+eq(cardsHtml.match(/일부 미확인/g)?.length ?? 0, cards.filter(w => w.unsure).length, 'one badge per card with unresolved fields');
 ok(warbonds.filter(w => !w.unreleased).every(w => w.pages.every(p => p.unlockStatus === 'confirmed')), 'all released page thresholds are known');
 eq(cardsHtml.match(/출시 예정 · /g)?.length ?? 0, warbonds.filter(w => w.unreleased).length, 'only unreleased cards show a planned date');
 for (const bond of warbonds) eq(String(detailContent(bond)).includes('출시 예정일'), !!bond.unreleased, bond.id + ': planned release in detail');

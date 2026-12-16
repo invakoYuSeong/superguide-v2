@@ -240,7 +240,7 @@ eq(weaponOf('stoker').variants[1].displayName, '하부 화염방사기');
 eq(weaponOf('liberator').playerNotes, [], 'ordinary weapon has no noisy developer commentary');
 // The gear notes and the enemy calculation must describe the same shot and assumptions.
 const sheetLasgun = JSON.parse(await readFile(new URL('db/source/game_sheets/weapons.json', root), 'utf8')).무기.find(g => g.코드 === 'CE-96');
-eq([sheetLasgun.빔.펄스_빔_수, GAME_VALUES.lasgun.beams, mode('lasgun').unit], [1, 1, '발']);
+eq([sheetLasgun.빔.펄스_빔_수, weapons.find(w => w.id === 'lasgun').beams, mode('lasgun').unit], [1, 1, '발']);
 eq([mode('lasgun').standard, mode('lasgun').durable, mode('lasgun').ap, weaponOf('lasgun').rpm, weaponOf('lasgun').heatCapacity.shots],
   [sheetLasgun.빔.피해.피해, sheetLasgun.빔.피해.내구_피해, sheetLasgun.빔.피해.관통[0], sheetLasgun.빔.분당_발사, sheetLasgun.열.과열까지_발사]);
 // '냉각까지' (user request 2026-12-14): every heat weapon has it, the Lasgun's from the game sheet (its overheated cooling

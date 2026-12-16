@@ -103,8 +103,7 @@ export const shipModuleSections = [
      "meltagun",
      "bullet-storm",
      "solo-silo",
-     "shield-piercer",
-     "stone-burner"
+     "shield-piercer"
     ]
    },
    {
@@ -711,8 +710,7 @@ export const shipModuleSections = [
      "apex",
      "nova",
      "bullet-storm",
-     "shield-piercer",
-     "stone-burner"
+     "shield-piercer"
     ]
    }
   ]

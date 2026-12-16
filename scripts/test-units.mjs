@@ -6,7 +6,7 @@ import { stratagems, categories, apBands, apBandOf } from '../dist/core/catalog.
 import { search, stratagemFields, personalNames, initials, normalize } from '../dist/core/search.js';
 import { personalWeapons } from '../dist/data/personal-weapons.js';
 import { parseRoute, formatRoute } from '../dist/core/route.js';
-import { josa, countText, outcomeOf, reasonText } from '../dist/core/explain.js';
+import { josa, countText, outcomeOf, reasonText, aimText, countsByStage } from '../dist/core/explain.js';
 import { enemies, weaponProfiles, unsupportedWeapons } from '../dist/data/combat-data.js';
 import { demolitionProfiles } from '../dist/data/demolition-data.js';
 import { factionGuides, factionSides } from '../dist/data/faction-data.js';
@@ -21,6 +21,7 @@ import { solveMatchup, hitDamage, blastFalloff } from '../dist/core/combat.js';
 import { ignitionThresholds, ignitionOf, IGNITION_DEFAULT } from '../dist/data/enemy-ignition.js';
 import { enemyGameStats } from '../dist/data/game-catalog.js';
 import { recommend } from '../dist/core/factions.js';
+import { stratagemStats } from '../dist/data/stratagem-stats.js';
 import { versionFiles, readSources, localReferences } from './version-assets.mjs';
 
 const dist = new URL('../dist/', import.meta.url);
@@ -82,6 +83,14 @@ const byId = new Map(stratagems.map(item => [item.id, item]));
 for (const id of [...Object.keys(weaponProfiles), ...Object.keys(unsupportedWeapons)]) ok(['support', 'belt'].includes(byId.get(id)?.category) || id === 'portable-hellbomb', `${id}: combat weapon is a support weapon or utility item stratagem`);
 for (const id of Object.keys(demolitionProfiles)) ok(byId.has(id), `${id}: demolition profile has a stratagem`);
 for (const guide of factionGuides) for (const unit of guide.units) for (const choice of unit.weapons) {
+  // A pick's words match the facts (2026-12-16): its 'one shot' or 'N shots' is the calculated count, and only a weapon
+  // with the Stationary Reload trait is said to stop for its reload.
+  {
+    const { route, pick: said, weaponId } = recommend(unit, choice);
+    const claim = /한 발|(\d+)발/.exec(said?.label ?? '');
+    if (claim && route) ok(route.hits === Number(claim[1] ?? 1), `${unit.enemy}/${choice}: '${said.label}' but ${route.hits} calculated`);
+    if (/정지 재장전|재장전(할 때|할 때는| 시| 중에는) 멈/.test(`${said?.label} ${said?.note}`)) ok(stratagemStats[weaponId]?.reload?.stationary, `${unit.enemy}/${choice}: no Stationary Reload trait`);
+  }
   const pick = factionLoadouts[unit.enemy].find(item => item.weapon === choice);
   ok(pick?.label && pick.note, `${unit.enemy}/${choice}: editorial label and note`);
   // Calculated picks are support weapons; other stratagems come only as advice (Dragonroach and Hive Lord guide).
@@ -99,6 +108,15 @@ const { rows, best } = solveMatchup(charger, aphet);
 ok(best.target.id === 'butt' && best.hits === 3 && best.outcome === 'bleed', 'autocannon vs charger: 3 shots to the rear bleeds it out');
 ok(rows.find(row => row.target.id === 'head').hits === 7, 'autocannon vs charger head: 7 shots');
 ok(countText({ hits: 3, lowerBound: true }, aphet) === '3발 이상', 'lower bounds read as "이상"');
+// Counts by layer stand only where they add up to the total: a blast route (one Grenade Launcher round on the Agitator's
+// helmet) shows none and names no next shot.
+for (const enemy of enemies) for (const profile of Object.values(weaponProfiles)) for (const mode of profile.modes) {
+  if (mode.hitCondition || mode.beam || mode.stream) continue;
+  for (const row of solveMatchup(enemy, mode, { shieldCleared: true }).rows) if (row.hits != null && row.stages.length > 1) {
+    if (countsByStage(row)) ok(row.stages.reduce((sum, stage) => sum + stage.hits, 0) === row.hits, `${enemy.id}/${row.target.id}: layers add up`);
+    else ok(!aimText(row, mode).some(line => /다음 \S+부터/.test(line)), `${enemy.id}/${row.target.id}: no next shot in a blast route`);
+  }
+}
 ok(outcomeOf({ outcome: 'break', target: { resultLabel: '담즙낭 파괴' } }).label === '담즙낭 파괴', 'custom break labels');
 ok(reasonText({ reason: 'shield', detail: 'X' }) === 'X', 'data-provided reasons pass through');
 

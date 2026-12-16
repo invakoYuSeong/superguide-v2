@@ -19,15 +19,16 @@ import { difficultyIcons } from '../../data/difficulty-icons.js';
 import { factionGuides } from '../../data/faction-data.js';
 import { subfactionIcons } from '../../data/subfaction-icons.js';
 import { stratagems, stratagemById, isCarried } from '../../core/catalog.js';
-import { solveMatchup, withHitAssumption, spearCannotLock, partPool, isFatal, FATAL, explosionsOf, ROUTE_DISTANCES } from '../../core/combat.js';
+import { againstEnemy, solveMatchup, withHitAssumption, spearCannotLock, partPool, isFatal, FATAL, explosionsOf, ROUTE_DISTANCES } from '../../core/combat.js';
 import { blastZoneIds } from '../../data/blast-zone-ids.js';
 import { compareAttacks } from '../../core/compare.js';
 import { enemySize, isLargeEnemy, SIZE_NAMES } from '../../core/enemy-size.js';
 import { solveAccumulation, noFatalPart } from '../../core/accumulate.js';
 import { ballisticsOf, falloffAt, fallsWithRange } from '../../core/ballistics.js';
+import { passesThrough, passThroughShots } from '../../core/pass-through.js';
 import { wikiReference } from '../../core/factions.js';
 import { search } from '../../core/search.js';
-import { num, pct, unitOf, outcomeOf, countText, attackStats, assumptionText, aimText, routeNotes, assumptionSummary, assumptionTag, deliveryOf, josa, stageName } from '../../core/explain.js';
+import { num, pct, unitOf, outcomeOf, countText, attackStats, assumptionText, aimText, routeNotes, assumptionSummary, assumptionTag, deliveryOf, josa, stageName, stageCount, countsByStage } from '../../core/explain.js';
 import { html, raw, render, $, $$, icon, badge, external } from '../dom.js';
 import { L, T, lang } from '../../core/i18n.js';
 import { displayName } from '../gear-shared.js';
@@ -447,7 +448,7 @@ function stageLines(row, enemy, mode) {
     const contact = mode?.stream?.gas ? L('가스 중독 약', 'Poisoned about') : mode?.delivery === 'saw' ? L('톱날 접촉 약', 'Blade contact about') : mode?.stream?.fire ? L('불길 접촉 약', 'Flame contact about') : L('광선 접촉 약', 'Beam contact about');
     const burned = Number.isFinite(stage.burnTotal) && stage.burnTotal > 0 ? html` · ${mode?.stream?.gas ? L('가스 피해', 'gas damage') : L('화상', 'burning')} <code>${num(Math.round(stage.burnTotal))}</code>` : '';
     const beam = Number.isFinite(stage.contactSeconds) ? html`<div>${contact} <code>${num(stage.contactSeconds)}${L('초', 's')}</code> · ${L('부위 누적', 'part total')} <code>${num(stage.partTotal)}</code> · ${L('본체 전달', 'to main')} <code>${num(stage.mainTotal)}</code>${burned}</div>` : '';
-    const header = html`<b>${stageName(stage)}</b> — ${L('체력', 'health')} ${num(partPool(stage.part))}, ${L('장갑', 'armor')} ${num(stage.part.armor)}, ${L('내구도', 'durability')} ${pct(stage.part.durability)}${row.stages.length > 1 && !Number.isFinite(stage.contactSeconds) ? html` → <b>${num(stage.hits)}${unitOf(mode, stage.hits).unit}</b>` : ''}`;
+    const header = html`<b>${stageName(stage)}</b> — ${L('체력', 'health')} ${num(partPool(stage.part))}, ${L('장갑', 'armor')} ${num(stage.part.armor)}, ${L('내구도', 'durability')} ${pct(stage.part.durability)}${countsByStage(row) && !Number.isFinite(stage.contactSeconds) && stage.hits > 0 ? html` → <b>${num(stage.hits)}${unitOf(mode, stage.hits).unit}</b>` : ''}${stage.carried ? html`<div class="faint">${L(`장갑 부위를 파괴한 탄의 폭발이 ${num(stage.carried)} 피해를 먼저 줍니다.`, `The blast of the round that broke the armor deals ${num(stage.carried)} first.`)}</div>` : ''}`;
     return html`<li>${header}${lines}${beam}<div class="faint">${transfer}${index === 0 ? L(` · 본체 체력 ${num(main.hp)}`, ` · main health ${num(main.hp)}`) : ''}</div></li>`;
   });
 }
@@ -456,6 +457,15 @@ function stageLines(row, enemy, mode) {
 // cap; none where excess damage overflows (user request 2026-11-30).
 const capText = part => (part.mainOnly ? L('본체 공유', 'Shares main') : part.overflowCap == null ? L('미확인', 'Unverified')
   : part.overflowCap ? num(partPool(part) + (part.constitution || 0) + (part.transferExtraHealth || 0)) : L('없음', 'None'));
+// The count when each round goes through the part into the one behind it, where that takes fewer rounds (user request
+// 2026-12-16: the Chargers' rear). The matchup's own count and order stay one part a hit.
+function throughLine(row, enemy, mode) {
+  const through = row.shieldShots ? null : passThroughShots(enemy.id, row.target.id, mode, state.distance, row.hits);
+  if (!through) return '';
+  const [first, ...behind] = through.names.map(name => T(name)), unit = unitOf(mode, through.hits).unit;
+  return html`<p class="part-through">${tipLabel(L('뚫고 맞히면', 'Passing through'), L(`뒤에서 쏜 탄이 매번 ${first}를 뚫고 ${behind.join(', ')}까지 맞힐 때의 횟수입니다. 바로 뒤에서 ${first}를 맞힌 탄의 약 ${through.share}%가 이 길로 지나갑니다. 몸통 쪽을 향해 쏘세요. 맞은 적이 몸을 틀면 다음 탄이 등 장갑이나 다리에 막힐 수 있습니다.`,
+    `The count when every round fired from behind goes through this part (${first}) and hits what is behind it too (${behind.join(', ')}). About ${through.share}% of the rounds that hit it from straight behind go this way. Shoot toward the torso. If the enemy turns after a hit, the next round can be stopped by its back armor or a leg.`))} <b>${num(through.hits)}${unit}</b></p>`;
+}
 function partCard(row, enemy, mode, isBest) {
   const target = row.target;
   const outcome = outcomeOf(row);
@@ -469,6 +479,7 @@ function partCard(row, enemy, mode, isBest) {
         <div class="part-count ${count ? '' : 'none'}">${count && row.blastKill ? html`<b>1</b><span>${L(mode?.stream?.countUnit ?? '개', mode?.stream?.countUnit === '발' ? ' shot' : ' grenade')}</span>` : count ? html`<b>${num(row.hits)}${row.lowerBound ? L('', '+') : ''}</b><span>${unitOf(mode, row.hits).unit}${row.lowerBound ? L(' 이상 · 재생 제외', ' · regen not included') : ''}${target.prerequisite ? L(` · ${target.prerequisite} 후`, ` · after: ${T(target.prerequisite)}`) : ''}</span>` : html`<b>${row.outcome === 'blocked' ? L('관통 불가', 'No penetration') : row.outcome === 'shield' ? L('보호막부터', 'Shield first') : L('계산 보류', 'Not calculated')}</b>`}</div></div>
       ${photoButton(enemy, target)}
     </div>
+    ${throughLine(row, enemy, mode)}
     <dl class="part-stats">
       ${stat(L('체력', 'Health'), target.hp == null ? L('미확인', 'Unverified') : num(partPool(target)) + (target.mainOnly ? L(' (본체)', ' (main)') : ''), next ? num(partPool(next)) : null)}
       ${stat(L('장갑', 'Armor'), num(target.armor), next ? num(next.armor) : null)}
@@ -549,7 +560,7 @@ function verdict(enemy, weapon, mode, matchup, reference) {
     const outcome = outcomeOf(best);
     return html`<div class="verdict" data-tone="${outcome.tone}">${label}
       <h3><span class="big">${best.blastKill ? L(`1${mode?.stream?.countUnit ?? '개'}`, mode?.stream?.countUnit === '발' ? '1 shot' : '1 grenade') : html`${num(best.hits)}${L('', best.lowerBound ? '+' : '')}${unitFor(best.hits)}`}</span>${best.lowerBound ? L(' 이상', '') : ''} · ${best.target.name} · ${outcome.label}</h3>
-      <p>${best.stages.length > 1 ? best.stages.map(stage => Number.isFinite(stage.contactSeconds) ? stageName(stage) : `${stageName(stage)} ${num(stage.hits)}${unitFor(stage.hits)}`).join(' → ') + ' · ' : ''}${best.target.tip}</p>
+      <p>${countsByStage(best) ? best.stages.map(stage => stageCount(stage, mode)).join(' → ') + ' · ' : best.stages.length > 1 ? L('폭발이 주변 부위에도 닿는 것까지 합산', 'Counts the parts around it the blast also hits') + ' · ' : ''}${best.target.tip}</p>
       ${spear ? html`<p style="color:var(--bleed)">${L('스피어는 이 적에게 직접 락온할 수 없습니다. 다른 표적으로 쏜 미사일이 이 부위에 맞았을 때의 참고값입니다.', 'The Spear cannot lock on to this enemy directly. This is a reference value for when a missile fired at another target hits this part.')}</p>` : ''}
       ${best.lowerBound ? html`<p>${best.notes[0]}</p>` : ''}
     </div>`;
@@ -661,11 +672,15 @@ function blastSimBlock(enemy, mode) {
   const blasts = explosionsOf(mode).filter(b => b.radius > 0 && b.durable > 0).map(b => ({ standard: b.standard, durable: b.durable, ap: b.ap, innerRadius: b.innerRadius ?? 0, radius: b.radius }));
   // The round's own hit too (user request 2026-11-30: the simulation counts the direct hit, renamed for it); not for a
   // mode counted by hit assumptions (pellets, bomblets).
-  const direct = !mode.hitCondition && (mode.standard > 0 || mode.durable > 0) ? { standard: mode.standard || 0, durable: mode.durable || 0, ap: mode.ap || 0 } : null;
+  // With the enemy's own arc multiplier, as the matchup counts it (the Arc Thrower on the Fleshmob).
+  // The direct hit at the shooting distance picked above, and the round itself where it goes on through what it hits
+  // (user request 2026-12-16).
+  const distance = rangeFor(mode), own = againstEnemy(enemy, mode);
+  const direct = !mode.hitCondition && (mode.standard > 0 || mode.durable > 0) ? { standard: own.standard || 0, durable: own.durable || 0, ap: mode.ap || 0, record: mode.record, propelled: mode.propelled, through: passesThrough(mode) } : null;
   if (!blasts.length && !(direct && !mode.beam && !mode.stream && !mode.events)) return '';
   if (state.blastSimOpen) loadBlastSim();
   return html`<details class="block disclosure blast-sim-block" data-blast-sim ${state.blastSimOpen ? raw('open') : ''}><summary><h3>${L('적 대응 시뮬레이션', 'Matchup simulation')}</h3></summary>
-    <blast-sim data-enemy="${enemy.id}" data-blasts="${JSON.stringify(blasts)}" data-direct="${JSON.stringify(direct)}"></blast-sim></details>`;
+    <blast-sim data-enemy="${enemy.id}" data-blasts="${JSON.stringify(blasts)}" data-direct="${JSON.stringify(direct)}" data-distance="${distance}" data-falls="${fallsWithRange(mode) && hitsDirect(mode) ? 1 : ''}"></blast-sim></details>`;
 }
 
 // --- Comparison: the same enemy (and optionally the same part) for up to three weapons ---
@@ -838,7 +853,7 @@ function showMatchupSheet(keepScroll = false) {
 // The enemy's 2D renders (the HD2 project's, of the game model) large in the side sheet, one side at a time by tabs,
 // the three-quarter view from above (the thumbnail's) first (user request 2026-12-03).
 // q34: 45 degrees round from the front, 29 degrees above; eye45: 45 degrees round at eye level (the renders' cameras).
-const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), back: L('후면', 'Back'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view') };
+const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), back: L('후면', 'Back'), bottom: L('하부', 'Underside'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view') };
 // Further models (renderMoreModels: the Stalker cloaked, the Harvester shielded...) by model tabs above the views, laid
 // out as the Demolition tab's pictures (user requests 2026-12-07).
 const galleryTabs = (enemy, models) => {

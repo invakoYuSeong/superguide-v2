@@ -55,7 +55,7 @@ export async function buildEnemyWeapons() {
   const unused = Object.keys(korean).filter(en => !Object.values(byEnemy).some(item => item.attacks.some(attack => attack.en === en)));
   return {
     byEnemy, missing: [...missing], unused,
-    helldiver: { health: ratings.health, chest: ratings.chest, head: ratings.head, arm: ratings.arm, leg: ratings.leg, fortified: ratings.fortified, vitality: ratings.vitality, factors: ratings.factors, source: { page: 'https://helldivers.wiki.gg/wiki/Template:Armor_Ratings', revision: source.armorRatings.revision } },
+    helldiver: { health: ratings.health, chest: ratings.chest, head: ratings.head, arm: ratings.arm, leg: ratings.leg, explosion: ratings.explosion, fortified: ratings.fortified, vitality: ratings.vitality, factors: ratings.factors, source: { page: 'https://helldivers.wiki.gg/wiki/Template:Armor_Ratings', revision: source.armorRatings.revision } },
     checkedAt: source.retrievedAt,
   };
 }

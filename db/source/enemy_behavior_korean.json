@@ -1483,8 +1483,8 @@
     "en": "Spawns near POIs across the map, in patrols, and from enemy reinforcements, in larger numbers at higher difficulties."
    },
    {
-    "ko": "적임자나 보트 스내처가 있는 행성에서는 나오지 않습니다.",
-    "en": "Absent on planets with Appropriators or Vote Snatchers."
+    "ko": "적임자가 있는 행성에서는 나오지 않습니다. 단, 침공 함대도 함께 있으면 나옵니다.",
+    "en": "Absent on planets with Appropriators, unless the Invasion Fleet is also present."
    }
   ],
   "behavior": [
@@ -2674,7 +2674,7 @@
     "en": "Spawns outside the mission area, like the Stingray. At Difficulty 8 and above, up to 5 can be present at once."
    },
    {
-    "ko": "메가시티에서만 나옵니다.",
+    "ko": "대도시에서만 나옵니다.",
     "en": "Only appears in megacities."
    }
   ],

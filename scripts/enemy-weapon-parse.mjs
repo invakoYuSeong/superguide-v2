@@ -50,7 +50,8 @@ export function armorRatings(text) {
   const factors = {};
   for (const m of text.matchAll(/#vardefine:armor_(\d+)\|\{\{\{armor_\d+\|([\d.]+)\}\}\}/g)) factors[m[1]] = Number(m[2]);
   const part = key => Number(new RegExp(`#vardefine:${key}\\|\\{\\{\\{${key}\\|([\\d.]+)\\}\\}\\}`).exec(text)?.[1]);
-  return { health, factors, head: part('head'), chest: part('chest'), arm: part('arm'), leg: part('leg'), fortified: part('fortified'), vitality: part('vitality') };
+  // explosion: the share of explosion damage a Helldiver takes (the wiki Damage and Helldiver pages: 50%).
+  return { health, factors, head: part('head'), chest: part('chest'), arm: part('arm'), leg: part('leg'), explosion: part('explosion'), fortified: part('fortified'), vitality: part('vitality') };
 }
 
 // Damage types whose number is one hit (bullet, punch, claw, impact). Beams keep hitting while the
@@ -93,7 +94,7 @@ const seconds = (ratings, perSecond) => Object.fromEntries(ARMOR_RATINGS.map(rat
  * per armor rating (user decision 2026-12-07 for the attacks that are not one plain hit):
  * - one plain hit: its damage (no `hitsKind`);
  * - an explosion, pellets or arcs, or several values: an exact direct hit at its most, the strongest
- *   direct value plus the whole explosion at its center (`hitsKind: 'max'`);
+ *   direct value plus the explosion at its center, of which a Helldiver takes half (`hitsKind: 'max'`);
  * - beams: the seconds in the beam (`hitsKind: 'seconds'`, one decimal, rounded up);
  * - fire, acid, splash and webs with no explosion: no count (`hits` null), the wiki's number being per
  *   something unconfirmed.
@@ -112,7 +113,7 @@ export function enemyAttack(box, ratings) {
     : !explosion && !several && !pellets && UNCOUNTED_TYPES.has(strongest.type) ? 'uncounted' : 'max';
   const hits = kind === 'hit' ? counts(ratings, strongest.value)
     : kind === 'seconds' ? seconds(ratings, strongest.value)
-    : kind === 'max' ? counts(ratings, (strongest?.value ?? 0) + (explosion ?? 0)) : null;
+    : kind === 'max' ? counts(ratings, (strongest?.value ?? 0) + (explosion ?? 0) * ratings.explosion) : null;
   return {
     en, damage: strongest?.value ?? null, damageType: strongest?.type ?? (aoe?.type ?? null), ap: strongest ? directAp(box.ap) : null,
     ...(several ? { damageMin: Math.min(...values.map(item => item.value)) } : {}), ...(pellets ? { pellets } : {}),

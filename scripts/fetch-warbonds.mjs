@@ -29,7 +29,7 @@ do {
 } while (cont);
 // Announced releases use Infobox_Warbond_Unreleased and can be absent from the category.
 // Keep the preview until the wiki includes it. The same page must never appear twice.
-const previews = ['Desert Legionnaires Legendary Warbond'];
+const previews = [];
 const titles = [...new Set([...members.map(page => page.title), ...previews])].sort();
 console.log(`${CATEGORY}: ${members.length} pages`);
 
