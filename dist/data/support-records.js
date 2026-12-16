@@ -11,6 +11,7 @@ export const supportProjectileRecords = {
   railgun: { safe: 'RS-422_P', 'unsafe-max': 'RS-422_P' }, epoch: { standard: 'PLAS-45_P', charged: 'P3' },
   'grenade-launcher': { standard: 'GL-21_P' }, 'belt-fed-gl': { standard: 'GL-28_P' },
   'airburst-launcher': { flak: 'RL-77_P', cluster: 'RL-77_P2' }, wasp: { submunitions: 'StA-X3_P1' }, speargun: { direct: 'S-11_P' },
+  'shield-piercer': { standard: 'DI-2_P' },
 };
 
 // Modes whose shot keeps its speed in flight (rocket-propelled), so range does not reduce its

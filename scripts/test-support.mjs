@@ -83,11 +83,13 @@ const engine = {
     explosive: { hit: ['damage', 'CQC-20 BREACHING HAMMER_dm'], blast: 'CQC-20 BREACHING HAMMER_IE' },
   },
   'c4-pack': { charge: { blast: 'B/MD C4 PACK_E' } },
+  'shield-piercer': { standard: shot('DI-2_P') },
 };
 
 // --- Which datamine records each stratagem-table row stands for --------------------------
 // Rows default to the engine spec of the same weapon (first mode, or the variant's id).
 const table = {
+  'stone-burner': { blast: 'BOM-30 STONE BURNER_E' },
   wasp: shot('StA-X3_P'),
   'breaching-hammer': { hit: ['damage', 'CQC-20 BREACHING HAMMER_dm'], blast: 'CQC-20 BREACHING HAMMER_IE' },
   'airburst-launcher': engine['airburst-launcher'].flak,
@@ -103,9 +105,6 @@ const table = {
 };
 
 const notCompared = {
-  'engine:shield-piercer/standard': 'Game 8.0.0: no datamine record yet; the game data sheet\'s round.',
-  'table:shield-piercer': 'Game 8.0.0: no datamine record yet; its numbers are the game data sheet\'s.',
-  'table:stone-burner': 'Game 8.0.0: no datamine record yet; its blast is the game data sheet\'s.',
   'engine:expendable-napalm/standard': 'A burning time, not a shot; its missile and bomblets are checked against the datamine below.',
   'engine:meltagun/max-range': 'The 40% falloff at 15 m comes from the wiki page; the datamine has no range falloff.',
   'engine:solo-silo/standard': 'A stratagem: its two blasts are checked against the stratagem datamine below.',

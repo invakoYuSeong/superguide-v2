@@ -51,8 +51,7 @@ for (const item of stratagems) {
     if (forcesOf(found, strat, weaponData).length) console.warn(`CHECK ${item.id}: the wiki datamine now has forces too; the site keeps the game data sheet's`);
   }
   // Every weapon-type stratagem has stagger and push from the datamine.
-  // The Desert Legionnaires stratagems have no datamine record yet (2026-12-09).
-  if (['support', 'belt', 'orbital', 'eagle'].includes(item.category) && !['orbital-railcannon', 'shield-piercer', 'stone-burner'].includes(item.id)) ok(forces.length, `${item.id}: no stagger or push in the attack datamine`);
+  if (['support', 'belt', 'orbital', 'eagle'].includes(item.category) && item.id !== 'orbital-railcannon') ok(forces.length, `${item.id}: no stagger or push in the attack datamine`);
 }
 const TYPES = { support: ['Support Weapon'], belt: ['Support Weapon', 'Utility Item'], orbital: ['Orbital'], eagle: ['Eagle'], buzzard: ['Buzzard'], defense: ['Sentry', 'Emplacement'], backpack: ['Backpack'], vehicle: ['Vehicle'], mission: ['Ship', 'Objective', null] };
 for (const item of stratagems) {

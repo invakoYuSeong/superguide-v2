@@ -117,6 +117,8 @@ export const projectileBallistics = {
   "StA-X3_P1": {"velocity":500,"caliber":1,"mass":11,"drag":0,"gravity":0,"lifetime":0,"pellets":1,"ap":[0,0,0,0]},
   "P4": {"velocity":385,"caliber":8,"mass":6,"drag":0.5,"gravity":1,"lifetime":0,"pellets":9,"ap":[3,3,3,0]},
   "VG-70_P": {"velocity":320,"caliber":9,"mass":7,"drag":0.6,"gravity":1,"lifetime":0,"pellets":1,"ap":[2,2,2,0]},
+  "DI-2_P": {"velocity":150,"caliber":66,"mass":800,"drag":0,"gravity":0,"lifetime":12,"pellets":1,"ap":[6,6,6,0]},
+  "DI-2_P1": {"velocity":150,"caliber":66,"mass":800,"drag":0,"gravity":0,"lifetime":12,"pellets":1,"ap":[6,6,6,0]},
   "E/MG-101_P": {"velocity":880,"caliber":12.5,"mass":52,"drag":0.3,"gravity":1,"lifetime":0,"pellets":1,"ap":[4,4,4,0],"source":"game"},
   "E/AT-12_P": {"velocity":625,"caliber":75,"mass":6500,"drag":0.75,"gravity":1,"lifetime":0,"pellets":1,"ap":[6,6,6,3],"source":"game"},
 };
