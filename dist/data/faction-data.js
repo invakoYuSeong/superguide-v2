@@ -127,7 +127,7 @@ export const factionGuides = [
     units: [unit('autonomous-strafer', '공성 순양함에서 출격해 급강하하며 기총소사합니다. 동체, 날개, 꼬리 어느 부위를 부숴도 격추되니 체력이 가장 낮은 날개(300)를 노리세요.', ['wing'])] },
   { id: 'illuminate-base', side: 'illuminate', name: '기본', en: 'Standard', checklist: false, source: wiki('Illuminate'), checkedAt: '2026-11-23',
     intro: '무권자 무리와 보호막을 가진 대형 병기, 날아다니는 적이 섞여 나옵니다. 다수 대응 무기와 대형·비행 표적용 화력을 함께 준비하세요.',
-    coverage: '일반 일루미닛 중 난이도 10에서 자주 만나는 7종입니다. 무권자·오버시어·고위 오버시어·플레시몹·하베스터 카드는 다른 세력 안내와 같습니다.',
+    coverage: '일반 일루미닛 중 난이도 10에서 만나는 8종입니다. 무권자·오버시어 3종·플레시몹·하베스터 카드는 다른 세력 안내와 같습니다.',
     units: [] },
   { id: 'mindless', side: 'illuminate', name: '무분별한 대중', en: 'Mindless Masses', source: wiki('Mindless_Masses'),
     intro: '무권자·플레시몹의 비중이 커지는 편성입니다. 다수 대응용 무기와 고난이도 하베스터 대응 수단을 나눠 준비하세요.',
@@ -146,7 +146,7 @@ export const factionGuides = [
   { id: 'invasion', side: 'illuminate', name: '침공 함대', en: 'Invasion Fleet', source: wiki('Invasion_Fleet'),
     intro: '일반 일루미닛과 같은 편성이며, 적임자·무분별한 대중·보트 스내처가 있는 행성에 겹쳐 나옵니다. 그 행성에서 빠졌던 일반 일루미닛이 다시 나오니, 원래 있던 세력과 함께 대비하세요.',
     coverage: '주요 대표 유닛이며 전체 출현 목록은 아닙니다. 이 편성에만 적용되는 체력 보정은 가정하지 않습니다.',
-    units: [unit('overseer', '방패를 우회해 넓은 흉부를 공격하세요. 가슴 외피 제거와 후속 공격을 포함한 대응을 표시합니다.'), unit('elevated-overseer', '움직이는 몸통에 연사하거나, 옆·뒤에서 보이는 제트팩을 직접 노리세요.'), unit('harvester', '보호막 제거 후 다리가 시작되는 가로 연결부를 노리세요.', ['joint'])] },
+    units: [unit('overseer', '방패를 우회해 넓은 흉부를 공격하세요. 가슴 외피 제거와 후속 공격을 포함한 대응을 표시합니다.'), unit('elevated-overseer', '움직이는 몸통에 연사하거나, 옆·뒤에서 보이는 제트팩을 직접 노리세요.'), unit('crescent-overseer', '멀리서 포물선으로 플라스마를 쏴 엄폐물 뒤까지 포격합니다. 머리나 등의 배낭을 부수면 바로 처치됩니다.', ['head', 'backpack']), unit('harvester', '보호막 제거 후 다리가 시작되는 가로 연결부를 노리세요.', ['joint'])] },
   { id: 'vote-snatchers', side: 'illuminate', name: '보트 스내처', en: 'Vote Snatchers', source: wiki('Vote_Snatchers'),
     intro: '렛치와 크러셔가 주요 일루미닛 병력을 대체합니다. 무권자·플레시몹도 함께 등장하므로 근접 압박에 대비하세요.',
     units: [unit('wretch', '머리 파괴만으로 즉사하지 않습니다. 본체로 피해가 전달되는 다리 경로를 비교합니다.', ['leg']), unit('crusher', '장갑 4 헬멧을 제거한 뒤 머리를 공격합니다. 몸통·다리의 재생을 제외한 수치는 별도 조건입니다.', ['helmet'])] },
@@ -155,5 +155,5 @@ export const factionGuides = [
 // The Standard Illuminate guide shares the cards of units another guide already covers (same text and picks).
 const sharedUnit = (guide, enemy) => factionGuides.find(item => item.id === guide).units.find(item => item.enemy === enemy);
 factionGuides.find(item => item.id === 'illuminate-base').units.push(sharedUnit('mindless', 'voteless-heavy'),
-  unit('watcher', '날아다니며 파란 빛으로 주변을 훑고, 헬다이버를 발견하면 신호탄으로 워프 함선 증원을 부릅니다. 신호를 보내기 전에 처치하세요.', ['body']), sharedUnit('invasion', 'overseer'), sharedUnit('invasion', 'elevated-overseer'),
+  unit('watcher', '날아다니며 파란 빛으로 주변을 훑고, 헬다이버를 발견하면 신호탄으로 워프 함선 증원을 부릅니다. 신호를 보내기 전에 처치하세요.', ['body']), sharedUnit('invasion', 'overseer'), sharedUnit('invasion', 'elevated-overseer'), sharedUnit('invasion', 'crescent-overseer'),
   sharedUnit('mindless', 'fleshmob'), sharedUnit('invasion', 'harvester'), unit('stingray', '빠르게 날다가 기총소사하러 내려올 때 느려져 맞히기 쉽습니다. 공격 경로는 땅에 하늘색으로 표시됩니다.', ['gun-ports']));

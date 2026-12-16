@@ -137,6 +137,12 @@ export const factionLoadouts = {
     pick('autocannon', 'jetpack', '옆·뒤 제트팩 · 보일 때 직격', '제트팩이 보이면 직접 맞힙니다. 제트 헐크처럼 정면 폭발만으로 제트팩 명중을 가정하지 않습니다.'),
     pick('heavy-machine-gun', 'chest-armor', '몸통 연사 · 반동 관리', '넓은 몸통에 연사하지만 비행 표적을 따라가며 반동을 제어해야 합니다. 정지 재장전도 필요합니다.'),
   ],
+  // The Crescent Overseer (user request 2026-12-16): its head and its backpack both kill it.
+  'crescent-overseer': [
+    { ...pick('anti-materiel', null, '머리나 등 배낭 한 발 · 반동 관리', '멀리서 포격하고 있을 때 머리나 등의 배낭을 노리세요. 반동이 커서 연달아 맞히기 어려우니, 쏠 때마다 다시 겨누세요.'), targets: ['head', 'backpack'] },
+    { ...pick('autocannon', null, '머리나 등 배낭 한 발 · 탄약 배낭 필요', '머리나 등의 배낭을 직접 맞힙니다. 탄약 배낭을 메야 하고 재장전할 때 멈춰야 하니, 포격을 피할 엄폐를 확보하세요.'), targets: ['head', 'backpack'] },
+    pick('grenade-launcher', 'chest-armor', '가슴 2발 · 낙차 주의', '가슴 장갑을 벗긴 뒤 몸통까지 처치합니다. 먼 거리에서는 낙차를 보정해야 합니다.'),
+  ],
   'vox-engine': [
     pick('leveller', 'sarcophagus', '중앙부 넓은 폭발 · 일회성', '몸통 중앙에 꽂아 여러 부위를 폭발 범위에 넣는 전술입니다. 한 발 처치 조건과 단일 부위 계산을 구분하세요.'),
     pick('solo-silo', 'sarcophagus', '중앙부 복합 폭발 · 거리 확보', '중앙부에서 두 폭발이 주변 부위에 닿도록 노립니다. 작은 충돌 폭발까지 닿아야 하며 근접 사용을 피하세요.'),
