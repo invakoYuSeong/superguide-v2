@@ -19,7 +19,7 @@ import { difficultyIcons } from '../../data/difficulty-icons.js';
 import { factionGuides } from '../../data/faction-data.js';
 import { subfactionIcons } from '../../data/subfaction-icons.js';
 import { stratagems, stratagemById, isCarried } from '../../core/catalog.js';
-import { solveMatchup, withHitAssumption, spearCannotLock, partPool, isFatal, FATAL, explosionsOf, ROUTE_DISTANCES } from '../../core/combat.js';
+import { againstEnemy, solveMatchup, withHitAssumption, spearCannotLock, partPool, isFatal, FATAL, explosionsOf, ROUTE_DISTANCES } from '../../core/combat.js';
 import { blastZoneIds } from '../../data/blast-zone-ids.js';
 import { compareAttacks } from '../../core/compare.js';
 import { enemySize, isLargeEnemy, SIZE_NAMES } from '../../core/enemy-size.js';
@@ -672,7 +672,9 @@ function blastSimBlock(enemy, mode) {
   const blasts = explosionsOf(mode).filter(b => b.radius > 0 && b.durable > 0).map(b => ({ standard: b.standard, durable: b.durable, ap: b.ap, innerRadius: b.innerRadius ?? 0, radius: b.radius }));
   // The round's own hit too (user request 2026-11-30: the simulation counts the direct hit, renamed for it); not for a
   // mode counted by hit assumptions (pellets, bomblets).
-  const direct = !mode.hitCondition && (mode.standard > 0 || mode.durable > 0) ? { standard: mode.standard || 0, durable: mode.durable || 0, ap: mode.ap || 0 } : null;
+  // With the enemy's own arc multiplier, as the matchup counts it (the Arc Thrower on the Fleshmob).
+  const own = againstEnemy(enemy, mode);
+  const direct = !mode.hitCondition && (mode.standard > 0 || mode.durable > 0) ? { standard: own.standard || 0, durable: own.durable || 0, ap: mode.ap || 0 } : null;
   if (!blasts.length && !(direct && !mode.beam && !mode.stream && !mode.events)) return '';
   if (state.blastSimOpen) loadBlastSim();
   return html`<details class="block disclosure blast-sim-block" data-blast-sim ${state.blastSimOpen ? raw('open') : ''}><summary><h3>${L('적 대응 시뮬레이션', 'Matchup simulation')}</h3></summary>
