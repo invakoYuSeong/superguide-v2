@@ -155,7 +155,9 @@ export const factionGuides = [
 
 // The Standard Illuminate guide shares the cards of units another guide already covers (same text and picks).
 const sharedUnit = (guide, enemy) => factionGuides.find(item => item.id === guide).units.find(item => item.enemy === enemy);
-factionGuides.find(item => item.id === 'illuminate-base').units.push(sharedUnit('mindless', 'voteless-heavy'),
-  unit('watcher', '날아다니며 파란 빛으로 주변을 훑고, 헬다이버를 발견하면 신호탄으로 워프 함선 증원을 부릅니다. 신호를 보내기 전에 처치하세요.', ['body']), unit('warp-ship', '와처가 부르면 날아와 아래쪽 빔으로 일루미닛 병력을 내려보냅니다. 보호막(체력 2,500)을 먼저 벗겨야 선체에 피해가 들어갑니다.', ['beamer', 'engine']),
-  sharedUnit('invasion', 'overseer'), sharedUnit('invasion', 'elevated-overseer'), sharedUnit('invasion', 'crescent-overseer'),
-  sharedUnit('mindless', 'fleshmob'), sharedUnit('invasion', 'harvester'), unit('stingray', '빠르게 날다가 기총소사하러 내려올 때 느려져 맞히기 쉽습니다. 공격 경로는 땅에 하늘색으로 표시됩니다.', ['gun-ports']));
+// The order is the user's (2026-12-16).
+factionGuides.find(item => item.id === 'illuminate-base').units.push(
+  unit('watcher', '날아다니며 파란 빛으로 주변을 훑고, 헬다이버를 발견하면 신호탄으로 워프 함선 증원을 부릅니다. 신호를 보내기 전에 처치하세요.', ['body']),
+  unit('warp-ship', '와처가 부르면 날아와 아래쪽 빔으로 일루미닛 병력을 내려보냅니다. 보호막(체력 2,500)을 먼저 벗겨야 선체에 피해가 들어갑니다.', ['beamer', 'engine']),
+  sharedUnit('mindless', 'voteless-heavy'), sharedUnit('mindless', 'fleshmob'), sharedUnit('invasion', 'overseer'), sharedUnit('invasion', 'elevated-overseer'), sharedUnit('invasion', 'crescent-overseer'),
+  sharedUnit('invasion', 'harvester'), unit('stingray', '빠르게 날다가 기총소사하러 내려올 때 느려져 맞히기 쉽습니다. 공격 경로는 땅에 하늘색으로 표시됩니다.', ['gun-ports']));
