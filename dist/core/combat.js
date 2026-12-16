@@ -270,6 +270,12 @@ function solveImpacts(enemy, target, attack, options) {
   const others = spread > 1 && !target.isolated && !part.next && !part.mainOnly && !FATAL.includes(part.effect)
     ? Array.from({ length: spread - 1 }, () => ({ left: partPool(part), cap: transferCap(part) })) : [];
   let spreadMain = 0;
+  // The blast of the round whose direct hit breaks the armor also reaches the layer that shows at that moment (game
+  // measurement 2026-12-15: 8 of 8 Quasar rounds on Charger, Behemoth and Impaler leg armor): checked against that layer's
+  // armor and explosive resistance, in place of the armor's. The direct hit's excess still stays with the armor. Only a
+  // plain round; a blast that breaks the armor itself, and the rest of a multi-hit shot, are not measured and stay as they
+  // were. options.armorBlast === false keeps the old count (the legacy replay).
+  let carry = null;
   const notesOf = () => [
     ...(burned > 0 ? [L(`점화 기준치 ${options.ignition.value}에 닿아 불이 붙고, 발 사이 화상이 본체 체력을 ${Math.round(burned)}만큼 더 깎았습니다.`, `It caught fire at the ignition threshold of ${options.ignition.value}; burning between shots took ${Math.round(burned)} more off main health.`)] : []),
     ...(spreadMain > 0 ? [L(`폭발이 같은 부위 ${spread}개에 함께 맞는다고 가정했습니다. 다른 ${spread - 1}개가 받은 폭발로 본체 체력이 ${Math.round(spreadMain)}만큼 더 깎였습니다.`, `Assumes the blast catches ${spread} pieces of this part at once; the blast on the other ${spread - 1} took ${Math.round(spreadMain)} more off main health.`)] : []),
@@ -293,6 +299,24 @@ function solveImpacts(enemy, target, attack, options) {
     // keptOn: the part broke but stays (staysWhenBroken), and the shots go on into the same spot.
     let keptOn = false;
     let advanced = false;
+    if (carry) {
+      const { explosion, mainExplosion, blasts } = carry;
+      carry = null;
+      stage.carried = explosion + mainExplosion;
+      const passed = passOn(splitTransfer ? blasts.map(blast => blast.toPart) : [explosion], part.toMain, part.overflowCap, capLeft, options.legacyTransfer);
+      capLeft = passed.left;
+      mainLeft -= passed.transfer + mainExplosion + (explosion > 0 && partLeft <= explosion ? part.destroyMainDamage || 0 : 0);
+      partLeft -= explosion;
+      const done = { ...base, stages, hits: shots, ...fireNotes() };
+      if (partLeft <= 0 && part.effect === 'kill') return { ...done, outcome: 'kill', via: 'part' };
+      if (partLeft <= -(part.constitution || Infinity) && part.effect === 'bleed') return { ...done, outcome: 'kill', via: 'part' };
+      if (mainLeft <= 0) return { ...done, outcome: main.constitution && mainLeft > -main.constitution ? 'bleed' : 'kill', via: 'main' };
+      if (partLeft <= 0) {
+        if (!part.next) return { ...done, outcome: part.effect, via: 'part' };
+        part = part.next;
+        continue;
+      }
+    }
     for (let shot = 0; shot < MAX_HITS && !advanced; shot++) {
       if (lit && burnGap > 0) {
         mainLeft -= burnGap; burned += burnGap;
@@ -303,9 +327,11 @@ function solveImpacts(enemy, target, attack, options) {
       let applied = 0;
       eventsInShot: for (const event of hits) for (let i = 0; i < event.times; i++) {
         applied++;
-        const { direct, explosion, mainExplosion, blasts } = event.damage;
+        const { direct, blasts } = event.damage;
+        const opens = part.next && !multi && !target.isolated && options.armorBlast !== false && direct > 0 && blasts.length > 0 && partLeft <= direct && copy >= (part.copies || 1);
+        const { explosion, mainExplosion } = opens ? { explosion: 0, mainExplosion: 0 } : event.damage;
         const partDamage = direct + explosion;
-        const passed = passOn(splitTransfer ? [direct, ...blasts.map(blast => blast.toPart)] : [partDamage], part.toMain, part.overflowCap, capLeft, options.legacyTransfer);
+        const passed = passOn(opens ? [direct] : splitTransfer ? [direct, ...blasts.map(blast => blast.toPart)] : [partDamage], part.toMain, part.overflowCap, capLeft, options.legacyTransfer);
         const transfer = passed.transfer;
         capLeft = passed.left;
         mainLeft -= transfer + mainExplosion;
@@ -346,6 +372,11 @@ function solveImpacts(enemy, target, attack, options) {
           // Leftover arcs/bomblets of the same shot hitting the exposed layer is unverified.
           if (applied < perShot) return { ...base, stages, reason: 'leftover-events' };
           part = part.next;
+          if (opens) {
+            const inner = hitDamage(event.attack, part, main, { ...options, directHit: false });
+            if (![inner.explosion, inner.mainExplosion].every(known)) return { ...base, stages, reason: 'data-missing' };
+            if (inner.explosion + inner.mainExplosion > 0) carry = inner;
+          }
           advanced = true;
           break;
         }

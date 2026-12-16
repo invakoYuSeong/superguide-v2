@@ -226,6 +226,15 @@ export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
   const state = new Map(enemy.zones.map(z => [z, { hp: z.mainOnly || z.immortal ? Infinity : z.hp, cap: z.cap ?? Infinity }]));
   const gone = new Set();
   let mainLeft = main.hp, kill = null, now = reachWith(gone);
+  // A direct hit that breaks an armor zone opens the layer under it before the round's blast looks for what it reaches
+  // (game measurement 2026-12-15, as combat.js solveImpacts counts it): the blast of that round skips the broken zone.
+  const covers = new Set(enemy.zones.filter(z => z.under).map(z => z.under));
+  const opened = at => {
+    const st = at.strike;
+    if (!(st?.damage > 0) || !covers.has(st.zone.id) || state.get(st.zone).hp - st.damage > -(st.zone.con || 0)) return at;
+    return { ...reachWith(new Set([...gone, st.zone])), strike: st };
+  };
+  now = opened(now);
   const ends = (zone, hp) => (zone.fatal && hp <= 0 ? 'kill' : zone.down && hp <= 0 ? 'down' : zone.bleed && hp <= -(zone.con || 0) ? 'bleed' : null);
   const blast = () => {
     let toMain = 0, by = null, how = null, damaged = false, broke = false;
@@ -253,6 +262,7 @@ export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
     mainLeft -= toMain;
     // What broke stops blocking: the next blast is traced again among the zones still standing.
     if (broke) now = reachWith(gone);
+    now = opened(now);
     return { toMain, by, how, damaged };
   };
   const shown = now;

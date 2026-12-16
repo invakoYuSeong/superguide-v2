@@ -56,6 +56,12 @@ const korean = () => html`
     <section><h3>2. 내구도</h3><p>부위마다 ‘내구도’ 비율이 있습니다. 내구도가 높을수록 무기의 일반 피해 대신 ‘내구 피해’가 적용됩니다. 기관총처럼 내구 피해가 낮은 무기가 대형 적에게 약한 이유입니다.</p></section>
     <section><h3>3. 본체로 넘어가는 피해</h3><p>부위를 맞히면 그 피해의 일정 비율이 본체 체력으로도 넘어갑니다. 머리처럼 부서지면 즉사하는 부위도 있고, 다리처럼 부서져도 살아 있는 부위도 있어서, 부위를 부수거나 본체 체력을 모두 깎은 순간을 각각 계산합니다. 넘어가는 몫은 올림합니다(예: 73 x 150% = 109.5 → 110). 본체 전달에 상한이 있는 부위는 그 부위에 남은 체력까지의 피해에만 비율을 곱합니다(남은 체력 300인 80% 부위에 650이 들어가면 300 x 80% = 240).</p></section>
     <section><h3>4. 폭발</h3><p>폭발은 중심 반경 안에서 최대 피해이고, 바깥으로 갈수록 줄어듭니다. 부위의 ‘폭발 저항’만큼 덜 들어가고, 저항이 막은 몫은 본체로도 넘어가지 않습니다. 폭발에 면역인 부위는 그 폭발을 본체 기준으로 판정합니다.</p></section>
+    <section><h3>장갑이 깨지는 순간</h3><p>다리처럼 장갑 아래에 살점이 있는 부위는, 장갑을 깬 한 발을 이렇게 계산합니다.</p><ul>
+      <li><b>장갑을 파괴한 탄의 남는 피해는 살점으로 넘어가지 않습니다.</b> 예: 퀘이사 캐넌(직격 2,000)으로 차저 다리 장갑(체력 800)을 깨면 1,200이 남지만, 살점은 이 피해를 받지 않습니다.</li>
+      <li><b>장갑을 깬 탄의 폭발은 같은 순간 드러난 살점에도 닿습니다.</b> 이때는 폭발의 관통을 살점의 장갑과 비교하고, 살점의 ‘폭발 저항’만큼 덜 들어갑니다. 예: 퀘이사 캐넌의 폭발 150 x 75% = 112, 차저 다리 살점 800 → 688.</li>
+      <li>폭발이 없는 탄으로 장갑을 깨면 살점 체력은 그대로입니다.</li>
+      <li>본체로 넘어가는 피해는 장갑에 남은 체력에 막히지 않습니다(본체 전달에 상한이 있는 부위는 제외). 예: 차저 앞다리 장갑을 퀘이사 캐넌으로 깨면 2,000 x 60% = 1,200이 본체에서 빠집니다.</li>
+    </ul></section>
     ${workedExample()}
     <section><h3>표시 횟수가 뜻하는 것</h3><ul>
       <li>최대 피해로 <b>같은 부위</b>를 계속 맞혔을 때의 <b>최소 횟수(이론값)</b>입니다. 거리 감쇠·빗맞음·각도 때문에 실전에서는 더 필요할 수 있습니다.</li>
@@ -90,6 +96,12 @@ const english = () => html`
     <section><h3>2. Durability</h3><p>Every part has a durability percentage. The higher it is, the more the weapon's durable damage applies instead of its standard damage. That is why weapons with low durable damage, like the Machine Gun, struggle against big enemies.</p></section>
     <section><h3>3. Damage passed to main health</h3><p>Hitting a part also passes a share of the damage to the enemy's main health. Some parts, like the head, kill when destroyed; others, like legs, do not. So the calculator tracks both the moment a part breaks and the moment main health runs out. The share passed on is rounded up (for example 73 x 150% = 109.5 → 110). A part with a cap on what it passes to main applies its share only to damage up to its remaining health (650 into an 80% part with 300 left passes 300 x 80% = 240).</p></section>
     <section><h3>4. Explosions</h3><p>Explosions deal full damage inside the inner radius and less further out. Each part's explosive resistance reduces them, and the share it blocks does not go on to the main body either. For parts immune to explosions the blast is checked against the main body instead.</p></section>
+    <section><h3>The moment armor breaks</h3><p>For parts with flesh under the armor, such as legs, the shot that breaks the armor counts like this.</p><ul>
+      <li><b>Damage left over from the shot that breaks the armor does not carry over to the flesh.</b> Example: a Quasar Cannon hit (2,000) on a Charger's leg armor (800 health) has 1,200 left over, and the flesh takes none of it.</li>
+      <li><b>The explosion of the shot that breaks the armor also reaches the flesh exposed at that moment.</b> Its AP is checked against the flesh's armor, and the flesh's explosive resistance reduces it. Example: the Quasar Cannon's explosion deals 150 x 75% = 112, taking the Charger's leg flesh from 800 to 688.</li>
+      <li>Breaking the armor with a shot that has no explosion leaves the flesh at full health.</li>
+      <li>Damage passed to main health is not limited by the health the armor had left (except on parts with a cap on what they pass). Example: breaking a Charger's front leg armor with the Quasar Cannon takes 2,000 x 60% = 1,200 from main health.</li>
+    </ul></section>
     ${workedExample()}
     <section><h3>What the counts mean</h3><ul>
       <li>The <b>minimum (theoretical) count</b> when every shot hits <b>the same part</b> at full damage. Falloff, misses and angles mean you may need more in a real fight.</li>
