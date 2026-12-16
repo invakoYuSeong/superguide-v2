@@ -156,8 +156,8 @@ function traitChips(w, { detail = false } = {}) {
   // Weapons of the explosive type already say so with their type badge, so only the others get this one.
   if (w.category !== 'throwable' && w.type !== 'explosives' && w.splash > 0) list.push(chip('element', L('폭발성', 'Explosive'), { tone: '' }));
   if (w.heatCapacity?.raw) list.push(chip('trait', L('과열식', 'Heat-based')));
-  // The Lasgun only cools down: it has no heat sinks to change (user request 2026-12-17).
-  if (w.id === 'lasgun') list.push(chip('trait', L('재장전 없음', 'No reload')));
+  // The Lasgun has no heat sinks to change and the Blitzer no magazine; only their details say so (user request 2026-12-17).
+  if (detail && (w.id === 'lasgun' || w.id === 'blitzer')) list.push(chip('trait', L('재장전 없음', 'No reload')));
   if (w.pellets > 1) list.push(chip('trait', L('산탄', 'Pellets')));
   list.push(lowErgonomicsChip(gameErgonomics(`gear/${w.id}`) ?? w.ergonomics));
   // Selectable firing modes only: variants are damage components (an impact
