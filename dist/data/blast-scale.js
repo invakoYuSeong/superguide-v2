@@ -10,6 +10,6 @@ export const blastScale = {
   "gatekeeper": { src: "./assets/blast/gatekeeper.webp", width: 345, height: 364, mpp: 0.024248, ground: [149.0, 297.9] },
   "annihilator-tank": { src: "./assets/blast/annihilator-tank.webp", width: 454, height: 291, mpp: 0.023052, ground: [229.0, 202.1] },
   "bile-titan": { src: "./assets/blast/bile-titan.webp", width: 465, height: 422, mpp: 0.040008, ground: [222.0, 304.4] },
-  "stingray": { src: "./assets/blast/stingray.webp", width: 389, height: 254, mpp: 0.045972, ground: [148.0, 144.8] },
-  "warp-ship": { src: "./assets/blast/warp-ship.webp", width: 340, height: 208, mpp: 0.080524, ground: [170.0, 143.4] },
+  "stingray": { src: "./assets/blast/stingray.webp", width: 404, height: 270, mpp: 0.045972, ground: [148.0, 144.8] },
+  "warp-ship": { src: "./assets/blast/warp-ship.webp", width: 338, height: 208, mpp: 0.080524, ground: [170.0, 143.4] },
 };
