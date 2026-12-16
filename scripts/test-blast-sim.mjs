@@ -138,6 +138,14 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   ok(shot.strike?.zone === leg && !shot.rows.some(row => row.zone === leg) && shot.rows.find(row => row.zone.under === leg.id)?.toPart === 112 && shot.mainTotal === 1256,
     'the simulation opens the flesh for the same round: 112, main 1,256');
 }
+// Extra health that never goes down counts before a part that kills is gone, in the simulation as in the part count (user
+// decision 2026-12-16): no round that only wears down the beamer itself ends a Warp Ship sooner than its 2,500 health.
+{
+  const { enemies, weaponProfiles } = await import('../dist/data/combat-data.js');
+  const { solveMatchup } = await import('../dist/core/combat.js');
+  const ship = enemies.find(e => e.id === 'warp-ship'), hits = id => solveMatchup(ship, weaponProfiles[id].modes[0], { shieldCleared: true }).rows.find(row => row.target.id === 'beamer').hits;
+  ok(['recoilless', 'spear', 'quasar', 'expendable-at', 'commando'].map(hits).join() === '1,1,2,2,3', 'Warp Ship beamer: 2,500 health for every weapon');
+}
 // Blast routes (user request 2026-11-30): the matchup counts the parts around the one aimed at. A Fleshmob takes
 // fewer grenades than one part at a time (13 by an arm) but more than one; an inner layer (the Charger's leg flesh) is
 // not reached before its armor; a part hit only under a condition (the Impaler's head) gives no blast route.
