@@ -189,7 +189,7 @@ def original(render):
     with no .json of its own (the Watcher's _active renders) is the PNG of the same name."""
     if "." in pathlib.Path(render).name:
         return render_file(render)
-    match = re.search(r"_(front|side|q34|eye45|back)$", render)
+    match = re.search(r"_(front|side|q34|eye45|back|bottom)$", render)
     base, view = render[: match.start()], match.group(1)
     meta = hd2 / ORIGINALS / f"{base}.json"
     if meta.exists():
@@ -339,12 +339,14 @@ WITH_BACK = {"aa-emplacement", "mortar-emplacement", "bunker-turret", "cannon-tu
              "heavy-devastator", "incendiary-mg-devastator", "scout-strider", "hulk", "hulk-obliterator", "hulk-bruiser",
              "hulk-firebomber", "jet-brigade-hulk-scorcher", "jet-brigade-hulk-bruiser", "annihilator-tank", "shredder-tank",
              "barrager-tank", "war-strider", "vox-engine", "elevated-overseer", "crescent-overseer"}
+# The underside too (user request 2026-12-16): what a Helldiver under them shoots at. The plain render, as the back.
+WITH_BOTTOM = {"vox-engine", "factory-strider"}
 
 
 def gallery_shots(name, render, views=None):
-    """The four sides of a render (and its back for WITH_BACK) as 1024 px WebP in
+    """The four sides of a render (and its back for WITH_BACK, its underside for WITH_BOTTOM) as 1024 px WebP in
     dist/assets/enemy-renders/<name>-<view>.webp."""
-    order = VIEWS + (["back"] if name in WITH_BACK else [])
+    order = VIEWS + (["back"] if name in WITH_BACK else []) + (["bottom"] if name in WITH_BOTTOM else [])
     views = views or {v: re.sub(r"_(front|side|q34|eye45)$", f"_{v}", render) for v in order}
     shots = []
     for view in order:
