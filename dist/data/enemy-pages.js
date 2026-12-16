@@ -3579,11 +3579,11 @@ export const enemyPages = {
   "staggerReq": 45,
   "spawning": [
    "지도 곳곳의 관심 지점 근처, 순찰대, 적 증원으로 나옵니다. 난이도가 높을수록 한 번에 나오는 수가 늘어납니다.",
-   "적임자나 보트 스내처가 있는 행성에서는 나오지 않습니다."
+   "적임자가 있는 행성에서는 나오지 않습니다."
   ],
   "spawningEn": [
    "Spawns near POIs across the map, in patrols, and from enemy reinforcements, in larger numbers at higher difficulties.",
-   "Absent on planets with Appropriators or Vote Snatchers."
+   "Absent on planets with Appropriators."
   ],
   "behavior": [
    "무권자, 오버시어와 함께 돌아다니거나 특정 구역을 지킵니다. SEAF 자산이나 헬다이버를 발견하면 거리에 따라 행동이 달라집니다.",
