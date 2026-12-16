@@ -6,7 +6,7 @@ For every model dist/data/structure-models.js lists for a structure, each view i
 자원/작업/render2d/철거, git-ignored there) where it is, else the 512 px site render (2D_그림/철거).
 dist/data/structure-renders.js lists them.
 
-Usage: python -Xutf8 scripts/tools/structure-renders.py "C:/HD2/소스/자료/게임시트/사이트용/2D_그림"
+Usage: python -Xutf8 scripts/tools/structure-renders.py "C:/HD2/자원/배포/2D_그림"
 (requires Pillow with WebP)
 """
 

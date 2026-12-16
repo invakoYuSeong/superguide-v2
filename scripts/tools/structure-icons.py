@@ -5,7 +5,7 @@ ones cyan, and the two grey pictures grey. The Gazer and the Lightning Spire hav
 
 Writes dist/assets/pickers/structure-<id>.svg and updates those entries of dist/data/structure-images.js.
 
-Usage: python -Xutf8 scripts/tools/structure-icons.py "C:/HD2/소스/자료/게임시트/사이트용/시설아이콘"
+Usage: python -Xutf8 scripts/tools/structure-icons.py "C:/HD2/자원/배포/시설아이콘"
 """
 
 import hashlib

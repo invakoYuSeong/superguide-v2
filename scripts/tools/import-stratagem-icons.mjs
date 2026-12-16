@@ -6,7 +6,7 @@
 // Copies the SVGs to dist/assets/stratagems-game/<id>.svg and writes dist/data/stratagem-icons.js: the wiki icons
 // (wiki-icons.js, still the warbond pages' and the scripts' record of the wiki files) with these in their place.
 //
-// Usage: node scripts/tools/import-stratagem-icons.mjs "C:/HD2/소스/자료/게임시트/사이트용/스트라타젬아이콘"
+// Usage: node scripts/tools/import-stratagem-icons.mjs "C:/HD2/자원/배포/스트라타젬아이콘"
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
