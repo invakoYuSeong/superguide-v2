@@ -29,7 +29,7 @@ for (const id of ['charger', 'spore-charger', 'rupture-charger']) for (const sha
 }
 
 // The drop of the slowest round (0.7 degrees at 50 m, 1.5 at 100 m) and a lower gun barely move the line.
-for (const [distance, options] of [[50, { tilt: 0.7 }], [100, { tilt: 1.5 }], [25, { height: 0.8 }]]) {
+for (const [distance, options] of [[50, { tilt: 0.7 }], [100, { tilt: 1.5 }], [25, { height: 0.82 }]]) {
   const there = traceRear(blastZones.charger, 'body_rear', ['torso_inside'], distance, options);
   check(Math.abs(there.share - passLines.charger.butt.at[distance].share) <= 3, `the Charger line holds at ${distance} m: ${there.share}%`);
 }

@@ -23,6 +23,8 @@ const FILES = [
   ['무기.json', 'weapons.json'],
   ['적.json', 'enemies.json'],
   ['시스템.json', 'system.json'],
+  // The Helldiver's eye and trigger hand height by stance, and how high some flying enemies hover (도구/stance_heights.py).
+  ['자세_높이.json', 'stance.json'],
   ['README.md', 'README.md'],
   ['반동_재현.md', 'recoil_reconstruction.md'],
   // Strike simulation (scripts/build-strike-sim.mjs): measured Eagle drop layouts, and the values the game data does
@@ -82,6 +84,7 @@ const SECTIONS = {
 };
 const RECORDS = {
   'system.json': ['헬다이버_조작'],
+  'stance.json': ['헬다이버_자세'],
   'strike_measured.json': ['궤도_포격', '이글'],
   'strike_sim.json': ['탄착_반경', '첫_착탄', '지속_효과'],
 };

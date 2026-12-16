@@ -152,10 +152,11 @@ const linked = modes.filter(mode => mode.record).length;
   const grenade = farthestArc(projectileBallistics['GL-21_P']);
   check(grenade.deg === 30 && Math.round(grenade.range) === 111, `40 mm grenade farthest at 30 degrees, 111 m (${grenade.deg}, ${grenade.range})`);
   check(arcAt(projectileBallistics['R-36_P'], 30) === null, 'the Eruptor round ends in the air');
-  // The standing weapon height is the game's weapon attach joint (user request 2026-11-30); from it the shot lands
+  // The standing weapon height is the trigger hand of the aiming pose (2026-12-16); from it the shot lands
   // farther than back at muzzle height.
   const sheet = JSON.parse(await readFile(new URL('../db/source/game_sheets/system.json', import.meta.url), 'utf8')).헬다이버_조작.관절_높이_m;
-  check(MUZZLE_HEIGHT === sheet.attach_weapon.높이, `weapon height ${MUZZLE_HEIGHT} is the sheet's attach_weapon`);
+  const stance = JSON.parse(await readFile(new URL('../db/source/game_sheets/stance.json', import.meta.url), 'utf8')).헬다이버_자세;
+  check(MUZZLE_HEIGHT === stance.서서_조준.오른손.높이, `weapon height ${MUZZLE_HEIGHT} is the aiming pose's trigger hand`);
   // The 3D view's Helldiver is the game model (blast-3d.js), its head tip joint where the sheet has it.
   const view3d = await readFile(new URL('../dist/ui/blast-3d.js', import.meta.url), 'utf8');
   const diverInfo = JSON.parse(await readFile(new URL('../db/source/game_sheets/character_models/avatar_helldiver_info.json', import.meta.url), 'utf8'));
