@@ -54,7 +54,9 @@ export function buildArmor(snapshot, namu, korean, warbondList = warbonds, game 
     if (ko.effects.length !== parsed.effects.length) throw new Error(`${title}: ${ko.effects.length} Korean effect lines for ${parsed.effects.length} wiki lines`);
     if (ko.exact && ko.exact.length !== ko.effects.length) throw new Error(`${title}: 'exact' has ${ko.exact.length} entries for ${ko.effects.length} effect lines`);
     const pageNumbers = new Set(numbersOf(page.wikitext));
-    const effects = parsed.effects.map((en, i) => {
+    const effects = parsed.effects.map((wikiEn, i) => {
+      // effectsEn: the game's own English line, where the wiki's has a typo (checked against the game sheet in test-armor.mjs).
+      const en = ko.effectsEn?.[i] ?? wikiEn;
       if (numbersOf(ko.effects[i]).join() !== numbersOf(en).join()) throw new Error(`${title}: numbers differ between "${ko.effects[i]}" and wiki "${en}"`);
       // The exact value the wiki Explanation gives for a vague game line ('higher armor rating' = +50).
       const exact = ko.exact?.[i];

@@ -18,8 +18,7 @@ export const value = text => {
 // Charged before every shot though the wiki lists no Chargeup trait: the Nova, 1.6 s (user request 2026-11-30).
 export const CHARGE_UP = ['nova'];
 // Game 8.0.0 (build 26926980): the Expendable Napalm's 140 -> 100 s (user decision 2026-12-09).
-// The Desert Legionnaires stratagems: their wiki pages have no stats table yet (2026-12-09).
-export const GAME_COOLDOWNS = ['reinforce', 'sos', 'eagle-rearm', 'seaf-artillery', 'cargo-container', 'hive-breaker', 'super-earth-flag', 'upload-data', 'aquifer-drill', 'expendable-napalm', 'shield-piercer', 'stone-burner'];
+export const GAME_COOLDOWNS = ['reinforce', 'sos', 'eagle-rearm', 'seaf-artillery', 'cargo-container', 'hive-breaker', 'super-earth-flag', 'upload-data', 'aquifer-drill', 'expendable-napalm'];
 const ARROWS = { up: '↑', down: '↓', left: '←', right: '→' };
 // The new mission pages disagree with the game sheet. Preserve the other stats
 // and avoid treating either value (including 0) as a confirmed cooldown.

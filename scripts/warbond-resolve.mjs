@@ -1,7 +1,7 @@
 // Settles a warbond page's own disagreement (the Acquisitions Page template and the item table give
 // different costs or pages) with the item's own wiki page: armor and helmets on the armor set page
 // (cost / helmet_cost), capes and player cards on the cape-card page (cape_cost / card_cost),
-// boosters on the booster page (cost and the page in source). The side that matches is kept; when
+// boosters on the booster page (cost and the page in source), stratagems on their own page (unlock_cost). The side that matches is kept; when
 // neither does, the item stays 미확인. Used by build-warbonds.mjs and fetch-warbond-item-pages.mjs.
 import { UNCONFIRMED } from './warbond-parse.mjs';
 
@@ -17,6 +17,7 @@ export function itemPageOf(item) {
   if (/player card/i.test(type)) return { title: name.replace(/ Player Card$/, ''), costField: 'card_cost' };
   if (/cape/i.test(type)) return { title: name.replace(/ Cape$/, ''), costField: 'cape_cost' };
   if (/booster/i.test(type)) return { title: name, costField: 'cost' };
+  if (/stratagem/i.test(type)) return { title: name, costField: 'unlock_cost' };
   return null;
 }
 

@@ -171,7 +171,6 @@ assert.deepEqual(chargeDamage('Charged: 100–200 bolt'), []);
 assert.throws(() => chargeDamage('Charged: 100 bolt<br>200 bolt'), /Conflicting/);
 assert.deepEqual(Object.keys(pageSource.pages).sort(), weapons.map(w => w.en).sort());
 assert.equal(new Set(weapons.map(w => w.id)).size, 111);
-const NO_DATAMINE = new Set(['CE-96 Lasgun', 'CQC-63 Crysknife']);
 assert.deepEqual(count(weapons, 'category'), { primary: 59, secondary: 27, throwable: 25 });
 assert.match(weaponsSource.retrievedAt, /^\d{4}-\d{2}-\d{2}$/);
 assert.equal(weaponsSource.retrievedAt, source.retrievedAt.slice(0, 10));
@@ -227,8 +226,6 @@ for (const weapon of weapons) {
   assert.equal(weapon.code, designation?.[1] ?? null);
   const baseId = slug(designation?.[2] ?? weapon.en);
   assert(weapon.id === baseId || weapon.id.startsWith(`${baseId}-`));
-  // Game 8.0.0 weapons the wiki datamine does not have yet: shown with the game sheet's values (personal-display GAME_VALUES).
-  if (NO_DATAMINE.has(weapon.en)) { assert.equal(weapon.dataKey ?? null, null); continue; }
   assert(typeof weapon.dataKey === 'string' && Object.hasOwn(data.weapons, weapon.dataKey));
   if (weapon.en === 'CQC-73 Entrenchment Tool') {
     assert.equal(weapon.dataKey, 'CQC-72 ENTRENCHMENT TOOL');

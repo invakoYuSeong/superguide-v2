@@ -51,7 +51,7 @@ for (const [id, list] of Object.entries(weaponAttachments)) {
   ok(slots.every((slot, i) => i === 0 || slot >= slots[i - 1]), `${weapon.en}: rows grouped by slot`);
 }
 for (const weapon of PRIMARIES) {
-  // The unreleased Lasgun has a placeholder table without attachment data.
+  // The Lasgun's table on the wiki is a placeholder without attachment data (2026-12-16).
   const onPage = /\{\{\s*Attachments Table\s*\|/.test(weaponPages.pages[weapon.en]?.wikitext ?? '') && weapon.en !== 'CE-96 Lasgun';
   ok(onPage === Boolean(weaponAttachments[weapon.id]), `${weapon.en}: data exactly when the wiki page has the attachments table`);
 }

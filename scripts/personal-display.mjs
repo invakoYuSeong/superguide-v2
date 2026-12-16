@@ -296,22 +296,18 @@ export const MEASURED = {
 // Game sheet supplements for fields the wiki still leaves empty. The Peacemaker, Senator and StA-11
 // now match the game sheet in wiki datamine r144134, so they no longer need overrides.
 export const GAME_VALUES = {
-  // The Shear and Hive have datamined attacks. For the rest use weapons.json and the HF catalog.
-  // Shear: 4 s to overheat with the standard heat sink. Lasgun: a 40 / 10 / AP 4 beam per shot, 55 shots to
-  // overheat, no heat sinks. Hive: a 2-second fuse.
+  // Shear: 4 s to overheat with the standard heat sink. Hive: a 2-second fuse.
   // The game sheet (build 27243501) also gives the warm-up before a beam fires (열.예열.예열_초, 100 charge at 300 a
   // second; user decision 2026-12-12 to use the sheet's warm-ups), where the wiki page names none.
   shear: { dot: { element: 'fire', perSecond: 100, duration: null, raw: null }, heatCapacity: { seconds: 4, shots: null, raw: '4s' }, warmUp: 0.33 },
-  // Its fire rate, 800 a minute (빔.분당_발사), and 55 shots to overheat in 4.12 s (열.과열까지_초) from the game sheet
-  // (build 27243501; user decision 2026-12-12).
-  lasgun: { beams: 1, direct: 40, durable: 10, ap: 4, apAll: [4, 4, 4, 0], demolition: 10, stun: 10, push: 10, delivery: 'beam', unit: '광선 1발', ergonomics: 65, sway: 1,
-    fireModes: ['automatic'], heatCapacity: { seconds: 4.12, shots: 55, raw: '4.12s (55)' }, rpm: 800 },
+  // The Lasgun's 55 shots to overheat in 4.12 s (열.과열까지_초) from the game sheet (build 27243501; user decision
+  // 2026-12-12); the wiki page says 4 s. No heat sinks to carry. Its second datamine attack is the blast of a Personal
+  // Shield it hits, not the gun's own: a tip tells it, not the damage rows.
+  lasgun: { spareMags: null, unit: '광선 1발', variants: [], heatCapacity: { seconds: 4.12, shots: 55, raw: '4.12s (55)' } },
   // The Scythe's warm-up is the game sheet's 0.25 s, not the wiki's 0.3 s (user decision 2026-12-12).
   scythe: { warmUp: 0.25 },
   sickle: { warmUp: 0.33 },
   'double-edge-sickle': { warmUp: 0.33 },
-  // The Crysknife's swing (근접, damage row 580; user decision 2026-12-12): the Saber's numbers.
-  crysknife: { direct: 188, durable: 98, ap: 3, apAll: [3, 0, 0, 0], demolition: 10, stun: 25, push: 30, delivery: 'melee' },
   hive: { fuse: 2, fuseType: 'timed' },
 };
 
@@ -400,7 +396,7 @@ export function playerDetails(weapon, box) {
   if (weapon.id === 'shear') playerNotes.push('적 대응은 급속 방열판 기준입니다. 과열까지 비춘 광선과 그때의 폭발을 합쳐 한 발로 셉니다.');
   else if (weapon.delivery === 'beam' && weapon.damageKind === 'dps') playerNotes.push('표시 피해는 같은 부위에 광선이 1초 동안 닿을 때의 값입니다. 적 대응에서는 처치에 걸리는 시간을 초 단위로 계산합니다.');
   else if (weapon.id === 'trident') playerNotes.push('한 발에 광선 6줄기가 나갑니다. 기본 명중률은 50%로, 같은 부위에 3줄기가 맞는다고 가정합니다.');
-  else if (weapon.id === 'lasgun') playerNotes.push('광선 한 줄기를 한 발로 계산합니다. 출시 전 게임 자료 기준이며 실제 임무에서는 아직 확인하지 못했습니다.');
+  else if (weapon.id === 'lasgun') playerNotes.push('광선 한 줄기를 한 발로 계산합니다.');
   if (weapon.id === 'accelerator-rifle') playerNotes.push('충전해도 피해가 같아 적 대응에서는 한 가지 사격으로 계산합니다.');
   else if (weapon.charge) playerNotes.push('충전 없이 쐈을 때와 완전히 충전했을 때를 따로 계산합니다. 두 피해를 합산하지 않습니다.');
   if (weapon.id === 'double-edge-sickle') playerNotes.push('열에 따라 피해와 관통이 달라집니다. 최고 관통 단계로 바뀌는 시점이 자료마다 달라 처치 탄수 계산은 보류했습니다.');

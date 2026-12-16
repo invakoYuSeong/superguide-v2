@@ -3493,6 +3493,124 @@
     "element_name": "none",
     "statuses": [],
     "element_name_sub": "ballistic"
+   },
+   "BOM-30 STONE BURNER_E_dm": {
+    "dmg": 10000,
+    "dmg2": 10000,
+    "hits_per_second": 0,
+    "ap1": 10,
+    "ap2": 0,
+    "ap3": 0,
+    "ap4": 0,
+    "demo": 60,
+    "stun": 100,
+    "push": 50,
+    "element_name": "none",
+    "Status_Name_1": "RadiationStingBomb",
+    "Status_Value_1": 0.5,
+    "statuses": [
+     "RadiationStingBomb"
+    ],
+    "name": "BOM-30 STONE BURNER_E_dm",
+    "element_name_sub": "explosion"
+   },
+   "CE-96 LASGUN_B_dm": {
+    "dmg": 40,
+    "dmg2": 10,
+    "hits_per_second": 0,
+    "ap1": 4,
+    "ap2": 4,
+    "ap3": 4,
+    "ap4": 0,
+    "demo": 10,
+    "stun": 10,
+    "push": 10,
+    "element_name": "none",
+    "statuses": [],
+    "element_name_sub": "beam"
+   },
+   "CQC-63 CRYSKNIFE_dm": {
+    "dmg": 188,
+    "dmg2": 98,
+    "hits_per_second": 0,
+    "ap1": 3,
+    "ap2": 0,
+    "ap3": 0,
+    "ap4": 0,
+    "demo": 10,
+    "stun": 25,
+    "push": 30,
+    "element_name": "none",
+    "Status_Name_1": "Gas",
+    "Status_Value_1": 100,
+    "Status_Name_2": "Gas_Confusion",
+    "Status_Value_2": 100,
+    "statuses": [
+     "Gas",
+     "Gas_Confusion"
+    ],
+    "name": "CQC-63 CRYSKNIFE_dm",
+    "element_name_sub": "melee"
+   },
+   "DI-2_P1_dm": {
+    "dmg": 1000,
+    "dmg2": 1000,
+    "hits_per_second": 0,
+    "ap1": 6,
+    "ap2": 6,
+    "ap3": 6,
+    "ap4": 0,
+    "demo": 30,
+    "stun": 40,
+    "push": 25,
+    "element_name": "none",
+    "statuses": [],
+    "element_name_sub": "ballistic"
+   },
+   "DI-2_P_IE_dm": {
+    "dmg": 150,
+    "dmg2": 150,
+    "hits_per_second": 0,
+    "ap1": 3,
+    "ap2": 0,
+    "ap3": 0,
+    "ap4": 0,
+    "demo": 30,
+    "stun": 40,
+    "push": 40,
+    "element_name": "none",
+    "statuses": [],
+    "name": "DI-2_P_IE_dm",
+    "element_name_sub": "explosion"
+   },
+   "DI-2_P_dm": {
+    "dmg": 1000,
+    "dmg2": 1000,
+    "hits_per_second": 0,
+    "ap1": 6,
+    "ap2": 6,
+    "ap3": 6,
+    "ap4": 0,
+    "demo": 30,
+    "stun": 40,
+    "push": 25,
+    "element_name": "none",
+    "statuses": [],
+    "element_name_sub": "ballistic"
+   },
+   "PERSONAL SHIELD_E_dm": {
+    "dmg": 1000,
+    "dmg2": 1000,
+    "ap1": 6,
+    "ap2": 6,
+    "ap3": 6,
+    "ap4": 6,
+    "demo": 40,
+    "stun": 50,
+    "push": 20,
+    "element_name": "none",
+    "statuses": [],
+    "element_name_sub": "explosion"
    }
   },
   "explosion": {
@@ -4229,6 +4347,36 @@
     "shrapnel": "AC-8_P2",
     "shrapnel_count": 35,
     "name": "TM-1 LURE MINE E"
+   },
+   "BOM-30 STONE BURNER_E": {
+    "damage_id": "BOM-30 STONE BURNER_E_dm",
+    "r1": 40,
+    "r2": 40,
+    "r3": 75,
+    "aoe_duration": 11.5,
+    "is_huge": 1,
+    "noise": "huge_explosion_hellbomb",
+    "name": "BOM-30 STONE BURNER E"
+   },
+   "DI-2_P_IE": {
+    "damage_id": "DI-2_P_IE_dm",
+    "r1": 1.5,
+    "r2": 3,
+    "r3": 6,
+    "aoe_duration": 0,
+    "is_huge": 0,
+    "noise": "medium_explosion_vehicle",
+    "name": "DI-2 P IE"
+   },
+   "PERSONAL SHIELD_E": {
+    "damage_id": "PERSONAL SHIELD_E_dm",
+    "r1": 2,
+    "r2": 12,
+    "r3": 25,
+    "aoe_duration": 0,
+    "is_huge": 0,
+    "noise": "large_explosion_orbital",
+    "name": "PERSONAL SHIELD E"
    }
   },
   "projectile": {
@@ -5904,6 +6052,42 @@
     "pen_slow": 0.25,
     "drag": 0.600000024,
     "name": "VG-70 P"
+   },
+   "DI-2_P": {
+    "damage_id": "DI-2_P_dm",
+    "caliber": 66,
+    "pellets": 1,
+    "velocity": 150,
+    "mass": 800,
+    "gravity": 0,
+    "lifetime": 12,
+    "life_time_randomness": 0,
+    "pen_slow": 0.850000024,
+    "drag": 0,
+    "explode_angle": 60,
+    "explode_proximity": 0,
+    "explosion_delay": 0,
+    "arming_distance": 0,
+    "explode_on_impact_id": "DI-2_P_IE",
+    "name": "DI-2 P"
+   },
+   "DI-2_P1": {
+    "damage_id": "DI-2_P1_dm",
+    "caliber": 66,
+    "pellets": 1,
+    "velocity": 150,
+    "mass": 800,
+    "gravity": 0,
+    "lifetime": 12,
+    "life_time_randomness": 0,
+    "pen_slow": 0.850000024,
+    "drag": 0,
+    "explode_angle": 60,
+    "explode_proximity": 0,
+    "explosion_delay": 0,
+    "arming_distance": 0,
+    "explode_on_impact_id": "DI-2_P_IE",
+    "name": "DI-2 P1"
    }
   },
   "beam": {
@@ -5956,6 +6140,14 @@
     "falloff": 1,
     "radius": 0,
     "name": "LAS-98 LASER CANNON B"
+   },
+   "CE-96 LASGUN_B": {
+    "damage_id": "CE-96 LASGUN_B_dm",
+    "range": 1000,
+    "falloff_reverse_start": 0,
+    "falloff": 1,
+    "radius": 0,
+    "name": "CE-96 LASGUN B"
    }
   },
   "arc": {
@@ -13746,8 +13938,205 @@
       "level": 1
      }
     ]
+   },
+   "BOM-30 STONE BURNER": {
+    "id": "BOM-30",
+    "name": "BOM-30 STONE BURNER",
+    "attacks": [
+     {
+      "type": "explosion",
+      "name": "BOM-30 STONE BURNER_E",
+      "parent": "BOM-30 STONE BURNER",
+      "level": 1
+     },
+     {
+      "type": "status",
+      "name": "RadiationStingBomb",
+      "parent": "BOM-30 STONE BURNER_E",
+      "level": 2
+     }
+    ]
+   },
+   "CE-96 LASGUN": {
+    "id": "CE-96",
+    "name": "CE-96 LASGUN",
+    "drift": {
+     "x": 2,
+     "y": 2
+    },
+    "climb": {
+     "x": 1,
+     "y": 2
+    },
+    "spread": {
+     "x": 15,
+     "y": 15
+    },
+    "spread_mods": {
+     "x": 1,
+     "y": 1
+    },
+    "sway": 1,
+    "ergonomics": 65,
+    "noise": "weapon_medium",
+    "barrels": 1,
+    "fire_modes": [
+     "automatic",
+     "none"
+    ],
+    "roundtype": "heat",
+    "magstart": 0,
+    "mags": 0,
+    "supply": 6,
+    "heatdata": {
+     "overheat_temp": 330,
+     "heat_per_shot": 6,
+     "heat_per_second": 0,
+     "heat_loss_per_second": 82.5,
+     "heat_loss_per_second_cold": 123.75,
+     "heat_loss_per_second_hot": 61.875,
+     "heat_loss_overheat": 33,
+     "heat_loss_overheat_cold": 49.5,
+     "heat_loss_overheat_hot": 24.75,
+     "charge_time": 0.01,
+     "needs_reload": 0
+    },
+    "beam_fire_rate": 800,
+    "beams": 1,
+    "attacks": [
+     {
+      "type": "beam",
+      "name": "CE-96 LASGUN_B",
+      "parent": "CE-96 LASGUN",
+      "level": 1
+     },
+     {
+      "type": "explosion",
+      "name": "PERSONAL SHIELD_E",
+      "parent": "CE-96 LASGUN_B",
+      "level": 2
+     }
+    ]
+   },
+   "CQC-63 CRYSKNIFE": {
+    "id": "CQC-63",
+    "name": "CQC-63 CRYSKNIFE",
+    "drift": {
+     "x": 2.5,
+     "y": 10
+    },
+    "climb": {
+     "x": 2.5,
+     "y": 10
+    },
+    "spread": {
+     "x": 10,
+     "y": 10
+    },
+    "spread_mods": {
+     "x": 1,
+     "y": 1
+    },
+    "sway": 1,
+    "ergonomics": 65,
+    "noise": "none",
+    "barrels": 0,
+    "fire_modes": [
+     "automatic",
+     "none"
+    ],
+    "stamina_cost": 0.0299999993,
+    "attacks": [
+     {
+      "type": "damage",
+      "name": "CQC-63 CRYSKNIFE_dm",
+      "parent": "CQC-63 CRYSKNIFE",
+      "level": 1
+     }
+    ]
+   },
+   "DI-2 SHIELD PIERCER": {
+    "id": "DI-2",
+    "name": "DI-2 SHIELD PIERCER",
+    "drift": {
+     "x": 60,
+     "y": 60
+    },
+    "climb": {
+     "x": 50,
+     "y": 240
+    },
+    "spread": {
+     "x": 4,
+     "y": 4
+    },
+    "spread_mods": {
+     "x": 1,
+     "y": 1
+    },
+    "sway": 1,
+    "ergonomics": 35,
+    "noise": "small_explosion_frag",
+    "barrels": 1,
+    "fire_modes": [
+     "single",
+     "none"
+    ],
+    "roundtype": "rounds",
+    "cap": 3,
+    "roundsstart": 9,
+    "rounds": 12,
+    "capplus": 0,
+    "roundsupply": 6,
+    "rpm": 100,
+    "attacks": [
+     {
+      "type": "projectile",
+      "name": "DI-2_P",
+      "parent": "DI-2 SHIELD PIERCER",
+      "level": 1
+     },
+     {
+      "type": "projectile",
+      "name": "DI-2_P1",
+      "parent": "DI-2 SHIELD PIERCER",
+      "level": 1
+     },
+     {
+      "type": "explosion",
+      "name": "DI-2_P_IE",
+      "parent": "DI-2_P",
+      "level": 2
+     }
+    ]
    }
   },
   "wep_version": "01.008.001"
- }
+ },
+ "picked": [
+  {
+   "weapon": "CE-96 LASGUN",
+   "revision": 144742,
+   "revisionTimestamp": "2026-12-15T15:20:50Z",
+   "retrievedAt": "2026-12-16"
+  },
+  {
+   "weapon": "CQC-63 CRYSKNIFE",
+   "revision": 144742,
+   "revisionTimestamp": "2026-12-15T15:20:50Z",
+   "retrievedAt": "2026-12-16"
+  },
+  {
+   "weapon": "DI-2 SHIELD PIERCER",
+   "revision": 144742,
+   "revisionTimestamp": "2026-12-15T15:20:50Z",
+   "retrievedAt": "2026-12-16"
+  },
+  {
+   "weapon": "BOM-30 STONE BURNER",
+   "revision": 144742,
+   "revisionTimestamp": "2026-12-15T15:20:50Z",
+   "retrievedAt": "2026-12-16"
+  }
+ ]
 }
