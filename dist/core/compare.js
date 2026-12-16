@@ -5,6 +5,7 @@ import { weaponProfiles, unsupportedWeapons } from '../data/support-profiles.js'
 import { solveMatchup, withHitAssumption, isFatal, spearCannotLock } from './combat.js';
 import { solveAccumulation } from './accumulate.js';
 import { assumptionSummary } from './explain.js';
+import { reachAt, reachText } from './reach.js';
 import { L } from './i18n.js';
 
 const personalById = new Map(personalWeapons.map(weapon => [weapon.id, weapon]));
@@ -109,6 +110,8 @@ export function compareAttacks(enemy, entries = [], options = {}) {
     if (!rawMode || rawMode.unsupported || !resolved.profile) return { ...base, reason: base.reason || L('선택한 발사 모드를 찾을 수 없습니다.', 'The selected firing mode was not found.') };
     if (!enemy?.parts?.length || !enemy.main) return { ...base, reason: L('적의 부위·본체 수치가 없어 계산하지 못합니다.', 'No part or main values for this enemy, so it cannot be calculated.') };
     if (options.partId && !(enemy.parts || []).some(part => part.id === options.partId)) return { ...base, status: 'none', reason: L('선택한 부위를 찾을 수 없습니다.', 'The selected part was not found.') };
+    const reach = reachAt(weaponId, rawMode, options.distance);
+    if (!reach.ok) return { ...base, status: 'far', reason: reachText(reach) };
     if (spearCannotLock(enemy, rawMode)) return { ...base, reason: L('이 적은 해당 유도 무기의 확인된 락온 대상이 아닙니다.', 'This enemy is not a verified lock-on target for this guided weapon.') };
     const requested = options.assume?.[`${weaponId}:${rawMode.id}`] || options.assume || {};
     const defaulted = (requested.hitCount == null || requested.hitCount === '') && Number.isFinite(rawMode.hitCondition?.default);
