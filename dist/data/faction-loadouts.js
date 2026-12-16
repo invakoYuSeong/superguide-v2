@@ -137,8 +137,7 @@ export const factionLoadouts = {
     pick('autocannon', 'jetpack', '옆·뒤 제트팩 · 보일 때 직격', '제트팩이 보이면 직접 맞힙니다. 제트 헐크처럼 정면 폭발만으로 제트팩 명중을 가정하지 않습니다.'),
     pick('heavy-machine-gun', 'chest-armor', '몸통 연사 · 반동 관리', '넓은 몸통에 연사하지만 비행 표적을 따라가며 반동을 제어해야 합니다. 정지 재장전도 필요합니다.'),
   ],
-  // The transports (user request 2026-12-16). Only weapons whose count is the same without the blast position routes: those
-  // leave out a part's extra health that never goes down (the Warp Ship's beamer, 1,000 + 1,500).
+  // The transports (user request 2026-12-16).
   'dropship': [
     pick('recoilless', 'thruster', '추진기 한 발 · 정지 재장전', '추진기 하나를 정확히 맞히세요. 탄약 배낭이 필요하고 재장전할 때 멈춰야 하니, 날아오는 방향을 보고 미리 자리를 잡으세요.'),
     pick('quasar', 'thruster', '추진기 한 발 · 충전 대기', '탄약 보급이 필요 없습니다. 날아오는 동안 미리 충전해 추진기 하나를 맞히고, 다음 발까지는 냉각을 기다려야 합니다.'),
