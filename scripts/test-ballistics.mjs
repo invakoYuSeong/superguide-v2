@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { ballisticsOutput } from './build-ballistics.mjs';
 import { projectileBallistics } from '../dist/data/ballistics.js';
-import { dragOf, falloffAt, falloffThrough, distanceAt, trajectory, ballisticsOf, speedAt, timeAt, arcAt, farthestArc, GAME_GRAVITY, MUZZLE_HEIGHT } from '../dist/core/ballistics.js';
+import { dragOf, falloffAt, falloffThrough, distanceAt, trajectory, ballisticsOf, speedAt, timeAt, arcAt, arcTo, farthestArc, GAME_GRAVITY, MUZZLE_HEIGHT } from '../dist/core/ballistics.js';
 import { num } from '../dist/core/explain.js';
 import { hitDamage, solveMatchup, passCost, apAfterPass } from '../dist/core/combat.js';
 import { compareAttacks } from '../dist/core/compare.js';
@@ -157,6 +157,13 @@ const linked = modes.filter(mode => mode.record).length;
   const grenade = farthestArc(projectileBallistics['GL-21_P']);
   check(grenade.deg === 30 && Math.round(grenade.range) === 111, `40 mm grenade farthest at 30 degrees, 111 m (${grenade.deg}, ${grenade.range})`);
   check(arcAt(projectileBallistics['R-36_P'], 30) === null, 'the Eruptor round ends in the air');
+  // The shot that passes a height at a distance: level ground as arcAt lands, as steep down as up without drag, straight
+  // without gravity, none past the farthest range.
+  const to = arcTo(plain, 100, 0);
+  near(arcAt(plain, to.angle).range, 100, 0.5, 'arcTo lands at 100 m');
+  near(to.fall, to.angle, 0.2, 'no drag: it comes down as steeply as it went up');
+  check(arcTo(projectileBallistics['GL-21_P'], 100, 0).fall > 2 * arcTo(projectileBallistics['GL-21_P'], 100, 0).angle && arcTo(projectileBallistics['GL-21_P'], 150, 0) === null, 'a 40 mm grenade comes down steeper than it went up, and not at 150 m');
+  near(arcTo({ ...plain, gravity: 0 }, 10, 10).fall, -45, 1e-9, 'no gravity: straight up the line');
   // The standing weapon height is the trigger hand of the aiming pose (2026-12-16); from it the shot lands
   // farther than back at muzzle height.
   const sheet = JSON.parse(await readFile(new URL('../db/source/game_sheets/system.json', import.meta.url), 'utf8')).헬다이버_조작.관절_높이_m;

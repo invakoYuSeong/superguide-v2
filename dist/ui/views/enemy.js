@@ -639,7 +639,7 @@ function matchupSection(enemy, entries) {
     ${wikiReferenceBlock(reference, unitOf(mode, reference?.hits).unit)}
     ${mode && !mode.unsupported ? html`<div class="parts">${matchup.rows.map(row => partCard(row, enemy, mode, row === matchup.best))}</div>` : ''}
     ${rangeTableBlock(enemy, mode, weapon.id)}
-    ${blastSimBlock(enemy, mode)}
+    ${blastSimBlock(enemy, weapon, mode)}
     <p class="sources">${profile?.extraSource ? external(profile.extraSource, L('광선 세부 수치', 'Beam details')) : ''} ${external(damageSource, L('피해 계산 규칙', 'Damage rules'))}</p>
   </section>`;
 }
@@ -684,7 +684,7 @@ function rangeTableBlock(enemy, mode, weaponId) {
 // seconds, nor arcs, pellets and bomblets, counted by hit assumptions).
 const blastIds = new Set(blastZoneIds);
 const loadBlastSim = () => import('../blast-sim.js').catch(console.error);
-function blastSimBlock(enemy, mode) {
+function blastSimBlock(enemy, weapon, mode) {
   if (!mode || mode.unsupported || !blastIds.has(enemy.id)) return '';
   const blasts = explosionsOf(mode).filter(b => b.radius > 0 && b.durable > 0).map(b => ({ standard: b.standard, durable: b.durable, ap: b.ap, innerRadius: b.innerRadius ?? 0, radius: b.radius }));
   // The round's own hit too (user request 2026-11-30: the simulation counts the direct hit, renamed for it); not for a
@@ -695,9 +695,12 @@ function blastSimBlock(enemy, mode) {
   const distance = rangeFor(mode), own = againstEnemy(enemy, mode);
   const direct = !mode.hitCondition && (mode.standard > 0 || mode.durable > 0) ? { standard: own.standard || 0, durable: own.durable || 0, ap: mode.ap || 0, record: mode.record, through: passesThrough(mode) } : null;
   if (!blasts.length && !(direct && !mode.beam && !mode.stream && !mode.events)) return '';
+  // For the Helldiver and the shot's way in the 3D view: the picked distance (0 where it does not get there) and the
+  // round's flight record; none for a guided round, whose way in is not known.
+  const range = reachAt(weapon.id, mode, state.distance).ok ? state.distance : 0, flight = mode.delivery !== 'guided' && ballisticsOf(mode) ? mode.record : '';
   if (state.blastSimOpen) loadBlastSim();
   return html`<details class="block disclosure blast-sim-block" data-blast-sim ${state.blastSimOpen ? raw('open') : ''}><summary><h3>${L('적 대응 시뮬레이션', 'Matchup simulation')}</h3></summary>
-    <blast-sim data-enemy="${enemy.id}" data-blasts="${JSON.stringify(blasts)}" data-direct="${JSON.stringify(direct)}" data-distance="${distance}" data-falls="${fallsWithRange(mode) && hitsDirect(mode) ? 1 : ''}"></blast-sim></details>`;
+    <blast-sim data-enemy="${enemy.id}" data-blasts="${JSON.stringify(blasts)}" data-direct="${JSON.stringify(direct)}" data-distance="${distance}" data-range="${range}" data-flight="${flight}" data-falls="${fallsWithRange(mode) && hitsDirect(mode) ? 1 : ''}"></blast-sim></details>`;
 }
 
 // --- Comparison: the same enemy (and optionally the same part) for up to three weapons ---

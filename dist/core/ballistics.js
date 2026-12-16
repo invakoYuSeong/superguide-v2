@@ -91,6 +91,37 @@ export function arcAt(b, deg, height = 0) {
   return null;
 }
 
+// The lowest shot that passes `rise` metres above (or below) the muzzle `distance` metres out: { angle, fall }, both in
+// degrees, fall: how steeply it comes down there (negative: still climbing). null when none gets there.
+const ARC_TO = new Map();
+export function arcTo(b, distance, rise) {
+  const line = Math.atan2(rise, distance) * 180 / Math.PI;
+  if (!(b.gravity > 0)) return { angle: line, fall: -line };
+  const key = `${b.velocity}|${dragOf(b)}|${b.gravity}|${distance}|${rise.toFixed(1)}`;
+  if (ARC_TO.has(key)) return ARC_TO.get(key);
+  const d = dragOf(b), g = GAME_GRAVITY * b.gravity, dt = Math.min(0.002, 0.5 / b.velocity);
+  const at = deg => {
+    const a = deg * Math.PI / 180;
+    let vx = b.velocity * Math.cos(a), vy = b.velocity * Math.sin(a), x = 0, y = 0;
+    for (let t = 0; x < distance; t += dt) {
+      if (t > 30 || vx < 0.5) return { y: -Infinity };
+      const speed = Math.hypot(vx, vy);
+      vx -= d * speed * vx * dt; vy -= (d * speed * vy + g) * dt;
+      x += vx * dt; y += vy * dt;
+    }
+    return { y, fall: Math.atan2(-vy, vx) * 180 / Math.PI };
+  };
+  let low = line, high = line;
+  while (at(high).y < rise && high < 75) { low = high; high += 1; }
+  let out = null;
+  if (high < 75) {
+    for (let i = 0; i < 12; i++) { const mid = (low + high) / 2; if (at(mid).y < rise) low = mid; else high = mid; }
+    out = { angle: high, fall: at(high).fall };
+  }
+  ARC_TO.set(key, out);
+  return out;
+}
+
 // The whole-degree angle (1-60) that throws it farthest, with its arc.
 export function farthestArc(b, height = 0) {
   let best = null;
