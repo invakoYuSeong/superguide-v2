@@ -13,7 +13,3 @@ export const supportProjectileRecords = {
   'airburst-launcher': { flak: 'RL-77_P', cluster: 'RL-77_P2' }, wasp: { submunitions: 'StA-X3_P1' }, speargun: { direct: 'S-11_P' },
   'shield-piercer': { standard: 'DI-2_P' },
 };
-
-// Modes whose shot keeps its speed in flight (rocket-propelled), so range does not reduce its
-// damage even though its record has drag (user decision 2026-11-23: the Leveller).
-export const propelledModes = { leveller: ['standard'] };

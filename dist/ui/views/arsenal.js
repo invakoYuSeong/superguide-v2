@@ -13,7 +13,7 @@ import { strikeSimBlock } from '../strike-sim.js';
 import { modeIcon } from '../mode-icons.js';
 import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { stratagemRanges, stratagemTurrets } from '../../data/game-catalog.js';
-import { supportProjectileRecords, propelledModes } from '../../data/support-records.js';
+import { supportProjectileRecords } from '../../data/support-records.js';
 // Count units the English edition leaves out ('4 uses' reads as '4'); seconds become 's'.
 const UNIT_EN = { '발': '', '회': '', '개': '', '초': 's' };
 // Emplacements' rounds for the detailed stats only (user request 2026-11-26), not for the combat range falloff: the
@@ -784,7 +784,7 @@ export function stratagemDetail(item, { demolition = false, force = null, header
   const chargeRecords = charge ? Object.values(supportProjectileRecords[item.id] || {}) : [];
   const ballistics = chargeRecords.length > 1
     ? raw(rangeGrid(...[chargeRecords[0], chargeRecords.at(-1)].map(record => String(ballisticsBlock([{ label: '', record }], expanded, recoilStats(`arsenal/${item.id}`))))))
-    : ballisticsBlock(Object.entries(supportProjectileRecords[item.id] ?? DETAIL_RECORDS[item.id] ?? {}).map(([modeId, record]) => ({ label: T(item.variants?.find(v => v.id === modeId)?.name) ?? MODE_LABELS[modeId] ?? item.name, record, propelled: propelledModes[item.id]?.includes(modeId) })), expanded, recoilStats(`arsenal/${item.id}`));
+    : ballisticsBlock(Object.entries(supportProjectileRecords[item.id] ?? DETAIL_RECORDS[item.id] ?? {}).map(([modeId, record]) => ({ label: T(item.variants?.find(v => v.id === modeId)?.name) ?? MODE_LABELS[modeId] ?? item.name, record })), expanded, recoilStats(`arsenal/${item.id}`));
   const recoilSim = recoilSimBlock(`arsenal/${item.id}`, expanded);
   // Orbital and Eagle strikes: where and when the shells or bombs land, after the blast radius (strike-sim.js).
   const strikeSim = strikeSimBlock(item.id, expanded);

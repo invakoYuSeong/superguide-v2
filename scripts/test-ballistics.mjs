@@ -121,10 +121,10 @@ check(far.direct === Math.floor(90 * falloffAt(projectileBallistics['AR-23_P'], 
 check(far.explosion === 100, 'explosions do not fall off with range');
 check(hitDamage({ ...shot, record: undefined }, part, part, { distance: 100 }).direct === 90, 'no record, no falloff');
 
-// A rocket-propelled shot (the Leveller) keeps its damage over range although its record has drag.
+// The Leveller's rocket slows down by its record's drag, its direct hit with it: 682 of 1,000 in the
+// game at 100.6 m and 2.9 m down, where the straight path here, without the speed the fall adds, gives 659.
 const leveller = weaponProfiles.leveller.modes[0];
-check(leveller.propelled && dragOf(ballisticsOf(leveller)) > 0, 'the Leveller record has drag but is marked propelled');
-check(hitDamage(leveller, part, part, { distance: 150 }).direct === leveller.standard, 'the Leveller does not fall off with range');
+near(leveller.standard * falloffAt(ballisticsOf(leveller), 100.6), 682, 682 * 0.04, 'the Leveller falls off with range');
 
 // Every record a combat mode names is in the table; fragments never carry one.
 const modes = [...Object.values(personalProfiles), ...Object.values(weaponProfiles)].flatMap(profile => profile.modes);

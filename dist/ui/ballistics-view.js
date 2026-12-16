@@ -30,17 +30,15 @@ const DROP_TIP = L('낙차는 중력 9.82m/s²에 중력 배율을 곱하고 항
 
 // Cache computed projectile curves so switching panel <-> fullscreen never re-integrates trajectories.
 const FLIGHT_CACHE = new Map();
-function computeFlight(recordId, propelled) {
-  const key = propelled ? `${recordId}|p` : recordId;
-  let cached = FLIGHT_CACHE.get(key);
+function computeFlight(recordId) {
+  let cached = FLIGHT_CACHE.get(recordId);
   if (cached) return cached;
-  const record = projectileBallistics[recordId];
-  const b = propelled ? { ...record, drag: 0 } : record;
+  const b = projectileBallistics[recordId];
   const drag = dragOf(b);
   const { points, endX } = trajectory(b, MAX);
   const at = x => (points[x]?.x === x ? points[x] : points.find(p => p.x === x));
   // A distance the flight never reaches (a short lifetime) is judged by where it ends: the curve just stops there.
-  const ranges = record.thrown ? RANGES : RANGES.filter(x => x >= MIN_FIRED);
+  const ranges = b.thrown ? RANGES : RANGES.filter(x => x >= MIN_FIRED);
   let max = ranges.find(x => (at(x) ?? points.at(-1)).drop <= DROP_LIMIT) ?? ranges.at(-1);
   // A shot whose lifetime ends it short of that range (the Epoch at 148 m) is drawn only as far as it flies, the axis
   // rounded up to 10 m (5 m under 10 m) (user request 2026-11-26).
@@ -64,8 +62,8 @@ function computeFlight(recordId, propelled) {
   // before its end, then the last whole metre it reaches.
   const marks = ends ? [...MARKS[[...RANGES].reverse().find(r => r >= max)].filter(x => x < Math.floor(endX)), Math.floor(endX)] : MARKS[max];
   const markFalloff = marks.map(x => Math.round(falloffAt(b, x) * 100));
-  cached = { record, b, drag, at, endX, damage, drop, dropTop, marks, markFalloff, max, step };
-  FLIGHT_CACHE.set(key, cached);
+  cached = { b, drag, at, endX, damage, drop, dropTop, marks, markFalloff, max, step };
+  FLIGHT_CACHE.set(recordId, cached);
   return cached;
 }
 
@@ -84,8 +82,6 @@ function chart(title, points, { top, bottom, ticks, label, max = MAX, step = 2, 
     </svg></figure>`;
 }
 
-// A rocket-propelled shot keeps its speed: no drag in the damage and drop math (its datamine drag
-// is still listed).
 // extra: cells appended at the end of the record's grid (the weapon's recoil, with the other numbers).
 // Self-propelled shots that speed up in flight, straight and without drop, so the record's one speed does not describe
 // them (the Missile Pistol's 1 m/s for 3 s would end it at 3 m): no charts or table, their flight in the game instead
@@ -143,9 +139,9 @@ function arcTable(b) {
   </table></div>`;
 }
 
-function recordBlock(label, recordId, propelled, extra = '') {
+function recordBlock(label, recordId, extra = '') {
   if (SELF_PROPELLED[recordId]) return selfPropelledBlock(label, recordId, extra);
-  const { record, b, drag, at, endX, damage, drop, dropTop, marks, markFalloff, max, step } = computeFlight(recordId, propelled);
+  const { b, drag, at, endX, damage, drop, dropTop, marks, markFalloff, max, step } = computeFlight(recordId);
   const cell = (name, value, unit, caption) => html`<div><dt>${name}</dt><dd>${value}${unit ? html`<small>${unit}</small>` : ''}</dd>${caption ? html`<div class="caption">${caption}</div>` : ''}</div>`;
   const ap = b.ap?.some(v => v != null) ? `AP ${b.ap.map(v => num(v)).join(' / ')}` : '—';
   // A drop that rounds to zero shows as 0, not -0 (a shot that rises a hair at first).
@@ -156,13 +152,12 @@ function recordBlock(label, recordId, propelled, extra = '') {
       ${cell(L('탄속', 'Muzzle velocity'), num(b.velocity), 'm/s')}
       ${cell(L('질량', 'Mass'), num(b.mass), 'g')}
       ${cell(L('구경', 'Caliber'), num(b.caliber), 'mm')}
-      ${cell(L('항력계수', 'Drag coefficient'), num(record.drag), '', propelled ? L('로켓 추진으로 속도가 유지되어 계산에서 뺌', 'Left out: rocket propulsion keeps its speed') : L('클수록 빨리 느려짐', 'Higher slows it sooner'))}
+      ${cell(L('항력계수', 'Drag coefficient'), num(b.drag), '', L('클수록 빨리 느려짐', 'Higher slows it sooner'))}
       ${cell(L('중력 배율', 'Gravity multiplier'), num(b.gravity), '×', b.gravity ? L('클수록 많이 떨어짐', 'Higher drops more') : L('떨어지지 않고 곧게 날아감', 'Flies straight, no drop'))}
       ${cell(L('탄 수명', 'Lifetime'), b.lifetime ? num(b.lifetime) : L('제한 없음', 'No limit'), b.lifetime ? L('초', 's') : '', endX != null ? L(`약 ${num(Math.round(endX))}m에서 사라짐`, `Gone at about ${num(Math.round(endX))} m`) : THERMITE_ON_EXPIRY.has(recordId) ? L('탄 수명이 끝나면 테르밋 효과 발동', 'Sets off its thermite when the lifetime runs out')
         : b.lifetime ? L(`약 ${num(lifeReach(b))}m까지 날아감`, `Flies about ${num(lifeReach(b))} m`) : '')}
       ${cell(L('각도별 관통', 'Penetration by angle'), ap, '', L('25° 미만 · 26~60° · 61~80° · 81~90°', 'Under 25° · 26-60° · 61-80° · 81-90°'))}
       ${b.slow == null || b.bursts ? '' : cell(L('과관통 감속', 'Slowed by a pass-through'), num(Math.round(b.slow * 100)), '%', b.slow >= 1 ? L('뚫으면 멈춤', 'Stops when it passes')
-        : propelled ? L('대상을 뚫을 때 잃는 속도', 'Speed lost passing through a target')
         : L(`뚫고 나간 뒤 피해 ${num(Math.round(falloffThrough(b) * 100))}%`, `${num(Math.round(falloffThrough(b) * 100))}% damage after the pass`))}
       ${extra}
     </dl>
@@ -178,7 +173,7 @@ function recordBlock(label, recordId, propelled, extra = '') {
         <td>${p ? `${num(round(timeAt(b, x), 0.01))}${L('초', 's')}` : '—'}</td>
         <td>${p ? `${num(Math.round(speedAt(b, x)))}m/s` : '—'}</td></tr>`; })}</tbody>
     </table></div>
-    ${LOBBED.has(recordId) && !propelled ? arcTable(b) : ''}
+    ${LOBBED.has(recordId) ? arcTable(b) : ''}
   </div>`;
 }
 
@@ -193,12 +188,12 @@ export function ballisticsBlock(entries, expanded = false, recoil = []) {
   // A record whose flight numbers and penetration match one already listed adds nothing (the Missile Pistol's and the
   // Warrant's second projectile record), so it is shown once (user request 2026-11-26).
   const seen = new Set();
-  const flightKey = e => `${JSON.stringify(projectileBallistics[e.record])}|${e.propelled ? 'p' : ''}`;
+  const flightKey = e => JSON.stringify(projectileBallistics[e.record]);
   const list = entries.filter(e => e.record && projectileBallistics[e.record]?.velocity > 0 && !seen.has(flightKey(e)) && seen.add(flightKey(e)));
   if (list.length) wireBallisticCharts();
   const recoilCell = c => html`<div><dt>${c.label}</dt><dd>${c.text}${c.unit ? html`<small>${c.unit}</small>` : ''}</dd>${c.caption ? html`<div class="caption">${c.caption}</div>` : ''}</div>`;
   if (!list.length && !recoil.length) return '';
-  const content = html`${list.map((e, i) => recordBlock(list.length > 1 ? e.label : '', e.record, e.propelled, i === 0 ? recoil.map(recoilCell) : ''))}
+  const content = html`${list.map((e, i) => recordBlock(list.length > 1 ? e.label : '', e.record, i === 0 ? recoil.map(recoilCell) : ''))}
     ${recoil.length && !list.length ? html`<div class="ballistic"><dl class="detail-grid">${recoil.map(recoilCell)}</dl></div>` : ''}
   `;
   return detailDisclosure(L('세부 수치', 'Detailed stats'), content, { className: 'ballistic-block', expanded });

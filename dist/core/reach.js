@@ -39,9 +39,9 @@ function lowestArc(b, distance, record) {
   return { angle: high, time: arcAt(far, high).time };
 }
 function roundReach(attack, distance) {
-  const shot = `${attack.record}|${attack.propelled ? 'p' : ''}`, key = `${shot}|${distance}`;
+  const shot = attack.record, key = `${shot}|${distance}`;
   if (cache.has(key)) return cache.get(key);
-  const record = ballisticsOf(attack), b = attack.propelled ? { ...record, drag: 0 } : record, near = lowestArc(b, distance - BODY, shot), arc = near && (lowestArc(b, distance, shot) ?? near);
+  const b = ballisticsOf(attack), near = lowestArc(b, distance - BODY, shot), arc = near && (lowestArc(b, distance, shot) ?? near);
   let out;
   if (!arc) out = { ok: false, why: 'drop', max: Math.round(farOf(b, shot).range) };
   else if (b.lifetime > 0 && near.time > b.lifetime) {

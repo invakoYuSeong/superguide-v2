@@ -1,6 +1,6 @@
 // Support weapon combat profiles (kept apart from combat-data.js so demolition
 // and compare modules do not download all 90 enemy anatomy entries).
-import { supportProjectileRecords, propelledModes } from './support-records.js';
+import { supportProjectileRecords } from './support-records.js';
 import { support } from './data-support.js';
 const wiki = page => `https://helldivers.wiki.gg/wiki/${page}`;
 
@@ -175,9 +175,6 @@ export const weaponProfiles = {
 // Each support mode's own projectile record (support-records.js), for range falloff.
 for (const [id, modes] of Object.entries(supportProjectileRecords)) {
   for (const [modeId, record] of Object.entries(modes)) weaponProfiles[id].modes.find(mode => mode.id === modeId).record = record;
-}
-for (const [id, modeIds] of Object.entries(propelledModes)) {
-  for (const modeId of modeIds) weaponProfiles[id].modes.find(mode => mode.id === modeId).propelled = true;
 }
 // Blast radii a mode above leaves out, from the stratagem data (data-support.js, the wiki infobox; the game data sheet
 // gives the same: the Recoilless HEAT 1.5 / 3 m, HE 3 / 7.5 m, Autocannon APHET 2 / 4 m, Expendable Anti-Tank and
