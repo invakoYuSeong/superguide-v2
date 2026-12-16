@@ -222,13 +222,24 @@ export function blastAt(enemy, attack, p, { skipCond = false, behind = null, dis
   };
   // Blasts in the same spot, one after another, as combat.js counts impacts: a zone with the cap (overflowCap) passes
   // on only what it has left to take (combat.js passOn; cap: its health and bleed health, none without it) and takes damage until its health and bleed health (con) are gone, then is
-  // destroyed. What ends it, as the matchup counts (FATAL kill, bleed, down): a zone that kills at 0 health, one that
+  // destroyed. What ends it, as the matchup counts (FATAL kill, bleed, down): a zone that kills once its health and the
+  // extra health that never goes down (con, where it does not bleed) are gone, as combat.js partPool counts it (user
+  // decision 2026-12-16: the Warp Ship's beamer is 1,000 + 1,500, the Dragonroach's wing 1,500 + 2,500), one that
   // knocks the enemy down at 0, one that bleeds out at minus its bleed health, or the main health reaching 0 (bleeding
   // out on the main's bleed health where it has one). A zone that cannot be destroyed (immortal) never ends it.
   const state = new Map(enemy.zones.map(z => [z, { hp: z.mainOnly || z.immortal ? Infinity : z.hp, cap: z.cap ?? Infinity }]));
   const gone = new Set();
   let mainLeft = main.hp, kill = null, now = reachWith(gone);
-  const ends = (zone, hp) => (zone.fatal && hp <= 0 ? 'kill' : zone.down && hp <= 0 ? 'down' : zone.bleed && hp <= -(zone.con || 0) ? 'bleed' : null);
+  // A direct hit that breaks an armor zone opens the layer under it before the round's blast looks for what it reaches
+  // (game measurement 2026-12-15, as combat.js solveImpacts counts it): the blast of that round skips the broken zone.
+  const covers = new Set(enemy.zones.filter(z => z.under).map(z => z.under));
+  const opened = at => {
+    const st = at.strike;
+    if (!(st?.damage > 0) || !covers.has(st.zone.id) || state.get(st.zone).hp - st.damage > -(st.zone.con || 0)) return at;
+    return { ...reachWith(new Set([...gone, st.zone])), strike: st, passed: at.passed };
+  };
+  now = opened(now);
+  const ends = (zone, hp) => (zone.fatal && hp <= (zone.bleed ? 0 : -(zone.con || 0)) ? 'kill' : zone.down && hp <= 0 ? 'down' : zone.bleed && hp <= -(zone.con || 0) ? 'bleed' : null);
   const blast = () => {
     let toMain = 0, by = null, how = null, damaged = false, broke = false;
     // The direct hit first, then the blast, as the matchup counts an impact and its explosion.
@@ -265,6 +276,7 @@ export function blastAt(enemy, attack, p, { skipCond = false, behind = null, dis
     mainLeft -= toMain;
     // What broke stops blocking: the next blast is traced again among the zones still standing.
     if (broke) now = reachWith(gone);
+    now = opened(now);
     return { toMain, by, how, damaged };
   };
   const shown = now;

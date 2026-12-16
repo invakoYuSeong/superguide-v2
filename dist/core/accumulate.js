@@ -1,5 +1,5 @@
 // Additive fallback only: never modifies the single-part combat engine.
-import { FATAL, hitDamage, known, partPool, passOn, solveMatchup, spearCannotLock } from './combat.js';
+import { FATAL, againstEnemy, hitDamage, known, partPool, passOn, solveMatchup, spearCannotLock } from './combat.js';
 import { L } from './i18n.js';
 
 const MAX_HITS = 20000;
@@ -60,6 +60,7 @@ function instanceTrace(enemy, part, mode, options) {
  */
 export function solveAccumulation(enemy, mode, options = {}) {
   options ||= {};
+  mode = againstEnemy(enemy, mode, options);
   if (!enemy?.parts?.length || !enemy.main || !known(enemy.main.hp) || enemy.main.hp === 0
     || !optionalKnown(enemy.main, 'constitution') || enemy.regeneration
     || !mode || mode.unsupported || mode.beam || mode.stream || mode.hitCondition && !mode.events

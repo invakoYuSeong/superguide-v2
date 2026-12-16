@@ -756,7 +756,7 @@ export function stratagemDetail(item, { demolition = false, force = null, header
   const variantStats = variants?.map(mode => ({ mode, stats: withVariant(item, mode) }));
   const effectsByMode = variants?.some(v => v.record);
   const modeTitle = item.variantLabel || L('발사 모드', 'Firing mode');
-  const modeStats = ({ mode, stats }) => html`${statsWithEffects(stats, specialCells(item, force, effectsByMode ? mode : null, mode.noForces ?? []), expanded)}${blastFigure(stats, null, `arsenal/${item.id}`)}${mode.note ? html`<p class="variant-note">${mode.note}</p>` : ''}`;
+  const modeStats = ({ mode, stats }) => html`${statsWithEffects(stats, specialCells(item, force, effectsByMode ? mode : null, mode.noForces ?? []), expanded)}${blastFigure({ ...stats, blastMode: mode.id }, null, `arsenal/${item.id}`)}${mode.note ? html`<p class="variant-note">${mode.note}</p>` : ''}`;
   let base;
   if (variantStats) {
     base = expanded

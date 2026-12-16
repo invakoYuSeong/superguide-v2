@@ -15,6 +15,16 @@ export function strongest(list) {
 export const pct = value => Number.isFinite(value) ? `${num(value)}%` : L('미확인', 'Unverified');
 export const stageName = stage => stage.copy ? `${T(stage.part.name)} (${L(`${stage.copy}번째`, `copy ${stage.copy}`)})` : T(stage.part.name);
 
+// A blast route (combat.js withBlastRoute) counts the blast on every part around, so the layers' own counts do not add up
+// to it: no count by layer, and no 'aim the next shot' line (2026-12-16: '1발' stood over 'helmet 1발 → head 1발').
+export const countsByStage = row => row.stages.length > 1 && !row.blastRoute;
+const NEXT = { 개: '것', 회: '타격' };
+
+/** 'Part 2발' of one layer of a route; a layer the armor-breaking round's blast already finished takes no shot of its own. */
+export const stageCount = (stage, mode) => Number.isFinite(stage.contactSeconds) ? stageName(stage)
+  : stage.hits === 0 && stage.carried ? L(`${stageName(stage)}(같은 탄의 폭발)`, `${stageName(stage)} (same round's blast)`)
+  : `${stageName(stage)} ${num(stage.hits)}${unitOf(mode, stage.hits).unit}`;
+
 // --- Units -------------------------------------------------------------------
 
 // English words for the counted things (data keeps Korean labels as keys).
@@ -88,7 +98,7 @@ const REASONS = {
   'no-damage': L('관통하지 못해 이 부위와 본체 모두 피해가 없습니다.', 'It cannot penetrate, so neither this part nor main health takes damage.'),
   'no-damage-after-armor': L('장갑은 벗길 수 있지만 드러난 부위에는 피해가 들어가지 않습니다.', 'It can strip the armor but does no damage to what is underneath.'),
   'no-damage-assumed': L('선택한 명중 가정에서는 피해가 들어가지 않습니다.', 'The chosen hit assumption deals no damage.'),
-  'leftover-events': L('장갑이 깨진 뒤 같은 발의 남은 아크·자탄이 안쪽에 닿는지 확인되지 않아 계산하지 않았습니다.', 'It is unverified whether the rest of the same shot (arcs, bomblets) reaches the inside once the armor breaks, so this was not calculated.'),
+  'leftover-events': L('장갑 부위가 파괴된 뒤 같은 발의 남은 아크·자탄이 안쪽에 닿는지 확인되지 않아 계산하지 않았습니다.', 'It is unverified whether the rest of the same shot (arcs, bomblets) reaches the inside once the armor breaks, so this was not calculated.'),
   'too-many-hits': L('필요 횟수가 계산 범위를 넘습니다.', 'The count needed is beyond the calculation range.'),
   'beam-data-missing': L('광선 피해·지속 시간 또는 부위 수치가 확인되지 않았습니다.', 'Beam damage, duration or part values are unverified.'),
   'beam-blocked': L('광선이 이 부위 장갑을 관통하지 못합니다.', 'The beam cannot penetrate this part\'s armor.'),
@@ -229,8 +239,11 @@ export function aimText(row, mode) {
     `Keep the flames on the same spot: once the armor burns away, they carry on into ${T(target.next.name)}.`));
   else if (target.next && row.stages.length > 1 && (mode?.beam || mode?.stream)) lines.push(L(`같은 자리에 광선을 계속 비추면 장갑이 타서 없어진 뒤 ${josa(target.next.name, ['으로', '로'])} 이어서 닿습니다.`,
     `Keep the beam on the same spot: once the armor burns away, it carries on into ${T(target.next.name)}.`));
-  else if (target.next && row.stages.length > 1) lines.push(L(`장갑이 깨지면 다음 ${mode?.unitLabel || unitOf(mode).unit}부터 ${josa(target.next.name, ['을', '를'])} 노리세요. 초과 피해는 넘어가지 않습니다.`,
-    `Once the armor breaks, aim the following ${unitOf(mode).word} at ${T(target.next.name)}. Excess damage does not carry over.`));
+  // The round that breaks the armor kills with its blast on the layer under it: no following shot to aim.
+  else if (target.next && countsByStage(row) && row.stages.at(-1).hits === 0) lines.push(L(`장갑 부위를 파괴한 탄의 폭발이 드러난 부위에도 닿아 그대로 처치됩니다.`,
+    'The blast of the round that breaks the armor also reaches the exposed part and finishes it.'));
+  else if (target.next && countsByStage(row)) lines.push(L(`장갑 부위가 파괴되면 다음 ${mode?.unitLabel || (NEXT[unitOf(mode).unit] ?? unitOf(mode).unit)}부터 ${josa(target.next.name, ['을', '를'])} 노리세요. 초과 피해는 넘어가지 않습니다.${row.stages.some(stage => stage.carried) ? ' 장갑 부위를 파괴한 탄의 폭발은 드러난 부위에도 닿습니다.' : ''}`,
+    `Once the armor breaks, aim the following ${unitOf(mode).word} at ${T(target.next.name)}. Excess damage does not carry over.${row.stages.some(stage => stage.carried) ? ' The blast of the round that breaks the armor also reaches the exposed part.' : ''}`));
   return lines.filter(Boolean);
 }
 
@@ -241,7 +254,7 @@ export function routeNotes(row, mode) {
   if (row.reason && row.hits == null) {
     const multi = ['pellets', 'shrapnel'].includes(mode?.hitCondition?.kind);
     notes.push(multi && row.reason === 'assumption-needed' ? assumptionSummary(mode)
-      : multi && row.reason === 'leftover-events' ? L('장갑이 깨진 뒤 같은 발의 남은 탄체·펠릿·파편이 안쪽에 닿는지 확인되지 않아 처치 횟수를 계산하지 않습니다.', 'It is unverified whether the rest of the same shot (projectiles, pellets, fragments) reaches the inside once the armor breaks, so the kill count is not calculated.') : reasonText(row));
+      : multi && row.reason === 'leftover-events' ? L('장갑 부위가 파괴된 뒤 같은 발의 남은 탄체·펠릿·파편이 안쪽에 닿는지 확인되지 않아 처치 횟수를 계산하지 않습니다.', 'It is unverified whether the rest of the same shot (projectiles, pellets, fragments) reaches the inside once the armor breaks, so the kill count is not calculated.') : reasonText(row));
   }
   notes.push(...row.notes);
   // The shield still up (combat.js shieldShots, user request 2026-11-30): its shots are in the count.

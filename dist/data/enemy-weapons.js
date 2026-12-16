@@ -3,7 +3,7 @@
 // hits: torso hits a Helldiver takes before dying, per armor rating (no AP); hitsKind 'max' is an exact direct hit
 // (explosion at its center, every pellet), 'seconds' the seconds in a fire, acid, web or beam stream.
 export const enemyWeaponsCheckedAt = "2026-12-12";
-export const helldiverArmor = {"health":125,"chest":1,"head":1.5,"arm":0.850000024,"leg":0.850000024,"fortified":0.5,"vitality":0.9,"factors":{"50":1.25,"64":1.18,"70":1.15,"75":1.125,"79":1.105,"100":1,"125":0.875,"129":0.855,"150":0.75,"175":0.7,"180":0.69,"200":0.65},"source":{"page":"https://helldivers.wiki.gg/wiki/Template:Armor_Ratings","revision":136845}};
+export const helldiverArmor = {"health":125,"chest":1,"head":1.5,"arm":0.850000024,"leg":0.850000024,"explosion":0.5,"fortified":0.5,"vitality":0.9,"factors":{"50":1.25,"64":1.18,"70":1.15,"75":1.125,"79":1.105,"100":1,"125":0.875,"129":0.855,"150":0.75,"175":0.7,"180":0.69,"200":0.65},"source":{"page":"https://helldivers.wiki.gg/wiki/Template:Armor_Ratings","revision":136845}};
 export const enemyWeapons = {
  "scavenger": {
   "page": "Scavenger",
@@ -72,9 +72,9 @@ export const enemyWeapons = {
     "explosion": 25,
     "explosionAp": 6,
     "hits": {
-     "50": 4,
-     "100": 5,
-     "150": 7
+     "50": 8,
+     "100": 10,
+     "150": 14
     },
     "hitsKind": "max",
     "stagger": [
@@ -201,9 +201,9 @@ export const enemyWeapons = {
     "explosion": 85,
     "explosionAp": 6,
     "hits": {
-     "50": 2,
-     "100": 2,
-     "150": 2
+     "50": 3,
+     "100": 3,
+     "150": 4
     },
     "hitsKind": "max",
     "stagger": [
@@ -510,9 +510,9 @@ export const enemyWeapons = {
     "explosion": 35,
     "explosionAp": 6,
     "hits": {
-     "50": 3,
-     "100": 4,
-     "150": 5
+     "50": 6,
+     "100": 8,
+     "150": 10
     },
     "hitsKind": "max",
     "stagger": [
@@ -625,9 +625,9 @@ export const enemyWeapons = {
     "explosion": 85,
     "explosionAp": 6,
     "hits": {
-     "50": 2,
-     "100": 2,
-     "150": 2
+     "50": 3,
+     "100": 3,
+     "150": 4
     },
     "hitsKind": "max",
     "stagger": [
@@ -710,9 +710,9 @@ export const enemyWeapons = {
     "explosion": 50,
     "explosionAp": 6,
     "hits": {
-     "50": 2,
-     "100": 3,
-     "150": 4
+     "50": 4,
+     "100": 5,
+     "150": 7
     },
     "hitsKind": "max",
     "stagger": [
@@ -945,7 +945,7 @@ export const enemyWeapons = {
     "hits": {
      "50": 1,
      "100": 1,
-     "150": 1
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -1055,7 +1055,7 @@ export const enemyWeapons = {
     "hits": {
      "50": 1,
      "100": 1,
-     "150": 1
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -1104,9 +1104,9 @@ export const enemyWeapons = {
     "explosion": 35,
     "explosionAp": 4,
     "hits": {
-     "50": 3,
-     "100": 4,
-     "150": 5
+     "50": 6,
+     "100": 8,
+     "150": 10
     },
     "hitsKind": "max",
     "stagger": [
@@ -1190,7 +1190,7 @@ export const enemyWeapons = {
     "hits": {
      "50": 1,
      "100": 1,
-     "150": 1
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -1311,9 +1311,9 @@ export const enemyWeapons = {
     "explosion": 15,
     "explosionAp": 4,
     "hits": {
-     "50": 7,
-     "100": 9,
-     "150": 12
+     "50": 14,
+     "100": 17,
+     "150": 23
     },
     "hitsKind": "max",
     "stagger": [
@@ -1614,7 +1614,7 @@ export const enemyWeapons = {
     "hits": {
      "50": 1,
      "100": 1,
-     "150": 1
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -1733,8 +1733,8 @@ export const enemyWeapons = {
     "explosionAp": 10,
     "hits": {
      "50": 1,
-     "100": 1,
-     "150": 1
+     "100": 2,
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -1854,7 +1854,7 @@ export const enemyWeapons = {
     "explosionAp": 6,
     "hits": {
      "50": 1,
-     "100": 1,
+     "100": 2,
      "150": 2
     },
     "hitsKind": "max",
@@ -1928,7 +1928,7 @@ export const enemyWeapons = {
     "explosion": 15,
     "explosionAp": 4,
     "hits": {
-     "50": 2,
+     "50": 3,
      "100": 3,
      "150": 4
     },
@@ -1997,9 +1997,9 @@ export const enemyWeapons = {
     "explosion": 70,
     "explosionAp": 6,
     "hits": {
-     "50": 2,
-     "100": 2,
-     "150": 3
+     "50": 3,
+     "100": 4,
+     "150": 5
     },
     "hitsKind": "max",
     "stagger": [
@@ -2077,8 +2077,8 @@ export const enemyWeapons = {
     "explosionAp": 4,
     "hits": {
      "50": 1,
-     "100": 1,
-     "150": 1
+     "100": 2,
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -2156,8 +2156,8 @@ export const enemyWeapons = {
     "explosionAp": 4,
     "hits": {
      "50": 1,
-     "100": 1,
-     "150": 1
+     "100": 2,
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -2180,9 +2180,9 @@ export const enemyWeapons = {
     "explosion": 130,
     "explosionAp": 3,
     "hits": {
-     "50": 1,
-     "100": 1,
-     "150": 2
+     "50": 2,
+     "100": 2,
+     "150": 3
     },
     "hitsKind": "max",
     "stagger": [
@@ -2256,8 +2256,8 @@ export const enemyWeapons = {
     "explosionAp": 4,
     "hits": {
      "50": 1,
-     "100": 1,
-     "150": 1
+     "100": 2,
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -2336,8 +2336,8 @@ export const enemyWeapons = {
     "explosionAp": 4,
     "hits": {
      "50": 1,
-     "100": 1,
-     "150": 1
+     "100": 2,
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -2415,8 +2415,8 @@ export const enemyWeapons = {
     "explosionAp": 4,
     "hits": {
      "50": 1,
-     "100": 1,
-     "150": 1
+     "100": 2,
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -2494,8 +2494,8 @@ export const enemyWeapons = {
     "explosionAp": 4,
     "hits": {
      "50": 1,
-     "100": 1,
-     "150": 1
+     "100": 2,
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -2518,9 +2518,9 @@ export const enemyWeapons = {
     "explosion": 130,
     "explosionAp": 3,
     "hits": {
-     "50": 1,
-     "100": 1,
-     "150": 2
+     "50": 2,
+     "100": 2,
+     "150": 3
     },
     "hitsKind": "max",
     "stagger": [
@@ -2549,9 +2549,9 @@ export const enemyWeapons = {
     "explosion": 70,
     "explosionAp": 4,
     "hits": {
-     "50": 1,
+     "50": 2,
      "100": 2,
-     "150": 2
+     "150": 3
     },
     "hitsKind": "max",
     "stagger": [
@@ -2609,8 +2609,8 @@ export const enemyWeapons = {
     "explosionAp": 4,
     "hits": {
      "50": 1,
-     "100": 1,
-     "150": 1
+     "100": 2,
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -2640,7 +2640,7 @@ export const enemyWeapons = {
     "explosionAp": 3,
     "hits": {
      "50": 1,
-     "100": 1,
+     "100": 2,
      "150": 2
     },
     "hitsKind": "max",
@@ -2694,8 +2694,8 @@ export const enemyWeapons = {
     "explosionAp": 3,
     "hits": {
      "50": 1,
-     "100": 1,
-     "150": 1
+     "100": 2,
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -2773,8 +2773,8 @@ export const enemyWeapons = {
     "explosionAp": 4,
     "hits": {
      "50": 1,
-     "100": 1,
-     "150": 1
+     "100": 2,
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -2797,9 +2797,9 @@ export const enemyWeapons = {
     "explosion": 130,
     "explosionAp": 3,
     "hits": {
-     "50": 1,
-     "100": 1,
-     "150": 2
+     "50": 2,
+     "100": 2,
+     "150": 3
     },
     "hitsKind": "max",
     "stagger": [
@@ -2877,8 +2877,8 @@ export const enemyWeapons = {
     "explosionAp": 4,
     "hits": {
      "50": 1,
-     "100": 1,
-     "150": 1
+     "100": 2,
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -2956,8 +2956,8 @@ export const enemyWeapons = {
     "explosionAp": 4,
     "hits": {
      "50": 1,
-     "100": 1,
-     "150": 1
+     "100": 2,
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -2980,9 +2980,9 @@ export const enemyWeapons = {
     "explosion": 130,
     "explosionAp": 3,
     "hits": {
-     "50": 1,
-     "100": 1,
-     "150": 2
+     "50": 2,
+     "100": 2,
+     "150": 3
     },
     "hitsKind": "max",
     "stagger": [
@@ -3060,8 +3060,8 @@ export const enemyWeapons = {
     "explosionAp": 4,
     "hits": {
      "50": 1,
-     "100": 1,
-     "150": 1
+     "100": 2,
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -3084,9 +3084,9 @@ export const enemyWeapons = {
     "explosion": 130,
     "explosionAp": 3,
     "hits": {
-     "50": 1,
-     "100": 1,
-     "150": 2
+     "50": 2,
+     "100": 2,
+     "150": 3
     },
     "hitsKind": "max",
     "stagger": [
@@ -3299,7 +3299,7 @@ export const enemyWeapons = {
     "hits": {
      "50": 2,
      "100": 2,
-     "150": 2
+     "150": 3
     },
     "hitsKind": "max",
     "stagger": [
@@ -3323,8 +3323,8 @@ export const enemyWeapons = {
     "explosionAp": 4,
     "hits": {
      "50": 1,
-     "100": 1,
-     "150": 1
+     "100": 2,
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -3503,9 +3503,9 @@ export const enemyWeapons = {
     "explosion": 70,
     "explosionAp": 4,
     "hits": {
-     "50": 1,
+     "50": 2,
      "100": 2,
-     "150": 2
+     "150": 3
     },
     "hitsKind": "max",
     "stagger": [
@@ -3903,9 +3903,9 @@ export const enemyWeapons = {
     "explosion": 130,
     "explosionAp": 3,
     "hits": {
-     "50": 1,
-     "100": 1,
-     "150": 2
+     "50": 2,
+     "100": 2,
+     "150": 3
     },
     "hitsKind": "max",
     "stagger": [
@@ -4170,9 +4170,9 @@ export const enemyWeapons = {
     "explosion": 150,
     "explosionAp": 3,
     "hits": {
-     "50": 1,
-     "100": 1,
-     "150": 2
+     "50": 2,
+     "100": 2,
+     "150": 3
     },
     "hitsKind": "max",
     "stagger": [
@@ -4195,9 +4195,9 @@ export const enemyWeapons = {
     "explosion": 100,
     "explosionAp": 3,
     "hits": {
-     "50": 1,
-     "100": 2,
-     "150": 2
+     "50": 2,
+     "100": 3,
+     "150": 4
     },
     "hitsKind": "max",
     "stagger": [
@@ -4250,9 +4250,9 @@ export const enemyWeapons = {
     "explosion": 70,
     "explosionAp": 4,
     "hits": {
-     "50": 1,
+     "50": 2,
      "100": 2,
-     "150": 2
+     "150": 3
     },
     "hitsKind": "max",
     "stagger": [
@@ -4340,9 +4340,9 @@ export const enemyWeapons = {
     "explosion": 150,
     "explosionAp": 3,
     "hits": {
-     "50": 1,
-     "100": 1,
-     "150": 2
+     "50": 2,
+     "100": 2,
+     "150": 3
     },
     "hitsKind": "max",
     "stagger": [
@@ -4365,9 +4365,9 @@ export const enemyWeapons = {
     "explosion": 100,
     "explosionAp": 3,
     "hits": {
-     "50": 1,
-     "100": 2,
-     "150": 2
+     "50": 2,
+     "100": 3,
+     "150": 4
     },
     "hitsKind": "max",
     "stagger": [
@@ -4396,9 +4396,9 @@ export const enemyWeapons = {
     "explosion": 70,
     "explosionAp": 4,
     "hits": {
-     "50": 1,
+     "50": 2,
      "100": 2,
-     "150": 2
+     "150": 3
     },
     "hitsKind": "max",
     "stagger": [
@@ -4486,9 +4486,9 @@ export const enemyWeapons = {
     "explosion": 150,
     "explosionAp": 3,
     "hits": {
-     "50": 1,
-     "100": 1,
-     "150": 2
+     "50": 2,
+     "100": 2,
+     "150": 3
     },
     "hitsKind": "max",
     "stagger": [
@@ -4511,9 +4511,9 @@ export const enemyWeapons = {
     "explosion": 100,
     "explosionAp": 3,
     "hits": {
-     "50": 1,
-     "100": 2,
-     "150": 2
+     "50": 2,
+     "100": 3,
+     "150": 4
     },
     "hitsKind": "max",
     "stagger": [
@@ -4652,9 +4652,9 @@ export const enemyWeapons = {
     "explosion": 150,
     "explosionAp": 3,
     "hits": {
-     "50": 1,
-     "100": 1,
-     "150": 2
+     "50": 2,
+     "100": 2,
+     "150": 3
     },
     "hitsKind": "max",
     "stagger": [
@@ -4677,9 +4677,9 @@ export const enemyWeapons = {
     "explosion": 100,
     "explosionAp": 3,
     "hits": {
-     "50": 1,
-     "100": 2,
-     "150": 2
+     "50": 2,
+     "100": 3,
+     "150": 4
     },
     "hitsKind": "max",
     "stagger": [
@@ -4801,9 +4801,9 @@ export const enemyWeapons = {
     "explosion": 100,
     "explosionAp": 3,
     "hits": {
-     "50": 1,
-     "100": 2,
-     "150": 2
+     "50": 2,
+     "100": 3,
+     "150": 4
     },
     "hitsKind": "max",
     "stagger": [
@@ -4856,9 +4856,9 @@ export const enemyWeapons = {
     "explosion": 70,
     "explosionAp": 4,
     "hits": {
-     "50": 1,
+     "50": 2,
      "100": 2,
-     "150": 2
+     "150": 3
     },
     "hitsKind": "max",
     "stagger": [
@@ -4971,9 +4971,9 @@ export const enemyWeapons = {
     "explosion": 100,
     "explosionAp": 3,
     "hits": {
-     "50": 1,
-     "100": 2,
-     "150": 2
+     "50": 2,
+     "100": 3,
+     "150": 4
     },
     "hitsKind": "max",
     "stagger": [
@@ -5085,9 +5085,9 @@ export const enemyWeapons = {
     "explosion": 100,
     "explosionAp": 10,
     "hits": {
-     "50": 1,
-     "100": 2,
-     "150": 2
+     "50": 2,
+     "100": 3,
+     "150": 4
     },
     "hitsKind": "max",
     "stagger": [
@@ -5140,9 +5140,9 @@ export const enemyWeapons = {
     "explosion": 100,
     "explosionAp": 10,
     "hits": {
-     "50": 1,
-     "100": 2,
-     "150": 2
+     "50": 2,
+     "100": 3,
+     "150": 4
     },
     "hitsKind": "max",
     "stagger": [
@@ -5206,9 +5206,9 @@ export const enemyWeapons = {
     "explosion": 100,
     "explosionAp": 10,
     "hits": {
-     "50": 1,
-     "100": 2,
-     "150": 2
+     "50": 2,
+     "100": 3,
+     "150": 4
     },
     "hitsKind": "max",
     "stagger": [
@@ -5238,7 +5238,7 @@ export const enemyWeapons = {
     "explosionAp": 3,
     "hits": {
      "50": 1,
-     "100": 1,
+     "100": 2,
      "150": 2
     },
     "hitsKind": "max",
@@ -5338,9 +5338,9 @@ export const enemyWeapons = {
     "explosion": 70,
     "explosionAp": 4,
     "hits": {
-     "50": 1,
+     "50": 2,
      "100": 2,
-     "150": 2
+     "150": 3
     },
     "hitsKind": "max",
     "stagger": [
@@ -5373,9 +5373,9 @@ export const enemyWeapons = {
     "explosion": 100,
     "explosionAp": 3,
     "hits": {
-     "50": 1,
-     "100": 2,
-     "150": 2
+     "50": 2,
+     "100": 3,
+     "150": 4
     },
     "hitsKind": "max",
     "stagger": [
@@ -5398,9 +5398,9 @@ export const enemyWeapons = {
     "explosion": 100,
     "explosionAp": 3,
     "hits": {
-     "50": 1,
-     "100": 2,
-     "150": 2
+     "50": 2,
+     "100": 3,
+     "150": 4
     },
     "hitsKind": "max",
     "stagger": [
@@ -5425,7 +5425,7 @@ export const enemyWeapons = {
     "hits": {
      "50": 1,
      "100": 1,
-     "150": 1
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -5485,7 +5485,7 @@ export const enemyWeapons = {
     "explosionAp": 3,
     "hits": {
      "50": 1,
-     "100": 1,
+     "100": 2,
      "150": 2
     },
     "hitsKind": "max",
@@ -5519,9 +5519,9 @@ export const enemyWeapons = {
     "explosion": 130,
     "explosionAp": 3,
     "hits": {
-     "50": 1,
-     "100": 1,
-     "150": 2
+     "50": 2,
+     "100": 2,
+     "150": 3
     },
     "hitsKind": "max",
     "stagger": null,
@@ -5537,8 +5537,8 @@ export const enemyWeapons = {
     "explosionAp": 5,
     "hits": {
      "50": 1,
-     "100": 1,
-     "150": 1
+     "100": 2,
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -5651,9 +5651,9 @@ export const enemyWeapons = {
     "explosion": 100,
     "explosionAp": 6,
     "hits": {
-     "50": 1,
-     "100": 2,
-     "150": 2
+     "50": 2,
+     "100": 3,
+     "150": 4
     },
     "hitsKind": "max",
     "stagger": [
@@ -5682,7 +5682,7 @@ export const enemyWeapons = {
     "explosion": 50,
     "explosionAp": 4,
     "hits": {
-     "50": 1,
+     "50": 2,
      "100": 2,
      "150": 2
     },
@@ -5742,8 +5742,8 @@ export const enemyWeapons = {
     "explosionAp": 5,
     "hits": {
      "50": 1,
-     "100": 1,
-     "150": 1
+     "100": 2,
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -5801,9 +5801,9 @@ export const enemyWeapons = {
     "explosion": 80,
     "explosionAp": 3,
     "hits": {
-     "50": 2,
-     "100": 2,
-     "150": 3
+     "50": 3,
+     "100": 4,
+     "150": 5
     },
     "hitsKind": "max",
     "stagger": [
@@ -5977,8 +5977,8 @@ export const enemyWeapons = {
     "explosionAp": 3,
     "hits": {
      "50": 2,
-     "100": 2,
-     "150": 3
+     "100": 3,
+     "150": 4
     },
     "hitsKind": "max",
     "stagger": [
@@ -6066,8 +6066,8 @@ export const enemyWeapons = {
     "explosionAp": 4,
     "hits": {
      "50": 1,
-     "100": 1,
-     "150": 1
+     "100": 2,
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -6090,9 +6090,9 @@ export const enemyWeapons = {
     "explosion": 150,
     "explosionAp": 3,
     "hits": {
-     "50": 1,
-     "100": 1,
-     "150": 2
+     "50": 2,
+     "100": 2,
+     "150": 3
     },
     "hitsKind": "max",
     "stagger": [
@@ -6245,7 +6245,7 @@ export const enemyWeapons = {
     "hits": {
      "50": 1,
      "100": 1,
-     "150": 1
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -6268,9 +6268,9 @@ export const enemyWeapons = {
     "explosion": 80,
     "explosionAp": 3,
     "hits": {
-     "50": 2,
-     "100": 2,
-     "150": 3
+     "50": 3,
+     "100": 4,
+     "150": 5
     },
     "hitsKind": "max",
     "stagger": [
@@ -6325,7 +6325,7 @@ export const enemyWeapons = {
     "hits": {
      "50": 1,
      "100": 1,
-     "150": 1
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -6348,9 +6348,9 @@ export const enemyWeapons = {
     "explosion": 80,
     "explosionAp": 3,
     "hits": {
-     "50": 2,
-     "100": 2,
-     "150": 3
+     "50": 3,
+     "100": 4,
+     "150": 5
     },
     "hitsKind": "max",
     "stagger": [
@@ -6475,9 +6475,9 @@ export const enemyWeapons = {
     "explosion": 50,
     "explosionAp": 4,
     "hits": {
-     "50": 1,
+     "50": 2,
      "100": 2,
-     "150": 2
+     "150": 3
     },
     "hitsKind": "max",
     "stagger": [
@@ -6671,7 +6671,7 @@ export const enemyWeapons = {
     "hits": {
      "50": 1,
      "100": 1,
-     "150": 1
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -6699,9 +6699,9 @@ export const enemyWeapons = {
     "explosion": 20,
     "explosionAp": 4,
     "hits": {
-     "50": 2,
-     "100": 3,
-     "150": 4
+     "50": 3,
+     "100": 4,
+     "150": 5
     },
     "hitsKind": "max",
     "stagger": [
@@ -6765,8 +6765,8 @@ export const enemyWeapons = {
     "explosionAp": 5,
     "hits": {
      "50": 1,
-     "100": 1,
-     "150": 1
+     "100": 2,
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -6799,9 +6799,9 @@ export const enemyWeapons = {
     "explosion": 100,
     "explosionAp": 3,
     "hits": {
-     "50": 1,
-     "100": 2,
-     "150": 2
+     "50": 2,
+     "100": 3,
+     "150": 4
     },
     "hitsKind": "max",
     "stagger": [
@@ -6826,7 +6826,7 @@ export const enemyWeapons = {
     "hits": {
      "50": 1,
      "100": 1,
-     "150": 1
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
@@ -6882,7 +6882,7 @@ export const enemyWeapons = {
     "hits": {
      "50": 1,
      "100": 1,
-     "150": 1
+     "150": 2
     },
     "hitsKind": "max",
     "stagger": [
