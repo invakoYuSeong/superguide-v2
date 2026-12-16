@@ -521,7 +521,7 @@ export const armorPassives = [
     "order": 32,
     "icon": "Personal Shield Armor Passive Icon.svg",
     "effects": [
-      {"name":"개인 방어막은 탁월한 방어 성능을 자랑하지만, CE-96 라스건의 광선에 맞으면 의도치 않은 주파수 공명이 발생하여 헬다이버의 사지가 절단될 수 있습니다.","en":"While the Personal Shield’s defensive capabilities are remarkable, hitting it with a beam from the CE-96 Lasgun triggers an undesired frequency harmonization that may cause Helldiver dismemberment.","exact":"받는 피해를 대신 막아 주는 체력 350의 개인 방어막을 두릅니다. 깎인 방어막은 다시 차오르지 않습니다. 방어막이 남아 있을 때 CE-96 라스건 광선에 맞으면 크게 폭발해 착용자가 죽고, 다 닳은 뒤에는 폭발하지 않습니다.","exactEn":"A personal shield with 350 health takes damage in your place. It does not regenerate. While any of it is left, a CE-96 Lasgun beam sets off a large explosion that kills the wearer; once it is used up, there is no explosion."}
+      {"name":"개인 방어막은 탁월한 방어 성능을 자랑하지만, CE-96 라스건의 광선에 맞으면 의도치 않은 주파수 공명이 발생하여 헬다이버의 사지가 절단될 수 있습니다.","en":"While the Personal Shield’s defensive capabilities are remarkable, hitting it with a beam from the CE-96 Lasgun triggers an undesired frequency harmonization that may cause Helldiver dismemberment.","exact":"받는 피해를 대신 막아 주는 체력 350의 개인 방어막을 두릅니다. 깎인 방어막은 다시 차오르지 않습니다.","exactEn":"A personal shield with 350 health takes damage in your place. It does not regenerate."}
     ],
     "tips": ["라스건에 맞아 생기는 폭발은 피해 1,000에 12m까지 닿아 곁에 있는 동료도 죽을 수 있습니다. 라스건을 쓰는 동료가 있으면 사선에 서지 마세요."],
     "tipsEn": ["The explosion a Lasgun sets off deals 1,000 damage and reaches 12 m, so teammates beside you can die too. Stay out of the line of fire of anyone using a Lasgun."],
