@@ -74,8 +74,9 @@ for (const armor of armors) {
 }
 for (const passive of armorPassives) {
   const wiki = parsePassivePage(snapshot.passives[passive.en].wikitext, passive.en);
-  eq(passive.effects.map(e => e.en), wiki.effects, `${passive.en}: English lines are the wiki description`);
   const game = gameArmor.패시브.find(entry => label(entry.en) === label(passive.en));
+  const ownEnglish = korean.passives[passive.en].effectsEn;
+  eq(passive.effects.map(e => e.en), ownEnglish ? game.효과.map(e => e.en) : wiki.effects, `${passive.en}: English lines are the ${ownEnglish ? "game's" : 'wiki description'}`);
   if (game) {
     eq(passive.effects.map(e => e.name), game.효과.map(e => e.ko), `${passive.en}: official effect wording`);
     if (['Reinforced Epaulettes', 'Kinetic Displacement Mitigation'].includes(passive.en)) {
