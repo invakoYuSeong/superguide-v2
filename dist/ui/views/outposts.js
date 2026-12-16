@@ -35,11 +35,11 @@ const NAMES = {
 const pickupSource = 'https://helldivers.wiki.gg/wiki/High-Value_Pickup';
 const markerSrc = key => `./assets/outposts/marker-${key}.png`;
 // A legend row: a demolition structure, an enemy (the turrets and emplacements), or a row with no page on the site.
-function objective({ key, to, count, range }) {
+function objective({ key, to, count, candidates }) {
   if (!to) return { key, name: NAMES[key], count, href: null, image: null, force: null };
   if (to.startsWith('enemy:')) {
     const enemy = to.slice(6);
-    return { key, name: NAMES[key], count, range, href: `#/enemy/${enemy}`, image: (enemyListThumbs[enemy] ?? pickerEnemyImages[enemy])?.src, force: null };
+    return { key, name: NAMES[key], count, candidates, href: `#/enemy/${enemy}`, image: (enemyListThumbs[enemy] ?? pickerEnemyImages[enemy])?.src, force: null };
   }
   const structure = structureById.get(to);
   const route = structure.routes[0];
@@ -49,15 +49,16 @@ function objective({ key, to, count, range }) {
 // The card names the rows that have a page on the site, those of one structure added up (bug holes of both sizes).
 function cardObjectives(item) {
   const counts = new Map();
-  // A row with a range shows it (the fortresses' cannon turrets: '1~4').
-  for (const row of item.items.filter(row => row.to)) counts.set(row.to, row.range ? `${row.range[0]}~${row.range[1]}` : (counts.get(row.to) ?? 0) + row.count);
+  // Candidate places (the fortresses' cannon turrets) have no count to show (user decision 2026-12-16).
+  for (const row of item.items.filter(row => row.to)) counts.set(row.to, row.candidates ? null : (counts.get(row.to) ?? 0) + row.count);
   return [...counts].map(([to, count]) => ({ count,
     name: to.startsWith('enemy:') ? NAMES[item.items.find(row => row.to === to).key] : structureById.get(to).name }));
 }
-// Some of the candidate places used in a game (the fortresses' cannon turrets, HD2 2026-12-13), as the high-value items.
-const rangeText = ([least, most], places) => L(`${least}~${most}개 · 후보 ${places}곳 중 무작위`, `${least}-${most} · random among ${places} places`);
+// Some of the candidate places are used in a game (the fortresses' cannon turrets, HD2 2026-12-13); how many is not said
+// (user decision 2026-12-16).
+const placesText = places => L(`후보 ${places}곳 중 무작위`, `Random among ${places} places`);
 function objectiveRow(o) {
-  const body = html`<img class="op-marker" src="${markerSrc(o.key)}" alt="" width="24" height="24" decoding="async">${o.image ? html`<img src="${o.image}" alt="" width="40" height="40" loading="lazy" decoding="async">` : ''}<span><b>${o.name}</b> ${o.range ? html`<small class="faint">${rangeText(o.range, o.count)}</small>` : html`<span class="num">×${num(o.count)}</span>`}${o.force ? html`<small class="faint">${L(`철거력 ${o.force}`, `Demolition force ${o.force}`)}</small>` : ''}</span>`;
+  const body = html`<img class="op-marker" src="${markerSrc(o.key)}" alt="" width="24" height="24" decoding="async">${o.image ? html`<img src="${o.image}" alt="" width="40" height="40" loading="lazy" decoding="async">` : ''}<span><b>${o.name}</b> ${o.candidates ? html`<small class="faint">${placesText(o.count)}</small>` : html`<span class="num">×${num(o.count)}</span>`}${o.force ? html`<small class="faint">${L(`철거력 ${o.force}`, `Demolition force ${o.force}`)}</small>` : ''}</span>`;
   return html`<li class="${o.image ? '' : 'op-no-pic'}">${o.href ? html`<a href="${o.href}">${body}<span aria-hidden="true">→</span></a>` : html`<div>${body}</div>`}</li>`;
 }
 // A high-value item, last in the same list so the sheet does not scroll: one of its candidate places is used in a mission
@@ -81,7 +82,7 @@ function card(item) {
   return html`<a class="panel op-card" href="${outpostHref(item.id)}" data-op-open="${item.id}" data-side="${item.side}" aria-label="${sideName(item.side)} ${titleOf(item)}">
     <img src="${src}" alt="" width="${width}" height="${height}" loading="lazy" decoding="async">
     <div class="op-card-text"><b>${tierIcon(item.tier, 18)}${titleOf(item)}</b>
-      <small>${cardObjectives(item).map((o, i) => html`${i ? ' · ' : ''}<span class="op-obj">${o.name} ${typeof o.count === 'number' ? num(o.count) : o.count}</span>`)}</small>
+      <small>${cardObjectives(item).map((o, i) => html`${i ? ' · ' : ''}<span class="op-obj">${o.name}${o.count == null ? '' : ` ${num(o.count)}`}</span>`)}</small>
       ${item.variant ? html`<span class="badge outline">${VARIANT_NAMES[item.variant]}</span>` : ''}</div>
   </a>`;
 }

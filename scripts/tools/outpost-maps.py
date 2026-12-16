@@ -59,8 +59,6 @@ TARGETS = {
     "mutated_egg": None,
     "confidential": None,
 }
-# The user's counts over the legend's range (user 2026-12-13: fortresses 1 and 2 show 2 to 4 cannon turrets in a game).
-RANGE_OF = {("cy_nature_outpost_stronghold_01", "cannon_rand"): [2, 4], ("cy_nature_outpost_stronghold_02", "cannon_rand"): [2, 4]}
 # Variants shown on the site: only those with a name the site already uses (hive world: the game's; predator: the faction page's).
 VARIANTS = {"하이브 월드": "hive-world", "프레데터": "predator"}
 # Left out to save space (user decision 2026-12-10): near copies of another top-tier nest, with the main bug holes in
@@ -133,9 +131,6 @@ for m in sorted(maps, key=lambda m: m["이름"]):
             item["pickup"] = True
         if row.get("후보"):
             item["candidates"] = True
-        # How many of the candidate places a game uses, [least, most] (the fortresses' cannon turrets).
-        if row.get("등장_범위"):
-            item["range"] = RANGE_OF.get((stem, key), row["등장_범위"])
         items.append(item)
     shots = [("plan", m["평면도"])] + [(q["방향"], q["그림"]) for q in m["쿼터뷰"]]
     views = []
