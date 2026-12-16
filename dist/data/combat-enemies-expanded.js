@@ -3973,6 +3973,7 @@ export const expandedEnemies = [
     "checkedAt": "2026-09-16",
     "anatomyRevision": 143070,
     "anatomyCheckedAt": "2026-12-13",
+    "arcMult": 1.8,
     "main": {
       "hp": 5000,
       "armor": 0,

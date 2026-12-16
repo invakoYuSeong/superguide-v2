@@ -66,10 +66,10 @@ export function explosionsOf(attack) {
 
 // Blast falloff curves from helldiversotl.com/research/explosion-falloff (game code 7.1.0, the standard
 // curve also measured live; the wiki says linear): x = 0 at the inner radius, 1 at the outer radius.
-// Standard blasts lose strength fast (1 - sqrt x); wide blasts, which the page names only for the
-// Eagle 500kg main blast, keep most of it (1 - x^2). Demolition force falls off by the same factor.
+// Standard blasts lose strength fast (1 - sqrt x); wide blasts (the Eagle 500kg's main blast, the Hellbombs and the
+// SEAF mini-nuke, as the wiki Damage page names the 500kg and the Hellbomb family) keep most of it (1 - x^2). Demolition force falls off by the same factor.
 // Combat profiles hold no wide blast (the 500kg is a stratagem), so blastAt uses the standard curve.
-export const WIDE_BLASTS = new Set(['eagle-500kg']);
+export const WIDE_BLASTS = new Set(['eagle-500kg', 'seaf-artillery/mini-nuke', 'hellbomb', 'portable-hellbomb']);
 export const blastFalloff = (x, wide = false) => (x <= 0 ? 1 : x >= 1 ? 0 : wide ? 1 - x * x : 1 - Math.sqrt(x));
 
 // Explosion strength at a distance from its centre: full inside the inner
@@ -168,6 +168,19 @@ export function withHitAssumption(mode, { hitCount = '',
     bombletDirect: kind === 'shrapnel' ? true : bombletDirect } };
 }
 
+// Arc damage against an enemy with its own arc multiplier (enemy.arcMult, the wiki infobox arc_mult: the Fleshmob's 1.8),
+// worked out on the weapon's damage as the fire multiplier is. Only the arcs themselves (delivery 'arc'), not a grenade
+// that carries them. options.arcMult === false leaves it out (the legacy replay).
+export function againstEnemy(enemy, attack, options = {}) {
+  const mult = enemy?.arcMult;
+  if (!mult || mult === 1 || options.arcMult === false || !attack) return attack;
+  const scale = value => known(value) ? Math.round(value * mult * 1e6) / 1e6 : value;
+  const own = a => a?.delivery === 'arc' ? { ...a, standard: scale(a.standard), durable: scale(a.durable) } : a;
+  return { ...own(attack), ...(attack.events && { events: attack.events.map(event => ({ ...event, attack: own(event.attack) })) }) };
+}
+const arcNote = (enemy, attack, scaled) => scaled === attack || attack.delivery !== 'arc' ? []
+  : [L(`이 적은 아크 피해를 ${enemy.arcMult}배로 받습니다. 그 값으로 계산했습니다.`, `This enemy takes x${enemy.arcMult} arc damage, which is counted.`)];
+
 // --- Routes ------------------------------------------------------------------
 
 const hasUnknownCap = part => part.capUnverified && part.overflowCap == null || Boolean(part.next && hasUnknownCap(part.next));
@@ -183,7 +196,12 @@ const CAP_NOTE = L('본체 전달 상한은 자료 미확인입니다. 상한 �
  *   conditional: boolean, reason?: string, detail?: string, notes: string[], lowerBound?: boolean }}
  * outcome: kill | bleed | break | armor | down | blocked | shield | unknown
  */
-export function solveRoute(enemy, target, attack, options = {}) {
+export function solveRoute(enemy, target, weaponAttack, options = {}) {
+  const attack = againstEnemy(enemy, weaponAttack, options);
+  if (attack !== weaponAttack) {
+    const route = solveRoute(enemy, target, attack, { ...options, arcMult: false });
+    return route.hits == null ? route : { ...route, notes: [...arcNote(enemy, weaponAttack, attack), ...(route.notes ?? [])] };
+  }
   // An unknown transfer cap is not "no cap": solve both ways and only publish
   // a count when both agree.
   if (hasUnknownCap(target) && !target.unknownReason) {

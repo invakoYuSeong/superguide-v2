@@ -36,7 +36,7 @@ const rangeTable = () => table(L('거리별로 남는 탄 피해', 'Shot damage 
 const BAND = [0, 0.25, 0.5, 0.75, 1];
 const blastTable = () => table(L('바깥 반경에서 남는 폭발 피해', 'Explosion damage left in the outer radius'),
   [L('바깥 구간 위치', 'Way through it'), ...BAND.map(pct)],
-  [[L('대부분의 폭발', 'Most explosions'), ...BAND.map(x => pct(blastFalloff(x)))], [L('이글 500kg', 'Eagle 500kg'), ...BAND.map(x => pct(blastFalloff(x, true)))]]);
+  [[L('대부분의 폭발', 'Most explosions'), ...BAND.map(x => pct(blastFalloff(x)))], [L('이글 500kg, 지옥폭탄, 소형 핵탄두', 'Eagle 500kg, Hellbombs, mini-nuke'), ...BAND.map(x => pct(blastFalloff(x, true)))]]);
 // Armor rating factors from the wiki armor table (enemy-weapons.js, Template:Armor Ratings).
 const RATINGS = [50, 70, 100, 125, 150, 200].filter(rating => helldiverArmor.factors[rating] != null);
 const armorRatingTable = () => {
@@ -133,6 +133,7 @@ const koreanGroups = at => [
     ['range', '거리에 따른 감쇠', html`${rule(html`피해 배율 = 0.25 + 0.75 x (맞을 때 속도 / 처음 속도)<sup>2</sup>`)}
       <p>탄은 공기 저항으로 느려지고, 느려진 만큼 피해가 줄어듭니다. 굵고 가벼운 탄일수록 빨리 느려집니다. 관통은 거리와 상관없이 그대로입니다.</p>${rangeTable()}
       <ul><li>도미네이터 같은 로켓 추진탄, 스피어·워런트 같은 유도탄, 폭발 피해는 거리로 줄지 않습니다.</li>
+      <li>광선 가운데는 멜타건만 줄어듭니다. 10m까지는 그대로이고, 거기서부터 고르게 줄어 15m에서 60%가 됩니다.</li>
       <li>앞으로 달리며 쏘면 그 속도가 탄에 더해져 100%를 조금 넘을 수 있습니다.</li>
       <li>'적 대응'에서 사격 거리를 고르면 줄어든 피해로 다시 계산합니다. 처음 값은 감쇠가 없는 0m입니다.</li></ul>`],
     ['armor', '관통(AP)과 장갑', html`${rule('관통 < 장갑: 0% · 관통 = 장갑: 65% · 관통 > 장갑: 100%')}
@@ -154,7 +155,7 @@ const koreanGroups = at => [
       <li>본체로 넘어가는 피해는 장갑에 남은 체력에 막히지 않습니다('전달 상한'이 있는 부위는 제외). 예: 차저 앞다리 장갑을 퀘이사 캐넌으로 깨면 2,000 x 60% = 1,200이 본체에서 빠집니다.</li></ul>`],
     ['pass', '과관통', html`<p>관통이 장갑보다 충분히 높은 탄은 맞힌 대상을 뚫고 나가 그 뒤의 대상까지 맞힙니다.</p>
       ${rule('뚫으면서 쓰는 관통 = 장갑 + 1 (내구도 25% 미만) / 2 (75% 미만) / 3 (75% 이상)')}
-      <p>관통이 쓰기 전에도, 쓰고 난 뒤에도 장갑보다 높아야 뚫습니다. 뚫지 못해도 맞은 부위에는 피해가 들어갑니다(${at('armor')}).</p>${passTable()}<ul>
+      <p>관통이 쓰기 전에도, 쓰고 난 뒤에도 장갑보다 높아야 뚫습니다. 부서지는 장갑판은 관통이 장갑의 3배 이상이기도 해야 합니다. 뚫지 못해도 맞은 부위에는 피해가 들어갑니다(${at('armor')}).</p>${passTable()}<ul>
       <li><b>다음 적</b>에게는 남은 관통으로 장갑을 다시 따집니다. 예: 스털워트(관통 2)는 무권자 몸통(장갑 0, 내구도 0%)을 뚫고 관통 1로 다음 적을 맞힙니다.</li>
       <li><b>한 적의 여러 부위</b>를 지날 때는 부위마다 관통을 쓰지 않습니다. 그중 가장 큰 값을 한 번만, 다음 적으로 넘어갈 때 씁니다.</li>
       <li><b>느려진 탄</b>은 거리로 느려졌을 때처럼 피해가 줄어듭니다(${at('range')}). 대부분의 탄은 25% 느려져 피해가 약 67%로, 에이펙스는 약 86%로, 오토캐넌의 APHET는 약 40%로 줄고, 레일건과 작살총은 줄지 않습니다. 무기마다 다른 값은 장비 상세의 '과관통 감속'에 있습니다.</li></ul>${passExample()}
@@ -171,14 +172,16 @@ const koreanGroups = at => [
     ['dot', '지속 피해와 화염 배율', html`${rule('초당 화염 피해 = 화염 피해 x 적의 화염 배율 x 관통 배율')}
       <p>화염, 가스, 산성 같은 지속 피해는 본체 체력에만 들어갑니다. 관통은 본체 장갑과 비교해 같으면 65%만 들어갑니다. 예: 화염 초당 100 x 차저 1.5 x 65% = 초당 97.</p><ul>
       <li>화염 배율은 적마다 다르고(워리어 0.8배, 차저 1.5배, 바일 타이탄 1.7배), 적 화면의 '화염 저항'으로 표시합니다.</li>
+      <li>플레시몹은 아크 피해를 1.8배로 받습니다. 아크 발사기 같은 무기의 횟수에 들어가 있습니다.</li>
       <li>한 번에 들어가는 지속 피해의 소수점은 버리지 않고 모았다가 1이 되면 더합니다(6.25씩이면 6, 6, 6, 7).</li></ul>`],
     ['ignition', '점화', html`${rule('불이 붙는 시간 = 적의 점화 기준치 / 무기가 초당 쌓는 점화 수치')}
       <p>예: 레이저 캐넌(초당 1.5)으로 차저(기준치 10)를 비추면 약 6.7초 뒤에 불이 붙습니다. 사이스·대거 광선은 초당 1을 쌓고, 화염 무기는 초당 150 이상이라 거의 바로 붙습니다.</p>
-      <p>기준치는 워리어 3.3, 데버스테이터 8, 차저 10, 헐크 13처럼 적마다 다릅니다. 확실히 불이 붙는 값을 쓰고, 값을 모르는 적은 5로 계산합니다.</p>`]]],
+      <p>기준치는 워리어 3.3, 데버스테이터 8, 차저 10, 헐크 13처럼 적마다 다릅니다. '붙을 수도 있는 값'과 '확실히 붙는 값'이 있고(워리어 2.1과 3.3), 계산에는 확실히 붙는 값을 씁니다. 값을 모르는 적은 5로 계산합니다. 쌓인 점화 수치는 맞히지 않으면 줄어들므로 끊지 말고 맞혀야 합니다.</p>`]]],
   ['헬다이버', [
-    ['diver', '헬다이버가 받는 피해', html`${rule('받는 피해 = 공격 피해 x 부위 배율 x 장갑 등급 배율')}
-      <p>헬다이버 체력은 ${helldiverArmor.health}입니다. 아래 표는 두 배율을 곱한 값입니다. 장갑 등급 50~150의 배율은 1.5 - 장갑 등급 / 200이고, 100 미만이라서 더 받는 피해는 머리에는 붙지 않습니다.</p>${armorRatingTable()}
-      <p>강화 패시브는 폭발 피해를 ${helldiverArmor.fortified}배로, 생명력 증진 부스터는 받는 피해를 ${helldiverArmor.vitality}배로 줄입니다. 적 화면의 '공격 패턴' 표는 몸통을 맞을 때의 횟수입니다.</p>`],
+    ['diver', '헬다이버가 받는 피해', html`${rule('받는 피해 = 공격 피해 x 피해 종류 배율 x 부위 배율 x 장갑 등급 배율')}
+      <p>헬다이버 체력은 ${helldiverArmor.health}입니다. 아래 표는 부위와 장갑 등급 배율을 곱한 값입니다. 장갑 등급 50~150의 배율은 1.5 - 장갑 등급 / 200이고, 100 미만이라서 더 받는 피해는 머리에는 붙지 않습니다.</p>${armorRatingTable()}
+      <ul><li><b>피해 종류</b>: 헬다이버는 폭발과 화염 피해를 절반만, 가스 피해를 1.3배로 받습니다. 적 화면의 '공격 패턴' 표는 폭발 피해를 절반으로 넣고 몸통을 맞을 때의 횟수를 셉니다.</li>
+      <li><b>강화 패시브</b>는 폭발 피해를 다시 ${helldiverArmor.fortified}배로 줄여 모두 ${helldiverArmor.explosion * helldiverArmor.fortified}배가 되고, <b>생명력 증진 부스터</b>는 받는 피해를 ${helldiverArmor.vitality}배로 줄입니다.</li></ul>`],
     ['recoil', '반동과 흔들림', html`<p>무기 반동과 화면 반동, 조준 중 흔들림에는 자세 배율이 붙습니다.</p>${stanceTable()}<ul>
       <li>이미 한쪽으로 약 0.57도 넘게 튄 상태에서는 반대쪽 반동이 1/16로 줄어듭니다.</li>
       <li>충전·과열하는 무기는 반동이 최대 2배까지 커집니다.</li>
@@ -203,6 +206,7 @@ const englishGroups = at => [
     ['range', 'Damage falloff', html`${rule(html`Damage factor = 0.25 + 0.75 x (impact speed / initial speed)<sup>2</sup>`)}
       <p>Drag slows a round, and it deals less as it slows. Wide, light rounds slow soonest. AP stays the same at any range.</p>${rangeTable()}
       <ul><li>Rocket-propelled rounds like the Dominator's, guided ones like the Spear's and Warrant's, and explosion damage do not fall off with range.</li>
+      <li>Of all beams only the Meltagun's falls off: full damage out to 10 m, then evenly down to 60% at 15 m.</li>
       <li>Running forward adds your speed to the round, so it can deal a little over 100%.</li>
       <li>Pick a shooting distance on the enemy page to recount with the lower damage. It starts at 0 m, with no falloff.</li></ul>`],
     ['armor', 'Armor penetration (AP) and armor', html`${rule('AP < armor: 0% · AP = armor: 65% · AP > armor: 100%')}
@@ -224,7 +228,7 @@ const englishGroups = at => [
       <li>Damage passed to main health is not limited by the health the armor had left (except on parts with a transfer cap). Example: breaking a Charger's front leg armor with the Quasar Cannon takes 2,000 x 60% = 1,200 from main health.</li></ul>`],
     ['pass', 'Overpenetration', html`<p>A round with enough AP over the armor goes through what it hits and on into whatever is behind it.</p>
       ${rule('AP spent = armor + 1 (under 25% durable) / 2 (under 75%) / 3 (75% and up)')}
-      <p>The AP must beat the armor both before and after paying. A round that stops still damages the part it hit (${at('armor')}).</p>${passTable()}<ul>
+      <p>The AP must beat the armor both before and after paying. A breakable armor plate also takes at least three times its armor. A round that stops still damages the part it hit (${at('armor')}).</p>${passTable()}<ul>
       <li><b>The next enemy</b> is checked against the AP left. Example: the Stalwart (AP 2) goes through a Voteless torso (armor 0, 0% durable) and hits the next enemy at AP 1.</li>
       <li><b>Several parts of one enemy</b> do not each take their cost: only the largest is paid, once, as the round goes on to the next enemy.</li>
       <li><b>Slowed rounds</b> deal less, as they do over distance (${at('range')}). Most rounds slow by 25% and deal about 67%, the Apex about 86% and the Autocannon's APHET about 40%; the Railgun and the Speargun lose nothing. Each weapon's value is in its details under 'Slowed by a pass-through'.</li></ul>${passExample()}
@@ -241,14 +245,16 @@ const englishGroups = at => [
     ['dot', 'Damage over time and fire multipliers', html`${rule("Fire per second = fire damage x the enemy's fire multiplier x AP factor")}
       <p>Fire, gas, acid and other damage over time hits main health only, and deals 65% when its AP equals the main armor. Example: fire at 100 per second x 1.5 for a Charger x 65% = 97 per second.</p><ul>
       <li>The fire multiplier differs by enemy (Warrior x0.8, Charger x1.5, Bile Titan x1.7) and is shown as fire resistance on the enemy view.</li>
+      <li>The Fleshmob takes x1.8 arc damage, which is in the counts of arc weapons.</li>
       <li>The fractions of each damage-over-time tick are kept and added once they reach 1 (6.25 a tick lands as 6, 6, 6, 7).</li></ul>`],
     ['ignition', 'Catching fire', html`${rule("Time to catch fire = the enemy's ignition threshold / fire build-up per second")}
       <p>Example: a Laser Cannon (1.5 per second) held on a Charger (threshold 10) lights it after about 6.7 seconds. Scythe and Dagger beams build 1 per second; flame weapons build 150 or more, so they light almost at once.</p>
-      <p>The threshold differs by enemy: Warrior 3.3, Devastator 8, Charger 10, Hulk 13. The value that surely lights it is used, and 5 for enemies without a known one.</p>`]]],
+      <p>The threshold differs by enemy: Warrior 3.3, Devastator 8, Charger 10, Hulk 13. Each enemy has a value that may light it and one that surely does (Warrior 2.1 and 3.3); the count uses the latter, and 5 for enemies without a known one. The build-up fades when you stop hitting, so keep the fire on target.</p>`]]],
   ['Helldivers', [
-    ['diver', 'Damage Helldivers take', html`${rule('Damage taken = attack damage x body part x armor rating')}
-      <p>A Helldiver has ${helldiverArmor.health} health. The table shows the two factors multiplied. From 50 to 150 the rating's factor is 1.5 - rating / 200, and the extra damage of ratings under 100 does not apply to the head.</p>${armorRatingTable()}
-      <p>The Fortified passive cuts blast damage to x${helldiverArmor.fortified}, and the Vitality Enhancement booster cuts damage taken to x${helldiverArmor.vitality}. The enemy view's Attacks table counts hits to the torso.</p>`],
+    ['diver', 'Damage Helldivers take', html`${rule('Damage taken = attack damage x damage type x body part x armor rating')}
+      <p>A Helldiver has ${helldiverArmor.health} health. The table shows the body part and armor rating factors multiplied. From 50 to 150 the rating's factor is 1.5 - rating / 200, and the extra damage of ratings under 100 does not apply to the head.</p>${armorRatingTable()}
+      <ul><li><b>Damage types</b>: Helldivers take half of explosion and fire damage and x1.3 gas damage. The enemy view's Attacks table counts hits to the torso with half the explosion damage.</li>
+      <li><b>The Fortified passive</b> cuts explosion damage by x${helldiverArmor.fortified} again, to x${helldiverArmor.explosion * helldiverArmor.fortified} in all, and <b>the Vitality Enhancement booster</b> cuts damage taken to x${helldiverArmor.vitality}.</li></ul>`],
     ['recoil', 'Recoil and sway', html`<p>Your stance scales weapon recoil, camera recoil and aiming sway.</p>${stanceTable()}<ul>
       <li>Once the weapon has kicked more than about 0.57 degrees to one side, a kick the other way is cut to 1/16.</li>
       <li>Charging or heating weapons can recoil up to twice as hard.</li>

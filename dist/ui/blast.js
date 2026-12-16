@@ -48,7 +48,7 @@ export function blastFigure(item, low = null, key = null) {
   // (core/combat.js blastFalloff), so the full-damage core reads as the range that counts (user decision 2026-11-23).
   // Half damage: x = 1/4 of the band on the standard curve (1 - sqrt x), x = sqrt(1/2) on the wide one (1 - x^2).
   const fade = `blast-fade-${++figureCount}`;
-  const wide = WIDE_BLASTS.has(item.id);
+  const wide = WIDE_BLASTS.has(item.id) || WIDE_BLASTS.has(`${item.id}/${item.blastMode}`);
   const flat = item.innerRadius >= item.radius;
   const halfOf = it => Math.round((it.innerRadius + (it.radius - it.innerRadius) * (wide ? Math.SQRT1_2 : 0.25)) * 10) / 10;
   const half = halfOf(item);

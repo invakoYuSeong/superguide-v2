@@ -149,7 +149,7 @@ for (const expected of golden.combat) {
   // what it has left to take before its share and rounded up (combat.js passOn); legacyTransfer replays the old rule.
   // Deliberate change (user decision 2026-12-15): the blast of the round that breaks armor reaches the layer under it
   // (combat.js solveImpacts); armorBlast false replays the old count.
-  const { rows, best } = solveMatchup(enemy, withHitAssumption(mode, options), { ...options, blastParts: 1, blastRoutes: false, shieldShots: false, legacyTransfer: true, armorBlast: false });
+  const { rows, best } = solveMatchup(enemy, withHitAssumption(mode, options), { ...options, blastParts: 1, blastRoutes: false, shieldShots: false, legacyTransfer: true, armorBlast: false, arcMult: false });
   const label = `${expected.enemy} × ${expected.weapon}/${expected.mode} ${JSON.stringify(expected.options)}`;
   const pairIds = { 'hive-guard': 'claw-both', 'brood-commander': 'claw-both', 'alpha-commander': 'claw-both', 'vox-engine': 'cannon-both' };
   const pairRows = rows.filter(row => row.target.id === pairIds[enemy.id]);
@@ -353,7 +353,7 @@ for (const guide of factionGuides) for (const unit of guide.units) for (const ch
   }
   const expected = recorded.get(`${guide.id}/${unit.enemy}/${choice}`);
   picks++;
-  const pick = recommend(unit, choice, legacyEnemy(findEnemy(unit.enemy)), { blastRoutes: false, shieldShots: false, legacyTransfer: true, armorBlast: false });
+  const pick = recommend(unit, choice, legacyEnemy(findEnemy(unit.enemy)), { blastRoutes: false, shieldShots: false, legacyTransfer: true, armorBlast: false, arcMult: false });
   // Flak picks recorded without a count are counted now with the default fragment hits (user request 2026-11-27).
   const nowCounted = newlyCounted.has(choice) && expected.row === null && pick.route;
   if (nowCounted) countedPicks++;

@@ -20,13 +20,13 @@ export const weaponProfiles = {
   'meltagun': {
     ...reviewedImpact('40-K_Meltagun', [
       ...[
-        ['near', '근거리 · 최대 피해', 2600],
+        ['near', '10m 이내 · 최대 피해', 2600],
         ['max-range', '15m · 최대 사거리', 1560],
       ].map(([id, name, dps]) => shot(id, name, Math.round(dps * 1.4), Math.round(dps * 1.4), 7, 0, 0, {
         delivery: 'beam', range: 15,
         beam: { duration: 1.4, standardPerSecond: dps, durablePerSecond: dps },
       })),
-    ], '한 발은 약 1.4초 동안 이어지는 광선입니다. 사거리 끝(15m)에서는 피해가 40% 줄며, 그 사이 거리의 감소 폭은 알려지지 않아 계산하지 않습니다. 폭발·화상 피해는 없고, 충전·재장전 시간은 횟수에 넣지 않습니다.'),
+    ], '한 발은 약 1.4초 동안 이어지는 광선입니다. 10m까지는 피해가 그대로이고, 거기서부터 고르게 줄어 사거리 끝(15m)에서 60%가 됩니다. 폭발·화상 피해는 없고, 충전·재장전 시간은 횟수에 넣지 않습니다.'),
     sourceRevision: 134789, damageRevision: 134890,
     extraSource: wiki('Module:Decodedata-Attacks/weapons_data.json'),
   },
