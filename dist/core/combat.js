@@ -20,7 +20,8 @@ const sumKnown = values => values.every(known) ? values.reduce((sum, value) => s
 export const armorFactor = (ap, armor) => ap < armor ? 0 : ap === armor ? 0.65 : 1;
 // Overpenetration: passing through a part costs its armor plus 1, 2 or 3 AP by durability (from 25% and from 75%), and
 // the AP must beat the armor both before and after paying. The AP left meets the next target; parts of one target do
-// not each take their cost. Returns the AP left, or null when the round stops. Hit counts do not use it (one part a hit).
+// not each take their cost. Returns the AP left, or null when the round stops. The matchup's counts do not use it (one part
+// a hit); pass-through.js does.
 export const passCost = part => part.armor + (part.durability >= 75 ? 3 : part.durability >= 25 ? 2 : 1);
 export const apAfterPass = (ap, part) => ap > part.armor && ap - passCost(part) > part.armor ? ap - passCost(part) : null;
 
@@ -90,7 +91,9 @@ function directDamage(attack, part, directHit, distance = 0) {
   const extra = oneDirect(attack.extraDirect, part, directHit, 0);
   return known(first) && known(extra) ? first + extra : null;
 }
-function oneDirect(attack, part, directHit, distance = 0) {
+// share: the damage share the round's speed leaves, in place of the distance's (core/pass-through.js).
+export const directAtShare = (attack, part, share) => oneDirect(attack, part, true, 0, share);
+function oneDirect(attack, part, directHit, distance = 0, share = null) {
   if (!directHit || attack.standard === 0 && attack.durable === 0) return 0;
   if (known(attack.ap) && attack.ap < part.armor) return 0;
   if (![attack.ap, part.durability, part.armor].every(known)) return null;
@@ -98,7 +101,7 @@ function oneDirect(attack, part, directHit, distance = 0) {
   // Above 100% (Megafactory Gates, 800%) the blend can fall below zero: no damage.
   const d = part.durability;
   // A projectile loses damage with the speed drag takes off over `distance` metres (ballistics.js).
-  const range = distance > 0 && fallsWithRange(attack) ? falloffAt(ballisticsOf(attack), distance) : 1;
+  const range = share ?? (distance > 0 && fallsWithRange(attack) ? falloffAt(ballisticsOf(attack), distance) : 1);
   const scale = value => range === 1 || !known(value) ? value : floor(value * range);
   let blended = null;
   if (d === 0) blended = scale(attack.standard);

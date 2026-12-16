@@ -25,6 +25,7 @@ import { compareAttacks } from '../../core/compare.js';
 import { enemySize, isLargeEnemy, SIZE_NAMES } from '../../core/enemy-size.js';
 import { solveAccumulation, noFatalPart } from '../../core/accumulate.js';
 import { ballisticsOf, falloffAt, fallsWithRange } from '../../core/ballistics.js';
+import { passThroughShots } from '../../core/pass-through.js';
 import { wikiReference } from '../../core/factions.js';
 import { search } from '../../core/search.js';
 import { num, pct, unitOf, outcomeOf, countText, attackStats, assumptionText, aimText, routeNotes, assumptionSummary, assumptionTag, deliveryOf, josa, stageName, stageCount } from '../../core/explain.js';
@@ -456,6 +457,15 @@ function stageLines(row, enemy, mode) {
 // cap; none where excess damage overflows (user request 2026-11-30).
 const capText = part => (part.mainOnly ? L('본체 공유', 'Shares main') : part.overflowCap == null ? L('미확인', 'Unverified')
   : part.overflowCap ? num(partPool(part) + (part.constitution || 0) + (part.transferExtraHealth || 0)) : L('없음', 'None'));
+// The count when each round goes through the part into the one behind it, where that takes fewer rounds (user request
+// 2026-12-16: the Chargers' rear). The matchup's own count and order stay one part a hit.
+function throughLine(row, enemy, mode) {
+  const through = row.shieldShots ? null : passThroughShots(enemy.id, row.target.id, mode, state.distance, row.hits);
+  if (!through) return '';
+  const [first, ...behind] = through.names.map(name => T(name)), unit = unitOf(mode, through.hits).unit;
+  return html`<p class="part-through">${tipLabel(L('뚫고 맞히면', 'Passing through'), L(`뒤에서 쏜 탄이 매번 ${first}를 뚫고 ${behind.join(', ')}까지 맞힐 때의 횟수입니다. 바로 뒤에서 ${first}를 맞힌 탄의 약 ${through.share}%가 이 길로 지나갑니다. 몸통 쪽을 향해 쏘세요.`,
+    `The count when every round fired from behind goes through this part (${first}) and hits what is behind it too (${behind.join(', ')}). About ${through.share}% of the rounds that hit it from straight behind go this way. Shoot toward the torso.`))} <b>${num(through.hits)}${unit}</b></p>`;
+}
 function partCard(row, enemy, mode, isBest) {
   const target = row.target;
   const outcome = outcomeOf(row);
@@ -469,6 +479,7 @@ function partCard(row, enemy, mode, isBest) {
         <div class="part-count ${count ? '' : 'none'}">${count && row.blastKill ? html`<b>1</b><span>${L(mode?.stream?.countUnit ?? '개', mode?.stream?.countUnit === '발' ? ' shot' : ' grenade')}</span>` : count ? html`<b>${num(row.hits)}${row.lowerBound ? L('', '+') : ''}</b><span>${unitOf(mode, row.hits).unit}${row.lowerBound ? L(' 이상 · 재생 제외', ' · regen not included') : ''}${target.prerequisite ? L(` · ${target.prerequisite} 후`, ` · after: ${T(target.prerequisite)}`) : ''}</span>` : html`<b>${row.outcome === 'blocked' ? L('관통 불가', 'No penetration') : row.outcome === 'shield' ? L('보호막부터', 'Shield first') : L('계산 보류', 'Not calculated')}</b>`}</div></div>
       ${photoButton(enemy, target)}
     </div>
+    ${throughLine(row, enemy, mode)}
     <dl class="part-stats">
       ${stat(L('체력', 'Health'), target.hp == null ? L('미확인', 'Unverified') : num(partPool(target)) + (target.mainOnly ? L(' (본체)', ' (main)') : ''), next ? num(partPool(next)) : null)}
       ${stat(L('장갑', 'Armor'), num(target.armor), next ? num(next.armor) : null)}

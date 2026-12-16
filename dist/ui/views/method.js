@@ -80,7 +80,7 @@ const moreKorean = () => html`
       <li><b>한 적의 여러 부위</b>를 지날 때는 부위마다 관통을 쓰지 않습니다. 그중 가장 큰 값을 한 번만, 다음 적으로 넘어갈 때 씁니다.</li>
       <li><b>느려진 탄</b>: 뚫고 나간 탄은 속도를 잃고, 그만큼 피해도 줄어듭니다(7번의 속도 공식). 대부분의 탄은 25% 느려져 피해가 약 67%로, 에이펙스는 10% 느려져 약 86%로, 오토캐넌의 APHET는 55% 느려져 약 40%로 줄어듭니다. 레일건과 스피어건은 느려지지 않습니다. 무기마다 다른 값은 장비 상세의 '과관통 감속'에 있습니다.</li>
       <li><b>맞는 각도</b>: 탄은 맞는 각도에 따라 관통이 네 단계로 나뉩니다(25°, 60°, 80° 기준). 비스듬히 맞아 관통이 낮아지면 뚫는 조건도 그 관통으로 따지므로, 정면에서는 뚫던 탄이 멈추거나 튕길 수 있습니다.</li>
-    </ul>${passTable()}${passExample()}<p>'적 대응'의 횟수는 한 발이 한 부위만 맞힌다고 보고 셉니다. 뒤 부위까지 뚫고 맞히면 이보다 적게 듭니다.</p></section>
+    </ul>${passTable()}${passExample()}<p>'적 대응'의 횟수와 순위는 한 발이 한 부위만 맞힌다고 보고 셉니다. 차저의 후방 복부처럼 뒤에 약한 부위가 있는 곳은 '뚫고 맞히면' 횟수를 따로 보여 줍니다.</p></section>
     <section><h3>7. 거리에 따른 감쇠</h3><p>탄은 날아가며 느려지고, 느려진 만큼 피해가 줄어듭니다(피해 배율 = 0.25 + 0.75 x (맞을 때 속도 / 처음 속도)<sup>2</sup>). 도미네이터처럼 로켓 추진탄이나 스피어, 워런트 같은 유도탄은 줄지 않습니다. 위키는 이를 거리로 바꾼 어림 공식(피해 배율 = 1 - 0.75 x (1 - e<sup>-2Dx</sup>), D = 0.0004712389 x 구경<sup>2</sup> x 항력계수 / 질량)을 싣고 있고, 중력과 궤적은 무시합니다. 관통은 거리와 상관없이 그대로입니다. 쏘는 사람이 앞으로 달리면 그 속도가 탄에 더해져 100%를 조금 넘을 수도 있습니다. 적 대응 화면에서 사격 거리를 고르면 이 공식으로 탄의 직격 피해를 줄여 다시 계산합니다(기본 0m는 감쇠 없음). 폭발 피해는 거리로 줄지 않습니다.</p></section>
     <section><h3>8. 폭발의 세 구간</h3><ul>
       <li><b>안쪽 반경</b>: 피해 100%, 관통 그대로. 장애물 너머까지 닿습니다.</li>
@@ -127,7 +127,7 @@ const moreEnglish = () => html`
       <li><b>Several parts of one enemy</b> do not each take their cost: only the largest is paid, once, as the round goes on to the next enemy.</li>
       <li><b>Slowed rounds</b>: a round loses speed as it passes through, and damage with it (the speed formula in 7). Most rounds slow by 25% and deal about 67%, the Apex by 10% (about 86%), the Autocannon's APHET by 55% (about 40%). The Railgun and the Speargun are not slowed. Each weapon's value is in its details under 'Slowed by a pass-through'.</li>
       <li><b>Impact angle</b>: a round has four AP values by impact angle (split at 25°, 60° and 80°). A slanted hit that lowers the AP is also checked for passing at that lower AP, so a round that passes head-on may stop or ricochet.</li>
-    </ul>${passTable()}${passExample()}<p>Hit counts on the enemy page take each shot as hitting one part. A shot that also reaches a part behind needs fewer.</p></section>
+    </ul>${passTable()}${passExample()}<p>Hit counts and rankings on the enemy page take each shot as hitting one part. Where a weak part lies behind, as at a Charger's rear, the count 'Passing through' is shown beside them.</p></section>
     <section><h3>7. Damage falloff</h3><p>Projectiles slow down in flight and deal less damage as they do (damage factor = 0.25 + 0.75 x (impact speed / initial speed)<sup>2</sup>). Rocket-propelled rounds like the Dominator's and guided ones like the Spear and Warrant do not fall off. The wiki turns this into an approximate formula by distance (damage factor = 1 - 0.75 x (1 - e<sup>-2Dx</sup>), D = 0.0004712389 x caliber<sup>2</sup> x drag coefficient / mass) that ignores gravity and the flight path. AP stays the same at any range. Running forward adds your speed to the round, so it can deal a little over 100%. Pick a shooting distance on the enemy page to recount a shot's direct damage with it (the default 0 m has no falloff). Explosion damage does not fall off with range.</p></section>
     <section><h3>8. The three blast zones</h3><ul>
       <li><b>Inner radius</b>: 100% damage at full AP. It reaches past obstacles.</li>

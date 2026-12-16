@@ -1,0 +1,60 @@
+// Pass-through shots (dist/core/pass-through.js, data/pass-through.js): the line tracer agrees with the blast
+// simulation's distances, the generated lines are current and hold for a dropping round and a crouched Helldiver, counts
+// for one part alone are the matchup's own, and the Charger's rear gives the counts worked out by hand.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { crossing } from './pass-geometry.mjs';
+import { passThroughOutput, traceRear } from './build-pass-through.mjs';
+import { blastZones } from '../dist/data/blast-zones.js';
+import { enemies, weaponProfiles } from '../dist/data/combat-data.js';
+import { personalProfiles } from '../dist/data/personal-profiles.js';
+import { distanceTo, shapePoints } from '../dist/core/blast-zones.js';
+import { solveMatchup } from '../dist/core/combat.js';
+import { passLines } from '../dist/data/pass-through.js';
+import { passesThrough, passThroughShots, roundAlong, shotsAlong } from '../dist/core/pass-through.js';
+
+let checks = 0;
+const check = (value, message) => { checks++; assert.ok(value, message); };
+check(await readFile(new URL('../dist/data/pass-through.js', import.meta.url), 'utf8') === passThroughOutput, 'dist/data/pass-through.js is out of date: run node scripts/build-pass-through.mjs');
+
+// Lines through the middle of every shape of the Chargers, from 14 sides: in and out where the distance becomes 0.
+const SIDES = [-1, 0, 1].flatMap(x => [-1, 0, 1].flatMap(y => [-1, 0, 1].map(z => [x, y, z]))).filter(d => d.filter(Boolean).length % 2 === 1).map(d => d.map(v => v / Math.hypot(...d)));
+for (const id of ['charger', 'spore-charger', 'rupture-charger']) for (const shape of [...blastZones[id].zones.flatMap(z => z.sh), ...blastZones[id].base]) {
+  const points = shapePoints(shape), middle = [0, 1, 2].map(i => points.reduce((sum, p) => sum + p[i], 0) / points.length);
+  check(SIDES.every(d => {
+    const from = middle.map((v, i) => v - d[i] * 20), span = crossing(shape, from, d);
+    const at = t => distanceTo(shape, { x: from[0] + d[0] * t, y: from[1] + d[1] * t, z: from[2] + d[2] * t });
+    return span && at(span[0]) < 0.02 && at(span[1]) < 0.02 && at((span[0] + span[1]) / 2) < 0.012 && at(span[0] - 0.1) > 0 && at(span[1] + 0.1) > 0;
+  }), `${id}: a line enters and leaves its ${shape.t} shape where it stands`);
+}
+
+// The drop of the slowest round (0.7 degrees at 50 m, 1.5 at 100 m) and a lower gun barely move the line.
+for (const [distance, options] of [[50, { tilt: 0.7 }], [100, { tilt: 1.5 }], [25, { height: 0.8 }]]) {
+  const there = traceRear(blastZones.charger, 'body_rear', ['torso_inside'], distance, options);
+  check(Math.abs(there.share - passLines.charger.butt.at[distance].share) <= 3, `the Charger line holds at ${distance} m: ${there.share}%`);
+}
+
+// One part alone counts as the matchup does.
+const modes = [...Object.entries(weaponProfiles), ...Object.entries(personalProfiles)].flatMap(([id, w]) => w.modes.filter(passesThrough).map(mode => ({ id, mode })));
+check(modes.length > 50, `${modes.length} modes count pass-through shots`);
+for (const [id, { butt }] of Object.entries(passLines)) for (const { id: weapon, mode } of modes) for (const distance of [0, 50]) {
+  const row = solveMatchup(enemies.find(e => e.id === id), mode, { distance }).rows.find(r => r.target.id === 'butt');
+  const alone = shotsAlong([{ zone: butt.line[0] }], butt.main, mode, distance, { max: 500 });
+  // A blast set off after the round stops (the Speargun's 3) is the one thing left out.
+  check(!row.hits || Math.abs(row.hits - (alone?.hits ?? 0)) <= (mode.explosion ? 1 : 0), `${id} ${weapon} ${distance} m: ${alone?.hits} alone, matchup ${row.hits}`);
+}
+
+const shots = (enemy, weapon, mode = 0, distance = 0) => {
+  const attack = weaponProfiles[weapon].modes[mode], row = solveMatchup(enemies.find(e => e.id === enemy), attack, { distance }).rows.find(r => r.target.id === 'butt');
+  return [row.hits, passThroughShots(enemy, 'butt', attack, distance, row.hits)?.hits ?? null];
+};
+// Speargun: 350 x 150% + 537 x 300% = 525 + 1,611 to a main of 2,400 (the two spears of the wiki).
+assert.deepEqual(shots('charger', 'speargun'), [3, 2]); assert.deepEqual(shots('spore-charger', 'speargun'), [4, 2]); assert.deepEqual(shots('rupture-charger', 'speargun'), [3, 2]);
+assert.deepEqual(shots('charger', 'railgun'), [4, 2]); assert.deepEqual(shots('charger', 'anti-materiel'), [4, 3]);
+// The Apex breaks the rear with one round either way; on the Spore Charger only the round that goes through does it alone.
+assert.deepEqual(shots('charger', 'apex'), [1, null]); assert.deepEqual(shots('spore-charger', 'apex'), [2, 1]);
+assert.deepEqual(roundAlong(passLines.charger.butt.line.map(zone => ({ zone })), passLines.charger.butt.main, weaponProfiles.apex.modes[0], 0).map(h => h.damage), [1054, 1169]);
+// Too little AP stops at the first part; a shell that goes off where it hits is not counted; the Behemoth is held back.
+assert.deepEqual(shots('charger', 'machine-gun')[1], null); check(!passesThrough(weaponProfiles.autocannon.modes[0]), 'APHET is not counted'); check(!passLines.behemoth, 'no Behemoth line');
+checks += 8;
+console.log(`PASS ${checks} pass-through checks (${modes.length} weapon modes, ${Object.keys(passLines).length} enemies)`);

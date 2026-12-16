@@ -1084,6 +1084,8 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .part-count { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; }
 .part-count b { font: 700 34px/1 var(--cond); }
 .part-count span { font-size: 13px; color: var(--text-3); font-weight: 600; }
+.part-through { margin: 6px 0 0; font-size: 14px; color: var(--text-2); }
+.part-through b { color: var(--accent-text); font-weight: 800; }
 .part-count.none b { font-size: 15px; color: var(--text-3); font-weight: 650; }
 .part-photo { all: unset; cursor: zoom-in; width: 128px; aspect-ratio: 3 / 2; border-radius: 8px; overflow: hidden; position: relative; background: #1a1d1a; border: 1px solid var(--line); }
 .part-photo img { position: absolute; max-width: none; }
