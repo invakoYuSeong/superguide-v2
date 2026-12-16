@@ -5,7 +5,10 @@ import { explosionsOf, partPool } from './combat.js';
 import { L, T, lang, locale, plural } from './i18n.js';
 import { ballisticsOf, falloffAt, fallsWithRange } from './ballistics.js';
 
-export const num = value => Number.isFinite(value) ? value.toLocaleString(locale(), { maximumFractionDigits: 2 }) : L('미확인', 'Unverified');
+// One formatter for the page: toLocaleString builds a new one on every call, about 25 times slower.
+const formats = {};
+const format = value => (formats[locale()] ??= new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 })).format(value);
+export const num = value => Number.isFinite(value) ? format(value) : L('미확인', 'Unverified');
 // The strongest of several attacks ({ demo, stun, push }): highest demolition, then stagger, then push.
 const forceRank = part => [part.demo ?? -1, part.stun ?? -1, part.push ?? -1];
 export function strongest(list) {
