@@ -5156,7 +5156,7 @@ export const personalWeapons = [
     record: 'GP-20_P',
     fuseType: null,
     fuseOptions: [],
-    playerNotes: ['쏠 때 사용자의 움직임이 탄에 더해져, 다이빙하거나 점프 팩·고속 정찰 차량을 타고 쏘면 더 멀리 갑니다.', '예비 탄은 어떤 방어구 패시브로도 늘지 않지만, 탄약 상자 하나로 예비 탄이 가득 찹니다.'],
+    playerNotes: ['쏠 때 사용자의 움직임이 탄에 더해져, 다이빙하거나 점프 팩·고속 정찰 차량을 타고 쏘면 더 멀리 가고 직격 피해도 커집니다.', '예비 탄은 어떤 방어구 패시브로도 늘지 않지만, 탄약 상자 하나로 예비 탄이 가득 찹니다.'],
     traitTags: ['one-handed'],
     extraStats: [
       { label: '사거리', value: 17, unit: 'm', caption: '서서 수평으로 발사 · 45도면 약 40 m', after: 'reach' },
