@@ -587,11 +587,14 @@ html:has(dialog:modal), html:has(dialog:modal) body { overflow: hidden; }
 @container page (max-width: 560px) {
   .sheet-top .sheet-top-button { padding: 4px 7px; }
   .sheet-top .sheet-top-button span { font-size: 0; gap: 0; }
-  .sheet-top .sheet-top-modes { flex-wrap: nowrap; }
+  /* With large text the tabs scroll sideways, so the close button stays on screen. */
+  .sheet-top .sheet-top-modes { flex-wrap: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .sheet-top > :is(.icon-button, .sheet-top-button) { flex: none; }
   .sheet-top.has-modes { gap: 6px; padding-inline: 10px; }
   .sheet-top .sheet-top-modes button { padding: 4px 5px; font-size: 12px; }
 }
 .sheet-content { padding: 20px 20px 40px; display: grid; gap: 20px; }
+.sheet-content > .block { min-width: 0; }
 .detail-id { display: flex; gap: 14px; align-items: center; }
 .detail-id h2 { font-size: 24px; font-weight: 800; }
 .detail-id p { color: var(--text-3); font-size: 13.5px; }
