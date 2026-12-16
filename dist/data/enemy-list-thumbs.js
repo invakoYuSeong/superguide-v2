@@ -5,217 +5,217 @@ export const enemyListThumbs = {
   "src": "./assets/pickers/small/enemy-aa-emplacement-render.webp",
   "width": 120,
   "height": 93,
-  "sourceSha256": "59199d1b0b2383e06fc30424268af17705a0b6d1798b09e1367c7ecd45a3c4d5"
+  "sourceSha256": "892eb7eed90ef3ab36d2d4a5c1dc22de6ff36b3e51d1fa14701390ed0dee11c3"
  },
  "agitator": {
   "src": "./assets/pickers/small/enemy-agitator-render.webp",
   "width": 55,
   "height": 96,
-  "sourceSha256": "eebf94c70ffcc3c0358cd44305dab31edf6cfcc936538313ce920bae535883c3"
+  "sourceSha256": "6fd6185e887c6d5801e34c57fa710cee9e89608f44e9b8cd0e42c7d8f0725bc6"
  },
  "alpha-commander": {
   "src": "./assets/pickers/small/enemy-alpha-commander-render.webp",
   "width": 114,
   "height": 96,
-  "sourceSha256": "506494aea3359198053425aaf55e8c2927600f563216eba3b1d9191e93223d28"
+  "sourceSha256": "75e816fa5bb0ca6bb95798381ce91e3b0252ed26d50374deb8c713921647753a"
  },
  "alpha-warrior": {
   "src": "./assets/pickers/small/enemy-alpha-warrior-render.webp",
   "width": 120,
   "height": 94,
-  "sourceSha256": "d4f05046d451f332cfef6ef5658b758f1532a36b5f28a6c4352e34a9623c0904"
+  "sourceSha256": "c73ad1e2dbca58f47fee689cbb39161c02d42501d43656b305066eae0a7d026b"
  },
  "annihilator-tank": {
   "src": "./assets/pickers/small/enemy-annihilator-tank-render.webp",
   "width": 120,
   "height": 78,
-  "sourceSha256": "6c4720900bd8a397aac4bdcda08da45f6f6a18e6aa0205895e0ec4a35dff1290"
+  "sourceSha256": "46dda264aa2e3add43aeb9e8d0164f3e6c0128365d1204ee1025bd6cfa432d30"
  },
  "assault-raider": {
   "src": "./assets/pickers/small/enemy-assault-raider-render.webp",
-  "width": 75,
+  "width": 69,
   "height": 96,
-  "sourceSha256": "6e951e3b6758c9e1b179759a15d68cb5a5d79324d943c80ff6752000de839889"
+  "sourceSha256": "22ed10878a8404a32558e7b0299ce928aaa5f9304eb336f4847ebfd18f132511"
  },
  "autonomous-strafer": {
   "src": "./assets/pickers/small/enemy-autonomous-strafer-render.webp",
   "width": 120,
   "height": 71,
-  "sourceSha256": "77d09026af6f0a0d208d7671a56593a935a025b90d819dc743cc0820b83ca295"
+  "sourceSha256": "9cbfcd6a89cfe4dcae221d87024744cb60e038017b77d7cea69aca536e4abb85"
  },
  "barrager-tank": {
   "src": "./assets/pickers/small/enemy-barrager-tank-render.webp",
   "width": 120,
   "height": 88,
-  "sourceSha256": "1cc9fcb96bcfec180d4706724774a396777c26bcd9101eb6b19da5cfeff6773f"
+  "sourceSha256": "9e689448e216b88ea393227db3bb817fb7f2871cbd70d0fdaac98ab9d7f086c7"
  },
  "behemoth": {
   "src": "./assets/pickers/small/enemy-behemoth-render.webp",
   "width": 109,
   "height": 96,
-  "sourceSha256": "b31d1d2b40658ce41f22edb58d25c52a2753659d094eb2e4dbadd0722a35e83c"
+  "sourceSha256": "b75554ce0abce8347d7a0e37f5c1c44087c2fa52d943693acd9e39843ea26556"
  },
  "berserker": {
   "src": "./assets/pickers/small/enemy-berserker-render.webp",
   "width": 70,
   "height": 96,
-  "sourceSha256": "6aa3a0b21a669b623620bd8c81cc1c902f86c87734153714f4e06b9fcc31639b"
+  "sourceSha256": "217bf9465398c8366ea323d49179cc16d7b71a2ed68427fc8889e6b9ee9a85bb"
  },
  "bile-spewer-armored": {
   "src": "./assets/pickers/small/enemy-bile-spewer-armored-render.webp",
   "width": 119,
   "height": 96,
-  "sourceSha256": "273cd48d4c38486bab8742a354da1356a1c908b09a4a958a1643297be3a5ba91"
+  "sourceSha256": "d4affa5e24eb9316050e4a2eecbfff86c477777393ff033e2258623b7ff9ebbe"
  },
  "bile-spitter": {
   "src": "./assets/pickers/small/enemy-bile-spitter-render.webp",
   "width": 117,
   "height": 96,
-  "sourceSha256": "59eecf72b4483d23b4be0b216baf9a5fdb9923cb34a30d45b7863be5c31a95e6"
+  "sourceSha256": "3e4b6f102f4f6dbd91a0acfe3dba6d56e92466b76a28fe9c50fe511d4cd28e65"
  },
  "bile-titan": {
   "src": "./assets/pickers/small/enemy-bile-titan-render.webp",
   "width": 105,
   "height": 96,
-  "sourceSha256": "485a7e53282534265b83dc0389017fbc494c3ce0455bd9ebf8dbfd4c090d9b03"
+  "sourceSha256": "e2eb9e1d52568e75e72545cbcc1cae7ae949733e093114bd3ce1a3b2c6a77ee6"
  },
  "bile-warrior": {
   "src": "./assets/pickers/small/enemy-bile-warrior-render.webp",
   "width": 120,
   "height": 94,
-  "sourceSha256": "d438e470da1a0be6602213d7d2418eda5bbece7c1b0162acbaf752c7e9d5cce5"
+  "sourceSha256": "f4a7b84cd028322bbcc97fba61fae5fa6c9323184d5abe6b87e94782e6e7adba"
  },
  "brawler": {
   "src": "./assets/pickers/small/enemy-brawler-render.webp",
-  "width": 95,
+  "width": 79,
   "height": 96,
-  "sourceSha256": "8604109275706f415cce577152d2e75476187520006d006291e3128191de79ca"
+  "sourceSha256": "ba808d8a9416c8b71c4026be6131ad3026a79a4af43bb0071126798370eabcf0"
  },
  "brood-commander": {
   "src": "./assets/pickers/small/enemy-brood-commander-render.webp",
   "width": 120,
   "height": 93,
-  "sourceSha256": "b4f14df196747e601589d83d62779224c42d44cbdf293fe505a329e48071a867"
+  "sourceSha256": "30e7fc19d31849c7c5fa3585bf87b33d826ef9cf775da23d51f3493da6b20955"
  },
  "bunker-turret": {
   "src": "./assets/pickers/small/enemy-bunker-turret-render.webp",
   "width": 120,
   "height": 81,
-  "sourceSha256": "00c7649216fb7b6db0ef0feaa9aa3f80b426a0495cbce9b1c83bc0e98581a6a9"
+  "sourceSha256": "ced847f9bb7041529514a7beb1d23a77cef28bf49859a7e7064fbaa09d18d1ef"
  },
  "cannon-turret": {
   "src": "./assets/pickers/small/enemy-cannon-turret-render.webp",
   "width": 72,
   "height": 96,
-  "sourceSha256": "a92ee207ccf36985450fc2c3de74458004462786fe2f37caaa135e9699d200a6"
+  "sourceSha256": "63f56104e005b2774606d13a498aa4cf4afed5ddedd6d541d1a09ab4397b6dfb"
  },
  "charger": {
   "src": "./assets/pickers/small/enemy-charger-render.webp",
   "width": 99,
   "height": 96,
-  "sourceSha256": "2003fad52c4b36c362006db2a16fbb7623b7e16a878c308b5c399f735fbddc7d"
+  "sourceSha256": "e735dad6c2d3d8d8b5036b060dbb947057e908d123df31877ca20861a91b5d68"
  },
  "commissar": {
   "src": "./assets/pickers/small/enemy-commissar-render.webp",
-  "width": 69,
+  "width": 63,
   "height": 96,
-  "sourceSha256": "af499b7ee5270e84149414bea2314a1943f6099d21fdd34969824b49d337db92"
+  "sourceSha256": "3c9eef9cc0ccbe77e8b0f1f57edaff616228d97507b9f097528a887e8d43b528"
  },
  "conflagration-devastator": {
   "src": "./assets/pickers/small/enemy-conflagration-devastator-render.webp",
   "width": 65,
   "height": 96,
-  "sourceSha256": "bd826815ff3f9b3738d5db4c0cc3db693bf512acabeb297d5f557e3bec0b43a9"
+  "sourceSha256": "2d18bc1d962ad6d989fb63fc7dba5864a40a65889ad79d1a873bcfc0421021b4"
  },
  "crescent-overseer": {
   "src": "./assets/pickers/small/enemy-crescent-overseer-render.webp",
   "width": 44,
   "height": 96,
-  "sourceSha256": "577c01795a24d729590bda8ecc78e43ada0547af01b94eadff43b5713de1fe7f"
+  "sourceSha256": "9fa8092b1d6ac980ed3cfffbe683dde6d9d776883185042228da0ec704bd2a12"
  },
  "crusher": {
   "src": "./assets/pickers/small/enemy-crusher-render.webp",
   "width": 60,
   "height": 96,
-  "sourceSha256": "23f1b8fc3a42a23ec894c438d264ea0054ebcb74721064cb8d67acfe0bb85c45"
+  "sourceSha256": "0fd746b61efc1531c33a708350be81d01789c36244c47e5873a84bfa567d8591"
  },
  "cyborg-hound": {
   "src": "./assets/pickers/small/enemy-cyborg-hound-render.webp",
   "width": 112,
   "height": 96,
-  "sourceSha256": "b96f8880b230a83444302c98881f2f6799579debd456ea46969041ff918c76ef"
+  "sourceSha256": "f8fc3f32f3d240ce6234db54eddd08d43fd9315b315991b329b793e6394db350"
  },
  "devastator": {
   "src": "./assets/pickers/small/enemy-devastator-render.webp",
   "width": 53,
   "height": 96,
-  "sourceSha256": "99a624d0746110add667c34ed62f607d44648a33babbaa75dc540d055edcc6f8"
+  "sourceSha256": "f4404dc0ccab1ac14218913f4442b70ea1c55277925d0693ea9b105a8cd51192"
  },
  "dragonroach": {
   "src": "./assets/pickers/small/enemy-dragonroach-render.webp",
   "width": 120,
   "height": 95,
-  "sourceSha256": "9ac922f4189e5722e8af6d0f876c7bf038eb549b8fd194fc63d376ba2d48efd5"
+  "sourceSha256": "152c7fd0efd855cd8618bc849cb63f1c0c218868c24fa6926798fb3d545d71c0"
  },
  "dropship": {
   "src": "./assets/pickers/small/enemy-dropship-render.webp",
-  "width": 107,
+  "width": 105,
   "height": 96,
-  "sourceSha256": "0ca8c7375477b909d3653ff97ab04af6eb322a87e312dafa5a1b53e2c1319cd1"
+  "sourceSha256": "30f83515558ea6e0766d7a9c5325fee0b90ef6bd93a770fb2aa1acaf910d01f8"
  },
  "dropship-base": {
   "src": "./assets/pickers/small/enemy-dropship-base-render.webp",
   "width": 120,
   "height": 76,
-  "sourceSha256": "76d99a50a97c80f8c8353ad3528b6f84bdead77ed18fad10a3c6a476cb0689d7"
+  "sourceSha256": "ccf611655fbd073606eb93c1155df936826a2e227334f2a7a3384ec9de4ecf2f"
  },
  "elevated-overseer": {
   "src": "./assets/pickers/small/enemy-elevated-overseer-render.webp",
   "width": 70,
   "height": 96,
-  "sourceSha256": "23d1e2d2b04760f7b6c08a1fab988c4626abbf7041ddb9f6306405ff4e14b30f"
+  "sourceSha256": "380d69822e07bfbb1096c50166ae826e0b0cab0e7399048688b1843dfee9ebaa"
  },
  "factory-strider": {
   "src": "./assets/pickers/small/enemy-factory-strider-render.webp",
   "width": 96,
   "height": 96,
-  "sourceSha256": "fdc5542e548667da6fd2e6f4f4df8f8f1275e9872d6656b045be14faa6618b85"
+  "sourceSha256": "cb8ee123734676481b14746d8759db3386980addc564f6badee50d40aa926537"
  },
  "fleshmob": {
   "src": "./assets/pickers/small/enemy-fleshmob-render.webp",
   "width": 83,
   "height": 96,
-  "sourceSha256": "27e9f0486b9c6bf03045c5c0fa0e1f49e0d52aeb3b118d183ac8485c491e30c1"
+  "sourceSha256": "a96b933556ce2126876c196f71eceb32304969978a564b3e7e6336fba9559ee5"
  },
  "gatekeeper": {
   "src": "./assets/pickers/small/enemy-gatekeeper-render.webp",
   "width": 91,
   "height": 96,
-  "sourceSha256": "bcde9e57fb07e32f5457f038a0570d7987053067c2fe423f37022723944f75fd"
+  "sourceSha256": "996339dc9d08ea9e0189f77867afdc7d7392c2720ac755c2ef70e043649cfcd3"
  },
  "gunship": {
   "src": "./assets/pickers/small/enemy-gunship-render.webp",
   "width": 120,
-  "height": 89,
-  "sourceSha256": "1f651f4c0c14db6817809a10075708fc369e916753098497e9122c46c99df8d7"
+  "height": 93,
+  "sourceSha256": "0672ab5c013fedd7612a256aae5d4cc7aab04be661384dcdb13c201f5f7901f3"
  },
  "harvester": {
   "src": "./assets/pickers/small/enemy-harvester-render.webp",
   "width": 50,
   "height": 96,
-  "sourceSha256": "c903bf1117bffc13c9f302e455bbf60f353b934de1aae8ddebe3646b7ca17237"
+  "sourceSha256": "0ce3db730a2fb5136cd31c59417b4ba7e10361c1fbf4cd3f29b733ccd8351fc3"
  },
  "heavy-devastator": {
   "src": "./assets/pickers/small/enemy-heavy-devastator-render.webp",
   "width": 65,
   "height": 96,
-  "sourceSha256": "c8b6e718bdab4d93ba03348911fb0f9e846a4225e64781ff81967ebf2d38540a"
+  "sourceSha256": "a0eba3350e24cd7f276e2e12fc4a017b1876cf75c591bd1a29fbb54180687c33"
  },
  "hive-guard": {
   "src": "./assets/pickers/small/enemy-hive-guard-render.webp",
   "width": 116,
   "height": 96,
-  "sourceSha256": "0d37fe5157624c2ff09839535f4b1390a89b7514f242ac63a8921146f3768e69"
+  "sourceSha256": "3aca89247dac9463e679474e0ed7ef0a036e672260766a55a439d407d2dbff24"
  },
  "hive-lord": {
   "src": "./assets/pickers/small/enemy-hive-lord-render.webp",
@@ -227,336 +227,336 @@ export const enemyListThumbs = {
   "src": "./assets/pickers/small/enemy-hulk-render.webp",
   "width": 71,
   "height": 96,
-  "sourceSha256": "b5b68c779befe88bad09897d129b8196c69bd040cb4d5d90e2991e7b1dfdd977"
+  "sourceSha256": "932475d458c6605aca9614a2917155fa218c8c7328a9468c3ff0d7b2561abec3"
  },
  "hulk-bruiser": {
   "src": "./assets/pickers/small/enemy-hulk-bruiser-render.webp",
   "width": 92,
   "height": 96,
-  "sourceSha256": "06de4beec25277761ab7892f7e88c2761f4bb9d834a3320a22c11401dfa41729"
+  "sourceSha256": "05c1aa5b3a74ffc6e96e0f847e1e59b5e1abb4a22bb283fd03df0ec8beebc7e2"
  },
  "hulk-firebomber": {
   "src": "./assets/pickers/small/enemy-hulk-firebomber-render.webp",
   "width": 93,
   "height": 96,
-  "sourceSha256": "0bcc718753b9dfb6da13f19f1085374f9f8a8b5a41fe9646621b0bea49804785"
+  "sourceSha256": "21fe0c7fa60147d3dbc9301a2f5d2ca9bd61c427f0b427f9f78e30fd90f34f95"
  },
  "hulk-obliterator": {
   "src": "./assets/pickers/small/enemy-hulk-obliterator-render.webp",
   "width": 87,
   "height": 96,
-  "sourceSha256": "7a51e8946e7d9d7a2fd3324da037c02bb8dbe392b87d83fefddf9be39e188bea"
+  "sourceSha256": "e5c076d34c16004908981d705440f5472488986649c503d3eab13d1c75c24e2a"
  },
  "hunter-hardened": {
   "src": "./assets/pickers/small/enemy-hunter-hardened-render.webp",
   "width": 120,
   "height": 95,
-  "sourceSha256": "0b22e32e8df4259af783bca1075c3f48014d7132562489fcbb31354d13b1dbc0"
+  "sourceSha256": "4bb64a3a645046532b0cf67bc263f01cfee3c65d38151367430413e08ac0b3dd"
  },
  "impaler": {
   "src": "./assets/pickers/small/enemy-impaler-render.webp",
   "width": 109,
   "height": 96,
-  "sourceSha256": "c06c7bec580a0d14458044940f19a326796868266574c2024e2232b92adb72e1"
+  "sourceSha256": "33340eefac0712c00a22c7cbb086cd3148a7a47ee5a85efc35f26f51bbf9d2e4"
  },
  "incendiary-mg-devastator": {
   "src": "./assets/pickers/small/enemy-incendiary-mg-devastator-render.webp",
   "width": 65,
   "height": 96,
-  "sourceSha256": "ab37cef7d8aa9f6ad2ca6bac5d7d2a615435bcf5a16ecdfedf8f2787a80d3110"
+  "sourceSha256": "a2a46ec4e2b1dcebfe842f0908b2211adebb14d060e8db5247ad4c0189649cb9"
  },
  "incendiary-rocket-raider": {
   "src": "./assets/pickers/small/enemy-incendiary-rocket-raider-render.webp",
   "width": 77,
   "height": 96,
-  "sourceSha256": "e529c24637f2c8285d016bcf6a45f52b81e2f312c9c5231f0cfc51df183e0a6d"
+  "sourceSha256": "bc5351a28a4769c759804b67fe42daa9410b6d7c9ac0ad96d7079033b15ccdb2"
  },
  "jet-brigade-commissar": {
   "src": "./assets/pickers/small/enemy-jet-brigade-commissar-render.webp",
   "width": 58,
   "height": 96,
-  "sourceSha256": "2403d682a2fbdd616c26ebf4be952b81072a040da42359330cdbd187d78f2616"
+  "sourceSha256": "dca3cd175b0260b5a4ce73ab8e6430e7700243d94de54d54e8ed176689742642"
  },
  "jet-brigade-devastator": {
   "src": "./assets/pickers/small/enemy-jet-brigade-devastator-render.webp",
-  "width": 61,
+  "width": 62,
   "height": 96,
-  "sourceSha256": "7636f9268438adb79e21ea3ba9cf614461b42b2bbf93a860ff35815a4f1f9b2f"
+  "sourceSha256": "87e61550b9ff09fee88cb655de786517c2317689a94911c6092dde607c849cd0"
  },
  "jet-brigade-hulk-bruiser": {
   "src": "./assets/pickers/small/enemy-jet-brigade-hulk-bruiser-render.webp",
   "width": 92,
   "height": 96,
-  "sourceSha256": "43aae8546b4b7c2bc59652f8bc5709960c739283b4c4cb6a83e516ffc14d084f"
+  "sourceSha256": "0f4ad69897e4625e300b08b5eeaeae9bf1f67fff8b3e8985b22020909b66e72f"
  },
  "jet-brigade-hulk-scorcher": {
   "src": "./assets/pickers/small/enemy-jet-brigade-hulk-scorcher-render.webp",
   "width": 72,
   "height": 96,
-  "sourceSha256": "4eccb9e7b7c435471d13cd629c4ae9953a7738e2f44e73da338a89d98bd2959d"
+  "sourceSha256": "55b3857c6d2031ffa1d1182c4ffe917b9205428f96b8290c1f10fda3ca858bb5"
  },
  "jet-brigade-mg-raider": {
   "src": "./assets/pickers/small/enemy-jet-brigade-mg-raider-render.webp",
   "width": 75,
   "height": 96,
-  "sourceSha256": "62fb683cb849923583c89a0f287b502edd39f6f955d38fe47f4da755d2f7a9c4"
+  "sourceSha256": "92381c0dc652f0371ea0b5a3c5a5d939445f37f34faef2203b95365c9ec5fe51"
  },
  "jet-brigade-trooper": {
   "src": "./assets/pickers/small/enemy-jet-brigade-trooper-render.webp",
   "width": 66,
   "height": 96,
-  "sourceSha256": "17a43b77e991c369c0eb54de4165bc2e91dd3f826869e81cf61e96f7b1b4737f"
+  "sourceSha256": "af028a65291cf7a50c8254328d2a0cdd95ff41adb676c64cf6d925aadb61304f"
  },
  "leviathan": {
   "src": "./assets/pickers/small/enemy-leviathan-render.webp",
   "width": 120,
   "height": 64,
-  "sourceSha256": "b12860acc9d1ab8d99170f28a4c218fb0a41800e74a03e8f80d691cd8e55777b"
+  "sourceSha256": "a5b8f5ef5b86f27181be906db7ba2151600dcd33169e97942e89876c4b04a8e4"
  },
  "marauder": {
   "src": "./assets/pickers/small/enemy-marauder-render.webp",
   "width": 62,
   "height": 96,
-  "sourceSha256": "22718bf07de93ab01604fb9736388475e1ca4633b3e13d61faeb7d39917301f1"
+  "sourceSha256": "0a1bfdd6af29546353db8204f9837b56d889554f66c52209c445e63291582f59"
  },
  "mg-raider": {
   "src": "./assets/pickers/small/enemy-mg-raider-render.webp",
   "width": 63,
   "height": 96,
-  "sourceSha256": "38f32fa1a46905ad392c4899067bc401c40c1c45a8dc1b777af6416796119bac"
+  "sourceSha256": "d0b3fd67cabde165b6369953ff5aab2373896e908b3433950d148b334578c60e"
  },
  "mortar-emplacement": {
   "src": "./assets/pickers/small/enemy-mortar-emplacement-render.webp",
   "width": 120,
   "height": 90,
-  "sourceSha256": "73df1dd171b56a45e8a15d2c6baa501e9bf073e3d5ba0ac6c84d499731ef4194"
+  "sourceSha256": "5b49d8e5e59848025213ffa74170253dc85b4cebfb79d7fc7b863ac341f558ac"
  },
  "noxious-scavenger": {
   "src": "./assets/pickers/small/enemy-noxious-scavenger-render.webp",
   "width": 109,
   "height": 96,
-  "sourceSha256": "ca2bc5996fb6c29c08365f5ac538598561713a1716b11758eb4ae7ab6b43fe00"
+  "sourceSha256": "2d13dbb56e427923dc38a3340ff6fdb2a91ea0801ac684f43520f96a246d8930"
  },
  "noxious-spewer": {
   "src": "./assets/pickers/small/enemy-noxious-spewer-render.webp",
   "width": 112,
   "height": 96,
-  "sourceSha256": "43aa9d8ace765c933f56b87cb79fb158bf0bec6ab2059d04a144f862b9c78179"
+  "sourceSha256": "d21415c8868c05f4e1e57a32e081a2113f5a6b2282ae881a74f2f95302a792c4"
  },
  "nursing-spewer": {
   "src": "./assets/pickers/small/enemy-nursing-spewer-render.webp",
   "width": 112,
   "height": 96,
-  "sourceSha256": "4d5b80c9b53a082c9cd034387baf2a4ac760867e24869580e044f3b6c92af7df"
+  "sourceSha256": "dbcdcbf9998d861838f9c2f718c8c292c03d2cc81f7a86a057a9065a4d23aef6"
  },
  "obtruder": {
   "src": "./assets/pickers/small/enemy-obtruder-render.webp",
   "width": 78,
   "height": 96,
-  "sourceSha256": "0cc7d0c4b2247b5d896d069acff15af8727e101fda8a5a55dcddbf5f9641a400"
+  "sourceSha256": "119c30f2dcad9eeed7bcce6a2e58e0c97eaceafb13f8e8da49af130f7bd1109f"
  },
  "overseer": {
   "src": "./assets/pickers/small/enemy-overseer-render.webp",
   "width": 99,
   "height": 96,
-  "sourceSha256": "a44f8c802a57d9c1c96762218fddc67404e0eea250a7d4d1779d8d1526c77636"
+  "sourceSha256": "4a473e4fc40590ddf5b3ea5f3cad8c7b56453305f4413959276bdc7fbe11e182"
  },
  "pouncer": {
   "src": "./assets/pickers/small/enemy-pouncer-render.webp",
   "width": 120,
   "height": 91,
-  "sourceSha256": "7fc3808189f169b974ddd77c2864935f3dd30d87b90efe64b6ad4b936505c745"
+  "sourceSha256": "45941462b984c48061ac4742aca96f12eb276864e13978a495a16e73a841890c"
  },
  "predator-hunter": {
   "src": "./assets/pickers/small/enemy-predator-hunter-render.webp",
   "width": 113,
   "height": 96,
-  "sourceSha256": "36425f263ff56f62d809b542eeae4fdd1f55345a8776c0748014aa3b2695d3f7"
+  "sourceSha256": "89e5e31affc67d340fac7d6af0384a71c5ad53ddbd3ed8490c82d30676f16de1"
  },
  "predator-stalker": {
   "src": "./assets/pickers/small/enemy-predator-stalker-render.webp",
   "width": 91,
   "height": 96,
-  "sourceSha256": "026cd03317682f8f7c2020aa85c83f04ffd3fae008db687ee2ca5df89026827d"
+  "sourceSha256": "fb1133145e1d8b8be2fdefe0fbc3abb8cef17bab346d7dc6921a2de8102798bd"
  },
  "pyro-trooper": {
   "src": "./assets/pickers/small/enemy-pyro-trooper-render.webp",
-  "width": 59,
+  "width": 58,
   "height": 96,
-  "sourceSha256": "c9831642c948c40c88553fe1882f3806462c71e6e30e0708acc19181a579be58"
+  "sourceSha256": "2ba6318e0982a94fc5a96b57784d25d5af1688d76798041bf2f51facbc63dc91"
  },
  "radical": {
   "src": "./assets/pickers/small/enemy-radical-render.webp",
   "width": 56,
   "height": 96,
-  "sourceSha256": "6065665844feddb28997294529e9fd471843cb24c16e025a2fa648f41e866ac7"
+  "sourceSha256": "ea19098477e58b1e83932699054dc8ac1f58e6c61b89b0c1ed6660feead291d8"
  },
  "reinforced-strider": {
   "src": "./assets/pickers/small/enemy-reinforced-strider-render.webp",
   "width": 74,
   "height": 96,
-  "sourceSha256": "b842358271cc272c2a868d45f017a8c770c6cddd81baebedb7fe70b982ef8f07"
+  "sourceSha256": "be375bd745f4a5df447e6ba181bb34edbeec9b52c7755841eb46c0995ad0a36a"
  },
  "rocket-devastator": {
   "src": "./assets/pickers/small/enemy-rocket-devastator-render.webp",
   "width": 55,
   "height": 96,
-  "sourceSha256": "8f00d4695504bee597164a4647c5260e5bd4b2cd92d607117f9ffe8e59969292"
+  "sourceSha256": "1e813c88c75dcd6bc383d9477ed46472f4e4047447cd1f3374039ebf8e496791"
  },
  "rocket-raider": {
   "src": "./assets/pickers/small/enemy-rocket-raider-render.webp",
   "width": 77,
   "height": 96,
-  "sourceSha256": "0dc9ca08d09f892b2b7034907311bde9928fa2726de06e157cbd359e75ed9148"
+  "sourceSha256": "8589f5b8df4b4eb5d00c020f332027e871e58a60e3d6fd3315953e13ffb352e0"
  },
  "rupture-charger": {
   "src": "./assets/pickers/small/enemy-rupture-charger-render.webp",
   "width": 108,
   "height": 96,
-  "sourceSha256": "b9f080be8f242c1a2b71516be9b794a1fba5ca279cb71931611c027be394f952"
+  "sourceSha256": "40c87057dda251d96dbe3a018840fd06cf2c22114450cfd124ef8c0cb3375df4"
  },
  "rupture-spewer": {
   "src": "./assets/pickers/small/enemy-rupture-spewer-render.webp",
   "width": 113,
   "height": 96,
-  "sourceSha256": "27f856bcb1b29556f65ffb7941744ad717eab90029034469ae3814e80f9ec5f9"
+  "sourceSha256": "5e778aeea8cf53e51a7579c72adc9b4d7c982dcef3f9e328b592932687a2e50b"
  },
  "rupture-warrior": {
   "src": "./assets/pickers/small/enemy-rupture-warrior-render.webp",
   "width": 120,
   "height": 92,
-  "sourceSha256": "2b2da67bff52d38c5b623afabc8e15cc5cf28921a38fed087492a1d217c73e59"
+  "sourceSha256": "c833484c419690902b6627354b9ae831bc2ce8f33b68fefdc87befcac2a6607c"
  },
  "scavenger": {
   "src": "./assets/pickers/small/enemy-scavenger-render.webp",
   "width": 110,
   "height": 96,
-  "sourceSha256": "436d628d780e769c6666585b3a5fbdf114b8932b90282e6c3faf2b219622d374"
+  "sourceSha256": "e380d629b99360927805fc6516fcc06610294da8daaad4d0bfc02f80eb6ee665"
  },
  "scout-strider": {
   "src": "./assets/pickers/small/enemy-scout-strider-render.webp",
   "width": 77,
   "height": 96,
-  "sourceSha256": "55a765b02b442b8b8fa7b3aefef81e805d01b8d7bf5df03ae89d0180e633714c"
+  "sourceSha256": "c1cc67f4ad2e35fcd2b59db087edbbac7fabd6fab56a0506cdb43b138ce285ea"
  },
  "shredder-tank": {
   "src": "./assets/pickers/small/enemy-shredder-tank-render.webp",
   "width": 120,
   "height": 78,
-  "sourceSha256": "a39a8d568d1ce61a235adab3ef054b627820f645b72e035feafee65b82da7bce"
+  "sourceSha256": "a1df7b14d2e8420811f52a7d9dbd2e66f3f207522b6224686f5b62c1579fc97c"
  },
  "shrieker": {
   "src": "./assets/pickers/small/enemy-shrieker-render.webp",
   "width": 72,
   "height": 96,
-  "sourceSha256": "9a854f4194de287fbcedb78b25c1b58de6449ba8f27596f9bec2eddaf92e2d1d"
+  "sourceSha256": "4e4da7374563d4b43708699558b4f6682ed89c3bcb8d2df4861df556a20f3fc2"
  },
  "spore-burst-bile-titan": {
   "src": "./assets/pickers/small/enemy-spore-burst-bile-titan-render.webp",
   "width": 105,
   "height": 96,
-  "sourceSha256": "e0caa459b01de5bc601dcea7faeb30fa15ddb055cc7f6c7ff7d2d654bf679aaf"
+  "sourceSha256": "920998ea67dbaa90a1661e6124cfa7d996126ef4e9d2a7829f4ad9a7a223ac1b"
  },
  "spore-burst-hunter": {
   "src": "./assets/pickers/small/enemy-spore-burst-hunter-render.webp",
   "width": 115,
   "height": 96,
-  "sourceSha256": "35acd6a89364671b3df5bc7ec9cbf29dc2d1579f5243786ff7d2c420f157987c"
+  "sourceSha256": "63e8dc8d305efac9f32aeeea5c22d8c90da1b52b0b1f1738c8a9d934ddf84a0c"
  },
  "spore-burst-scavenger": {
   "src": "./assets/pickers/small/enemy-spore-burst-scavenger-render.webp",
   "width": 110,
   "height": 96,
-  "sourceSha256": "e55b04244d3ea306d9e818e63b559bc8239fbab29aa7b4050e9bcd67dc57703c"
+  "sourceSha256": "da8c81c4a7e608ddeb73e6ea0c8a5380f4ca844e9421b9ecd1b8d471f60c1a2f"
  },
  "spore-burst-warrior": {
   "src": "./assets/pickers/small/enemy-spore-burst-warrior-render.webp",
   "width": 116,
   "height": 96,
-  "sourceSha256": "20dbe5bd94d28e2f275525394b4dfe1c1a87a08f2798aeb0df158e693406d974"
+  "sourceSha256": "5815c5109e7625d07a13a154057669c50f660f7f10e5d89669ed3959ab1bc695"
  },
  "spore-charger": {
   "src": "./assets/pickers/small/enemy-spore-charger-render.webp",
   "width": 108,
   "height": 96,
-  "sourceSha256": "ad6865e4e106a5c00879ee0453c17e8df41c1374d2332049fe97cf485aeca24d"
+  "sourceSha256": "c898b68e70b83d1db4c4c69b7aebdb2787d50a72d64e8daf0e8ed5e74d692188"
  },
  "stalker": {
   "src": "./assets/pickers/small/enemy-stalker-render.webp",
   "width": 90,
   "height": 96,
-  "sourceSha256": "7d6ccd3efa629aa1fc27f060150e6c91f69f1cdb41f507eeb9fb028c6f18635d"
+  "sourceSha256": "b681882ce1457312c2400e6702fa057f36ea5b3d3c5cffc232e1b627b4e60237"
  },
  "stingray": {
   "src": "./assets/pickers/small/enemy-stingray-render.webp",
   "width": 120,
-  "height": 80,
-  "sourceSha256": "89fca57a0b365103516087168ad104efe7eab4a768d2acb38df11759c750fd7e"
+  "height": 81,
+  "sourceSha256": "cc518ff11eea300669aba13e4ceeb5ebde642b00b4806c285b5dfef1ea6d1d5b"
  },
  "trooper": {
   "src": "./assets/pickers/small/enemy-trooper-render.webp",
   "width": 63,
   "height": 96,
-  "sourceSha256": "4877349ddfd79293396a9a037ce5f14f7bf24e0210b420d6c423a4f3b4d8cb20"
+  "sourceSha256": "52fc253cf98284b12fa490dc9312fe589885761e5f184519c6586cfc98bf9353"
  },
  "veracitor": {
   "src": "./assets/pickers/small/enemy-veracitor-render.webp",
-  "width": 102,
+  "width": 103,
   "height": 96,
-  "sourceSha256": "16fcb736d1507c896957edb57c0ebf6fd383975fb6078a1c989cc9add59ae04e"
+  "sourceSha256": "e978d8386258776f32f4230ed11bfccfff9d70f5b57ca4667ecb1746d393540b"
  },
  "voteless-heavy": {
   "src": "./assets/pickers/small/enemy-voteless-heavy-render.webp",
   "width": 83,
   "height": 96,
-  "sourceSha256": "ab5ef82742bc9dee77f985163c73f6570fe663a4d0d7085d1cf886cee93ec196"
+  "sourceSha256": "dafe293f6e88ae7f57534f4eec805d8e156ac92ed2f39f19589ff1ebf47218f2"
  },
  "voteless-light": {
   "src": "./assets/pickers/small/enemy-voteless-light-render.webp",
   "width": 47,
   "height": 96,
-  "sourceSha256": "9eb987b7ccfb8eb2a4d5cda4d380420cebb25d2aae856a8327fb5fd18b24392f"
+  "sourceSha256": "2c9f07e9a9f1638692e0f0d8add332c1446ad96638a5ee7b138c21c3c3f4d59c"
  },
  "voteless-medium": {
   "src": "./assets/pickers/small/enemy-voteless-medium-render.webp",
   "width": 89,
   "height": 96,
-  "sourceSha256": "ab7c379ad0170526b27e83d411b7644ec218faa2ec4d42e1d8824e2a51251f2f"
+  "sourceSha256": "c327bd35ac5ef967bbf586eb5c1204435036ae10cabe97678d6383423e7e9367"
  },
  "vox-engine": {
   "src": "./assets/pickers/small/enemy-vox-engine-render.webp",
   "width": 118,
   "height": 96,
-  "sourceSha256": "f344fcb1de24916693eefda25ee4141dc479b9bb62834a70d9551593bd646efa"
+  "sourceSha256": "a2607e9ed2be7fd6b709bcf11e17ba800a77da55b4137a6954e3c13bbab6732b"
  },
  "war-strider": {
   "src": "./assets/pickers/small/enemy-war-strider-render.webp",
   "width": 84,
   "height": 96,
-  "sourceSha256": "dea20a77ea9910d34f8a11e61dab0c936b392ba781e71c27e42a38a6e9fb8251"
+  "sourceSha256": "dac4570817ace494dfa616558c48dcb0afb16f1fa6878604e4530fc7bef321a3"
  },
  "warp-ship": {
   "src": "./assets/pickers/small/enemy-warp-ship-render.webp",
   "width": 120,
   "height": 75,
-  "sourceSha256": "6af9bb7f1187957430c95df347d43585472854a529aa9e09e340ac9c603cb23f"
+  "sourceSha256": "049bd614a9ad08c2739af782a2697e4135cf3c641b7a2062bf1412d1e86a6f23"
  },
  "warrior-hardened": {
   "src": "./assets/pickers/small/enemy-warrior-hardened-render.webp",
   "width": 120,
   "height": 94,
-  "sourceSha256": "21bed947a704de53a34bf512c29ed9dcd0baef150f3cdca7b15ae7c5b7b4778d"
+  "sourceSha256": "f172815df00ad9dba102c1c5a8a99c93faa9307c92f0727ecf000aaa2828ed71"
  },
  "watcher": {
   "src": "./assets/pickers/small/enemy-watcher-render.webp",
-  "width": 66,
+  "width": 65,
   "height": 96,
-  "sourceSha256": "069b610a59473b17f1064a4839e1fc0ef0b768903d178fa12fb14194d9517202"
+  "sourceSha256": "c9b3978c2a7e6e296b241377d2a8f94481cbb6eef7211865b10b3ff30ad57961"
  },
  "wretch": {
   "src": "./assets/pickers/small/enemy-wretch-render.webp",
   "width": 109,
   "height": 96,
-  "sourceSha256": "7ae25c1f857a4f7b7cd54a4fae91975c1de064baa53f492bbfd5007ab763ee4e"
+  "sourceSha256": "1d0a4590cbf5e638de9b41656f6c5fa723042a7fb2973b6a6c50b1df9131f34b"
  }
 };
