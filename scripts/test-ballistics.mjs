@@ -90,10 +90,15 @@ for (const [record, b] of Object.entries(projectileBallistics)) {
 }
 notice(JSON.stringify(['AR-23_P', 'GP-20_P', 'GL-21_P', 'G-7_P', 'EAT-700_P1'].map(rangeOf)) === '[200,50,100,25,10]', 'ballistics: chart ranges of the Liberator, Ultimatum, Grenade Launcher, Pineapple fragments and napalm bomblets changed');
 notice(JSON.stringify([rangeOf('PLAS-45_P'), rowsOf('PLAS-45_P').at(-1), rangeOf('R-36_P'), rowsOf('R-36_P').at(-1)]) === '[150,148,180,180]', 'ballistics: the Epoch and Eruptor flight ends changed');
-// The Missile Pistol's missile speeds up in flight, so it shows the wiki's range facts instead of the flight charts.
+// The Missile Pistol's and the Commando's missiles speed up in flight, so they show that instead of the flight charts.
 {
   const missile = String(ballisticsBlock([{ record: 'P-33_P' }], true));
-  check(!missile.includes('ballistic-chart') && missile.includes('197') && missile.includes('100'), 'Missile Pistol: wiki range facts, no flight charts');
+  check(!missile.includes('ballistic-chart') && missile.includes('197') && missile.includes('100'), 'Missile Pistol: its range, no flight charts');
+  const commando = String(ballisticsBlock([{ record: 'MLS-4X_P' }], true));
+  check(!commando.includes('ballistic-chart') && commando.includes('49~63') && commando.includes('120') && !commando.includes('undefined'), 'Commando: its speeds, no flight charts');
+  // The Breacher's round as it flies in the game: 100 m/s kept all the way, so no falloff, and 7 s of flight.
+  const breacher = projectileBallistics['P-34_P'];
+  check(breacher.velocity === 100 && dragOf(breacher) === 0 && breacher.lifetime === 7 && falloffAt(breacher, 200) === 1, 'Breacher: its flight in the game');
 }
 
 // Short-lived projectiles ending on an odd metre keep their final point on chart curves.

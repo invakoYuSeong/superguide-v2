@@ -3,7 +3,7 @@
 // drag coefficient, gravity multiplier, lifetime (s, 0 = no limit), pellets, the share of its speed a round loses
 // when it passes through a target (slow), and the penetration
 // at the four impact angles (under 25, 26-60, 61-80 and 81-90 degrees); thrown = a fragment or bomblet an explosion
-// throws out rather than a projectile a weapon fires; bursts = it goes off where it hits or near a target; source 'game' = from the game data sheet (E/MG-101, E/AT-12).
+// throws out rather than a projectile a weapon fires; bursts = it goes off where it hits or near a target; source 'game' = from the game (E/MG-101, E/AT-12, P-34).
 export const ballisticsSource = {"source":"https://helldivers.wiki.gg/wiki/Module:Decodedata-Attacks/weapons_data.json","revision":144134,"checkedAt":"2026-12-12"};
 export const projectileBallistics = {
   "AC-8_P": {"velocity":820,"caliber":20,"mass":120,"drag":0.3,"gravity":1,"lifetime":0,"pellets":1,"slow":0.55,"ap":[4,4,4,0],"bursts":true},
@@ -65,7 +65,7 @@ export const projectileBallistics = {
   "P-2_P": {"velocity":320,"caliber":9,"mass":7,"drag":1.2,"gravity":1,"lifetime":0,"pellets":1,"slow":0.25,"ap":[2,2,2,0]},
   "P-33_P": {"velocity":1,"caliber":12,"mass":15,"drag":0,"gravity":0,"lifetime":3,"pellets":1,"slow":0.25,"ap":[5,5,5,0],"bursts":true},
   "P-33_P1": {"velocity":1,"caliber":12,"mass":15,"drag":0,"gravity":0,"lifetime":3,"pellets":1,"slow":0.25,"ap":[5,5,5,0],"bursts":true},
-  "P-34_P": {"velocity":150,"caliber":1,"mass":10,"drag":2,"gravity":1,"lifetime":1.7,"pellets":1,"slow":0,"ap":[4,4,3,0],"bursts":true},
+  "P-34_P": {"velocity":100,"caliber":1,"mass":10,"drag":0,"gravity":1,"lifetime":7,"pellets":1,"slow":0,"ap":[4,4,3,0],"bursts":true,"source":"game"},
   "P-35_P": {"velocity":150,"caliber":1,"mass":10,"drag":2,"gravity":1,"lifetime":1.7,"pellets":1,"slow":0,"ap":[4,4,3,0]},
   "P-4_P": {"velocity":550,"caliber":12,"mass":15,"drag":1.2,"gravity":1,"lifetime":0,"pellets":1,"slow":0.25,"ap":[4,4,4,0]},
   "P-44_P": {"velocity":375,"caliber":9,"mass":7,"drag":1.2,"gravity":1,"lifetime":0,"pellets":1,"slow":0.25,"ap":[2,2,2,0]},
