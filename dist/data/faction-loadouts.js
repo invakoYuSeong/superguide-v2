@@ -300,7 +300,7 @@ export const factionLoadouts = {
     pick('autocannon', 'wing', '날개 한 발 · 배낭 필요', '한 발씩 정확히 맞힙니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 합니다.'),
     pick('heavy-machine-gun', 'wing', '날개 2발 · 반동 관리', '급강하하는 기체를 따라가며 날개에 연사합니다. 반동을 제어하고 정지 재장전도 관리하세요.'),
     // The Anti-Materiel Rifle in place of the Railgun (user request 2026-12-16).
-    pick('anti-materiel', 'wing', '날개 한 발 · 정지 재장전', '날개를 한 발에 부숩니다. 반동이 커서 연달아 맞히기 어렵고 재장전할 때 멈춰야 하니, 급강하할 때 정확히 맞히세요.'),
+    pick('anti-materiel', 'wing', '날개 한 발 · 정밀 사격', '날개를 한 발에 부숩니다. 반동이 커서 연달아 맞히기 어려우니, 급강하할 때 정확히 맞히세요.'),
   ],
   'gunship': [
     pick('nova', 'front-thruster', '추진기 한 발 · 짧은 충전', '탄약 보급이 필요 없고 충전이 짧습니다. 충전하는 동안 표적을 따라가야 하고, 쏜 뒤에는 잠시 냉각을 기다려야 합니다.'),
