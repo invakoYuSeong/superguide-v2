@@ -6,7 +6,7 @@ const sporeFire = (weapon, label, note, extra = '') => ({
   limitation: `포자를 막으려면 죽을 때 불타는 상태여야 합니다. 점화되지 않았거나 불이 꺼진 뒤 죽으면 이 조건이 성립하지 않습니다. 아래 시간은 같은 부위에 불길을 계속 맞힐 때의 참고값이며, 실제로는 화염 노출과 표적 선택에 따라 달라집니다.${extra}`,
 });
 const tank = [
-  pick('recoilless', 'head', '대전차 화력 · 정지 재장전', '머리를 한 번씩 확실히 노립니다. 충전 없이 발사하지만 탄약 배낭이 필요하고 재장전할 때 멈춰야 합니다.'),
+  pick('recoilless', 'head', '머리 한 발 · 정지 재장전', '머리를 한 번씩 확실히 노립니다. 충전 없이 발사하지만 탄약 배낭이 필요하고 재장전할 때 멈춰야 합니다.'),
   pick('quasar', 'head', '탄약 보급 불필요 · 충전 대기', '탄약을 아끼기 좋지만 충전 중 표적을 따라가야 하고, 다음 발까지 냉각을 기다려야 합니다.'),
   pick('commando', 'head', '연속 발사 · 유도 조준', '여러 발로 보완할 수 있습니다. 미사일 유도와 남은 탄 수를 관리하고, 소진하면 새 무기를 호출하세요.'),
 ];
@@ -26,13 +26,13 @@ const harvester = [
   pick('autocannon', 'joint', '관절 반복 사격 · 배낭 필요', '보호막 제거 뒤 같은 가로 관절을 계속 맞힙니다. 여러 다리에 피해를 나누지 말고 재장전할 엄폐를 확보하세요.'),
 ];
 const lightBot = [
-  pick('stalwart', 'torso', '몸통 연사 · 이동 재장전', '작은 머리보다 넓은 몸통에 연사하세요. 제트팩·화염 보병과 거리를 벌리며 재장전할 수 있고, 파괴된 팩의 폭발에는 접근하지 마세요.'),
+  pick('stalwart', 'torso', '몸통 연사', '작은 머리보다 넓은 몸통에 연사하세요. 재장전하면서도 물러날 수 있습니다. 제트팩이나 연료통은 부서지면 터지니 거리를 두세요.'),
   pick('machine-gun', 'torso', '몸통 연사 · 정지 재장전', '가슴 중앙을 직접 맞히세요. 다른 적도 함께 상대하기 좋지만 재장전할 때 멈추므로 엄폐를 확보하세요.'),
 ];
 const smallSpore = page => [
   { ...sporeFire('flamethrower', '우선 추천 · 포자 방출 억제', '접근하는 적을 직접 점화하고 불타는 상태로 죽여 포자 방출을 막으세요. 화염 사거리와 아군 위치를 확인하세요.'), source: `https://helldivers.wiki.gg/wiki/${page}#Tactical_Information` },
   { ...sporeFire('cremator', '직접 점화 · 연료 배낭 필요', '화염으로 무리를 태워 사망 시 포자 방출 억제를 노립니다. 연료 배낭이 필요하며 바닥에 남는 불과 아군 오인 사격을 조심하세요.'), source: `https://helldivers.wiki.gg/wiki/${page}#Tactical_Information` },
-  pick('stalwart', 'body', '비화염 대안 · 이동 재장전', '몸통을 따라가며 연사하고 포자 폭발 범위 밖을 유지하세요. 이 무기의 비화염 처치만으로는 포자 방출을 막지 못합니다.'),
+  pick('stalwart', 'body', '비화염 대안', '몸통을 따라가며 연사하고 포자 폭발 범위 밖을 유지하세요. 이 무기의 비화염 처치만으로는 포자 방출을 막지 못합니다.'),
 ];
 export const factionLoadouts = {
   'spore-burst-scavenger': smallSpore('Spore_Burst_Scavenger'),
@@ -44,16 +44,16 @@ export const factionLoadouts = {
   'pyro-trooper': lightBot,
   'incendiary-rocket-raider': lightBot,
   'obtruder': [
-    pick('stalwart', 'body', '비행체 몸통 연사 · 이동 재장전', '움직이는 비행체의 넓은 몸체를 따라가며 연사하세요. 작은 눈 정밀 조준보다 맞히기 쉽고 이동 재장전으로 포위를 벗어날 수 있습니다.'),
+    pick('stalwart', 'body', '비행체 몸통 연사', '움직이는 비행체의 넓은 몸체를 따라가며 연사하세요. 작은 눈보다 맞히기 쉽고, 재장전하면서도 움직일 수 있어 포위를 벗어나기 좋습니다.'),
     pick('autocannon:flak', null, '대공포탄 모드 · 군집 대응', '모여 있는 드론에 근접 신관과 파편을 활용하세요. 탄약 배낭과 정지 재장전이 필요하며 가까이 붙은 적에게 쏘면 폭발에 휘말릴 수 있습니다.'),
   ],
   'predator-hunter': [
-    pick('stalwart', 'body', '이동 재장전 · 몸통 연사', '은신이 풀리거나 도약 후 착지했을 때 드러난 몸통을 따라가며 연사하세요. 이동 재장전으로 거리를 유지하되 담즙 공격도 피하세요.'),
+    pick('stalwart', 'body', '몸통 연사', '은신이 풀리거나 도약 후 착지했을 때 드러난 몸통을 따라가며 연사하세요. 재장전하면서도 물러나 거리를 유지하고, 담즙 공격도 피하세요.'),
     pick('machine-gun', 'body', '몸통 연사 · 정지 재장전', '작은 머리 대신 몸통에 연사합니다. 재장전할 때 멈추므로 측면에서 접근하는 개체를 확인하세요.'),
   ],
   'predator-stalker': [
     pick('machine-gun', 'body-armor', '몸통 연사 · 정지 재장전', '빠르게 접근하는 넓은 몸통에 연사합니다. 머리보다 탄은 더 들지만 작은 머리를 계속 따라갈 필요가 적습니다.'),
-    pick('stalwart', 'underbelly', '이동 재장전 · 얇은 복부 조준', '움직이며 재장전할 수 있어 추격에 대응하기 좋습니다. 위쪽 외피보다 장갑이 낮은 아래 복부를 노려야 합니다.'),
+    pick('stalwart', 'underbelly', '얇은 복부 조준', '움직이며 재장전할 수 있어 추격에 대응하기 좋습니다. 위쪽 외피보다 장갑이 낮은 아래 복부를 노려야 합니다.'),
     pick('autocannon', 'body-armor', '몸통 직접 타격 · 거리 확보', '작은 머리 대신 몸통을 맞힙니다. 근접 폭발을 피할 거리와 정지 재장전할 틈이 필요합니다.'),
   ],
   'spore-burst-warrior': [
@@ -83,7 +83,7 @@ export const factionLoadouts = {
   'conflagration-devastator': shieldDev,
   'incendiary-mg-devastator': shieldDev,
   'hulk-firebomber': [
-    pick('recoilless', 'head', '대전차 화력 · 재장전 엄폐 필요', '충전 없이 대전차탄을 쏩니다. 아래는 등록된 눈 직격 경로의 계산이며 얼굴 어디든 같은 판정이라는 뜻은 아닙니다.'),
+    pick('recoilless', 'head', '붉은 눈 한 발 · 정지 재장전', '충전 없이 대전차탄을 쏩니다. 아래는 등록된 눈 직격 경로의 계산이며 얼굴 어디든 같은 판정이라는 뜻은 아닙니다.'),
     pick('nova', 'head', '탄약 보급 불필요 · 충전 중 조준', '충전이 짧고 탄약 보급이 필요 없지만, 쏜 뒤에는 잠시 냉각을 기다려야 합니다. 아래 수치는 눈 직격 기준입니다.'),
     pick('autocannon', 'heatsink', '넓은 후방 방열판 · 뒤로 돌아야 함', '정면 눈 조준이 어렵다면 뒤쪽 방열판을 노립니다. 후방 접근이 필요하고 파괴 뒤에도 출혈 시간이 남을 수 있습니다.'),
   ],
@@ -108,8 +108,8 @@ export const factionLoadouts = {
     pick('epoch:charged', 'helmet', '헬멧 직격 · 충전 연습 필요', '완전 충전탄으로 헬멧을 제거하고 후속 공격합니다. 폭발만 믿고 몸통을 쏘지 말고 과충전을 피하세요.'),
   ],
   'voteless-heavy': [
-    pick('stalwart', 'head', '이동 재장전 · 무리 대응', '접근하는 무리를 연사로 처리하며 이동 재장전합니다. 아래 머리 탄수는 한 개체 기준이지 무리 전체 처치 수가 아닙니다.'),
-    pick('grenade-launcher', 'head', '밀집한 무리 폭발 · 근접 주의', '모여 있는 무권자에 폭발을 넣습니다. 바로 앞까지 접근한 적에게는 자폭 위험 때문에 거리를 확보하세요.'),
+    pick('stalwart', 'head', '무리 대응', '접근하는 무리를 연사로 처리하고, 재장전하면서도 계속 물러나세요. 아래 머리 탄수는 한 개체 기준이지 무리 전체 처치 수가 아닙니다.'),
+    pick('grenade-launcher', 'head', '밀집한 무리 폭발 · 근접 주의', '모여 있는 무권자에 폭발을 넣습니다. 바로 앞의 적에게는 유탄이 터지지 않고 튕겨 나가니 거리를 확보하세요.'),
     pick('machine-gun', 'head', '다른 중형 적도 겸용 · 정지 재장전', '무권자와 장갑 있는 보병을 함께 상대할 때 고릅니다. 스털워트와 달리 재장전 시 멈춥니다.'),
   ],
   'fleshmob': [
@@ -144,48 +144,49 @@ export const factionLoadouts = {
     // count is shown from the numbers instead: a 10,000 AP 7 direct hit (data-offense.js) beats the sarcophagus's
     // 7,000 health at armor 5 (combat-data.js), and destroying the sarcophagus kills it.
     { ...pick('orbital-railcannon', null, '자동 조준 · 석관 한 발', '신호기 주변에서 가장 큰 적을 자동으로 골라 쏩니다. 복스 엔진 가까이 던지면 한 발로 처치합니다. 근처에 다른 대형 적이 있으면 그쪽을 맞힐 수 있습니다.'), adviceOnly: true, shownHits: 1,
-      source: 'https://helldivers.wiki.gg/wiki/Vox_Engine', limitation: '스트라타젬은 사이트의 전투 계산 대상이 아닙니다. 직격 피해 10,000(관통 7)이 석관 체력 7,000(장갑 5)보다 커서 한 발로 처치되며, 실전 경험과도 맞습니다. 다만 스피커에 맞으면 그 부위의 피해 상한 때문에 한 번에 처치되지 않을 수 있습니다.' },
+      source: 'https://helldivers.wiki.gg/wiki/Vox_Engine', limitation: '스트라타젬은 사이트의 전투 계산 대상이 아닙니다. 직격 피해 10,000(관통 7)이 석관 체력 7,000(장갑 5)보다 커서 한 발로 처치됩니다. 다만 스피커에 맞으면 그 부위의 피해 상한 때문에 한 번에 처치되지 않을 수 있습니다.' },
   ],
   // Caustic Strain (wiki Caustic_Strain rev 142183, Tactical Information): they burst in bile when they die, so the
   // picks keep distance; the wiki suggests long-range options for the Caustic Spewer and guided ones in the Charger's fog.
   'bile-spitter': [
-    pick('stalwart', 'body', '거리 유지 · 이동 재장전', '죽을 때 터지는 담즙에 닿지 않도록 거리를 두고 몸통에 연사합니다. 뒤로 물러나며 재장전할 수 있습니다.'),
+    pick('stalwart', 'body', '거리 유지', '죽을 때 터지는 담즙에 닿지 않도록 거리를 두고 몸통에 연사합니다. 뒤로 물러나며 재장전할 수 있습니다.'),
     pick('machine-gun', 'body', '거리 유지 · 정지 재장전', '멀리서 몸통을 맞혀 터지는 담즙을 피합니다. 재장전할 때 멈추므로 엄폐를 확보하세요.'),
   ],
   'bile-warrior': [
-    pick('autocannon', 'head', '원거리 머리 한 발 · 정지 재장전', '다가오기 전에 머리를 맞혀 처치합니다. 죽을 때 담즙이 터지므로 가까이 붙기 전에 끝내세요.'),
-    pick('anti-materiel', 'head', '원거리 정밀 사격', '먼 거리에서 머리를 한 발씩 맞힙니다. 빠르게 다가오는 여러 마리에는 연사 무기가 낫습니다.'),
+    pick('autocannon', 'head', '머리 한 발 · 정지 재장전', '다가오기 전에 머리를 맞혀 처치합니다. 죽을 때 담즙이 터지므로 가까이 붙기 전에 끝내세요.'),
+    pick('anti-materiel', 'head', '머리 한 발 · 거리 유지', '먼 거리에서 머리를 한 발씩 맞힙니다. 빠르게 다가오는 여러 마리에는 연사 무기가 낫습니다.'),
     pick('machine-gun', 'head', '머리 연사 · 거리 유지', '머리에 연사해 처치합니다. 죽을 때 터지는 담즙에 대비해 거리를 유지하세요.'),
   ],
   'bile-spewer-armored': [
-    pick('anti-materiel', 'head', '원거리 머리 · 박격 공격 대응', '멀리서 담즙을 박격포처럼 쏘는 커스틱 스퓨어에는 대물소총 같은 원거리 무기가 좋습니다. 먼 거리에서 머리를 맞히세요.'),
+    pick('anti-materiel', 'head', '머리 한 발 · 박격 공격 대응', '멀리서 담즙을 박격포처럼 쏘는 커스틱 스퓨어에는 대물소총 같은 원거리 무기가 좋습니다. 먼 거리에서 머리를 맞히세요.'),
     pick('autocannon', 'butt', '큰 복부 직격 · 정지 재장전', '크게 드러난 복부를 직접 맞힙니다. 탄약 배낭이 필요하고 재장전할 때 멈춥니다.'),
     pick('grenade-launcher', 'butt', '복부 폭발 · 낙차 주의', '복부에 유탄을 터뜨립니다. 먼 거리에서는 낙차를 보정해야 합니다.'),
   ],
   'spore-charger': [
-    pick('spear', 'head', '유도 대전차 · 포자 구름 속 표적', '포자 구름으로 시야가 가려질 때는 스피어 같은 유도 무기가 좋습니다. 고정한 뒤 머리를 노리세요.'),
-    pick('recoilless', 'head', '대전차 화력 · 정지 재장전', '구름 밖으로 드러난 머리를 한 발씩 노립니다. 탄약 배낭이 필요하고 재장전할 때 멈춥니다.'),
+    pick('spear', 'head', '머리 한 발 · 유도 미사일', '포자 구름으로 시야가 가려질 때는 스피어 같은 유도 무기가 좋습니다. 고정한 뒤 머리를 노리세요.'),
+    pick('recoilless', 'head', '머리 한 발 · 정지 재장전', '구름 밖으로 드러난 머리를 한 발씩 노립니다. 탄약 배낭이 필요하고 재장전할 때 멈춥니다.'),
     pick('quasar', 'head', '탄약 보급 불필요 · 충전 대기', '탄약을 아끼기 좋지만 충전 중 표적을 따라가야 합니다. 구름 속에서는 표적을 놓치기 쉽습니다.'),
   ],
   // Noxious Strain: its wiki page has no tactics yet. The official announcement (Steam, 2026-11-03, cited by the wiki
   // page) suggests shotguns, flamethrowers and grenades against the scavenger and the unarmored belly of the spewer.
   'noxious-scavenger': [
-    { ...pick('flamethrower', null, '공식 공지 추천 · 근거리 화염', '공식 공지가 녹셔스 스캐빈저에 화염방사기를 권합니다. 물리기 전에 몰려오는 무리를 태우세요.'), adviceOnly: true, fireMultFrom: 'scavenger',
+    { ...pick('flamethrower', null, '무리 처리 · 화염', '몰려오는 무리를 물리기 전에 한꺼번에 태우세요.'), adviceOnly: true, fireMultFrom: 'scavenger',
       source: 'https://store.steampowered.com/news/app/553850/view/708913061799398450',
       limitation: '스포어 버스트 스캐빈저처럼 참고 시간을 보여 줍니다. 화염 피해 배율은 몸체가 같은 일반 스캐빈저의 배율(0.5)로 계산했습니다. 산탄총과 수류탄도 효과적입니다.' },
-    pick('stalwart', 'body', '몸통 연사 · 이동 재장전', '무리를 넓게 쓸어내며 물러납니다. 물리면 독이 쌓이므로 거리를 유지하세요.'),
+    pick('stalwart', 'body', '몸통 연사', '무리를 넓게 쓸어내며 물러납니다. 물리면 독이 쌓이므로 거리를 유지하세요.'),
     pick('machine-gun', 'body', '몸통 연사 · 정지 재장전', '다가오기 전에 몸통에 연사합니다. 재장전할 때 멈추므로 엄폐를 확보하세요.'),
   ],
   'noxious-spewer': [
-    pick('grenade-launcher', 'butt', '장갑 없는 복부 · 폭발', '공식 공지는 중장갑 머리 대신 장갑 없는 복부를 노리라고 합니다. 복부가 터지면 주변을 묶는 거미줄이 퍼지므로 거리를 두세요.'),
+    pick('grenade-launcher', 'butt', '장갑 없는 복부 · 폭발', '장갑 2인 머리 대신 장갑 없는 복부에 폭발을 넣습니다. 복부가 터지면 주변을 묶는 거미줄이 퍼지므로 거리를 두세요.'),
     pick('autocannon', 'butt', '장갑 없는 복부 · 직격', '복부를 직접 맞혀 터뜨립니다. 거미줄 폭발 범위 밖에서 쏘세요.'),
     // One-shot option (user request 2026-11-27): the Anti-Materiel Rifle kills it with one head hit (combat-data.js).
-    pick('anti-materiel', 'head', '머리 한 발 · 원거리', '머리에 한 발을 맞혀 처치합니다. 복부를 터뜨리지 않고 멀리서 쓰러뜨리므로 거미줄 폭발에 휘말리지 않습니다.'),
+    pick('anti-materiel', 'head', '머리 한 발 · 반동 관리', '머리에 한 발을 맞혀 처치합니다. 복부를 터뜨리지 않고 멀리서 쓰러뜨리므로 거미줄 폭발에 휘말리지 않습니다.'),
   ],
 
-  // Standard (base) forces, 2026-11-23: support weapon picks for regular units on Difficulty 10.
+  // Standard (base) forces, 2026-11-23: support weapon picks for regular units on Difficulty 10. No Hulk Obliterator: it
+  // only appears in a Difficulty 3 mission (2026-12-16).
   'hunter-hardened': [
-    pick('stalwart', 'head', '머리 연사 · 이동 재장전', '연사로 따라가며 노립니다. 움직이면서 재장전할 수 있어 다가오는 무리를 상대하기 좋습니다.'),
+    pick('stalwart', 'head', '머리 연사', '연사로 따라가며 노립니다. 움직이면서 재장전할 수 있어 다가오는 무리를 상대하기 좋습니다.'),
     pick('machine-gun', 'head', '머리 연사 · 정지 재장전', '연사로 조준을 보정하며 노립니다. 재장전할 때는 멈춰야 하니 엄폐를 확보하세요.'),
     pick('grenade-launcher', 'head', '머리 폭발 · 무리 처리', '폭발로 주변 적까지 함께 잡습니다. 포물선으로 날아가니 거리에 맞춰 조준하고, 가까이서는 쏘지 마세요.'),
   ],
@@ -196,17 +197,17 @@ export const factionLoadouts = {
   ],
   'hive-guard': [
     pick('autocannon', 'head', '머리 직격 · 배낭 필요', '한 발씩 정확히 맞힙니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 합니다.'),
-    pick('anti-materiel', 'head', '머리 정밀 · 정지 재장전', '정밀하게 한 발씩 맞힙니다. 반동이 커서 연달아 맞히기 어렵고 재장전할 때 멈춰야 합니다.'),
+    pick('anti-materiel', 'head', '머리 한 발 · 반동 관리', '한 발씩 정확히 맞힙니다. 반동이 커서 연달아 맞히기 어려우니, 쏠 때마다 다시 겨누세요.'),
     pick('grenade-launcher', 'head', '머리 폭발 · 무리 처리', '폭발로 주변 적까지 함께 잡습니다. 포물선으로 날아가니 거리에 맞춰 조준하고, 가까이서는 쏘지 마세요.'),
   ],
   'alpha-commander': [
     pick('autocannon', 'head', '머리 직격 · 배낭 필요', '한 발씩 정확히 맞힙니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 합니다.'),
-    pick('anti-materiel', 'head', '머리 정밀 · 정지 재장전', '정밀하게 한 발씩 맞힙니다. 반동이 커서 연달아 맞히기 어렵고 재장전할 때 멈춰야 합니다.'),
+    pick('anti-materiel', 'head', '머리 한 발 · 반동 관리', '한 발씩 정확히 맞힙니다. 반동이 커서 연달아 맞히기 어려우니, 쏠 때마다 다시 겨누세요.'),
     pick('grenade-launcher', 'head', '머리 폭발 · 무리 처리', '폭발로 주변 적까지 함께 잡습니다. 포물선으로 날아가니 거리에 맞춰 조준하고, 가까이서는 쏘지 마세요.'),
   ],
   'nursing-spewer': [
     pick('autocannon', 'head', '머리 직격 · 배낭 필요', '한 발씩 정확히 맞힙니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 합니다.'),
-    pick('anti-materiel', 'head', '머리 정밀 · 정지 재장전', '정밀하게 한 발씩 맞힙니다. 반동이 커서 연달아 맞히기 어렵고 재장전할 때 멈춰야 합니다.'),
+    pick('anti-materiel', 'head', '머리 한 발 · 반동 관리', '한 발씩 정확히 맞힙니다. 반동이 커서 연달아 맞히기 어려우니, 쏠 때마다 다시 겨누세요.'),
     pick('grenade-launcher', 'butt', '후방 복부 폭발 · 폭발 저항 없음', '폭발로 주변 적까지 함께 잡습니다. 포물선으로 날아가니 거리에 맞춰 조준하고, 가까이서는 쏘지 마세요.'),
   ],
   'stalker': [
@@ -230,7 +231,7 @@ export const factionLoadouts = {
     pick('expendable-at', 'head', '머리 한 발 · 일회용', '호출하면 두 개가 떨어져 바로 쓸 수 있습니다. 한 번 쏘면 버리니 쓸 곳을 미리 정해 호출하세요.'),
   ],
   'trooper': [
-    pick('stalwart', 'torso', '몸통 연사 · 이동 재장전', '연사로 따라가며 노립니다. 움직이면서 재장전할 수 있어 다가오는 무리를 상대하기 좋습니다.'),
+    pick('stalwart', 'torso', '몸통 연사', '연사로 따라가며 노립니다. 움직이면서 재장전할 수 있어 다가오는 무리를 상대하기 좋습니다.'),
     pick('machine-gun', 'torso', '몸통 연사 · 정지 재장전', '연사로 조준을 보정하며 노립니다. 재장전할 때는 멈춰야 하니 엄폐를 확보하세요.'),
     pick('grenade-launcher', 'torso', '몸통 폭발 · 무리 처리', '폭발로 주변 적까지 함께 잡습니다. 포물선으로 날아가니 거리에 맞춰 조준하고, 가까이서는 쏘지 마세요.'),
   ],
@@ -240,49 +241,44 @@ export const factionLoadouts = {
     pick('grenade-launcher', 'stomach', '배 폭발 · 무리 처리', '폭발로 주변 적까지 함께 잡습니다. 포물선으로 날아가니 거리에 맞춰 조준하고, 가까이서는 쏘지 마세요.'),
   ],
   'devastator': [
-    pick('anti-materiel', 'head', '머리 정밀 · 정지 재장전', '정밀하게 한 발씩 맞힙니다. 반동이 커서 연달아 맞히기 어렵고 재장전할 때 멈춰야 합니다.'),
+    pick('anti-materiel', 'head', '머리 한 발 · 반동 관리', '한 발씩 정확히 맞힙니다. 반동이 커서 연달아 맞히기 어려우니, 쏠 때마다 다시 겨누세요.'),
     pick('autocannon', 'head', '머리 직격 · 배낭 필요', '한 발씩 정확히 맞힙니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 합니다.'),
     pick('heavy-machine-gun', 'head', '머리 연사 · 반동 관리', '관통이 높고 연사가 빠릅니다. 반동이 크니 짧게 끊어 쏘고, 재장전할 때는 멈춰야 합니다.'),
   ],
   'heavy-devastator': [
-    pick('anti-materiel', 'head', '머리 정밀 · 정지 재장전', '정밀하게 한 발씩 맞힙니다. 반동이 커서 연달아 맞히기 어렵고 재장전할 때 멈춰야 합니다.'),
+    pick('anti-materiel', 'head', '머리 한 발 · 반동 관리', '한 발씩 정확히 맞힙니다. 반동이 커서 연달아 맞히기 어려우니, 쏠 때마다 다시 겨누세요.'),
     pick('autocannon', 'stomach', '배 직격 · 배낭 필요', '한 발씩 정확히 맞힙니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 합니다.'),
     pick('grenade-launcher', 'stomach', '배 폭발 · 무리 처리', '폭발로 주변 적까지 함께 잡습니다. 포물선으로 날아가니 거리에 맞춰 조준하고, 가까이서는 쏘지 마세요.'),
   ],
   'rocket-devastator': [
-    pick('anti-materiel', 'head', '머리 정밀 · 정지 재장전', '정밀하게 한 발씩 맞힙니다. 반동이 커서 연달아 맞히기 어렵고 재장전할 때 멈춰야 합니다.'),
+    pick('anti-materiel', 'head', '머리 한 발 · 반동 관리', '한 발씩 정확히 맞힙니다. 반동이 커서 연달아 맞히기 어려우니, 쏠 때마다 다시 겨누세요.'),
     pick('autocannon', 'head', '머리 직격 · 배낭 필요', '한 발씩 정확히 맞힙니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 합니다.'),
     pick('heavy-machine-gun', 'head', '머리 연사 · 반동 관리', '관통이 높고 연사가 빠릅니다. 반동이 크니 짧게 끊어 쏘고, 재장전할 때는 멈춰야 합니다.'),
   ],
   'reinforced-strider': [
     pick('autocannon', 'waist', '허리 직격 · 배낭 필요', '한 발씩 정확히 맞힙니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 합니다.'),
-    pick('anti-materiel', 'waist', '허리 정밀 · 정지 재장전', '정밀하게 한 발씩 맞힙니다. 반동이 커서 연달아 맞히기 어렵고 재장전할 때 멈춰야 합니다.'),
+    pick('anti-materiel', 'waist', '허리 한 발 · 반동 관리', '한 발씩 정확히 맞힙니다. 반동이 커서 연달아 맞히기 어려우니, 쏠 때마다 다시 겨누세요.'),
     pick('grenade-launcher', 'leg', '다리 폭발 · 정면 판 우회', '폭발로 주변 적까지 함께 잡습니다. 포물선으로 날아가니 거리에 맞춰 조준하고, 가까이서는 쏘지 마세요.'),
   ],
   'hulk': [
     pick('recoilless', 'head', '붉은 눈 한 발 · 정지 재장전', '한 발 화력이 큽니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 하니 빗맞히지 않게 조준하세요.'),
     pick('nova', 'head', '붉은 눈 한 발 · 짧은 충전', '탄약 보급이 필요 없고 충전이 짧습니다. 충전하는 동안 표적을 따라가야 하고, 쏜 뒤에는 잠시 냉각을 기다려야 합니다.'),
-    pick('anti-materiel', 'head', '붉은 눈 정밀 · 정지 재장전', '정밀하게 한 발씩 맞힙니다. 반동이 커서 연달아 맞히기 어렵고 재장전할 때 멈춰야 합니다.'),
+    pick('anti-materiel', 'head', '붉은 눈 한 발 · 반동 관리', '한 발씩 정확히 맞힙니다. 반동이 커서 연달아 맞히기 어려우니, 쏠 때마다 다시 겨누세요.'),
   ],
   'hulk-bruiser': [
     pick('recoilless', 'head', '붉은 눈 한 발 · 정지 재장전', '한 발 화력이 큽니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 하니 빗맞히지 않게 조준하세요.'),
     pick('nova', 'head', '붉은 눈 한 발 · 짧은 충전', '탄약 보급이 필요 없고 충전이 짧습니다. 충전하는 동안 표적을 따라가야 하고, 쏜 뒤에는 잠시 냉각을 기다려야 합니다.'),
-    pick('anti-materiel', 'head', '붉은 눈 정밀 · 정지 재장전', '정밀하게 한 발씩 맞힙니다. 반동이 커서 연달아 맞히기 어렵고 재장전할 때 멈춰야 합니다.'),
-  ],
-  'hulk-obliterator': [
-    pick('recoilless', 'head', '붉은 눈 한 발 · 정지 재장전', '한 발 화력이 큽니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 하니 빗맞히지 않게 조준하세요.'),
-    pick('nova', 'head', '붉은 눈 한 발 · 짧은 충전', '탄약 보급이 필요 없고 충전이 짧습니다. 충전하는 동안 표적을 따라가야 하고, 쏜 뒤에는 잠시 냉각을 기다려야 합니다.'),
-    pick('anti-materiel', 'head', '붉은 눈 정밀 · 정지 재장전', '정밀하게 한 발씩 맞힙니다. 반동이 커서 연달아 맞히기 어렵고 재장전할 때 멈춰야 합니다.'),
+    pick('anti-materiel', 'head', '붉은 눈 한 발 · 반동 관리', '한 발씩 정확히 맞힙니다. 반동이 커서 연달아 맞히기 어려우니, 쏠 때마다 다시 겨누세요.'),
   ],
   'annihilator-tank': [
     pick('recoilless', 'heatsink', '포탑 뒤 방열판 한 발 · 정지 재장전', '한 발 화력이 큽니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 하니 빗맞히지 않게 조준하세요.'),
     pick('nova', 'heatsink', '포탑 뒤 방열판 한 발 · 짧은 충전', '탄약 보급이 필요 없고 충전이 짧습니다. 충전하는 동안 표적을 따라가야 하고, 쏜 뒤에는 잠시 냉각을 기다려야 합니다.'),
-    pick('autocannon', 'heatsink', '포탑 뒤 방열판 · 관통 3으로 충분', '한 발씩 정확히 맞힙니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 합니다.'),
+    pick('autocannon', 'heatsink', '포탑 뒤 방열판 3발 · 배낭 필요', '한 발씩 정확히 맞힙니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 합니다.'),
   ],
   'shredder-tank': [
     pick('recoilless', 'turret-heatsink', '포탑 뒤 방열판 한 발 · 정지 재장전', '한 발 화력이 큽니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 하니 빗맞히지 않게 조준하세요.'),
     pick('nova', 'turret-heatsink', '포탑 뒤 방열판 한 발 · 짧은 충전', '탄약 보급이 필요 없고 충전이 짧습니다. 충전하는 동안 표적을 따라가야 하고, 쏜 뒤에는 잠시 냉각을 기다려야 합니다.'),
-    pick('autocannon', 'turret-heatsink', '포탑 뒤 방열판 · 관통 3으로 충분', '한 발씩 정확히 맞힙니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 합니다.'),
+    pick('autocannon', 'turret-heatsink', '포탑 뒤 방열판 3발 · 배낭 필요', '한 발씩 정확히 맞힙니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 합니다.'),
   ],
   'barrager-tank': [
     pick('recoilless', 'turret', '포탑 한 발 · 정지 재장전', '한 발 화력이 큽니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 하니 빗맞히지 않게 조준하세요.'),
@@ -292,15 +288,15 @@ export const factionLoadouts = {
   // The Cyborg Hound (game 8.0.0, Cyborg Legion): quick packs in melee; its head (150 health, armor 2) is fatal.
   'cyborg-hound': [
     pick('machine-gun', 'head', '머리 2발 · 정지 재장전', '달려드는 머리에 짧게 끊어 쏩니다. 무리로 오니 탄을 넉넉히 두고, 재장전할 때는 멈춰야 합니다.'),
-    pick('stalwart', 'head', '머리 3발 · 이동 재장전', '가볍게 들고 물러서며 머리에 연사합니다. 움직이면서 재장전할 수 있어 무리에 쫓길 때 좋습니다.'),
-    pick('grenade-launcher', 'body', '몸통 폭발 · 무리 처리', '다가오는 무리 한가운데에 쏘면 여러 마리를 함께 맞힙니다. 너무 가까우면 자신도 휘말리니 일찍 쏘세요.'),
+    pick('stalwart', 'head', '머리 3발', '가볍게 들고 물러서며 머리에 연사합니다. 움직이면서 재장전할 수 있어 무리에 쫓길 때 좋습니다.'),
+    pick('grenade-launcher', 'body', '몸통 폭발 · 무리 처리', '다가오는 무리 한가운데에 쏘면 여러 마리를 함께 맞힙니다. 너무 가까우면 유탄이 터지지 않고 튕겨 나가니 일찍 쏘세요.'),
   ],
   // The Autonomous Strafer (game 8.0.0, Botnet Squadron): its wings (300 health, armor 3) are the weakest part.
   'autonomous-strafer': [
     pick('autocannon', 'wing', '날개 한 발 · 배낭 필요', '한 발씩 정확히 맞힙니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 합니다.'),
     pick('heavy-machine-gun', 'wing', '날개 2발 · 반동 관리', '급강하하는 기체를 따라가며 날개에 연사합니다. 반동을 제어하고 정지 재장전도 관리하세요.'),
     // The Anti-Materiel Rifle in place of the Railgun (user request 2026-12-16).
-    pick('anti-materiel', 'wing', '날개 한 발 · 정밀 사격', '날개를 한 발에 부숩니다. 반동이 커서 연달아 맞히기 어려우니, 급강하할 때 정확히 맞히세요.'),
+    pick('anti-materiel', 'wing', '날개 한 발 · 반동 관리', '날개를 한 발에 부숩니다. 반동이 커서 연달아 맞히기 어려우니, 급강하할 때 정확히 맞히세요.'),
   ],
   'gunship': [
     pick('nova', 'front-thruster', '추진기 한 발 · 짧은 충전', '탄약 보급이 필요 없고 충전이 짧습니다. 충전하는 동안 표적을 따라가야 하고, 쏜 뒤에는 잠시 냉각을 기다려야 합니다.'),
@@ -313,7 +309,7 @@ export const factionLoadouts = {
     // count is shown from the numbers: a 10,000 AP 7 direct hit (data-offense.js) matches its 10,000 main health and
     // is more than the 2,500 of its head (combat-data.js); a hit on an armor plate passes only part of it on.
     { ...pick('orbital-railcannon', null, '자동 조준 · 한 발', '신호기 주변에서 가장 큰 적을 자동으로 골라 쏩니다. 팩토리 스트라이더 가까이 던지면 한 발로 처치합니다. 근처에 다른 대형 적이 있으면 그쪽을 맞힐 수 있습니다.'), adviceOnly: true, shownHits: 1,
-      source: 'https://helldivers.wiki.gg/wiki/Factory_Strider', limitation: '스트라타젬은 사이트의 전투 계산 대상이 아닙니다. 직격 피해 10,000(관통 7)이 본체 체력 10,000과 같고 머리 체력 2,500보다 커서 한 발로 처치되며, 실전 경험과도 맞습니다. 다만 본체에 피해를 일부만 넘기는 장갑판에 맞으면 한 번에 처치되지 않을 수 있습니다.' },
+      source: 'https://helldivers.wiki.gg/wiki/Factory_Strider', limitation: '스트라타젬은 사이트의 전투 계산 대상이 아닙니다. 직격 피해 10,000(관통 7)이 본체 체력 10,000과 같고 머리 체력 2,500보다 커서 한 발로 처치됩니다. 다만 본체에 피해를 일부만 넘기는 장갑판에 맞으면 한 번에 처치되지 않을 수 있습니다.' },
     pick('quasar', 'belly-panel', '배 밑 복부 문 · 충전 대기', '탄약 보급이 필요 없습니다. 충전하는 동안 표적을 따라가야 하고 다음 발까지 냉각을 기다려야 합니다.'),
   ],
   'war-strider': [
@@ -322,7 +318,7 @@ export const factionLoadouts = {
     pick('autocannon', 'hip', '고관절 집중 · 배낭 필요', '한 발씩 정확히 맞힙니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 합니다.'),
   ],
   'watcher': [
-    pick('anti-materiel', 'body', '몸체 정밀 · 정지 재장전', '정밀하게 한 발씩 맞힙니다. 반동이 커서 연달아 맞히기 어렵고 재장전할 때 멈춰야 합니다.'),
+    pick('anti-materiel', 'body', '몸체 한 발 · 반동 관리', '한 발씩 정확히 맞힙니다. 반동이 커서 연달아 맞히기 어려우니, 쏠 때마다 다시 겨누세요.'),
     pick('autocannon', 'body', '몸체 직격 · 배낭 필요', '한 발씩 정확히 맞힙니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 합니다.'),
     pick('heavy-machine-gun', 'body', '몸체 연사 · 반동 관리', '관통이 높고 연사가 빠릅니다. 반동이 크니 짧게 끊어 쏘고, 재장전할 때는 멈춰야 합니다.'),
   ],
@@ -345,14 +341,14 @@ export const factionLoadouts = {
     pick('spear', 'head', '머리 한 발 · 유도 미사일', '표적을 잠근 뒤 쏘면 미사일이 따라가 날아다니는 적도 맞힙니다. 탄약 배낭이 필요하고, 잠그는 동안 표적을 계속 겨눠야 합니다.'),
     pick('quasar', 'head', '머리 한 발 · 충전 대기', '탄약 보급이 필요 없습니다. 충전하는 동안 표적을 따라가야 하고 다음 발까지 냉각을 기다려야 합니다.'),
     { ...pick('orbital-railcannon', null, '자동 조준 · 큰 한 방', '신호기 주변에서 가장 큰 적을 자동으로 골라 한 번에 큰 피해를 줍니다. 근처에 다른 대형 적이 있으면 그쪽을 맞힐 수 있으니 드래곤로치가 가까이 왔을 때 던지세요.'), adviceOnly: true, shownHits: 1,
-      source: 'https://helldivers.wiki.gg/wiki/Dragonroach', limitation: '스트라타젬은 사이트의 전투 계산 대상이 아닙니다. 직격 피해 10,000(관통 7)이 머리 체력 1,500(장갑 4)보다 훨씬 커서 머리에 맞으면 한 발로 처치되며, 실전 경험과도 맞습니다. 다만 몸통 장갑에 맞으면 한 번에 처치되지 않을 수 있습니다.' },
+      source: 'https://helldivers.wiki.gg/wiki/Dragonroach', limitation: '스트라타젬은 사이트의 전투 계산 대상이 아닙니다. 직격 피해 10,000(관통 7)이 머리 체력 1,500(장갑 4)보다 훨씬 커서 머리에 맞으면 한 발로 처치됩니다. 다만 몸통 장갑에 맞으면 한 번에 처치되지 않을 수 있습니다.' },
   ],
   'hive-lord': [
     { ...pick('eagle-strafing', null, '장갑판 깎기 · 짧은 재사용 대기시간', '기총탄이 일렬로 쏟아져 같은 흉부 장갑을 여러 번 때립니다. 재사용 대기시간이 짧아 장갑을 떼어 낼 때까지 반복해서 부르기 좋습니다.'), adviceOnly: true,
       source: 'https://helldivers.wiki.gg/wiki/Hive_Lord', limitation: '스트라타젬은 사이트의 전투 계산 대상이 아니라 처치 횟수를 표시하지 않습니다. 실전 경험에 따른 추천입니다.' },
     { ...pick('orbital-gatling', null, '연속 포격 · 누적 피해', '포탄이 잇달아 떨어져 큰 몸통에 피해를 쌓습니다. 하이브 로드가 땅 위로 올라와 있을 때 몸통 가까이 던지세요.'), adviceOnly: true,
       source: 'https://helldivers.wiki.gg/wiki/Hive_Lord', limitation: '스트라타젬은 사이트의 전투 계산 대상이 아니라 처치 횟수를 표시하지 않습니다. 실전 경험에 따른 추천입니다.' },
-    { ...pick('portable-hellbomb', null, '초대형 폭발 · 대피 필요', '하이브 로드 가까이에서 터뜨리는 강력한 폭탄입니다. 폭발 범위가 매우 넓으니 타이머를 켠 뒤 멀리 피하세요.'), adviceOnly: true,
+    { ...pick('portable-hellbomb', null, '흉부 장갑 파괴 · 대피 필요', '하이브 로드 가까이에서 터뜨리는 강력한 폭탄입니다. 폭발 범위가 매우 넓으니 타이머를 켠 뒤 멀리 피하세요.'), adviceOnly: true,
       source: 'https://helldivers.wiki.gg/wiki/Hive_Lord', limitation: '스트라타젬은 사이트의 전투 계산 대상이 아니라 처치 횟수를 표시하지 않습니다. 실전 경험에 따른 추천입니다.' },
   ],
 };

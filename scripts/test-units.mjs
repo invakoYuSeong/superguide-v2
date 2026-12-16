@@ -21,6 +21,7 @@ import { solveMatchup, hitDamage, blastFalloff } from '../dist/core/combat.js';
 import { ignitionThresholds, ignitionOf, IGNITION_DEFAULT } from '../dist/data/enemy-ignition.js';
 import { enemyGameStats } from '../dist/data/game-catalog.js';
 import { recommend } from '../dist/core/factions.js';
+import { stratagemStats } from '../dist/data/stratagem-stats.js';
 import { versionFiles, readSources, localReferences } from './version-assets.mjs';
 
 const dist = new URL('../dist/', import.meta.url);
@@ -82,6 +83,14 @@ const byId = new Map(stratagems.map(item => [item.id, item]));
 for (const id of [...Object.keys(weaponProfiles), ...Object.keys(unsupportedWeapons)]) ok(['support', 'belt'].includes(byId.get(id)?.category) || id === 'portable-hellbomb', `${id}: combat weapon is a support weapon or utility item stratagem`);
 for (const id of Object.keys(demolitionProfiles)) ok(byId.has(id), `${id}: demolition profile has a stratagem`);
 for (const guide of factionGuides) for (const unit of guide.units) for (const choice of unit.weapons) {
+  // A pick's words match the facts (2026-12-16): its 'one shot' or 'N shots' is the calculated count, and only a weapon
+  // with the Stationary Reload trait is said to stop for its reload.
+  {
+    const { route, pick: said, weaponId } = recommend(unit, choice);
+    const claim = /한 발|(\d+)발/.exec(said?.label ?? '');
+    if (claim && route) ok(route.hits === Number(claim[1] ?? 1), `${unit.enemy}/${choice}: '${said.label}' but ${route.hits} calculated`);
+    if (/정지 재장전|재장전(할 때|할 때는| 시| 중에는) 멈/.test(`${said?.label} ${said?.note}`)) ok(stratagemStats[weaponId]?.reload?.stationary, `${unit.enemy}/${choice}: no Stationary Reload trait`);
+  }
   const pick = factionLoadouts[unit.enemy].find(item => item.weapon === choice);
   ok(pick?.label && pick.note, `${unit.enemy}/${choice}: editorial label and note`);
   // Calculated picks are support weapons; other stratagems come only as advice (Dragonroach and Hive Lord guide).
