@@ -3408,11 +3408,11 @@ export const enemyPages = {
   "staggerReq": 30,
   "spawning": [
    "무권자 순찰 무리와 함께 자주 나옵니다. 지도 곳곳의 특정 목표, 착륙한 워프 함선, 워프 함선 증원으로도 나옵니다.",
-   "무분별한 대중이나 보트 스내처가 있는 행성에서는 나오지 않습니다. 단, 침공 함대도 함께 있으면 나옵니다."
+   "무분별한 대중이나 보트 스내처가 있는 행성에서는 나오지 않습니다. 단, 보트 스내처 행성에 침공 함대도 함께 있으면 나옵니다."
   ],
   "spawningEn": [
    "Often accompanies patrolling hordes of Voteless. It also spawns at certain objectives, from Grounded Warp Ships, and from Warp Ship reinforcements.",
-   "Absent on planets with Mindless Masses or Vote Snatchers, unless the Invasion Fleet is also present."
+   "Absent on planets with Mindless Masses or Vote Snatchers, except on Vote Snatchers planets where the Invasion Fleet is also present."
   ],
   "behavior": [
    "땅 위를 날며 급선회로 공격을 피합니다. 천천히 다가오면서 스톰 소총으로 7발씩 빠르게 점사합니다.",
@@ -3579,11 +3579,11 @@ export const enemyPages = {
   "staggerReq": 45,
   "spawning": [
    "지도 곳곳의 관심 지점 근처, 순찰대, 적 증원으로 나옵니다. 난이도가 높을수록 한 번에 나오는 수가 늘어납니다.",
-   "적임자가 있는 행성에서는 나오지 않습니다."
+   "적임자가 있는 행성에서는 나오지 않습니다. 단, 침공 함대도 함께 있으면 나옵니다."
   ],
   "spawningEn": [
    "Spawns near POIs across the map, in patrols, and from enemy reinforcements, in larger numbers at higher difficulties.",
-   "Absent on planets with Appropriators."
+   "Absent on planets with Appropriators, unless the Invasion Fleet is also present."
   ],
   "behavior": [
    "무권자, 오버시어와 함께 돌아다니거나 특정 구역을 지킵니다. SEAF 자산이나 헬다이버를 발견하면 거리에 따라 행동이 달라집니다.",

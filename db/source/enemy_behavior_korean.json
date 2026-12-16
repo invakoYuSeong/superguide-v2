@@ -1355,8 +1355,8 @@
     "en": "Often accompanies patrolling hordes of Voteless. It also spawns at certain objectives, from Grounded Warp Ships, and from Warp Ship reinforcements."
    },
    {
-    "ko": "무분별한 대중이나 보트 스내처가 있는 행성에서는 나오지 않습니다. 단, 침공 함대도 함께 있으면 나옵니다.",
-    "en": "Absent on planets with Mindless Masses or Vote Snatchers, unless the Invasion Fleet is also present."
+    "ko": "무분별한 대중이나 보트 스내처가 있는 행성에서는 나오지 않습니다. 단, 보트 스내처 행성에 침공 함대도 함께 있으면 나옵니다.",
+    "en": "Absent on planets with Mindless Masses or Vote Snatchers, except on Vote Snatchers planets where the Invasion Fleet is also present."
    }
   ],
   "behavior": [
@@ -1483,8 +1483,8 @@
     "en": "Spawns near POIs across the map, in patrols, and from enemy reinforcements, in larger numbers at higher difficulties."
    },
    {
-    "ko": "적임자가 있는 행성에서는 나오지 않습니다.",
-    "en": "Absent on planets with Appropriators."
+    "ko": "적임자가 있는 행성에서는 나오지 않습니다. 단, 침공 함대도 함께 있으면 나옵니다.",
+    "en": "Absent on planets with Appropriators, unless the Invasion Fleet is also present."
    }
   ],
   "behavior": [

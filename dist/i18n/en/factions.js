@@ -124,7 +124,7 @@ export default {
   "무리 지어 플라스마를 발사하는 와처 변종입니다. 증원을 부르지 않으며 본체 체력은 400으로 일반 와처 600보다 낮고, 몸체 장갑도 1로 일반 와처의 2보다 낮습니다. 작은 눈 대신 몸체 연사나 대공포탄으로 대응하세요.": "A Watcher variant that fires plasma in swarms. It doesn't call reinforcements; main health is 400, lower than the regular Watcher's 600, and body armor is 1, lower than the regular Watcher's 2. Instead of the small eye, spray the body or use Flak.",
   "조종사 보호막과 기체를 구분하세요. 기체 연결부는 조종사 보호막 밖의 처치 경로입니다.": "Tell the pilot's shield apart from the machine. The machine's joints are a kill route outside the pilot shield.",
   "버레이시터보다 기체 중앙 장갑이 두껍습니다. 대전차 화력 또는 후방 약점을 비교하세요.": "Thicker central chassis armor than the Veracitor. Compare anti-tank firepower against the rear weak spot.",
-  "일반 일루미닛 혼성 편성의 주요 위협입니다. 보병과 보호막을 가진 대형 병기의 대응 무기를 함께 확인하세요.": "The main threats in the standard mixed Illuminate lineup. Check weapons for both infantry and large shielded war machines.",
+  "일반 일루미닛과 같은 편성이며, 적임자·무분별한 대중·보트 스내처가 있는 행성에 겹쳐 나옵니다. 그 행성에서 빠졌던 일반 일루미닛이 다시 나오니, 원래 있던 세력과 함께 대비하세요.": "The same lineup as the standard Illuminate, added on top of a planet's Appropriators, Mindless Masses or Vote Snatchers. The regular Illuminate missing from that planet come back, so prepare for both forces.",
   "주요 대표 유닛이며 전체 출현 목록은 아닙니다. 이 편성에만 적용되는 체력 보정은 가정하지 않습니다.": "These are the main representative units, not the full spawn list. No health adjustment specific to this lineup is assumed.",
   "방패를 우회해 넓은 흉부를 공격하세요. 가슴 외피 제거와 후속 공격을 포함한 대응을 표시합니다.": "Get around the shield and attack the wide chest. The approach shown includes stripping the chest armor and following up.",
   "움직이는 몸통에 연사하거나, 옆·뒤에서 보이는 제트팩을 직접 노리세요.": "Spray the moving body, or hit the jetpack directly when you can see it from the side or rear.",
