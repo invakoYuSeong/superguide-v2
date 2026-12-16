@@ -3,15 +3,15 @@
 // for one part alone are the matchup's own, and the Charger's rear gives the counts worked out by hand and measured in game.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { crossing } from './pass-geometry.mjs';
+import { crossing } from '../dist/core/pass-geometry.js';
 import { passThroughOutput, traceRear } from './build-pass-through.mjs';
 import { blastZones } from '../dist/data/blast-zones.js';
 import { enemies, weaponProfiles } from '../dist/data/combat-data.js';
 import { personalProfiles } from '../dist/data/personal-profiles.js';
-import { distanceTo, shapePoints } from '../dist/core/blast-zones.js';
+import { blastAt, distanceTo, impactPoint, shapePoints } from '../dist/core/blast-zones.js';
 import { solveMatchup } from '../dist/core/combat.js';
 import { passLines } from '../dist/data/pass-through.js';
-import { passesThrough, passThroughShots, roundAlong, shotsAlong } from '../dist/core/pass-through.js';
+import { aimedPoint, passesThrough, passThroughShots, roundAlong, shotsAlong, shotThrough } from '../dist/core/pass-through.js';
 
 let checks = 0;
 const check = (value, message) => { checks++; assert.ok(value, message); };
@@ -67,4 +67,22 @@ assert.deepEqual(along('behemoth', 'speargun', [0, 1.26]), [275, 535]);
 // Too little AP stops at the first part; a shell that goes off where it hits is not counted.
 assert.deepEqual(shots('charger', 'machine-gun')[1], null); check(!passesThrough(weaponProfiles.autocannon.modes[0]), 'APHET is not counted');
 checks += 13;
+
+// The matchup simulation: a round aimed at a Charger's rear from behind goes on into the flesh inside and takes the
+// rounds 'Passing through' gives, at every distance; fewer only where the line meets a further part.
+const simulate = (id, mode, distance, p) => {
+  const attack = { standard: mode.standard, durable: mode.durable, ap: mode.ap, record: mode.record, propelled: mode.propelled, explosions: [] };
+  return { one: blastAt(blastZones[id], attack, p, { distance }), all: blastAt(blastZones[id], attack, p, { distance, behind: shotThrough(blastZones[id], mode, distance, p).behind }) };
+};
+for (const [id, { butt }] of Object.entries(passLines)) for (const { id: weapon, mode } of modes) for (const distance of [0, 25, 50, 100]) {
+  const rear = blastZones[id].zones.find(z => z.id === 'body_rear'), p = aimedPoint(blastZones[id], rear, distance);
+  const { all } = simulate(id, mode, distance, p), line = butt.line.map((zone, i) => ({ zone, gap: butt.at[distance].gaps[i] })), card = shotsAlong(line, butt.main, mode, distance, { max: 200 });
+  const further = all.passed.some(h => h.damage > 0 && h.zone?.id !== 'torso_inside');
+  check(all.strike.zone === rear && (further ? all.kill?.hits <= card?.hits : (all.kill?.hits ?? null) === (card?.hits ?? null)), `${id} ${weapon} ${distance} m: simulation ${all.kill?.hits}, card ${card?.hits}`);
+}
+// Anywhere on any enemy, going on never takes more rounds than stopping, and what is hit behind has real damage.
+for (const [id, enemy] of Object.entries(blastZones)) for (const zone of enemy.zones) for (const weapon of ['anti-materiel', 'railgun', 'stalwart']) {
+  const mode = weaponProfiles[weapon].modes[0], { one, all } = simulate(id, mode, 25, aimedPoint(enemy, zone, 25) ?? impactPoint(enemy, zone));
+  check((all.kill?.hits ?? 999) <= (one.kill?.hits ?? 999) && all.mainTotal >= one.mainTotal && all.passed.every(h => Number.isFinite(h.damage) && h.damage >= 0 && h.at >= 0 && h.zone !== all.strike.zone), `${id}/${zone.id} ${weapon}: passing through`);
+}
 console.log(`PASS ${checks} pass-through checks (${modes.length} weapon modes, ${Object.keys(passLines).length} enemies)`);

@@ -11,6 +11,7 @@
 // lands, the part it hits and how many rounds there kill; the blast's spheres, table and notes are left out.
 import { blastZones } from '../data/blast-zones.js';
 import { blastAt, boundsOf, impactPoint, maxPartsOf, shapePoints, startPoint, touching } from '../core/blast-zones.js';
+import { aimedPoint, shotThrough } from '../core/pass-through.js';
 import { L, T, lang } from '../core/i18n.js';
 
 // One colour per site part in the 3D view and its legend (blast-3d.js); pieces of a part share it.
@@ -25,7 +26,8 @@ const PART_COLORS = ['#e8a33d', '#4fa3e0', '#d95f5f', '#62c08a', '#b07ce8', '#e0
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fmt = v => v.toLocaleString(lang === 'en' ? 'en-US' : 'ko-KR');
-const zoneName = z => (z.name ? T(z.name) : L(`이름 없는 부위(${z.id})`, `Unnamed part (${z.id})`)) + (z.nth ? ` ${z.nth}` : '');
+// A layer with no name of its own goes by the armor over it ('몸통 장갑 → 내부 살점': '몸통 장갑 안쪽').
+const zoneName = z => (z.name ? T(z.name) : z.inside ? L(`${z.inside} 안쪽`, `${z.inside} (inside)`) : L(`이름 없는 부위(${z.id})`, `Unnamed part (${z.id})`)) + (z.nth ? ` ${z.nth}` : '');
 // The last blast centre per enemy, kept while the page is open.
 const points = new Map();
 
@@ -58,16 +60,20 @@ class BlastSim extends Base {
     if (source) {
       const named = z => z.name ?? z.id, total = new Map(), seen = new Map();
       for (const z of source.zones) total.set(named(z), (total.get(named(z)) ?? 0) + 1);
-      this.enemy = { ...source, zones: source.zones.map(z => (total.get(named(z)) > 1 ? { ...z, nth: seen.set(named(z), (seen.get(named(z)) ?? 0) + 1).get(named(z)) } : z)) };
+      const inside = z => { const cover = !z.name && z.under && source.zones.find(q => q.id === z.under)?.name; return cover ? { ...z, inside: T(cover).split(' → ')[0] } : z; };
+      this.enemy = { ...source, zones: source.zones.map(z => inside(total.get(named(z)) > 1 ? { ...z, nth: seen.set(named(z), (seen.get(named(z)) ?? 0) + 1).get(named(z)) } : z)) };
     }
     let blasts = [], direct = null;
     try { blasts = JSON.parse(this.dataset.blasts || '[]'); } catch { blasts = []; }
     try { direct = JSON.parse(this.dataset.direct || 'null'); } catch { direct = null; }
+    // direct.through: the round goes on through what it hits (enemy.js, core/pass-through.js passesThrough).
+    this.round = direct?.through ? direct : null;
+    this.distance = Number(this.dataset.distance) || 0;
     if (!this.enemy || !(blasts.length || direct)) { this.textContent = L('이 적이나 공격에는 착탄 위치 계산 자료가 없습니다.', 'No impact position data for this enemy or attack.'); return; }
     this.built = true;
     this.focus = null;
     const shot = this.shot = !blasts.length; // a round with no blast: its direct hit alone
-    this.attack = { standard: direct?.standard || 0, durable: direct?.durable || 0, ap: direct?.ap || 0, explosions: blasts };
+    this.attack = { standard: direct?.standard || 0, durable: direct?.durable || 0, ap: direct?.ap || 0, record: direct?.record, propelled: direct?.propelled, explosions: blasts };
     this.outer = Math.max(0, ...blasts.map(b => b.radius || 0));
     this.inner = Math.max(0, ...blasts.map(b => b.innerRadius || 0));
     this.p = points.get(this.dataset.enemy) ?? startPoint(this.enemy);
@@ -90,6 +96,8 @@ class BlastSim extends Base {
         <li>${L("'착탄 위치'에서 부위를 고르면, 적의 바깥에서 그 부위 쪽으로 쏜 탄이 처음 닿는 겉면에서 터집니다.", "Picking a part under Impact position sets the impact where a round fired at that part from outside first touches the surface.")}</li>
         <li>${L('적이 서 있는 기본 자세에서 부위 모양까지의 거리로 계산합니다. 걷거나 공격하는 동안에는 거리가 달라집니다.', "An estimate from the distance to each part's shape in the enemy's default standing pose; it differs while the enemy walks or attacks.")}</li>
         ${shot ? '' : `<li>${L("세기는 폭발 중심에서 부위의 가장 가까운 곳까지 거리로 정합니다. 닿는지는 폭발 중심에서 부위 한가운데로 곧은 선 하나를 그어, 다른 부위나 몸체에 먼저 막히면 닿지 않는 것으로 셉니다(가려짐, 그림에서 점선). 다만 부위마다 정한 시야 판정을 따라, '바깥만' 부위는 안쪽 반경 안이면 가려도 닿고 '없음' 부위는 언제나 닿습니다.", "Strength goes by the distance from the blast centre to the part's nearest point. Whether it reaches is one straight line from the centre to the middle of the part: if another part or the body is in the way, it is not reached (hidden, dashed in the views). Each part's line-of-sight mode applies: an 'outer radius only' part is reached inside the inner radius even when hidden, and a 'none' part always. Where the line goes on the part is not known, so this is an estimate.")}</li>`}
+        ${this.dataset.falls ? `<li>${L(`직격은 위에서 고른 사격 거리(${this.distance}m)에서 남은 피해로 계산합니다.${shot ? '' : ' 폭발 피해는 거리로 줄지 않습니다.'}`, `The direct hit counts with the damage left at the shooting distance picked above (${this.distance} m).${shot ? '' : ' Explosion damage does not fall off with range.'}`)}</li>` : ''}
+        ${this.round ? `<li>${L('탄은 착탄 위치가 있는 쪽에 선 헬다이버가 적의 가운데를 향해 쏜 것으로 봅니다. 관통이 남으면 같은 방향으로 계속 나아가 만나는 부위를 차례로 맞힙니다(그림의 노란 선). 적이 몸을 틀면 지나는 부위가 달라집니다.', 'The round is taken as fired toward the middle of the enemy by a Helldiver standing on the side of the impact point. With AP to spare it goes on the same way and hits the parts it meets in turn (the yellow line in the views). The parts change when the enemy turns.')}</li>` : ''}
         <li>${shot ? L('탄이 적의 부위에 닿은 자리(30cm 안)이면 가장 가까운 부위가 탄의 직격 피해를 받습니다. 땅이나 공중에서는 맞는 부위가 없습니다.', 'Where the round touches a part (within 30 cm), the nearest part takes its direct hit. On the ground or in mid-air it hits nothing.') : L('탄이 적의 부위에 닿은 자리(30cm 안)에서 터지면, 가장 가까운 부위가 먼저 탄의 직격 피해를 받고 이어서 폭발 피해를 셉니다. 땅이나 공중에서는 직격이 없습니다. 펠릿·자탄처럼 여러 발로 나뉘는 탄은 폭발만 셉니다.', 'Where the round touches a part (within 30 cm), the nearest part takes its direct hit first, then the blast is counted. On the ground or in mid-air there is no direct hit. Rounds that split into pellets or bomblets count the blast only.')}</li>
         ${shot ? '' : `<li>${L('폭발은 닿은 부위를 모두 깎고, 본체는 따로 한 번 받습니다. 플레시몹만은 폭발 하나가 피해를 주는 가장 가까운 부위 2개까지만 깎습니다. 장갑에 막혀 피해가 0인 부위는 이 2개에 들지 않습니다.', 'One blast wears down every part it reaches, and the main body once on its own. Only on a Fleshmob does one blast wear down no more than the 2 nearest parts it damages; a part its armor stops takes no place among the 2.')}</li>`}
         ${shot ? '' : `<li>${L('폭발 저항 100%인 부위와 어느 부위에도 들지 않은 몸체는 폭발 한 번에 본체가 한 번만(가장 가까운 곳) 받습니다.', 'Blast only; for the direct hit see the part cards above. Parts with 100% explosive resistance and the body outside every part pass one blast to the main body once, at the nearest of them.')}</li>`}
@@ -104,7 +112,7 @@ class BlastSim extends Base {
       if (!z) return;
       // Where a shot aimed at the part goes off: on the surface it touches first, not inside the part (user request
       // 2026-11-30).
-      const p = impactPoint(this.enemy, z), r = v => Math.round(v * 10) / 10;
+      const p = (this.round && aimedPoint(this.enemy, z, this.distance)) ?? impactPoint(this.enemy, z), r = v => Math.round(v * 10) / 10;
       this.move({ x: r(p.x), y: r(p.y), z: r(p.z) }, true);
     });
     this.querySelectorAll('[data-k]').forEach(input => input.addEventListener('change', () => {
@@ -187,6 +195,7 @@ class BlastSim extends Base {
     const span = Math.max(mx[ax] - mn[ax] + 2 * pad, (mx[ay] - mn[ay] + 2 * pad) * W / H);
     const k = W / span, X = v => W / 2 + sx * (v - cx) * k, Y = v => H / 2 - (v - cy) * k;
     const hit = new Map(res.rows.map(r => [r.zone, r]));
+    const struck = new Set([res.strike?.damage > 0 && res.strike.zone, ...res.passed.filter(h => h.damage > 0).map(h => h.zone)].filter(Boolean));
     let g = '';
     const step = k < 25 ? 5 : 1;
     for (let v = Math.floor((cx - W / 2 / k) / step) * step; v <= cx + W / 2 / k; v += step) g += `<line x1="${X(v)}" y1="0" x2="${X(v)}" y2="${H}" class="grid"/>`;
@@ -203,14 +212,15 @@ class BlastSim extends Base {
       .sort((a, b) => depthOf(a.s, depth) - depthOf(b.s, depth));
     for (const { s, z } of items) {
       if (z == null) { g += shape(s, 'body', 0.35); continue; }
-      const r = hit.get(this.enemy.zones[z]), on = r && r.factor > 0, hidden = r && !r.seen && r.d < this.outer;
-      g += `<g data-z="${z}"${this.focus === String(z) ? ' class="focus"' : ''}>${shape(s, on ? 'hit' : hidden ? 'zone hidden' : 'zone', on ? 0.25 + 0.6 * r.factor : 0.18)}</g>`;
+      const r = hit.get(this.enemy.zones[z]), shot = struck.has(this.enemy.zones[z]), on = shot || r && r.factor > 0, hidden = r && !r.seen && r.d < this.outer;
+      g += `<g data-z="${z}"${this.focus === String(z) ? ' class="focus"' : ''}>${shape(s, on ? 'hit' : hidden ? 'zone hidden' : 'zone', on ? 0.25 + 0.6 * (shot ? 1 : r.factor) : 0.18)}</g>`;
     }
     const bx = X(this.p['xyz'[ax]]), by = Y(this.p['xyz'[ay]]);
     if (this.outer > 0) g += `<circle cx="${bx}" cy="${by}" r="${this.outer * k}" class="outer"/>`;
     if (this.inner > 0) g += `<circle cx="${bx}" cy="${by}" r="${this.inner * k}" class="inner"/>`;
     // Where the blast meets each part it reaches: its nearest point in sight of the centre.
     for (const r of res.rows) if (r.factor > 0 && r.pt) g += `<line x1="${bx}" y1="${by}" x2="${X(r.pt[ax])}" y2="${Y(r.pt[ay])}" class="ray"/><circle cx="${X(r.pt[ax])}" cy="${Y(r.pt[ay])}" r="2.5" class="ray-end"/>`;
+    if (res.path) { const [from, to] = res.path; g += `<line x1="${X(from[ax])}" y1="${Y(from[ay])}" x2="${X(to[ax])}" y2="${Y(to[ay])}" class="shot-path"/><circle cx="${X(to[ax])}" cy="${Y(to[ay])}" r="3" class="shot-end"/>`; }
     g += `<circle cx="${bx}" cy="${by}" r="5" class="centre"/>`;
     const bar = step * 2;
     g += `<path d="M10 ${H - 12}h${bar * k}" class="scale"/><text x="10" y="${H - 18}">${bar}m</text>`;
@@ -219,7 +229,12 @@ class BlastSim extends Base {
   }
 
   draw() {
-    const res = blastAt(this.enemy, this.attack, this.p), main = this.enemy.main, air = !touching(this.enemy, this.p);
+    const through = this.round ? shotThrough(this.enemy, this.round, this.distance, this.p) : null;
+    const res = blastAt(this.enemy, this.attack, this.p, { behind: through?.behind, distance: this.distance }), main = this.enemy.main, air = !touching(this.enemy, this.p);
+    // The round's line: 1.5 m before the impact, on to the last part it hits.
+    const along = t => through.dir.map((v, i) => [this.p.x, this.p.y, this.p.z][i] + v * t);
+    res.path = through && res.strike ? [along(-1.5), along(Math.max(0, ...res.passed.map(h => h.at)))] : null;
+    const bodyName = L('몸체', 'body'), passed = res.passed.filter(h => h.damage > 0).map(h => [h.zone ? zoneName(h.zone) : bodyName, h.damage]);
     this.res = res;
     this.view3d?.update(res, this.p, this.inner, this.outer, this.focus);
     this.geo = Object.fromEntries(VIEWS.map(v => [v.key, this.view(this.svgs[v.key], v, res)]));
@@ -227,7 +242,8 @@ class BlastSim extends Base {
     const reached = res.rows.filter(r => r.factor > 0 && !r.redirected);
     const hiddenCount = res.rows.filter(r => !r.seen && r.d < this.outer).length;
     const cells = [
-      [L('직격', 'Direct hit'), res.strike?.damage ? `${esc(zoneName(res.strike.zone))} ${fmt(res.strike.damage)}` : '-'],
+      [this.distance ? L(`직격 · ${this.distance}m`, `Direct hit · ${this.distance} m`) : L('직격', 'Direct hit'), res.strike?.damage ? `${esc(zoneName(res.strike.zone))} ${fmt(res.strike.damage)}` : '-'],
+      ...(this.round ? [[L('뚫고 맞은 부위', 'Hit behind it'), passed.length ? passed.map(([name, damage]) => `${esc(name)} ${fmt(damage)}`).join(', ') : '-']] : []),
       ...(this.shot ? [] : [[L('폭발이 닿은 부위', 'Parts the blast reaches'), `${reached.length}${res.direct ? L(' + 몸체', ' + body') : ''}`]]),
       [L('본체 피해', 'Main damage'), fmt(res.mainTotal)],
       [L('본체 체력', 'Main health'), fmt(main.hp)],
@@ -238,8 +254,9 @@ class BlastSim extends Base {
     const by = res.kill?.by
       ? (how === 'down' ? L(`${zoneName(res.kill.by)} 파괴로 쓰러짐`, `${zoneName(res.kill.by)} destroyed, knocked down`) : how === 'bleed' ? L(`${zoneName(res.kill.by)} 파괴 뒤 출혈`, `${zoneName(res.kill.by)} destroyed, bleeds out`) : L(`${zoneName(res.kill.by)} 파괴`, `${zoneName(res.kill.by)} destroyed`))
       : how === 'bleed' ? L('본체 체력, 출혈', 'main health, bleeds out') : L('본체 체력', 'main health');
-    const strikeText = res.strike?.damage ? L(`탄이 <b>${esc(zoneName(res.strike.zone))}</b>에 직접 맞아 <b>${fmt(res.strike.damage)}</b> 피해를 주고, `, `The round hits <b>${esc(zoneName(res.strike.zone))}</b> for <b>${fmt(res.strike.damage)}</b>; `)
-      : res.strike ? L(`탄이 <b>${esc(zoneName(res.strike.zone))}</b>에 맞지만 장갑을 뚫지 못하고, `, `The round hits <b>${esc(zoneName(res.strike.zone))}</b> but does not get through its armor; `) : '';
+    const passedText = passed.length ? L(`이어서 뚫고 나가 ${passed.map(([name, damage]) => `<b>${esc(name)}</b>에 <b>${fmt(damage)}</b>`).join(', ')} 피해를 더 주고, `, `It goes on into ${passed.map(([name, damage]) => `<b>${esc(name)}</b> for <b>${fmt(damage)}</b>`).join(', ')}; `) : '';
+    const strikeText = (res.strike?.damage ? L(`탄이 <b>${esc(zoneName(res.strike.zone))}</b>에 직접 맞아 <b>${fmt(res.strike.damage)}</b> 피해를 ${passed.length ? '줍니다. ' : '주고, '}`, `The round hits <b>${esc(zoneName(res.strike.zone))}</b> for <b>${fmt(res.strike.damage)}</b>${passed.length ? '. ' : '; '}`)
+      : res.strike ? L(`탄이 <b>${esc(zoneName(res.strike.zone))}</b>에 맞지만 장갑을 뚫지 못하고, `, `The round hits <b>${esc(zoneName(res.strike.zone))}</b> but does not get through its armor; `) : '') + passedText;
     // The part cap (core/blast-zones.js maxPartsOf: the Fleshmob's two, game measurement 2026-12-02).
     const most = maxPartsOf(this.enemy);
     const cappedCount = res.rows.filter(r => r.capped).length;

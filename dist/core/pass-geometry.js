@@ -1,5 +1,5 @@
-// The lines a round takes through an enemy's damage zones (data/blast-zones.js shapes, default pose), for
-// scripts/build-pass-through.mjs: entry and exit of a straight line through spheres, capsules and convex hulls.
+// The lines a round takes through an enemy's damage zones (data/blast-zones.js shapes, default pose), for the matchup
+// simulation (pass-through.js shotThrough) and scripts/build-pass-through.mjs: entry and exit of a straight line through spheres, capsules and convex hulls.
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];

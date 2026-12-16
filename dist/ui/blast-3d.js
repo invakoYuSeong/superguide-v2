@@ -218,7 +218,7 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
       const byZone = new Map(res.rows.map(r => [enemy.zones.indexOf(r.zone), r]));
       // The part the round itself hits shows as reached too (a bullet has no blast; user request 2026-12-01).
       const struck = res.strike?.damage > 0 ? enemy.zones.indexOf(res.strike.zone) : -1;
-      if (struck >= 0 && !(byZone.get(struck)?.factor > 0)) byZone.set(struck, { factor: 1, seen: true, d: 0 });
+      for (const i of [struck, ...(res.passed ?? []).filter(h => h.zone && h.damage > 0).map(h => enemy.zones.indexOf(h.zone))]) if (i >= 0 && !(byZone.get(i)?.factor > 0)) byZone.set(i, { factor: 1, seen: true, d: 0 });
       // Over the model the shapes are a faint overlay.
       const overlay = modelMeshes.length ? 0.35 : 1;
       for (const m of [...modelMeshes, ...zoneMeshes]) {
@@ -234,6 +234,7 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
       }
       const pts = [];
       for (const r of res.rows) if (r.factor > 0 && r.pt) pts.push(at.x, at.y, at.z, ...toThree(r.pt).toArray());
+      if (res.path) pts.push(...res.path.flatMap(q => toThree(q).toArray()));
       rays.geometry.dispose(); rays.geometry = new THREE.BufferGeometry(); rays.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
       render();
     },

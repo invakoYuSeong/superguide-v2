@@ -161,7 +161,9 @@ const outerOf = attack => Math.max(0, ...explosionsOf(attack).map(b => (Number.i
  */
 // skipCond: leave out the zones of a site part that can only be hit under a condition (cond: the Impaler's head,
 // exposed only while it rears up), as the matchup's blast kills do (user request 2026-11-30).
-export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
+// behind: what the round hits after the part it strikes, behind(zone, gone) => [{zone, damage}] (pass-through.js
+// shotThrough), none without it. distance: metres the round flew, for its direct hit (attack.record, as combat.js).
+export function blastAt(enemy, attack, p, { skipCond = false, behind = null, distance = 0 } = {}) {
   const main = enemy.main, outer = outerOf(attack), inner = innerOf(attack);
   // What one blast does with the zones `gone` already destroyed: they take nothing and no longer block a line
   // (user request 2026-11-30, as hd2-armor-inspector drops a destroyed piece's hitbox; the flesh under a broken plate
@@ -212,11 +214,11 @@ export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
     if (attack.standard > 0 || attack.durable > 0) {
       const near = standing.map(zone => ({ zone, d: nearest(zone.sh, p) })).sort((a, b) => a.d - b.d)[0];
       if (near && near.d <= TOUCH) {
-        const damage = hitDamage({ standard: attack.standard, durable: attack.durable, ap: attack.ap, extraDirect: attack.extraDirect }, near.zone, main).direct ?? 0;
+        const damage = hitDamage({ standard: attack.standard, durable: attack.durable, ap: attack.ap, extraDirect: attack.extraDirect, record: attack.record, propelled: attack.propelled }, near.zone, main, { distance }).direct ?? 0;
         strike = { ...near, damage };
       }
     }
-    return { rows, direct, strike };
+    return { rows, direct, strike, passed: behind && strike?.damage > 0 ? behind(strike.zone, gone) : [] };
   };
   // Blasts in the same spot, one after another, as combat.js counts impacts: a zone with the cap (overflowCap) passes
   // on only what it has left to take (combat.js passOn; cap: its health and bleed health, none without it) and takes damage until its health and bleed health (con) are gone, then is
@@ -234,7 +236,7 @@ export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
   const opened = at => {
     const st = at.strike;
     if (!(st?.damage > 0) || !covers.has(st.zone.id) || state.get(st.zone).hp - st.damage > -(st.zone.con || 0)) return at;
-    return { ...reachWith(new Set([...gone, st.zone])), strike: st };
+    return { ...reachWith(new Set([...gone, st.zone])), strike: st, passed: at.passed };
   };
   now = opened(now);
   const ends = (zone, hp) => (zone.fatal && hp <= (zone.bleed ? 0 : -(zone.con || 0)) ? 'kill' : zone.down && hp <= 0 ? 'down' : zone.bleed && hp <= -(zone.con || 0) ? 'bleed' : null);
@@ -248,6 +250,16 @@ export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
       const end = ends(st.zone, s.hp);
       if (end) { by = st.zone; how = end; }
       if (s.hp <= -(st.zone.con || 0)) { gone.add(st.zone); broke = true; }
+    }
+    for (const { zone, damage } of now.passed) {
+      if (!(damage > 0)) continue;
+      damaged = true;
+      if (!zone) { toMain += damage; continue; }
+      const s = state.get(zone), pass = passOn([damage], zone.toMain, s.cap < Infinity, s.cap);
+      s.cap = pass.left; toMain += pass.transfer; s.hp -= damage;
+      const end = ends(zone, s.hp);
+      if (end && (!by || end === 'kill' && how !== 'kill')) { by = zone; how = end; }
+      if (s.hp <= -(zone.con || 0)) { gone.add(zone); broke = true; }
     }
     for (const row of now.rows) {
       const s = state.get(row.zone);
@@ -276,6 +288,7 @@ export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
     return pass.transfer;
   };
   if (shown.strike) shown.strike.toMain = shown.strike.damage > 0 ? shownPass(shown.strike.zone, shown.strike.damage) : 0;
+  for (const { zone, damage } of shown.passed) if (zone && damage > 0) shownPass(zone, damage);
   for (const row of shown.rows) row.toMain = row.redirected || !(row.factor > 0) ? 0 : shownPass(row.zone, row.toPart);
   const first = blast();
   let step = first;
@@ -286,8 +299,8 @@ export function blastAt(enemy, attack, p, { skipCond = false } = {}) {
     if (!step.damaged && step.toMain <= 0) break;
     step = blast();
   }
-  const est = shown.rows.some(row => row.factor > 0 && row.zone.est) || Boolean(shown.strike?.damage && shown.strike.zone.est);
-  return { rows: shown.rows, direct: shown.direct, strike: shown.strike, mainTotal: first.toMain, kill, est };
+  const est = shown.rows.some(row => row.factor > 0 && row.zone.est) || Boolean(shown.strike?.damage && shown.strike.zone.est) || shown.passed.some(h => h.zone?.est);
+  return { rows: shown.rows, direct: shown.direct, strike: shown.strike, passed: shown.passed, mainTotal: first.toMain, kill, est };
 }
 
 // --- Where a shot aimed at a part goes off (user request 2026-11-30: a blast placed at a part's centre sits inside the

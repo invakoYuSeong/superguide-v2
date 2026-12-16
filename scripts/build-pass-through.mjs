@@ -11,7 +11,7 @@
 import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { zonesAlong } from './pass-geometry.mjs';
+import { zonesAlong } from '../dist/core/pass-geometry.js';
 import { blastZones } from '../dist/data/blast-zones.js';
 import { MUZZLE_HEIGHT } from '../dist/core/ballistics.js';
 import { ROUTE_DISTANCES } from '../dist/core/combat.js';

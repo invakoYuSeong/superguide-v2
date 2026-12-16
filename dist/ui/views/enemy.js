@@ -25,7 +25,7 @@ import { compareAttacks } from '../../core/compare.js';
 import { enemySize, isLargeEnemy, SIZE_NAMES } from '../../core/enemy-size.js';
 import { solveAccumulation, noFatalPart } from '../../core/accumulate.js';
 import { ballisticsOf, falloffAt, fallsWithRange } from '../../core/ballistics.js';
-import { passThroughShots } from '../../core/pass-through.js';
+import { passesThrough, passThroughShots } from '../../core/pass-through.js';
 import { wikiReference } from '../../core/factions.js';
 import { search } from '../../core/search.js';
 import { num, pct, unitOf, outcomeOf, countText, attackStats, assumptionText, aimText, routeNotes, assumptionSummary, assumptionTag, deliveryOf, josa, stageName, stageCount, countsByStage } from '../../core/explain.js';
@@ -673,12 +673,14 @@ function blastSimBlock(enemy, mode) {
   // The round's own hit too (user request 2026-11-30: the simulation counts the direct hit, renamed for it); not for a
   // mode counted by hit assumptions (pellets, bomblets).
   // With the enemy's own arc multiplier, as the matchup counts it (the Arc Thrower on the Fleshmob).
-  const own = againstEnemy(enemy, mode);
-  const direct = !mode.hitCondition && (mode.standard > 0 || mode.durable > 0) ? { standard: own.standard || 0, durable: own.durable || 0, ap: mode.ap || 0 } : null;
+  // The direct hit at the shooting distance picked above, and the round itself where it goes on through what it hits
+  // (user request 2026-12-16).
+  const distance = rangeFor(mode), own = againstEnemy(enemy, mode);
+  const direct = !mode.hitCondition && (mode.standard > 0 || mode.durable > 0) ? { standard: own.standard || 0, durable: own.durable || 0, ap: mode.ap || 0, record: mode.record, propelled: mode.propelled, through: passesThrough(mode) } : null;
   if (!blasts.length && !(direct && !mode.beam && !mode.stream && !mode.events)) return '';
   if (state.blastSimOpen) loadBlastSim();
   return html`<details class="block disclosure blast-sim-block" data-blast-sim ${state.blastSimOpen ? raw('open') : ''}><summary><h3>${L('적 대응 시뮬레이션', 'Matchup simulation')}</h3></summary>
-    <blast-sim data-enemy="${enemy.id}" data-blasts="${JSON.stringify(blasts)}" data-direct="${JSON.stringify(direct)}"></blast-sim></details>`;
+    <blast-sim data-enemy="${enemy.id}" data-blasts="${JSON.stringify(blasts)}" data-direct="${JSON.stringify(direct)}" data-distance="${distance}" data-falls="${fallsWithRange(mode) && hitsDirect(mode) ? 1 : ''}"></blast-sim></details>`;
 }
 
 // --- Comparison: the same enemy (and optionally the same part) for up to three weapons ---

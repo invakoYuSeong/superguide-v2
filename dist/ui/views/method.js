@@ -161,7 +161,7 @@ const koreanGroups = at => [
       <li><b>느려진 탄</b>은 거리로 느려졌을 때처럼 피해가 줄어듭니다(${at('range')}). 대부분의 탄은 지날 때마다 25% 느려져 피해가 67%, 49%, 38%로 줄고, 에이펙스는 한 번에 86%가 되며, 레일건과 작살총은 줄지 않습니다. 무기마다 다른 값은 장비 상세의 '과관통 감속'에 있습니다.</li>
       <li><b>거의 같은 순간에 지난 부위</b>끼리는 피해가 줄지 않습니다. 빠른 탄은 한 적 안에서 대부분 온전한 피해를 주고, 뒤에 선 적부터 줄어듭니다.</li>
       <li><b>맞으면 터지는 탄</b>(유탄, 로켓 등)은 처음 맞은 부위에서 터지고 더 가지 않습니다.</li></ul>${passExample()}
-      <p>'적 대응'의 횟수와 순위는 한 발이 한 부위만 맞힌다고 보고 셉니다. 차저의 후방 복부처럼 뒤에 약한 부위가 있는 곳은 '뚫고 맞히면' 횟수를 따로 보여 줍니다.</p>
+      <p>'적 대응'의 횟수와 순위는 한 발이 한 부위만 맞힌다고 보고 셉니다. 차저의 후방 복부처럼 뒤에 약한 부위가 있는 곳은 '뚫고 맞히면' 횟수를 따로 보여 줍니다. '적 대응 시뮬레이션'은 탄이 뚫고 지나간 부위의 피해까지 더합니다.</p>
       <p>탄은 떨어지는 만큼 위로 겨누면 거의 같은 각도로 들어갑니다. 그래서 어느 부위를 뚫고 가는지는 무기보다 쏘는 방향이 정합니다. 차저는 바로 뒤에서 몸통 쪽으로 쏠 때 속 살점까지 가장 잘 닿습니다.</p>`]]],
   ['폭발과 철거', [
     ['blast', '폭발', html`<p>폭발은 부위의 '폭발 저항'만큼 덜 들어가고, 저항이 막은 몫은 본체로도 넘어가지 않습니다. 폭발에 면역인 부위는 그 폭발을 본체 기준으로 따집니다.</p><ul>
@@ -236,7 +236,7 @@ const englishGroups = at => [
       <li><b>Slowed rounds</b> deal less, as they do over distance (${at('range')}). Most rounds slow by 25% at each pass and deal 67%, 49%, then 38%; the Apex keeps 86% after one, and the Railgun and the Speargun lose nothing. Each weapon's value is in its details under 'Slowed by a pass-through'.</li>
       <li><b>Parts passed at almost the same moment</b> all take the same damage. Fast rounds mostly keep full damage inside one enemy and lose it from the next enemy on.</li>
       <li><b>Rounds that go off on impact</b> (grenades, rockets) burst at the first part and go no further.</li></ul>${passExample()}
-      <p>Hit counts and rankings on the enemy page take each shot as hitting one part. Where a weak part lies behind, as at a Charger's rear, the count 'Passing through' is shown beside them.</p>
+      <p>Hit counts and rankings on the enemy page take each shot as hitting one part. Where a weak part lies behind, as at a Charger's rear, the count 'Passing through' is shown beside them. The 'Matchup simulation' adds the damage to every part the round goes through.</p>
       <p>Aimed high for its drop, a round comes in at almost the same angle at any range, so what it passes through depends on where you shoot from more than on the weapon. A Charger's inner flesh is easiest to reach from straight behind, shooting toward the torso.</p>`]]],
   ['Explosions and demolition', [
     ['blast', 'Explosions', html`<p>A part's explosive resistance reduces explosions, and the share it blocks does not go on to the main body either. For parts immune to explosions the blast is checked against the main body instead.</p><ul>

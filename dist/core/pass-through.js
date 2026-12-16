@@ -9,7 +9,9 @@
 //   not known, so parts closer than half a tick's flight count as one tick, the likelier case.
 // - A layer under a standing plate the round came through is left to the plate.
 import { apAfterPass, directAtShare, passOn } from './combat.js';
-import { ballisticsOf, fallsWithRange, speedAt, timeAt } from './ballistics.js';
+import { ballisticsOf, fallsWithRange, MUZZLE_HEIGHT, speedAt, timeAt } from './ballistics.js';
+import { boundsOf, shapePoints } from './blast-zones.js';
+import { zonesAlong } from './pass-geometry.js';
 import { passLines } from '../data/pass-through.js';
 
 /** Whether pass-through shots are counted for this attack: one round a shot that does not go off where it hits (whether
@@ -40,6 +42,37 @@ export function roundAlong(line, main, attack, distance, gone = new Set()) {
     passed++;
   }
   return hits;
+}
+
+const NEAREST = 10; // m
+// For the matchup simulation (user request 2026-12-16): the round that lands at p, fired from a standing Helldiver's weapon
+// height `distance` metres out, from the side of the enemy p lies on, toward its middle. The line starts 10 m out at
+// least: 0 m stands for no falloff, and from right under a Charger every round goes up into its back armor. Returns
+// { dir, behind }: behind(zone, gone) is what the round hits after the part it strikes, [{ zone (null: the body outside
+// every part), damage, at }], at: metres past p.
+export function shotThrough(enemy, attack, distance, p) {
+  const { mn, mx } = boundsOf(enemy), out = [p.x - (mn[0] + mx[0]) / 2, p.y - (mn[1] + mx[1]) / 2], far = Math.hypot(...out);
+  const [ux, uy] = far < 0.2 ? [0, 1] : out.map(v => v / far), from = Math.max(NEAREST, distance);
+  const line = [-ux * from, -uy * from, p.z - MUZZLE_HEIGHT], length = Math.hypot(...line), dir = line.map(v => v / length);
+  const met = zonesAlong(enemy, [p.x, p.y, p.z], dir);
+  return { dir, behind(struck, gone = new Set()) {
+    const start = met.find(m => m.zone === struck)?.at ?? 0, rest = met.filter(m => m.zone !== struck && !gone.has(m.zone));
+    const hits = roundAlong([{ zone: struck }, ...rest.map(m => ({ zone: m.zone, gap: Math.max(0, m.at - start) }))], enemy.main, attack, distance);
+    return hits.slice(1).map(({ zone, damage }) => ({ zone: zone.id == null ? null : zone, damage, at: rest.find(m => (m.zone?.id ?? null) === zone.id).at }));
+  } };
+}
+
+/** Where a standing Helldiver's round aimed at the middle of a part lands, fired from the side the part is on, or null when
+ * it meets another part first (the simulation then takes impactPoint). */
+export function aimedPoint(enemy, zone, distance) {
+  const { mn, mx } = boundsOf(enemy), pts = zone.sh.flatMap(shapePoints), c = [0, 1, 2].map(i => pts.reduce((sum, q) => sum + q[i], 0) / pts.length);
+  const out = [c[0] - (mn[0] + mx[0]) / 2, c[1] - (mn[1] + mx[1]) / 2], far = Math.hypot(...out), [ux, uy] = far < 0.2 ? [0, 1] : out.map(v => v / far);
+  const reach = Math.max(NEAREST, distance) + Math.hypot(mx[0] - mn[0], mx[1] - mn[1]) / 2, from = [c[0] + ux * reach, c[1] + uy * reach, MUZZLE_HEIGHT];
+  const line = c.map((v, i) => v - from[i]), length = Math.hypot(...line), dir = line.map(v => v / length);
+  const first = zonesAlong(enemy, from, dir)[0];
+  if (first?.zone !== zone) return null;
+  const [x, y, z] = from.map((v, i) => v + dir[i] * (first.at - 0.05));
+  return { x, y, z: Math.max(0, z) };
 }
 
 /** Rounds along one line until the enemy dies or goes down, or its first part ends the count as the matchup does.
