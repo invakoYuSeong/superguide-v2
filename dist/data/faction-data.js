@@ -88,7 +88,7 @@ export const factionGuides = [
       unit('noxious-spewer', '물 때마다 독이 2중첩 쌓입니다. 복부가 터지면 주변을 묶는 거미줄 폭발이 일어납니다. 최소 난이도 5부터 등장합니다.', ['butt'])] },
   { id: 'automaton-base', side: 'automaton', name: '기본', en: 'Legion', checklist: false, source: wiki('Automatons'), checkedAt: '2026-11-23',
     intro: '멀리서 쏘는 적과 장갑이 두꺼운 적이 많습니다. 엄폐물을 활용하고, 중형 봇을 맞힐 정밀 무기와 대전차 화력을 함께 준비하세요.',
-    coverage: '변종이 아닌 일반 오토마톤 중 난이도 10에서 자주 만나는 14종입니다. 난이도 10에서는 스카우트 스트라이더가 강화 스카우트 스트라이더로 바뀝니다.',
+    coverage: '변종이 아닌 일반 오토마톤 중 난이도 10에서 자주 만나는 15종입니다. 난이도 10에서는 스카우트 스트라이더가 강화 스카우트 스트라이더로 바뀝니다.',
     units: [unit('trooper', '5발씩 끊어 쏘고 4초 식힙니다. 헬다이버를 발견하면 조명탄으로 봇 투하를 부를 수 있으니 먼저 처치하세요.', ['torso']),
       unit('berserker', '회전 톱을 들고 곧장 달려옵니다. 작은 머리보다 넓은 배를 노리세요.', ['stomach']),
       unit('devastator', '융합 돌격포를 2발씩 쏘며 천천히 다가옵니다. 작은 머리(장갑 1)가 약점입니다.', ['head']),
@@ -102,7 +102,8 @@ export const factionGuides = [
       unit('barrager-tank', '중장거리에서 로켓을 포격처럼 쏴 엄폐물을 소용없게 만듭니다. 보이면 먼저 처치하세요.', ['turret']),
       unit('gunship', '공중에 떠서 대형 융합 사이클러와 로켓 일제 사격을 퍼붓고, 명중률이 높습니다. 멀리서 먼저 격추하거나 엄폐물 뒤에 숨어 상대하세요. 추진기 하나만 부숴도 추락합니다.', ['front-thruster']),
       unit('factory-strider', '약 1분마다 데버스테이터 4마리를 내보냅니다. 상부 포탑은 멀리서, 하부 개틀링은 가까이서 매우 위험합니다.', ['head']),
-      unit('war-strider', '멀리서 유탄과 레이저를 쏘고 가까이 오면 밟습니다. 일회성 대전차·퀘이사 캐넌·무반동포는 골반·고관절·다리에 맞히면 한 발이지만, 몸통은 2발이 필요합니다.', ['hip'])] },
+      unit('war-strider', '멀리서 유탄과 레이저를 쏘고 가까이 오면 밟습니다. 일회성 대전차·퀘이사 캐넌·무반동포는 골반·고관절·다리에 맞히면 한 발이지만, 몸통은 2발이 필요합니다.', ['hip']),
+      unit('dropship', '오토마톤 증원을 실어 옵니다. 추진기 4개 중 하나만 부숴도 추락하고, 실린 적 위로 떨어져 터지는 경우가 많습니다. 병력을 내리기 전에 격추하세요.', ['thruster', 'fuselage'])] },
   // Named after its two enemies; the chip shows each one's wiki icon (subfaction-icons.js `dragonroach`, `hive-lord`).
   { id: 'dragonroach-hive-lord', side: 'terminid', name: '드래곤로치 · 하이브 로드', en: 'Dragonroach · Hive Lord', checklist: false, source: wiki('Hive_Lord'), checkedAt: '2026-11-23',
     parts: [{ icon: 'dragonroach', name: '드래곤로치' }, { icon: 'hive-lord', name: '하이브 로드' }],
@@ -127,7 +128,7 @@ export const factionGuides = [
     units: [unit('autonomous-strafer', '공성 순양함에서 출격해 급강하하며 기총소사합니다. 동체, 날개, 꼬리 어느 부위를 부숴도 격추되니 체력이 가장 낮은 날개(300)를 노리세요.', ['wing'])] },
   { id: 'illuminate-base', side: 'illuminate', name: '기본', en: 'Standard', checklist: false, source: wiki('Illuminate'), checkedAt: '2026-11-23',
     intro: '무권자 무리와 보호막을 가진 대형 병기, 날아다니는 적이 섞여 나옵니다. 다수 대응 무기와 대형·비행 표적용 화력을 함께 준비하세요.',
-    coverage: '일반 일루미닛 중 난이도 10에서 만나는 8종입니다. 무권자·오버시어 3종·플레시몹·하베스터 카드는 다른 세력 안내와 같습니다.',
+    coverage: '일반 일루미닛 중 난이도 10에서 만나는 9종입니다. 무권자·오버시어 3종·플레시몹·하베스터 카드는 다른 세력 안내와 같습니다.',
     units: [] },
   { id: 'mindless', side: 'illuminate', name: '무분별한 대중', en: 'Mindless Masses', source: wiki('Mindless_Masses'),
     intro: '무권자·플레시몹의 비중이 커지는 편성입니다. 다수 대응용 무기와 고난이도 하베스터 대응 수단을 나눠 준비하세요.',
@@ -156,4 +157,5 @@ export const factionGuides = [
 const sharedUnit = (guide, enemy) => factionGuides.find(item => item.id === guide).units.find(item => item.enemy === enemy);
 factionGuides.find(item => item.id === 'illuminate-base').units.push(sharedUnit('mindless', 'voteless-heavy'),
   unit('watcher', '날아다니며 파란 빛으로 주변을 훑고, 헬다이버를 발견하면 신호탄으로 워프 함선 증원을 부릅니다. 신호를 보내기 전에 처치하세요.', ['body']), sharedUnit('invasion', 'overseer'), sharedUnit('invasion', 'elevated-overseer'), sharedUnit('invasion', 'crescent-overseer'),
-  sharedUnit('mindless', 'fleshmob'), sharedUnit('invasion', 'harvester'), unit('stingray', '빠르게 날다가 기총소사하러 내려올 때 느려져 맞히기 쉽습니다. 공격 경로는 땅에 하늘색으로 표시됩니다.', ['gun-ports']));
+  sharedUnit('mindless', 'fleshmob'), sharedUnit('invasion', 'harvester'), unit('stingray', '빠르게 날다가 기총소사하러 내려올 때 느려져 맞히기 쉽습니다. 공격 경로는 땅에 하늘색으로 표시됩니다.', ['gun-ports']),
+  unit('warp-ship', '와처가 부르면 날아와 아래쪽 빔으로 일루미닛 병력을 내려보냅니다. 보호막(체력 2,500)을 먼저 벗겨야 선체에 피해가 들어갑니다.', ['beamer', 'engine']));

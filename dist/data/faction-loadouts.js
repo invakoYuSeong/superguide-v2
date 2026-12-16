@@ -137,6 +137,17 @@ export const factionLoadouts = {
     pick('autocannon', 'jetpack', '옆·뒤 제트팩 · 보일 때 직격', '제트팩이 보이면 직접 맞힙니다. 제트 헐크처럼 정면 폭발만으로 제트팩 명중을 가정하지 않습니다.'),
     pick('heavy-machine-gun', 'chest-armor', '몸통 연사 · 반동 관리', '넓은 몸통에 연사하지만 비행 표적을 따라가며 반동을 제어해야 합니다. 정지 재장전도 필요합니다.'),
   ],
+  // The transports (user request 2026-12-16). Only weapons whose count is the same without the blast position routes: those
+  // leave out a part's extra health that never goes down (the Warp Ship's beamer, 1,000 + 1,500).
+  'dropship': [
+    pick('recoilless', 'thruster', '추진기 한 발 · 정지 재장전', '추진기 하나를 정확히 맞히세요. 탄약 배낭이 필요하고 재장전할 때 멈춰야 하니, 날아오는 방향을 보고 미리 자리를 잡으세요.'),
+    pick('quasar', 'thruster', '추진기 한 발 · 충전 대기', '탄약 보급이 필요 없습니다. 날아오는 동안 미리 충전해 추진기 하나를 맞히고, 다음 발까지는 냉각을 기다려야 합니다.'),
+    pick('spear', 'fuselage', '동체 한 발 · 유도 미사일', '병력을 내리기 전에 동체를 부수면 실린 오토마톤까지 함께 없앱니다. 탄약 배낭이 필요하고 재장전할 때 멈춰야 합니다.'),
+  ],
+  'warp-ship': [
+    pick('recoilless', 'beamer', '전송 장치 한 발 · 보호막 제거 뒤', '한 발로 보호막을 벗기고, 다시 생기기 전에 아래쪽 원형 전송 장치를 맞히면 모두 2발입니다. 재장전할 때 멈춰야 하니 동료와 나눠 쏘면 좋습니다.'),
+    pick('spear', 'engine', '선체 한 발 · 보호막 제거 뒤', '보호막이 벗겨져 있으면 선체 어디에 맞아도 격추합니다. 혼자라면 보호막까지 모두 2발이 필요하고, 재장전할 때 멈춰야 합니다.'),
+  ],
   // The Crescent Overseer (user request 2026-12-16): its head and its backpack both kill it.
   'crescent-overseer': [
     { ...pick('anti-materiel', null, '머리나 등 배낭 한 발 · 반동 관리', '멀리서 포격하고 있을 때 머리나 등의 배낭을 노리세요. 반동이 커서 연달아 맞히기 어려우니, 쏠 때마다 다시 겨누세요.'), targets: ['head', 'backpack'] },
