@@ -72,7 +72,7 @@ checks += 13;
 // The matchup simulation: a round aimed at a Charger's rear from behind goes on into the flesh inside and takes the
 // rounds 'Passing through' gives, at every distance; fewer only where the line meets a further part.
 const simulate = (id, mode, distance, p) => {
-  const attack = { standard: mode.standard, durable: mode.durable, ap: mode.ap, record: mode.record, propelled: mode.propelled, explosions: [] };
+  const attack = { standard: mode.standard, durable: mode.durable, ap: mode.ap, record: mode.record, explosions: [] };
   return { one: blastAt(blastZones[id], attack, p, { distance }), all: blastAt(blastZones[id], attack, p, { distance, behind: shotThrough(blastZones[id], mode, distance, p).behind }) };
 };
 for (const [id, { butt }] of Object.entries(passLines)) for (const { id: weapon, mode } of modes) for (const distance of [0, 25, 50, 100]) {

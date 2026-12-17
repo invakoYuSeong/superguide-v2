@@ -18,7 +18,7 @@ export const THROWS = {
   frag: 48, pineapple: 48, smoke: 48, stun: 39, 'giga-grenade': 31, hive: 25, 'melta-mine': 14, caltrops: 13, shield: 13, 'lure-mine': 13,
 };
 const MELEE = new Set(['melee', 'flag', 'saw']);
-// The Missile Pistol: 1 m/s at launch (ui/ballistics-view.js SELF_PROPELLED), about 200 m of flight.
+// The Missile Pistol: it speeds up from 12 m/s (ui/ballistics-view.js SELF_PROPELLED) over about 200 m of flight.
 const SELF_PROPELLED = new Set(['P-33_P', 'P-33_P1']);
 // The distance is to the enemy's middle; its body starts a few metres nearer (the Epoch's round, range 150 m, ends at 148).
 const BODY = 3;
@@ -39,9 +39,9 @@ function lowestArc(b, distance, record) {
   return { angle: high, time: arcAt(far, high).time };
 }
 function roundReach(attack, distance) {
-  const shot = `${attack.record}|${attack.propelled ? 'p' : ''}`, key = `${shot}|${distance}`;
+  const shot = attack.record, key = `${shot}|${distance}`;
   if (cache.has(key)) return cache.get(key);
-  const record = ballisticsOf(attack), b = attack.propelled ? { ...record, drag: 0 } : record, near = lowestArc(b, distance - BODY, shot), arc = near && (lowestArc(b, distance, shot) ?? near);
+  const b = ballisticsOf(attack), near = lowestArc(b, distance - BODY, shot), arc = near && (lowestArc(b, distance, shot) ?? near);
   let out;
   if (!arc) out = { ok: false, why: 'drop', max: Math.round(farOf(b, shot).range) };
   else if (b.lifetime > 0 && near.time > b.lifetime) {

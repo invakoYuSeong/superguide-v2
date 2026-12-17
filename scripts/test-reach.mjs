@@ -39,7 +39,7 @@ for (const { id, mode } of modes) {
     if (!reach.ok) { check(Number.isFinite(reach.max) && reach.max < distance, `${id}:${mode.id}: reaches ${reach.max} m, not ${distance}`); continue; }
     if (!(reach.angle > 0.1)) continue; // a flat shot: a thousandth of a degree is already metres
     // Fired at that angle it comes back to the gun's height at the distance (or at the enemy's near side).
-    const b = { ...ballisticsOf(mode), lifetime: 0, ...(mode.propelled && { drag: 0 }) }, lands = arcAt(b, reach.angle).range;
+    const b = { ...ballisticsOf(mode), lifetime: 0 }, lands = arcAt(b, reach.angle).range;
     check(lands >= distance - 3.5 && lands <= distance + 2, `${id}:${mode.id}: ${reach.angle.toFixed(1)} degrees lands at ${lands.toFixed(1)} m for ${distance}`);
   }
 }
@@ -47,7 +47,7 @@ const at = (id, distance, mode = 0) => reachAt(id, (weaponProfiles[id] ?? person
 check(at('ultimatum', 25).ok && lobText(at('ultimatum', 25)) && at('ultimatum', 50).why === 'drop', 'the Ultimatum is lobbed at 25 m and short of 50');
 check(at('grenade-launcher', 100).ok && at('grenade-launcher', 150).why === 'drop', 'the Grenade Launcher reaches 100 m, not 150');
 check(at('epoch', 150).ok && at('epoch', 200).why === 'burst' && at('epoch', 200).max === 148, 'the Epoch goes off at 148 m');
-check(at('leveller', 200).ok && at('leveller', 200).angle > 20, 'the Leveller keeps its speed and reaches 200 m lobbed');
+check(at('leveller', 150).ok && at('leveller', 150).angle > 20 && at('leveller', 200).why === 'drop' && at('leveller', 200).max === 165, 'the Leveller reaches 150 m lobbed, not 200');
 check(at('flamethrower', 25).why === 'range' && at('cremator', 25).ok && at('laser-cannon', 200).ok && at('saber', 25).why === 'melee', 'flames, beams and blades');
 for (const id of ['spear', 'missile-pistol', 'seeker', 'anti-tank-seeker', 'solo-silo', 'recoilless', 'anti-materiel']) check(at(id, 200, id === 'missile-pistol' ? personalProfiles[id].modes.findIndex(m => !m.unsupported) : 0).ok, `${id}: not ruled out`);
 check(farthestReach('anti-materiel', weaponProfiles['anti-materiel'].modes[0]) === Infinity && farthestReach('saber', personalProfiles.saber.modes[0]) === 0, 'farthest reach');

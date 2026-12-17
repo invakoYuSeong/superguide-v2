@@ -193,7 +193,7 @@ export default {
   "체력의 약 90% · 약 4초에 걸쳐": "About 90% of health · over about 4 s",
   "연료통 하나": "One fuel canister",
   "반동이 커서 연사가 어렵습니다. 웅크리거나 조준하면 줄어들고, 강화·공병 키트·충격 방지 패드, 위험물·총잡이 패시브도 반동을 줄여 줍니다.": "Its heavy recoil makes follow-up shots hard. Crouching or aiming down sights reduces it, as do the Fortified, Engineering Kit, Concussive Padding (Hazmat) and Gunslinger passives.",
-  "쏠 때 사용자의 움직임이 탄에 더해져, 다이빙하거나 점프 팩·고속 정찰 차량을 타고 쏘면 더 멀리 갑니다.": "Your own movement carries into the shot, so firing while diving, with a jump pack or from a Fast Recon Vehicle sends it farther.",
+  "쏠 때 사용자의 움직임이 탄에 더해져, 다이빙하거나 점프 팩·고속 정찰 차량을 타고 쏘면 더 멀리 가고 직격 피해도 커집니다.": "Your own movement carries into the shot, so firing while diving, with a jump pack or from a Fast Recon Vehicle sends it farther and makes its direct hit stronger.",
   "플레셰트탄과 기절탄은 각각 별도 탄창에 담습니다.": "Flechette and stun shells each go in their own magazine.",
   "반동": "Recoil",
   "모든 무기 중 가장 큼": "The highest of any weapon",

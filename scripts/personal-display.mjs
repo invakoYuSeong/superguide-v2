@@ -163,7 +163,7 @@ export function throwChoices(weapon, wikitext, warn = message => console.warn(`w
 // A weapon may carry several lines.
 const CAUTIONS = {
   'ultimatum': [
-    '쏠 때 사용자의 움직임이 탄에 더해져, 다이빙하거나 점프 팩·고속 정찰 차량을 타고 쏘면 더 멀리 갑니다.',
+    '쏠 때 사용자의 움직임이 탄에 더해져, 다이빙하거나 점프 팩·고속 정찰 차량을 타고 쏘면 더 멀리 가고 직격 피해도 커집니다.',
     '예비 탄은 어떤 방어구 패시브로도 늘지 않지만, 탄약 상자 하나로 예비 탄이 가득 찹니다.',
   ],
   'bolt-pistol': [

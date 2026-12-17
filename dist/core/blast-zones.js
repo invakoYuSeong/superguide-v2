@@ -214,7 +214,7 @@ export function blastAt(enemy, attack, p, { skipCond = false, behind = null, dis
     if (attack.standard > 0 || attack.durable > 0) {
       const near = standing.map(zone => ({ zone, d: nearest(zone.sh, p) })).sort((a, b) => a.d - b.d)[0];
       if (near && near.d <= TOUCH) {
-        const damage = hitDamage({ standard: attack.standard, durable: attack.durable, ap: attack.ap, extraDirect: attack.extraDirect, record: attack.record, propelled: attack.propelled }, near.zone, main, { distance }).direct ?? 0;
+        const damage = hitDamage({ standard: attack.standard, durable: attack.durable, ap: attack.ap, extraDirect: attack.extraDirect, record: attack.record }, near.zone, main, { distance }).direct ?? 0;
         strike = { ...near, damage };
       }
     }

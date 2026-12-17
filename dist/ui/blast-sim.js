@@ -76,7 +76,7 @@ class BlastSim extends Base {
     this.built = true;
     this.focus = null;
     const shot = this.shot = !blasts.length; // a round with no blast: its direct hit alone
-    this.attack = { standard: direct?.standard || 0, durable: direct?.durable || 0, ap: direct?.ap || 0, record: direct?.record, propelled: direct?.propelled, explosions: blasts };
+    this.attack = { standard: direct?.standard || 0, durable: direct?.durable || 0, ap: direct?.ap || 0, record: direct?.record, explosions: blasts };
     this.outer = Math.max(0, ...blasts.map(b => b.radius || 0));
     this.inner = Math.max(0, ...blasts.map(b => b.innerRadius || 0));
     this.p = points.get(this.dataset.enemy) ?? startPoint(this.enemy);

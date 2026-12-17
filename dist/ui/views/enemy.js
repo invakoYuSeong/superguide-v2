@@ -617,7 +617,7 @@ function matchupSection(enemy, entries) {
   const stats = attackStats(mode, { distance: rangeFor(mode) });
   const falls = fallsWithRange(mode) && hitsDirect(mode);
   const rangeNote = !falls ? (state.distance && mode && !mode.unsupported ? L('이 모드는 사격 거리로 피해가 줄지 않습니다(항력이 없는 탄, 로켓 추진탄, 폭발, 광선 등).', 'This mode does not lose damage with shooting distance (no-drag or rocket-propelled rounds, explosions, beams and the like).') : '')
-    : state.distance ? L(`${state.distance}m에서 탄 피해가 ${Math.round(falloffAt(ballisticsOf(mode), state.distance) * 100)}%로 줄어든 값으로 계산했습니다. 폭발 피해와, 평탄화기처럼 로켓 추진으로 속도를 유지하는 탄의 피해는 거리로 줄지 않습니다.`, `Counted with shot damage down to ${Math.round(falloffAt(ballisticsOf(mode), state.distance) * 100)}% at ${state.distance} m. Explosion damage, and rounds that keep their speed by rocket propulsion like the Leveller's, do not fall off with range.`)
+    : state.distance ? L(`${state.distance}m에서 탄 피해가 ${Math.round(falloffAt(ballisticsOf(mode), state.distance) * 100)}%로 줄어든 값으로 계산했습니다. 폭발 피해는 거리로 줄지 않습니다.`, `Counted with shot damage down to ${Math.round(falloffAt(ballisticsOf(mode), state.distance) * 100)}% at ${state.distance} m. Explosion damage does not fall off with range.`)
     : L(`가까운 거리(0m) 기준입니다. 위에서 사격 거리를 고르면 거리에 따라 줄어든 피해로 다시 계산합니다(100m에서 탄 피해 ${Math.round(falloffAt(ballisticsOf(mode), 100) * 100)}%).`, `Counted at close range (0 m). Pick a shooting distance above to recount with the damage left at that range (${Math.round(falloffAt(ballisticsOf(mode), 100) * 100)}% shot damage at 100 m).`);
   // The calculation's assumption joins the notes (user request 2026-11-30: not beside the section title).
   const reach = reachAt(weapon.id, mode, state.distance), lob = lobText(reach);
@@ -693,7 +693,7 @@ function blastSimBlock(enemy, weapon, mode) {
   // The direct hit at the shooting distance picked above, and the round itself where it goes on through what it hits
   // (user request 2026-12-16).
   const distance = rangeFor(mode), own = againstEnemy(enemy, mode);
-  const direct = !mode.hitCondition && (mode.standard > 0 || mode.durable > 0) ? { standard: own.standard || 0, durable: own.durable || 0, ap: mode.ap || 0, record: mode.record, propelled: mode.propelled, through: passesThrough(mode) } : null;
+  const direct = !mode.hitCondition && (mode.standard > 0 || mode.durable > 0) ? { standard: own.standard || 0, durable: own.durable || 0, ap: mode.ap || 0, record: mode.record, through: passesThrough(mode) } : null;
   if (!blasts.length && !(direct && !mode.beam && !mode.stream && !mode.events)) return '';
   // For the Helldiver and the shot's way in the 3D view: the picked distance (0 where it does not get there) and the
   // round's flight record; none for a guided round, whose way in is not known.
