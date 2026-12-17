@@ -2,28 +2,51 @@
  "cha_observer_alert.glb": [
   "효과:탐조등",
   "효과:탐조등_눈빛",
-  "효과:탐조등_빛무리"
+  "효과:탐조등_빛무리",
+  "효과:탐조등_와처경계",
+  "효과:탐조등_와처경계"
  ],
  "cha_tripod.glb": [
+  "효과:보호막",
   "효과:보호막"
  ],
  "cyborg_dropship.glb": [
   "효과:드롭십_서치라이트",
-  "효과:드롭십_엔진빛"
+  "효과:드롭십_엔진빛",
+  "효과:배밑빛",
+  "효과:분사"
+ ],
+ "cyborg_fighter.glb": [
+  "효과:분사_빨강",
+  "효과:분사_빨강"
  ],
  "illuminate_dropship.glb": [
+  "효과:밑면_등",
+  "효과:밑면_등.001",
+  "효과:밑면_등.002",
+  "효과:밑면_등.003",
+  "효과:밑면_등.004",
+  "효과:밑면_등.005",
+  "효과:밑면_등.006",
   "효과:밑면_추진기",
   "효과:밑면_추진기.001",
   "효과:보호막",
+  "효과:분사_청",
   "효과:엔진_분사",
   "효과:엔진_빛",
-  "효과:엔진_심"
+  "효과:엔진_빛줄기",
+  "효과:엔진_빛줄기.001",
+  "효과:엔진_심",
+  "효과:워프빔",
+  "효과:하부_빔_빛",
+  "효과:하부_빔_심"
  ],
  "assembled/cha_jet_champion.glb": [
   "효과:overseer_jet_l",
   "효과:overseer_jet_r",
   "효과:overseer_jetcore_l",
-  "효과:overseer_jetcore_r"
+  "효과:overseer_jetcore_r",
+  "효과:분사_오버시어"
  ],
  "assembled/cha_lieutenant_artillery.glb": [
   "효과:hulk_vent"
@@ -42,6 +65,15 @@
  ],
  "assembled/cha_lieutenant_suppressor_jumppack.glb": [
   "효과:hulk_vent"
+ ],
+ "assembled/cha_tripod.glb": [
+  "효과:보호막"
+ ],
+ "assembled/cyborg_gunship.glb": [
+  "효과:분사",
+  "효과:분사",
+  "효과:탐조등",
+  "효과:탐조등"
  ],
  "assembled/cyborg_tank_autocannons.glb": [
   "효과:tank_vent"

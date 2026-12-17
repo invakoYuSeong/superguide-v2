@@ -213,6 +213,9 @@ def current(render, file):
     site = render_file(render)
     if file == site or not site.exists():
         return file
+    # The site render of a back has no effects: an original with them (the hover pack's jets) is no other pose.
+    if file.name.endswith("_default_back.png"):
+        return file
 
     def look(path):
         image = trimmed(Image.open(path).convert("RGBA")).resize((128, 128))
@@ -334,13 +337,19 @@ def ground_cut(image, render, spread=0.8):
 
 
 # The back too for the Automaton emplacements and turrets, and for the large units with something to see behind (user
-# requests 2026-12-15). The back is the plain render: the effect-state renders have only the four sides.
+# requests 2026-12-15), with the effects on where the model has such a back (2026-12-17: the Hulks' and the Shredder
+# Tank's glowing heatsinks, the Elevated Overseer's jets), else the plain render.
 WITH_BACK = {"aa-emplacement", "mortar-emplacement", "bunker-turret", "cannon-turret",
              "heavy-devastator", "incendiary-mg-devastator", "scout-strider", "hulk", "hulk-obliterator", "hulk-bruiser",
              "hulk-firebomber", "jet-brigade-hulk-scorcher", "jet-brigade-hulk-bruiser", "annihilator-tank", "shredder-tank",
              "barrager-tank", "war-strider", "vox-engine", "elevated-overseer", "crescent-overseer"}
 # The underside too (user request 2026-12-16): what a Helldiver under them shoots at. The plain render, as the back.
 WITH_BOTTOM = {"vox-engine", "factory-strider"}
+
+
+# Pictures kept as they are: the Warp Ship under its shield. Its newer effects-on render also has the beam below it,
+# which shrinks the ship and hides the shield (user decision 2026-12-17).
+KEPT = {"warp-ship-model2"}
 
 
 def gallery_shots(name, render, views=None):
@@ -350,6 +359,11 @@ def gallery_shots(name, render, views=None):
     views = views or {v: re.sub(r"_(front|side|q34|eye45)$", f"_{v}", render) for v in order}
     shots = []
     for view in order:
+        target = renders / f"{name}-{view}.webp"
+        if name in KEPT and target.exists():
+            width, height = Image.open(target).size
+            shots.append([view, f"./assets/enemy-renders/{target.name}", width, height])
+            continue
         file = original(views[view])
         if not file.exists():
             continue
@@ -358,7 +372,6 @@ def gallery_shots(name, render, views=None):
         image.thumbnail((GALLERY_MAX, GALLERY_MAX), Image.LANCZOS)
         out = io.BytesIO()
         image.save(out, "WEBP", quality=GALLERY_QUALITY, method=4)
-        target = renders / f"{name}-{view}.webp"
         target.write_bytes(out.getvalue())
         shots.append(
             [view, f"./assets/enemy-renders/{target.name}", image.width, image.height]
