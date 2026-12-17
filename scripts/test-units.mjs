@@ -22,7 +22,7 @@ import { ignitionThresholds, ignitionOf, IGNITION_DEFAULT } from '../dist/data/e
 import { enemyGameStats } from '../dist/data/game-catalog.js';
 import { recommend } from '../dist/core/factions.js';
 import { stratagemStats } from '../dist/data/stratagem-stats.js';
-import { versionFiles, readSources, localReferences } from './version-assets.mjs';
+import { versionFiles, viewModules, readSources, localReferences } from './version-assets.mjs';
 
 const dist = new URL('../dist/', import.meta.url);
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -233,8 +233,11 @@ ok(josa('헐크', ['과', '와']) === '헐크와' && josa('살점', ['을', '를
 // --- Analytics: only the published sites, each to its own GA4 property ---------------
 const { initAnalytics } = await import('../dist/ui/analytics.js');
 const gaRun = url => {
-  const win = { location: new URL(url) }; const loaded = [];
-  initAnalytics(win, { createElement: () => ({}), head: { appendChild: script => loaded.push(script) } })('enemy');
+  const win = { location: new URL(url), requestIdleCallback: run => run() }; const loaded = [];
+  const track = initAnalytics(win, { createElement: () => ({}), head: { appendChild: script => loaded.push(script) } });
+  ok(!loaded.length, 'the analytics script waits for the first view');
+  track('enemy'); track('planets');
+  ok(loaded.length <= 1, 'the analytics script loads once');
   const layer = win.dataLayer || [];
   return { src: loaded[0]?.src, config: layer.find(args => args[0] === 'config')?.[1], events: layer.filter(args => args[0] === 'event').map(args => [args[2].feature, args[2].send_to]) };
 };
@@ -258,6 +261,20 @@ for (const [file, text] of files) for (const match of text.matchAll(/(['"])(\.{1
   urls.set(target, (urls.get(target) || new Set()).add(match[3]));
 }
 for (const [file, seen] of urls) ok(seen.size === 1, `${file} is requested under one URL`);
+// The list index.html preloads from: every view, with the modules it and its English need, each a real file.
+{
+  const modules = viewModules(sources), list = JSON.parse(files.get('index.html').match(/\/\*preload\*\/([\s\S]*?)\/\*end\*\//)[1]);
+  const { VIEWS } = await import('../dist/core/route.js');
+  assert.deepEqual(Object.keys(modules).sort(), [...VIEWS].sort(), 'every view has its modules listed'); checks++;
+  for (const view of VIEWS) {
+    const { all, en } = modules[view];
+    ok(all.includes('ui/main.js') && all.includes(`ui/views/${view}.js`) && en.includes('i18n/en-loader.js'), `${view}: its own module and the English loader are listed`);
+    ok(en.some(file => file.startsWith('i18n/en/')) || view === 'planets', `${view}: its English is listed`);
+    assert.deepEqual(list.views[view].map(part => part.map(i => list.files[i].slice(2).split('?')[0])), [all, en], `${view}: index.html has the same list`); checks++;
+  }
+  ok(modules.enemy.all.includes('data/blast-pieces.js') && !modules.gear.all.includes('data/blast-pieces.js'), 'blast data only where the view waits for it');
+  ok(/\/\*preload\*\/null\/\*end\*\//.test(sources.get('index.html')), 'the source index.html carries no list');
+}
 const edited = new Map(sources);
 edited.set('core/search.js', `${sources.get('core/search.js')}\n// changed`);
 const next = versionFiles(edited).versions;
