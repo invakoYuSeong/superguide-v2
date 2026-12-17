@@ -1,6 +1,10 @@
 /* HD2 필드 가이드 — design tokens first, then layout, then components. */
 /* Game style: Super Earth olive-black, field yellow, hazard stripes, clipped corners,
    Barlow Condensed for Latin labels and figures (Pretendard covers Hangul). */
+/* Until Barlow Condensed is in, its figures are Arial's at its width (bold Barlow figures are 0.50 em, Arial's 0.556):
+   a row of count chips that just fits on one line no longer wraps and unwraps when the font arrives (2026-12-17). */
+@font-face { font-family: 'Barlow Figures'; src: local('Arial'), local('ArialMT'); font-weight: 100 500; size-adjust: 90%; unicode-range: U+0030-0039; }
+@font-face { font-family: 'Barlow Figures'; src: local('Arial Bold'), local('Arial-BoldMT'); font-weight: 600 900; size-adjust: 90%; unicode-range: U+0030-0039; }
 :root {
   color-scheme: dark;
   --bg: #0c0e0d;
@@ -48,7 +52,7 @@
   --cut: 14px;
   --shadow: 0 18px 50px rgba(0, 0, 0, .5);
   --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
-  --cond: 'Barlow Condensed', 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif;
+  --cond: 'Barlow Condensed', 'Barlow Figures', 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif;
   --mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace;
   --bar-h: 60px;
   --page: 1280px;
