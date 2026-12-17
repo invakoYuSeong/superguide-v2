@@ -9,8 +9,8 @@
 //   not known, so parts closer than half a tick's flight count as one tick, the likelier case.
 // - A layer under a standing plate the round came through is left to the plate.
 import { apAfterPass, directAtShare, passOn } from './combat.js';
-import { ballisticsOf, fallsWithRange, MUZZLE_HEIGHT, speedAt, timeAt } from './ballistics.js';
-import { boundsOf, shapePoints } from './blast-zones.js';
+import { arcTo, ballisticsOf, fallsWithRange, MUZZLE_HEIGHT, speedAt, timeAt } from './ballistics.js';
+import { boundsOf, distanceTo, shapePoints } from './blast-zones.js';
 import { zonesAlong } from './pass-geometry.js';
 import { passLines } from '../data/pass-through.js';
 
@@ -60,6 +60,28 @@ export function shotThrough(enemy, attack, distance, p) {
     const hits = roundAlong([{ zone: struck }, ...rest.map(m => ({ zone: m.zone, gap: Math.max(0, m.at - start) }))], enemy.main, attack, distance);
     return hits.slice(1).map(({ zone, damage }) => ({ zone: zone.id == null ? null : zone, damage, at: rest.find(m => (m.zone?.id ?? null) === zone.id).at }));
   } };
+}
+
+// How a round lands at p, for the matchup simulation's 3D view (user request 2026-12-16): { side, dir, fall, blocked }.
+// side: the way from the enemy's middle to the Helldiver, level, on the side p lies on, as in shotThrough. dir: the way
+// the round flies as it lands, with its drop over `distance` metres (NEAREST at least); fall: how steeply it comes down
+// (degrees, negative: climbing). blocked: it would meet the enemy before p. No dir without a flight (`b` null: what is
+// thrown, guided or struck) or where the round does not get there.
+export function landing(enemy, b, distance, p) {
+  const { mn, mx } = boundsOf(enemy), out = [p.x - (mn[0] + mx[0]) / 2, p.y - (mn[1] + mx[1]) / 2], far = Math.hypot(...out);
+  const side = far < 0.2 ? [0, 1] : out.map(v => v / far), arc = b && arcTo(b, Math.max(NEAREST, distance), p.z - MUZZLE_HEIGHT);
+  if (!arc) return { side };
+  const a = arc.fall * Math.PI / 180, dir = [-side[0] * Math.cos(a), -side[1] * Math.cos(a), -Math.sin(a)];
+  // Back along that way to outside the enemy: anything met before p is in the way (p itself lies a little off the surface).
+  const back = Math.hypot(...mx.map((v, i) => v - mn[i])), from = [p.x, p.y, p.z].map((v, i) => v - dir[i] * back);
+  const shapes = [...enemy.zones.flatMap(z => z.sh), ...enemy.base], clear = back - 0.3;
+  let at = 0, gap = Infinity;
+  for (let i = 0; i < 200 && at < clear && gap > 0.005; i++) {
+    const [x, y, z] = from.map((v, k) => v + dir[k] * at);
+    gap = Math.min(...shapes.map(s => distanceTo(s, { x, y, z })));
+    at += gap;
+  }
+  return { side, dir, fall: arc.fall, blocked: at < clear };
 }
 
 /** Where a standing Helldiver's round aimed at the middle of a part lands, fired from the side the part is on, or null when
