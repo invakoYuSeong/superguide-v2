@@ -1,7 +1,7 @@
 {
  "설명": "도구/enemy_models.py 가 만듦(직접 고치지 않음). 형식은 같은 폴더 README.md",
  "unit": "content/fac_bugs/cha_warrior_big/cha_warrior_big_tier2",
- "game_build": "26568081",
+ "game_build": "27243501",
  "적": [
   {
    "경로": "content/fac_bugs/cha_warrior_big/cha_warrior_big_tier2",
@@ -9,7 +9,7 @@
   }
  ],
  "glb": "cha_warrior_big_tier2.glb",
- "glb_바이트": 568540,
+ "glb_바이트": 559148,
  "삼각형": 21174,
  "좌표": "glTF 표준(Y 위, 앞 -Z), m, 유닛 원점, 바인드 포즈. 적_부위위치.json 틀로는 시트(x, y, z) = glTF(x, -z, y)",
  "부위_찾는_법": "glb 의 primitive(three.js 에서는 메시 하나)마다 재질 이름 = 적_부위위치.json 부위 '이름'. 기본_부위는 'default'",
@@ -159,8 +159,8 @@
   "텍스처_형식": "JPEG(glb 안 baseColorTexture, 모든 재질이 한 장을 같이 씀)",
   "빠지는_것": "광택, 금속감, 발광, 투명 구멍 무늬(격자 등), 실시간 데칼. 색만",
   "고화질_원본": {
-   "경로": "작업공간/고화질모델_20261130/glb/적/cha_warrior_big_tier2.glb",
-   "바이트": 5489424,
+   "경로": "자원/작업/glb/적/cha_warrior_big_tier2.glb",
+   "바이트": 5388628,
    "삼각형": 21174,
    "텍스처_px": 4096,
    "git": "밖(저장소에 안 넣음)"

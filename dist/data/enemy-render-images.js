@@ -7,8 +7,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 189,
-    "sha256": "ced847f9bb7041529514a7beb1d23a77cef28bf49859a7e7064fbaa09d18d1ef",
-    "sourceSha256": "1ee77c90268eea8eb2b6be83562d8cc823dc128e7781f4acb148c79c234427fc",
+    "sha256": "26c35d9632ea31c404c60032fd9763066b14efa3ef44befbc013a97d9f21fc89",
+    "sourceSha256": "79c217b360c2dd2ef9d45b5fd11d10e5ffe08fd87c74d14d3c967054880e85f2",
     "kind": "render"
   },
   "cannon-turret": {
@@ -17,8 +17,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 211,
     "height": 280,
-    "sha256": "63f56104e005b2774606d13a498aa4cf4afed5ddedd6d541d1a09ab4397b6dfb",
-    "sourceSha256": "5dac9033621491a2d358ec2170df4b21488e2b658e79e851d0b97ea808ba679c",
+    "sha256": "e35ba2ca31c1e6e055783efc00a2004ae4171aa013ec065f4eb067518368b3a8",
+    "sourceSha256": "e6b566068ef8a5d74e96117a16bbbe7c2c2ba947641a317b888944e66f281312",
     "kind": "render"
   },
   "aa-emplacement": {
@@ -27,8 +27,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 216,
-    "sha256": "892eb7eed90ef3ab36d2d4a5c1dc22de6ff36b3e51d1fa14701390ed0dee11c3",
-    "sourceSha256": "8e0399fdb5c6cbdb4d68975e4ed49a776cf1aaeaadeb332d6f418831f18f2e58",
+    "sha256": "f8692ba3dd17f510f51bf388eee6531b3828929fe8ad995e7632950a7a30ba3e",
+    "sourceSha256": "26bfacb84052b3c36d5be6b6576e08a9ac35a75a65657c09e00a629e6977b9c7",
     "kind": "render"
   },
   "mortar-emplacement": {
@@ -37,8 +37,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 210,
-    "sha256": "5b49d8e5e59848025213ffa74170253dc85b4cebfb79d7fc7b863ac341f558ac",
-    "sourceSha256": "2c594cc66b001f1fef9b1c3c93c1abc7e51c12a8dd75b762b66df239f234a4f3",
+    "sha256": "088ab034bc60d487e3b6af7e1baaf0284bb80015d089d3e6bb01eee8bd2e1920",
+    "sourceSha256": "05e0475b2775fffe2e54d8124fceed1e3aedcf009760db388dd85036debee8d2",
     "kind": "render"
   },
   "voteless-light": {
@@ -47,8 +47,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 137,
     "height": 280,
-    "sha256": "2c9f07e9a9f1638692e0f0d8add332c1446ad96638a5ee7b138c21c3c3f4d59c",
-    "sourceSha256": "1b7e11d8d1ae89377ea2980a8401953f532fb6d6c170de03badaaa53355a13ef",
+    "sha256": "dd5166aaafd84fbb1d8f8513cedbb5a7384581ae38ab6c87e156a0e1fd659faa",
+    "sourceSha256": "64c5f43b7f4ff4866af56e5ea5d4a0401a5bbb462a220c5d2d0e0cca11618a58",
     "kind": "render"
   },
   "voteless-medium": {
@@ -57,8 +57,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 260,
     "height": 280,
-    "sha256": "c327bd35ac5ef967bbf586eb5c1204435036ae10cabe97678d6383423e7e9367",
-    "sourceSha256": "3a17a0467ea41136a1b59e7764c8cdab5f6336ebb2179ee7d565641aca594610",
+    "sha256": "dd0f3c0ef4ca47783f953092025898d4abeb841730310cea72ef62c6a2bbd35a",
+    "sourceSha256": "1a7271ddc7228756b0e41cac29d7c483cb4940909bdadf74bd0ef14480793a72",
     "kind": "render"
   },
   "voteless-heavy": {
@@ -67,8 +67,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 241,
     "height": 280,
-    "sha256": "dafe293f6e88ae7f57534f4eec805d8e156ac92ed2f39f19589ff1ebf47218f2",
-    "sourceSha256": "fc69f049138b071fd5076c18eb371cfbcc4e6303d0921754482cdc3d2cc518ed",
+    "sha256": "569131fd4f459547f7108abf1a6308782e755b5bd1e8310dac55304a5bd2de65",
+    "sourceSha256": "e25100e05f763e065706f6a1abc49cbf414a66d7d69908aba772d08e1b4b3058",
     "kind": "render"
   },
   "vox-engine": {
@@ -77,8 +77,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 227,
-    "sha256": "a2607e9ed2be7fd6b709bcf11e17ba800a77da55b4137a6954e3c13bbab6732b",
-    "sourceSha256": "d92642ee8e0ed812ed8556d5f10c2a012a212cb836cbbe86bd23af89d043ed4c",
+    "sha256": "c55eff4802e5660b7ea971615cbac63648ab92ea104c9f1d2ee08e13ad7aa4df",
+    "sourceSha256": "561ea30311e505ac76d80bddfa5b5ad2eb2fecfe735f4cea63282537485420de",
     "kind": "render"
   },
   "gatekeeper": {
@@ -87,8 +87,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 266,
     "height": 280,
-    "sha256": "996339dc9d08ea9e0189f77867afdc7d7392c2720ac755c2ef70e043649cfcd3",
-    "sourceSha256": "cb86319011ea10359b66cf7bfbf6c386936276c8a987e952ae2810afa71ccef0",
+    "sha256": "c76aab8e68e467da198b03a21e00521a3719ba27b6671f76f88429078283fa4d",
+    "sourceSha256": "679c78430d6c192dbd44f380ac5fdb906de3e995353e08597a25578ef24cfde3",
     "kind": "render"
   },
   "veracitor": {
@@ -97,8 +97,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 262,
-    "sha256": "e978d8386258776f32f4230ed11bfccfff9d70f5b57ca4667ecb1746d393540b",
-    "sourceSha256": "680f244e65ad97d80ea736ce73db098ef1828856a0c028f4de95ca6a264e756f",
+    "sha256": "1ca4f8b1257902d68bfae0b62858377c243638ba3221f54169d3f88abe899b1b",
+    "sourceSha256": "3b56ee2579d8d6545c5800f6dd4487b820bae737545ca9b7a944d1aa47d67759",
     "kind": "render"
   },
   "fleshmob": {
@@ -117,8 +117,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 279,
     "height": 280,
-    "sha256": "cb8ee123734676481b14746d8759db3386980addc564f6badee50d40aa926537",
-    "sourceSha256": "2dd042f76c280bc5cc7aba8ed3e364a8b92b791b6bf25ddeedc821a7fe01e2b6",
+    "sha256": "86de5b8191da1e45b791a6ed135974a3ff899af4ef2ebca8ea5eeb2e198e9f92",
+    "sourceSha256": "5098b99edf51bc9a87996ba6f120b6e90768589cdb2265fa96d51368dfb300d7",
     "kind": "render"
   },
   "dropship": {
@@ -127,8 +127,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 255,
-    "sha256": "30f83515558ea6e0766d7a9c5325fee0b90ef6bd93a770fb2aa1acaf910d01f8",
-    "sourceSha256": "bee5b5fd3609ed81379d30a85af2ac249251c88c151c3a07c2d9e3456e32f37a",
+    "sha256": "997ef9e1ba8c702418556ffa7f8c2f1cb3c75e5b09fba60695c85a4af4e07ebb",
+    "sourceSha256": "527dbd72fbdf55fe30527aabfdc9ae3f1305bfaf09e52a5238291a1a6203061b",
     "kind": "render"
   },
   "dropship-base": {
@@ -137,8 +137,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 177,
-    "sha256": "ccf611655fbd073606eb93c1155df936826a2e227334f2a7a3384ec9de4ecf2f",
-    "sourceSha256": "07e92e6eb1e3f9b466c7761d799c87b065eecec9e930f273db1a1c5202af671c",
+    "sha256": "1772d8d1f242bc80ca8e8378d732e13e09f209e9f99b28298dde9d61135ef7b4",
+    "sourceSha256": "153b6e402f7f3b9caa390f10ffa5d37ad65439c1c36fe6427fcc944124ddd4b4",
     "kind": "render"
   },
   "war-strider": {
@@ -147,8 +147,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 245,
     "height": 280,
-    "sha256": "dac4570817ace494dfa616558c48dcb0afb16f1fa6878604e4530fc7bef321a3",
-    "sourceSha256": "2323502900855bd9bd72cc07c5ea906d8e99d7e2a46f3a1a182b9862574fa14c",
+    "sha256": "4b61785d9224889ebe2d07887dbe0075073b730c7415f78ed543737af47bc5e2",
+    "sourceSha256": "27056f8f70272d1946c132788819e6108e3fedcce348ac05a7138f69addebbd4",
     "kind": "render"
   },
   "predator-stalker": {
@@ -177,8 +177,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 275,
     "height": 213,
-    "sha256": "0672ab5c013fedd7612a256aae5d4cc7aab04be661384dcdb13c201f5f7901f3",
-    "sourceSha256": "97c7c482285ee380e6710640aae49931fa17e5c4f7a99c10e8c4e15fedd7101b",
+    "sha256": "26184b511b3f747d937c22c776ff5b6760a1a3d60712a5944dce5aef35525164",
+    "sourceSha256": "b1df63428a144cf91654b7167c1a6a28cabf3fac5d6633752538c105725ea548",
     "kind": "render"
   },
   "hulk-obliterator": {
@@ -187,8 +187,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 253,
     "height": 280,
-    "sha256": "e5c076d34c16004908981d705440f5472488986649c503d3eab13d1c75c24e2a",
-    "sourceSha256": "44211cabad602f7f4e9fb6289f4c7dd637a2ca0c4ae2401606098492ed52db62",
+    "sha256": "8b62d5f0c3c0dadca73bef699c1cb28fba45705859876e26c5e72104f0b9ab7e",
+    "sourceSha256": "7bef1d725fd0438cff4f1180b16ed1d6e38724ec7b76698977cf9e2d790ad972",
     "kind": "render"
   },
   "hulk-bruiser": {
@@ -197,8 +197,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 267,
     "height": 280,
-    "sha256": "05c1aa5b3a74ffc6e96e0f847e1e59b5e1abb4a22bb283fd03df0ec8beebc7e2",
-    "sourceSha256": "c50ae06a58f4d574cd9c3de53426dbf3c9ebdfaef072c3dc1ec67fb516a78726",
+    "sha256": "7d1ededf737abf720eaea4aeae87dde0af62cccb47c9712b7bc89dd61a397555",
+    "sourceSha256": "5640a8b7e2aa19803172b443301b0855563d0b1ee63aa1c6d45f7e9a9eccc314",
     "kind": "render"
   },
   "annihilator-tank": {
@@ -207,8 +207,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 182,
-    "sha256": "46dda264aa2e3add43aeb9e8d0164f3e6c0128365d1204ee1025bd6cfa432d30",
-    "sourceSha256": "df78535ec2ff1321ae6ae05d01d26b60f70ca4e61f26961e35c3c6e075b38d25",
+    "sha256": "15c71c968869dea8bd2e7a75b0c8c4e4c14b5495960b5e314220bc49a36fa5d7",
+    "sourceSha256": "ad506a83862ece8027403e9057ab42859a90e8be7a70e5da3a4fc64007d06650",
     "kind": "render"
   },
   "spore-charger": {
@@ -217,8 +217,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 248,
-    "sha256": "c898b68e70b83d1db4c4c69b7aebdb2787d50a72d64e8daf0e8ed5e74d692188",
-    "sourceSha256": "c4ae968a1e1c925f3fed2d12d90770ea2285be4440f2845a8c0b860941d4e727",
+    "sha256": "44c4c9c99a90198b22b353446a717ad109ec9a15887951889b906f01d74ed345",
+    "sourceSha256": "9d4e8ed397439a2cf5132706b0e9bdc7bcf66c3d85ffbf8fb9fadd3e36958c73",
     "kind": "render"
   },
   "radical": {
@@ -227,8 +227,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 162,
     "height": 280,
-    "sha256": "ea19098477e58b1e83932699054dc8ac1f58e6c61b89b0c1ed6660feead291d8",
-    "sourceSha256": "02cd2b7f9b8adbbe0377898e6b12ffc1dc9c68091e4cff20507b51b3b0a2b3cc",
+    "sha256": "a64342d85bf2c62fa1852e1bf3adfc29cfc3f8fac499a47f1364cf5651fe2f64",
+    "sourceSha256": "92dd0debfa181b301ee3018aca6a6169574b1519cc65348f4151f457cd079233",
     "kind": "render"
   },
   "crescent-overseer": {
@@ -257,8 +257,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 183,
     "height": 280,
-    "sha256": "52fc253cf98284b12fa490dc9312fe589885761e5f184519c6586cfc98bf9353",
-    "sourceSha256": "bfdafa86124f543b1848b64ce23c175263baf490c11b1de3d2bab4e202770f0c",
+    "sha256": "cd4f272ea12a4561fe16242c96c96533e614fe2f79e4c5bc5a20546a867eddb9",
+    "sourceSha256": "9fc9298805b7b84b63d74ce0cbd6b7dea7e8d5617b63b8157422f652c11eeb95",
     "kind": "render"
   },
   "rocket-raider": {
@@ -267,8 +267,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 225,
     "height": 280,
-    "sha256": "8589f5b8df4b4eb5d00c020f332027e871e58a60e3d6fd3315953e13ffb352e0",
-    "sourceSha256": "29f1f58f3a05301c30c2deb4df454ac560617ed2ec6776120ea14fed3c2cdbea",
+    "sha256": "dd89661d49ee90e72bcccdfa422e19cc64d8fb528078b39c5c865d834975260f",
+    "sourceSha256": "a425a0f9557f1bc5dcd1185672a321260a3654d45dacadbd2d11338a8184c866",
     "kind": "render"
   },
   "devastator": {
@@ -277,8 +277,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 154,
     "height": 280,
-    "sha256": "f4404dc0ccab1ac14218913f4442b70ea1c55277925d0693ea9b105a8cd51192",
-    "sourceSha256": "e54381dab2774647648a5e31636d368d3a830660be9ed8ca415177c58511346a",
+    "sha256": "96f008ddbbff373cfc1834c954791248b1b7e8acf12aad9324c0099bc910762c",
+    "sourceSha256": "2852a5bf07a0ff286e5e0c87436b637214cff5c41d79478146a519e630fb20d3",
     "kind": "render"
   },
   "rocket-devastator": {
@@ -287,8 +287,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 160,
     "height": 280,
-    "sha256": "1e813c88c75dcd6bc383d9477ed46472f4e4047447cd1f3374039ebf8e496791",
-    "sourceSha256": "73924dbb53fb287fbc73a36d2b55caa626c71c96786ce047d1d21b568e870e75",
+    "sha256": "bc6995ac38a302a246bff1b9ce198725fe47a10123876f71a661feeb2066e5bc",
+    "sourceSha256": "ef236ac78c8009525dc445ff8e24d960ff7fb88a4edde2324a5ea1f035fcfb27",
     "kind": "render"
   },
   "berserker": {
@@ -297,8 +297,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 203,
     "height": 280,
-    "sha256": "217bf9465398c8366ea323d49179cc16d7b71a2ed68427fc8889e6b9ee9a85bb",
-    "sourceSha256": "235f7c6900cd333d712fd93fdca653786ceac1e11bcaafa126ebf0747f730232",
+    "sha256": "fed17fa6ce86affcf8db2b97b9cd3436feb3890d8e72c2b4379d2fe49cbaa133",
+    "sourceSha256": "41c08c67a1461e5f337bb83285c5e1b2497b84ae1236b0f68aedba703d7eb73a",
     "kind": "render"
   },
   "scavenger": {
@@ -307,8 +307,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 244,
-    "sha256": "e380d629b99360927805fc6516fcc06610294da8daaad4d0bfc02f80eb6ee665",
-    "sourceSha256": "07ddf61056d5e51e22007ccab8ab85b94a374ffa0a6e09a0dd4afe57883fb0b2",
+    "sha256": "2afc87ce183d32a72999644d5bb878d7e04b4179c81e4b069d423f82b9db275a",
+    "sourceSha256": "fa2bddea7a606425b9a2f188e67655d89d5778928d4a94a54f7bc222e294dfc8",
     "kind": "render"
   },
   "spore-burst-scavenger": {
@@ -317,8 +317,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 244,
-    "sha256": "da8c81c4a7e608ddeb73e6ea0c8a5380f4ca844e9421b9ecd1b8d471f60c1a2f",
-    "sourceSha256": "f558cc70a6d38d62b1c54f4767f9fcf42ea4f4cf55dfc479d9fd1b939f198397",
+    "sha256": "910536aa6aebeacf2934365b20f4bc069b6fb4fba3d52d39956c9e9616f8faa3",
+    "sourceSha256": "22e55bf229ace69356115510496d0ec5861ca862d0128e0e93a4480c47563686",
     "kind": "render"
   },
   "noxious-scavenger": {
@@ -327,8 +327,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 247,
-    "sha256": "2d13dbb56e427923dc38a3340ff6fdb2a91ea0801ac684f43520f96a246d8930",
-    "sourceSha256": "ea664bd98162d5d54f096078fcd98793ddbbb096f25a7c3307fe06b7ca212e95",
+    "sha256": "f22b2bb6133941a573f787a720e476d5265a5689664890c3e512bdf86e2b5848",
+    "sourceSha256": "e559047ac8b459854d10123284b097dcba43a419798ca6a251793246f7a5767b",
     "kind": "render"
   },
   "bile-spitter": {
@@ -337,8 +337,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 229,
-    "sha256": "3e4b6f102f4f6dbd91a0acfe3dba6d56e92466b76a28fe9c50fe511d4cd28e65",
-    "sourceSha256": "2866d1b3a0759f34bcbbeca491925e3aa519be917bc9fbd3afd87b640379a919",
+    "sha256": "e241f19ed8bffcc52fa93cb6f927e1256ca9212f6df18a80d06da1bfeeb541d6",
+    "sourceSha256": "2b8eb1f69b31597727ac745b816917be7ce9579c888cf0f0b23a35ba4f2d9b2c",
     "kind": "render"
   },
   "pouncer": {
@@ -347,8 +347,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 212,
-    "sha256": "45941462b984c48061ac4742aca96f12eb276864e13978a495a16e73a841890c",
-    "sourceSha256": "d55a1eca2b14a6ecbd88e9019b3a4281404b3b122b001b5f50d47ae5794a8a10",
+    "sha256": "8016d39582e864e84fb883da39d2ac85ddb7f02f59c6c61948695b9a65a24d90",
+    "sourceSha256": "5efdf909f7e9fd61cf52e3fb6f4076246d576f3ecfddb304b60b048e2feb3113",
     "kind": "render"
   },
   "hunter-hardened": {
@@ -357,8 +357,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 222,
-    "sha256": "4bb64a3a645046532b0cf67bc263f01cfee3c65d38151367430413e08ac0b3dd",
-    "sourceSha256": "38d00912b8d467a14854546f07ae9a2706b315ef1ae306d80e473de4bcaa6c93",
+    "sha256": "4f30dd890dfeefec6fc6e028f4e6da8a374fcbec5c748ae0148928551bdf2a17",
+    "sourceSha256": "59a9cca52de1f8cff43d1258fb882fb765dfbf67aa579f3637650e353ca8e236",
     "kind": "render"
   },
   "predator-hunter": {
@@ -367,8 +367,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 238,
-    "sha256": "89e5e31affc67d340fac7d6af0384a71c5ad53ddbd3ed8490c82d30676f16de1",
-    "sourceSha256": "4daa86a72655dda570154b405dc6206026fd7872bbd49939df521f0c871e31c3",
+    "sha256": "a3719eb1a2a24d6aa694c60c6e6b75f38347614eb529bc181b6cf8dff0978478",
+    "sourceSha256": "c0f078ce2a2389a3474e212b869f9b50ed711191996eaa0f3ca11dcaa2f8242f",
     "kind": "render"
   },
   "spore-burst-hunter": {
@@ -377,8 +377,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 234,
-    "sha256": "63e8dc8d305efac9f32aeeea5c22d8c90da1b52b0b1f1738c8a9d934ddf84a0c",
-    "sourceSha256": "c4cda70efd4f59c9012ea4ebc614b6bbcc297ee170005c8717b4ce4afe25acd7",
+    "sha256": "6353480c8156b9b05e59aa794fcf37270e5e77bf9002b47ad568f3b19e16d86f",
+    "sourceSha256": "4c9eff3e4bcc7495f983901fd2285997feca7d8356e2dc50f651a061bbb567f9",
     "kind": "render"
   },
   "warrior-hardened": {
@@ -387,8 +387,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 219,
-    "sha256": "f172815df00ad9dba102c1c5a8a99c93faa9307c92f0727ecf000aaa2828ed71",
-    "sourceSha256": "f180dbe7dfcd6f99f9b2a40a4769c3693c89cb50a4407e50fa6311d037b3fbff",
+    "sha256": "60c54c6aa5993c934aff6e7a521a966f9350f532aa26b9b19f98dbd69123ff08",
+    "sourceSha256": "a03d5606daca87ae05b9d4a911e06d74c318776ed15ad510b32d440c6a10deff",
     "kind": "render"
   },
   "bile-warrior": {
@@ -397,8 +397,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 219,
-    "sha256": "f4a7b84cd028322bbcc97fba61fae5fa6c9323184d5abe6b87e94782e6e7adba",
-    "sourceSha256": "aeaeb4df59fffdd008caacc4af4f03bd91d0ed8f925d2f45aea0e8553367aa31",
+    "sha256": "cda33ac29db1ce1f067108f890dbb7b6e5cd184ab7f150c90ef6e15aa5101cc3",
+    "sourceSha256": "2ead3366eac4606443dfe466a64f2abb31504e8038fd844865b1f1d3d5357295",
     "kind": "render"
   },
   "rupture-warrior": {
@@ -407,8 +407,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 214,
-    "sha256": "c833484c419690902b6627354b9ae831bc2ce8f33b68fefdc87befcac2a6607c",
-    "sourceSha256": "1482dce47587de32bb24c7844d743b92fcb9a60a298d42ad5c5eb9a25954819e",
+    "sha256": "0189a6ac01b666d6a75801498b8fc52901572b765feb6cd59c73e2b726f01ee0",
+    "sourceSha256": "aaaf5f7f548f1dcc929fc9b3801aad51cddcb0dc4e1d7db53f4fab5ac2537003",
     "kind": "render"
   },
   "spore-burst-warrior": {
@@ -417,8 +417,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 231,
-    "sha256": "5815c5109e7625d07a13a154057669c50f660f7f10e5d89669ed3959ab1bc695",
-    "sourceSha256": "770bb2fa1a580dde303b8644d60eb882ab049fa2263a901d52436f3d963b6236",
+    "sha256": "ddd1d6b770de1ef8f8cf5c1b59c62000c7eae62be807ceee25d03c849f960ef6",
+    "sourceSha256": "bde03c36016290ba2500b35d7e97f4337ed8faaef27c1a4e7572e495d7c077a1",
     "kind": "render"
   },
   "hive-guard": {
@@ -427,8 +427,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 231,
-    "sha256": "3aca89247dac9463e679474e0ed7ef0a036e672260766a55a439d407d2dbff24",
-    "sourceSha256": "7776705400e85ffc9ac3fd2603ab95b84267c1c401e3a77884e9a89fdfb025a9",
+    "sha256": "016115b915cf01bb96126abdc2185ffdcb5160f549680e3298d0386b5ef5d5cb",
+    "sourceSha256": "014a1835ef628e538fb565eb516dd1329933f6d22b9770b6d0ba08b7e47d298e",
     "kind": "render"
   },
   "brood-commander": {
@@ -437,8 +437,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 218,
-    "sha256": "30e7fc19d31849c7c5fa3585bf87b33d826ef9cf775da23d51f3493da6b20955",
-    "sourceSha256": "cbcf8671940d4448a12fc8ba52423f6524949b053ead463801041ea3d6d75e3a",
+    "sha256": "9cc637e71d0643898e1760e78eafc413750465ebe187359fd678cb48c41fdf1e",
+    "sourceSha256": "8dea0ee82c8967288a57715f140a1c87c2da8778d5ca012f674b35fbc01d0b5e",
     "kind": "render"
   },
   "alpha-commander": {
@@ -447,8 +447,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 236,
-    "sha256": "75e816fa5bb0ca6bb95798381ce91e3b0252ed26d50374deb8c713921647753a",
-    "sourceSha256": "b3e73ff3d7efafd0a1d722a3fcbb0203c945920b107f755467ba9f0ab80b430b",
+    "sha256": "618aff36a78b5558c9c314be9289f64cbac9b5d3c97908643733617fe06981aa",
+    "sourceSha256": "4fa78181d4b7677a57583c022d1738a880549750c078d764d82c103c8a04e068",
     "kind": "render"
   },
   "nursing-spewer": {
@@ -457,8 +457,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 239,
-    "sha256": "dbcdcbf9998d861838f9c2f718c8c292c03d2cc81f7a86a057a9065a4d23aef6",
-    "sourceSha256": "4dcff12784140f7b57645e644dd42562d051db303245be6f475401344781a10d",
+    "sha256": "2a43030907f84ed377287a6cc195423062def79d4fac5edf2d19462a8723bb2a",
+    "sourceSha256": "521aa4eb7a10b1f3f09430b1b1a537ed2475c5f1f453027b9650fd443884e571",
     "kind": "render"
   },
   "bile-spewer-armored": {
@@ -467,8 +467,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 225,
-    "sha256": "d4affa5e24eb9316050e4a2eecbfff86c477777393ff033e2258623b7ff9ebbe",
-    "sourceSha256": "5497f1b85aa8ec8e279e7da69d61ebb4495f80ad6da86e6b141aa6313edfa24b",
+    "sha256": "e0205048ba4ba3ea0ccf7edd730e7b776477cd85cca0b138440be91f50cfdba0",
+    "sourceSha256": "9fb80937247f4a70dc53f16b6b7cc40e1f5b3dcf463d15abcd8f2554cf64b001",
     "kind": "render"
   },
   "rupture-spewer": {
@@ -477,8 +477,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 238,
-    "sha256": "5e778aeea8cf53e51a7579c72adc9b4d7c982dcef3f9e328b592932687a2e50b",
-    "sourceSha256": "3df259c478b285915ffeba408942598a6ea59f89fdfe1e43840ea7121a78c868",
+    "sha256": "aeffdc71d3344922de85774d813d631d1b4f6176b527243e82c282a8aa922e4d",
+    "sourceSha256": "7acaca95076aff03f24806e1ad1b997a1f324efa2d7ed60f87c48c923fa1d3ff",
     "kind": "render"
   },
   "noxious-spewer": {
@@ -487,8 +487,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 239,
-    "sha256": "d21415c8868c05f4e1e57a32e081a2113f5a6b2282ae881a74f2f95302a792c4",
-    "sourceSha256": "e33c48f3b9ac1931639ab4bfde80946c344d1d6d3ba0f54a5392279492fbd770",
+    "sha256": "fcc1efe811999b52a18bc25aa68d817893969d7dce82b92050a87384f366bc2d",
+    "sourceSha256": "7b0ed2a6121d39e8e6c240952971f5b527897ed32c0651e23efb1eeff9bc5823",
     "kind": "render"
   },
   "stalker": {
@@ -497,8 +497,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 262,
     "height": 280,
-    "sha256": "b681882ce1457312c2400e6702fa057f36ea5b3d3c5cffc232e1b627b4e60237",
-    "sourceSha256": "ddd0bbaa9c31f7b95bf9da332e624926ea9f0465e5dd6cbbbd5ae86bcd1be7b1",
+    "sha256": "2df5f63e350fc89b713e836e30ff77292d4edbb0d6fcacb3d41bc4ee436922d7",
+    "sourceSha256": "5026150e77f7d29adf9f862262baaa79292979968425b161676bd2248dfc0191",
     "kind": "render"
   },
   "charger": {
@@ -507,8 +507,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 272,
-    "sha256": "e735dad6c2d3d8d8b5036b060dbb947057e908d123df31877ca20861a91b5d68",
-    "sourceSha256": "73f346e4b6a211b94525653ee0f08e4ef4f6e44326f4826cf5cba18e0d1e63c2",
+    "sha256": "2d5e6ab4fa1db7936a10f437c6133e707ca5089a8810db9aa2ccb8f3a3aa0648",
+    "sourceSha256": "5eb227f96f2871c6d436c193eb6206c8cd2e709ff59f258f3409b9cfeac08fdf",
     "kind": "render"
   },
   "behemoth": {
@@ -517,8 +517,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 247,
-    "sha256": "b75554ce0abce8347d7a0e37f5c1c44087c2fa52d943693acd9e39843ea26556",
-    "sourceSha256": "1ddfd61211777653ba4ecb04a446257ce4a8a302918de93f527f8e9114147fca",
+    "sha256": "aa32ed02d291c9d773d6c90b7e0fea3142900aaf067deb094d32335f36a09d40",
+    "sourceSha256": "eb6610747cb9114a19a42084029cda56f1561d40852238f204b9db28f56f2a83",
     "kind": "render"
   },
   "rupture-charger": {
@@ -527,8 +527,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 248,
-    "sha256": "40c87057dda251d96dbe3a018840fd06cf2c22114450cfd124ef8c0cb3375df4",
-    "sourceSha256": "6c6fda8f4da170c547a184ac51cbff5aa0dbd02d6df18c6b96ac79c6ee5bf3df",
+    "sha256": "4a6b79ff1c0d1ff849fb80179c6e8623a56c92d1828389e3773d65b95ae09475",
+    "sourceSha256": "901da031f083ce728ddf8233e122fd228facfebdbb20244f98e10898a1b0d8b7",
     "kind": "render"
   },
   "impaler": {
@@ -537,8 +537,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 247,
-    "sha256": "33340eefac0712c00a22c7cbb086cd3148a7a47ee5a85efc35f26f51bbf9d2e4",
-    "sourceSha256": "75aec5af46799d583d2e6baa0484dd53d02c878e11e6ada05e2adff5e33e0ac9",
+    "sha256": "04a708884da0c30d2310a7fa2f1f5000e388530d3ab6ee485bde77414e27bdf1",
+    "sourceSha256": "b9efa452a742890a7577d608589a762ebbbee52199de988b43926cf1d7faf473",
     "kind": "render"
   },
   "shrieker": {
@@ -547,8 +547,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 210,
     "height": 280,
-    "sha256": "4e4da7374563d4b43708699558b4f6682ed89c3bcb8d2df4861df556a20f3fc2",
-    "sourceSha256": "3c22f299caea99ecf43a019269ed6d4adde3ff0e54581081277eb86f5b6f155b",
+    "sha256": "7abea1b83eb7122363d23b1529dc04666d7fa9ede7d95ccae47a717a71c14125",
+    "sourceSha256": "9df5d291e2be9926eae59258154dc2932817347a26067b0fab92cb70e6689921",
     "kind": "render"
   },
   "dragonroach": {
@@ -557,8 +557,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 221,
-    "sha256": "152c7fd0efd855cd8618bc849cb63f1c0c218868c24fa6926798fb3d545d71c0",
-    "sourceSha256": "6300ec376aa7365ff98058fa59007f919f72bf42f5d8d989731e96fc61f08db2",
+    "sha256": "3373ae51fe77717c39293d32fb6e0c02255eb73bbdf8fa463907a26ae4855912",
+    "sourceSha256": "72e9448474d92bef4598789a7ed1321dc1747e773d42631efc40e398ca81af9f",
     "kind": "render"
   },
   "bile-titan": {
@@ -567,8 +567,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 255,
-    "sha256": "e2eb9e1d52568e75e72545cbcc1cae7ae949733e093114bd3ce1a3b2c6a77ee6",
-    "sourceSha256": "96f4501249e3357e6ea5f63449a5bcc2980533b8a2e4c2c4c51ed8318c5ba9e0",
+    "sha256": "0f91ee6190cb3af48309f7677ebbe102ab4973811d88f108d63c2ce3a76d806b",
+    "sourceSha256": "cb7584b3ce18c78dc307229b31a37ac2587b78b77140a23f7eeb0b536765e163",
     "kind": "render"
   },
   "spore-burst-bile-titan": {
@@ -577,8 +577,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 255,
-    "sha256": "920998ea67dbaa90a1661e6124cfa7d996126ef4e9d2a7829f4ad9a7a223ac1b",
-    "sourceSha256": "52f1c39f3d9ccb9e14915e02f1fc28591efc295da25f850324440d29bf2e8789",
+    "sha256": "7be23c9e08ce475bb08960f41a8495dcce68058e5cbe07518375dece86c93041",
+    "sourceSha256": "a2f26f6f5f2a889b247ce3c8cc675bb862b3dc182b3e4902f174a7e5750a2b8c",
     "kind": "render"
   },
   "hive-lord": {
@@ -607,8 +607,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 170,
     "height": 280,
-    "sha256": "2ba6318e0982a94fc5a96b57784d25d5af1688d76798041bf2f51facbc63dc91",
-    "sourceSha256": "3692b0c030a0f08d8e744f2b0a1b2cf81f83e8629e89437474374ddc00644988",
+    "sha256": "2d7a7724b537c12c25667d99238272c752285960531f51a13274f2d6fa921ebc",
+    "sourceSha256": "c840b9d65ec87819ab06a109851c45cbe501ffeb81cfa72822c422841ad7d393",
     "kind": "render"
   },
   "brawler": {
@@ -617,8 +617,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 230,
     "height": 280,
-    "sha256": "ba808d8a9416c8b71c4026be6131ad3026a79a4af43bb0071126798370eabcf0",
-    "sourceSha256": "30d981c4d4f5ff1f97ea33cac6e0ccef9f38663dc430cf937e6a1c14d6083698",
+    "sha256": "77215ea826b9783c0fadc8b2f13425a652cd76e462c9e6fe07fb4a2dae1a8860",
+    "sourceSha256": "87f6277993c4122bea3e283a4de361fd1bb8cf68b4263090d6679e9ef11cca15",
     "kind": "render"
   },
   "commissar": {
@@ -627,8 +627,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 184,
     "height": 280,
-    "sha256": "3c9eef9cc0ccbe77e8b0f1f57edaff616228d97507b9f097528a887e8d43b528",
-    "sourceSha256": "2a013b7812b9d9e10bd2b987f86b19d6f2795894cfac85dcb7487c79a78b71df",
+    "sha256": "4ed286cd767b8e0e1ce9b98d760d7c1c30587939a05b34126e3b8f985194365c",
+    "sourceSha256": "d75d49fe24075a8cd3bd176a1a23e0b8d18f21f2789c19f72da169e8757bea17",
     "kind": "render"
   },
   "jet-brigade-commissar": {
@@ -647,8 +647,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 225,
     "height": 280,
-    "sha256": "bc5351a28a4769c759804b67fe42daa9410b6d7c9ac0ad96d7079033b15ccdb2",
-    "sourceSha256": "c2593e9bda450e0fc9d4f9617998d6516cbd2caaff26723d7a3bafa276cf9df3",
+    "sha256": "7e623001b0a73f3100396f9388a77053ab2ccfd8ff850edbeae4fb0a5af5beab",
+    "sourceSha256": "19b6f1aa5d62952b4bf06265e6ab0d7ce842ec9e43ced3b56459a580b09db547",
     "kind": "render"
   },
   "assault-raider": {
@@ -667,8 +667,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 182,
     "height": 280,
-    "sha256": "0a1bfdd6af29546353db8204f9837b56d889554f66c52209c445e63291582f59",
-    "sourceSha256": "0c0d6273175724ea0d989214c000d526e42d66ade88e3e72f815c418c577432b",
+    "sha256": "ef25095b579d5ea75d8959e9b8bfdf359659dbc160ad8efb02f5160798cfdcf5",
+    "sourceSha256": "05a24fcd530d2ec6726703f9ff53a1f5813ebc8ca81c61d254585b1265120ed6",
     "kind": "render"
   },
   "mg-raider": {
@@ -677,8 +677,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 185,
     "height": 280,
-    "sha256": "d0b3fd67cabde165b6369953ff5aab2373896e908b3433950d148b334578c60e",
-    "sourceSha256": "128c86188655e0830f7ed78d6586ae025e9fe7e3c533bfc707377bf9585b47ba",
+    "sha256": "ad31969b9d09829a7773cfe9b97cc1c96d7f338e7e6387086ab72428edefed4d",
+    "sourceSha256": "2a0dd3650d9efcba3df9eb31a0c84475249b9d2e82778582674e7910e43ee617",
     "kind": "render"
   },
   "jet-brigade-mg-raider": {
@@ -697,8 +697,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 160,
     "height": 280,
-    "sha256": "6fd6185e887c6d5801e34c57fa710cee9e89608f44e9b8cd0e42c7d8f0725bc6",
-    "sourceSha256": "27f2de4d923b776d19d74a2eb7f42a944cb3aabd3a9cf5334cfd455d1d34eb9a",
+    "sha256": "9fc49448fe6b44f903224f6155b13107e2d0bf11a9d1406bfa7880c6ac0e804a",
+    "sourceSha256": "dcbcd8df0bef853bae6dfad6104e73f91262a887e49e3ad90b53e223067601fb",
     "kind": "render"
   },
   "heavy-devastator": {
@@ -707,8 +707,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 191,
     "height": 280,
-    "sha256": "a0eba3350e24cd7f276e2e12fc4a017b1876cf75c591bd1a29fbb54180687c33",
-    "sourceSha256": "ef9ad4f3bb8097a2ccdfac500842e8691d70cbdf4144b61e251be270eb56b9ce",
+    "sha256": "522d67bf6d1a3dc2d7f87a3a56d7239ff030140612e02cb47feead5d9a45f3a2",
+    "sourceSha256": "54de69b1863fa3fe410c90085a03ee2b2b23951de57e606ff8e2dd9d01742313",
     "kind": "render"
   },
   "conflagration-devastator": {
@@ -717,8 +717,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 190,
     "height": 280,
-    "sha256": "2d18bc1d962ad6d989fb63fc7dba5864a40a65889ad79d1a873bcfc0421021b4",
-    "sourceSha256": "e3a32fa721f124be5ff1d0307b9917a9dda63a1737c1c706c7ad4baac49b073d",
+    "sha256": "d827e23d8c620ea36035b814c486becfb8ed2f531b795f5eb6768a8ec2b135bd",
+    "sourceSha256": "45351bc51d94f2b60573f3550f98e451532e47e5907b1157e387c631f8003743",
     "kind": "render"
   },
   "incendiary-mg-devastator": {
@@ -727,8 +727,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 191,
     "height": 280,
-    "sha256": "a2a46ec4e2b1dcebfe842f0908b2211adebb14d060e8db5247ad4c0189649cb9",
-    "sourceSha256": "b8b745446fb974bc29645c345776a5fb3d5f0875f9de8929f71572580c5ba572",
+    "sha256": "89a872098ded0b7952191b7c33a93cd6a33aa80952ab17ecdbfb11d7e8b20e26",
+    "sourceSha256": "ea64e06bd9e4056dc1ddbb9dcb73feb98689ba770ce0b049f1ff600868489dd3",
     "kind": "render"
   },
   "jet-brigade-devastator": {
@@ -737,8 +737,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 180,
     "height": 280,
-    "sha256": "87e61550b9ff09fee88cb655de786517c2317689a94911c6092dde607c849cd0",
-    "sourceSha256": "a1b4048e1bf13aea04af563045d0afeb101820196cb0ca641acab4a3c0ef9958",
+    "sha256": "ea12d688442945a59cd6a91e984458ea20db844422ec48ffe53770547e3e0450",
+    "sourceSha256": "65d3ddf0cb5cef568f5ab01dd3c6d1e19dabb6874c84e08f618f91a298de4352",
     "kind": "render"
   },
   "scout-strider": {
@@ -747,8 +747,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 226,
     "height": 280,
-    "sha256": "c1cc67f4ad2e35fcd2b59db087edbbac7fabd6fab56a0506cdb43b138ce285ea",
-    "sourceSha256": "49be9352b81f7552e4496752ba442c61da8ab6c27b691b43c2076a443fb1b63d",
+    "sha256": "d7c726e8de4c8a5c5915636de30fcbf2edb509820b73eaa8154569ce889d20c5",
+    "sourceSha256": "38822b4557e6e374b9fc670ed603841fd375d9dab6e893846cdb21d7c673142c",
     "kind": "render"
   },
   "reinforced-strider": {
@@ -757,8 +757,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 215,
     "height": 280,
-    "sha256": "be375bd745f4a5df447e6ba181bb34edbeec9b52c7755841eb46c0995ad0a36a",
-    "sourceSha256": "23f03c2eebc93195f9ff747a0d6ff1109deb5992f0760e8a0c92bc0d49d7adbd",
+    "sha256": "2cc71bbfa23bb09611ee867f5ba84c24c70cc06cb1139e9122fde5e004850581",
+    "sourceSha256": "ec1c026aa99ab3349f9cff1a6107a8e39cd744290a886266ecb49f28b4928996",
     "kind": "render"
   },
   "hulk": {
@@ -767,8 +767,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 206,
     "height": 280,
-    "sha256": "932475d458c6605aca9614a2917155fa218c8c7328a9468c3ff0d7b2561abec3",
-    "sourceSha256": "917f41aa8b8b9c4aa06974a2c77e24c82ffc75403d7191180affe38a909b11e6",
+    "sha256": "aeff2e879180b51f2fd1cfde77e7c8279e56028a0ae055547b6d5ba29e6bec96",
+    "sourceSha256": "2a462ecd8eba5f1c60c66e563166c84f98911ff6c1df40c6132cb359ba127cba",
     "kind": "render"
   },
   "hulk-firebomber": {
@@ -777,8 +777,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 270,
     "height": 280,
-    "sha256": "21fe0c7fa60147d3dbc9301a2f5d2ca9bd61c427f0b427f9f78e30fd90f34f95",
-    "sourceSha256": "b066f2c02cf60659f5453beade127908ec1dc6fd08727793ded43fd00cea532f",
+    "sha256": "298b5329441379f6c1c6365cb34bd7a19bd0038b6a8945fef4e06e5e6654c734",
+    "sourceSha256": "72e1b30ee5c51f4d04294a5fe95fb6c2a6ad72e2e42d96747020183b217ee20e",
     "kind": "render"
   },
   "jet-brigade-hulk-scorcher": {
@@ -787,8 +787,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 211,
     "height": 280,
-    "sha256": "55b3857c6d2031ffa1d1182c4ffe917b9205428f96b8290c1f10fda3ca858bb5",
-    "sourceSha256": "be99f0e876a51a8325ca6497f030e626c145b7962b9fcb66b342544be559057e",
+    "sha256": "efda0bbf0fdec265546baf5191cf854f420c70c76c3f12ccd090fa6fb5ae4b17",
+    "sourceSha256": "2a851dc1eb8e22e1030a95bcbc310293d005d4e40b99be2fd087cba73fc483e6",
     "kind": "render"
   },
   "jet-brigade-hulk-bruiser": {
@@ -797,8 +797,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 267,
     "height": 280,
-    "sha256": "0f4ad69897e4625e300b08b5eeaeae9bf1f67fff8b3e8985b22020909b66e72f",
-    "sourceSha256": "0ea0e1b707badf7188930d1a49817ab6c220240979ce210c45ab2a910506bc11",
+    "sha256": "7276b9fb30c4b5a7c617f7768301a5e34ad8f1c6cade6ab479a609df095ee098",
+    "sourceSha256": "d6e4f6ef6001c7684afd0ecf7ad92535297038775a948a990a261515a6c9d125",
     "kind": "render"
   },
   "shredder-tank": {
@@ -807,8 +807,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 181,
-    "sha256": "a1df7b14d2e8420811f52a7d9dbd2e66f3f207522b6224686f5b62c1579fc97c",
-    "sourceSha256": "f938ef8a4801bd4acf84fb7ed99fe4a852b2093e2da9a79145ab0d0f6c9c0e60",
+    "sha256": "a45861220e4c4f2073e1ade73b8bccbc7ebe495db8153e16bc91ac00814db955",
+    "sourceSha256": "1d27a6e833928d2d226493c51c471bb434b02a9e638b90670e215d91b1e3d643",
     "kind": "render"
   },
   "barrager-tank": {
@@ -817,8 +817,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 206,
-    "sha256": "9e689448e216b88ea393227db3bb817fb7f2871cbd70d0fdaac98ab9d7f086c7",
-    "sourceSha256": "f591b97f3e68fe1054450c921dcd5d02af0cf45d91f5ad23ca0ffb90011be368",
+    "sha256": "b0166d2a357a55a068f623fc506671e9af060c121c22ccbfb6aeaa26c76ca4ae",
+    "sourceSha256": "7ce19ffc990b05b03864b9d24935bf7db209e0b5fb76135a5262fea0775ec632",
     "kind": "render"
   },
   "wretch": {
@@ -847,8 +847,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 204,
     "height": 280,
-    "sha256": "380d69822e07bfbb1096c50166ae826e0b0cab0e7399048688b1843dfee9ebaa",
-    "sourceSha256": "1d724b79b613385b7fc42dffc19a66b871111a57a0042b58da3a36bb11998af6",
+    "sha256": "cce7216839c5ab24f19ed4005bfd6691407f095faaea6e894c0f1b48a5015701",
+    "sourceSha256": "b09055a7a0a9d2dc02a1b76f9665aa1f17215f71145c4196bbe12cd1fc860136",
     "kind": "render"
   },
   "watcher": {
@@ -877,8 +877,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 146,
     "height": 280,
-    "sha256": "0ce3db730a2fb5136cd31c59417b4ba7e10361c1fbf4cd3f29b733ccd8351fc3",
-    "sourceSha256": "266f92b905e224ccc09e6cfa9a961861c3da4c8602a40d346696a899bbb205bb",
+    "sha256": "fa571a88423104ded5a893b8a258ea9efe6c11019979bf6921741b41f8bc526d",
+    "sourceSha256": "a046e4adcf8baab8780c20e9accf1935d399d724f24de0d7028dd5e2a87dad54",
     "kind": "render"
   },
   "stingray": {
@@ -896,9 +896,9 @@ export const renderPickerImages = {
     "title": "illuminate_dropship_q34.webp",
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
-    "height": 175,
-    "sha256": "049bd614a9ad08c2739af782a2697e4135cf3c641b7a2062bf1412d1e86a6f23",
-    "sourceSha256": "5d48610454e77c160d9b142435f1fdfd043812f7c9f9620b278b3a96bd0155b6",
+    "height": 176,
+    "sha256": "d9d4f2c592737bc3606e5d44e3eea11f27c49870e541adc63b5bfdb8c02ecc90",
+    "sourceSha256": "17cdf8f2d38353c72c6e44440f2d5ecd803689128cb5f401b3541fad2f0ef1f0",
     "kind": "render"
   },
   "leviathan": {
@@ -907,8 +907,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 150,
-    "sha256": "a5b8f5ef5b86f27181be906db7ba2151600dcd33169e97942e89876c4b04a8e4",
-    "sourceSha256": "8f25a4bee1445f5a09d501bf701018a2b3350a1129a6edccb42913273781afed",
+    "sha256": "46b25922635de0c3dddd427a8a1e6bcad7955933bb69cff5d2b179b9d1603b64",
+    "sourceSha256": "c98373de91e90445c6739b1e2426f07dd2a38e0389d17b087838e7a0cdd53d3d",
     "kind": "render"
   },
   "cyborg-hound": {
@@ -917,8 +917,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 239,
-    "sha256": "f8fc3f32f3d240ce6234db54eddd08d43fd9315b315991b329b793e6394db350",
-    "sourceSha256": "7ac68e6c929a45b07566faef87a18a4d6c1d510fc77353a002cc3ef58759325f",
+    "sha256": "1369c927f3940621c853924d572b88568f31797fcd47a1e4cdacc792253efe67",
+    "sourceSha256": "fb3d2f533a53a3bf20841138bc86bbc336c7de79716c9aaaab4f7a2ff0e4b385",
     "kind": "render"
   },
   "autonomous-strafer": {
@@ -927,12 +927,12 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 165,
-    "sha256": "c0f1e30b093ba2e11495bcd0fb6819de56a5873e595de3a5581ec8eb082b9172",
-    "sourceSha256": "8528cd10f1b4e152c22b5bc78cfb8f9209aed32efa7b8302dd021f03e1e8c8dd",
+    "sha256": "0a9d5028c432cba25d40adac6772a32ed24c1f9543bbd7e0330966c7a6da3199",
+    "sourceSha256": "a307f29f48ab3a62aa220b3493fb1dd3c09befaac27a58806b68303d6f517dd6",
     "kind": "render"
   }
 };
 // The enemy page's large view: [view, file, width, height] from the front, three-quarter, side and above.
-export const renderGallery = {"bunker-turret": [["front", "./assets/enemy-renders/bunker-turret-front.webp", 1024, 631], ["q34", "./assets/enemy-renders/bunker-turret-q34.webp", 1024, 693], ["side", "./assets/enemy-renders/bunker-turret-side.webp", 1024, 631], ["eye45", "./assets/enemy-renders/bunker-turret-eye45.webp", 1024, 471], ["back", "./assets/enemy-renders/bunker-turret-back.webp", 1024, 631]], "cannon-turret": [["front", "./assets/enemy-renders/cannon-turret-front.webp", 664, 1024], ["q34", "./assets/enemy-renders/cannon-turret-q34.webp", 772, 1024], ["side", "./assets/enemy-renders/cannon-turret-side.webp", 963, 1024], ["eye45", "./assets/enemy-renders/cannon-turret-eye45.webp", 918, 1024], ["back", "./assets/enemy-renders/cannon-turret-back.webp", 664, 1024]], "aa-emplacement": [["front", "./assets/enemy-renders/aa-emplacement-front.webp", 1024, 754], ["q34", "./assets/enemy-renders/aa-emplacement-q34.webp", 1024, 790], ["side", "./assets/enemy-renders/aa-emplacement-side.webp", 1024, 653], ["eye45", "./assets/enemy-renders/aa-emplacement-eye45.webp", 1024, 561], ["back", "./assets/enemy-renders/aa-emplacement-back.webp", 1024, 754]], "mortar-emplacement": [["front", "./assets/enemy-renders/mortar-emplacement-front.webp", 1024, 692], ["q34", "./assets/enemy-renders/mortar-emplacement-q34.webp", 1024, 764], ["side", "./assets/enemy-renders/mortar-emplacement-side.webp", 1024, 640], ["eye45", "./assets/enemy-renders/mortar-emplacement-eye45.webp", 1024, 527], ["back", "./assets/enemy-renders/mortar-emplacement-back.webp", 1024, 692]], "voteless-light": [["front", "./assets/enemy-renders/voteless-light-front.webp", 502, 1024], ["q34", "./assets/enemy-renders/voteless-light-q34.webp", 483, 1024], ["side", "./assets/enemy-renders/voteless-light-side.webp", 300, 1024], ["eye45", "./assets/enemy-renders/voteless-light-eye45.webp", 433, 1024]], "voteless-medium": [["front", "./assets/enemy-renders/voteless-medium-front.webp", 952, 1024], ["q34", "./assets/enemy-renders/voteless-medium-q34.webp", 783, 1024], ["side", "./assets/enemy-renders/voteless-medium-side.webp", 344, 1024], ["eye45", "./assets/enemy-renders/voteless-medium-eye45.webp", 741, 1024]], "voteless-heavy": [["front", "./assets/enemy-renders/voteless-heavy-front.webp", 880, 1024], ["q34", "./assets/enemy-renders/voteless-heavy-q34.webp", 696, 1024], ["side", "./assets/enemy-renders/voteless-heavy-side.webp", 393, 1024], ["eye45", "./assets/enemy-renders/voteless-heavy-eye45.webp", 664, 1024]], "vox-engine": [["front", "./assets/enemy-renders/vox-engine-front.webp", 1024, 992], ["q34", "./assets/enemy-renders/vox-engine-q34.webp", 1024, 830], ["side", "./assets/enemy-renders/vox-engine-side.webp", 1024, 716], ["eye45", "./assets/enemy-renders/vox-engine-eye45.webp", 1024, 634], ["back", "./assets/enemy-renders/vox-engine-back.webp", 1024, 992], ["bottom", "./assets/enemy-renders/vox-engine-bottom.webp", 740, 1024]], "gatekeeper": [["front", "./assets/enemy-renders/gatekeeper-front.webp", 911, 1024], ["q34", "./assets/enemy-renders/gatekeeper-q34.webp", 971, 1024], ["side", "./assets/enemy-renders/gatekeeper-side.webp", 1024, 826], ["eye45", "./assets/enemy-renders/gatekeeper-eye45.webp", 1024, 928]], "veracitor": [["front", "./assets/enemy-renders/veracitor-front.webp", 900, 1024], ["q34", "./assets/enemy-renders/veracitor-q34.webp", 1024, 958], ["side", "./assets/enemy-renders/veracitor-side.webp", 1024, 735], ["eye45", "./assets/enemy-renders/veracitor-eye45.webp", 1024, 839]], "fleshmob": [["front", "./assets/enemy-renders/fleshmob-front.webp", 825, 1024], ["q34", "./assets/enemy-renders/fleshmob-q34.webp", 885, 1024], ["side", "./assets/enemy-renders/fleshmob-side.webp", 659, 1024], ["eye45", "./assets/enemy-renders/fleshmob-eye45.webp", 815, 1024]], "factory-strider": [["front", "./assets/enemy-renders/factory-strider-front.webp", 776, 1024], ["q34", "./assets/enemy-renders/factory-strider-q34.webp", 1019, 1024], ["side", "./assets/enemy-renders/factory-strider-side.webp", 1024, 783], ["eye45", "./assets/enemy-renders/factory-strider-eye45.webp", 1024, 870], ["bottom", "./assets/enemy-renders/factory-strider-bottom.webp", 593, 1024]], "dropship": [["front", "./assets/enemy-renders/dropship-front.webp", 1024, 1001], ["q34", "./assets/enemy-renders/dropship-q34.webp", 1024, 932], ["side", "./assets/enemy-renders/dropship-side.webp", 1024, 570], ["eye45", "./assets/enemy-renders/dropship-eye45.webp", 1024, 640]], "dropship-base": [["front", "./assets/enemy-renders/dropship-base-front.webp", 1024, 499], ["q34", "./assets/enemy-renders/dropship-base-q34.webp", 1024, 650], ["side", "./assets/enemy-renders/dropship-base-side.webp", 1024, 273], ["eye45", "./assets/enemy-renders/dropship-base-eye45.webp", 1024, 298]], "war-strider": [["front", "./assets/enemy-renders/war-strider-front.webp", 846, 1024], ["q34", "./assets/enemy-renders/war-strider-q34.webp", 894, 1024], ["side", "./assets/enemy-renders/war-strider-side.webp", 892, 1024], ["eye45", "./assets/enemy-renders/war-strider-eye45.webp", 1024, 985], ["back", "./assets/enemy-renders/war-strider-back.webp", 846, 1024]], "predator-stalker": [["front", "./assets/enemy-renders/predator-stalker-front.webp", 1024, 955], ["q34", "./assets/enemy-renders/predator-stalker-q34.webp", 964, 1024], ["side", "./assets/enemy-renders/predator-stalker-side.webp", 1024, 737], ["eye45", "./assets/enemy-renders/predator-stalker-eye45.webp", 1024, 851]], "alpha-warrior": [["front", "./assets/enemy-renders/alpha-warrior-front.webp", 1024, 657], ["q34", "./assets/enemy-renders/alpha-warrior-q34.webp", 1024, 800], ["side", "./assets/enemy-renders/alpha-warrior-side.webp", 1024, 498], ["eye45", "./assets/enemy-renders/alpha-warrior-eye45.webp", 1024, 548]], "gunship": [["front", "./assets/enemy-renders/gunship-front.webp", 1024, 664], ["q34", "./assets/enemy-renders/gunship-q34.webp", 1024, 792], ["side", "./assets/enemy-renders/gunship-side.webp", 1024, 394], ["eye45", "./assets/enemy-renders/gunship-eye45.webp", 1024, 472]], "hulk-obliterator": [["front", "./assets/enemy-renders/hulk-obliterator-front.webp", 1002, 1024], ["q34", "./assets/enemy-renders/hulk-obliterator-q34.webp", 928, 1024], ["side", "./assets/enemy-renders/hulk-obliterator-side.webp", 740, 1024], ["eye45", "./assets/enemy-renders/hulk-obliterator-eye45.webp", 1024, 996], ["back", "./assets/enemy-renders/hulk-obliterator-back.webp", 1002, 1024]], "hulk-bruiser": [["front", "./assets/enemy-renders/hulk-bruiser-front.webp", 1002, 1024], ["q34", "./assets/enemy-renders/hulk-bruiser-q34.webp", 976, 1024], ["side", "./assets/enemy-renders/hulk-bruiser-side.webp", 740, 1024], ["eye45", "./assets/enemy-renders/hulk-bruiser-eye45.webp", 1024, 944], ["back", "./assets/enemy-renders/hulk-bruiser-back.webp", 1002, 1024]], "annihilator-tank": [["front", "./assets/enemy-renders/annihilator-tank-front.webp", 1024, 595], ["q34", "./assets/enemy-renders/annihilator-tank-q34.webp", 1024, 667], ["side", "./assets/enemy-renders/annihilator-tank-side.webp", 1024, 398], ["eye45", "./assets/enemy-renders/annihilator-tank-eye45.webp", 1024, 369], ["back", "./assets/enemy-renders/annihilator-tank-back.webp", 1024, 595]], "spore-charger": [["front", "./assets/enemy-renders/spore-charger-front.webp", 1024, 855], ["q34", "./assets/enemy-renders/spore-charger-q34.webp", 1024, 905], ["side", "./assets/enemy-renders/spore-charger-side.webp", 1024, 653], ["eye45", "./assets/enemy-renders/spore-charger-eye45.webp", 1024, 661]], "radical": [["front", "./assets/enemy-renders/radical-front.webp", 535, 1024], ["q34", "./assets/enemy-renders/radical-q34.webp", 588, 1024], ["side", "./assets/enemy-renders/radical-side.webp", 394, 1024], ["eye45", "./assets/enemy-renders/radical-eye45.webp", 558, 1024]], "crescent-overseer": [["front", "./assets/enemy-renders/crescent-overseer-front.webp", 469, 1024], ["q34", "./assets/enemy-renders/crescent-overseer-q34.webp", 620, 1024], ["side", "./assets/enemy-renders/crescent-overseer-side.webp", 742, 1024], ["eye45", "./assets/enemy-renders/crescent-overseer-eye45.webp", 532, 1024], ["back", "./assets/enemy-renders/crescent-overseer-back.webp", 469, 1024]], "crusher": [["front", "./assets/enemy-renders/crusher-front.webp", 635, 1024], ["q34", "./assets/enemy-renders/crusher-q34.webp", 1024, 752], ["side", "./assets/enemy-renders/crusher-side.webp", 1024, 756], ["eye45", "./assets/enemy-renders/crusher-eye45.webp", 1024, 787]], "trooper": [["front", "./assets/enemy-renders/trooper-front.webp", 429, 1024], ["q34", "./assets/enemy-renders/trooper-q34.webp", 668, 1024], ["side", "./assets/enemy-renders/trooper-side.webp", 785, 1024], ["eye45", "./assets/enemy-renders/trooper-eye45.webp", 596, 1024]], "rocket-raider": [["front", "./assets/enemy-renders/rocket-raider-front.webp", 657, 1024], ["q34", "./assets/enemy-renders/rocket-raider-q34.webp", 822, 1024], ["side", "./assets/enemy-renders/rocket-raider-side.webp", 676, 1024], ["eye45", "./assets/enemy-renders/rocket-raider-eye45.webp", 775, 1024]], "devastator": [["front", "./assets/enemy-renders/devastator-front.webp", 702, 1024], ["q34", "./assets/enemy-renders/devastator-q34.webp", 561, 1024], ["side", "./assets/enemy-renders/devastator-side.webp", 653, 1024], ["eye45", "./assets/enemy-renders/devastator-eye45.webp", 570, 1024]], "rocket-devastator": [["front", "./assets/enemy-renders/rocket-devastator-front.webp", 647, 1024], ["q34", "./assets/enemy-renders/rocket-devastator-q34.webp", 585, 1024], ["side", "./assets/enemy-renders/rocket-devastator-side.webp", 687, 1024], ["eye45", "./assets/enemy-renders/rocket-devastator-eye45.webp", 633, 1024]], "berserker": [["front", "./assets/enemy-renders/berserker-front.webp", 718, 1024], ["q34", "./assets/enemy-renders/berserker-q34.webp", 744, 1024], ["side", "./assets/enemy-renders/berserker-side.webp", 655, 1024], ["eye45", "./assets/enemy-renders/berserker-eye45.webp", 803, 1024]], "scavenger": [["front", "./assets/enemy-renders/scavenger-front.webp", 950, 1024], ["q34", "./assets/enemy-renders/scavenger-q34.webp", 1024, 893], ["side", "./assets/enemy-renders/scavenger-side.webp", 1024, 542], ["eye45", "./assets/enemy-renders/scavenger-eye45.webp", 1024, 647]], "spore-burst-scavenger": [["front", "./assets/enemy-renders/spore-burst-scavenger-front.webp", 849, 1024], ["q34", "./assets/enemy-renders/spore-burst-scavenger-q34.webp", 1024, 891], ["side", "./assets/enemy-renders/spore-burst-scavenger-side.webp", 1024, 607], ["eye45", "./assets/enemy-renders/spore-burst-scavenger-eye45.webp", 1024, 723]], "noxious-scavenger": [["front", "./assets/enemy-renders/noxious-scavenger-front.webp", 1024, 920], ["q34", "./assets/enemy-renders/noxious-scavenger-q34.webp", 1024, 904], ["side", "./assets/enemy-renders/noxious-scavenger-side.webp", 1024, 635], ["eye45", "./assets/enemy-renders/noxious-scavenger-eye45.webp", 1024, 636]], "bile-spitter": [["front", "./assets/enemy-renders/bile-spitter-front.webp", 1024, 858], ["q34", "./assets/enemy-renders/bile-spitter-q34.webp", 1024, 838], ["side", "./assets/enemy-renders/bile-spitter-side.webp", 1024, 351], ["eye45", "./assets/enemy-renders/bile-spitter-eye45.webp", 1024, 416]], "pouncer": [["front", "./assets/enemy-renders/pouncer-front.webp", 1024, 465], ["q34", "./assets/enemy-renders/pouncer-q34.webp", 1024, 778], ["side", "./assets/enemy-renders/pouncer-side.webp", 1024, 496], ["eye45", "./assets/enemy-renders/pouncer-eye45.webp", 1024, 522]], "hunter-hardened": [["front", "./assets/enemy-renders/hunter-hardened-front.webp", 1024, 666], ["q34", "./assets/enemy-renders/hunter-hardened-q34.webp", 1024, 810], ["side", "./assets/enemy-renders/hunter-hardened-side.webp", 1024, 553], ["eye45", "./assets/enemy-renders/hunter-hardened-eye45.webp", 1024, 644]], "predator-hunter": [["front", "./assets/enemy-renders/predator-hunter-front.webp", 1024, 621], ["q34", "./assets/enemy-renders/predator-hunter-q34.webp", 1024, 872], ["side", "./assets/enemy-renders/predator-hunter-side.webp", 1024, 555], ["eye45", "./assets/enemy-renders/predator-hunter-eye45.webp", 1024, 646]], "spore-burst-hunter": [["front", "./assets/enemy-renders/spore-burst-hunter-front.webp", 1024, 755], ["q34", "./assets/enemy-renders/spore-burst-hunter-q34.webp", 1024, 855], ["side", "./assets/enemy-renders/spore-burst-hunter-side.webp", 1024, 672], ["eye45", "./assets/enemy-renders/spore-burst-hunter-eye45.webp", 1024, 760]], "warrior-hardened": [["front", "./assets/enemy-renders/warrior-hardened-front.webp", 1024, 657], ["q34", "./assets/enemy-renders/warrior-hardened-q34.webp", 1024, 800], ["side", "./assets/enemy-renders/warrior-hardened-side.webp", 1024, 498], ["eye45", "./assets/enemy-renders/warrior-hardened-eye45.webp", 1024, 548]], "bile-warrior": [["front", "./assets/enemy-renders/bile-warrior-front.webp", 1024, 657], ["q34", "./assets/enemy-renders/bile-warrior-q34.webp", 1024, 800], ["side", "./assets/enemy-renders/bile-warrior-side.webp", 1024, 498], ["eye45", "./assets/enemy-renders/bile-warrior-eye45.webp", 1024, 548]], "rupture-warrior": [["front", "./assets/enemy-renders/rupture-warrior-front.webp", 1024, 693], ["q34", "./assets/enemy-renders/rupture-warrior-q34.webp", 1024, 783], ["side", "./assets/enemy-renders/rupture-warrior-side.webp", 1024, 510], ["eye45", "./assets/enemy-renders/rupture-warrior-eye45.webp", 1024, 565]], "spore-burst-warrior": [["front", "./assets/enemy-renders/spore-burst-warrior-front.webp", 1024, 844], ["q34", "./assets/enemy-renders/spore-burst-warrior-q34.webp", 1024, 847], ["side", "./assets/enemy-renders/spore-burst-warrior-side.webp", 1024, 640], ["eye45", "./assets/enemy-renders/spore-burst-warrior-eye45.webp", 1024, 704]], "hive-guard": [["front", "./assets/enemy-renders/hive-guard-front.webp", 1024, 820], ["q34", "./assets/enemy-renders/hive-guard-q34.webp", 1024, 849], ["side", "./assets/enemy-renders/hive-guard-side.webp", 1024, 603], ["eye45", "./assets/enemy-renders/hive-guard-eye45.webp", 1024, 709]], "brood-commander": [["front", "./assets/enemy-renders/brood-commander-front.webp", 1024, 708], ["q34", "./assets/enemy-renders/brood-commander-q34.webp", 1024, 799], ["side", "./assets/enemy-renders/brood-commander-side.webp", 1024, 536], ["eye45", "./assets/enemy-renders/brood-commander-eye45.webp", 1024, 589]], "alpha-commander": [["front", "./assets/enemy-renders/alpha-commander-front.webp", 1024, 791], ["q34", "./assets/enemy-renders/alpha-commander-q34.webp", 1024, 865], ["side", "./assets/enemy-renders/alpha-commander-side.webp", 1024, 590], ["eye45", "./assets/enemy-renders/alpha-commander-eye45.webp", 1024, 663]], "nursing-spewer": [["front", "./assets/enemy-renders/nursing-spewer-front.webp", 1024, 789], ["q34", "./assets/enemy-renders/nursing-spewer-q34.webp", 1024, 873], ["side", "./assets/enemy-renders/nursing-spewer-side.webp", 1024, 581], ["eye45", "./assets/enemy-renders/nursing-spewer-eye45.webp", 1024, 617]], "bile-spewer-armored": [["front", "./assets/enemy-renders/bile-spewer-armored-front.webp", 1024, 821], ["q34", "./assets/enemy-renders/bile-spewer-armored-q34.webp", 1024, 823], ["side", "./assets/enemy-renders/bile-spewer-armored-side.webp", 1024, 532], ["eye45", "./assets/enemy-renders/bile-spewer-armored-eye45.webp", 1024, 596]], "rupture-spewer": [["front", "./assets/enemy-renders/rupture-spewer-front.webp", 1024, 775], ["q34", "./assets/enemy-renders/rupture-spewer-q34.webp", 1024, 869], ["side", "./assets/enemy-renders/rupture-spewer-side.webp", 1024, 587], ["eye45", "./assets/enemy-renders/rupture-spewer-eye45.webp", 1024, 606]], "noxious-spewer": [["front", "./assets/enemy-renders/noxious-spewer-front.webp", 1024, 841], ["q34", "./assets/enemy-renders/noxious-spewer-q34.webp", 1024, 876], ["side", "./assets/enemy-renders/noxious-spewer-side.webp", 1024, 731], ["eye45", "./assets/enemy-renders/noxious-spewer-eye45.webp", 1024, 646]], "stalker": [["front", "./assets/enemy-renders/stalker-front.webp", 1024, 956], ["q34", "./assets/enemy-renders/stalker-q34.webp", 957, 1024], ["side", "./assets/enemy-renders/stalker-side.webp", 1024, 738], ["eye45", "./assets/enemy-renders/stalker-eye45.webp", 1024, 854]], "charger": [["front", "./assets/enemy-renders/charger-front.webp", 973, 1024], ["q34", "./assets/enemy-renders/charger-q34.webp", 1024, 993], ["side", "./assets/enemy-renders/charger-side.webp", 1024, 686], ["eye45", "./assets/enemy-renders/charger-eye45.webp", 1024, 801]], "behemoth": [["front", "./assets/enemy-renders/behemoth-front.webp", 1024, 910], ["q34", "./assets/enemy-renders/behemoth-q34.webp", 1024, 904], ["side", "./assets/enemy-renders/behemoth-side.webp", 1024, 674], ["eye45", "./assets/enemy-renders/behemoth-eye45.webp", 1024, 704]], "rupture-charger": [["front", "./assets/enemy-renders/rupture-charger-front.webp", 1024, 824], ["q34", "./assets/enemy-renders/rupture-charger-q34.webp", 1024, 907], ["side", "./assets/enemy-renders/rupture-charger-side.webp", 1024, 665], ["eye45", "./assets/enemy-renders/rupture-charger-eye45.webp", 1024, 660]], "impaler": [["front", "./assets/enemy-renders/impaler-front.webp", 1024, 955], ["q34", "./assets/enemy-renders/impaler-q34.webp", 1024, 904], ["side", "./assets/enemy-renders/impaler-side.webp", 1024, 665], ["eye45", "./assets/enemy-renders/impaler-eye45.webp", 1024, 754]], "shrieker": [["front", "./assets/enemy-renders/shrieker-front.webp", 767, 1024], ["q34", "./assets/enemy-renders/shrieker-q34.webp", 764, 1024], ["side", "./assets/enemy-renders/shrieker-side.webp", 574, 1024], ["eye45", "./assets/enemy-renders/shrieker-eye45.webp", 798, 1024]], "dragonroach": [["front", "./assets/enemy-renders/dragonroach-front.webp", 1024, 986], ["q34", "./assets/enemy-renders/dragonroach-q34.webp", 1024, 805], ["side", "./assets/enemy-renders/dragonroach-side.webp", 722, 1024], ["eye45", "./assets/enemy-renders/dragonroach-eye45.webp", 1024, 959]], "bile-titan": [["front", "./assets/enemy-renders/bile-titan-front.webp", 1024, 943], ["q34", "./assets/enemy-renders/bile-titan-q34.webp", 1024, 933], ["side", "./assets/enemy-renders/bile-titan-side.webp", 1024, 848], ["eye45", "./assets/enemy-renders/bile-titan-eye45.webp", 1024, 661]], "spore-burst-bile-titan": [["front", "./assets/enemy-renders/spore-burst-bile-titan-front.webp", 1024, 1012], ["q34", "./assets/enemy-renders/spore-burst-bile-titan-q34.webp", 1024, 933], ["side", "./assets/enemy-renders/spore-burst-bile-titan-side.webp", 1024, 910], ["eye45", "./assets/enemy-renders/spore-burst-bile-titan-eye45.webp", 1024, 710]], "hive-lord": [["front", "./assets/enemy-renders/hive-lord-front.webp", 510, 1024], ["q34", "./assets/enemy-renders/hive-lord-q34.webp", 467, 1024], ["side", "./assets/enemy-renders/hive-lord-side.webp", 538, 1024], ["eye45", "./assets/enemy-renders/hive-lord-eye45.webp", 446, 1024]], "jet-brigade-trooper": [["front", "./assets/enemy-renders/jet-brigade-trooper-front.webp", 479, 1024], ["q34", "./assets/enemy-renders/jet-brigade-trooper-q34.webp", 705, 1024], ["side", "./assets/enemy-renders/jet-brigade-trooper-side.webp", 891, 1024], ["eye45", "./assets/enemy-renders/jet-brigade-trooper-eye45.webp", 643, 1024]], "pyro-trooper": [["front", "./assets/enemy-renders/pyro-trooper-front.webp", 420, 1024], ["q34", "./assets/enemy-renders/pyro-trooper-q34.webp", 621, 1024], ["side", "./assets/enemy-renders/pyro-trooper-side.webp", 622, 1024], ["eye45", "./assets/enemy-renders/pyro-trooper-eye45.webp", 600, 1024]], "brawler": [["front", "./assets/enemy-renders/brawler-front.webp", 631, 1024], ["q34", "./assets/enemy-renders/brawler-q34.webp", 842, 1024], ["side", "./assets/enemy-renders/brawler-side.webp", 1018, 1024], ["eye45", "./assets/enemy-renders/brawler-eye45.webp", 766, 1024]], "commissar": [["front", "./assets/enemy-renders/commissar-front.webp", 631, 1024], ["q34", "./assets/enemy-renders/commissar-q34.webp", 668, 1024], ["side", "./assets/enemy-renders/commissar-side.webp", 785, 1024], ["eye45", "./assets/enemy-renders/commissar-eye45.webp", 609, 1024]], "jet-brigade-commissar": [["front", "./assets/enemy-renders/jet-brigade-commissar-front.webp", 479, 1024], ["q34", "./assets/enemy-renders/jet-brigade-commissar-q34.webp", 613, 1024], ["side", "./assets/enemy-renders/jet-brigade-commissar-side.webp", 658, 1024], ["eye45", "./assets/enemy-renders/jet-brigade-commissar-eye45.webp", 560, 1024]], "incendiary-rocket-raider": [["front", "./assets/enemy-renders/incendiary-rocket-raider-front.webp", 656, 1024], ["q34", "./assets/enemy-renders/incendiary-rocket-raider-q34.webp", 822, 1024], ["side", "./assets/enemy-renders/incendiary-rocket-raider-side.webp", 675, 1024], ["eye45", "./assets/enemy-renders/incendiary-rocket-raider-eye45.webp", 775, 1024]], "assault-raider": [["front", "./assets/enemy-renders/assault-raider-front.webp", 671, 1024], ["q34", "./assets/enemy-renders/assault-raider-q34.webp", 735, 1024], ["side", "./assets/enemy-renders/assault-raider-side.webp", 860, 1024], ["eye45", "./assets/enemy-renders/assault-raider-eye45.webp", 668, 1024]], "marauder": [["front", "./assets/enemy-renders/marauder-front.webp", 457, 1024], ["q34", "./assets/enemy-renders/marauder-q34.webp", 669, 1024], ["side", "./assets/enemy-renders/marauder-side.webp", 785, 1024], ["eye45", "./assets/enemy-renders/marauder-eye45.webp", 595, 1024]], "mg-raider": [["front", "./assets/enemy-renders/mg-raider-front.webp", 420, 1024], ["q34", "./assets/enemy-renders/mg-raider-q34.webp", 673, 1024], ["side", "./assets/enemy-renders/mg-raider-side.webp", 795, 1024], ["eye45", "./assets/enemy-renders/mg-raider-eye45.webp", 599, 1024]], "jet-brigade-mg-raider": [["front", "./assets/enemy-renders/jet-brigade-mg-raider-front.webp", 479, 1024], ["q34", "./assets/enemy-renders/jet-brigade-mg-raider-q34.webp", 802, 1024], ["side", "./assets/enemy-renders/jet-brigade-mg-raider-side.webp", 1023, 1024], ["eye45", "./assets/enemy-renders/jet-brigade-mg-raider-eye45.webp", 732, 1024]], "agitator": [["front", "./assets/enemy-renders/agitator-front.webp", 513, 1024], ["q34", "./assets/enemy-renders/agitator-q34.webp", 580, 1024], ["side", "./assets/enemy-renders/agitator-side.webp", 395, 1024], ["eye45", "./assets/enemy-renders/agitator-eye45.webp", 554, 1024]], "heavy-devastator": [["front", "./assets/enemy-renders/heavy-devastator-front.webp", 742, 1024], ["q34", "./assets/enemy-renders/heavy-devastator-q34.webp", 699, 1024], ["side", "./assets/enemy-renders/heavy-devastator-side.webp", 803, 1024], ["eye45", "./assets/enemy-renders/heavy-devastator-eye45.webp", 779, 1024], ["back", "./assets/enemy-renders/heavy-devastator-back.webp", 742, 1024]], "conflagration-devastator": [["front", "./assets/enemy-renders/conflagration-devastator-front.webp", 666, 1024], ["q34", "./assets/enemy-renders/conflagration-devastator-q34.webp", 692, 1024], ["side", "./assets/enemy-renders/conflagration-devastator-side.webp", 545, 1024], ["eye45", "./assets/enemy-renders/conflagration-devastator-eye45.webp", 694, 1024]], "incendiary-mg-devastator": [["front", "./assets/enemy-renders/incendiary-mg-devastator-front.webp", 742, 1024], ["q34", "./assets/enemy-renders/incendiary-mg-devastator-q34.webp", 699, 1024], ["side", "./assets/enemy-renders/incendiary-mg-devastator-side.webp", 803, 1024], ["eye45", "./assets/enemy-renders/incendiary-mg-devastator-eye45.webp", 779, 1024], ["back", "./assets/enemy-renders/incendiary-mg-devastator-back.webp", 742, 1024]], "jet-brigade-devastator": [["front", "./assets/enemy-renders/jet-brigade-devastator-front.webp", 702, 1024], ["q34", "./assets/enemy-renders/jet-brigade-devastator-q34.webp", 657, 1024], ["side", "./assets/enemy-renders/jet-brigade-devastator-side.webp", 768, 1024], ["eye45", "./assets/enemy-renders/jet-brigade-devastator-eye45.webp", 673, 1024]], "scout-strider": [["front", "./assets/enemy-renders/scout-strider-front.webp", 507, 1024], ["q34", "./assets/enemy-renders/scout-strider-q34.webp", 826, 1024], ["side", "./assets/enemy-renders/scout-strider-side.webp", 880, 1024], ["eye45", "./assets/enemy-renders/scout-strider-eye45.webp", 813, 1024], ["back", "./assets/enemy-renders/scout-strider-back.webp", 507, 1024]], "reinforced-strider": [["front", "./assets/enemy-renders/reinforced-strider-front.webp", 514, 1024], ["q34", "./assets/enemy-renders/reinforced-strider-q34.webp", 786, 1024], ["side", "./assets/enemy-renders/reinforced-strider-side.webp", 893, 1024], ["eye45", "./assets/enemy-renders/reinforced-strider-eye45.webp", 825, 1024]], "hulk": [["front", "./assets/enemy-renders/hulk-front.webp", 850, 1024], ["q34", "./assets/enemy-renders/hulk-q34.webp", 756, 1024], ["side", "./assets/enemy-renders/hulk-side.webp", 847, 1024], ["eye45", "./assets/enemy-renders/hulk-eye45.webp", 830, 1024], ["back", "./assets/enemy-renders/hulk-back.webp", 850, 1024]], "hulk-firebomber": [["front", "./assets/enemy-renders/hulk-firebomber-front.webp", 1002, 1024], ["q34", "./assets/enemy-renders/hulk-firebomber-q34.webp", 987, 1024], ["side", "./assets/enemy-renders/hulk-firebomber-side.webp", 740, 1024], ["eye45", "./assets/enemy-renders/hulk-firebomber-eye45.webp", 1024, 934], ["back", "./assets/enemy-renders/hulk-firebomber-back.webp", 1002, 1024]], "jet-brigade-hulk-scorcher": [["front", "./assets/enemy-renders/jet-brigade-hulk-scorcher-front.webp", 850, 1024], ["q34", "./assets/enemy-renders/jet-brigade-hulk-scorcher-q34.webp", 768, 1024], ["side", "./assets/enemy-renders/jet-brigade-hulk-scorcher-side.webp", 875, 1024], ["eye45", "./assets/enemy-renders/jet-brigade-hulk-scorcher-eye45.webp", 844, 1024], ["back", "./assets/enemy-renders/jet-brigade-hulk-scorcher-back.webp", 850, 1024]], "jet-brigade-hulk-bruiser": [["front", "./assets/enemy-renders/jet-brigade-hulk-bruiser-front.webp", 984, 1024], ["q34", "./assets/enemy-renders/jet-brigade-hulk-bruiser-q34.webp", 977, 1024], ["side", "./assets/enemy-renders/jet-brigade-hulk-bruiser-side.webp", 758, 1024], ["eye45", "./assets/enemy-renders/jet-brigade-hulk-bruiser-eye45.webp", 1024, 961], ["back", "./assets/enemy-renders/jet-brigade-hulk-bruiser-back.webp", 984, 1024]], "shredder-tank": [["front", "./assets/enemy-renders/shredder-tank-front.webp", 1024, 703], ["q34", "./assets/enemy-renders/shredder-tank-q34.webp", 1024, 663], ["side", "./assets/enemy-renders/shredder-tank-side.webp", 1024, 470], ["eye45", "./assets/enemy-renders/shredder-tank-eye45.webp", 1024, 436], ["back", "./assets/enemy-renders/shredder-tank-back.webp", 1024, 703]], "barrager-tank": [["front", "./assets/enemy-renders/barrager-tank-front.webp", 1024, 708], ["q34", "./assets/enemy-renders/barrager-tank-q34.webp", 1024, 756], ["side", "./assets/enemy-renders/barrager-tank-side.webp", 1024, 474], ["eye45", "./assets/enemy-renders/barrager-tank-eye45.webp", 1024, 439], ["back", "./assets/enemy-renders/barrager-tank-back.webp", 1024, 708]], "wretch": [["front", "./assets/enemy-renders/wretch-front.webp", 1024, 791], ["q34", "./assets/enemy-renders/wretch-q34.webp", 1024, 904], ["side", "./assets/enemy-renders/wretch-side.webp", 1024, 567], ["eye45", "./assets/enemy-renders/wretch-eye45.webp", 1024, 631]], "overseer": [["front", "./assets/enemy-renders/overseer-front.webp", 487, 1024], ["q34", "./assets/enemy-renders/overseer-q34.webp", 1024, 997], ["side", "./assets/enemy-renders/overseer-side.webp", 1024, 799], ["eye45", "./assets/enemy-renders/overseer-eye45.webp", 955, 1024]], "elevated-overseer": [["front", "./assets/enemy-renders/elevated-overseer-front.webp", 497, 1024], ["q34", "./assets/enemy-renders/elevated-overseer-q34.webp", 746, 1024], ["side", "./assets/enemy-renders/elevated-overseer-side.webp", 921, 1024], ["eye45", "./assets/enemy-renders/elevated-overseer-eye45.webp", 677, 1024], ["back", "./assets/enemy-renders/elevated-overseer-back.webp", 423, 1024]], "watcher": [["front", "./assets/enemy-renders/watcher-front.webp", 695, 1024], ["q34", "./assets/enemy-renders/watcher-q34.webp", 1024, 940], ["side", "./assets/enemy-renders/watcher-side.webp", 1024, 731], ["eye45", "./assets/enemy-renders/watcher-eye45.webp", 1024, 898]], "obtruder": [["front", "./assets/enemy-renders/obtruder-front.webp", 928, 1024], ["q34", "./assets/enemy-renders/obtruder-q34.webp", 832, 1024], ["side", "./assets/enemy-renders/obtruder-side.webp", 749, 1024], ["eye45", "./assets/enemy-renders/obtruder-eye45.webp", 707, 1024]], "harvester": [["front", "./assets/enemy-renders/harvester-front.webp", 478, 1024], ["q34", "./assets/enemy-renders/harvester-q34.webp", 533, 1024], ["side", "./assets/enemy-renders/harvester-side.webp", 548, 1024], ["eye45", "./assets/enemy-renders/harvester-eye45.webp", 538, 1024]], "stingray": [["front", "./assets/enemy-renders/stingray-front.webp", 1024, 413], ["q34", "./assets/enemy-renders/stingray-q34.webp", 1024, 689], ["side", "./assets/enemy-renders/stingray-side.webp", 1024, 349], ["eye45", "./assets/enemy-renders/stingray-eye45.webp", 1024, 333]], "warp-ship": [["front", "./assets/enemy-renders/warp-ship-front.webp", 1024, 374], ["q34", "./assets/enemy-renders/warp-ship-q34.webp", 1024, 643], ["side", "./assets/enemy-renders/warp-ship-side.webp", 1024, 257], ["eye45", "./assets/enemy-renders/warp-ship-eye45.webp", 1024, 318]], "leviathan": [["front", "./assets/enemy-renders/leviathan-front.webp", 1024, 275], ["q34", "./assets/enemy-renders/leviathan-q34.webp", 1024, 547], ["side", "./assets/enemy-renders/leviathan-side.webp", 1024, 132], ["eye45", "./assets/enemy-renders/leviathan-eye45.webp", 1024, 171]], "cyborg-hound": [["front", "./assets/enemy-renders/cyborg-hound-front.webp", 815, 1024], ["q34", "./assets/enemy-renders/cyborg-hound-q34.webp", 1024, 873], ["side", "./assets/enemy-renders/cyborg-hound-side.webp", 1024, 668], ["eye45", "./assets/enemy-renders/cyborg-hound-eye45.webp", 1024, 773]], "autonomous-strafer": [["front", "./assets/enemy-renders/autonomous-strafer-front.webp", 1024, 262], ["q34", "./assets/enemy-renders/autonomous-strafer-q34.webp", 1024, 603], ["side", "./assets/enemy-renders/autonomous-strafer-side.webp", 1024, 263], ["eye45", "./assets/enemy-renders/autonomous-strafer-eye45.webp", 1024, 256]]};
+export const renderGallery = {"bunker-turret": [["front", "./assets/enemy-renders/bunker-turret-front.webp", 1024, 631], ["q34", "./assets/enemy-renders/bunker-turret-q34.webp", 1024, 693], ["side", "./assets/enemy-renders/bunker-turret-side.webp", 1024, 631], ["eye45", "./assets/enemy-renders/bunker-turret-eye45.webp", 1024, 471], ["back", "./assets/enemy-renders/bunker-turret-back.webp", 1024, 631]], "cannon-turret": [["front", "./assets/enemy-renders/cannon-turret-front.webp", 664, 1024], ["q34", "./assets/enemy-renders/cannon-turret-q34.webp", 772, 1024], ["side", "./assets/enemy-renders/cannon-turret-side.webp", 963, 1024], ["eye45", "./assets/enemy-renders/cannon-turret-eye45.webp", 918, 1024], ["back", "./assets/enemy-renders/cannon-turret-back.webp", 664, 1024]], "aa-emplacement": [["front", "./assets/enemy-renders/aa-emplacement-front.webp", 1024, 754], ["q34", "./assets/enemy-renders/aa-emplacement-q34.webp", 1024, 790], ["side", "./assets/enemy-renders/aa-emplacement-side.webp", 1024, 653], ["eye45", "./assets/enemy-renders/aa-emplacement-eye45.webp", 1024, 561], ["back", "./assets/enemy-renders/aa-emplacement-back.webp", 1024, 754]], "mortar-emplacement": [["front", "./assets/enemy-renders/mortar-emplacement-front.webp", 1024, 692], ["q34", "./assets/enemy-renders/mortar-emplacement-q34.webp", 1024, 764], ["side", "./assets/enemy-renders/mortar-emplacement-side.webp", 1024, 640], ["eye45", "./assets/enemy-renders/mortar-emplacement-eye45.webp", 1024, 527], ["back", "./assets/enemy-renders/mortar-emplacement-back.webp", 1024, 692]], "voteless-light": [["front", "./assets/enemy-renders/voteless-light-front.webp", 502, 1024], ["q34", "./assets/enemy-renders/voteless-light-q34.webp", 483, 1024], ["side", "./assets/enemy-renders/voteless-light-side.webp", 300, 1024], ["eye45", "./assets/enemy-renders/voteless-light-eye45.webp", 433, 1024]], "voteless-medium": [["front", "./assets/enemy-renders/voteless-medium-front.webp", 952, 1024], ["q34", "./assets/enemy-renders/voteless-medium-q34.webp", 783, 1024], ["side", "./assets/enemy-renders/voteless-medium-side.webp", 344, 1024], ["eye45", "./assets/enemy-renders/voteless-medium-eye45.webp", 741, 1024]], "voteless-heavy": [["front", "./assets/enemy-renders/voteless-heavy-front.webp", 880, 1024], ["q34", "./assets/enemy-renders/voteless-heavy-q34.webp", 696, 1024], ["side", "./assets/enemy-renders/voteless-heavy-side.webp", 393, 1024], ["eye45", "./assets/enemy-renders/voteless-heavy-eye45.webp", 664, 1024]], "vox-engine": [["front", "./assets/enemy-renders/vox-engine-front.webp", 1024, 992], ["q34", "./assets/enemy-renders/vox-engine-q34.webp", 1024, 830], ["side", "./assets/enemy-renders/vox-engine-side.webp", 1024, 716], ["eye45", "./assets/enemy-renders/vox-engine-eye45.webp", 1024, 634], ["back", "./assets/enemy-renders/vox-engine-back.webp", 1024, 992], ["bottom", "./assets/enemy-renders/vox-engine-bottom.webp", 740, 1024]], "gatekeeper": [["front", "./assets/enemy-renders/gatekeeper-front.webp", 911, 1024], ["q34", "./assets/enemy-renders/gatekeeper-q34.webp", 971, 1024], ["side", "./assets/enemy-renders/gatekeeper-side.webp", 1024, 826], ["eye45", "./assets/enemy-renders/gatekeeper-eye45.webp", 1024, 928]], "veracitor": [["front", "./assets/enemy-renders/veracitor-front.webp", 900, 1024], ["q34", "./assets/enemy-renders/veracitor-q34.webp", 1024, 958], ["side", "./assets/enemy-renders/veracitor-side.webp", 1024, 735], ["eye45", "./assets/enemy-renders/veracitor-eye45.webp", 1024, 839]], "fleshmob": [["front", "./assets/enemy-renders/fleshmob-front.webp", 825, 1024], ["q34", "./assets/enemy-renders/fleshmob-q34.webp", 885, 1024], ["side", "./assets/enemy-renders/fleshmob-side.webp", 659, 1024], ["eye45", "./assets/enemy-renders/fleshmob-eye45.webp", 815, 1024]], "factory-strider": [["front", "./assets/enemy-renders/factory-strider-front.webp", 776, 1024], ["q34", "./assets/enemy-renders/factory-strider-q34.webp", 1019, 1024], ["side", "./assets/enemy-renders/factory-strider-side.webp", 1024, 783], ["eye45", "./assets/enemy-renders/factory-strider-eye45.webp", 1024, 870], ["bottom", "./assets/enemy-renders/factory-strider-bottom.webp", 593, 1024]], "dropship": [["front", "./assets/enemy-renders/dropship-front.webp", 1024, 1001], ["q34", "./assets/enemy-renders/dropship-q34.webp", 1024, 932], ["side", "./assets/enemy-renders/dropship-side.webp", 1024, 570], ["eye45", "./assets/enemy-renders/dropship-eye45.webp", 1024, 640]], "dropship-base": [["front", "./assets/enemy-renders/dropship-base-front.webp", 1024, 499], ["q34", "./assets/enemy-renders/dropship-base-q34.webp", 1024, 650], ["side", "./assets/enemy-renders/dropship-base-side.webp", 1024, 273], ["eye45", "./assets/enemy-renders/dropship-base-eye45.webp", 1024, 298]], "war-strider": [["front", "./assets/enemy-renders/war-strider-front.webp", 846, 1024], ["q34", "./assets/enemy-renders/war-strider-q34.webp", 894, 1024], ["side", "./assets/enemy-renders/war-strider-side.webp", 892, 1024], ["eye45", "./assets/enemy-renders/war-strider-eye45.webp", 1024, 985], ["back", "./assets/enemy-renders/war-strider-back.webp", 846, 1024]], "predator-stalker": [["front", "./assets/enemy-renders/predator-stalker-front.webp", 1024, 955], ["q34", "./assets/enemy-renders/predator-stalker-q34.webp", 964, 1024], ["side", "./assets/enemy-renders/predator-stalker-side.webp", 1024, 737], ["eye45", "./assets/enemy-renders/predator-stalker-eye45.webp", 1024, 851]], "alpha-warrior": [["front", "./assets/enemy-renders/alpha-warrior-front.webp", 1024, 657], ["q34", "./assets/enemy-renders/alpha-warrior-q34.webp", 1024, 800], ["side", "./assets/enemy-renders/alpha-warrior-side.webp", 1024, 498], ["eye45", "./assets/enemy-renders/alpha-warrior-eye45.webp", 1024, 548]], "gunship": [["front", "./assets/enemy-renders/gunship-front.webp", 1024, 664], ["q34", "./assets/enemy-renders/gunship-q34.webp", 1024, 792], ["side", "./assets/enemy-renders/gunship-side.webp", 1024, 394], ["eye45", "./assets/enemy-renders/gunship-eye45.webp", 1024, 472]], "hulk-obliterator": [["front", "./assets/enemy-renders/hulk-obliterator-front.webp", 1002, 1024], ["q34", "./assets/enemy-renders/hulk-obliterator-q34.webp", 928, 1024], ["side", "./assets/enemy-renders/hulk-obliterator-side.webp", 726, 1024], ["eye45", "./assets/enemy-renders/hulk-obliterator-eye45.webp", 1024, 996], ["back", "./assets/enemy-renders/hulk-obliterator-back.webp", 1002, 1024]], "hulk-bruiser": [["front", "./assets/enemy-renders/hulk-bruiser-front.webp", 1002, 1024], ["q34", "./assets/enemy-renders/hulk-bruiser-q34.webp", 976, 1024], ["side", "./assets/enemy-renders/hulk-bruiser-side.webp", 726, 1024], ["eye45", "./assets/enemy-renders/hulk-bruiser-eye45.webp", 1024, 944], ["back", "./assets/enemy-renders/hulk-bruiser-back.webp", 1002, 1024]], "annihilator-tank": [["front", "./assets/enemy-renders/annihilator-tank-front.webp", 1024, 595], ["q34", "./assets/enemy-renders/annihilator-tank-q34.webp", 1024, 667], ["side", "./assets/enemy-renders/annihilator-tank-side.webp", 1024, 398], ["eye45", "./assets/enemy-renders/annihilator-tank-eye45.webp", 1024, 369], ["back", "./assets/enemy-renders/annihilator-tank-back.webp", 1024, 595]], "spore-charger": [["front", "./assets/enemy-renders/spore-charger-front.webp", 1024, 855], ["q34", "./assets/enemy-renders/spore-charger-q34.webp", 1024, 905], ["side", "./assets/enemy-renders/spore-charger-side.webp", 1024, 653], ["eye45", "./assets/enemy-renders/spore-charger-eye45.webp", 1024, 661]], "radical": [["front", "./assets/enemy-renders/radical-front.webp", 535, 1024], ["q34", "./assets/enemy-renders/radical-q34.webp", 588, 1024], ["side", "./assets/enemy-renders/radical-side.webp", 394, 1024], ["eye45", "./assets/enemy-renders/radical-eye45.webp", 558, 1024]], "crescent-overseer": [["front", "./assets/enemy-renders/crescent-overseer-front.webp", 469, 1024], ["q34", "./assets/enemy-renders/crescent-overseer-q34.webp", 620, 1024], ["side", "./assets/enemy-renders/crescent-overseer-side.webp", 742, 1024], ["eye45", "./assets/enemy-renders/crescent-overseer-eye45.webp", 532, 1024], ["back", "./assets/enemy-renders/crescent-overseer-back.webp", 469, 1024]], "crusher": [["front", "./assets/enemy-renders/crusher-front.webp", 635, 1024], ["q34", "./assets/enemy-renders/crusher-q34.webp", 1024, 752], ["side", "./assets/enemy-renders/crusher-side.webp", 1024, 756], ["eye45", "./assets/enemy-renders/crusher-eye45.webp", 1024, 787]], "trooper": [["front", "./assets/enemy-renders/trooper-front.webp", 429, 1024], ["q34", "./assets/enemy-renders/trooper-q34.webp", 668, 1024], ["side", "./assets/enemy-renders/trooper-side.webp", 785, 1024], ["eye45", "./assets/enemy-renders/trooper-eye45.webp", 596, 1024]], "rocket-raider": [["front", "./assets/enemy-renders/rocket-raider-front.webp", 657, 1024], ["q34", "./assets/enemy-renders/rocket-raider-q34.webp", 822, 1024], ["side", "./assets/enemy-renders/rocket-raider-side.webp", 676, 1024], ["eye45", "./assets/enemy-renders/rocket-raider-eye45.webp", 775, 1024]], "devastator": [["front", "./assets/enemy-renders/devastator-front.webp", 702, 1024], ["q34", "./assets/enemy-renders/devastator-q34.webp", 561, 1024], ["side", "./assets/enemy-renders/devastator-side.webp", 653, 1024], ["eye45", "./assets/enemy-renders/devastator-eye45.webp", 570, 1024]], "rocket-devastator": [["front", "./assets/enemy-renders/rocket-devastator-front.webp", 647, 1024], ["q34", "./assets/enemy-renders/rocket-devastator-q34.webp", 585, 1024], ["side", "./assets/enemy-renders/rocket-devastator-side.webp", 687, 1024], ["eye45", "./assets/enemy-renders/rocket-devastator-eye45.webp", 633, 1024]], "berserker": [["front", "./assets/enemy-renders/berserker-front.webp", 718, 1024], ["q34", "./assets/enemy-renders/berserker-q34.webp", 744, 1024], ["side", "./assets/enemy-renders/berserker-side.webp", 655, 1024], ["eye45", "./assets/enemy-renders/berserker-eye45.webp", 803, 1024]], "scavenger": [["front", "./assets/enemy-renders/scavenger-front.webp", 950, 1024], ["q34", "./assets/enemy-renders/scavenger-q34.webp", 1024, 893], ["side", "./assets/enemy-renders/scavenger-side.webp", 1024, 542], ["eye45", "./assets/enemy-renders/scavenger-eye45.webp", 1024, 647]], "spore-burst-scavenger": [["front", "./assets/enemy-renders/spore-burst-scavenger-front.webp", 849, 1024], ["q34", "./assets/enemy-renders/spore-burst-scavenger-q34.webp", 1024, 891], ["side", "./assets/enemy-renders/spore-burst-scavenger-side.webp", 1024, 607], ["eye45", "./assets/enemy-renders/spore-burst-scavenger-eye45.webp", 1024, 723]], "noxious-scavenger": [["front", "./assets/enemy-renders/noxious-scavenger-front.webp", 1024, 920], ["q34", "./assets/enemy-renders/noxious-scavenger-q34.webp", 1024, 904], ["side", "./assets/enemy-renders/noxious-scavenger-side.webp", 1024, 635], ["eye45", "./assets/enemy-renders/noxious-scavenger-eye45.webp", 1024, 636]], "bile-spitter": [["front", "./assets/enemy-renders/bile-spitter-front.webp", 1024, 858], ["q34", "./assets/enemy-renders/bile-spitter-q34.webp", 1024, 838], ["side", "./assets/enemy-renders/bile-spitter-side.webp", 1024, 351], ["eye45", "./assets/enemy-renders/bile-spitter-eye45.webp", 1024, 416]], "pouncer": [["front", "./assets/enemy-renders/pouncer-front.webp", 1024, 465], ["q34", "./assets/enemy-renders/pouncer-q34.webp", 1024, 778], ["side", "./assets/enemy-renders/pouncer-side.webp", 1024, 496], ["eye45", "./assets/enemy-renders/pouncer-eye45.webp", 1024, 522]], "hunter-hardened": [["front", "./assets/enemy-renders/hunter-hardened-front.webp", 1024, 666], ["q34", "./assets/enemy-renders/hunter-hardened-q34.webp", 1024, 810], ["side", "./assets/enemy-renders/hunter-hardened-side.webp", 1024, 553], ["eye45", "./assets/enemy-renders/hunter-hardened-eye45.webp", 1024, 644]], "predator-hunter": [["front", "./assets/enemy-renders/predator-hunter-front.webp", 1024, 621], ["q34", "./assets/enemy-renders/predator-hunter-q34.webp", 1024, 872], ["side", "./assets/enemy-renders/predator-hunter-side.webp", 1024, 555], ["eye45", "./assets/enemy-renders/predator-hunter-eye45.webp", 1024, 646]], "spore-burst-hunter": [["front", "./assets/enemy-renders/spore-burst-hunter-front.webp", 1024, 755], ["q34", "./assets/enemy-renders/spore-burst-hunter-q34.webp", 1024, 855], ["side", "./assets/enemy-renders/spore-burst-hunter-side.webp", 1024, 672], ["eye45", "./assets/enemy-renders/spore-burst-hunter-eye45.webp", 1024, 760]], "warrior-hardened": [["front", "./assets/enemy-renders/warrior-hardened-front.webp", 1024, 657], ["q34", "./assets/enemy-renders/warrior-hardened-q34.webp", 1024, 800], ["side", "./assets/enemy-renders/warrior-hardened-side.webp", 1024, 498], ["eye45", "./assets/enemy-renders/warrior-hardened-eye45.webp", 1024, 548]], "bile-warrior": [["front", "./assets/enemy-renders/bile-warrior-front.webp", 1024, 657], ["q34", "./assets/enemy-renders/bile-warrior-q34.webp", 1024, 800], ["side", "./assets/enemy-renders/bile-warrior-side.webp", 1024, 498], ["eye45", "./assets/enemy-renders/bile-warrior-eye45.webp", 1024, 548]], "rupture-warrior": [["front", "./assets/enemy-renders/rupture-warrior-front.webp", 1024, 693], ["q34", "./assets/enemy-renders/rupture-warrior-q34.webp", 1024, 783], ["side", "./assets/enemy-renders/rupture-warrior-side.webp", 1024, 510], ["eye45", "./assets/enemy-renders/rupture-warrior-eye45.webp", 1024, 565]], "spore-burst-warrior": [["front", "./assets/enemy-renders/spore-burst-warrior-front.webp", 1024, 844], ["q34", "./assets/enemy-renders/spore-burst-warrior-q34.webp", 1024, 847], ["side", "./assets/enemy-renders/spore-burst-warrior-side.webp", 1024, 640], ["eye45", "./assets/enemy-renders/spore-burst-warrior-eye45.webp", 1024, 704]], "hive-guard": [["front", "./assets/enemy-renders/hive-guard-front.webp", 1024, 820], ["q34", "./assets/enemy-renders/hive-guard-q34.webp", 1024, 849], ["side", "./assets/enemy-renders/hive-guard-side.webp", 1024, 603], ["eye45", "./assets/enemy-renders/hive-guard-eye45.webp", 1024, 709]], "brood-commander": [["front", "./assets/enemy-renders/brood-commander-front.webp", 1024, 708], ["q34", "./assets/enemy-renders/brood-commander-q34.webp", 1024, 799], ["side", "./assets/enemy-renders/brood-commander-side.webp", 1024, 536], ["eye45", "./assets/enemy-renders/brood-commander-eye45.webp", 1024, 589]], "alpha-commander": [["front", "./assets/enemy-renders/alpha-commander-front.webp", 1024, 791], ["q34", "./assets/enemy-renders/alpha-commander-q34.webp", 1024, 865], ["side", "./assets/enemy-renders/alpha-commander-side.webp", 1024, 590], ["eye45", "./assets/enemy-renders/alpha-commander-eye45.webp", 1024, 663]], "nursing-spewer": [["front", "./assets/enemy-renders/nursing-spewer-front.webp", 1024, 789], ["q34", "./assets/enemy-renders/nursing-spewer-q34.webp", 1024, 873], ["side", "./assets/enemy-renders/nursing-spewer-side.webp", 1024, 581], ["eye45", "./assets/enemy-renders/nursing-spewer-eye45.webp", 1024, 617]], "bile-spewer-armored": [["front", "./assets/enemy-renders/bile-spewer-armored-front.webp", 1024, 821], ["q34", "./assets/enemy-renders/bile-spewer-armored-q34.webp", 1024, 823], ["side", "./assets/enemy-renders/bile-spewer-armored-side.webp", 1024, 532], ["eye45", "./assets/enemy-renders/bile-spewer-armored-eye45.webp", 1024, 596]], "rupture-spewer": [["front", "./assets/enemy-renders/rupture-spewer-front.webp", 1024, 775], ["q34", "./assets/enemy-renders/rupture-spewer-q34.webp", 1024, 869], ["side", "./assets/enemy-renders/rupture-spewer-side.webp", 1024, 587], ["eye45", "./assets/enemy-renders/rupture-spewer-eye45.webp", 1024, 606]], "noxious-spewer": [["front", "./assets/enemy-renders/noxious-spewer-front.webp", 1024, 841], ["q34", "./assets/enemy-renders/noxious-spewer-q34.webp", 1024, 876], ["side", "./assets/enemy-renders/noxious-spewer-side.webp", 1024, 731], ["eye45", "./assets/enemy-renders/noxious-spewer-eye45.webp", 1024, 646]], "stalker": [["front", "./assets/enemy-renders/stalker-front.webp", 1024, 956], ["q34", "./assets/enemy-renders/stalker-q34.webp", 957, 1024], ["side", "./assets/enemy-renders/stalker-side.webp", 1024, 738], ["eye45", "./assets/enemy-renders/stalker-eye45.webp", 1024, 854]], "charger": [["front", "./assets/enemy-renders/charger-front.webp", 973, 1024], ["q34", "./assets/enemy-renders/charger-q34.webp", 1024, 993], ["side", "./assets/enemy-renders/charger-side.webp", 1024, 686], ["eye45", "./assets/enemy-renders/charger-eye45.webp", 1024, 801]], "behemoth": [["front", "./assets/enemy-renders/behemoth-front.webp", 1024, 910], ["q34", "./assets/enemy-renders/behemoth-q34.webp", 1024, 904], ["side", "./assets/enemy-renders/behemoth-side.webp", 1024, 674], ["eye45", "./assets/enemy-renders/behemoth-eye45.webp", 1024, 704]], "rupture-charger": [["front", "./assets/enemy-renders/rupture-charger-front.webp", 1024, 824], ["q34", "./assets/enemy-renders/rupture-charger-q34.webp", 1024, 907], ["side", "./assets/enemy-renders/rupture-charger-side.webp", 1024, 665], ["eye45", "./assets/enemy-renders/rupture-charger-eye45.webp", 1024, 660]], "impaler": [["front", "./assets/enemy-renders/impaler-front.webp", 1024, 955], ["q34", "./assets/enemy-renders/impaler-q34.webp", 1024, 904], ["side", "./assets/enemy-renders/impaler-side.webp", 1024, 665], ["eye45", "./assets/enemy-renders/impaler-eye45.webp", 1024, 754]], "shrieker": [["front", "./assets/enemy-renders/shrieker-front.webp", 767, 1024], ["q34", "./assets/enemy-renders/shrieker-q34.webp", 764, 1024], ["side", "./assets/enemy-renders/shrieker-side.webp", 574, 1024], ["eye45", "./assets/enemy-renders/shrieker-eye45.webp", 798, 1024]], "dragonroach": [["front", "./assets/enemy-renders/dragonroach-front.webp", 1024, 986], ["q34", "./assets/enemy-renders/dragonroach-q34.webp", 1024, 805], ["side", "./assets/enemy-renders/dragonroach-side.webp", 722, 1024], ["eye45", "./assets/enemy-renders/dragonroach-eye45.webp", 1024, 959]], "bile-titan": [["front", "./assets/enemy-renders/bile-titan-front.webp", 1024, 943], ["q34", "./assets/enemy-renders/bile-titan-q34.webp", 1024, 933], ["side", "./assets/enemy-renders/bile-titan-side.webp", 1024, 848], ["eye45", "./assets/enemy-renders/bile-titan-eye45.webp", 1024, 661]], "spore-burst-bile-titan": [["front", "./assets/enemy-renders/spore-burst-bile-titan-front.webp", 1024, 1012], ["q34", "./assets/enemy-renders/spore-burst-bile-titan-q34.webp", 1024, 933], ["side", "./assets/enemy-renders/spore-burst-bile-titan-side.webp", 1024, 910], ["eye45", "./assets/enemy-renders/spore-burst-bile-titan-eye45.webp", 1024, 710]], "hive-lord": [["front", "./assets/enemy-renders/hive-lord-front.webp", 510, 1024], ["q34", "./assets/enemy-renders/hive-lord-q34.webp", 467, 1024], ["side", "./assets/enemy-renders/hive-lord-side.webp", 538, 1024], ["eye45", "./assets/enemy-renders/hive-lord-eye45.webp", 446, 1024]], "jet-brigade-trooper": [["front", "./assets/enemy-renders/jet-brigade-trooper-front.webp", 479, 1024], ["q34", "./assets/enemy-renders/jet-brigade-trooper-q34.webp", 705, 1024], ["side", "./assets/enemy-renders/jet-brigade-trooper-side.webp", 891, 1024], ["eye45", "./assets/enemy-renders/jet-brigade-trooper-eye45.webp", 643, 1024]], "pyro-trooper": [["front", "./assets/enemy-renders/pyro-trooper-front.webp", 420, 1024], ["q34", "./assets/enemy-renders/pyro-trooper-q34.webp", 622, 1024], ["side", "./assets/enemy-renders/pyro-trooper-side.webp", 622, 1024], ["eye45", "./assets/enemy-renders/pyro-trooper-eye45.webp", 600, 1024]], "brawler": [["front", "./assets/enemy-renders/brawler-front.webp", 631, 1024], ["q34", "./assets/enemy-renders/brawler-q34.webp", 842, 1024], ["side", "./assets/enemy-renders/brawler-side.webp", 1018, 1024], ["eye45", "./assets/enemy-renders/brawler-eye45.webp", 766, 1024]], "commissar": [["front", "./assets/enemy-renders/commissar-front.webp", 631, 1024], ["q34", "./assets/enemy-renders/commissar-q34.webp", 668, 1024], ["side", "./assets/enemy-renders/commissar-side.webp", 785, 1024], ["eye45", "./assets/enemy-renders/commissar-eye45.webp", 609, 1024]], "jet-brigade-commissar": [["front", "./assets/enemy-renders/jet-brigade-commissar-front.webp", 479, 1024], ["q34", "./assets/enemy-renders/jet-brigade-commissar-q34.webp", 613, 1024], ["side", "./assets/enemy-renders/jet-brigade-commissar-side.webp", 658, 1024], ["eye45", "./assets/enemy-renders/jet-brigade-commissar-eye45.webp", 560, 1024]], "incendiary-rocket-raider": [["front", "./assets/enemy-renders/incendiary-rocket-raider-front.webp", 656, 1024], ["q34", "./assets/enemy-renders/incendiary-rocket-raider-q34.webp", 822, 1024], ["side", "./assets/enemy-renders/incendiary-rocket-raider-side.webp", 675, 1024], ["eye45", "./assets/enemy-renders/incendiary-rocket-raider-eye45.webp", 775, 1024]], "assault-raider": [["front", "./assets/enemy-renders/assault-raider-front.webp", 671, 1024], ["q34", "./assets/enemy-renders/assault-raider-q34.webp", 735, 1024], ["side", "./assets/enemy-renders/assault-raider-side.webp", 860, 1024], ["eye45", "./assets/enemy-renders/assault-raider-eye45.webp", 668, 1024]], "marauder": [["front", "./assets/enemy-renders/marauder-front.webp", 457, 1024], ["q34", "./assets/enemy-renders/marauder-q34.webp", 669, 1024], ["side", "./assets/enemy-renders/marauder-side.webp", 785, 1024], ["eye45", "./assets/enemy-renders/marauder-eye45.webp", 595, 1024]], "mg-raider": [["front", "./assets/enemy-renders/mg-raider-front.webp", 420, 1024], ["q34", "./assets/enemy-renders/mg-raider-q34.webp", 673, 1024], ["side", "./assets/enemy-renders/mg-raider-side.webp", 795, 1024], ["eye45", "./assets/enemy-renders/mg-raider-eye45.webp", 599, 1024]], "jet-brigade-mg-raider": [["front", "./assets/enemy-renders/jet-brigade-mg-raider-front.webp", 479, 1024], ["q34", "./assets/enemy-renders/jet-brigade-mg-raider-q34.webp", 802, 1024], ["side", "./assets/enemy-renders/jet-brigade-mg-raider-side.webp", 1023, 1024], ["eye45", "./assets/enemy-renders/jet-brigade-mg-raider-eye45.webp", 732, 1024]], "agitator": [["front", "./assets/enemy-renders/agitator-front.webp", 513, 1024], ["q34", "./assets/enemy-renders/agitator-q34.webp", 580, 1024], ["side", "./assets/enemy-renders/agitator-side.webp", 395, 1024], ["eye45", "./assets/enemy-renders/agitator-eye45.webp", 554, 1024]], "heavy-devastator": [["front", "./assets/enemy-renders/heavy-devastator-front.webp", 742, 1024], ["q34", "./assets/enemy-renders/heavy-devastator-q34.webp", 699, 1024], ["side", "./assets/enemy-renders/heavy-devastator-side.webp", 803, 1024], ["eye45", "./assets/enemy-renders/heavy-devastator-eye45.webp", 779, 1024], ["back", "./assets/enemy-renders/heavy-devastator-back.webp", 742, 1024]], "conflagration-devastator": [["front", "./assets/enemy-renders/conflagration-devastator-front.webp", 666, 1024], ["q34", "./assets/enemy-renders/conflagration-devastator-q34.webp", 692, 1024], ["side", "./assets/enemy-renders/conflagration-devastator-side.webp", 545, 1024], ["eye45", "./assets/enemy-renders/conflagration-devastator-eye45.webp", 694, 1024]], "incendiary-mg-devastator": [["front", "./assets/enemy-renders/incendiary-mg-devastator-front.webp", 742, 1024], ["q34", "./assets/enemy-renders/incendiary-mg-devastator-q34.webp", 699, 1024], ["side", "./assets/enemy-renders/incendiary-mg-devastator-side.webp", 803, 1024], ["eye45", "./assets/enemy-renders/incendiary-mg-devastator-eye45.webp", 779, 1024], ["back", "./assets/enemy-renders/incendiary-mg-devastator-back.webp", 742, 1024]], "jet-brigade-devastator": [["front", "./assets/enemy-renders/jet-brigade-devastator-front.webp", 702, 1024], ["q34", "./assets/enemy-renders/jet-brigade-devastator-q34.webp", 657, 1024], ["side", "./assets/enemy-renders/jet-brigade-devastator-side.webp", 768, 1024], ["eye45", "./assets/enemy-renders/jet-brigade-devastator-eye45.webp", 673, 1024]], "scout-strider": [["front", "./assets/enemy-renders/scout-strider-front.webp", 507, 1024], ["q34", "./assets/enemy-renders/scout-strider-q34.webp", 826, 1024], ["side", "./assets/enemy-renders/scout-strider-side.webp", 880, 1024], ["eye45", "./assets/enemy-renders/scout-strider-eye45.webp", 813, 1024], ["back", "./assets/enemy-renders/scout-strider-back.webp", 507, 1024]], "reinforced-strider": [["front", "./assets/enemy-renders/reinforced-strider-front.webp", 514, 1024], ["q34", "./assets/enemy-renders/reinforced-strider-q34.webp", 786, 1024], ["side", "./assets/enemy-renders/reinforced-strider-side.webp", 893, 1024], ["eye45", "./assets/enemy-renders/reinforced-strider-eye45.webp", 825, 1024]], "hulk": [["front", "./assets/enemy-renders/hulk-front.webp", 850, 1024], ["q34", "./assets/enemy-renders/hulk-q34.webp", 756, 1024], ["side", "./assets/enemy-renders/hulk-side.webp", 835, 1024], ["eye45", "./assets/enemy-renders/hulk-eye45.webp", 830, 1024], ["back", "./assets/enemy-renders/hulk-back.webp", 850, 1024]], "hulk-firebomber": [["front", "./assets/enemy-renders/hulk-firebomber-front.webp", 1002, 1024], ["q34", "./assets/enemy-renders/hulk-firebomber-q34.webp", 987, 1024], ["side", "./assets/enemy-renders/hulk-firebomber-side.webp", 726, 1024], ["eye45", "./assets/enemy-renders/hulk-firebomber-eye45.webp", 1024, 934], ["back", "./assets/enemy-renders/hulk-firebomber-back.webp", 1002, 1024]], "jet-brigade-hulk-scorcher": [["front", "./assets/enemy-renders/jet-brigade-hulk-scorcher-front.webp", 850, 1024], ["q34", "./assets/enemy-renders/jet-brigade-hulk-scorcher-q34.webp", 768, 1024], ["side", "./assets/enemy-renders/jet-brigade-hulk-scorcher-side.webp", 875, 1024], ["eye45", "./assets/enemy-renders/jet-brigade-hulk-scorcher-eye45.webp", 844, 1024], ["back", "./assets/enemy-renders/jet-brigade-hulk-scorcher-back.webp", 850, 1024]], "jet-brigade-hulk-bruiser": [["front", "./assets/enemy-renders/jet-brigade-hulk-bruiser-front.webp", 984, 1024], ["q34", "./assets/enemy-renders/jet-brigade-hulk-bruiser-q34.webp", 977, 1024], ["side", "./assets/enemy-renders/jet-brigade-hulk-bruiser-side.webp", 758, 1024], ["eye45", "./assets/enemy-renders/jet-brigade-hulk-bruiser-eye45.webp", 1024, 961], ["back", "./assets/enemy-renders/jet-brigade-hulk-bruiser-back.webp", 984, 1024]], "shredder-tank": [["front", "./assets/enemy-renders/shredder-tank-front.webp", 1024, 703], ["q34", "./assets/enemy-renders/shredder-tank-q34.webp", 1024, 663], ["side", "./assets/enemy-renders/shredder-tank-side.webp", 1024, 470], ["eye45", "./assets/enemy-renders/shredder-tank-eye45.webp", 1024, 436], ["back", "./assets/enemy-renders/shredder-tank-back.webp", 1024, 703]], "barrager-tank": [["front", "./assets/enemy-renders/barrager-tank-front.webp", 1024, 708], ["q34", "./assets/enemy-renders/barrager-tank-q34.webp", 1024, 756], ["side", "./assets/enemy-renders/barrager-tank-side.webp", 1024, 474], ["eye45", "./assets/enemy-renders/barrager-tank-eye45.webp", 1024, 439], ["back", "./assets/enemy-renders/barrager-tank-back.webp", 1024, 708]], "wretch": [["front", "./assets/enemy-renders/wretch-front.webp", 1024, 791], ["q34", "./assets/enemy-renders/wretch-q34.webp", 1024, 904], ["side", "./assets/enemy-renders/wretch-side.webp", 1024, 567], ["eye45", "./assets/enemy-renders/wretch-eye45.webp", 1024, 631]], "overseer": [["front", "./assets/enemy-renders/overseer-front.webp", 487, 1024], ["q34", "./assets/enemy-renders/overseer-q34.webp", 1024, 997], ["side", "./assets/enemy-renders/overseer-side.webp", 1024, 799], ["eye45", "./assets/enemy-renders/overseer-eye45.webp", 955, 1024]], "elevated-overseer": [["front", "./assets/enemy-renders/elevated-overseer-front.webp", 509, 1024], ["q34", "./assets/enemy-renders/elevated-overseer-q34.webp", 746, 1024], ["side", "./assets/enemy-renders/elevated-overseer-side.webp", 941, 1024], ["eye45", "./assets/enemy-renders/elevated-overseer-eye45.webp", 677, 1024], ["back", "./assets/enemy-renders/elevated-overseer-back.webp", 509, 1024]], "watcher": [["front", "./assets/enemy-renders/watcher-front.webp", 695, 1024], ["q34", "./assets/enemy-renders/watcher-q34.webp", 1024, 940], ["side", "./assets/enemy-renders/watcher-side.webp", 1024, 731], ["eye45", "./assets/enemy-renders/watcher-eye45.webp", 1024, 898]], "obtruder": [["front", "./assets/enemy-renders/obtruder-front.webp", 928, 1024], ["q34", "./assets/enemy-renders/obtruder-q34.webp", 832, 1024], ["side", "./assets/enemy-renders/obtruder-side.webp", 749, 1024], ["eye45", "./assets/enemy-renders/obtruder-eye45.webp", 707, 1024]], "harvester": [["front", "./assets/enemy-renders/harvester-front.webp", 478, 1024], ["q34", "./assets/enemy-renders/harvester-q34.webp", 533, 1024], ["side", "./assets/enemy-renders/harvester-side.webp", 548, 1024], ["eye45", "./assets/enemy-renders/harvester-eye45.webp", 538, 1024]], "stingray": [["front", "./assets/enemy-renders/stingray-front.webp", 1024, 413], ["q34", "./assets/enemy-renders/stingray-q34.webp", 1024, 689], ["side", "./assets/enemy-renders/stingray-side.webp", 1024, 349], ["eye45", "./assets/enemy-renders/stingray-eye45.webp", 1024, 333]], "warp-ship": [["front", "./assets/enemy-renders/warp-ship-front.webp", 1024, 379], ["q34", "./assets/enemy-renders/warp-ship-q34.webp", 1024, 643], ["side", "./assets/enemy-renders/warp-ship-side.webp", 1024, 267], ["eye45", "./assets/enemy-renders/warp-ship-eye45.webp", 1024, 327]], "leviathan": [["front", "./assets/enemy-renders/leviathan-front.webp", 1024, 275], ["q34", "./assets/enemy-renders/leviathan-q34.webp", 1024, 547], ["side", "./assets/enemy-renders/leviathan-side.webp", 1024, 132], ["eye45", "./assets/enemy-renders/leviathan-eye45.webp", 1024, 171]], "cyborg-hound": [["front", "./assets/enemy-renders/cyborg-hound-front.webp", 815, 1024], ["q34", "./assets/enemy-renders/cyborg-hound-q34.webp", 1024, 873], ["side", "./assets/enemy-renders/cyborg-hound-side.webp", 1024, 668], ["eye45", "./assets/enemy-renders/cyborg-hound-eye45.webp", 1024, 773]], "autonomous-strafer": [["front", "./assets/enemy-renders/autonomous-strafer-front.webp", 1024, 262], ["q34", "./assets/enemy-renders/autonomous-strafer-q34.webp", 1024, 603], ["side", "./assets/enemy-renders/autonomous-strafer-side.webp", 1024, 263], ["eye45", "./assets/enemy-renders/autonomous-strafer-eye45.webp", 1024, 256]]};
 // The large view's further models (model 2...), each [[view, file, width, height], ...] as above.
 export const renderMoreModels = {"stalker": [[["front", "./assets/enemy-renders/stalker-model2-front.webp", 1024, 959], ["q34", "./assets/enemy-renders/stalker-model2-q34.webp", 958, 1024], ["side", "./assets/enemy-renders/stalker-model2-side.webp", 1024, 738], ["eye45", "./assets/enemy-renders/stalker-model2-eye45.webp", 1024, 856]]], "watcher": [[["front", "./assets/enemy-renders/watcher-model2-front.webp", 695, 1024], ["q34", "./assets/enemy-renders/watcher-model2-q34.webp", 1024, 973], ["side", "./assets/enemy-renders/watcher-model2-side.webp", 1024, 720], ["eye45", "./assets/enemy-renders/watcher-model2-eye45.webp", 1024, 885]]], "agitator": [[["front", "./assets/enemy-renders/agitator-model2-front.webp", 520, 1024], ["q34", "./assets/enemy-renders/agitator-model2-q34.webp", 591, 1024], ["side", "./assets/enemy-renders/agitator-model2-side.webp", 400, 1024], ["eye45", "./assets/enemy-renders/agitator-model2-eye45.webp", 560, 1024]]], "crusher": [[["front", "./assets/enemy-renders/crusher-model2-front.webp", 651, 1024], ["q34", "./assets/enemy-renders/crusher-model2-q34.webp", 1024, 752], ["side", "./assets/enemy-renders/crusher-model2-side.webp", 1024, 737], ["eye45", "./assets/enemy-renders/crusher-model2-eye45.webp", 1024, 767]]], "overseer": [[["front", "./assets/enemy-renders/overseer-model2-front.webp", 761, 1024], ["q34", "./assets/enemy-renders/overseer-model2-q34.webp", 785, 1024], ["side", "./assets/enemy-renders/overseer-model2-side.webp", 641, 1024], ["eye45", "./assets/enemy-renders/overseer-model2-eye45.webp", 826, 1024]]], "harvester": [[["front", "./assets/enemy-renders/harvester-model2-front.webp", 1007, 1024], ["q34", "./assets/enemy-renders/harvester-model2-q34.webp", 1017, 1024], ["side", "./assets/enemy-renders/harvester-model2-side.webp", 1011, 1024], ["eye45", "./assets/enemy-renders/harvester-model2-eye45.webp", 1010, 1024]]], "veracitor": [[["front", "./assets/enemy-renders/veracitor-model2-front.webp", 900, 1024], ["q34", "./assets/enemy-renders/veracitor-model2-q34.webp", 1024, 959], ["side", "./assets/enemy-renders/veracitor-model2-side.webp", 1024, 735], ["eye45", "./assets/enemy-renders/veracitor-model2-eye45.webp", 1024, 839]]], "gatekeeper": [[["front", "./assets/enemy-renders/gatekeeper-model2-front.webp", 911, 1024], ["q34", "./assets/enemy-renders/gatekeeper-model2-q34.webp", 971, 1024], ["side", "./assets/enemy-renders/gatekeeper-model2-side.webp", 1024, 826], ["eye45", "./assets/enemy-renders/gatekeeper-model2-eye45.webp", 1024, 928]]], "warp-ship": [[["front", "./assets/enemy-renders/warp-ship-model2-front.webp", 1024, 374], ["q34", "./assets/enemy-renders/warp-ship-model2-q34.webp", 1024, 648], ["side", "./assets/enemy-renders/warp-ship-model2-side.webp", 1024, 257], ["eye45", "./assets/enemy-renders/warp-ship-model2-eye45.webp", 1024, 315]]], "wretch": [[["front", "./assets/enemy-renders/wretch-model2-front.webp", 717, 1024], ["q34", "./assets/enemy-renders/wretch-model2-q34.webp", 754, 1024], ["side", "./assets/enemy-renders/wretch-model2-side.webp", 748, 1024], ["eye45", "./assets/enemy-renders/wretch-model2-eye45.webp", 773, 1024]]], "impaler": [[["front", "./assets/enemy-renders/impaler-model2-front.webp", 933, 897], ["q34", "./assets/enemy-renders/impaler-model2-q34.webp", 1024, 855], ["side", "./assets/enemy-renders/impaler-model2-side.webp", 1024, 800], ["eye45", "./assets/enemy-renders/impaler-model2-eye45.webp", 1024, 728]]], "bile-spewer-armored": [[["front", "./assets/enemy-renders/bile-spewer-armored-model2-front.webp", 1024, 793], ["q34", "./assets/enemy-renders/bile-spewer-armored-model2-q34.webp", 1024, 813], ["side", "./assets/enemy-renders/bile-spewer-armored-model2-side.webp", 1024, 517], ["eye45", "./assets/enemy-renders/bile-spewer-armored-model2-eye45.webp", 1024, 576]]]};

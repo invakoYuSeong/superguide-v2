@@ -11,7 +11,8 @@ import { personalProfiles } from '../dist/data/personal-profiles.js';
 import { blastAt, distanceTo, impactPoint, shapePoints } from '../dist/core/blast-zones.js';
 import { solveMatchup } from '../dist/core/combat.js';
 import { passLines } from '../dist/data/pass-through.js';
-import { aimedPoint, passesThrough, passThroughShots, roundAlong, shotsAlong, shotThrough } from '../dist/core/pass-through.js';
+import { projectileBallistics } from '../dist/data/ballistics.js';
+import { aimedPoint, landing, passesThrough, passThroughShots, roundAlong, shotsAlong, shotThrough } from '../dist/core/pass-through.js';
 
 let checks = 0;
 const check = (value, message) => { checks++; assert.ok(value, message); };
@@ -71,7 +72,7 @@ checks += 13;
 // The matchup simulation: a round aimed at a Charger's rear from behind goes on into the flesh inside and takes the
 // rounds 'Passing through' gives, at every distance; fewer only where the line meets a further part.
 const simulate = (id, mode, distance, p) => {
-  const attack = { standard: mode.standard, durable: mode.durable, ap: mode.ap, record: mode.record, propelled: mode.propelled, explosions: [] };
+  const attack = { standard: mode.standard, durable: mode.durable, ap: mode.ap, record: mode.record, explosions: [] };
   return { one: blastAt(blastZones[id], attack, p, { distance }), all: blastAt(blastZones[id], attack, p, { distance, behind: shotThrough(blastZones[id], mode, distance, p).behind }) };
 };
 for (const [id, { butt }] of Object.entries(passLines)) for (const { id: weapon, mode } of modes) for (const distance of [0, 25, 50, 100]) {
@@ -84,5 +85,17 @@ for (const [id, { butt }] of Object.entries(passLines)) for (const { id: weapon,
 for (const [id, enemy] of Object.entries(blastZones)) for (const zone of enemy.zones) for (const weapon of ['anti-materiel', 'railgun', 'stalwart']) {
   const mode = weaponProfiles[weapon].modes[0], { one, all } = simulate(id, mode, 25, aimedPoint(enemy, zone, 25) ?? impactPoint(enemy, zone));
   check((all.kill?.hits ?? 999) <= (one.kill?.hits ?? 999) && all.mainTotal >= one.mainTotal && all.passed.every(h => Number.isFinite(h.damage) && h.damage >= 0 && h.at >= 0 && h.zone !== all.strike.zone), `${id}/${zone.id} ${weapon}: passing through`);
+}
+// How a round lands, for the 3D view: the Helldiver on the impact's side, a flat round level, a lobbed one from above,
+// no way in for what has no flight record or does not get there, and a spot behind another part told as such.
+{
+  const charger = blastZones.charger, at = name => impactPoint(charger, charger.zones.find(z => z.id === name)), round = record => projectileBallistics[record];
+  const rear = at('body_rear'), flat = landing(charger, round('APW-1_P'), 50, rear), lob = landing(charger, round('GL-21_P'), 100, rear);
+  check(flat.side[1] < -0.9 && flat.dir[1] > 0.9 && !flat.blocked, 'a shot at the rear comes from behind');
+  check(Math.abs(flat.fall) < 5 && lob.fall > 30 && lob.dir[2] < -0.5, 'flat and lobbed rounds');
+  check(Math.abs(Math.hypot(...lob.dir) - 1) < 1e-9 && Math.abs(Math.hypot(...lob.side) - 1) < 1e-9, 'unit directions');
+  check(landing(charger, null, 50, rear).dir === undefined && landing(charger, round('GP-20_P'), 100, rear).dir === undefined, 'no flight, no way in');
+  const plate = blastZones.behemoth.zones.find(z => z.name === '후방 장갑판');
+  check(landing(blastZones.behemoth, round('GR-8_P'), 25, impactPoint(blastZones.behemoth, plate)).blocked, "the Behemoth's rear plate is behind its rear from there");
 }
 console.log(`PASS ${checks} pass-through checks (${modes.length} weapon modes, ${Object.keys(passLines).length} enemies)`);

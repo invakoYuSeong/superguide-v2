@@ -7,6 +7,7 @@
 //   #/gear?tab=modules&u=<module>   now opens the stratagem view's ship module tab (#/arsenal?tab=modules, user request 2026-11-26)
 import { personalWeapons } from '../../data/personal-weapons.js';
 import { throwableStats } from '../../data/game-catalog.js';
+import { THROWS } from '../../core/reach.js';
 import { personalProfiles } from '../../data/personal-profiles.js';
 import { weaponImages } from '../../data/weapon-images.js';
 import { attachmentParts, weaponAttachments } from '../../data/weapon-attachments.js';
@@ -155,6 +156,8 @@ function traitChips(w, { detail = false } = {}) {
   // Weapons of the explosive type already say so with their type badge, so only the others get this one.
   if (w.category !== 'throwable' && w.type !== 'explosives' && w.splash > 0) list.push(chip('element', L('폭발성', 'Explosive'), { tone: '' }));
   if (w.heatCapacity?.raw) list.push(chip('trait', L('과열식', 'Heat-based')));
+  // The Lasgun has no heat sinks to change and the Blitzer no magazine; only their details say so (user request 2026-12-17).
+  if (detail && (w.id === 'lasgun' || w.id === 'blitzer')) list.push(chip('trait', L('재장전 없음', 'No reload')));
   if (w.pellets > 1) list.push(chip('trait', L('산탄', 'Pellets')));
   list.push(lowErgonomicsChip(gameErgonomics(`gear/${w.id}`) ?? w.ergonomics));
   // Selectable firing modes only: variants are damage components (an impact
@@ -316,9 +319,10 @@ function detailRows(w) {
   else if (w.radius != null && kind === 'arc') add(L('아크 범위', 'Arc reach'), num(w.radius), 'm');
   else if (w.radius != null) add(L('폭발 반경', 'Blast radius'), num(w.radius), 'm', L('외곽', 'Outer'));
   extra('reach');
-  // A throwable's farthest throw and, where it has one, its arming delay (game files, user request 2026-12-03).
+  // A throwable's farthest throw (core/reach.js; none for the grenades that fly on by themselves) and, where it has one,
+  // its arming delay (game files, user request 2026-12-03).
   const thrown = throwableStats[w.id];
-  if (thrown) add(L('최대 투척 거리', 'Farthest throw'), num(thrown.reach), 'm', L('조준해 던질 때 · 방어구 패시브 적용 전', 'aimed throw · before armor passives'));
+  if (w.category === 'throwable' && THROWS[w.id]) add(L('최대 투척 거리', 'Farthest throw'), num(THROWS[w.id]), 'm', L('서서 높이 던질 때 · 방어구 패시브 적용 전', 'thrown high while standing · before armor passives'));
   if (thrown?.arming) add(L('무장 지연', 'Arming delay'), num(thrown.arming), L('초', 's'), L('던진 뒤 터질 수 있게 될 때까지', 'after the throw, before it can go off'));
   // The deployed shield of the Shield grenade (wiki datamine table).
   if (w.shield) {

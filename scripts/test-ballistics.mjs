@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { ballisticsOutput } from './build-ballistics.mjs';
 import { projectileBallistics } from '../dist/data/ballistics.js';
-import { dragOf, falloffAt, falloffThrough, distanceAt, trajectory, ballisticsOf, speedAt, timeAt, arcAt, farthestArc, GAME_GRAVITY, MUZZLE_HEIGHT } from '../dist/core/ballistics.js';
+import { dragOf, falloffAt, falloffThrough, distanceAt, trajectory, ballisticsOf, speedAt, timeAt, arcAt, arcTo, farthestArc, GAME_GRAVITY, MUZZLE_HEIGHT } from '../dist/core/ballistics.js';
 import { num } from '../dist/core/explain.js';
 import { hitDamage, solveMatchup, passCost, apAfterPass } from '../dist/core/combat.js';
 import { compareAttacks } from '../dist/core/compare.js';
@@ -90,10 +90,15 @@ for (const [record, b] of Object.entries(projectileBallistics)) {
 }
 notice(JSON.stringify(['AR-23_P', 'GP-20_P', 'GL-21_P', 'G-7_P', 'EAT-700_P1'].map(rangeOf)) === '[200,50,100,25,10]', 'ballistics: chart ranges of the Liberator, Ultimatum, Grenade Launcher, Pineapple fragments and napalm bomblets changed');
 notice(JSON.stringify([rangeOf('PLAS-45_P'), rowsOf('PLAS-45_P').at(-1), rangeOf('R-36_P'), rowsOf('R-36_P').at(-1)]) === '[150,148,180,180]', 'ballistics: the Epoch and Eruptor flight ends changed');
-// The Missile Pistol's missile speeds up in flight, so it shows the wiki's range facts instead of the flight charts.
+// The Missile Pistol's and the Commando's missiles speed up in flight, so they show that instead of the flight charts.
 {
   const missile = String(ballisticsBlock([{ record: 'P-33_P' }], true));
-  check(!missile.includes('ballistic-chart') && missile.includes('197') && missile.includes('100'), 'Missile Pistol: wiki range facts, no flight charts');
+  check(!missile.includes('ballistic-chart') && missile.includes('197') && missile.includes('100'), 'Missile Pistol: its range, no flight charts');
+  const commando = String(ballisticsBlock([{ record: 'MLS-4X_P' }], true));
+  check(!commando.includes('ballistic-chart') && commando.includes('49~63') && commando.includes('120') && !commando.includes('undefined'), 'Commando: its speeds, no flight charts');
+  // The Breacher's round as it flies in the game: 100 m/s kept all the way, so no falloff, and 7 s of flight.
+  const breacher = projectileBallistics['P-34_P'];
+  check(breacher.velocity === 100 && dragOf(breacher) === 0 && breacher.lifetime === 7 && falloffAt(breacher, 200) === 1, 'Breacher: its flight in the game');
 }
 
 // Short-lived projectiles ending on an odd metre keep their final point on chart curves.
@@ -116,10 +121,10 @@ check(far.direct === Math.floor(90 * falloffAt(projectileBallistics['AR-23_P'], 
 check(far.explosion === 100, 'explosions do not fall off with range');
 check(hitDamage({ ...shot, record: undefined }, part, part, { distance: 100 }).direct === 90, 'no record, no falloff');
 
-// A rocket-propelled shot (the Leveller) keeps its damage over range although its record has drag.
+// The Leveller's rocket slows down by its record's drag, its direct hit with it: 682 of 1,000 in the
+// game at 100.6 m and 2.9 m down, where the straight path here, without the speed the fall adds, gives 659.
 const leveller = weaponProfiles.leveller.modes[0];
-check(leveller.propelled && dragOf(ballisticsOf(leveller)) > 0, 'the Leveller record has drag but is marked propelled');
-check(hitDamage(leveller, part, part, { distance: 150 }).direct === leveller.standard, 'the Leveller does not fall off with range');
+near(leveller.standard * falloffAt(ballisticsOf(leveller), 100.6), 682, 682 * 0.04, 'the Leveller falls off with range');
 
 // Every record a combat mode names is in the table; fragments never carry one.
 const modes = [...Object.values(personalProfiles), ...Object.values(weaponProfiles)].flatMap(profile => profile.modes);
@@ -152,6 +157,13 @@ const linked = modes.filter(mode => mode.record).length;
   const grenade = farthestArc(projectileBallistics['GL-21_P']);
   check(grenade.deg === 30 && Math.round(grenade.range) === 111, `40 mm grenade farthest at 30 degrees, 111 m (${grenade.deg}, ${grenade.range})`);
   check(arcAt(projectileBallistics['R-36_P'], 30) === null, 'the Eruptor round ends in the air');
+  // The shot that passes a height at a distance: level ground as arcAt lands, as steep down as up without drag, straight
+  // without gravity, none past the farthest range.
+  const to = arcTo(plain, 100, 0);
+  near(arcAt(plain, to.angle).range, 100, 0.5, 'arcTo lands at 100 m');
+  near(to.fall, to.angle, 0.2, 'no drag: it comes down as steeply as it went up');
+  check(arcTo(projectileBallistics['GL-21_P'], 100, 0).fall > 2 * arcTo(projectileBallistics['GL-21_P'], 100, 0).angle && arcTo(projectileBallistics['GL-21_P'], 150, 0) === null, 'a 40 mm grenade comes down steeper than it went up, and not at 150 m');
+  near(arcTo({ ...plain, gravity: 0 }, 10, 10).fall, -45, 1e-9, 'no gravity: straight up the line');
   // The standing weapon height is the trigger hand of the aiming pose (2026-12-16); from it the shot lands
   // farther than back at muzzle height.
   const sheet = JSON.parse(await readFile(new URL('../db/source/game_sheets/system.json', import.meta.url), 'utf8')).헬다이버_조작.관절_높이_m;

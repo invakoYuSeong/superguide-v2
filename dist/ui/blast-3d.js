@@ -1,7 +1,8 @@
 // 3D view of the blast placement simulation (blast-sim.js; user request 2026-11-30, after hd2armorinspector.com's
 // viewer, with three.js kept in dist/vendor/three, MIT). It draws the game's part collision shapes (capsules, spheres,
 // convex hulls; the site has no enemy meshes), each site part in its own colour, the blast's inner and outer spheres,
-// a line to each part it reaches, and a Helldiver for scale (the game model, below). Drag to turn, wheel to zoom,
+// a line to each part it reaches, the round's way in, and a Helldiver on that side, close by, for scale (the game model,
+// below). Drag to turn, wheel to zoom,
 // pointer over a part to name it, click a surface to set the blast there. Game axes: x right, y front, z up; three.js
 // is y up, so a game point (x, y, z) is drawn at (x, z, -y). Loaded only when the simulation opens.
 // Where the site has the enemy's 3D model (enemy.model: assets/enemy-models, the game's own mesh cut to 20,000
@@ -107,18 +108,29 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
   }
   const box = new THREE.Box3().setFromObject(scene), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
   const reach = Math.max(size.x, size.y, size.z);
-  // The Helldiver a metre off the enemy's front right, for scale (out of the camera's way), facing the head (a zone
-  // named so that kills when destroyed, as the simulation's start; user request 2026-11-30), else the enemy's middle.
-  // The model faces -z, so it turns half a turn more.
-  const headZone = enemy.zones.find(z => z.fatal && /head/i.test(`${z.id} ${z.part ?? ''}`));
-  const headBox = new THREE.Box3();
-  for (const m of zoneMeshes) if (enemy.zones[m.userData.zone] === headZone) headBox.expandByObject(m);
-  const look = headBox.isEmpty() ? mid : headBox.getCenter(new THREE.Vector3());
-  loadHelldiver().then(diver => {
-    diver.position.set(box.max.x + 1, 0, box.min.z + 0.5);
-    diver.rotation.y = Math.atan2(look.x - diver.position.x, look.z - diver.position.z) + Math.PI;
-    scene.add(diver); render();
+  // The Helldiver on the side the attack comes from, a metre off the enemy, facing the impact (user request 2026-12-16;
+  // the real distance is told under the view). The model faces -z, so it turns half a turn more.
+  let diver = null;
+  const diverMaterials = new Set();
+  loadHelldiver().then(model => {
+    diver = model;
+    diver.traverse(o => { if (o.isMesh) diverMaterials.add(o.material); });
+    scene.add(diver);
+    if (last) view.update(...last);
   }).catch(error => console.warn('Helldiver model', error));
+  const placeDiver = (side, at) => {
+    const dx = side[0], dz = -side[1];
+    const out = Math.min(...[[dx, size.x], [dz, size.z]].map(([v, s]) => (Math.abs(v) < 1e-6 ? Infinity : s / 2 / Math.abs(v)))) + 1;
+    diver.position.set(mid.x + dx * out, 0, mid.z + dz * out);
+    diver.rotation.y = Math.atan2(at.x - diver.position.x, at.z - diver.position.z) + Math.PI;
+  };
+  // Faint while it stands between the camera and the impact or the enemy's middle.
+  const fadeDiver = () => {
+    if (!diver || !last) return;
+    const p = last[1], body = new THREE.Vector3(diver.position.x, 1, diver.position.z), near = new THREE.Vector3();
+    const inWay = [toThree([p.x, p.y, p.z]), mid].some(to => new THREE.Line3(camera.position, to).closestPointToPoint(body, true, near).distanceTo(body) < 0.6);
+    for (const m of diverMaterials) if (m.transparent !== inWay) { m.transparent = inWay; m.opacity = inWay ? 0.3 : 1; m.needsUpdate = true; }
+  };
   // Ground: a shadow catcher and a 1 m grid.
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: 0.28 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
@@ -137,17 +149,24 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
   const centre = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 10), new THREE.MeshBasicMaterial({ color: accent }));
   const rays = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: accent }));
   scene.add(inner, outer, outerWire, centre, rays);
+  // The round's way in: an arrow that ends at the impact, pointing as it flies there.
+  const shotColor = getComputedStyle(host).getPropertyValue('--accent').trim() || '#f5c518', shotLength = Math.min(6, Math.max(1.2, reach * 0.5)), thick = shotLength * 0.009;
+  const shot = new THREE.Group(), shotMaterial = new THREE.MeshBasicMaterial({ color: shotColor });
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(thick, thick, shotLength, 8), shotMaterial), tip = new THREE.Mesh(new THREE.ConeGeometry(thick * 4, thick * 12, 14), shotMaterial);
+  shaft.position.y = -shotLength / 2 - thick * 12; tip.position.y = -thick * 6;
+  shot.add(shaft, tip); shot.visible = false; scene.add(shot);
 
-  // From the front left, a little above, far enough to see the whole enemy and the Helldiver.
-  camera.position.set(mid.x - reach * 1.0, mid.y + reach * 0.75, mid.z - reach * 1.25);
+  // From the front left, a little above, far enough to see the whole enemy and the Helldiver (a small enemy from farther).
+  const view0 = Math.max(reach, 3.4);
+  camera.position.set(mid.x - view0 * 1.0, mid.y + view0 * 0.75, mid.z - view0 * 1.25);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.copy(mid); controls.enableDamping = false; controls.maxPolarAngle = Math.PI * 0.495;
-  controls.minDistance = 1; controls.maxDistance = reach * 6;
+  controls.minDistance = 1; controls.maxDistance = view0 * 6;
   controls.update();
 
   let frame = 0;
   const render = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => renderer.render(scene, camera)); };
-  controls.addEventListener('change', render);
+  controls.addEventListener('change', () => { fadeDiver(); render(); });
   const resize = () => {
     const w = host.clientWidth, h = Math.max(260, Math.min(480, Math.round(w * 0.6)));
     if (!w) return;
@@ -234,8 +253,12 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
       }
       const pts = [];
       for (const r of res.rows) if (r.factor > 0 && r.pt) pts.push(at.x, at.y, at.z, ...toThree(r.pt).toArray());
-      if (res.path) pts.push(...res.path.flatMap(q => toThree(q).toArray()));
+      if (res.path) pts.push(at.x, at.y, at.z, ...toThree(res.path[1]).toArray()); // past the impact; the arrow shows the way in
       rays.geometry.dispose(); rays.geometry = new THREE.BufferGeometry(); rays.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+      const { side, dir, blocked } = res.landing;
+      shot.visible = Boolean(dir) && !blocked;
+      if (shot.visible) { shot.position.copy(at); shot.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), toThree(dir)); }
+      if (diver) { placeDiver(side, at); fadeDiver(); }
       render();
     },
     dispose() { cancelAnimationFrame(frame); resizer.disconnect(); controls.dispose(); disposeScene(scene); renderer.dispose(); renderer.domElement.remove(); },

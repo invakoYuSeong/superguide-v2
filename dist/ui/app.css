@@ -185,7 +185,8 @@ kbd { font: 600 11px/1 var(--mono); padding: 3px 5px; border: 1px solid var(--li
 .wb-latest { position: relative; margin-bottom: 36px; }
 /* Full-width cover strip, cropped top/bottom; centred a little high so the art and logo stay in view.
    No stat cells under it (user decision). */
-.wb-latest-image { all: unset; display: block; cursor: pointer; overflow: hidden; background: var(--field);
+/* A button shrinks to its content, so without a width the cover had no room until it had loaded. */
+.wb-latest-image { all: unset; display: block; width: 100%; cursor: pointer; overflow: hidden; background: var(--field);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%); }
 .wb-latest-flag { position: absolute; left: 0; top: 18px; display: flex; align-items: center; gap: 6px; padding: 9px 18px 9px 16px; pointer-events: none;
   background: var(--accent); color: var(--accent-ink); font: 700 14px/1 var(--cond); letter-spacing: .14em; text-transform: uppercase;
@@ -366,6 +367,8 @@ main[aria-busy] { opacity: .5; transition: opacity .2s .15s; }
 .page-head p { color: var(--text-2); margin-top: 4px; }
 .eyebrow { font: 600 13px/1 var(--cond); letter-spacing: .16em; text-transform: uppercase; color: var(--accent-text); display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .eyebrow::before { content: ''; width: 18px; height: 3px; background: var(--accent); }
+/* Until the first view is in, the footer waits below the screen instead of jumping down (2026-12-17). */
+#view:empty { min-height: calc(100vh / var(--zoom)); }
 .footer { max-width: var(--page); margin: 0 auto; width: 100%; padding: 22px 20px 40px; border-top: 1px solid var(--line); color: var(--text-3); font-size: 13px; display: grid; gap: 4px; }
 .footer a { color: var(--text-2); }
 
@@ -817,6 +820,7 @@ model-3d:not(:defined), model-3d:empty { display: block; min-height: 300px; } /*
 .model-3d-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; }
 .model-3d-host { background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; min-height: 260px; touch-action: none; cursor: grab; }
 .model-3d-host canvas { display: block; }
+.blast-sim-shooter { margin: 0; font-size: 12.5px; color: var(--text-2); }
 .blast-sim-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--text-2); }
 .blast-sim-legend li { display: flex; align-items: center; gap: 6px; }
 .blast-sim-legend i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line-strong); }
@@ -1940,6 +1944,9 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 /* Off-screen card skipping: avoids painting drop-shadow filters and layout outside the viewport. */
 .wb-grid > .card { content-visibility: auto; contain-intrinsic-block-size: auto 340px; }
 .gear-grid > .card { content-visibility: auto; contain-intrinsic-block-size: auto 250px; }
+/* The clip margin keeps the outline of a marked tile (f=) at the page's edge. */
+.ss-page { content-visibility: auto; contain-intrinsic-block-size: auto 390px; overflow-clip-margin: 6px; }
+@container page (max-width: 560px) { .ss-page { contain-intrinsic-block-size: auto 233px; } }
 /* The compare controls are only 30px tall. Using an estimated height for
    rows above them can move a focused button under the pointer mid-scroll. */
 #arsenal-grid > .card { contain: layout paint style; }

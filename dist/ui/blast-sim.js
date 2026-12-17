@@ -11,7 +11,8 @@
 // lands, the part it hits and how many rounds there kill; the blast's spheres, table and notes are left out.
 import { blastZones } from '../data/blast-zones.js';
 import { blastAt, boundsOf, impactPoint, maxPartsOf, shapePoints, startPoint, touching } from '../core/blast-zones.js';
-import { aimedPoint, shotThrough } from '../core/pass-through.js';
+import { aimedPoint, landing, shotThrough } from '../core/pass-through.js';
+import { ballisticsOf } from '../core/ballistics.js';
 import { L, T, lang } from '../core/i18n.js';
 
 // One colour per site part in the 3D view and its legend (blast-3d.js); pieces of a part share it.
@@ -69,11 +70,13 @@ class BlastSim extends Base {
     // direct.through: the round goes on through what it hits (enemy.js, core/pass-through.js passesThrough).
     this.round = direct?.through ? direct : null;
     this.distance = Number(this.dataset.distance) || 0;
+    this.range = Number(this.dataset.range) || 0;
+    this.flight = ballisticsOf({ record: this.dataset.flight });
     if (!this.enemy || !(blasts.length || direct)) { this.textContent = L('이 적이나 공격에는 착탄 위치 계산 자료가 없습니다.', 'No impact position data for this enemy or attack.'); return; }
     this.built = true;
     this.focus = null;
     const shot = this.shot = !blasts.length; // a round with no blast: its direct hit alone
-    this.attack = { standard: direct?.standard || 0, durable: direct?.durable || 0, ap: direct?.ap || 0, record: direct?.record, propelled: direct?.propelled, explosions: blasts };
+    this.attack = { standard: direct?.standard || 0, durable: direct?.durable || 0, ap: direct?.ap || 0, record: direct?.record, explosions: blasts };
     this.outer = Math.max(0, ...blasts.map(b => b.radius || 0));
     this.inner = Math.max(0, ...blasts.map(b => b.innerRadius || 0));
     this.p = points.get(this.dataset.enemy) ?? startPoint(this.enemy);
@@ -84,6 +87,7 @@ class BlastSim extends Base {
       </div>
       <div class="blast-sim-3d"><figure><figcaption>${L('3D 보기 · 좌클릭 드래그로 회전, 우클릭 드래그로 이동, 휠로 확대, 클릭하면 그 자리에 적중', 'In 3D · left-drag to rotate, right-drag to pan, wheel to zoom, click to hit that spot')}
           <label class="blast-sim-shapes" hidden><input type="checkbox" data-shapes> ${L('부위 충돌 모양 겹쳐 보기', 'Show the part collision shapes')}</label></figcaption><div class="blast-sim-3d-host" data-3d></div></figure>
+        <p class="blast-sim-shooter"></p>
         <ul class="blast-sim-legend">${this.legend()}</ul></div>
       ${SHAPE_ISSUES[this.dataset.enemy] ? `<p class="callout warn blast-sim-issue">${SHAPE_ISSUES[this.dataset.enemy]}</p>` : ''}
       <div class="blast-sim-views">${VIEWS.map(v => `<figure><figcaption>${v.caption()}</figcaption><svg data-view="${v.key}" role="img" aria-label="${v.label()}"></svg></figure>`).join('')}</div>
@@ -167,7 +171,7 @@ class BlastSim extends Base {
     const item = (color, text) => `<li><i style="background:${color}"></i>${esc(text)}</li>`;
     return [...names.map((n, i) => item(PART_COLORS[i % PART_COLORS.length], T(n))),
       ...(this.enemy.zones.some(z => !z.name) ? [item('#8a949e', L('이름 없는 부위', 'Unnamed part'))] : []),
-      item('#b9c1c9', L('몸체', 'Body')), item('#3d4248', L('헬다이버', 'Helldiver'))].join('');
+      item('#b9c1c9', L('몸체', 'Body')), item('#3d4248', L('헬다이버', 'Helldiver')), ...(this.flight ? [item('var(--accent)', L('탄이 날아온 방향', 'Where the round comes from'))] : [])].join('');
   }
 
   move(p, fromList = false) {
@@ -182,6 +186,16 @@ class BlastSim extends Base {
     this.focus = z;
     for (const el of this.querySelectorAll('[data-z]')) el.classList.toggle('focus', z != null && el.dataset.z === z);
     if (this.res) this.view3d?.update(this.res, this.p, this.inner, this.outer, z);
+  }
+
+  // Under the 3D view: where the Helldiver stands and how the round comes in (user request 2026-12-16).
+  shooterText({ dir, fall, blocked }) {
+    const turn = Math.round(Math.abs(fall));
+    const way = !dir ? '' : blocked ? L(' 이쪽에서 서서 쏘면 다른 부위에 먼저 맞는 자리라 탄의 방향은 표시하지 않습니다.', ' A shot from a standing Helldiver on this side meets another part first, so its way in is not drawn.')
+      : turn < 1 ? L(' 탄은 거의 수평으로 날아와 맞습니다.', ' The round comes in almost level.')
+      : fall > 0 ? L(` 탄은 약 ${turn}° 아래로 내려오며 맞습니다.`, ` The round comes in about ${turn}° downward.`) : L(` 탄은 약 ${turn}° 위로 올라가며 맞습니다.`, ` The round comes in about ${turn}° upward.`);
+    return (this.range ? L(`헬다이버는 공격하는 쪽에 가까이 세워 보여 줍니다. 실제 사격 거리는 ${this.range}m입니다.`, `The Helldiver is shown close by, on the side the attack comes from. The actual shooting distance is ${this.range} m.`)
+      : L('헬다이버는 공격하는 쪽에 세워 보여 줍니다.', 'The Helldiver is shown on the side the attack comes from.')) + way;
   }
 
   // One view (VIEWS): parts back to front, the blast's circles, and a line from the centre to where it reaches each part.
@@ -235,6 +249,8 @@ class BlastSim extends Base {
     const along = t => through.dir.map((v, i) => [this.p.x, this.p.y, this.p.z][i] + v * t);
     res.path = through && res.strike ? [along(-1.5), along(Math.max(0, ...res.passed.map(h => h.at)))] : null;
     const bodyName = L('몸체', 'body'), passed = res.passed.filter(h => h.damage > 0).map(h => [h.zone ? zoneName(h.zone) : bodyName, h.damage]);
+    res.landing = landing(this.enemy, this.flight, this.range, this.p);
+    this.querySelector('.blast-sim-shooter')?.replaceChildren(this.shooterText(res.landing));
     this.res = res;
     this.view3d?.update(res, this.p, this.inner, this.outer, this.focus);
     this.geo = Object.fromEntries(VIEWS.map(v => [v.key, this.view(this.svgs[v.key], v, res)]));

@@ -66,14 +66,15 @@ for (const s of hf.스트라타젬) {
   const id = byName.get(s.ko), v = s.값;
   if (id && v['turret.yaw_speed'] != null) turrets[id] = { yaw: v['turret.yaw_speed'], pitch: v['turret.pitch_speed'], aim: [v['turret.pitch_min'], v['turret.pitch_max']], traverse: [v['turret.yaw_min'], v['turret.yaw_max']] };
 }
-// Throwables (user request 2026-12-03): the farthest point of the throw curve (m) and the arming delay (s), by the site
+// Throwables (user request 2026-12-03): the launch value that sets the throwing speed (not the distance reached: that is
+// core/reach.js THROWS, 2026-12-16) and the arming delay (s), by the site
 // weapon whose English name is the editor's.
 const { personalWeapons } = await import(new URL('dist/data/personal-weapons.js', root));
 const weaponByEn = new Map(personalWeapons.map(w => [w.en, w.id])), throws = {};
 for (const w of hf.무기) {
   const id = weaponByEn.get(w.HF_이름);
   if (!id) throw new Error(`hf_catalog.json throwable ${w.HF_이름} matches no site weapon`);
-  throws[id] = { reach: w.값['throwable.launch_distance_max'], ...(w.값['throwable.arming_delay'] && { arming: w.값['throwable.arming_delay'] }) };
+  throws[id] = { launch: w.값['throwable.launch_distance_max'], ...(w.값['throwable.arming_delay'] && { arming: w.값['throwable.arming_delay'] }) };
 }
 // Facilities that send out enemies (AiSpawner, user request 2026-12-03), by site structure: the editor's initial
 // release delay, batch size, release delay, serialized release delay, refill delay and queue limit. Paired by the
@@ -105,7 +106,7 @@ export const helldiverStats = ${JSON.stringify(helldiver)};
 export const stratagemRanges = ${JSON.stringify(ranges)};
 // Turrets by stratagem id: yaw and pitch turn speed (°/s), aim [lowest, highest] and traverse [left, right] (°).
 export const stratagemTurrets = ${JSON.stringify(turrets)};
-// Throwables by weapon id: reach (farthest point of the throw curve, m), arming (delay before it can go off, s).
+// Throwables by weapon id: launch (sets the throwing speed; not the distance reached), arming (delay before it can go off, s).
 export const throwableStats = ${JSON.stringify(throws)};
 // Enemy spawning by structure id (s): first release, batch size, release every, apart within a batch, refill, queue limit.
 export const structureSpawns = ${JSON.stringify(spawns)};

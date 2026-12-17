@@ -25,6 +25,7 @@ await import('./test-recoil.mjs');
 await import('./test-strike-sim.mjs');
 await import('./test-blast-sim.mjs');
 await import('./test-pass-through.mjs');
+await import('./test-reach.mjs');
 await import('./test-damage-page.mjs');
 await import('./test-enemy-masks.mjs');
 await import('./test-vehicle-durability.mjs');

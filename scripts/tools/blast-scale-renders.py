@@ -36,6 +36,9 @@ RENDERS = {
     "stingray": ("그림", "illuminate_attack_ship"),
     "warp-ship": ("그림", "illuminate_dropship"),
 }
+# Where the ground point falls in the cut picture (fractions of its size) when the render's frame is not centred on the
+# model: the Warp Ship's frame reaches down for the beam of its effects-on renders (2026-12-17).
+GROUND_AT = {"warp-ship": (0.5030, 0.6894)}
 
 root = pathlib.Path(__file__).resolve().parents[2]
 source = pathlib.Path(sys.argv[1])
@@ -72,6 +75,8 @@ for site_id, (section, model) in RENDERS.items():
     left, top = max(left - 2, 0), max(top - 2, 0)
     right, bottom = min(right + 2, width), min(bottom + 2, height)
     image = image.crop((left, top, right, bottom))
+    if site_id in GROUND_AT:
+        gu, gv = left + GROUND_AT[site_id][0] * image.width, top + GROUND_AT[site_id][1] * image.height
     buffer = io.BytesIO()
     image.save(buffer, "WEBP", quality=QUALITY, method=6)
     (out_dir / f"{site_id}.webp").write_bytes(buffer.getvalue())

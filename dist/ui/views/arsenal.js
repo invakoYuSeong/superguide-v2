@@ -13,7 +13,7 @@ import { strikeSimBlock } from '../strike-sim.js';
 import { modeIcon } from '../mode-icons.js';
 import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { stratagemRanges, stratagemTurrets } from '../../data/game-catalog.js';
-import { supportProjectileRecords, propelledModes } from '../../data/support-records.js';
+import { supportProjectileRecords } from '../../data/support-records.js';
 // Count units the English edition leaves out ('4 uses' reads as '4'); seconds become 's'.
 const UNIT_EN = { '발': '', '회': '', '개': '', '초': 's' };
 // Emplacements' rounds for the detailed stats only (user request 2026-11-26), not for the combat range falloff: the
@@ -258,7 +258,12 @@ function showTab() {
   else renderList();
 }
 
+// What the list on screen was drawn from: opening or closing an item's details changes the address only, so the list
+// behind stays as it is (compare buttons are updated in place).
+let drawnList = '';
+const listKey = () => JSON.stringify([state.c, state.ap, state.p, state.q, state.sort, state.mod]);
 function renderList() {
+  drawnList = listKey();
   const items = visibleItems();
   // The type (permit) comes first: the categories under it count only its stratagems (user request 2026-11-27); a
   // category with none of them stays, dimmed with 0, so the chips do not move (user decision 2026-12-08).
@@ -784,7 +789,7 @@ export function stratagemDetail(item, { demolition = false, force = null, header
   const chargeRecords = charge ? Object.values(supportProjectileRecords[item.id] || {}) : [];
   const ballistics = chargeRecords.length > 1
     ? raw(rangeGrid(...[chargeRecords[0], chargeRecords.at(-1)].map(record => String(ballisticsBlock([{ label: '', record }], expanded, recoilStats(`arsenal/${item.id}`))))))
-    : ballisticsBlock(Object.entries(supportProjectileRecords[item.id] ?? DETAIL_RECORDS[item.id] ?? {}).map(([modeId, record]) => ({ label: T(item.variants?.find(v => v.id === modeId)?.name) ?? MODE_LABELS[modeId] ?? item.name, record, propelled: propelledModes[item.id]?.includes(modeId) })), expanded, recoilStats(`arsenal/${item.id}`));
+    : ballisticsBlock(Object.entries(supportProjectileRecords[item.id] ?? DETAIL_RECORDS[item.id] ?? {}).map(([modeId, record]) => ({ label: T(item.variants?.find(v => v.id === modeId)?.name) ?? MODE_LABELS[modeId] ?? item.name, record })), expanded, recoilStats(`arsenal/${item.id}`));
   const recoilSim = recoilSimBlock(`arsenal/${item.id}`, expanded);
   // Orbital and Eagle strikes: where and when the shells or bombs land, after the blast radius (strike-sim.js).
   const strikeSim = strikeSimBlock(item.id, expanded);
@@ -845,8 +850,9 @@ function stratagemChips(item, charge) {
     chip('class', categoryOf(item.category).name), placed('source', warbondChip('arsenal', item.id)), ap && chip('pen', ap),
     ...item.tags.map(tag => tag === '폭발' ? chip('element', L('폭발성', 'Explosive'), { tone: '' }) : TAG_ELEMENTS.has(tag) ? chip('element', tag) : tag === '한손무기' ? chip('trait', L('한손', 'One-handed')) : chip('trait', tag)),
     stats.oneHanded && chip('trait', L('한손', 'One-handed')), stats.chargeUp && chip('trait', L('차지업', 'Charge-up')),
-    // A weapon fed straight from its backpack never reloads (user request 2026-12-11: Cremator, Belt-Fed Grenade Launcher, Maxigun).
-    item.noReload === 'backpack' && chip('trait', L('재장전 없음', 'No reload')),
+    // A weapon fed straight from its backpack never reloads (user request 2026-12-11: Cremator, Belt-Fed Grenade Launcher,
+    // Maxigun), nor does one thrown away when empty (user request 2026-12-17: Bullet Storm).
+    item.noReload && chip('trait', L('재장전 없음', 'No reload')),
     r?.stationary && chip('trait', L('정지 재장전', 'Stationary reload')), (r?.assisted != null || r?.assistedPerClip != null) && chip('trait', L('장전 지원', 'Assisted reload')),
     holeTag(item), lowErgonomicsChip(gameErgonomics(`arsenal/${item.id}`) ?? stats.ergonomics),
   ];
@@ -985,7 +991,7 @@ function toggleCompare(id) {
 // --- View lifecycle -------------------------------------------------------------------
 export function mount(container, context) {
   bindTips();
-  root = container; ctx = context;
+  root = container; ctx = context; drawnList = '';
   // A fresh visit has no open detail; leaving through a link skips the close handler that clears it.
   Object.assign(state, { detail: null, variant: '', expanded: false, panelSnapshot: null });
   LEDES.browse = L('스트라타젬마다 피해와 관통, 범위, 그리고 쓰는 법을 정리했습니다. 카드를 누르면 자세한 수치와 그 기준이 열립니다.', 'The damage, penetration, reach and use of every stratagem. Open a card for the detailed numbers and what they are based on.');
@@ -1077,7 +1083,7 @@ export function update(route) {
   setModulesOn(state.mod);
   $('#arsenal-q', root).value = state.q;
   $('#arsenal-sort', root).value = state.sort;
-  showTab();
+  if ($('#arsenal-browse', root).hidden || drawnList !== listKey()) showTab();
   const id = stratagemById.has(route.id) ? route.id : null;
   updateItemDetail(ctx, state, route, id, stratagemById.get(id)?.variants, openDetail, { refresh: prevMod !== state.mod });
   if (conflict) syncUrl();
