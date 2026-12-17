@@ -6,8 +6,9 @@
 // The textures are the game's, shrunk to WebP (assets/fx/<texture id>.webp).
 // Drawn after the screen transform (vendor/hd2/game_look.js draws materials marked userData.fxShader on top), so each
 // gives a screen value: s = 1 - exp(-light x exposure x tint), its colour (s / alpha) in gamma 2.2 and premultiplied
-// again, as the 2D renders are made. The scene's depth is not read: the soft edge where an effect meets a surface is
-// left out.
+// again, as the 2D renders are made. Where an effect meets the enemy's body (the shield round the Harvester, the belly
+// light under the Dropship, a beam on a hull) it reads the scene's depth, drawn just before (depthPass): there is no
+// ground surface in the view, so nothing meets the ground.
 import * as THREE from '../vendor/three/three.module.min.js';
 
 const TEXTURES = new URL('../assets/fx/', import.meta.url).href;
@@ -24,6 +25,15 @@ vec4 finish(vec3 light, float opacity) {
   float m = max(s.r, max(s.g, s.b)), a = clamp(additive > 0.5 ? m : max(opacity, m), 0.0, 1.0);
   return vec4(pow(s / max(a, 1e-4), vec3(1.0 / 2.2)) * a, a);
 }`;
+// Fragment shaders only: how far the scene's surface lies behind this point (m), and the soft fade over d metres.
+const DEPTH = `
+uniform sampler2D sceneDepth; uniform float hasDepth, near, far; uniform vec2 screen;
+float viewDist(float d) { return near * far / (far - (far - near) * d); }
+float depthGap() {
+  if (hasDepth < 0.5) return 1e6;
+  return viewDist(texture2D(sceneDepth, gl_FragCoord.xy / screen).r) - viewDist(gl_FragCoord.z);
+}
+float depthFade(float d) { return d <= 0.0 ? 1.0 : sat(depthGap() / d); }`;
 // World position, normal and the way to the camera, for a mesh piece; push moves it along its normal (m, in the world).
 const MESH_VERTEX = `
 varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying vec4 vColor;
@@ -97,12 +107,12 @@ void main() {
   belly: {
     vertex: `${COMMON}${MESH_VERTEX}
 void main() { vUv = uv; vColor = color; place(0.0); }`,
-    fragment: `${COMMON}
+    fragment: `${COMMON}${DEPTH}
 varying vec2 vUv; varying vec3 vN; varying vec3 vV;
 void main() {
   if (vGroundY < 0.0) discard;
   float F = 1.0 - abs(dot(normalize(vN), normalize(vV)));
-  gl_FragColor = finish(vec3(1.0, 0.03, 0.03) * 8.0, pow(1.0 - vUv.y, 1.75) * (1.0 - pow(F, 0.45)));
+  gl_FragColor = finish(vec3(1.0, 0.03, 0.03) * 8.0, pow(1.0 - vUv.y, 1.75) * (1.0 - pow(F, 0.45)) * depthFade(1.3));
 }`,
   },
   // Searchlight: a cone with flicker, two scan lines, two noises bent by a distortion picture and a soft end.
@@ -124,9 +134,10 @@ void main() {
   vUv1 = uv * tile1; vUv2 = uv * tile2;
   place(push);
 }`,
-    fragment: `${COMMON}
+    fragment: `${COMMON}${DEPTH}
 varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying float vE, vK1, vS2; varying vec2 vUvD, vUv1, vUv2; varying vec3 vAxis;
 uniform sampler2D flicker, distortion, noise2, noise;
+uniform float meetThick, meetExp, meetBright;
 uniform float flickerSpd, flickerMin, scanCount, scanOffset1, scanInt1, scanSpeed, baseOpacity, endExp, endTight, fresnelMult, matVar, noiseMin, noiseMax, glow;
 uniform vec2 dist, speed1, speed2, minmax1, minmax2; uniform vec4 channel1, channel2; uniform vec3 beamColor;
 void main() {
@@ -143,7 +154,9 @@ void main() {
   float s1 = floor(fract(floor(scanCount + 0.5) * (vUv.x + scanOffset1 + fract(time * scanSpeed))) * vK1) * scanInt1;
   float a = mix(baseOpacity, 1.0, fa * ya * fr + s1 + vS2);
   float ef = sat(pow(abs(vUv.y), endExp) * endTight);
-  gl_FragColor = finish(beamColor * glow, sat(nz * a * ef * fl));
+  // Brighter where it meets a surface (the Gunship's own gun).
+  float x = meetThick > 0.0 ? pow(1.0 - depthFade(meetThick), meetExp) : 0.0;
+  gl_FragColor = finish(beamColor * glow, sat(nz * (a * ef + x * (meetBright - ef * a)) * fl));
 }`,
   },
   // The Warp Ship's beam: speed lines and two noises on a cone, brightest where it is seen edge-on.
@@ -159,7 +172,7 @@ void main() {
   vFd = (1.0 + (d - 150.0) / 300.0 * (0.15 - 1.0)) * sat(d / 10.0);
   place(0.0);
 }`,
-    fragment: `${COMMON}
+    fragment: `${COMMON}${DEPTH}
 varying vec2 vUv; varying float vW2, vO, vFd; uniform sampler2D lines, noise3;
 void main() {
   if (vGroundY < 0.0) discard;
@@ -167,9 +180,11 @@ void main() {
   float S = texture2D(lines, 1.0 - (vUv + time * vec2(0.02, 0.5)) * vec2(10.0, 4.0)).r * 3.0 * abs(2.0 * v - 1.0);
   float nz = min(texture2D(noise3, vUv * vec2(2.0, 1.0) + time * vec2(0.2)).r + texture2D(noise3, vUv * vec2(8.0, 4.0) - time * vec2(0.1)).g, 1.0) * vW2 * 3.0;
   float b = S * w1 + nz;
+  // Brighter where the beam meets a surface.
+  float x = min(pow(1.0 - depthFade(50.0), 20.0), 1.0);
   float g = min(8.0 * sat(pow(v, 5.0) - 0.1), 0.7), k = min(pow(g + vO, 1.5), 1.0);
-  vec3 c = mix(vec3(0.0, 0.4048, 1.0), vec3(0.1922, 0.1961, 0.7647), k) * 20.0 * b;
-  gl_FragColor = finish(c, sat(vO * sat(b) * vFd + g));
+  vec3 c = mix(vec3(0.0, 0.4048, 1.0), vec3(0.1922, 0.1961, 0.7647), k) * 20.0 * b * (1.0 + x * 20.0);
+  gl_FragColor = finish(c, sat(vO * sat(sat(b) + x * 20.0) * vFd + g));
 }`,
   },
   // The Harvester's shield: noise and energy lines on the bubble, its rim made to ripple by two normal pictures.
@@ -177,7 +192,7 @@ void main() {
     vertex: `${COMMON}${MESH_VERTEX}
 varying vec3 vWorld;
 void main() { vUv = uv; vColor = color; vWorld = (modelMatrix * vec4(position, 1.0)).xyz; place(0.0); }`,
-    fragment: `${COMMON}
+    fragment: `${COMMON}${DEPTH}
 varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying vec3 vWorld; uniform sampler2D noise3, lines, normal1, normal2;
 vec3 bumpOf(sampler2D map, vec2 at) {
   vec2 xy = texture2D(map, at).rg * 2.0 - 1.0;
@@ -196,8 +211,10 @@ void main() {
   float k = inversesqrt(max(dot(T, T), dot(B, B)) + 1e-12);
   vec3 a = bumpOf(normal1, vUv * vec2(6.0, 3.0) + time * vec2(0.2, 0.15)), b = bumpOf(normal2, vUv * vec2(8.0, 4.0) - time * vec2(0.1));
   vec3 bent = normalize(mat3(T * k, B * k, N) * normalize(vec3(a.xy + b.xy, a.z * b.z)));
-  float c = sat(A + 0.35 + 0.65 * pow(1.0 - abs(dot(bent, V)), 5.0));
-  gl_FragColor = finish((A + 1.0) * vec3(0.0, 0.4235, 1.0), sat(0.5 * c * max(pow(F, 1.5), 0.15)));
+  float c = sat(depthFade(0.2) * (A + 0.35 + 0.65 * pow(1.0 - abs(dot(bent, V)), 5.0)));
+  // A glow where the body crosses the bubble.
+  float meet = pow(1.0 - sat(depthGap() / 15.0), 25.0);
+  gl_FragColor = finish((A + 1.0) * vec3(0.0, 0.4235, 1.0), sat(0.5 * c * (max(pow(F, 1.5), 0.15) + meet)));
 }`,
   },
 };
@@ -216,7 +233,7 @@ const search = (tint, o) => ({ shader: 'search', expo: 0.75, tint, maps: { flick
   coneAdjust: 1.5, pointTaper: 0.2, fresnel: 5, fresnelMin: 12, fresnelDist: 250, scanThick: 0.01, scanDistScale: 6, scanThick2: 0.02, scanOffset2: 0, scanCount2: 3,
   scanInt2: 0.15, distTile: v2(1, 1.2), distSpeed: v2(0.15, 0.05), tile2: v2(1, 0.8), tile1: v2(1, 1), dist: v2(0.1, 0.05), channel2: v4(1, 0, 0, 0),
   minmax2: v2(-0.3, 5), speed1: v2(0.25, 0.5), channel1: v4(0, 1, 0, 0), minmax1: v2(0, 1), noiseMin: 0, noiseMax: 1.4, matVar: 2, fresnelMult: 4,
-  scanOffset1: 0, scanInt1: 0.25, endExp: 3, axis: v3(0, 0, 1) } });
+  scanOffset1: 0, scanInt1: 0.25, endExp: 3, axis: v3(0, 0, 1), meetThick: o.meet?.[0] ?? 0, meetBright: o.meet?.[1] ?? 0, meetExp: 8 } });
 const SYSTEMS = {
   분사: thrust(0.02, [1, 1, 1], { tile: [1, 1], speed: [0.5, -9], offset: 0.2, taper: [2, -1.3], lifeExp: 2.5, tint1: [1, 0.6677, 0.27], tint2: [1, 0.1547, 0.02], emissive: 400, fresnel: 0.1, exp: [0.5, 3], subtract: 8 }),
   분사_빨강: thrust(0.02, [1, 0.4, 0.4], { tile: [1, 2], speed: [0.25, -8], offset: -0.2, taper: [0.6, -0.15], lifeExp: 0.8, tint1: [1, 0.1848, 0.1848], tint2: [1, 0.087, 0.087], emissive: 450, grad: [[1, 1, 1], [1, 0.1985, 0.0745], 1.165], fresnel: 0.2, exp: [0.3, 2.5], subtract: 3.651 }),
@@ -225,7 +242,7 @@ const SYSTEMS = {
   노즐빛: { shader: 'glow', expo: 0.02, tint: [1, 1, 1], additive: true, maps: {}, values: { emissive: 10, card: 0 } },
   노즐빛_줄: { shader: 'glow', expo: 0.02, tint: [1, 0.4, 0.4], additive: true, maps: { picture: '944f0f83015c4101' }, values: { emissive: 5, card: 1 } },
   배밑빛: { shader: 'belly', expo: 0.35, tint: [1, 0.5, 0.5], maps: {}, values: {} },
-  탐조등: search([1, 0.4, 0.4], { tint: [1, 0.0761, 0.0761], intensity: 4, minEmissive: 0.1, flicker: [1.25, 0.6], scanSpeed: 1.5, scanCount: 2, speed2: [-0.4, 0.5], base: 0.02, endTight: 3 }),
+  탐조등: search([1, 0.4, 0.4], { tint: [1, 0.0761, 0.0761], intensity: 4, minEmissive: 0.1, flicker: [1.25, 0.6], scanSpeed: 1.5, scanCount: 2, speed2: [-0.4, 0.5], base: 0.02, endTight: 3, meet: [0.5, 0.1] }),
   탐조등_와처: search([1, 1, 1], { tint: [0.0784, 0.6196, 1], intensity: 4, minEmissive: 0.1, flicker: [1.25, 0.6], scanSpeed: 0.1, scanCount: 5, speed2: [-0.4, 0.5], base: 0.02, endTight: 3 }),
   탐조등_와처경계: search([1, 1, 1], { tint: [0.4132, 0.1529, 1], intensity: 20, minEmissive: 0.3, flicker: [1, 0.5], scanSpeed: 0.5, scanCount: 3, speed2: [-0.5, 0.4], base: 0.04, endTight: 2 }),
   워프빔: { shader: 'warp', expo: 0.06, tint: [1, 1, 1], maps: { lines: '7f37735b6a73092a', noise3: 'fa0bb48a25ed50fe' }, values: {} },
@@ -247,13 +264,39 @@ export const drawsEffect = o => Boolean(o.isMesh && SYSTEMS[o.userData.셰이더
 /** Whether it shows as the enemy stands (passive), not only when it acts. */
 export const passiveEffect = o => o.userData.효과 !== '액티브' && o.userData.기본_보임 !== false;
 
-/** Puts the effect material on each effect piece of a model (o.userData.fxMat). Returns update(seconds) for each frame. */
-export function attachEffects(model) {
+/** The scene's depth for the effects that meet a surface: drawn before each frame while an effect shows, without the
+ * effect pieces and the grid. Its uniforms are shared by every effect material of the view. */
+export function depthPass() {
+  const target = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: true });
+  target.depthTexture = new THREE.DepthTexture(1, 1);
+  const blank = new THREE.MeshBasicMaterial({ colorWrite: false }), size = new THREE.Vector2();
+  const uniforms = { sceneDepth: { value: target.depthTexture }, hasDepth: { value: 0 }, screen: { value: new THREE.Vector2(1, 1) }, near: { value: 0.1 }, far: { value: 1000 } };
+  return {
+    uniforms,
+    render(renderer, scene, camera, hide) {
+      renderer.getDrawingBufferSize(size);
+      if (target.width !== size.x || target.height !== size.y) target.setSize(size.x, size.y);
+      const hidden = hide.filter(o => o.visible);
+      for (const o of hidden) o.visible = false;
+      const prev = renderer.getRenderTarget(), override = scene.overrideMaterial;
+      scene.overrideMaterial = blank;
+      renderer.setRenderTarget(target); renderer.clear(); renderer.render(scene, camera);
+      renderer.setRenderTarget(prev); scene.overrideMaterial = override;
+      for (const o of hidden) o.visible = true;
+      uniforms.hasDepth.value = 1; uniforms.screen.value.copy(size); uniforms.near.value = camera.near; uniforms.far.value = camera.far;
+    },
+    dispose() { target.depthTexture.dispose(); target.dispose(); blank.dispose(); },
+  };
+}
+
+/** Puts the effect material on each effect piece of a model (o.userData.fxMat), with the view's depth uniforms. Returns
+ * update(seconds) for each frame. */
+export function attachEffects(model, depth) {
   const materials = [];
   model.traverse(o => {
     if (!drawsEffect(o)) return;
     const s = SYSTEMS[o.userData.셰이더], code = SHADERS[s.shader], over = o.userData.바꿈 ?? {}, p = o.userData.입자;
-    const uniforms = { time: { value: 0 }, expo: { value: s.expo }, tint: { value: v3(...s.tint) }, additive: { value: s.additive ? 1 : 0 }, life: { value: o.userData.수명 ?? 0 } };
+    const uniforms = { ...depth, time: { value: 0 }, expo: { value: s.expo }, tint: { value: v3(...s.tint) }, additive: { value: s.additive ? 1 : 0 }, life: { value: o.userData.수명 ?? 0 } };
     for (const [key, value] of Object.entries(s.values)) uniforms[key] = { value };
     if ('ConeRadiusAdjust' in over) uniforms.coneAdjust = { value: over.ConeRadiusAdjust };
     // A billboard's particle: size (m), turn (radians) and colour given as BGRA.

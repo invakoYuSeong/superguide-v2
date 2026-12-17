@@ -14,7 +14,7 @@ import { OrbitControls } from '../vendor/three/OrbitControls.js';
 import { loadModel, loadHelldiver, PIXEL_RATIO, disposeScene, shownByDefault } from './blast-3d.js';
 import { L } from '../core/i18n.js';
 import { enemyMasks } from '../data/enemy-masks.js';
-import { attachEffects, drawsEffect, passiveEffect } from './fx-3d.js';
+import { attachEffects, depthPass, drawsEffect, passiveEffect } from './fx-3d.js';
 // The game's daylight and screen transform, from the HD2 project (user decision 2026-12-15: the site's 3D uses the
 // game's formulas too): the sun, the sky light, the exposure and the colour table (ACES with the day's grading) the 2D
 // renders use (assets/game-look, game_look.py --web). It sets a global (HD2LOOK); without its files the old lights stay.
@@ -160,10 +160,13 @@ class Model3d extends Base {
         if (!this.renderer) return;
         if (this.grid) this.grid.visible = camera.position.y >= 0;
         this.fxUpdate?.(performance.now() / 1000);
+        // The scene's depth first, for the effects that meet the body (fx-3d.js depthPass).
+        if (this.fxLive) this.depth.render(renderer, scene, camera, [...this.fxMeshes, ...(this.grid ? [this.grid] : [])]);
         if (this.look) this.look.render(scene, camera); else renderer.render(scene, camera);
         if (this.fxLive && this.onScreen) this.render();
       });
     };
+    this.depth = depthPass();
     this.onScreen = true;
     this.inView = new IntersectionObserver(entries => { this.onScreen = entries.some(entry => entry.isIntersecting); if (this.onScreen) this.render(); });
     this.inView.observe(this);
@@ -212,9 +215,10 @@ class Model3d extends Base {
       model.traverse(o => { if (o.isMesh) { o.userData.zone = o.material.name; o.userData.map = o.material.map ?? null; o.userData.orm = o.material.aoMap ? { ao: o.material.aoMap, rough: o.material.roughnessMap, metal: o.material.metalnessMap } : null; o.userData.later = !shownByDefault(o);
         o.userData.see = o.material.transparent ? { color: o.material.color.clone(), emissive: o.material.emissive?.clone() ?? new THREE.Color(0), opacity: o.material.opacity } : null; } });
       if (this.model) { this.scene.remove(this.model); disposeScene(this.model); } // the previous model's GPU memory
-      this.fxUpdate = attachEffects(model);
+      this.fxUpdate = attachEffects(model, this.depth.uniforms);
+      this.fxMeshes = [];
       let acts = false;
-      model.traverse(o => { if (drawsEffect(o) && !passiveEffect(o)) acts = true; });
+      model.traverse(o => { if (!drawsEffect(o)) return; this.fxMeshes.push(o); if (!passiveEffect(o)) acts = true; });
       this.querySelector('.model-3d-fx').hidden = !acts;
       this.model = model;
       this.paint();
@@ -301,7 +305,7 @@ class Model3d extends Base {
   disconnectedCallback() {
     this.lookup?.dispose(); this.lookup = null;
     this.seen?.disconnect(); this.seen = null; this.inView?.disconnect(); this.inView = null;
-    this.fxLive = false; this.look?.dispose(); this.look = null;
+    this.fxLive = false; this.look?.dispose(); this.look = null; this.depth?.dispose(); this.depth = null;
     cancelAnimationFrame(this.frame); this.resizer?.disconnect(); this.controls?.dispose();
     if (this.scene) disposeScene(this.scene);
     this.renderer?.dispose(); this.renderer?.domElement.remove();
