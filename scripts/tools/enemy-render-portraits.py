@@ -213,6 +213,9 @@ def current(render, file):
     site = render_file(render)
     if file == site or not site.exists():
         return file
+    # The site render of a back has no effects: an original with them (the hover pack's jets) is no other pose.
+    if file.name.endswith("_default_back.png"):
+        return file
 
     def look(path):
         image = trimmed(Image.open(path).convert("RGBA")).resize((128, 128))
@@ -334,7 +337,8 @@ def ground_cut(image, render, spread=0.8):
 
 
 # The back too for the Automaton emplacements and turrets, and for the large units with something to see behind (user
-# requests 2026-12-15). The back is the plain render: the effect-state renders have only the four sides.
+# requests 2026-12-15), with the effects on where the model has such a back (2026-12-17: the Hulks' and the Shredder
+# Tank's glowing heatsinks, the Elevated Overseer's jets), else the plain render.
 WITH_BACK = {"aa-emplacement", "mortar-emplacement", "bunker-turret", "cannon-turret",
              "heavy-devastator", "incendiary-mg-devastator", "scout-strider", "hulk", "hulk-obliterator", "hulk-bruiser",
              "hulk-firebomber", "jet-brigade-hulk-scorcher", "jet-brigade-hulk-bruiser", "annihilator-tank", "shredder-tank",
