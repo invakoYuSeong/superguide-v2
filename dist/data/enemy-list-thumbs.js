@@ -41,7 +41,7 @@ export const enemyListThumbs = {
   "src": "./assets/pickers/small/enemy-autonomous-strafer-render.webp",
   "width": 120,
   "height": 71,
-  "sourceSha256": "0a9d5028c432cba25d40adac6772a32ed24c1f9543bbd7e0330966c7a6da3199"
+  "sourceSha256": "e980a9c4a8257ab6e13e8999f31505e65422bc6e10cb6e83875e873b8d5ddb6b"
  },
  "barrager-tank": {
   "src": "./assets/pickers/small/enemy-barrager-tank-render.webp",
@@ -197,7 +197,7 @@ export const enemyListThumbs = {
   "src": "./assets/pickers/small/enemy-gunship-render.webp",
   "width": 120,
   "height": 93,
-  "sourceSha256": "3ec40d995b6c6a8929177823a89b072b8ff350e499574d54d6c01ea88cfafa58"
+  "sourceSha256": "ca7bd79acaeac6699a4bd896193caa8fef8903f334935409a3e25c2978390a75"
  },
  "harvester": {
   "src": "./assets/pickers/small/enemy-harvester-render.webp",
