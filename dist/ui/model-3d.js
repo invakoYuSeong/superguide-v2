@@ -14,6 +14,11 @@ import { OrbitControls } from '../vendor/three/OrbitControls.js';
 import { loadModel, loadHelldiver, PIXEL_RATIO, disposeScene, shownByDefault } from './blast-3d.js';
 import { L } from '../core/i18n.js';
 import { enemyMasks } from '../data/enemy-masks.js';
+// The game's daylight and screen transform, from the HD2 project (user decision 2026-12-15: the site's 3D uses the
+// game's formulas too): the sun, the sky light, the exposure and the colour table (ACES with the day's grading) the 2D
+// renders use (assets/game-look, game_look.py --web). It sets a global (HD2LOOK); without its files the old lights stay.
+// The game's effect shaders are not brought in (user decision 2026-12-16): the pieces that need one stay hidden.
+import '../vendor/hd2/game_look.js';
 
 const MODEL = '#a9b1b9'; // a model with no texture
 const GREEN = '#3ddc68'; // a highlighted part, as the wiki's anatomy images mark it
@@ -85,6 +90,9 @@ const FIX = {
   ...Object.fromEntries(['assembled/cha_lieutenant_assault_jumppack.glb', 'assembled/cha_lieutenant_suppressor_jumppack.glb'].map(file => [file, { hide: ['c_back_weakspot', '효과:hulk_vent'] }])) };
 const EFFECT = /^효과:/; // the HD2 project's effect pieces (a shield bubble, engine glow)
 const ABOVE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02); // keeps what is above the ground
+const asset = path => new URL(`../assets/${path}`, import.meta.url).href;
+const readJson = path => fetch(asset(path)).then(r => (r.ok ? r.json() : null)).catch(() => null);
+let lookPack = null; // the daylight pack, read once, when a first 3D view opens
 
 // The box of a model's points (above the ground only, with `above`: the tunnels below would push the camera far away;
 // shown pieces only, with `shown`: a hidden effect such as the Dropship's searchlight cone would lift it off the ground).
@@ -133,16 +141,34 @@ class Model3d extends Base {
     renderer.localClippingEnabled = this.ground;
     host.append(renderer.domElement);
     const scene = this.scene = new THREE.Scene(), camera = this.camera = new THREE.PerspectiveCamera(40, 1, 0.05, 2000);
-    scene.add(new THREE.HemisphereLight('#ffffff', '#3a4048', 1.3));
+    const sky = new THREE.HemisphereLight('#ffffff', '#3a4048', 1.3);
     this.sun = new THREE.DirectionalLight('#ffffff', 1.4);
-    scene.add(this.sun, this.sun.target);
+    scene.add(sky, this.sun, this.sun.target);
     this.controls = new OrbitControls(camera, renderer.domElement);
     // An enemy can be turned to look up from below the ground, at its belly and sacs (user request 2026-12-07); a model cut
     // at the ground (data-ground) stays above it.
     this.controls.enableDamping = false; this.controls.maxPolarAngle = this.ground ? Math.PI * 0.495 : Math.PI;
     // Seen from below the ground the grid would lie between the camera and the enemy: hidden there.
-    this.render = () => { cancelAnimationFrame(this.frame); this.frame = requestAnimationFrame(() => { if (this.grid) this.grid.visible = camera.position.y >= 0; renderer.render(scene, camera); }); };
+    this.render = () => {
+      cancelAnimationFrame(this.frame);
+      this.frame = requestAnimationFrame(() => {
+        if (!this.renderer) return;
+        if (this.grid) this.grid.visible = camera.position.y >= 0;
+        if (this.look) this.look.render(scene, camera); else renderer.render(scene, camera);
+      });
+    };
     this.controls.addEventListener('change', this.render);
+    // The game's daylight replaces the two lights above once its pack is read.
+    this.packs = (lookPack ??= readJson('game-look/look.json')).then(look => {
+      if (!this.renderer) return;
+      if (look && globalThis.HD2LOOK) {
+        this.look = globalThis.HD2LOOK.create(THREE, renderer, look, file => asset(`game-look/${file}`));
+        scene.remove(sky, this.sun);
+        this.look.install(scene);
+        this.look.ready.then(() => this.render());
+      }
+      this.render();
+    });
     const resize = () => {
       const w = host.clientWidth, h = Math.max(260, Math.min(480, Math.round(w * 0.6)));
       if (!w) return;
@@ -164,12 +190,13 @@ class Model3d extends Base {
     loadModel(new URL(`../assets/${this.folder}/${file}`, import.meta.url).href).then(async gltf => {
       const mask = this.folder === 'enemy-models' ? enemyMasks[file] : null;
       this.mask = mask ? { ...mask, texture: await maskTexture(mask.src).catch(() => null) } : null;
+      await this.packs;
       if (token !== this.token || !this.renderer) return;
       const model = gltf.scene, fix = FIX[file] ?? {};
       this.hiddenZones = new Set(fix.hide ?? []);
       // see: a see-through piece keeps its own colour and opacity (the Gatekeeper's and Veracitor's cockpit shield, shown
       // by default since the user's decision of 2026-12-03, a dark blue glass).
-      model.traverse(o => { if (o.isMesh) { o.userData.zone = o.material.name; o.userData.map = o.material.map ?? null; o.userData.later = !shownByDefault(o);
+      model.traverse(o => { if (o.isMesh) { o.userData.zone = o.material.name; o.userData.map = o.material.map ?? null; o.userData.orm = o.material.aoMap ? { ao: o.material.aoMap, rough: o.material.roughnessMap, metal: o.material.metalnessMap } : null; o.userData.later = !shownByDefault(o);
         o.userData.see = o.material.transparent ? { color: o.material.color.clone(), emissive: o.material.emissive?.clone() ?? new THREE.Color(0), opacity: o.material.opacity } : null; } });
       if (this.model) { this.scene.remove(this.model); disposeScene(this.model); } // the previous model's GPU memory
       this.model = model;
@@ -200,7 +227,9 @@ class Model3d extends Base {
     }).catch(error => console.warn('3D model', error));
   }
 
-  // The model's materials: its baked colour texture, matte (the baked colour already holds the shading's tint), and the
+  // The model's materials: its baked colour texture, with the occlusion, roughness and metalness pictures the HD2 project
+  // bakes into the model (site_ao.py, 2026-12-17: without them the game's daylight left the models far brighter than its 2D
+  // renders), matte where a model has none (the baked colour already holds the shading's tint), and the
   // part in green. A piece the enemy shows only later (blast-3d.js shownByDefault) stays hidden, except the flesh
   // under armor in its own row (a cover is set): what of it lies in this row's zones or in the armor over them (the
   // flesh a broken plate leaves, painted with the plate's zone: the Charger's side) shows, in green; so does that of
@@ -234,7 +263,8 @@ class Model3d extends Base {
       // shows; one always shown (the Hulks' vent grid) is plain green.
       const veil = on && EFFECT.test(name) && o.userData.later;
       o.material = new THREE.MeshStandardMaterial({ map: on ? null : map, color: on ? GREEN : own ? own.color : map ? '#ffffff' : MODEL, emissive: on ? GREEN : own ? own.emissive : '#000000', emissiveIntensity: on ? 0.25 : own ? 1 : 0,
-        roughness: 0.75, metalness: 0, side: THREE.DoubleSide, clippingPlanes: this.ground ? [ABOVE] : [], transparent: see || !!own || veil, opacity: veil ? 0.3 : see ? 0.25 : own ? own.opacity : 1, depthWrite: !see && !own && !veil });
+        aoMap: on ? null : o.userData.orm?.ao ?? null, roughnessMap: on ? null : o.userData.orm?.rough ?? null, metalnessMap: on ? null : o.userData.orm?.metal ?? null,
+        roughness: !on && o.userData.orm?.rough ? 1 : 0.75, metalness: !on && o.userData.orm?.metal ? 1 : 0, side: THREE.DoubleSide, clippingPlanes: this.ground ? [ABOVE] : [], transparent: see || !!own || veil, opacity: veil ? 0.3 : see ? 0.25 : own ? own.opacity : 1, depthWrite: !see && !own && !veil });
       if (masked) paintByMask(o.material, mask.texture, lookup, maskUv === 'uv1', mask.size);
     });
     const note = this.querySelector('.model-3d-note');
@@ -245,6 +275,7 @@ class Model3d extends Base {
   disconnectedCallback() {
     this.lookup?.dispose(); this.lookup = null;
     this.seen?.disconnect(); this.seen = null;
+    this.look?.dispose(); this.look = null;
     cancelAnimationFrame(this.frame); this.resizer?.disconnect(); this.controls?.dispose();
     if (this.scene) disposeScene(this.scene);
     this.renderer?.dispose(); this.renderer?.domElement.remove();
