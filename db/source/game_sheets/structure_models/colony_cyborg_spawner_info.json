@@ -10,7 +10,7 @@
  "철거_등급": 5,
  "철거력": 50,
  "glb": "colony_cyborg_spawner.glb",
- "glb_바이트": 259832,
+ "glb_바이트": 441592,
  "삼각형": 8000,
  "원본_보이는_삼각형": 13084,
  "크기_m": {
@@ -34,8 +34,8 @@
   "텍스처_형식": "JPEG(glb 안 baseColorTexture, 모든 재질이 한 장을 같이 씀)",
   "빠지는_것": "광택, 금속감, 투명 구멍 무늬(격자 등), 실시간 데칼(발광은 '발광' 칸)",
   "고화질_원본": {
-   "경로": "작업공간/고화질모델_20261130/glb/철거/colony_cyborg_spawner.glb",
-   "바이트": 6209268,
+   "경로": "자원/작업/glb/철거/colony_cyborg_spawner.glb",
+   "바이트": 6209264,
    "삼각형": 13084,
    "텍스처_px": 4096,
    "git": "밖(저장소에 안 넣음)"
@@ -76,13 +76,13 @@
   "블룸": "glb 에 없음. 빛 번짐은 사이트 후처리(UnrealBloomPass 등)에서",
   "그림_px": 1024,
   "사이트_구움": {
-   "원본_최대_밝기": 0.701,
-   "그림_최대": 0.701,
-   "발광_화소": 1034,
+   "원본_최대_밝기": 0.716,
+   "그림_최대": 0.716,
+   "발광_화소": 1035,
    "발광_화소_pct": 0.099
   },
   "게임_변수_발광": [
-   "m_emissive textures/bot_emissive(게임 변수 basecoloremissive_intensity 1.601 x contrast 2.896, 바탕색^3.479 [식 추정])"
+   "m_emissive textures/bot_emissive(게임 변수 basecoloremissive_intensity 5 x contrast 1, 바탕색^1 [식 추정])"
   ],
   "입구_환풍구": [
    {

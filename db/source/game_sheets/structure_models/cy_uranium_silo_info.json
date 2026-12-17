@@ -10,7 +10,7 @@
  "철거_등급": 6,
  "철거력": 60,
  "glb": "cy_uranium_silo.glb",
- "glb_바이트": 293616,
+ "glb_바이트": 315104,
  "삼각형": 7998,
  "원본_보이는_삼각형": 22288,
  "크기_m": {
@@ -32,10 +32,10 @@
   "방식": "filediver '정확한 HD2 셰이더' .blend 재질의 Bake_Color(셰이더 템플릿 출력, 없으면 바탕색)를 원본 UV 를 다시 배치한 텍스처에 구움(도구/model_color.py)",
   "텍스처_px": 1024,
   "텍스처_형식": "JPEG(glb 안 baseColorTexture, 모든 재질이 한 장을 같이 씀)",
-  "빠지는_것": "광택, 금속감, 발광, 투명 구멍 무늬(격자 등), 실시간 데칼. 색만",
+  "빠지는_것": "광택, 금속감, 투명 구멍 무늬(격자 등), 실시간 데칼(발광은 '발광' 칸)",
   "고화질_원본": {
-   "경로": "작업공간/고화질모델_20261130/glb/철거/cy_uranium_silo.glb",
-   "바이트": 8131960,
+   "경로": "자원/작업/glb/철거/cy_uranium_silo.glb",
+   "바이트": 8206436,
    "삼각형": 22288,
    "텍스처_px": 4096,
    "git": "밖(저장소에 안 넣음)"
@@ -68,5 +68,21 @@
    ],
    "상자_차이_m": 0.0
   }
+ },
+ "발광": {
+  "방식": "원본 .blend 발광(템플릿 Bake_Emissive, filediver Principled 발광, 게임 머티리얼 변수)을 따로 구워 glb emissiveTexture 로(도구/model_glow.py)",
+  "glTF": "emissiveTexture(JPEG, baseColor 와 같은 UV, 모든 재질 같이 씀) x emissiveFactor 1 x KHR_materials_emissive_strength 2",
+  "대응_규칙": "그림 값 = 게임 발광 선형 색 / (최대 채널 + 2): 색상 그대로, 밝기는 넘침 없이 눌러 담음(사이트용, 게임 값이 아님)",
+  "블룸": "glb 에 없음. 빛 번짐은 사이트 후처리(UnrealBloomPass 등)에서",
+  "그림_px": 1024,
+  "사이트_구움": {
+   "원본_최대_밝기": 0.279,
+   "그림_최대": 0.279,
+   "발광_화소": 8628,
+   "발광_화소_pct": 0.823
+  },
+  "게임_변수_발광": [
+   "m_cy_uranium_silo materials/m_cy_uranium(게임 발광 지도 3099e96782a92396(emissive_f_stop_10_intensity_map, 무늬와 색 게임 그대로, 바탕색 칸처럼 sRGB [추정]) x 세기 1.51 [근사: 지뢰 지도 가장 밝은 화소(선형 0.799)를 오토마톤 눈 4.64 에 맞춘 5.80 x 게임 변수 temporary_emissive_remap_range 8.838 / 지뢰 34(세기 변수로 봄 [추정]), 이 지도 최대 0.565])"
+  ]
  }
 }

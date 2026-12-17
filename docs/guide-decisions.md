@@ -122,6 +122,7 @@
 
 ### 그림과 모델
 
+- 모델 색 갱신(2026-12-17): 적 3D 모델·적·시설·위험 요소 그림 전체를 새 색으로(오토마톤 쇠, 테르미니드 살과 껍질, 스토커 둥지 땅, 게이저 눈 등). 워프 함선의 보호막 그림은 옛 것을 유지한다(`KEPT`). 3D 부위 칠은 다시 칠하지 않고 옛 칠을 새 UV로 옮겼다. 3D 본체 화면은 숨긴 효과를 그리지 않고, 보이는 조각만으로 화면을 맞춘다.
 전체 모델 교체 순서는 [게임 시트 안내](../db/GAME_DATA.md)에서 확인한다. 효과 조각 이름이 바뀌어 마스크 검사에 실패하면 모델을 확인한 뒤 `node scripts/test-enemy-masks.mjs --update`를 실행한다. 그림 생성기는 대상 전체를 다시 만들 수 있으므로 범위를 확인하고 실행한다.
 
 - 2D 그림은 `python scripts/tools/enemy-render-portraits.py <2D_그림 폴더>`, `python scripts/tools/structure-renders.py <2D_그림 폴더>`, `python scripts/tools/hazard-renders.py <2D_그림 폴더>`로 만든다.

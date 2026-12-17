@@ -347,6 +347,11 @@ WITH_BACK = {"aa-emplacement", "mortar-emplacement", "bunker-turret", "cannon-tu
 WITH_BOTTOM = {"vox-engine", "factory-strider"}
 
 
+# Pictures kept as they are: the Warp Ship under its shield. Its newer effects-on render also has the beam below it,
+# which shrinks the ship and hides the shield (user decision 2026-12-17).
+KEPT = {"warp-ship-model2"}
+
+
 def gallery_shots(name, render, views=None):
     """The four sides of a render (and its back for WITH_BACK, its underside for WITH_BOTTOM) as 1024 px WebP in
     dist/assets/enemy-renders/<name>-<view>.webp."""
@@ -354,6 +359,11 @@ def gallery_shots(name, render, views=None):
     views = views or {v: re.sub(r"_(front|side|q34|eye45)$", f"_{v}", render) for v in order}
     shots = []
     for view in order:
+        target = renders / f"{name}-{view}.webp"
+        if name in KEPT and target.exists():
+            width, height = Image.open(target).size
+            shots.append([view, f"./assets/enemy-renders/{target.name}", width, height])
+            continue
         file = original(views[view])
         if not file.exists():
             continue
@@ -362,7 +372,6 @@ def gallery_shots(name, render, views=None):
         image.thumbnail((GALLERY_MAX, GALLERY_MAX), Image.LANCZOS)
         out = io.BytesIO()
         image.save(out, "WEBP", quality=GALLERY_QUALITY, method=4)
-        target = renders / f"{name}-{view}.webp"
         target.write_bytes(out.getvalue())
         shots.append(
             [view, f"./assets/enemy-renders/{target.name}", image.width, image.height]
