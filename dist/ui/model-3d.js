@@ -180,7 +180,8 @@ class Model3d extends Base {
       if (fix.hang) model.position.y = fix.hang - new THREE.Box3().setFromObject(model).min.y;
       if (fix.fly) model.position.y = fix.fly - boxOf(model, false, true).min.y;
       this.scene.add(model);
-      const box = boxOf(model, this.ground), at = box.getCenter(new THREE.Vector3());
+      // Framed by what is shown: a hidden beam or jet would push the ship out of the view.
+      const box = boxOf(model, this.ground, true), at = box.getCenter(new THREE.Vector3());
       const diver = await this.diver;
       if (diver) diver.position.set(box.min.x - 1, 0, at.z);
       // Frame the model and the Helldiver (1.9 m tall, about 0.4 m wide) together.
@@ -224,7 +225,8 @@ class Model3d extends Base {
       const maskUv = mask?.uv === 'uv1' ? 'uv1' : 'uv';
       const map = o.userData.map, masked = Boolean(mask && map && !o.userData.later && o.geometry.attributes[maskUv] && !EFFECT.test(name));
       const on = !masked && (this.highlight?.has(name) || flesh), see = this.highlight && (this.cover.has(name) || this.glass.has(name)) && !flesh;
-      o.visible = (!o.userData.later || flesh) && !this.hiddenZones?.has(name);
+      // A plain false: three.js draws a piece whose visible is undefined (flesh is, in a view with no highlight).
+      o.visible = Boolean(!o.userData.later || flesh) && !this.hiddenZones?.has(name);
       if (on && o.visible) lit++;
       o.material.dispose();
       const own = !on && !see && o.userData.see;
