@@ -161,7 +161,7 @@ export const enemyListThumbs = {
   "src": "./assets/pickers/small/enemy-dropship-render.webp",
   "width": 105,
   "height": 96,
-  "sourceSha256": "997ef9e1ba8c702418556ffa7f8c2f1cb3c75e5b09fba60695c85a4af4e07ebb"
+  "sourceSha256": "07e1d88499fb70237ead602c14b66de3dacc64aef540337bc8dd30cd4b42c793"
  },
  "dropship-base": {
   "src": "./assets/pickers/small/enemy-dropship-base-render.webp",
@@ -197,7 +197,7 @@ export const enemyListThumbs = {
   "src": "./assets/pickers/small/enemy-gunship-render.webp",
   "width": 120,
   "height": 93,
-  "sourceSha256": "26184b511b3f747d937c22c776ff5b6760a1a3d60712a5944dce5aef35525164"
+  "sourceSha256": "3ec40d995b6c6a8929177823a89b072b8ff350e499574d54d6c01ea88cfafa58"
  },
  "harvester": {
   "src": "./assets/pickers/small/enemy-harvester-render.webp",

@@ -127,8 +127,8 @@ export const renderPickerImages = {
     "source": "HD2 analysis project, 2D render of the game model",
     "width": 280,
     "height": 255,
-    "sha256": "997ef9e1ba8c702418556ffa7f8c2f1cb3c75e5b09fba60695c85a4af4e07ebb",
-    "sourceSha256": "527dbd72fbdf55fe30527aabfdc9ae3f1305bfaf09e52a5238291a1a6203061b",
+    "sha256": "07e1d88499fb70237ead602c14b66de3dacc64aef540337bc8dd30cd4b42c793",
+    "sourceSha256": "205f28de7468eb956e127f46aa9b37f256a51932c6699315f30f1d66225617d6",
     "kind": "render"
   },
   "dropship-base": {
@@ -175,10 +175,10 @@ export const renderPickerImages = {
     "src": "./assets/pickers/enemy-gunship-render.webp",
     "title": "cyborg_gunship_q34.webp",
     "source": "HD2 analysis project, 2D render of the game model",
-    "width": 275,
+    "width": 276,
     "height": 213,
-    "sha256": "26184b511b3f747d937c22c776ff5b6760a1a3d60712a5944dce5aef35525164",
-    "sourceSha256": "b1df63428a144cf91654b7167c1a6a28cabf3fac5d6633752538c105725ea548",
+    "sha256": "3ec40d995b6c6a8929177823a89b072b8ff350e499574d54d6c01ea88cfafa58",
+    "sourceSha256": "34b3a0e439cef7657895ca6b6b14cf178a87c5606f45838d245be7c41e54d812",
     "kind": "render"
   },
   "hulk-obliterator": {
