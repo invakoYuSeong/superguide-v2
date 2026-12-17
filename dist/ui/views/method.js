@@ -135,7 +135,8 @@ const koreanGroups = at => [
       <ul><li>도미네이터 같은 로켓 추진탄, 스피어·워런트 같은 유도탄, 폭발 피해는 거리로 줄지 않습니다.</li>
       <li>광선 가운데는 멜타건만 줄어듭니다. 10m까지는 그대로이고, 거기서부터 고르게 줄어 15m에서 60%가 됩니다.</li>
       <li>앞으로 달리며 쏘면 그 속도가 탄에 더해져 100%를 조금 넘을 수 있습니다.</li>
-      <li>'적 대응'에서 사격 거리를 고르면 줄어든 피해로 다시 계산합니다. 처음 값은 감쇠가 없는 0m입니다.</li></ul>`],
+      <li>'적 대응'에서 사격 거리를 고르면 줄어든 피해로 다시 계산합니다. 처음 값은 감쇠가 없는 0m입니다.</li>
+      <li><b>적중 불가</b>: 탄이 떨어지거나 수명이 다해 고른 거리에 닿지 못하는 무기, 사거리를 넘는 아크·화염 무기와 근접 무기는 순위 아래에 따로 묶습니다. 높이 겨눠야 닿는 탄은 필요한 각도를 함께 보여 줍니다. 투척 무기는 서서 높이 던졌을 때 닿는 거리로 판정합니다. 같은 높이의 적을 기준으로 합니다.</li></ul>`],
     ['armor', '관통(AP)과 장갑', html`${rule('관통 < 장갑: 0% · 관통 = 장갑: 65% · 관통 > 장갑: 100%')}
       <p>폭발은 폭발 자체의 관통으로 따로 따집니다. 배율을 곱한 뒤 소수점 아래는 버립니다(예: 3 x 65% = 1.95 → 1).</p>${armorTable()}
       <p>탄의 관통은 맞는 각도에 따라 네 단계로 나뉩니다(25°, 60°, 80° 기준). 거의 스치듯 맞으면 관통이 0이 되어 튕기는 탄이 많습니다. '적 대응'은 정면으로 맞은 관통으로 계산합니다.</p>`],
@@ -210,7 +211,8 @@ const englishGroups = at => [
       <ul><li>Rocket-propelled rounds like the Dominator's, guided ones like the Spear's and Warrant's, and explosion damage do not fall off with range.</li>
       <li>Of all beams only the Meltagun's falls off: full damage out to 10 m, then evenly down to 60% at 15 m.</li>
       <li>Running forward adds your speed to the round, so it can deal a little over 100%.</li>
-      <li>Pick a shooting distance on the enemy page to recount with the lower damage. It starts at 0 m, with no falloff.</li></ul>`],
+      <li>Pick a shooting distance on the enemy page to recount with the lower damage. It starts at 0 m, with no falloff.</li>
+      <li><b>Out of reach</b>: weapons whose round drops or runs out before the chosen distance, arcs and flames past their range, and melee weapons are listed apart under the ranking. Rounds that have to be aimed high show the angle. Throwables are judged by how far they go when thrown high while standing. This is for an enemy at the same height.</li></ul>`],
     ['armor', 'Armor penetration (AP) and armor', html`${rule('AP < armor: 0% · AP = armor: 65% · AP > armor: 100%')}
       <p>Explosions are checked separately against their own AP. Fractions are dropped after the factor is applied (3 x 65% = 1.95 → 1).</p>${armorTable()}
       <p>A round has four AP values by impact angle (split at 25°, 60° and 80°). Many rounds that only graze have AP 0 and ricochet. The enemy page counts with the AP of a head-on hit.</p>`],

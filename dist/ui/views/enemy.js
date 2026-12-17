@@ -26,6 +26,7 @@ import { enemySize, isLargeEnemy, SIZE_NAMES } from '../../core/enemy-size.js';
 import { solveAccumulation, noFatalPart } from '../../core/accumulate.js';
 import { ballisticsOf, falloffAt, fallsWithRange } from '../../core/ballistics.js';
 import { passesThrough, passThroughShots } from '../../core/pass-through.js';
+import { farthestReach, lobText, reachAt, reachText } from '../../core/reach.js';
 import { wikiReference } from '../../core/factions.js';
 import { search } from '../../core/search.js';
 import { num, pct, unitOf, outcomeOf, countText, attackStats, assumptionText, aimText, routeNotes, assumptionSummary, assumptionTag, deliveryOf, josa, stageName, stageCount, countsByStage } from '../../core/explain.js';
@@ -113,7 +114,8 @@ const state = { enemy: DEFAULT_ENEMY, group: 'support', weapon: null, mode: null
 const DISTANCES = ROUTE_DISTANCES;
 // Range only matters for a mode with a direct hit (a grenade launcher's 0 direct damage has nothing to lose).
 const hitsDirect = mode => mode && mode.directKind !== 'none' && (mode.standard > 0 || mode.durable > 0);
-const rangeFor = mode => (fallsWithRange(mode) && hitsDirect(mode) ? state.distance : 0);
+// 0 too where the round does not get there: the counts under 'out of reach' are point blank ones.
+const rangeFor = mode => (fallsWithRange(mode) && hitsDirect(mode) && reachAt(null, mode, state.distance).ok ? state.distance : 0);
 // Until the player picks a count, modes with a conservative default use it.
 // Every multi-hit attack shows a hit-rate slider. Arcs start at 100 %, pellets at 50 % (they spread; user
 // request 2026-11-26), scattering bomblets and fragments at 20 %; the data's own default wins when present.
@@ -184,6 +186,9 @@ function rankWeapons(enemy, shieldCleared, group = state.group) {
     if (!profile) return { weapon, order, status: 'unsupported', reason: unsupportedOf(weapon.id) };
     const tries = profile.modes.map(mode => {
       if (mode.unsupported) return { mode, status: 'unsupported', reason: mode.unsupported };
+      // Out of reach at the chosen distance (user request 2026-12-16): listed apart, without a count.
+      const reach = reachAt(weapon.id, mode, state.distance);
+      if (!reach.ok) return { mode, status: 'far', reach };
       // A conservative default (e.g. no fragments) still ranks; others wait for a choice.
       const fallback = defaultCount(mode);
       if (mode.hitCondition && fallback == null) return { mode, status: 'assume' };
@@ -191,20 +196,21 @@ function rankWeapons(enemy, shieldCleared, group = state.group) {
       const { best, rows } = solveMatchup(enemy, solved, { shieldCleared, distance: state.distance, ...fireOptions(enemy) });
       if (!best && noFatalPart(enemy)) {
         const acc = solveAccumulation(enemy, solved, { shieldCleared, distance: state.distance });
-        if (acc) return { mode, status: 'route', best: accumulatedBest(acc), rows, defaulted: fallback != null };
+        if (acc) return { mode, status: 'route', best: accumulatedBest(acc), rows, reach, defaulted: fallback != null };
       }
-      return { mode, status: best ? 'route' : 'none', best, rows, defaulted: fallback != null };
+      return { mode, status: best ? 'route' : 'none', best, rows, reach, defaulted: fallback != null };
     });
     // A weapon with both (the Stoker's underbarrel flamethrower) ranks by its shots; seconds never beat shots by number.
     const routes = tries.filter(item => item.status === 'route').sort((a, b) => Number(Boolean(a.mode.stream)) - Number(Boolean(b.mode.stream)) || a.best.hits - b.best.hits || Number(a.best.outcome !== 'kill') - Number(b.best.outcome !== 'kill'));
     // A weapon listed by one of its modes whenever that mode has a route (the Variable by its full-magazine volley,
     // user request 2026-11-30); otherwise its fastest mode.
     const preferred = PREFERRED_MODE[weapon.id] && routes.find(item => item.mode.id === PREFERRED_MODE[weapon.id]);
-    const pick = preferred || routes[0] || tries.find(item => item.status === 'assume') || tries.find(item => item.status === 'none') || tries[0];
+    const pick = preferred || routes[0] || tries.find(item => item.status === 'assume') || tries.find(item => item.status === 'none')
+      || tries.filter(item => item.status === 'far').sort((a, b) => b.reach.max - a.reach.max)[0] || tries[0];
     return { weapon, order, profile, ...pick, spear: spearCannotLock(enemy, pick.mode), reference: wikiReference(enemy, weapon.id, pick.mode) };
   });
-  const tier = entry => ({ route: 0, assume: 1, none: 2, unsupported: 3 })[entry.status];
-  entries.sort((a, b) => tier(a) - tier(b) || (a.status === 'route' ? a.best.hits - b.best.hits || Number(a.best.outcome !== 'kill') - Number(b.best.outcome !== 'kill') : 0) || a.order - b.order);
+  const tier = entry => ({ route: 0, assume: 1, far: 2, none: 3, unsupported: 4 })[entry.status];
+  entries.sort((a, b) => tier(a) - tier(b) || (a.status === 'route' ? a.best.hits - b.best.hits || Number(a.best.outcome !== 'kill') - Number(b.best.outcome !== 'kill') : a.status === 'far' ? b.reach.max - a.reach.max : 0) || a.order - b.order);
   rankCache.set(key, entries);
   return entries;
 }
@@ -371,12 +377,15 @@ function rankRow(entry, selected, large = false, noFatal = false) {
       : conditional && conditional.hits < entry.best.hits ? conditionalText(conditional, entry.mode)
       : entry.mode?.stream?.capacity ? capacityText(entry.mode.stream.capacity, entry.best.fireSeconds ?? entry.best.seconds ?? entry.best.hits)
       : entry.defaulted ? defaultLabel(entry.mode) : assumptionTag(entry.mode);
-    part = html`<span>${entry.best.target.name}</span>${aside ? html`<small>${aside}</small>` : ''}`;
+    const under = [aside, lobText(entry.reach ?? { ok: true })].filter(Boolean).join(' · ');
+    part = html`<span>${entry.best.target.name}</span>${under ? html`<small>${under}</small>` : ''}`;
     // A fire grenade or napalm whose blast kills on its own (best.blastKill) counts one grenade or shot, not '0 s'.
     hits = entry.best.blastKill ? html`<span class="hits">1<small>${L(entry.mode?.stream?.countUnit ?? '개', entry.mode?.stream?.countUnit === '발' ? ' shot' : ' grenade')}</small></span>` : html`<span class="hits">${num(entry.best.hits)}<small>${unit}${entry.best.lowerBound ? '+' : ''}</small></span>`;
     tag = badge(outcome.label, outcome.tone);
   } else if (status === 'assume') {
     part = html`<span class="faint">${L('명중 수 가정 필요', 'Pick a hit assumption')}</span>`; tag = badge(L('가정 선택', 'Assumption'), 'unknown');
+  } else if (status === 'far') {
+    part = html`<span class="faint">${reachText(entry.reach)}</span>`; tag = badge(L('적중 불가', 'Out of reach'), 'blocked');
   } else if (status === 'none' && conditional) {
     part = html`<span>${conditional.target.name}</span><small>${L(`${conditional.target.prerequisite}에만`, `Only ${T(conditional.target.prerequisite).replace(/^./, c => c.toLowerCase())}`)}</small>`;
     hits = html`<span class="hits">${num(conditional.hits)}<small>${unitOf(entry.mode, conditional.hits).unit}</small></span>`;
@@ -410,7 +419,8 @@ function ranking(enemy, entries, selectedId) {
   const counted = entries.filter(entry => entry.status === 'route' || entry.status === 'assume');
   const main = counted.filter(entry => !(entry.status === 'route' && entry.mode?.stream));
   const streams = counted.filter(entry => !main.includes(entry));
-  const rest = entries.filter(entry => !counted.includes(entry));
+  const far = entries.filter(entry => entry.status === 'far');
+  const rest = entries.filter(entry => !counted.includes(entry) && !far.includes(entry));
   const large = isLargeEnemy(enemy);
   const noFatal = noFatalPart(enemy);
   const singles = large ? entries.filter(oneShot).length : 0;
@@ -420,10 +430,12 @@ function ranking(enemy, entries, selectedId) {
     singles ? html`<b>${SIZE_NAMES[enemySize(enemy)]} enemy</b> · <b>${singles}</b> ${groupOf(state.group).name.toLowerCase()} ${singles === 1 ? 'weapon kills' : 'weapons kill'} it in one shot. Check the highlighted rows first.` : html`<b>${SIZE_NAMES[enemySize(enemy)]} enemy</b> · no ${groupOf(state.group).name.toLowerCase()} weapon kills it in one shot. Expect to need several.`)}</div>` : ''}
   <div class="rank-filters"><div class="segmented group-tabs" role="group" aria-label="${L('무기 분류', 'Weapon group')}">${GROUPS.map(group => html`<button type="button" data-group-pick="${group.id}" aria-pressed="${group.id === state.group}">${group.name} <span class="count">${weaponsOf[group.id].length}</span></button>`)}</div>
     <div class="segmented range-tabs" role="group" aria-label="${L('사격 거리', 'Shooting distance')}">${DISTANCES.map(d => html`<button type="button" data-distance="${d}" aria-pressed="${d === state.distance}">${d}m</button>`)}</div></div>
+  ${state.distance && state.group === 'throwable' ? html`<p class="note">${L('투척 무기는 서서 높이 던졌을 때 닿는 거리로 판정합니다. 달리며 던지거나 투척 거리를 늘리는 방어구를 입으면 더 멀리 닿습니다.', 'Throwables are judged by how far they go when thrown high while standing. Throwing on the run, or wearing armor that adds throwing range, reaches farther.')}</p>` : ''}
   <div class="panel ranking">
     <div class="rank-head" aria-hidden="true"><span></span><span>${L('무기', 'Weapon')}</span><span>${L('노릴 부위', 'Aim for')}</span><span>${L('횟수', 'Shots')}</span><span>${L('결과', 'Result')}</span></div>
     ${main.map(row)}
     ${streams.length ? html`<div class="rank-sub">${L('광선·화염 무기 · 같은 부위에 계속 맞힐 때 걸리는 시간', 'Beams and flames · time held on the same part')}</div>${streams.map(row)}` : ''}
+    ${far.length ? html`<details class="rank-more" ${far.some(entry => entry.weapon.id === selectedId) ? raw('open') : ''}><summary>${L(`${state.distance}m에서 적중 불가 ${far.length}종`, `${far.length} out of reach at ${state.distance} m`)}</summary>${far.map(row)}</details>` : ''}
     ${rest.length ? html`<details class="rank-more" ${rest.some(entry => entry.weapon.id === selectedId) ? raw('open') : ''}><summary>${L(`처치 경로가 없거나 계산하지 않은 무기 ${rest.length}종`, `${rest.length} weapons with no kill route or not calculated`)}</summary>${rest.map(row)}</details>` : ''}
   </div>`;
 }
@@ -608,7 +620,9 @@ function matchupSection(enemy, entries) {
     : state.distance ? L(`${state.distance}m에서 탄 피해가 ${Math.round(falloffAt(ballisticsOf(mode), state.distance) * 100)}%로 줄어든 값으로 계산했습니다. 폭발 피해와, 평탄화기처럼 로켓 추진으로 속도를 유지하는 탄의 피해는 거리로 줄지 않습니다.`, `Counted with shot damage down to ${Math.round(falloffAt(ballisticsOf(mode), state.distance) * 100)}% at ${state.distance} m. Explosion damage, and rounds that keep their speed by rocket propulsion like the Leveller's, do not fall off with range.`)
     : L(`가까운 거리(0m) 기준입니다. 위에서 사격 거리를 고르면 거리에 따라 줄어든 피해로 다시 계산합니다(100m에서 탄 피해 ${Math.round(falloffAt(ballisticsOf(mode), 100) * 100)}%).`, `Counted at close range (0 m). Pick a shooting distance above to recount with the damage left at that range (${Math.round(falloffAt(ballisticsOf(mode), 100) * 100)}% shot damage at 100 m).`);
   // The calculation's assumption joins the notes (user request 2026-11-30: not beside the section title).
-  const notes = [assumptionText(mode), rangeNote, mode?.note, profile?.note].filter(Boolean);
+  const reach = reachAt(weapon.id, mode, state.distance), lob = lobText(reach);
+  const lobNote = lob ? L(`${state.distance}m까지 탄이 떨어지는 만큼 총구를 약 ${Math.round(reach.angle)}° 들어야 하고, 맞을 때까지 약 ${num(Math.round(reach.time * 10) / 10)}초 걸립니다.`, `To reach ${state.distance} m the muzzle has to be raised about ${Math.round(reach.angle)}° for the drop, and the shot takes about ${num(Math.round(reach.time * 10) / 10)} s to land.`) : '';
+  const notes = [assumptionText(mode), reach.ok ? rangeNote : '', lobNote, mode?.note, profile?.note].filter(Boolean);
   return html`<section class="matchup" id="matchup">
     <div class="section-title" style="margin-bottom:0"><h2>${L('부위별 계산', 'Part by part')}</h2></div>
     <div class="panel" style="padding:16px;display:grid;gap:12px">
@@ -619,10 +633,12 @@ function matchupSection(enemy, entries) {
       ${notes.length ? html`<ul class="notes">${notes.map(note => html`<li>${note}</li>`)}</ul>` : ''}
     </div>
     ${mode ? assumptionControls(mode) : ''}
-    ${verdict(enemy, weapon, mode, matchup, reference)}
+    ${reach.ok ? verdict(enemy, weapon, mode, matchup, reference) : html`<div class="verdict"><span class="label">${enemy.name} × ${weapon.name} · ${modeName(weapon, mode)}</span>
+      <h3>${L(`${state.distance}m에서는 적중 불가`, `Out of reach at ${state.distance} m`)}</h3>
+      <p>${reachText(reach)} · ${L('아래 횟수는 0m에서 맞혔을 때의 값입니다.', 'The counts below are for hits at 0 m.')}</p></div>`}
     ${wikiReferenceBlock(reference, unitOf(mode, reference?.hits).unit)}
     ${mode && !mode.unsupported ? html`<div class="parts">${matchup.rows.map(row => partCard(row, enemy, mode, row === matchup.best))}</div>` : ''}
-    ${rangeTableBlock(enemy, mode)}
+    ${rangeTableBlock(enemy, mode, weapon.id)}
     ${blastSimBlock(enemy, mode)}
     <p class="sources">${profile?.extraSource ? external(profile.extraSource, L('광선 세부 수치', 'Beam details')) : ''} ${external(damageSource, L('피해 계산 규칙', 'Damage rules'))}</p>
   </section>`;
@@ -641,22 +657,23 @@ function killAt(enemy, mode, distance) {
   }
   return null;
 }
-function rangeTableBlock(enemy, mode) {
+function rangeTableBlock(enemy, mode, weaponId) {
   if (!mode || mode.unsupported || (mode.hitCondition && !mode.assumption) || !(fallsWithRange(mode) && hitsDirect(mode))) return '';
   const rows = [];
   if (state.rangeTableOpen) {
+    const farthest = farthestReach(weaponId, mode);
     for (let d = 0; d <= RANGE_MAX; d++) {
-      const kill = killAt(enemy, mode, d);
-      const key = kill ? `${kill.hits}|${kill.lowerBound}|${kill.part}` : '';
+      const far = d > farthest, kill = far ? null : killAt(enemy, mode, d);
+      const key = far ? 'far' : kill ? `${kill.hits}|${kill.lowerBound}|${kill.part}` : '';
       if (rows.length && rows[rows.length - 1].key === key) rows[rows.length - 1].to = d;
-      else rows.push({ key, kill, from: d, to: d });
+      else rows.push({ key, kill, far, from: d, to: d });
     }
   }
   const count = kill => { const unit = unitOf(mode, kill.hits).unit; return `${num(kill.hits)}${kill.lowerBound ? L('', '+') : ''}${unit}${kill.lowerBound ? L(' 이상', '') : ''}`; };
   return html`<details class="block disclosure" data-range-table ${state.rangeTableOpen ? raw('open') : ''}><summary><h3>${L('거리별 처치 횟수', 'Kill count by distance')}</h3></summary>
     ${rows.length ? html`<div class="compare-scroll" role="region" aria-label="${L('거리별 처치 횟수', 'Kill count by distance')}" tabindex="0"><table class="compare-table ballistic-table">
       <thead><tr><th scope="col">${L('사격 거리', 'Distance')}</th><th scope="col">${L('처치 횟수', 'To kill')}</th><th scope="col">${L('부위', 'Part')}</th></tr></thead>
-      <tbody>${rows.map(row => html`<tr><th scope="row">${row.from === row.to ? `${row.from}m` : `${row.from}~${row.to}m`}</th><td>${row.kill ? count(row.kill) : L('경로 없음', 'No route')}</td><td>${row.kill?.part ?? ''}</td></tr>`)}</tbody>
+      <tbody>${rows.map(row => html`<tr><th scope="row">${row.from === row.to ? `${row.from}m` : `${row.from}~${row.to}m`}</th><td>${row.kill ? count(row.kill) : row.far ? L('적중 불가', 'Out of reach') : L('경로 없음', 'No route')}</td><td>${row.kill?.part ?? ''}</td></tr>`)}</tbody>
     </table></div>` : ''}
   </details>`;
 }
@@ -733,7 +750,7 @@ function compareContent() {
       const outcome = outcomeOf({ outcome: entry.outcome, target: {} });
       return html`<td class="${entry.hits === fewest ? 'best' : ''}"><b class="compare-hits">${num(entry.hits)}${unit(entry)}${entry.lowerBound ? '+' : ''}</b> ${badge(outcome.label, outcome.tone)}<small>${T(partName(entry))}${entry.conditional ? L(' · 선행 조건', ' · prerequisite') : ''}${assumedText(entry)}</small></td>`;
     }
-    const label = { assume: L('명중 수 가정 필요', 'Needs a hit assumption'), none: L('처치 경로 없음', 'No kill route'), unsupported: L('계산 미지원', 'Not supported') }[entry.status] || L('계산 보류', 'Not calculated');
+    const label = { assume: L('명중 수 가정 필요', 'Needs a hit assumption'), far: L(`${state.distance}m에서 적중 불가`, `Out of reach at ${state.distance} m`), none: L('처치 경로 없음', 'No kill route'), unsupported: L('계산 미지원', 'Not supported') }[entry.status] || L('계산 보류', 'Not calculated');
     return html`<td><span class="faint">${label}</span>${entry.reason ? html`<small>${entry.reason}</small>` : ''}</td>`;
   };
   return html`<div class="sheet-top"><span>${L('같은 적 기준 비교', 'Compare against one enemy')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
