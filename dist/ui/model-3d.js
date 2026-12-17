@@ -14,10 +14,12 @@ import { OrbitControls } from '../vendor/three/OrbitControls.js';
 import { loadModel, loadHelldiver, PIXEL_RATIO, disposeScene, shownByDefault } from './blast-3d.js';
 import { L } from '../core/i18n.js';
 import { enemyMasks } from '../data/enemy-masks.js';
+import { attachEffects, drawsEffect, passiveEffect } from './fx-3d.js';
 // The game's daylight and screen transform, from the HD2 project (user decision 2026-12-15: the site's 3D uses the
 // game's formulas too): the sun, the sky light, the exposure and the colour table (ACES with the day's grading) the 2D
 // renders use (assets/game-look, game_look.py --web). It sets a global (HD2LOOK); without its files the old lights stay.
-// The game's effect shaders are not brought in (user decision 2026-12-16): the pieces that need one stay hidden.
+// The effect pieces (jet wash, searchlights, a shield) are drawn by the site's own shaders (fx-3d.js): the game's shader
+// code is not carried (user decision 2026-12-16).
 import '../vendor/hd2/game_look.js';
 
 const MODEL = '#a9b1b9'; // a model with no texture
@@ -100,7 +102,8 @@ function boxOf(object, above, shown = false) {
   const box = new THREE.Box3(), v = new THREE.Vector3();
   object.updateMatrixWorld(true);
   object.traverse(o => {
-    const pos = o.isMesh && (!shown || o.visible) && o.geometry.attributes.position;
+    // An effect (a jet wash below a ship) does not count: it would lift a flying ship off its height.
+    const pos = o.isMesh && (!shown || (o.visible && !o.userData.셰이더)) && o.geometry.attributes.position;
     if (!pos) return;
     for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); if (!above || v.y >= 0) box.expandByPoint(v); }
   });
@@ -133,6 +136,7 @@ class Model3d extends Base {
     this.cover = new Set(JSON.parse(this.dataset.cover || '[]'));
     this.glass = new Set(JSON.parse(this.dataset.glass || '[]'));
     this.innerHTML = `<div class="model-3d-head">${files.length > 1 ? `<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${files.map((_, i) => `<button type="button" data-model="${i}" aria-pressed="${i === 0}">${names[i] ?? L(`타입 ${i + 1}`, `Type ${i + 1}`)}</button>`).join('')}</div>` : ''}
+      <label class="model-3d-fx" hidden><input type="checkbox" data-fx-active> ${L('행동 효과', 'Action effects')}</label>
       <span class="caption">${L('좌클릭 드래그로 회전, 우클릭 드래그로 이동, 휠로 확대', 'Left-drag to rotate, right-drag to pan, wheel to zoom')}</span></div>
       <div class="model-3d-host"></div><p class="caption model-3d-note" hidden></p>`;
     const host = this.querySelector('.model-3d-host');
@@ -149,14 +153,23 @@ class Model3d extends Base {
     // at the ground (data-ground) stays above it.
     this.controls.enableDamping = false; this.controls.maxPolarAngle = this.ground ? Math.PI * 0.495 : Math.PI;
     // Seen from below the ground the grid would lie between the camera and the enemy: hidden there.
+    // While an effect shows and the view is on screen, it is drawn every frame: its flow moves with time.
     this.render = () => {
       cancelAnimationFrame(this.frame);
       this.frame = requestAnimationFrame(() => {
         if (!this.renderer) return;
         if (this.grid) this.grid.visible = camera.position.y >= 0;
+        this.fxUpdate?.(performance.now() / 1000);
         if (this.look) this.look.render(scene, camera); else renderer.render(scene, camera);
+        if (this.fxLive && this.onScreen) this.render();
       });
     };
+    this.onScreen = true;
+    this.inView = new IntersectionObserver(entries => { this.onScreen = entries.some(entry => entry.isIntersecting); if (this.onScreen) this.render(); });
+    this.inView.observe(this);
+    // Effects the enemy shows only when it acts (a searchlight, the Warp Ship's beam, a shield), on request
+    // (user decision 2026-12-17).
+    this.querySelector('[data-fx-active]').addEventListener('change', e => { this.fxActive = e.target.checked; this.paint(); this.render(); });
     this.controls.addEventListener('change', this.render);
     // The game's daylight replaces the two lights above once its pack is read.
     this.packs = (lookPack ??= readJson('game-look/look.json')).then(look => {
@@ -199,6 +212,10 @@ class Model3d extends Base {
       model.traverse(o => { if (o.isMesh) { o.userData.zone = o.material.name; o.userData.map = o.material.map ?? null; o.userData.orm = o.material.aoMap ? { ao: o.material.aoMap, rough: o.material.roughnessMap, metal: o.material.metalnessMap } : null; o.userData.later = !shownByDefault(o);
         o.userData.see = o.material.transparent ? { color: o.material.color.clone(), emissive: o.material.emissive?.clone() ?? new THREE.Color(0), opacity: o.material.opacity } : null; } });
       if (this.model) { this.scene.remove(this.model); disposeScene(this.model); } // the previous model's GPU memory
+      this.fxUpdate = attachEffects(model);
+      let acts = false;
+      model.traverse(o => { if (drawsEffect(o) && !passiveEffect(o)) acts = true; });
+      this.querySelector('.model-3d-fx').hidden = !acts;
       this.model = model;
       this.paint();
       if (fix.turn) model.rotation.y = Math.PI * fix.turn;
@@ -250,14 +267,21 @@ class Model3d extends Base {
     this.model.traverse(o => {
       if (!o.isMesh) return;
       // An effect piece hidden by default (the Harvester's shield bubble) shows when its row paints it.
-      const name = o.userData.zone, flesh = o.userData.later && ((this.cover.size > 0 && (this.highlight.has(name) || this.cover.has(name))) || (this.glass.size > 0 && this.highlight.has(name)) || (EFFECT.test(name) && this.highlight?.has(name)));
+      const name = o.userData.zone, fxMat = o.userData.fxMat;
+      // An effect piece keeps its shader unless this row paints it: shown as the enemy stands, or when it acts if asked.
+      if (fxMat && !this.highlight?.has(name)) {
+        if (o.material !== fxMat) { o.material.dispose(); o.material = fxMat; }
+        o.visible = (passiveEffect(o) || Boolean(this.fxActive)) && !this.hiddenZones?.has(name);
+        return;
+      }
+      const flesh = o.userData.later && ((this.cover.size > 0 && (this.highlight.has(name) || this.cover.has(name))) || (this.glass.size > 0 && this.highlight.has(name)) || (EFFECT.test(name) && this.highlight?.has(name)));
       const maskUv = mask?.uv === 'uv1' ? 'uv1' : 'uv';
       const map = o.userData.map, masked = Boolean(mask && map && !o.userData.later && o.geometry.attributes[maskUv] && !EFFECT.test(name));
       const on = !masked && (this.highlight?.has(name) || flesh), see = this.highlight && (this.cover.has(name) || this.glass.has(name)) && !flesh;
       // A plain false: three.js draws a piece whose visible is undefined (flesh is, in a view with no highlight).
       o.visible = Boolean(!o.userData.later || flesh) && !this.hiddenZones?.has(name);
       if (on && o.visible) lit++;
-      o.material.dispose();
+      if (o.material !== fxMat) o.material.dispose();
       const own = !on && !see && o.userData.see;
       // A painted effect hidden by default (a shield bubble round the body) is see-through green, so the body inside
       // shows; one always shown (the Hulks' vent grid) is plain green.
@@ -267,6 +291,8 @@ class Model3d extends Base {
         roughness: !on && o.userData.orm?.rough ? 1 : 0.75, metalness: !on && o.userData.orm?.metal ? 1 : 0, side: THREE.DoubleSide, clippingPlanes: this.ground ? [ABOVE] : [], transparent: see || !!own || veil, opacity: veil ? 0.3 : see ? 0.25 : own ? own.opacity : 1, depthWrite: !see && !own && !veil });
       if (masked) paintByMask(o.material, mask.texture, lookup, maskUv === 'uv1', mask.size);
     });
+    this.fxLive = false;
+    this.model.traverse(o => { if (o.visible && o.userData.fxMat && o.material === o.userData.fxMat) this.fxLive = true; });
     const note = this.querySelector('.model-3d-note');
     note.hidden = !this.highlight || lit > 0;
     note.textContent = L('이 부위는 모델의 겉면에서 찾지 못했습니다(몸 안쪽에 있거나 모양 자료가 없음).', 'This part has no surface on the model (it lies inside the body or has no shape data).');
@@ -274,8 +300,8 @@ class Model3d extends Base {
 
   disconnectedCallback() {
     this.lookup?.dispose(); this.lookup = null;
-    this.seen?.disconnect(); this.seen = null;
-    this.look?.dispose(); this.look = null;
+    this.seen?.disconnect(); this.seen = null; this.inView?.disconnect(); this.inView = null;
+    this.fxLive = false; this.look?.dispose(); this.look = null;
     cancelAnimationFrame(this.frame); this.resizer?.disconnect(); this.controls?.dispose();
     if (this.scene) disposeScene(this.scene);
     this.renderer?.dispose(); this.renderer?.domElement.remove();

@@ -1001,7 +1001,8 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .view-tabs-row .caption[hidden] { display: none; }
 /* In a tab, the 3D model sits as close as the picture does; its how-to is on the tab row. */
 .view-pane .model-3d { margin: 0; }
-.view-pane .model-3d-head:not(:has(.segmented)) { display: none; }
+.view-pane .model-3d-head:not(:has(.segmented, .model-3d-fx:not([hidden]))) { display: none; }
+.model-3d-fx { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); }
 .view-pane .model-3d-head .caption { display: none; }
 .view-pane[hidden] { display: none !important; }
 .demo-images-body { display: grid; gap: 12px; justify-items: start; }
