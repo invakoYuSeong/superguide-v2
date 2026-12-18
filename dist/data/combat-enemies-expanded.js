@@ -4167,11 +4167,10 @@ export const expandedEnemies = [
         "armor": 4,
         "durability": 85,
         "exdr": 0,
-        "toMain": null,
-        "overflowCap": null,
+        "toMain": 0,
+        "overflowCap": true,
         "effect": "break",
-        "tip": "하부 빔 포탑 하나를 노리세요. 파괴하면 공격을 줄일 수 있지만 본체 전달 비율은 미확인입니다.",
-        "unknownReason": "본체 피해 전달 비율이 자료 미확인이라 이 부위의 최종 횟수는 계산 보류합니다.",
+        "tip": "하부 포탑 하나입니다. 부수면 그 포탑의 공격이 멈추지만, 부숴도 죽지 않고 본체에 피해가 가지 않습니다.",
         "sourcePart": "Turrets (4)"
       },
       {

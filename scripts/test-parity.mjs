@@ -100,6 +100,11 @@ const LEGACY_SHIELD_NOTES = {
   "방어막이 다시 생기기 전에 선체에 명중해야 합니다.": "보호막 용량 2,500. 보호막 제거에 쓴 공격은 제외합니다. 방어막이 다시 생기기 전에 선체에 명중해야 합니다.",
   "보호막은 강한 한 발도 흡수하고 다시 생성될 수 있습니다.": "보호막은 강한 한 발도 흡수하고 다시 생성될 수 있습니다. 보호막 제거에 쓴 탄수는 아래 계산에서 제외합니다."
 };
+// Parts whose hold the user lifted with a game value (2026-12-18: the Leviathan's lower turrets pass 0 to main, the
+// game giving each turret its own health): the legacy results are replayed on the fields they had then.
+const LEGACY_PART_FIELDS = {
+  'leviathan/turret': { toMain: null, overflowCap: null, unknownReason: '본체 피해 전달 비율이 자료 미확인이라 이 부위의 최종 횟수는 계산 보류합니다.' },
+};
 function legacyEnemy(enemy) {
   // Deliberate change (user decision 2026-11-30): a broken part that stays (staysWhenBroken: the Harvester's eye, the
   // Vox Engine's sarcophagus...) keeps passing the damage of shots into the same spot to main; the legacy engine
@@ -111,6 +116,9 @@ function legacyEnemy(enemy) {
   // The Veracitor's and the Gatekeeper's shield lost its note (user request 2026-12-07).
   const legacyNote = LEGACY_SHIELD_NOTES[enemy.shield?.note] ?? (['veracitor', 'gatekeeper'].includes(enemy.id) ? "조종석 보호막 체력 1,300·장갑 2. 조종사 공격은 보호막 제거 뒤 기준이며 제거 공격은 제외합니다. 몸통·다리처럼 보호막 밖 부위는 이 확인 없이 계산합니다." : undefined);
   if (legacyNote) enemy = { ...enemy, shield: { ...enemy.shield, note: legacyNote } };
+  if (enemy.parts.some(part => LEGACY_PART_FIELDS[`${enemy.id}/${part.id}`])) {
+    enemy = { ...enemy, parts: enemy.parts.map(part => ({ ...part, ...LEGACY_PART_FIELDS[`${enemy.id}/${part.id}`] })) };
+  }
   if (!enemy.anatomyLegacy) return enemy;
   const copy = structuredClone(enemy);
   for (const [path, value] of Object.entries(enemy.anatomyLegacy)) {
