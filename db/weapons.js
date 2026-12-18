@@ -1951,7 +1951,7 @@ export const weapons = [
     en: 'CE-96 Lasgun',
     code: 'CE-96',
     name: '라스건',
-    nameSource: { file: 'db/source/game_names_ko.json', code: 'CE-96', game: 'Lasgun', build: '26568081' },
+    nameSource: { file: 'db/source/game_names_ko.json', code: 'CE-96', game: 'Lasgun', build: '27243501' },
     fieldSources: {
       type: {
         file: 'db/source/wiki_pages.json',
@@ -3373,7 +3373,7 @@ export const weapons = [
     en: 'LAS-22 Shear',
     code: 'LAS-22',
     name: '전단기',
-    nameSource: { file: 'db/source/game_names_ko.json', code: 'LAS-22', game: 'Shear', build: '26568081' },
+    nameSource: { file: 'db/source/game_names_ko.json', code: 'LAS-22', game: 'Shear', build: '27243501' },
     fieldSources: {
       type: {
         file: 'db/source/wiki_pages.json',
@@ -6355,7 +6355,7 @@ export const weapons = [
     en: 'R/40-K Hot-Shot Marksman Rifle',
     code: 'R/40-K',
     name: '핫샷 마크맨 라이플',
-    nameSource: { file: 'db/source/game_names_ko.json', code: 'R/40-K', game: 'HOT-SHOT MARKSMAN RIFLE', build: '26568081' },
+    nameSource: { file: 'db/source/game_names_ko.json', code: 'R/40-K', game: 'HOT-SHOT MARKSMAN RIFLE', build: '27243501' },
     fieldSources: {
       type: {
         file: 'db/source/wiki_pages.json',
@@ -7320,7 +7320,7 @@ export const weapons = [
     en: 'SG-8P Punisher Plasma',
     code: 'SG-8P',
     name: '퍼니셔 플라스마',
-    nameSource: { file: 'db/source/game_names_ko.json', code: 'SG-8P', game: 'PUNISHER PLASMA', build: '26568081' },
+    nameSource: { file: 'db/source/game_names_ko.json', code: 'SG-8P', game: 'PUNISHER PLASMA', build: '27243501' },
     fieldSources: {
       type: {
         file: 'db/source/wiki_pages.json',
@@ -9386,7 +9386,7 @@ export const weapons = [
     en: 'CQC-63 Crysknife',
     code: 'CQC-63',
     name: '크리스나이프',
-    nameSource: { file: 'db/source/game_names_ko.json', code: 'CQC-63', game: 'CRYSKNIFE', build: '26568081' },
+    nameSource: { file: 'db/source/game_names_ko.json', code: 'CQC-63', game: 'CRYSKNIFE', build: '27243501' },
     fieldSources: {
       type: {
         file: 'db/source/wiki_pages.json',
@@ -12625,7 +12625,7 @@ export const weapons = [
     en: 'BE-3 Hive',
     code: 'BE-3',
     name: '하이브',
-    nameSource: { file: 'db/source/game_names_ko.json', code: 'BE-3', game: 'Hive', build: '26568081' },
+    nameSource: { file: 'db/source/game_names_ko.json', code: 'BE-3', game: 'Hive', build: '27243501' },
     fieldSources: {
       type: {
         file: 'db/source/wiki_pages.json',
