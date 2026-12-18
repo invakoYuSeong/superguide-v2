@@ -5,7 +5,7 @@
 //                     (call-in), `이글` (projectile), `코드_en` (input)
 //   weapons.json      `투사체` (speed, impact explosion `착탄_폭발`, the 500 kg's delayed `수명_끝_폭발`,
 //                     fragments `파편_탄_종류`, knockdown radius `경직_반경`)
-//   strike_measured.json   game recordings (build PC, 2026-11-28): the Eagle drop layouts relative to their middle
+//   strike_measured.json   game recordings (2026-11-28): the Eagle drop layouts relative to their middle
 //                          ([time, forward, left, height]; forward = from the Helldiver towards the stratagem)
 //   strike_sim.json        what the game data does not give: which random barrages fall in a square
 //                          (`탄착_정사각형`: half side = the sheet's `범위` x Atmospheric Monitoring), measured

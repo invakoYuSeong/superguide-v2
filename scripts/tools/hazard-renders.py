@@ -7,7 +7,7 @@ dist/assets/hazard-renders/<model>-<view>.webp, from the 2048 px original (the H
 hour newer. Each hazard's card shows its first model's quarter view as a small picture
 (<hazard>-thumb.webp). dist/data/hazard-renders.js lists them.
 
-Usage: python -Xutf8 scripts/tools/hazard-renders.py "C:/HD2/자원/배포/2D_그림"
+Usage: python -Xutf8 scripts/tools/hazard-renders.py "<HD2>/자원/배포/2D_그림"
 (requires Pillow with WebP)
 """
 

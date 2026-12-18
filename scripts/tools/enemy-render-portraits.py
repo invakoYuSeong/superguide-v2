@@ -4,7 +4,7 @@
 Each render in RENDERS is cut to its long edge MAX_SIDE as WebP into dist/assets/pickers/enemy-<id>-render.webp, and
 dist/data/enemy-render-images.js lists them (selector-images.js puts them over the wiki portraits).
 
-Usage: python -Xutf8 scripts/tools/enemy-render-portraits.py "C:/HD2/자원/배포/2D_그림"
+Usage: python -Xutf8 scripts/tools/enemy-render-portraits.py "<HD2>/자원/배포/2D_그림"
 (requires Pillow with WebP)
 """
 

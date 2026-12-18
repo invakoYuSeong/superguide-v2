@@ -3291,14 +3291,6 @@
     "sha256": "b3853fef993be18d388f1da2a6c7c66b56df543c3600cb5d17f10bda56bae529",
     "sourceSha256": "efab49a669265846cb4ac7b908deab5f0beec67b291bbe29053f3e6bbbcbda0b"
   },
-  "./assets/anatomy/row-aa-emplacement-main-thumb.webp": {
-    "sha256": "8d6bbed248ac73718cdc358ec2809413f04dc31d1980c0a91dfcfbf1d9a1adb5",
-    "sourceSha256": "a5a432d965fc7dd54d3e1b00ee172a60ad032224565396ab32a6e46091be9674"
-  },
-  "./assets/anatomy/row-aa-emplacement-main.webp": {
-    "sha256": "0b754db28cc9fb899bf36a4ed545553df8cfb808ec56b938fe4029461dc13456",
-    "sourceSha256": "a1cb6f779f8af754dd60471add41148330f054de8248de5967e5743ebb873b3a"
-  },
   "./assets/anatomy/row-agitator-main-thumb.webp": {
     "sha256": "a12c0e56c6adf9eaced746ff9b6cec00071943e62f8d0ea80c602800dc299118",
     "sourceSha256": "66425941aafa32a79f72aa193c603dc1776b86c860bec31b94741b7bfc83a406"
@@ -3707,14 +3699,6 @@
     "sha256": "656ea070637d9d1bf405db9ed48f69a7e692fb337593c2b14c3f9d61b34d51b4",
     "sourceSha256": "48761d85bff01ff71e077044a2c0779c9f9bfb56196025c9aa5d5be15ed5a565"
   },
-  "./assets/anatomy/row-dropship-base-main-thumb.webp": {
-    "sha256": "574fb3898c221a9938a8bba39685bfbf534a076ab938c8ca9af6795ee5dd5b8f",
-    "sourceSha256": "6dc5a2fd55e63d8d0e4e30dd5a3369d21d06507780ab6bc3e97ae84be57a352f"
-  },
-  "./assets/anatomy/row-dropship-base-main.webp": {
-    "sha256": "d0f4a79400691eeba0764fb988692339d7027729f8d8b17c7d3b1b2f79fda180",
-    "sourceSha256": "ce8f9559eb12957ce0301faa60cf0a34fbc7d0e05583608edbf7e64fc33e954c"
-  },
   "./assets/anatomy/row-dropship-main-thumb.webp": {
     "sha256": "eab2ccd1504be8a0c37143bae0f79b5ad71cd57d6d22da1e5c42dd17df3036db",
     "sourceSha256": "8c06b3a2a74bdfef401460cdba47cf0a45ac32b7ec66d7e9b545dec09bb92783"
@@ -4010,14 +3994,6 @@
   "./assets/anatomy/row-mg-raider-main.webp": {
     "sha256": "d548fed01d7edf869946fff77d258ecf05e775f14a22f0965255c3d32c8f9904",
     "sourceSha256": "c9a8c2162b8c0a63e09422c529bdfd313a304c7f145f1fca015369a0ec73a54e"
-  },
-  "./assets/anatomy/row-mortar-emplacement-main-thumb.webp": {
-    "sha256": "7a62f03dd7a33585bbe034a02a1cb9fe7b41e2b52fcc5a704497c26d05ca4359",
-    "sourceSha256": "ea5dec488d8addd4b974d6bf9f277fb11e18c8aff7fa8658f58d335e0b58b631"
-  },
-  "./assets/anatomy/row-mortar-emplacement-main.webp": {
-    "sha256": "5805f48da5bbbdb87ffd1d19dd7c78305a33b8516efde7c330b92e4eadb49c9e",
-    "sourceSha256": "f08179e4b612a507c80562ff79cc15b2aacfba7c22c00e1da4b3077c0765b0bf"
   },
   "./assets/anatomy/row-noxious-scavenger-head-thumb.webp": {
     "sha256": "c4fb9e275b5a35d08feb18bff60530b6d44685fd8e85e06e7538678ba6a5a445",

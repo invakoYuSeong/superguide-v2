@@ -5065,7 +5065,7 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
-    notes: ['한국어 이름 보정: 위키 제목 CQC-73와 데이터 키 CQC-72 ENTRENCHMENT TOOL의 제식 번호를 함께 대조하여 나무위키 CQC-72 참호 도구에 연결했습니다.', '재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', '위키 제목은 CQC-73이나 데이터 키는 CQC-72 ENTRENCHMENT TOOL입니다. 명시적 별칭으로 연결했습니다.'],
+    notes: ['한국어 이름 보정: 위키 제목 CQC-73, 데이터 키 CQC-72 ENTRENCHMENT TOOL의 제식 번호를 함께 대조하여 나무위키 CQC-72 참호 도구에 연결했습니다.', '재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', '위키 제목은 CQC-73이나 데이터 키는 CQC-72 ENTRENCHMENT TOOL입니다. 명시적 별칭으로 연결했습니다.'],
     infoboxConflicts: [],
     direct: 165,
     durable: 83,

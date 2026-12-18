@@ -2111,7 +2111,7 @@ export const expandedEnemies = [
         "effect": "break",
         "tip": "방패를 우회하거나 폭발로 경직시켜 빈틈을 노리세요.",
         "constitution": 0,
-        "unknownReason": "방패 체력이 무한로 표시되어 일반적인 체력 파괴 횟수를 계산하지 않습니다.",
+        "unknownReason": "방패 체력이 무한으로 표시되어 일반적인 체력 파괴 횟수를 계산하지 않습니다.",
         "sourcePart": "Shield"
       },
       {
