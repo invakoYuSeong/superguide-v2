@@ -107,7 +107,7 @@ function modifiersTab() {
     <p class="lede-note">${L('행사나 주요 명령 기간에 행성 전체에 붙는 효과입니다. 모든 난이도에 적용됩니다.', 'Effects added to planets during events or Major Orders, on every difficulty.')}</p>
     <ul class="info-list">${eventEffects.map(effectCard)}</ul>
     <h2 class="planet-sub">${L('그 밖의 이벤트 효과', 'Other event effects')}</h2>
-    <p class="lede-note">${L('게임 파일에 들어 있는 이벤트 효과 문장입니다. 행사나 주요 명령에 따라 붙고, 이름과 수치(N)는 그때마다 다릅니다.', 'Event effect sentences found in the game files. They come with events or Major Orders, and the name and amount (N) change each time.')}</p>
+    <p class="lede-note">${L('행사마다 이름과 수치(N)가 달라지는 효과 문장입니다.', 'Effect sentences whose name and amount (N) change with each event.')}</p>
     <ul class="info-list">${eventKinds.map(kind => html`<li class="info-item plain" id="planet-${kind.id}" ${kind.id === state.biome ? 'data-focus' : ''}>
       <div class="info-body">
         <h3>${lang === 'en' ? kind.en : kind.name}</h3>

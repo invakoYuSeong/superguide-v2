@@ -457,7 +457,7 @@
     "en": "The upper chest is armor 2 and durable, making it the toughest part, so avoid it with armor penetration 2 weapons. The weakest spots are the armor 1 head and the large, easy-to-hit glowing stomach."
    },
    {
-    "ko": "퍼멜러·도미네이터·익스플로딩 크로스보우처럼 크게 비틀거리게 하는 무기나 기절 수류탄으로 멈춰 세운 뒤 약점을 쏘세요. 기관총·스털워트처럼 연사가 높은 무기도 빠르게 처치하고, 보조무기인 리디머로도 어느 정도 막아 낼 수 있습니다.",
+    "ko": "퍼멜러·도미네이터·익스플로딩 크로스보우처럼 크게 비틀거리게 하는 무기나 기절 수류탄으로 멈춰 세운 뒤 약점을 쏘세요. 기관총·스털워트처럼 연사가 높은 무기도 빠르게 처치하고, 보조 무기인 리디머로도 어느 정도 막아 낼 수 있습니다.",
     "en": "Heavy stagger weapons like the Pummeler, Dominator and Exploding Crossbow, or the Stun grenade, stop it in its tracks for shots at its weak spots. High fire rate weapons like the Machine Gun and Stalwart also kill it quickly, and even the Redeemer sidearm can hold it off to some degree."
    },
    {
@@ -514,7 +514,7 @@
   ],
   "tactics": [
    {
-    "ko": "거의 온몸이 장갑 4라 대부분의 주무기는 튕깁니다. 거리를 두고 공격 스트라타젬으로 상대하는 것이 기본입니다.",
+    "ko": "거의 온몸이 장갑 4라 대부분의 주 무기는 튕깁니다. 거리를 두고 공격 스트라타젬으로 상대하는 것이 기본입니다.",
     "en": "Almost its whole body is armor 4, so most primary weapons bounce off. Keep your distance and use offensive stratagems."
    },
    {
@@ -1511,7 +1511,7 @@
     "en": "It has a huge health pool and no fatal parts, so wear it down with raw damage. The upper head chunks pass 150% damage to the main body, including overkill, so big single hits pay off (the Variable in TOTAL mode can kill it with one well-aimed salvo)."
    },
    {
-    "ko": "폭발·파편 무기가 가장 좋습니다. 공중폭발 로켓 발사기, 오토캐넌 대공포탄, 궤도 공중폭발 타격이 효과적이고, 유탄 발사기는 4발, W.A.S.P. 발사기는 3발에 처치합니다. 주무기로는 이럽터, 익스플로딩 크로스보우가 좋습니다.",
+    "ko": "폭발·파편 무기가 가장 좋습니다. 공중폭발 로켓 발사기, 오토캐넌 대공포탄, 궤도 공중폭발 타격이 효과적이고, 유탄 발사기는 4발, W.A.S.P. 발사기는 3발에 처치합니다. 주 무기로는 이럽터, 익스플로딩 크로스보우가 좋습니다.",
     "en": "Explosive and shrapnel weapons work best: the Airburst Rocket Launcher, Autocannon Flak rounds and Orbital Airburst Strike. The Grenade Launcher kills it in 4 shots and the W.A.S.P. Launcher in 3. For primaries, use the Eruptor or Exploding Crossbow."
    },
    {
@@ -1810,7 +1810,7 @@
     "en": "Once the head breaks, it bleeds out a few seconds later."
    },
    {
-    "ko": "무리로 몰려오면 기관총 센트리를 길목에 깔거나 유탄 발사기, 세열 수류탄으로 밀어내세요. 관통이 낮은 주무기만 있다면 스트라타젬과 수류탄으로 처리하는 편이 낫습니다.",
+    "ko": "무리로 몰려오면 기관총 센트리를 길목에 깔거나 유탄 발사기, 세열 수류탄으로 밀어내세요. 관통이 낮은 주 무기만 있다면 스트라타젬과 수류탄으로 처리하는 편이 낫습니다.",
     "en": "When they come in a group, set a Machine Gun Sentry on their path or push them back with the Grenade Launcher and Frag grenades. With only a low-penetration primary, stratagems and grenades are the better answer."
    }
   ]
@@ -2261,7 +2261,7 @@
     "en": "It stabs from far away by burrowing its tentacles, so it is the most dangerous thing to leave alive. Deal with it as soon as you see it."
    },
    {
-    "ko": "머리가 드러난 동안에는 주무기로도 처리할 만합니다. 오토캐넌 대공 모드나 스털워트처럼 연사가 높은 무기도 좋습니다.",
+    "ko": "머리가 드러난 동안에는 주 무기로도 처리할 만합니다. 오토캐넌 대공 모드나 스털워트처럼 연사가 높은 무기도 좋습니다.",
     "en": "While the head is exposed, even a primary weapon can handle it. The Autocannon in flak mode and high-rate weapons such as the Stalwart also work well."
    },
    {
@@ -3505,7 +3505,7 @@
     "en": "Sprinting toward or past its burrowed form when it is close can trick it into surfacing at a bad angle."
    },
    {
-    "ko": "폭발 효과라면 무엇이든 땅 위로 끌어낼 수 있습니다. 익스플로딩 크로스보우·스코처·퓨리파이어 같은 폭발형 주무기, 유탄 권총·로열리스트, 대부분의 수류탄이 해당합니다.",
+    "ko": "폭발 효과라면 무엇이든 땅 위로 끌어낼 수 있습니다. 익스플로딩 크로스보우·스코처·퓨리파이어 같은 폭발형 주 무기, 유탄 권총·로열리스트, 대부분의 수류탄이 해당합니다.",
     "en": "Any explosive effect forces it to surface. This includes explosive primaries like the Exploding Crossbow, Scorcher and Purifier, secondaries like the Grenade Pistol and Loyalist, and most grenades."
    },
    {
@@ -4586,7 +4586,7 @@
     "en": "They flank or charge in at an angle, which makes it hard to kill a pack before it arrives. Their speed makes running or diving away difficult, and several often surround their target. Stepping aside can make one overshoot its charge."
    },
    {
-    "ko": "본체 체력이 낮아 스털워트, 브레이커, 리버레이터 카빈처럼 초당 피해가 큰 무기로 빠르게 처치할 수 있습니다. 퍼니셔, 퍼멜러처럼 경직을 크게 주는 주무기는 하운드를 떼어 놓는 데 효과적입니다.",
+    "ko": "본체 체력이 낮아 스털워트, 브레이커, 리버레이터 카빈처럼 초당 피해가 큰 무기로 빠르게 처치할 수 있습니다. 퍼니셔, 퍼멜러처럼 경직을 크게 주는 주 무기는 하운드를 떼어 놓는 데 효과적입니다.",
     "en": "Its main health is low, so high-DPS weapons such as the Stalwart, the Breaker or the Liberator Carbine kill it quickly. Primaries with high stagger, such as the Punisher and the Pummeler, help keep Hounds away."
    },
    {
@@ -4594,7 +4594,7 @@
     "en": "Every marksman rifle with armor penetration 3 destroys a Hound's head in one shot, but can struggle once they get too close."
    },
    {
-    "ko": "스위퍼나 어멘드멘트처럼 총검이 달린 주무기는 가까이 붙었을 때 효과적이며, 총검으로 머리를 한 번 찌르면 처치됩니다. 일반 근접 공격으로도 잠시 경직시켜 처치할 틈을 만들 수 있습니다.",
+    "ko": "스위퍼나 어멘드멘트처럼 총검이 달린 주 무기는 가까이 붙었을 때 효과적이며, 총검으로 머리를 한 번 찌르면 처치됩니다. 일반 근접 공격으로도 잠시 경직시켜 처치할 틈을 만들 수 있습니다.",
     "en": "Primaries with a bayonet, such as the Sweeper or the Amendment, work well once Hounds close in: one thrust to the head kills. A normal quick melee strike also staggers a Hound, giving a short window to kill it."
    }
   ]

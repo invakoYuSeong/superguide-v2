@@ -19,7 +19,7 @@ const KIND = {
   armor: ['아머', 'Armor'], helmet: ['헬멧', 'Helmet'], cape: ['망토', 'Cape'], 'player-card': ['플레이어 카드', 'Player card'],
   emote: ['감정 표현', 'Emote'], weapon: ['무기', 'Weapon'],
 };
-const WEAPON_KIND = { primary: ['주무기', 'Primary'], secondary: ['보조무기', 'Secondary'], throwable: ['투척', 'Throwable'] };
+const WEAPON_KIND = { primary: ['주 무기', 'Primary'], secondary: ['보조 무기', 'Secondary'], throwable: ['투척', 'Throwable'] };
 const SC = html`<img class="wb-medal" src="${currencyIcons['super-credit'].src}" alt="" aria-hidden="true">`;
 
 // Weapons and armor open the site's own entry; capes, cards and emotes link to the wiki.

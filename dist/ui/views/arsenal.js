@@ -87,7 +87,7 @@ function stats(item) {
   const value = (number, text, zero) => text ? { text } : none ? { text: '—', dim: true } : number == null ? { text: L('미확인', 'Unverified'), dim: true } : number === 0 && zero ? { text: zero, dim: true } : { text: num(number), unit: dps && zero == null ? '/s' : '' };
   // Where the game's targeting range (data/game-catalog.js, user decision 2026-12-02) is not the range shown (the Tesla
   // Tower's arc reach, the Flame Sentry's spray), the caption adds it.
-  const detect = stratagemRanges[item.id], reachCaption = detect != null && detect !== item.range ? L(`${item.rangeType ?? ''} · 표적 탐지 ${num(detect)} m`, `${T(item.rangeType ?? '')} · targets from ${num(detect)} m`) : item.rangeType;
+  const detect = stratagemRanges[item.id], reachCaption = detect != null && detect !== item.range ? L(`${item.rangeType ?? ''} · 표적 탐지 ${num(detect)}m`, `${T(item.rangeType ?? '')} · targets from ${num(detect)} m`) : item.rangeType;
   const reach = item.range != null ? { text: num(item.range), unit: 'm', label: L('사거리', 'Range'), caption: reachCaption }
     // With both radii known, the full-damage core is the headline and the falloff edge the caption (user decision 2026-11-23).
     : item.radius != null && item.innerRadius != null ? { text: num(item.innerRadius), unit: 'm', label: L('반경', 'Radius'), caption: blastCaption(item) }
@@ -747,7 +747,7 @@ export function stratagemDetail(item, { demolition = false, force = null, header
   // Every vehicle comes down with a Pelican that fires on enemies nearby (game sheet shuttle_gunship_turret_hmg: 500
   // rounds, 300 a minute, 40mm shell 450 AP 5, blast 150 out to 6 m; the in-game meter saw 3-shot bursts about 2 s apart,
   // 39 shells from 3 Pelicans in about 15 s, HD2 project 2026-11-29; user decision 2026-11-30).
-  const pelican = item.category === 'vehicle' ? L('탈것을 내려 주는 펠리컨이 주변 적을 쏩니다. 40mm 포탄(피해 450, 관통 5, 폭발 150, 반경 6 m)을 약 2초마다 3발씩 쏩니다.', 'The Pelican that drops the vehicle fires on enemies nearby: 40mm shells (450 damage, AP 5, 150 blast out to 6 m) in bursts of 3 about every 2 seconds.') : '';
+  const pelican = item.category === 'vehicle' ? L('탈것을 내려 주는 펠리컨이 주변 적을 쏩니다. 40mm 포탄(피해 450, 관통 5, 폭발 150, 반경 6m)을 약 2초마다 3발씩 쏩니다.', 'The Pelican that drops the vehicle fires on enemies nearby: 40mm shells (450 damage, AP 5, 150 blast out to 6 m) in bursts of 3 about every 2 seconds.') : '';
   // The Combat Belt's two utility slots (user decision 2026-12-11). The C4 Pack reloads its charges from the backpack, so
   // a second detonator alone is no use: it says the backpack is needed instead (user request 2026-12-11). The Stone
   // Burner's detonator goes on the belt but the charge itself is carried in both hands (user request 2026-12-11).

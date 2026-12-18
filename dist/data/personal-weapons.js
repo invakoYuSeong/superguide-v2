@@ -5159,7 +5159,7 @@ export const personalWeapons = [
     playerNotes: ['쏠 때 사용자의 움직임이 탄에 더해져, 다이빙하거나 점프 팩·고속 정찰 차량을 타고 쏘면 더 멀리 가고 직격 피해도 커집니다.', '예비 탄은 어떤 방어구 패시브로도 늘지 않지만, 탄약 상자 하나로 예비 탄이 가득 찹니다.'],
     traitTags: ['one-handed'],
     extraStats: [
-      { label: '사거리', value: 17, unit: 'm', caption: '서서 수평으로 발사 · 45도면 약 40 m', after: 'reach' },
+      { label: '사거리', value: 17, unit: 'm', caption: '서서 수평으로 발사 · 45도면 약 40m', after: 'reach' },
     ],
     image: 'GP-20 Ultimatum Secondary Render.png',
     sourceRevision: 140471,
@@ -5855,7 +5855,7 @@ export const personalWeapons = [
     record: 'P-34_P',
     fuseType: null,
     fuseOptions: [],
-    playerNotes: ['한 발의 직격과 지연 폭발, 탄이 붙은 뒤의 화상 피해를 함께 계산합니다.', '최대 약 400 m 떨어진 착륙한 워프 함선도 맞혀 한 발에 부술 수 있습니다.'],
+    playerNotes: ['한 발의 직격과 지연 폭발, 탄이 붙은 뒤의 화상 피해를 함께 계산합니다.', '최대 약 400m 떨어진 착륙한 워프 함선도 맞혀 한 발에 부술 수 있습니다.'],
     traitTags: ['one-handed'],
     extraStats: [
       { label: '지연 폭발', value: 6, unit: '초', caption: '쏜 뒤 붙은 탄이 터질 때까지', after: 'damage' },
@@ -7574,7 +7574,7 @@ export const personalWeapons = [
     playerNotes: ['아크 한 줄기의 피해는 100입니다. 적 대응에서는 명중한 아크 수를 최대 10줄기까지 고를 수 있습니다.'],
     traitTags: ['arc'],
     extraStats: [
-      { label: '아크 방출', value: 5, unit: '번', caption: '2초 간격 · 튈 때마다 3~8 m씩 자리를 옮김', after: 'reach' },
+      { label: '아크 방출', value: 5, unit: '번', caption: '2초 간격 · 튈 때마다 3~8m씩 자리를 옮김', after: 'reach' },
     ],
     image: 'G-31_ARC_Throwable_Render.png',
     sourceRevision: 143812,

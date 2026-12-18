@@ -112,8 +112,8 @@ function warbondLine() {
 }
 
 const SLOTS = [
-  { key: 'p', label: L('주무기', 'Primary'), group: 'primary' },
-  { key: 's', label: L('보조무기', 'Secondary'), group: 'secondary' },
+  { key: 'p', label: L('주 무기', 'Primary'), group: 'primary' },
+  { key: 's', label: L('보조 무기', 'Secondary'), group: 'secondary' },
   { key: 'g', label: L('투척', 'Throwable'), group: 'throwable' },
   // Armor (user request 2026-12-08): part of the loadout and its picture, not of the enemy count.
   { key: 'ar', label: L('방어구', 'Armor'), group: 'armor' },
@@ -146,7 +146,7 @@ export function thumb(id, size = 40) {
 
 // A slot card (user request 2026-12-08): its name on a head line with the clear button, a large picture, the
 // item's name, code and kind, its chips, and a link to its full page; an empty slot is one big 'choose' button.
-const KIND_NAMES = { primary: L('주무기', 'Primary'), secondary: L('보조무기', 'Secondary'), throwable: L('투척', 'Throwable'), armor: L('방어구', 'Armor') };
+const KIND_NAMES = { primary: L('주 무기', 'Primary'), secondary: L('보조 무기', 'Secondary'), throwable: L('투척', 'Throwable'), armor: L('방어구', 'Armor') };
 function slotArt(id) {
   if (armorById.has(id)) return html`<span class="lo-slot-art" data-art="armor">${armorSrc(id) ? html`<img src="${armorSrc(id)}" alt="" loading="lazy" decoding="async">` : ''}</span>`;
   const image = weaponImages[id];

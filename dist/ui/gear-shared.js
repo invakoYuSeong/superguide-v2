@@ -5,8 +5,8 @@ import { structures } from '../data/structures.js';
 import { L } from '../core/i18n.js';
 
 export const GROUPS = [
-  { id: 'primary', name: L('주무기', 'Primary'), color: 'var(--g-primary)' },
-  { id: 'secondary', name: L('보조무기', 'Secondary'), color: 'var(--g-secondary)' },
+  { id: 'primary', name: L('주 무기', 'Primary'), color: 'var(--g-primary)' },
+  { id: 'secondary', name: L('보조 무기', 'Secondary'), color: 'var(--g-secondary)' },
   { id: 'throwable', name: L('투척', 'Throwable'), color: 'var(--g-throwable)' },
 ];
 export const groupOf = id => GROUPS.find(group => group.id === id);

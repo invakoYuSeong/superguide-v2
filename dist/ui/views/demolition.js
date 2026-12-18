@@ -110,7 +110,7 @@ const REACH_TIP = L('폭발은 안쪽 반경 밖에서 철거력이 피해와 �
   "Past the inner radius a blast's demolition force falls with its damage, to 0 at the outer radius. This is the calculated distance at which the force this structure needs is left, measured from the blast center to the structure's body. A big structure falls even when its middle is farther away.");
 function reachText(reach) {
   if (!reach) return '';
-  if (!reach.falloff) return L(` · 폭발 중심 ${num(Math.round(reach.distance * 10) / 10)} m 안`, ` · within ${num(Math.round(reach.distance * 10) / 10)} m of the blast center`);
+  if (!reach.falloff) return L(` · 폭발 중심 ${num(Math.round(reach.distance * 10) / 10)}m 안`, ` · within ${num(Math.round(reach.distance * 10) / 10)} m of the blast center`);
   const d = num(reach.distance >= 10 ? Math.round(reach.distance) : Math.round(reach.distance * 10) / 10);
   return html`${L(' · 폭발 중심 ', ' · within ')}${tipLabel(L(`약 ${d} m`, `about ${d} m`), REACH_TIP)}${L(' 안', ' of the blast center')}`;
 }
@@ -276,7 +276,7 @@ function structureResults(structure) {
     ['demolish', L('바로 철거', 'Demolishes outright'), L('한 번의 명중이나 폭발로 무너뜨립니다.', 'One hit or explosion brings it down.')],
     ['health', L('체력으로 파괴', 'Destroys through health'), L('여러 번 맞혀 체력을 깎아 부숩니다.', 'Wears its health down over several hits.')],
     ['conditional', L('조건부', 'Conditional'), L('아래 조건을 충족해야 합니다.', 'Only if the condition below is met.')],
-    ['antiair', L('대공에 막힘', 'Blocked by anti-air'), L('이글·버저드는 대공 거치포가 서 있는 동안 150 m 안에서 부를 수 없습니다.', 'Eagles and Buzzards cannot be called in within 150 m while it stands.')],
+    ['antiair', L('대공에 막힘', 'Blocked by anti-air'), L('이글·버저드는 대공 거치포가 서 있는 동안 150m 안에서 부를 수 없습니다.', 'Eagles and Buzzards cannot be called in within 150 m while it stands.')],
   ].map(([outcome, title, hint]) => ({ outcome, title, hint, entries: outcome === 'antiair' ? overview.antiAir : overview.entries.filter(entry => entry.outcome === outcome) })).filter(group => group.entries.length);
   const needJammer = structure.condition === 'jammer' && overview.entries.some(entry => entry.profile.requiresCallIn);
   return html`

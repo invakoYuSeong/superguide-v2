@@ -66,8 +66,8 @@ const DEFAULT_ENEMY = 'charger';
 const supportWeapons = stratagems.filter(item => (isCarried(item) && weaponProfiles[item.id]) || unsupportedWeapons[item.id]);
 const GROUPS = [
   { id: 'support', name: L('지원 무기', 'Support'), link: id => `#/arsenal/${id}`, linkLabel: L('도감에서 보기', 'Open in Stratagems') },
-  { id: 'primary', name: L('주무기', 'Primary'), link: id => `#/gear/${id}`, linkLabel: L('장비에서 보기', 'Open in Gear') },
-  { id: 'secondary', name: L('보조무기', 'Secondary'), link: id => `#/gear/${id}`, linkLabel: L('장비에서 보기', 'Open in Gear') },
+  { id: 'primary', name: L('주 무기', 'Primary'), link: id => `#/gear/${id}`, linkLabel: L('장비에서 보기', 'Open in Gear') },
+  { id: 'secondary', name: L('보조 무기', 'Secondary'), link: id => `#/gear/${id}`, linkLabel: L('장비에서 보기', 'Open in Gear') },
   { id: 'throwable', name: L('투척', 'Throwable'), link: id => `#/gear/${id}`, linkLabel: L('장비에서 보기', 'Open in Gear') },
 ];
 const personalEntry = w => ({ id: w.id, name: displayName(w), code: w.code, source: w.source, group: w.category });
@@ -977,7 +977,7 @@ export function mount(container, context) {
   // What the page lists: every enemy in the picker and every weapon in the four ranking tabs (user request 2026-12-03:
   // the counts of enemy families and calculated profiles did not match the lists).
   const enemyCount = enemies.length, weaponCount = Object.values(weaponsOf).reduce((sum, list) => sum + list.length, 0);
-  render(root, html`<div class="page-head"><div><div class="eyebrow">Target Analysis</div><h1>${L('적 대응', 'Enemies')}</h1><p>${L('적을 고르면 지원 무기·주무기·보조무기·투척을 필요 횟수 순으로 비교합니다. 무기를 누르면 부위별 계산이 열립니다.', 'Pick an enemy to rank support, primary, secondary and throwable weapons by shots to kill. Tap a weapon to open the part-by-part math.')}</p></div>
+  render(root, html`<div class="page-head"><div><div class="eyebrow">Target Analysis</div><h1>${L('적 대응', 'Enemies')}</h1><p>${L('적을 고르면 지원 무기·주 무기·보조 무기·투척을 필요 횟수 순으로 비교합니다. 무기를 누르면 부위별 계산이 열립니다.', 'Pick an enemy to rank support, primary, secondary and throwable weapons by shots to kill. Tap a weapon to open the part-by-part math.')}</p></div>
     <span class="badge outline">${L(`적 ${enemyCount}종 · 비교 무기 ${weaponCount}종`, `${enemyCount} enemies · ${weaponCount} weapons compared`)}</span></div>
   <div class="enemy-layout">
     <aside class="panel picker" aria-label="${L('적 선택', 'Choose an enemy')}">

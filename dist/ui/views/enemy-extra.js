@@ -89,7 +89,7 @@ function exposedBy(enemy, row) {
 // after the last hit or after it breaks, 2,000 a second) and the Warp Ship's (1 s after a hit, 200 a second; 15 s after
 // it breaks).
 const SHIELD_REGEN = {
-  harvester: () => L('반지름 8 m · 맞거나 깨진 뒤 12초가 지나면 곧바로 다시 가득 참', 'Radius 8 m · full again 12 s after the last hit or after it breaks'),
+  harvester: () => L('반지름 8m · 맞거나 깨진 뒤 12초가 지나면 곧바로 다시 가득 참', 'Radius 8 m · full again 12 s after the last hit or after it breaks'),
   'warp-ship': () => L('맞고 1초가 지나면 초당 200씩 회복 · 깨지면 15초 뒤 다시 켜짐', 'Recovers 200 a second from 1 s after a hit · back on 15 s after it breaks'),
 };
 function anatomyNotes(enemy, row) {
