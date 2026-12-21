@@ -117,8 +117,7 @@ STATUE = {"front": "back", "side": "side_left", "q34": "back_q34", "eye45": "bac
 VIEW_FROM = {"statue_01": STATUE, "statue_02": STATUE, "statue_03": STATUE}
 # The Infested Tower also in its two taller builds, as models 2 and 3 (user request 2026-12-08).
 EXTRA_MODELS = {"warp-gate": ["il_spawner_fx.glb"], "warp-ship": ["il_encounter_ship_landed_active.glb"],
-                # The Overship with its shield down (2026-12-09).
-                "overship": ["il_mothership_off.glb"],
+                # (The Overship shows only its shielded model: user request 2026-12-21.)
                 "infested-tower": ["city_bug_spawner_shrieker_74m.glb", "city_bug_spawner_shrieker_108m.glb"]}
 # A thumbnail from another render (user requests 2026-12-08): the Stalker Lair's from the stalker spawner's quarter
 # view, the Shrieker Nest's and the Spore Spewer's from their spawners' back.
@@ -150,8 +149,11 @@ POI = {"bunker": [("조립", "bunker_cache"), ("조립", "bunker_cache_open")],
 # and zoomed in on the bug hole (user request 2026-12-07).
 ONLY_VIEWS = {f"bug_tac_stalkerlair_0{n}": ["hole"] for n in (1, 2, 3)}
 # Models shown in these views only, the first the thumbnail (user request 2026-12-13: the Hive World gate, a flat wall,
-# from the front and the back). The Overship from the front only (user request 2026-12-15).
-VIEWS_OF = {"bug_membrane_door": ["front", "back"], "il_mothership": ["front"], "il_mothership_off": ["front"]}
+# from the front and the back). The Overship from the front only (user request 2026-12-15), and from below at eye level
+# (user request 2026-12-21).
+VIEWS_OF = {"bug_membrane_door": ["front", "back"], "il_mothership": ["front", "low_eye"]}
+# From below at eye level too (user request 2026-12-21): the Fleet Carrier.
+WITH_LOW_EYE = {"cyborg_mothership_active"}
 # Zoomed in on the mounds and their bug holes (user request 2026-12-07): centre and share of the 2048 px picture, set by
 # eye (the third has two mounds).
 ZOOM = {"bug_tac_stalkerlair_01": (0.515, 0.55, 0.55), "bug_tac_stalkerlair_02": (0.51, 0.52, 0.5), "bug_tac_stalkerlair_03": (0.49, 0.57, 0.75)}
@@ -172,7 +174,7 @@ for structure, files in structures.items():
         name = RENDER_OF.get(glb.removesuffix(".glb"), glb.removesuffix(".glb"))
         shots, turned = [], VIEW_FROM.get(glb.removesuffix(".glb"), {})
         only = ONLY_VIEWS.get(name)
-        for view in only or VIEWS_OF.get(name) or (["q34"] if name in QUARTER_ONLY else ["q34", "front"] if structure in QUARTER_FRONT else VIEWS):
+        for view in only or VIEWS_OF.get(name) or (["q34"] if name in QUARTER_ONLY else ["q34", "front"] if structure in QUARTER_FRONT else VIEWS + (["low_eye"] if name in WITH_LOW_EYE else [])):
             src = turned.get(view, view)
             if src is None:
                 continue

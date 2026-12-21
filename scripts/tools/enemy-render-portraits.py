@@ -243,8 +243,9 @@ def render_file(render):
 # portrait's where set in MODEL_1 (the Watcher searching, its blue cone on; its portrait stays), and the further models
 # in MORE_MODELS (the Stalker cloaked, the Watcher having spotted you, the Agitator and the Crusher with their helmets
 # broken, the Overseer with its shield up, the Harvester shielded, the Veracitor and the Gatekeeper without their
-# shields (lights on: the 2048 px originals' _default renders), the Warp Ship with its shield up, the Wretch standing).
-MODEL_1 = {"watcher": "적/cha_observer_active_q34"}
+# shields (lights on: the 2048 px originals' _default renders), the Wretch standing).
+# The flying Warp Ship shows only its shielded, all-effects render (user request 2026-12-21: no plain model).
+MODEL_1 = {"watcher": "적/cha_observer_active_q34", "warp-ship": "적/illuminate_dropship_active_q34"}
 MORE_MODELS = {
     "stalker": ["적/cha_stalker_cloak_q34"],
     "watcher": ["적/cha_observer_alert_active_q34"],  # the purple cone on
@@ -256,7 +257,6 @@ MORE_MODELS = {
     "harvester": ["조립/cha_tripod_active_q34"],
     "veracitor": ["적/cha_exomech_melee_default_q34"],
     "gatekeeper": ["조립/cha_exomech_ranged_default_q34"],
-    "warp-ship": ["적/illuminate_dropship_active_q34"],  # the hull under its shield; the assembled render is all shield
     "wretch": ["적/cha_bodyhorror_bladed_q34"],  # standing, its picture before the low pose
     # Attacking, its tentacles in the ground (user request 2026-12-07): GROUND_CUT hides them below the ground.
     "impaler": ["적_자세/cha_impaler__attack_q34"],
@@ -350,7 +350,7 @@ WITH_BACK = {"aa-emplacement", "mortar-emplacement", "bunker-turret", "cannon-tu
 WITH_BOTTOM = {"vox-engine", "factory-strider"}
 # From below at eye level too (user request 2026-12-21): the fliers and the tall units one looks up at.
 WITH_LOW_EYE = {"stingray", "leviathan", "warp-ship", "bile-titan", "spore-burst-bile-titan", "autonomous-strafer", "dropship",
-                "gunship", "factory-strider"}
+                "gunship", "factory-strider", "vox-engine"}
 
 
 # Pictures kept as they are (none now: the Warp Ship's shielded model takes its effects-on render, beam included,
