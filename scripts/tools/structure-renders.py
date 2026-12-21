@@ -139,7 +139,9 @@ PICTURES_OF = {"shrieker-nest": ["bug_spawner_shrieker_nest_d.glb"],
                "stalker-lair": [f"bug_tac_stalkerlair_0{n}.glb" for n in (1, 2, 3)]}
 # The Cargo Container (closed and open): only the quarter view, no view tabs (user request 2026-12-08).
 # The Dark Fluid cell, the Command Bunker and the Stockpiled Ammunition too (user request 2026-12-15).
-QUARTER_ONLY = {"smuggler_cache", "smuggler_cache_open", "il_weather_device_battery", "cyborg_command_bunker", "cy_ammunition_stockpile_01"}
+# The Spore Lung with its tentacles too (user request 2026-12-21).
+QUARTER_ONLY = {"smuggler_cache", "smuggler_cache_open", "il_weather_device_battery", "cyborg_command_bunker", "cy_ammunition_stockpile_01",
+                "hive_world_spore_lung_assembled"}
 # Structures shown in the quarter view and from the front only, every model of them (user request 2026-12-15).
 QUARTER_FRONT = {"megafactory-gate", "orbital-cannon", "fuel-reserve", "gunship-facility", "detector", "gazer-spire", "lightning-spire",
                  "disruptor-psu", "jammer", "terrorist-memorial", "transmission-network", "shrieker-nest", "infested-tower",
