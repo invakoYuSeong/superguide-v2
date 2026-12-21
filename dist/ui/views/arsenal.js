@@ -401,7 +401,9 @@ function reloadCell(item) {
     r.time != null && r.tactical != null && r.time < r.tactical ? (stratagemStats[item.id]?.heat ? heatSwapCaption(num(v('tactical')))
       : L(`탄창을 비웠을 때 · 전술 재장전 ${num(v('tactical'))}초(비우고 장전하는 쪽이 더 빠름)`, `From empty · tactical reload ${num(v('tactical'))}s (emptying first is faster)`))
     : r.time != null && r.tactical != null ? (r.time === r.tactical ? L('전술 재장전 없음', 'No tactical reload') : L(`전술 재장전 ${num(v('tactical'))}초`, `Tactical reload ${num(v('tactical'))}s`)) : r.time == null ? L('전술 재장전', 'Tactical reload') : L('탄창을 비웠을 때', 'From empty'),
-    r.clipFirst != null ? L(`클립 하나씩 장전 ${num(v('clipFirst'))}초, 다음 클립 ${num(v('clipRest'))}초`, `Clip by clip: ${num(v('clipFirst'))}s, then ${num(v('clipRest'))}s each`) : '',
+    // Only the clip-fed Autocannon (the one with a per-clip assisted time) loads by clip; the others load round by round.
+    r.clipFirst != null ? (r.assistedPerClip != null ? L(`클립 하나씩 장전 ${num(v('clipFirst'))}초, 다음 클립 ${num(v('clipRest'))}초`, `Clip by clip: ${num(v('clipFirst'))}s, then ${num(v('clipRest'))}s each`)
+      : L(`한 발씩 장전 ${num(v('clipFirst'))}초, 다음 발 ${num(v('clipRest'))}초`, `Round by round: ${num(v('clipFirst'))}s, then ${num(v('clipRest'))}s each`)) : '',
     r.assisted != null ? L(`동료가 장전하면 ${num(r.assisted)}초`, `${num(r.assisted)}s when a teammate loads it`) : r.assistedPerClip != null ? L(`동료가 장전하면 클립당 ${num(r.assistedPerClip)}초`, `${num(r.assistedPerClip)}s a clip when a teammate loads it`) : '',
     // Stationary reload is a chip already (reloadBadges), not repeated here (user request 2026-11-27).
   ].filter(Boolean).map((part, i) => i ? [' · ', part] : part); // an array, so the tooltip's markup stays markup

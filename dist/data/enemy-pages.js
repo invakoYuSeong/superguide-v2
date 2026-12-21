@@ -2958,8 +2958,8 @@ export const enemyPages = {
  },
  "autonomous-strafer": {
   "page": "Autonomous Strafer",
-  "revision": 144527,
-  "summaryRevision": 144527,
+  "revision": 145158,
+  "summaryRevision": 145158,
   "subfaction": "botnet",
   "fireMult": 0,
   "arcMult": null,
@@ -2980,21 +2980,21 @@ export const enemyPages = {
   ],
   "tactics": [
    "공격하기 전에 울리는 사이렌 소리로 다가오는 것을 알아차리세요. 높은 곳에서 시작하는 공격이라 늦게 알아차리면 반격하기 어려우니, 공격을 시작할 때 노리는 것이 중요합니다.",
-   "가장 노리기 좋은 때는 급강하해 공격하는 순간이며, 관통 3 무기라면 어느 것으로도 격추할 수 있습니다. 노바, 오토캐넌, 에이펙스처럼 스팅레이나 건십을 잡기 좋은 무기가 이 기체에도 좋습니다. 급강하하는 동안에는 경로가 일정해 맞히기 쉽습니다.",
+   "가장 노리기 좋은 때는 급강하해 공격하는 순간이며, 관통 3 무기라면 어느 것으로도 격추할 수 있습니다. 대물소총, 중기관총, 오토캐넌, 노바, 에이펙스처럼 스팅레이나 건십을 잡기 좋은 무기가 이 기체에도 좋습니다. 급강하하는 동안에는 경로가 일정해 맞히기 쉽습니다.",
    "공격을 마치고 180도 돌아 나갈 때는 느리고 크게 보여, 탈론처럼 피해가 낮은 무기로도 빠르게 격추할 수 있습니다.",
    "임무 지역을 도는 동안에는 멀고 빨라 대부분의 무기로는 맞히기 어렵습니다. 그때는 레일건, 퀘이사 캐넌처럼 한 발 피해가 크고 탄이 빠르며 거리에 따른 피해 감소가 적은 무기나 레이저 캐넌을 쓰세요.",
    "기체 윗면을 비스듬히 맞히면 튕겨 나갈 수 있습니다. 급강하 도중 격추하면 불붙은 잔해가 공격 방향으로 날아오니 주의하세요.",
-   "W.A.S.P. 발사기와 스피어의 미사일이 기체를 추적해도 급강하 중이 아니면 빠른 방향 전환으로 빗나가기 쉽습니다. 지대공 미사일 기지도 이 기체를 노립니다.",
+   "W.A.S.P. 발사기와 스피어의 미사일이 기체를 추적해도 급강하 중이 아니면 빠른 방향 전환으로 빗나가기 쉽습니다. 방어막 파쇄기의 유도탄은 기체가 움직일 자리를 내다보고 날아가 늘 맞습니다. 지대공 미사일 기지도 이 기체를 노립니다.",
    "스팅레이나 이글 기총소사보다 탄의 피해가 낮고 폭발 피해도 크지 않아, 치명적이기보다는 성가신 적입니다. 기총 두 줄 사이에 자리를 잡으면 피해를 크게 줄일 수 있습니다.",
    "높은 난이도에서는 여러 대가 잇달아 공격할 수 있습니다. 첫 기체가 지나가도 다음 사이렌에 귀를 기울이세요."
   ],
   "tacticsEn": [
    "Its siren warns that an attack is coming. The run starts high up, so it is hard to fight back if noticed late: catch it as it starts its run.",
-   "It is most exposed during its dive: any weapon with armor penetration 3 can bring it down then. Weapons good against Stingrays and Gunships, such as the Nova, the Autocannon and the Apex, suit it too. During the dive its path is predictable and easy to hit.",
+   "It is most exposed during its dive: any weapon with armor penetration 3 can bring it down then. Weapons good against Stingrays and Gunships, such as the Anti-Materiel Rifle, the Heavy Machine Gun, the Autocannon, the Nova and the Apex, suit it too. During the dive its path is predictable and easy to hit.",
    "As it turns 180 degrees after its run it moves slowly and shows a large profile, so even a low-damage weapon such as the Talon can down it quickly.",
    "While circling it is too far and fast for most weapons; use one with big single-shot damage, fast rounds and little damage falloff, such as the Railgun or the Quasar Cannon, or the Laser Cannon.",
    "Hits at a shallow angle can glance off the top of the craft. If it goes down during a dive, watch for burning wreckage flying along its attack path.",
-   "The W.A.S.P. Launcher and the Spear can track the Strafer, but fast turns often shake them off outside a dive. SEAF SAM Sites also target it.",
+   "The W.A.S.P. Launcher and the Spear can track the Strafer, but fast turns often shake them off outside a dive. The Shield Piercer's guided rounds lead the Strafer and always hit. SEAF SAM Sites also target it.",
    "Its rounds hit lighter than a Stingray's or an Eagle Strafing Run's and carry little explosive damage, so it harasses more than it kills. Standing between its two streams of fire keeps the damage small.",
    "On higher difficulties several Strafers may attack in quick succession. Listen for another siren after the first pass."
   ],

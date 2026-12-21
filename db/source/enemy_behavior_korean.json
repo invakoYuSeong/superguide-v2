@@ -316,7 +316,7 @@
   ]
  },
  "Autonomous Strafer": {
-  "revision": 144527,
+  "revision": 145158,
   "spawning": [
    {
     "ko": "봇넷 편대가 있는 행성에서만 나옵니다. 임무 중 간간이 임무 지역 밖에서 날아 들어오며, 순찰대로 나오거나 임무를 시작하자마자 나오지는 않습니다.",
@@ -339,8 +339,8 @@
     "en": "Its siren warns that an attack is coming. The run starts high up, so it is hard to fight back if noticed late: catch it as it starts its run."
    },
    {
-    "ko": "가장 노리기 좋은 때는 급강하해 공격하는 순간이며, 관통 3 무기라면 어느 것으로도 격추할 수 있습니다. 노바, 오토캐넌, 에이펙스처럼 스팅레이나 건십을 잡기 좋은 무기가 이 기체에도 좋습니다. 급강하하는 동안에는 경로가 일정해 맞히기 쉽습니다.",
-    "en": "It is most exposed during its dive: any weapon with armor penetration 3 can bring it down then. Weapons good against Stingrays and Gunships, such as the Nova, the Autocannon and the Apex, suit it too. During the dive its path is predictable and easy to hit."
+    "ko": "가장 노리기 좋은 때는 급강하해 공격하는 순간이며, 관통 3 무기라면 어느 것으로도 격추할 수 있습니다. 대물소총, 중기관총, 오토캐넌, 노바, 에이펙스처럼 스팅레이나 건십을 잡기 좋은 무기가 이 기체에도 좋습니다. 급강하하는 동안에는 경로가 일정해 맞히기 쉽습니다.",
+    "en": "It is most exposed during its dive: any weapon with armor penetration 3 can bring it down then. Weapons good against Stingrays and Gunships, such as the Anti-Materiel Rifle, the Heavy Machine Gun, the Autocannon, the Nova and the Apex, suit it too. During the dive its path is predictable and easy to hit."
    },
    {
     "ko": "공격을 마치고 180도 돌아 나갈 때는 느리고 크게 보여, 탈론처럼 피해가 낮은 무기로도 빠르게 격추할 수 있습니다.",
@@ -355,8 +355,8 @@
     "en": "Hits at a shallow angle can glance off the top of the craft. If it goes down during a dive, watch for burning wreckage flying along its attack path."
    },
    {
-    "ko": "W.A.S.P. 발사기와 스피어의 미사일이 기체를 추적해도 급강하 중이 아니면 빠른 방향 전환으로 빗나가기 쉽습니다. 지대공 미사일 기지도 이 기체를 노립니다.",
-    "en": "The W.A.S.P. Launcher and the Spear can track the Strafer, but fast turns often shake them off outside a dive. SEAF SAM Sites also target it."
+    "ko": "W.A.S.P. 발사기와 스피어의 미사일이 기체를 추적해도 급강하 중이 아니면 빠른 방향 전환으로 빗나가기 쉽습니다. 방어막 파쇄기의 유도탄은 기체가 움직일 자리를 내다보고 날아가 늘 맞습니다. 지대공 미사일 기지도 이 기체를 노립니다.",
+    "en": "The W.A.S.P. Launcher and the Spear can track the Strafer, but fast turns often shake them off outside a dive. The Shield Piercer's guided rounds lead the Strafer and always hit. SEAF SAM Sites also target it."
    },
    {
     "ko": "스팅레이나 이글 기총소사보다 탄의 피해가 낮고 폭발 피해도 크지 않아, 치명적이기보다는 성가신 적입니다. 기총 두 줄 사이에 자리를 잡으면 피해를 크게 줄일 수 있습니다.",

@@ -94,7 +94,8 @@ export function statsOf(entry) {
   const table = entry.statsTable, box = entry.infobox;
   const cooldown = value(field(table, 'cooldown')) ?? value(field(box, 'base_cooldown'));
   return {
-    type: field(box, 'stratagem_type') || null,
+    // The wiki writes the Utility Item type both ways ('Utility' on the Stone Burner page since 2026-12-20).
+    type: field(box, 'stratagem_type').replace(/^Utility$/, 'Utility Item') || null,
     // In-game permit (menu colour): the infobox permit_type; mission stratagems have none.
     permit: PERMITS[(field(box, 'permit_type') || '').toLowerCase()] ?? 'mission',
     cooldown: typeof cooldown === 'number' ? cooldown : null,
@@ -183,7 +184,8 @@ const reloadParts = text => {
     if (!(key in out)) out[key] = Number(m[1]);
   }
   // '1.2s {{*}} 1.35s (Base)' (Railgun): the labelled base wins over an unlabelled number.
-  return { base: out.base ?? out.plain ?? null, upgraded: out.upgraded ?? null, assisted: out.assisted ?? null, assistedPerClip: out['assisted per clip'] ?? null };
+  // '1.1s (Empty)<br>1.1s (Partial)' (Shield Piercer's first round): the empty-magazine time.
+  return { base: out.base ?? out.plain ?? out.empty ?? null, upgraded: out.upgraded ?? null, assisted: out.assisted ?? null, assistedPerClip: out['assisted per clip'] ?? null };
 };
 // Reloads measured in game with every ship module (HD2 project 2026-11-28, end of the reload animation), over
 // the wiki's upgraded value (user decision 2026-11-30).

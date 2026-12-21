@@ -1059,7 +1059,7 @@ export const personalWeapons = [
     traitTags: [],
     cooling: { seconds: 4, overheated: 10 },
     image: 'CE-96 Lasgun Primary Render.png',
-    sourceRevision: 144790,
+    sourceRevision: 145091,
     variants: [],
   },
   {

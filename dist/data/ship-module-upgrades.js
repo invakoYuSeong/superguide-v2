@@ -187,7 +187,8 @@ export const shipModuleSections = [
      "wasp",
      "de-escalator",
      "apex",
-     "meltagun"
+     "meltagun",
+     "shield-piercer"
     ]
    }
   ]
