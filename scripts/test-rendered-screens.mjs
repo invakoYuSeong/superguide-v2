@@ -79,7 +79,8 @@ assert.match(charged[2], /AP 4~5/);
 assert.doesNotMatch(charged[3], /충전량|Varies with charge/);
 const blasts = tableRows(compare('stone-burner', 'hellbomb', 'portable-hellbomb'));
 assert.ok(blasts[0].startsWith(english ? 'Blast damage' : '폭발 피해'));
-assert.doesNotMatch(blasts[2], /class="best"/, 'inner and outer radii are not comparable');
+// Every blast item has an inner radius now (the Stone Burner's is 40 m, the same as its outer one), so its full-damage 40 m wins.
+assert.match(blasts[2], /class="best">40m/, 'full-damage radii compare');
 assert.doesNotMatch(tableRows(compare('laser-cannon', 'machine-gun'))[3], /1,?000m/);
 await visit('gear', 'gear-armor');
 for (const armor of armors) check(armor.id, armorDetail(armor));
