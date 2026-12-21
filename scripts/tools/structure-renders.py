@@ -213,7 +213,8 @@ for poi, renders in POI.items():
     pois[poi] = []
     for folder, name in renders:
         shots = []
-        for view in VIEWS:
+        # Only the quarter view, no view tabs (user request 2026-12-21), as the Cargo Container.
+        for view in ["q34"]:
             image = trimmed(Image.open(hd2 / ORIGINALS.removesuffix("/철거") / folder / f"{name}_{view}.png").convert("RGBA"))
             image.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)
             target = out_dir / f"{name}-{view}.webp"
