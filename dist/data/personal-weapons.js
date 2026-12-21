@@ -5719,6 +5719,8 @@ export const personalWeapons = [
     extraStats: [
       { label: '최대 사거리', value: 200, unit: 'm', caption: '맞지 않으면 3초 뒤 폭발', after: 'reach' },
       { label: '락온 거리', value: 100, unit: 'm', caption: '유도 모드', after: 'reach' },
+      { label: '고정 시간', value: 1, unit: '초', caption: '유도 모드 · 조준하고 있을 때', after: 'reach' },
+      { label: '고정 대상', value: '중형 이상', caption: '소형 적은 고정할 수 없음', after: 'reach' },
     ],
     modeDetails: {
       guided: {
@@ -6297,6 +6299,8 @@ export const personalWeapons = [
     traitTags: ['guided', 'one-handed'],
     extraStats: [
       { label: '락온 거리', value: 60, unit: 'm', caption: '유도 모드', after: 'reach' },
+      { label: '고정 시간', value: 0.5, unit: '초', caption: '유도 모드 · 가까운 다음 적은 거의 바로', after: 'reach' },
+      { label: '고정 대상', value: '대형 이하', caption: '초대형 적은 고정할 수 없음', after: 'reach' },
     ],
     modeDetails: {
       guided: {

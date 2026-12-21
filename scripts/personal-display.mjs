@@ -221,9 +221,11 @@ export const EXTRA_STATS = {
   torcher: [{ label: '연속 분사', value: 12.4, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
   crisper: [{ label: '연속 분사', value: 6.1, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
   stoker: [{ label: '연속 분사', value: 6.1, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '하부 화염방사기 · 첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
-  // Lock-on range (user request 2026-12-13): the wiki pages' maximum lock-on distance (P-33 100 m, P-92 60 m).
-  'missile-pistol': [{ label: '최대 사거리', value: 200, unit: 'm', caption: '맞지 않으면 3초 뒤 폭발', after: 'reach' }, { label: '락온 거리', value: 100, unit: 'm', caption: '유도 모드', after: 'reach' }],
-  warrant: [{ label: '락온 거리', value: 60, unit: 'm', caption: '유도 모드', after: 'reach' }],
+  // Lock-on range (user request 2026-12-13): the wiki pages' maximum lock-on distance (P-33 100 m, P-92 60 m). Lock-on time
+  // and targets (user request 2026-12-21): the same pages (P-33 one second, medium to massive; P-92 about half a second,
+  // small to large).
+  'missile-pistol': [{ label: '최대 사거리', value: 200, unit: 'm', caption: '맞지 않으면 3초 뒤 폭발', after: 'reach' }, { label: '락온 거리', value: 100, unit: 'm', caption: '유도 모드', after: 'reach' }, { label: '고정 시간', value: 1, unit: '초', caption: '유도 모드 · 조준하고 있을 때', after: 'reach' }, { label: '고정 대상', value: '중형 이상', caption: '소형 적은 고정할 수 없음', after: 'reach' }],
+  warrant: [{ label: '락온 거리', value: 60, unit: 'm', caption: '유도 모드', after: 'reach' }, { label: '고정 시간', value: 0.5, unit: '초', caption: '유도 모드 · 가까운 다음 적은 거의 바로', after: 'reach' }, { label: '고정 대상', value: '대형 이하', caption: '초대형 적은 고정할 수 없음', after: 'reach' }],
   breacher: [{ label: '지연 폭발', value: 6, unit: '초', caption: '쏜 뒤 붙은 탄이 터질 때까지', after: 'damage' }],
   // In-game measurement, current build, 2026-11-28: five blasts exactly 2.00 s apart in all nine records, each 3-8 m from the
   // last (user request 2026-12-03). Its hits (50-318, rising by 53 a bounce on one target) are left out.

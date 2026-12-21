@@ -787,6 +787,8 @@ export default {
   "중형 이상": "Medium and up",
   "소형 적은 고정할 수 없음": "Small enemies cannot be locked",
   "표적을 고정해야 발사됩니다. 탄은 표적이 움직일 자리를 내다보고 날아가 빠른 비행 적도 맞히지만, 적의 몸 중심을 노려 약점을 고를 수 없습니다.": "It fires only with a target locked. Rounds lead the target, so they hit fast fliers too, but they go for the enemy's middle and cannot pick a weak spot.",
+  "대형 적·시설": "Large enemies, structures",
+  "그보다 작은 적은 고정할 수 없음": "Smaller enemies cannot be locked",
   "유도탄은 적의 몸 중심을 노려 어느 부위에 맞을지 정할 수 없어 유도 사격은 계산하지 않습니다.": "Guided rounds go for the middle of the enemy, so the part they hit cannot be chosen and guided fire is not counted.",
   "탄창이 3발이라 연달아 오래 쏘기 어렵습니다. 게이트키퍼와 버레이시터의 방어막은 뚫지 못합니다.": "With a 3-round magazine it cannot keep firing for long. It cannot pierce the shields of Gatekeepers and Veracitors.",
   "폭발탄 1발": "Per explosive round",
