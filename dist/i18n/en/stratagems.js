@@ -777,6 +777,7 @@ export default {
   "어느 표적을 고를지는 정할 수 없습니다.": "You cannot choose which targets they pick.",
   "방어막에 피해를 주고 뚫도록 만든 폭발탄 발사기.": "A launcher of explosive rounds built to damage and pierce shields.",
   "유도와 비유도 사격을 바꿔 쓸 수 있습니다. 방어막이나 보호막을 두른 적을 먼저 노리세요. 방어막에는 피해가 25% 더 들어가 1,250을 주고, 방어막을 뚫고 나간 탄은 속도가 90%로 줄어듭니다. 탄은 초속 150m로 나가 250m까지 빨라지며, 유도 사격은 0.6초 겨누면 고정됩니다. 폭발의 철거력은 30입니다. 유도 사격은 표적이 움직일 자리를 내다보고 날아가 빠른 비행 적도 맞힙니다.": "It switches between guided and unguided fire. Go for shields and shielded enemies first. Against shields it deals 25% more, 1,250, and a round that passes through a shield keeps 90% of its speed. Rounds leave at 150 m/s and speed up to 250 m/s; a guided shot locks on after 0.6 seconds of aiming. The explosion has demolition force 30. A guided shot leads its target, so it hits fast fliers too.",
+  "유도탄은 적의 몸 중심을 노려 어느 부위에 맞을지 정할 수 없어 유도 사격은 계산하지 않습니다.": "Guided rounds go for the middle of the enemy, so the part they hit cannot be chosen and guided fire is not counted.",
   "탄창이 3발이라 연달아 오래 쏘기 어렵습니다. 게이트키퍼와 버레이시터의 방어막은 뚫지 못합니다.": "With a 3-round magazine it cannot keep firing for long. It cannot pierce the shields of Gatekeepers and Veracitors.",
   "폭발탄 1발": "Per explosive round",
   "경직 반경": "Stagger radius",
