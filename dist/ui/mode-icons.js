@@ -19,14 +19,17 @@ const ICONS = {
   // flame with a diamond on a stem cut out of its foot.
   rocketUp: fill('M9.5 5.5L12 2l2.5 3.5V21h-1.8v-6.5h-1.4V21H9.5zM8.7 14.5L5 21h3.7zM15.3 14.5L19 21h-3.7z'),
   flameHud: fill('M9.6 2.5l5.1 7 1.2-.7 2.6 4.7V17l-4.7 4.5H13v-3.3l2-1.9-2.8-2.9-2.8 2.9 2 1.9v3.3h-.8L5.4 16.5V13l4.2-4z'),
+  // Total (Variable): two columns of rounds; firemode_triple was not its icon (user 2026-12-21), the game's is still sought.
+  total: fill([0, 1, 2, 3].flatMap(i => [round(1, 2 + i * 5.3, 10, 3.4, 3.5), round(13, 4.6 + i * 5.3, 10, 3.4, 3.5)]).slice(0, 7).join('')),
   // Unsafe: a round with speed lines behind it.
   unsafe: fill(`M1.5 8.5h1.4v7H1.5zM4.2 8.5h1.4v7H4.2zM6.9 8.5h1.4v7H6.9z${round(9.5, 9, 13, 6, 6)}`),
 };
 
 // The game's own weapon wheel icons (user request 2026-12-21; scripts/tools/mode-icons.py from the HD2 project's icon
 // catalog, assets/mode-icons/<name>.png), painted in the text colour through a mask. The drawn icons above stay only
-// where the catalog has none (the Railgun's Unsafe, the vehicles' and exosuits' weapons).
-const GAME = new Set(['firemode_single', 'firemode_auto', 'firemode_all_barrels', 'firemode_volley', 'firemode_triple',
+// where the catalog has none or its icon is not known (the Railgun's Unsafe, the Variable's Total, the vehicles' and
+// exosuits' weapons).
+const GAME = new Set(['firemode_single', 'firemode_auto', 'firemode_all_barrels', 'firemode_volley',
   'firemode_underbarrel', 'firemode_underbarrel_shotgun', 'firemode_underbarrel_flamer', 'ammo_flechettes', 'ammo_stun',
   'ammo_aphet', 'ammo_flak', 'ammo_he', 'ammo_heat', 'ammo_frag', 'guidance_off', 'guidance_on', 'burst_fire', 'airstrike']);
 
@@ -38,7 +41,7 @@ const MODES = {
   'gear/halt': { flechette: 'ammo_flechettes', stun: 'ammo_stun' },
   'gear/double-freedom': { standard: 'firemode_single', 'all-barrels': 'firemode_all_barrels' },
   'gear/bushwhacker': { standard: 'firemode_single', 'all-barrels': 'firemode_all_barrels' },
-  'gear/variable': { standard: 'firemode_auto', volley: 'firemode_volley', total: 'firemode_triple' },
+  'gear/variable': { standard: 'firemode_auto', volley: 'firemode_volley', total: 'total' },
   'gear/missile-pistol': { unguided: 'guidance_off', guided: 'guidance_on' },
   'gear/warrant': { unguided: 'guidance_off', guided: 'guidance_on' },
   'arsenal/autocannon': { aphet: 'ammo_aphet', flak: 'ammo_flak' },

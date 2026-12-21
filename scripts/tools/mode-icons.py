@@ -21,7 +21,6 @@ ICONS = [
     "firemode_auto",
     "firemode_all_barrels",
     "firemode_volley",
-    "firemode_triple",
     "firemode_underbarrel",
     "firemode_underbarrel_shotgun",
     "firemode_underbarrel_flamer",
