@@ -21,6 +21,7 @@ ICONS = [
     "firemode_auto",
     "firemode_all_barrels",
     "firemode_volley",
+    "firemode_burst",
     "firemode_underbarrel",
     "firemode_underbarrel_shotgun",
     "firemode_underbarrel_flamer",
@@ -36,12 +37,15 @@ ICONS = [
     "burst_fire",
     "airstrike",
 ]
+# The exosuits' weapons, from the HUD icons beside that folder ('HUD, 통신', content/ui/mission/hud/crosshair).
+WALKER_ICONS = [f"icon_combat_walker_{name}" for name in ("rocket", "gatling", "cannon", "flamethrower")]
 
 source = pathlib.Path(sys.argv[1])
 out_dir = pathlib.Path(__file__).resolve().parents[2] / "dist" / "assets" / "mode-icons"
 out_dir.mkdir(exist_ok=True)
-for name in ICONS:
-    file = next(source.glob(f"{name}_????????.png"))
+for name in ICONS + WALKER_ICONS:
+    folder = source.parent / "HUD, 통신" if name in WALKER_ICONS else source
+    file = next(folder.glob(f"{name}_????????.png"))
     image = Image.open(file).convert("RGBA")
     # The icon's brightness where it is drawn: white shape on, the dark rim and background off.
     mask = Image.composite(
