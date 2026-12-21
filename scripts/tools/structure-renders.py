@@ -130,12 +130,12 @@ THUMB_FROM = {"stalker-lair": "bug_spawner_stalker_default_q34", "shrieker-nest"
               # The Void Blossom's and the Infested Tower's from the front (user request 2026-12-15).
               "void-blossom": "rift_spores_obj_front", "infested-tower": "city_bug_spawner_shrieker_front"}
 # Pictures of another model than the 3D one (user request 2026-12-08): the Shrieker Nest as its nest build d.
-PICTURES_OF = {"shrieker-nest": ["bug_spawner_shrieker_nest_d.glb"]}
+# The Stalker Lair as its three mounds only, without the standalone hole (user request 2026-12-21; its thumbnail stays).
+PICTURES_OF = {"shrieker-nest": ["bug_spawner_shrieker_nest_d.glb"],
+               "stalker-lair": [f"bug_tac_stalkerlair_0{n}.glb" for n in (1, 2, 3)]}
 # The Cargo Container (closed and open): only the quarter view, no view tabs (user request 2026-12-08).
 # The Dark Fluid cell, the Command Bunker and the Stockpiled Ammunition too (user request 2026-12-15).
-# The Stalker Lair's standalone hole too, with its effects on (user request 2026-12-21).
-QUARTER_ONLY = {"smuggler_cache", "smuggler_cache_open", "il_weather_device_battery", "cyborg_command_bunker", "cy_ammunition_stockpile_01",
-                "bug_spawner_stalker"}
+QUARTER_ONLY = {"smuggler_cache", "smuggler_cache_open", "il_weather_device_battery", "cyborg_command_bunker", "cy_ammunition_stockpile_01"}
 # Structures shown in the quarter view and from the front only, every model of them (user request 2026-12-15).
 QUARTER_FRONT = {"megafactory-gate", "orbital-cannon", "fuel-reserve", "gunship-facility", "detector", "gazer-spire", "lightning-spire",
                  "disruptor-psu", "jammer", "terrorist-memorial", "transmission-network", "shrieker-nest", "infested-tower",
@@ -151,9 +151,10 @@ ONLY_VIEWS = {f"bug_tac_stalkerlair_0{n}": ["hole"] for n in (1, 2, 3)}
 # Models shown in these views only, the first the thumbnail (user request 2026-12-13: the Hive World gate, a flat wall,
 # from the front and the back). The Overship from the front only (user request 2026-12-15), and from below at eye level
 # (user request 2026-12-21).
-VIEWS_OF = {"bug_membrane_door": ["front", "back"], "il_mothership": ["front", "low_eye"]}
-# From below at eye level too (user request 2026-12-21): the Fleet Carrier.
-WITH_LOW_EYE = {"cyborg_mothership_active"}
+# The Fleet Carrier from the quarter, the three-quarter view and below at eye level, the Bio-Processor from the quarter and the
+# front (user requests 2026-12-21).
+VIEWS_OF = {"bug_membrane_door": ["front", "back"], "il_mothership": ["front", "low_eye"],
+            "cyborg_mothership_active": ["q34", "eye45", "low_eye"], "conversion_drug_distillery_01": ["q34", "front"]}
 # Zoomed in on the mounds and their bug holes (user request 2026-12-07): centre and share of the 2048 px picture, set by
 # eye (the third has two mounds).
 ZOOM = {"bug_tac_stalkerlair_01": (0.515, 0.55, 0.55), "bug_tac_stalkerlair_02": (0.51, 0.52, 0.5), "bug_tac_stalkerlair_03": (0.49, 0.57, 0.75)}
@@ -164,7 +165,7 @@ ZOOM = {"bug_tac_stalkerlair_01": (0.515, 0.55, 0.55), "bug_tac_stalkerlair_02":
 # 2026-12-21: every picture with its effects on; their plain originals have them off).
 ORIGINAL_OF = {"cyborg_strategem_blocker_base": "cyborg_strategem_blocker_base_default", "il_mothership": "il_mothership_default",
                **{name: f"{name}_default" for name in ["bug_fog_generator", "bug_spawner_small_01", "bug_spawner_medium_01",
-                                                      "bug_spawner_large_01", "colony_bug_spawner_01", "bug_spawner_stalker",
+                                                      "bug_spawner_large_01", "colony_bug_spawner_01",
                                                       # The landed Warp Ship's legs lit: its plain original is the older render.
                                                       "il_encounter_ship_landed"]}}
 records, thumbs, missing, total = {}, {}, [], 0
@@ -174,7 +175,7 @@ for structure, files in structures.items():
         name = RENDER_OF.get(glb.removesuffix(".glb"), glb.removesuffix(".glb"))
         shots, turned = [], VIEW_FROM.get(glb.removesuffix(".glb"), {})
         only = ONLY_VIEWS.get(name)
-        for view in only or VIEWS_OF.get(name) or (["q34"] if name in QUARTER_ONLY else ["q34", "front"] if structure in QUARTER_FRONT else VIEWS + (["low_eye"] if name in WITH_LOW_EYE else [])):
+        for view in only or VIEWS_OF.get(name) or (["q34"] if name in QUARTER_ONLY else ["q34", "front"] if structure in QUARTER_FRONT else VIEWS):
             src = turned.get(view, view)
             if src is None:
                 continue
