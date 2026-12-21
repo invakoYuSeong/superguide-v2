@@ -23,11 +23,14 @@ import { attachEffects, depthPass, drawsEffect, passiveEffect } from './fx-3d.js
 import '../vendor/hd2/game_look.js';
 
 const MODEL = '#a9b1b9'; // a model with no texture
-const GREEN = '#3ddc68'; // a highlighted part, as the wiki's anatomy images mark it
+// A highlighted part, as the wiki's anatomy images mark it; deeper than their #3ddc68 with a faint glow, as that read
+// washed out under the game's light (user request 2026-12-21).
+const GREEN = '#22a24a';
+const GREEN_GLOW = 0.1;
 // Part masks (data/enemy-masks.js, user decision 2026-12-07): an enemy model with one is painted by the picture in its
 // texture space, texel by texel, not by whole triangles (whose edges made the borders jagged). It covers the pieces
 // shown by default with a texture; the flesh under armor, hidden pieces and effect pieces keep their own zone.
-const GREEN_LINEAR = '0.0467, 0.7157, 0.1384'; // GREEN in the shader's linear colour space
+const GREEN_LINEAR = '0.0160, 0.3613, 0.0685'; // GREEN in the shader's linear colour space
 const maskTextures = new Map();
 function maskTexture(src) {
   if (!maskTextures.has(src)) maskTextures.set(src, new THREE.TextureLoader().loadAsync(new URL(`../${src.slice(2)}`, import.meta.url).href).then(tex => {
@@ -64,7 +67,7 @@ function paintByMask(material, mask, lookup, uv1, size) {
         float partLit = smoothstep(0.4, 0.6, partMix);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${GREEN_LINEAR}), partLit);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += vec3(${GREEN_LINEAR}) * 0.25 * partLit;`);
+        totalEmissiveRadiance += vec3(${GREEN_LINEAR}) * ${GREEN_GLOW} * partLit;`);
   };
   material.customProgramCacheKey = () => (uv1 ? 'part-mask-uv1' : 'part-mask');
 }
@@ -290,7 +293,7 @@ class Model3d extends Base {
       // A painted effect hidden by default (a shield bubble round the body) is see-through green, so the body inside
       // shows; one always shown (the Hulks' vent grid) is plain green.
       const veil = on && EFFECT.test(name) && o.userData.later;
-      o.material = new THREE.MeshStandardMaterial({ map: on ? null : map, color: on ? GREEN : own ? own.color : map ? '#ffffff' : MODEL, emissive: on ? GREEN : own ? own.emissive : '#000000', emissiveIntensity: on ? 0.25 : own ? 1 : 0,
+      o.material = new THREE.MeshStandardMaterial({ map: on ? null : map, color: on ? GREEN : own ? own.color : map ? '#ffffff' : MODEL, emissive: on ? GREEN : own ? own.emissive : '#000000', emissiveIntensity: on ? GREEN_GLOW : own ? 1 : 0,
         aoMap: on ? null : o.userData.orm?.ao ?? null, roughnessMap: on ? null : o.userData.orm?.rough ?? null, metalnessMap: on ? null : o.userData.orm?.metal ?? null,
         roughness: !on && o.userData.orm?.rough ? 1 : 0.75, metalness: !on && o.userData.orm?.metal ? 1 : 0, side: THREE.DoubleSide, clippingPlanes: this.ground ? [ABOVE] : [], transparent: see || !!own || veil, opacity: veil ? 0.3 : see ? 0.25 : own ? own.opacity : 1, depthWrite: !see && !own && !veil });
       if (masked) paintByMask(o.material, mask.texture, lookup, maskUv === 'uv1', mask.size);
