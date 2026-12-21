@@ -130,7 +130,7 @@ THUMB_FROM = {"stalker-lair": "bug_spawner_stalker_default_q34", "shrieker-nest"
               # The Disruptor battery keeps its far side's quarter view (user request 2026-12-08).
               "disruptor-psu": "il_scrambler_battery_q34_left",
               # The Monolith's from the front (user request 2026-12-14), the Overship's too (user request 2026-12-15).
-              "monolith": "il_monolith_fx_front", "overship": "il_mothership_default_front",
+              "monolith": "il_monolith_default_front", "overship": "il_mothership_default_front",
               # The Void Blossom's and the Infested Tower's from the front (user request 2026-12-15).
               "void-blossom": "rift_spores_obj_front", "infested-tower": "city_bug_spawner_shrieker_front"}
 # Pictures of another model than the 3D one (user request 2026-12-08): the Shrieker Nest as its nest build d.
@@ -170,6 +170,8 @@ ZOOM = {"bug_tac_stalkerlair_01": (0.515, 0.55, 0.55), "bug_tac_stalkerlair_02":
 # The Spore Spewer's spore clouds, the Bug Holes' and the Titan Hole's glow in the hole, the Stalker Lair's hole (user request
 # 2026-12-21: every picture with its effects on; their plain originals have them off).
 ORIGINAL_OF = {"cyborg_strategem_blocker_base": "cyborg_strategem_blocker_base_default", "il_mothership": "il_mothership_default",
+               # The HD2 project draws these effects-on renders as _default now; the _fx files are the older ones (2026-12-21).
+               "il_monolith_fx": "il_monolith_default", "il_spawner_fx": "il_spawner_default",
                **{name: f"{name}_default" for name in ["bug_fog_generator", "bug_spawner_small_01", "bug_spawner_medium_01",
                                                       "bug_spawner_large_01", "colony_bug_spawner_01",
                                                       # The landed Warp Ship's legs lit: its plain original is the older render.
