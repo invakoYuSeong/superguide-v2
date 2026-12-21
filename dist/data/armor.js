@@ -523,8 +523,8 @@ export const armorPassives = [
     "effects": [
       {"name":"개인 방어막은 탁월한 방어 성능을 자랑하지만, CE-96 라스건의 광선에 맞으면 의도치 않은 주파수 공명이 발생하여 헬다이버의 사지가 절단될 수 있습니다.","en":"While the Personal Shield’s defensive capabilities are remarkable, hitting it with a beam from the CE-96 Lasgun triggers an undesired frequency harmonization that may cause Helldiver dismemberment.","exact":"받는 피해를 대신 막아 주는 체력 350의 개인 방어막을 두릅니다. 방어막은 폭발 피해를 50% 덜 받고, 깎여도 다시 차오르지 않습니다. 방어막이 깨진 뒤 0.5초 동안은 피해를 받지 않습니다.","exactEn":"A personal shield with 350 health takes damage in your place. It takes 50% less explosive damage and does not regenerate. For 0.5 s after it breaks, you take no damage."}
     ],
-    "tips": ["라스건에 맞아 생기는 폭발은 피해 1,000에 12m까지 닿아 곁에 있는 동료도 죽을 수 있습니다. 라스건을 쓰는 동료가 있으면 사선에 서지 마세요.","눈보라·이온 폭풍·모래 폭풍이 부는 동안에는 방어막이 초당 1씩 깎입니다.","다른 방어막과 달리 방어막을 두른 채로도 각성제 권총으로 치료받을 수 있습니다."],
-    "tipsEn": ["The explosion a Lasgun sets off deals 1,000 damage and reaches 12 m, so teammates beside you can die too. Stay out of the line of fire of anyone using a Lasgun.","While a blizzard, ion storm or sandstorm lasts, the shield loses 1 health a second.","Unlike other shields, it still lets a P-11 Stim Pistol heal you."],
+    "tips": ["라스건에 맞아 생기는 폭발은 피해 1,000에 12m까지 닿아 곁에 있는 동료도 죽을 수 있습니다. 라스건을 쓰는 동료가 있으면 사선에 서지 마세요. 이 폭발의 철거력은 40입니다.","눈보라·이온 폭풍·모래 폭풍이 부는 동안에는 방어막이 초당 1씩 깎입니다.","다른 방어막과 달리 방어막을 두른 채로도 각성제 권총으로 치료받을 수 있습니다."],
+    "tipsEn": ["The explosion a Lasgun sets off deals 1,000 damage and reaches 12 m, so teammates beside you can die too. Stay out of the line of fire of anyone using a Lasgun. The explosion has demolition force 40.","While a blizzard, ion storm or sandstorm lasts, the shield loses 1 health a second.","Unlike other shields, it still lets a P-11 Stim Pistol heal you."],
     "source": "https://helldivers.wiki.gg/wiki/Personal_Shield",
     "revision": 145044,
     "revisionTimestamp": "2026-12-19T19:11:38Z"
