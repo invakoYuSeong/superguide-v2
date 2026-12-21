@@ -336,6 +336,15 @@ function detailRows(w) {
   const spare = spareText(w), heat = w.heatCapacity?.raw;
   if (w.magazine != null) add(w.fuel ? L('연료', 'Fuel') : L('용량', 'Capacity'), num(w.magazine), w.fuel ? '' : L('발', ''), spare);
   else if (w.spareMags != null && !heat) add(L('예비 탄창', 'Spare magazines'), num(w.spareMags), L('개', ''), L('최대 보유', 'Maximum carried'));
+  // What a supply box gives back, the ammo box's in the caption (wiki infobox, user request 2026-12-21): magazines,
+  // rounds or heat sinks as the weapon counts its spares; one number per ammunition where it has two.
+  if (w.refill?.supply) {
+    const unit = w.spareRounds != null ? L('발', ' rounds') : heat ? L('개', '') : L('탄창', ' mags');
+    const label = text => text === 'Flamethrower' ? L('화염방사기', 'flamethrower') : text;
+    const amount = parts => parts.length === 1 ? `${num(parts[0].count)}${unit}` : parts.map(p => `${num(p.count)} (${label(p.label)})`).join(' · ');
+    const one = w.refill.supply.length === 1;
+    add(L('보급 상자', 'Supply box'), one ? num(w.refill.supply[0].count) : amount(w.refill.supply), one ? unit : '', w.refill.ammo ? L(`탄약 상자 ${amount(w.refill.ammo)}`, `Ammo box ${amount(w.refill.ammo)}`) : '');
+  }
   extra('ammo');
   if (heat) {
     // A beam that warms up before it fires (wiki page text, else the game sheet: Scythe 0.25 s, Dagger 0.25 s; user requests 2026-11-26, 2026-12-12).
@@ -405,6 +414,8 @@ function detailRows(w) {
   if (w.throwableCapacity != null) add(L('소지 수', 'Carried'), num(w.throwableCapacity), L('개', ''), w.throwableStart != null ? L(`출격 시 ${w.throwableStart}개`, `${w.throwableStart} at deployment`) : '');
   if (w.fuse != null) add(L('신관', 'Fuse'), num(w.fuse), s, L('던진 뒤 폭발까지', 'From throw to detonation'));
   else if (fuseText(w)) add(L('신관', 'Fuse'), fuseText(w), '', { impact: L('닿는 순간 폭발', 'Explodes on contact'), proximity: L('적이 가까이 오면 폭발', 'Explodes when an enemy comes close'), selectable: L('던지기 전에 시간 선택', 'Pick the timer before throwing') }[w.fuseType] || '');
+  // Whether the fuse can run in the hand before the throw (wiki Infobox Throwable cookable, user request 2026-12-21).
+  if (w.cookable != null) add(L('쿠킹', 'Cooking'), w.cookable ? L('가능', 'Yes') : L('불가', 'No'), '', w.cookable ? L('쥐고 있는 동안에도 신관 시간이 흐름', 'The fuse runs while you hold it') : '');
   if (w.spreadModes?.length) add(L('퍼뜨리기', 'Spread'), w.spreadModes.map(id => ({ narrow: L('좁게', 'Narrow'), wide: L('넓게', 'Wide') })[id] ?? id).join(' / '), '', L('던지기 전에 선택', 'Pick before throwing'));
   // Quick melee (melee.js): every Helldiver's strike, or the bayonet on the weapons that carry one.
   if ((w.category === 'primary' || w.category === 'secondary') && w.type !== 'melee') {

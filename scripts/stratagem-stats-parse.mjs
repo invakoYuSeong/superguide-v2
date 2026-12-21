@@ -104,6 +104,8 @@ export function statsOf(entry) {
     uses: value(field(table, 'uses')),
     rearm: value(field(table, 'rearm_time')),
     revision: entry.revision,
+    // What a supply box and an ammo box give back (infobox supply_box_refill / ammo_box_refill, user request 2026-12-21).
+    ...((typeof value(field(box, 'supply_box_refill')) === 'number' || typeof value(field(box, 'ammo_box_refill')) === 'number') && { refill: { supply: value(field(box, 'supply_box_refill')), ammo: value(field(box, 'ammo_box_refill')) } }),
     // Wiki infobox trait "One Handed" (only kept when set, like the weapons' one-handed badge).
     ...(unlockOf(box) && { unlock: unlockOf(box) }),
     ...(/\bone handed\b/i.test(/\|\s*traits\s*=([^\n]*)/.exec(box || '')?.[1] ?? '') && { oneHanded: true }),

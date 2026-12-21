@@ -40,7 +40,18 @@ export function infoboxExtras(box, weapon) {
   const roundsReload = weapon.roundType === 'rounds' && firstOf('Empty') != null && seconds(box.rounds_reload_rest) != null
     ? { first: firstOf('Empty'), firstPartial: firstOf('Partial'), rest: seconds(box.rounds_reload_rest), clip: Boolean(clean(box.reload_time)) && !clean(box.rounds_reload_full_time) }
     : null;
-  return { dot, heatCapacity, roundsReload, swingsPerMinute: weapon.type === 'melee' ? scalar(box.fire_rate) : null,
+  // What a supply box and an ammo box give back (supply_box_refill, ammo_box_refill): a number, or one per ammunition
+  // ('6 (4mm) <hr> 20 (10g)'); null when absent or not read (user request 2026-12-21).
+  const refillParts = raw => {
+    if (!clean(raw)) return null;
+    const parts = String(raw).split(/<(?:br|hr)\s*\/?>|\{\{\s*\*\s*\}\}/i).map(part => clean(part).match(new RegExp(`^(${numeric})(?:\\s*\\(([^)]+)\\))?$`)));
+    return parts.every(Boolean) ? parts.map(m => ({ count: num(m[1]), label: m[2] ?? null })) : null;
+  };
+  const supply = refillParts(box.supply_box_refill), ammo = refillParts(box.ammo_box_refill);
+  const refill = supply || ammo ? { supply, ammo } : null;
+  // Whether the grenade's fuse can run while it is held (Infobox Throwable cookable: Yes / No).
+  const cookable = /^yes$/i.test(clean(box.cookable)) ? true : /^no$/i.test(clean(box.cookable)) ? false : null;
+  return { dot, heatCapacity, roundsReload, refill, cookable, swingsPerMinute: weapon.type === 'melee' ? scalar(box.fire_rate) : null,
     rpmModes: weapon.type !== 'melee' && validRates.length > 1 ? validRates : [],
     rpm: weapon.type !== 'melee' && validRates.length === 1 ? validRates[0] : null,
     spareRounds: scalar(box.spare_rounds) };

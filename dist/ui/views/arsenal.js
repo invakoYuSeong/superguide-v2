@@ -352,6 +352,14 @@ const coolCell = item => {
   return cool != null ? statCell({ label: coolLabel(delay != null), text: num(cool), unit: L('초', 's'),
     ...(delay != null && { caption: L(`발사 후 대기 ${num(delay)}초`, `${num(delay)} s wait after firing`) }) }) : '';
 };
+function refillCell(item, cell) {
+  const refill = stratagemStats[item.id]?.refill;
+  if (!refill) return '';
+  const unit = item.countUnit ? L('개', '') : item.spareRounds != null ? L('발', ' rounds') : item.fuel || item.gas ? (item.spareMags != null ? L('개', '') : '') : L('탄창', ' mags');
+  // Only an ammo box value on the page (the Apex): that one alone.
+  if (refill.supply == null) return cell(L('탄약 상자', 'Ammo box'), num(refill.ammo), unit, '');
+  return cell(L('보급 상자', 'Supply box'), num(refill.supply), unit, refill.ammo != null ? L(`탄약 상자 ${num(refill.ammo)}${unit}`, `Ammo box ${num(refill.ammo)}${unit}`) : '');
+}
 function ammoCells(item) {
   const heat = stratagemStats[item.id]?.heat;
   const cell = (label, text, unit, caption) => html`<div><dt>${label}</dt><dd>${text}${unit ? html`<small>${unit}</small>` : ''}</dd>${caption ? html`<div class="caption">${caption}</div>` : ''}</div>`;
@@ -370,6 +378,9 @@ function ammoCells(item) {
     item.magazine != null ? cell(item.fuel ? L('연료', 'Fuel') : item.gas ? L('가스', 'Gas') : L('용량', 'Capacity'), num(item.magazine), item.fuel || item.gas ? '' : item.countUnit ? L('개', '') : L('발', ''), [ownNote, spare].filter(Boolean).join(' · ')) : '',
     item.magazine == null && item.spareMags != null ? cell(item.fuel ? L('예비 연료통', 'Spare tanks') : L('예비 탄창', 'Spare magazines'), num(item.spareMags), L('개', ''), L('최대 보유', 'Maximum carried')) : '',
     item.magazine == null && item.spareRounds != null ? cell(L('예비탄', 'Spare rounds'), num(item.spareRounds), L('발', ''), L('최대 보유', 'Maximum carried')) : '',
+    // What a supply box gives back, the ammo box's in the caption (wiki infobox, user request 2026-12-21): rounds,
+    // magazines, tanks or charges as the weapon counts its spares.
+    refillCell(item, cell),
     // Beam weapons that heat up (datamine heatdata, stratagem-stats.js): how long they fire in a row before
     // overheating; a support weapon then swaps a heat sink, the Laser Sentry burns out and self-destructs.
     // The caption holds only the warm-up (data-support.js warmUp: the Laser Cannon's 0.5 s); the spare heat sinks are a

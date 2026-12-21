@@ -38,6 +38,17 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 6, label: '4mm' },
+        { count: 20, label: '10g' },
+      ],
+      ammo: [
+        { count: 3, label: '4mm' },
+        { count: 10, label: '10g' },
+      ],
+    },
+    cookable: null,
     notes: ['variants는 원본 공격·부가 피해별 수치입니다. 하위 level은 충전 단계가 아닌 연결 깊이이며, 동시 명중이나 선택 가능한 모드라고 단정하지 않습니다.', '하부 부착 무기는 variants로 전개하고 원본 연결은 attacks 및 linkedAttacks에 보존했습니다.'],
     infoboxConflicts: [],
     direct: 70,
@@ -165,6 +176,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: [],
     infoboxConflicts: [],
     direct: 75,
@@ -226,6 +239,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: 90,
@@ -287,6 +302,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: 90,
@@ -348,6 +365,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: 75,
@@ -409,6 +428,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 8, label: null },
+      ],
+      ammo: [
+        { count: 4, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: 90,
@@ -470,6 +498,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: 65,
@@ -531,6 +561,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: [],
     infoboxConflicts: [],
     direct: 55,
@@ -592,6 +624,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: 80,
@@ -653,6 +687,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: [],
     infoboxConflicts: [],
     direct: 105,
@@ -714,6 +750,17 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 6, label: '8mm' },
+        { count: 5, label: '40mm' },
+      ],
+      ammo: [
+        { count: 3, label: '8mm' },
+        { count: 2, label: '40mm' },
+      ],
+    },
+    cookable: null,
     notes: ['재장전 세부 표기: reload_time=3.33s (8mm)<br>2.5s(40mm). 대표값=3.33s (8mm); 그 외 구성별 수치는 reloadDetails에 보존합니다.', '재장전 세부 표기: tac_reload_time=1.95s (8mm). 대표값=1.95s (8mm); 그 외 구성별 수치는 reloadDetails에 보존합니다.', 'variants는 원본 공격·부가 피해별 수치입니다. 하위 level은 충전 단계가 아닌 연결 깊이이며, 동시 명중이나 선택 가능한 모드라고 단정하지 않습니다.', '하부 부착 무기는 variants로 전개하고 원본 연결은 attacks 및 linkedAttacks에 보존했습니다.'],
     infoboxConflicts: [],
     direct: 95,
@@ -841,6 +888,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: ['인포박스 아크 피해 250은 본문에 명시된 50 피해 아크 5개의 합계입니다. DB는 아크당 피해를 유지합니다.', '재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', '아크 1회 기준입니다. 다중 방출·연쇄 대상의 피해를 합산하지 않습니다.'],
     infoboxConflicts: [],
     direct: 50,
@@ -902,6 +951,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: [],
     infoboxConflicts: [],
     direct: 95,
@@ -963,6 +1014,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: ['하위 분류가 없어 위키 인포박스 weapon_type=Explosives을 사용했습니다.'],
     infoboxConflicts: [],
     aliases: ['석궁'],
@@ -1025,6 +1078,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: ['재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', 'variants는 원본 공격·부가 피해별 수치입니다. 하위 level은 충전 단계가 아닌 연결 깊이이며, 동시 명중이나 선택 가능한 모드라고 단정하지 않습니다.', '펄스 빔의 원본 피해입니다. beam_fire_rate·beams는 초당 피해로 환산하지 않고 별도 보존했습니다.'],
     infoboxConflicts: [],
     direct: 40,
@@ -1087,6 +1142,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 40, label: null },
+      ],
+      ammo: [
+        { count: 20, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['낱발 예비탄은 spareRounds에 보존하며 spareMags로 환산하지 않습니다.'],
     infoboxConflicts: [],
     direct: 70,
@@ -1148,6 +1212,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: ['하위 분류가 없어 위키 인포박스 weapon_type=Special을 사용했습니다.', '분사는 입자당 원본 피해입니다. 초당 입자 명중 수와 화상 지속 피해는 합산하지 않습니다.'],
     infoboxConflicts: [],
     direct: 2,
@@ -1213,6 +1279,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 32, label: null },
+      ],
+      ammo: [
+        { count: 16, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['하위 분류가 없어 위키 인포박스 weapon_type=Explosives을 사용했습니다.', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', '재장전 출처: reload_time=2.67. 명시된 초 단위 rounds_reload_full_time=2.75s를 사용합니다.', '재장전 세부 표기: reload_time=2.67. 단위 또는 단일 대표값이 명확하지 않아 이 필드의 수치를 선택하지 않습니다. 원문은 reloadDetails에 보존합니다.', '낱발 예비탄은 spareRounds에 보존하며 spareMags로 환산하지 않습니다.'],
     infoboxConflicts: [],
     direct: 50,
@@ -1275,6 +1350,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 6, label: null },
+      ],
+      ammo: [
+        { count: 3, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['하위 분류가 없어 위키 인포박스 weapon_type=Special을 사용했습니다.'],
     infoboxConflicts: [],
     direct: 275,
@@ -1336,6 +1420,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: [],
     infoboxConflicts: [],
     direct: 80,
@@ -1424,6 +1510,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 3, label: null },
+      ],
+      ammo: [
+        { count: 2, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['펄스 빔의 원본 피해입니다. beam_fire_rate·beams는 초당 피해로 환산하지 않고 별도 보존했습니다.'],
     infoboxConflicts: [],
     direct: 60,
@@ -1486,6 +1581,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 3, label: null },
+      ],
+      ammo: [
+        { count: 1, label: null },
+      ],
+    },
+    cookable: null,
     notes: [],
     infoboxConflicts: [],
     direct: 60,
@@ -1549,6 +1653,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 3, label: null },
+      ],
+      ammo: [
+        { count: 3, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['재장전 출처: reload_time=(필드 없음). 명시된 초 단위 tac_reload_time=2.83s를 사용합니다.', 'variants는 원본 공격·부가 피해별 수치입니다. 하위 level은 충전 단계가 아닌 연결 깊이이며, 동시 명중이나 선택 가능한 모드라고 단정하지 않습니다.'],
     infoboxConflicts: [],
     direct: 60,
@@ -1737,6 +1850,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: ['variants는 원본 공격·부가 피해별 수치입니다. 하위 level은 충전 단계가 아닌 연결 깊이이며, 동시 명중이나 선택 가능한 모드라고 단정하지 않습니다.', '연속 빔 피해를 초당 값으로 해석했습니다. 노출 시간·화상 피해는 합산하지 않습니다.'],
     infoboxConflicts: [],
     direct: 350,
@@ -1959,6 +2074,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 4, label: null },
+      ],
+      ammo: [
+        { count: 2, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', '연속 빔 피해를 초당 값으로 해석했습니다. 노출 시간·화상 피해는 합산하지 않습니다.'],
     infoboxConflicts: [],
     direct: 350,
@@ -2048,6 +2172,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: [],
     infoboxConflicts: [],
     direct: 90,
@@ -2109,6 +2235,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 44, label: null },
+      ],
+      ammo: [
+        { count: 22, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', '재장전 출처: reload_time=(필드 없음). 명시된 초 단위 rounds_reload_full_time=3.6s를 사용합니다.', '낱발 예비탄은 spareRounds에 보존하며 spareMags로 환산하지 않습니다.'],
     infoboxConflicts: [],
     direct: 66,
@@ -2170,6 +2305,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: [],
     infoboxConflicts: [],
     direct: 90,
@@ -2231,6 +2368,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 7, label: null },
+      ],
+      ammo: [
+        { count: 3, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: 90,
@@ -2292,6 +2438,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 5, label: null },
+      ],
+      ammo: [
+        { count: 2, label: null },
+      ],
+    },
+    cookable: null,
     notes: [],
     infoboxConflicts: [],
     direct: 100,
@@ -2353,6 +2508,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 6, label: null },
+      ],
+      ammo: [
+        { count: 3, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['variants는 원본 공격·부가 피해별 수치입니다. 하위 level은 충전 단계가 아닌 연결 깊이이며, 동시 명중이나 선택 가능한 모드라고 단정하지 않습니다.', 'charge의 단계·배율을 원문 보존했습니다. DEFAULT 연결과 배율 적용 규칙이 없어 유효 충전 피해를 추정하지 않습니다.'],
     infoboxConflicts: [],
     direct: 200,
@@ -2635,6 +2799,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 12, label: null },
+      ],
+      ammo: [
+        { count: 6, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['variants는 원본 공격·부가 피해별 수치입니다. 하위 level은 충전 단계가 아닌 연결 깊이이며, 동시 명중이나 선택 가능한 모드라고 단정하지 않습니다.', 'charge의 단계·배율을 원문 보존했습니다. DEFAULT 연결과 배율 적용 규칙이 없어 유효 충전 피해를 추정하지 않습니다.', '인포박스 충전 피해 공백: damage={{Damage|Ballistic|250}}<br> {{Damage|Explosion|100}}. 상태별 수치가 명시되지 않았습니다. 단일 값이나 범위의 양 끝을 비충전/충전 피해로 배정하거나 배율로 추정하지 않습니다.', '인포박스 수치 불일치: spareMags DB=12, 인포박스=8 (원문: 8; 페이지 revision 140445). 최신 데이터마이닝 값을 유지합니다.'],
     infoboxConflicts: [
       { field: 'spareMags', db: 12, infobox: 8, raw: '8' },
@@ -2823,6 +2996,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: [],
     infoboxConflicts: [],
     direct: 200,
@@ -2884,6 +3059,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 100, label: null },
+      ],
+      ammo: [
+        { count: 50, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', '낱발 예비탄은 spareRounds에 보존하며 spareMags로 환산하지 않습니다.'],
     infoboxConflicts: [],
     direct: 180,
@@ -2946,6 +3130,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 6, label: null },
+      ],
+      ammo: [
+        { count: 3, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['하위 분류가 없어 위키 인포박스 weapon_type=Explosives을 사용했습니다.', '재장전 세부 표기: tac_reload_time=2.75s<br>1.4s (Just Rechambering). 대표값=2.75s; 그 외 구성별 수치는 reloadDetails에 보존합니다.', 'variants는 원본 공격·부가 피해별 수치입니다. 하위 level은 충전 단계가 아닌 연결 깊이이며, 동시 명중이나 선택 가능한 모드라고 단정하지 않습니다.', '파편 variant는 파편 1개의 피해입니다. 폭발 1회당 개수는 shrapnelCount이며, 실제로 맞는 파편 수는 거리·각도에 따라 달라 합산하지 않습니다.'],
     infoboxConflicts: [],
     direct: 230,
@@ -3071,6 +3264,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 5, label: null },
+      ],
+      ammo: [
+        { count: 2, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: 220,
@@ -3132,6 +3334,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 8, label: null },
+      ],
+      ammo: [
+        { count: 4, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['하위 분류가 없어 위키 인포박스 weapon_type=Sniper Rifles을 사용했습니다.'],
     infoboxConflicts: [],
     direct: 350,
@@ -3194,6 +3405,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 60, label: null },
+      ],
+      ammo: [
+        { count: 30, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', '재장전 출처: reload_time=(필드 없음). 명시된 초 단위 rounds_reload_full_time=6.4s를 사용합니다.', '낱발 예비탄은 spareRounds에 보존하며 spareMags로 환산하지 않습니다.'],
     infoboxConflicts: [],
     direct: 300,
@@ -3255,6 +3475,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 8, label: null },
+      ],
+      ammo: [
+        { count: 4, label: null },
+      ],
+    },
+    cookable: null,
     notes: [],
     infoboxConflicts: [],
     direct: 165,
@@ -3316,6 +3545,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 8, label: null },
+      ],
+      ammo: [
+        { count: 3, label: null },
+      ],
+    },
+    cookable: null,
     notes: [],
     infoboxConflicts: [],
     direct: 200,
@@ -3377,6 +3615,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 8, label: null },
+      ],
+      ammo: [
+        { count: 4, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: 165,
@@ -3438,6 +3685,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 7, label: null },
+      ],
+      ammo: [
+        { count: 3, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['유형 불일치: 분류=marksman-rifles, 인포박스 weapon_type=Energy-Based. 인포박스 값을 우선합니다.'],
     infoboxConflicts: [],
     direct: 275,
@@ -3499,6 +3755,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 60, label: null },
+      ],
+      ammo: [
+        { count: 30, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', '재장전 출처: reload_time=(필드 없음). 명시된 초 단위 rounds_reload_full_time=3.7s를 사용합니다.', 'variants는 원본 공격·부가 피해별 수치입니다. 하위 level은 충전 단계가 아닌 연결 깊이이며, 동시 명중이나 선택 가능한 모드라고 단정하지 않습니다.', '낱발 예비탄은 spareRounds에 보존하며 spareMags로 환산하지 않습니다.'],
     infoboxConflicts: [],
     direct: 35,
@@ -3623,6 +3888,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 7, label: null },
+      ],
+      ammo: [
+        { count: 3, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: 36,
@@ -3684,6 +3958,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 4, label: null },
+      ],
+      ammo: [
+        { count: 2, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: 20,
@@ -3745,6 +4028,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 8, label: null },
+      ],
+      ammo: [
+        { count: 4, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: 18,
@@ -3806,6 +4098,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 60, label: null },
+      ],
+      ammo: [
+        { count: 30, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', '재장전 출처: reload_time=(필드 없음). 명시된 초 단위 rounds_reload_full_time=6.45s를 사용합니다.', '낱발 예비탄은 spareRounds에 보존하며 spareMags로 환산하지 않습니다.'],
     infoboxConflicts: [],
     direct: 16,
@@ -3867,6 +4168,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 60, label: null },
+      ],
+      ammo: [
+        { count: 30, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', '재장전 출처: reload_time=(필드 없음). 명시된 초 단위 rounds_reload_full_time=6.45s를 사용합니다.', '낱발 예비탄은 spareRounds에 보존하며 spareMags로 환산하지 않습니다.'],
     infoboxConflicts: [],
     direct: 54,
@@ -3928,6 +4238,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 8, label: null },
+      ],
+      ammo: [
+        { count: 4, label: null },
+      ],
+    },
+    cookable: null,
     notes: [],
     infoboxConflicts: [],
     direct: 0,
@@ -3989,6 +4308,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 60, label: null },
+      ],
+      ammo: [
+        { count: 30, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', '재장전 출처: reload_time=(필드 없음). 명시된 초 단위 rounds_reload_full_time=6.45s를 사용합니다.', '낱발 예비탄은 spareRounds에 보존하며 spareMags로 환산하지 않습니다.'],
     infoboxConflicts: [],
     direct: 330,
@@ -4050,6 +4378,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 70, label: null },
+      ],
+      ammo: [
+        { count: 35, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', '재장전 출처: reload_time=(필드 없음). 명시된 초 단위 rounds_reload_full_time=4s를 사용합니다.', '낱발 예비탄은 spareRounds에 보존하며 spareMags로 환산하지 않습니다.'],
     infoboxConflicts: [],
     direct: 42,
@@ -4111,6 +4448,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 7, label: null },
+      ],
+      ammo: [
+        { count: 3, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: 65,
@@ -4172,6 +4518,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: [],
     infoboxConflicts: [],
     direct: 140,
@@ -4233,6 +4581,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 7, label: null },
+      ],
+      ammo: [
+        { count: 3, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: 110,
@@ -4294,6 +4651,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 7, label: null },
+      ],
+      ammo: [
+        { count: 3, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: 85,
@@ -4355,6 +4721,17 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 5, label: '12mm' },
+        { count: 3, label: 'Flamethrower' },
+      ],
+      ammo: [
+        { count: 2, label: '12mm' },
+        { count: 1, label: 'Flamethrower' },
+      ],
+    },
+    cookable: null,
     notes: ['재장전 세부 표기: reload_time=2.8s (12mm)<hr> 2.3s (Flamethrower). 대표값=2.8s (12mm); 그 외 구성별 수치는 reloadDetails에 보존합니다.', '재장전 세부 표기: tac_reload_time=1.73s (12mm)<hr>2.3s (Flamethrower). 대표값=1.73s (12mm); 그 외 구성별 수치는 reloadDetails에 보존합니다.', 'variants는 원본 공격·부가 피해별 수치입니다. 하위 level은 충전 단계가 아닌 연결 깊이이며, 동시 명중이나 선택 가능한 모드라고 단정하지 않습니다.', '하부 부착 무기는 variants로 전개하고 원본 연결은 attacks 및 linkedAttacks에 보존했습니다.', '분사는 입자당 원본 피해입니다. 초당 입자 명중 수와 화상 지속 피해는 합산하지 않습니다.'],
     infoboxConflicts: [],
     direct: 130,
@@ -4500,6 +4877,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 7, label: null },
+      ],
+      ammo: [
+        { count: 3, label: null },
+      ],
+    },
+    cookable: null,
     notes: [],
     infoboxConflicts: [],
     direct: 100,
@@ -4561,6 +4947,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 6, label: null },
+      ],
+      ammo: [
+        { count: 3, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['인포박스 수치 불일치: spareMags DB=7, 인포박스=6 (원문: 6; 페이지 revision 140347). 최신 데이터마이닝 값을 유지합니다.'],
     infoboxConflicts: [
       { field: 'spareMags', db: 7, infobox: 6, raw: '6' },
@@ -4624,6 +5019,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 7, label: null },
+      ],
+      ammo: [
+        { count: 3, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['하위 분류가 없어 위키 인포박스 weapon_type=Special을 사용했습니다.'],
     infoboxConflicts: [],
     direct: 85,
@@ -4699,6 +5103,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: ['재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: 165,
@@ -4760,6 +5166,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: ['재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: 188,
@@ -4821,6 +5229,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: ['재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: 120,
@@ -4882,6 +5292,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: ['재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: 300,
@@ -4943,6 +5355,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: ['재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: 240,
@@ -5004,6 +5418,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: ['재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: 188,
@@ -5065,6 +5481,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: ['한국어 이름 보정: 위키 제목 CQC-73, 데이터 키 CQC-72 ENTRENCHMENT TOOL의 제식 번호를 함께 대조하여 나무위키 CQC-72 참호 도구에 연결했습니다.', '재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', '위키 제목은 CQC-73이나 데이터 키는 CQC-72 ENTRENCHMENT TOOL입니다. 명시적 별칭으로 연결했습니다.'],
     infoboxConflicts: [],
     direct: 165,
@@ -5126,6 +5544,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 1, label: null },
+      ],
+      ammo: [
+        { count: 1, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: 1000,
@@ -5190,6 +5617,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 4, label: null },
+      ],
+      ammo: [
+        { count: 2, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', '낱발 예비탄은 spareRounds에 보존하며 spareMags로 환산하지 않습니다.'],
     infoboxConflicts: [],
     direct: 250,
@@ -5251,6 +5687,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 3, label: null },
+      ],
+      ammo: [
+        { count: 3, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['열 용량 단위 미확인: capacity=7. 초·발수를 추정하지 않고 raw에 보존합니다.'],
     infoboxConflicts: [],
     direct: 200,
@@ -5313,6 +5758,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 3, label: null },
+      ],
+      ammo: [
+        { count: 1, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['연속 빔 피해를 초당 값으로 해석했습니다. 노출 시간·화상 피해는 합산하지 않습니다.'],
     infoboxConflicts: [],
     direct: 250,
@@ -5376,6 +5830,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: [],
     infoboxConflicts: [],
     direct: 125,
@@ -5437,6 +5893,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', '피해 레코드 연결이 비어 있거나 누락되었습니다: P-11_P. 피해를 0으로 추정하지 않습니다.', '낱발 예비탄은 spareRounds에 보존하며 spareMags로 환산하지 않습니다.'],
     infoboxConflicts: [],
     direct: null,
@@ -5501,6 +5959,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: [],
     infoboxConflicts: [],
     direct: 140,
@@ -5562,6 +6022,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: [],
     infoboxConflicts: [],
     direct: 70,
@@ -5623,6 +6085,13 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 8, label: null },
+      ],
+      ammo: null,
+    },
+    cookable: null,
     notes: [],
     infoboxConflicts: [],
     direct: 100,
@@ -5684,6 +6153,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 2, label: null },
+      ],
+      ammo: [
+        { count: 1, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', 'variants는 원본 공격·부가 피해별 수치입니다. 하위 level은 충전 단계가 아닌 연결 깊이이며, 동시 명중이나 선택 가능한 모드라고 단정하지 않습니다.'],
     infoboxConflicts: [],
     direct: 1000,
@@ -5827,6 +6305,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 1, label: null },
+      ],
+      ammo: [
+        { count: 1, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', 'variants는 원본 공격·부가 피해별 수치입니다. 하위 level은 충전 단계가 아닌 연결 깊이이며, 동시 명중이나 선택 가능한 모드라고 단정하지 않습니다.'],
     infoboxConflicts: [],
     direct: 60,
@@ -5954,6 +6441,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 2, label: null },
+      ],
+      ammo: [
+        { count: 1, label: null },
+      ],
+    },
+    cookable: null,
     notes: [],
     infoboxConflicts: [],
     direct: 60,
@@ -6015,6 +6511,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 42, label: null },
+      ],
+      ammo: [
+        { count: 21, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', '낱발 예비탄은 spareRounds에 보존하며 spareMags로 환산하지 않습니다.'],
     infoboxConflicts: [],
     direct: 225,
@@ -6076,6 +6581,13 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 5, label: null },
+      ],
+      ammo: null,
+    },
+    cookable: null,
     notes: ['하위 분류가 없어 위키 인포박스 weapon_type=Pistols을 사용했습니다.'],
     infoboxConflicts: [],
     direct: 110,
@@ -6137,6 +6649,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 90, label: null },
+      ],
+      ammo: [
+        { count: 45, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', '재장전 출처: reload_time=(필드 없음). 명시된 초 단위 rounds_reload_full_time=3.3s를 사용합니다.', '낱발 예비탄은 spareRounds에 보존하며 spareMags로 환산하지 않습니다.'],
     infoboxConflicts: [],
     direct: 105,
@@ -6198,6 +6719,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 4, label: null },
+      ],
+      ammo: [
+        { count: 2, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['분사는 입자당 원본 피해입니다. 초당 입자 명중 수와 화상 지속 피해는 합산하지 않습니다.'],
     infoboxConflicts: [],
     direct: 2,
@@ -6263,6 +6793,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: ['variants는 원본 공격·부가 피해별 수치입니다. 하위 level은 충전 단계가 아닌 연결 깊이이며, 동시 명중이나 선택 가능한 모드라고 단정하지 않습니다.', '인포박스 수치 불일치: spareMags DB=7, 인포박스=8 (원문: 8; 페이지 revision 143354). 최신 데이터마이닝 값을 유지합니다.'],
     infoboxConflicts: [
       { field: 'spareMags', db: 7, infobox: 8, raw: '8' },
@@ -6407,6 +6939,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 4, label: null },
+      ],
+      ammo: [
+        { count: 2, label: null },
+      ],
+    },
+    cookable: null,
     notes: [],
     infoboxConflicts: [],
     direct: 325,
@@ -6471,6 +7012,15 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: {
+      supply: [
+        { count: 5, label: null },
+      ],
+      ammo: [
+        { count: 3, label: null },
+      ],
+    },
+    cookable: null,
     notes: ['variants는 원본 공격·부가 피해별 수치입니다. 하위 level은 충전 단계가 아닌 연결 깊이이며, 동시 명중이나 선택 가능한 모드라고 단정하지 않습니다.', 'charge의 단계·배율을 원문 보존했습니다. DEFAULT 연결과 배율 적용 규칙이 없어 유효 충전 피해를 추정하지 않습니다.', '인포박스 충전 피해 공백: damage={{Damage|Ballistic|75-150}}<br> {{Damage|Explosion|75-225}}. 상태별 수치가 명시되지 않았습니다. 단일 값이나 범위의 양 끝을 비충전/충전 피해로 배정하거나 배율로 추정하지 않습니다.'],
     infoboxConflicts: [],
     direct: 150,
@@ -6660,6 +7210,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: null,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: ['전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', '재장전 출처: reload_time=(필드 없음). 명시된 초 단위 rounds_reload_full_time=1.75s를 사용합니다.', '낱발 예비탄은 spareRounds에 보존하며 spareMags로 환산하지 않습니다.'],
     infoboxConflicts: [],
     direct: 54,
@@ -6721,6 +7273,8 @@ export const personalWeapons = [
     fuse: 2,
     throwableCapacity: 4,
     shield: null,
+    refill: null,
+    cookable: null,
     notes: ['신관 시간 미확인 또는 비시간식: 인포박스 fuse=(필드 또는 원문 없음). 숫자를 추정하지 않습니다.', '재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', 'variants는 원본 공격·부가 피해별 수치입니다. 하위 level은 충전 단계가 아닌 연결 깊이이며, 동시 명중이나 선택 가능한 모드라고 단정하지 않습니다.', '초소형 미사일 1발의 직격과 폭발을 분리했습니다. shrapnelCount는 본체가 방출하는 미사일 수입니다.'],
     infoboxConflicts: [],
     direct: null,
@@ -6845,6 +7399,8 @@ export const personalWeapons = [
     fuse: 2.9,
     throwableCapacity: 5,
     shield: null,
+    refill: null,
+    cookable: true,
     notes: ['재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: null,
@@ -6909,6 +7465,8 @@ export const personalWeapons = [
     fuse: 2.9,
     throwableCapacity: 5,
     shield: null,
+    refill: null,
+    cookable: false,
     notes: ['재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: null,
@@ -6973,6 +7531,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: 5,
     shield: null,
+    refill: null,
+    cookable: false,
     notes: ['신관 시간 미확인 또는 비시간식: 인포박스 fuse=Proximity. 숫자를 추정하지 않습니다.', '재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: null,
@@ -7035,6 +7595,8 @@ export const personalWeapons = [
     fuse: 3.5,
     throwableCapacity: 5,
     shield: null,
+    refill: null,
+    cookable: true,
     notes: ['재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: null,
@@ -7096,6 +7658,8 @@ export const personalWeapons = [
     fuse: 2.9,
     throwableCapacity: 3,
     shield: null,
+    refill: null,
+    cookable: true,
     notes: ['재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', '인포박스 수치 불일치: radius DB=[1.5,2.5], 인포박스=2 (원문: 2 m; 페이지 revision 143800). 최신 데이터마이닝 값을 유지합니다.'],
     infoboxConflicts: [
       {
@@ -7167,6 +7731,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: 5,
     shield: null,
+    refill: null,
+    cookable: false,
     notes: ['신관 시간 미확인 또는 비시간식: 인포박스 fuse=Impact. 숫자를 추정하지 않습니다.', '재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: null,
@@ -7231,6 +7797,8 @@ export const personalWeapons = [
     fuse: 2.9,
     throwableCapacity: 6,
     shield: null,
+    refill: null,
+    cookable: false,
     notes: ['재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', 'variants는 원본 공격·부가 피해별 수치입니다. 하위 level은 충전 단계가 아닌 연결 깊이이며, 동시 명중이나 선택 가능한 모드라고 단정하지 않습니다.', '분사는 입자당 원본 피해입니다. 초당 입자 명중 수와 화상 지속 피해는 합산하지 않습니다.'],
     infoboxConflicts: [],
     direct: null,
@@ -7359,6 +7927,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: 5,
     shield: null,
+    refill: null,
+    cookable: false,
     notes: ['신관 시간 미확인 또는 비시간식: 인포박스 fuse=Impact. 숫자를 추정하지 않습니다.', '재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: null,
@@ -7420,6 +7990,8 @@ export const personalWeapons = [
     fuse: 1.8,
     throwableCapacity: 5,
     shield: null,
+    refill: null,
+    cookable: true,
     notes: ['재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: null,
@@ -7481,6 +8053,8 @@ export const personalWeapons = [
     fuse: 2.4,
     throwableCapacity: 5,
     shield: null,
+    refill: null,
+    cookable: true,
     notes: ['재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', '피해 레코드 연결이 비어 있거나 누락되었습니다: G-3 SMOKE_E. 피해를 0으로 추정하지 않습니다.'],
     infoboxConflicts: [],
     direct: null,
@@ -7545,6 +8119,8 @@ export const personalWeapons = [
     fuse: 3,
     throwableCapacity: 5,
     shield: null,
+    refill: null,
+    cookable: false,
     notes: ['재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', 'variants는 원본 공격·부가 피해별 수치입니다. 하위 level은 충전 단계가 아닌 연결 깊이이며, 동시 명중이나 선택 가능한 모드라고 단정하지 않습니다.', '아크 1회 기준입니다. 다중 방출·연쇄 대상의 피해를 합산하지 않습니다.'],
     infoboxConflicts: [],
     direct: null,
@@ -7672,6 +8248,8 @@ export const personalWeapons = [
     fuse: 2.9,
     throwableCapacity: 4,
     shield: null,
+    refill: null,
+    cookable: true,
     notes: ['재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: null,
@@ -7736,6 +8314,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: 2,
     shield: null,
+    refill: null,
+    cookable: false,
     notes: ['신관 시간 미확인 또는 비시간식: 인포박스 fuse=Impact. 숫자를 추정하지 않습니다.', '재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: null,
@@ -7797,6 +8377,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: 5,
     shield: null,
+    refill: null,
+    cookable: false,
     notes: ['신관 시간 미확인 또는 비시간식: 인포박스 fuse=Impact. 숫자를 추정하지 않습니다.', '재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: null,
@@ -7862,6 +8444,8 @@ export const personalWeapons = [
     fuse: 2.4,
     throwableCapacity: 6,
     shield: null,
+    refill: null,
+    cookable: true,
     notes: ['재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', 'variants는 원본 공격·부가 피해별 수치입니다. 하위 level은 충전 단계가 아닌 연결 깊이이며, 동시 명중이나 선택 가능한 모드라고 단정하지 않습니다.', '파편 variant는 파편 1개의 피해입니다. 폭발 1회당 개수는 shrapnelCount이며, 실제로 맞는 파편 수는 거리·각도에 따라 달라 합산하지 않습니다.'],
     infoboxConflicts: [],
     direct: null,
@@ -7986,6 +8570,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: 3,
     shield: null,
+    refill: null,
+    cookable: false,
     notes: ['신관 시간 미확인 또는 비시간식: 인포박스 fuse=Impact. 숫자를 추정하지 않습니다.', '재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: null,
@@ -8050,6 +8636,8 @@ export const personalWeapons = [
     fuse: 2.4,
     throwableCapacity: 5,
     shield: null,
+    refill: null,
+    cookable: true,
     notes: ['재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', 'variants는 원본 공격·부가 피해별 수치입니다. 하위 level은 충전 단계가 아닌 연결 깊이이며, 동시 명중이나 선택 가능한 모드라고 단정하지 않습니다.', '파편 variant는 파편 1개의 피해입니다. 폭발 1회당 개수는 shrapnelCount이며, 실제로 맞는 파편 수는 거리·각도에 따라 달라 합산하지 않습니다.'],
     infoboxConflicts: [],
     direct: null,
@@ -8174,6 +8762,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: 6,
     shield: null,
+    refill: null,
+    cookable: false,
     notes: ['신관 시간 미확인 또는 비시간식: 인포박스 fuse=Impact. 숫자를 추정하지 않습니다.', '재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: null,
@@ -8238,6 +8828,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: 5,
     shield: null,
+    refill: null,
+    cookable: false,
     notes: ['신관 시간 미확인 또는 비시간식: 인포박스 fuse=Impact. 숫자를 추정하지 않습니다.', '재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', '피해 레코드 연결이 비어 있거나 누락되었습니다: G-89 SMOKESCREEN_E. 피해를 0으로 추정하지 않습니다.'],
     infoboxConflicts: [],
     direct: null,
@@ -8302,6 +8894,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: 4,
     shield: null,
+    refill: null,
+    cookable: false,
     notes: ['신관 시간 미확인 또는 비시간식: 인포박스 fuse=Proximity. 숫자를 추정하지 않습니다.', '재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', 'variants는 원본 공격·부가 피해별 수치입니다. 하위 level은 충전 단계가 아닌 연결 깊이이며, 동시 명중이나 선택 가능한 모드라고 단정하지 않습니다.', 'damage 직접 참조는 원본 피해만 보존하며 시간 단위·반복 횟수는 미확인입니다.'],
     infoboxConflicts: [],
     direct: null,
@@ -8429,6 +9023,8 @@ export const personalWeapons = [
     fuse: 0,
     throwableCapacity: 4,
     shield: { capacity: 1000, regen: 0, regenDelay: 20, brokenDelay: 20, radius: 1.8 },
+    refill: null,
+    cookable: true,
     notes: ['재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', '원본 공격 목록이 비어 있어 피해 수치는 null입니다. 방어 기능을 피해로 환산하지 않습니다.'],
     infoboxConflicts: [],
     direct: null,
@@ -8493,6 +9089,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: 20,
     shield: null,
+    refill: null,
+    cookable: false,
     notes: ['신관 시간 미확인 또는 비시간식: 인포박스 fuse=N/A. 숫자를 추정하지 않습니다.', '재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', 'damage 직접 참조는 원본 피해만 보존하며 시간 단위·반복 횟수는 미확인입니다.'],
     infoboxConflicts: [],
     direct: 300,
@@ -8554,6 +9152,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: 4,
     shield: null,
+    refill: null,
+    cookable: true,
     notes: ['신관 시간 미확인 또는 비시간식: 인포박스 fuse=5s / 15s / 60s. 숫자를 추정하지 않습니다.', '재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.'],
     infoboxConflicts: [],
     direct: null,
@@ -8615,6 +9215,8 @@ export const personalWeapons = [
     fuse: null,
     throwableCapacity: 4,
     shield: null,
+    refill: null,
+    cookable: false,
     notes: ['신관 시간 미확인 또는 비시간식: 인포박스 fuse=Proximity. 숫자를 추정하지 않습니다.', '재장전 시간 미확인: 인포박스 reload_time=(필드 또는 원문 없음).', '전술 재장전 시간 미확인: 인포박스 tac_reload_time=(필드 없음 또는 비어 있음). 낱발 첫 삽입 시간은 전체 전술 재장전 시간으로 대체하지 않습니다.', 'variants는 원본 공격·부가 피해별 수치입니다. 하위 level은 충전 단계가 아닌 연결 깊이이며, 동시 명중이나 선택 가능한 모드라고 단정하지 않습니다.', '파편 variant는 파편 1개의 피해입니다. 폭발 1회당 개수는 shrapnelCount이며, 실제로 맞는 파편 수는 거리·각도에 따라 달라 합산하지 않습니다.'],
     infoboxConflicts: [],
     direct: null,
