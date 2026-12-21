@@ -177,8 +177,8 @@ for (const w of singles) {
   else if ((w.variants?.length ?? 0) > 1) ok(content.includes('class="compare-table gear-modes"'), `${w.id}: single-mode weapon keeps its component table`);
 }
 // Mode names are set in personal-profiles.mjs (code, not wiki data).
-// The tab text after its mode icon (mode-icons.js), if any.
-const tabNames = id => [...String(weaponDetail(weaponById.get(id))).matchAll(/data-variant="[^"]+" aria-pressed="\w+">(?:<svg class="mode-icon"[\s\S]*?<\/svg>)?([^<]+)/g)].map(m => m[1]);
+// The tab text after its mode icon (mode-icons.js: a drawn SVG or a game icon span), if any.
+const tabNames = id => [...String(weaponDetail(weaponById.get(id))).matchAll(/data-variant="[^"]+" aria-pressed="\w+">(?:<svg class="mode-icon"[\s\S]*?<\/svg>|<span class="mode-icon"[^>]*><\/span>)?([^<]+)/g)].map(m => m[1]);
 const expectedNames = { 'double-freedom': ['기본 사격', '일제 사격'], bushwhacker: ['기본 사격', '일제 사격'], variable: ['기본 사격', '일제 사격', '전탄 발사'], 'missile-pistol': ['비유도', '유도 사격'], warrant: ['비유도', '유도 사격'] };
 for (const [id, names] of Object.entries(expectedNames)) if (personalProfiles[id]?.modes.length > 1) eq(tabNames(id), names, `${id} mode names`);
 // Notes from wiki prose are optional: a reworded page drops them with a warning, never fails the build.
@@ -251,7 +251,7 @@ ok(embeddedWeapon.includes('href="#/gear/arbitrator?m=underbarrel"'), 'full-page
   eq((oneTwo.match(/class="item-detail-mode"/g) || []).length, personalProfiles['one-two'].modes.length, 'weapon shows every mode');
   eq((recoilless.match(/class="item-detail-mode"/g) || []).length, stratagemById.get('recoilless').variants.length, 'stratagem shows every mode');
   const airburstItem = stratagemById.get('airburst-launcher');
-  eq([...airburst.matchAll(/class="item-detail-mode"><h4>(?:<svg class="mode-icon"[\s\S]*?<\/svg>)?([^<]+)<\/h4>/g)].map(match => match[1]),
+  eq([...airburst.matchAll(/class="item-detail-mode"><h4>(?:<svg class="mode-icon"[\s\S]*?<\/svg>|<span class="mode-icon"[^>]*><\/span>)?([^<]+)<\/h4>/g)].map(match => match[1]),
     [...airburstItem.variants.map(mode => mode.tab || mode.name), ...airburstItem.firingModes.map(mode => mode.name)],
     'stratagem shows every damage component and firing mode');
   ok(recoilless.includes('<h3>행성 조건과 함선 모듈에 따른 변화</h3>'), 'planet and ship changes are already visible');
@@ -297,7 +297,7 @@ if (caltrops) {
   ok(withModes.length > 0, 'some stratagems have firing modes');
   for (const item of withModes) {
     const content = String(stratagemDetail(item));
-    eq([...content.matchAll(/data-fire-mode="([^"]+)" aria-pressed="(\w+)">(?:<svg class="mode-icon"[\s\S]*?<\/svg>)?([^<]+)/g)].map(m => [m[1], m[2], m[3]]),
+    eq([...content.matchAll(/data-fire-mode="([^"]+)" aria-pressed="(\w+)">(?:<svg class="mode-icon"[\s\S]*?<\/svg>|<span class="mode-icon"[^>]*><\/span>)?([^<]+)/g)].map(m => [m[1], m[2], m[3]]),
       item.firingModes.map((m, i) => [m.id, String(!i), m.name]), `${item.id}: one button per firing mode, first selected`);
     for (const [i, m] of item.firingModes.entries()) {
       const panel = content.split(`data-fire-mode-panel="${m.id}"`)[1]?.split('data-fire-mode-panel=')[0] ?? '';

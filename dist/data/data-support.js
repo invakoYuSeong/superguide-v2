@@ -122,7 +122,20 @@ export const support = [
   // The blast that lets out the gas: the attack datamine's S-11_P_E, 3 damage (AP 6), radii 2 / 5 m (user request 2026-11-27).
   { id: 'speargun', extraStats: [{ label: '가스 피해', icon: 'gas', value: 25, unit: '/s', caption: '가스장 초기 3 · AP 6 · 중심 2m' }], name: '작살총', aliases: ['스피어건'], en: 'S-11 Speargun', code: 'S-11', input: '\u2193\u2192\u2193\u2190\u2191\u2192', durable: 275, magazine: 1, spareRounds: 12, direct: 650, splash: 3, ap: 5, splashAp: 6, radius: 5, innerRadius: 2, tags: ['가스'], summary: '관통 작살에 가스 효과를 결합한 특수 지원 무기.', usage: '중요 표적을 직접 겨냥하고 주변 적은 가스로 교란하세요. 가스가 적의 시야를 가리고 혼란에 빠뜨려, 차저나 헐크를 잠시 무력하게 만들 수 있습니다.', warning: '가스 지속 피해는 작살의 직격 피해와 별개입니다.', splashNoteShort: '가스 25/s 별도' },
   // Game 8.0.0, the Desert Legionnaires warbond (user request 2026-12-09): the game data sheet's numbers.
-  { id: 'shield-piercer', extraStats: [{ label: '락온 거리', value: 300, unit: 'm', after: 'reach' }], name: '방어막 파쇄기', aliases: ['실피', 'ㅅㅍ'], en: 'DI-2 Shield Piercer', code: 'DI-2', input: '\u2193\u2191\u2190\u2192\u2193\u2191', magazine: 3, spareRounds: 12, rpm: 100, durable: 1000, direct: 1000, splash: 150, ap: 6, splashAp: 3, radius: 3, innerRadius: 1.5, unit: '폭발탄 1발', tags: ['유도'], summary: '방어막에 피해를 주고 뚫도록 만든 폭발탄 발사기.', usage: '유도와 비유도 사격을 바꿔 쓸 수 있습니다. 방어막이나 보호막을 두른 적을 먼저 노리세요. 방어막에는 피해가 25% 더 들어가 1,250을 주고, 방어막을 뚫고 나간 탄은 속도가 90%로 줄어듭니다. 탄은 초속 150m로 나가 250m까지 빨라지며, 유도 사격은 0.6초 겨누면 고정됩니다. 폭발의 철거력은 30입니다. 유도 사격은 표적이 움직일 자리를 내다보고 날아가 빠른 비행 적도 맞힙니다.', warning: '탄창이 3발이라 연달아 오래 쏘기 어렵습니다. 게이트키퍼와 버레이시터의 방어막은 뚫지 못합니다.' },
+  { id: 'shield-piercer', extraStats: [{ label: '락온 거리', value: 300, unit: 'm', after: 'reach' }], name: '방어막 파쇄기', aliases: ['실피', 'ㅅㅍ'], en: 'DI-2 Shield Piercer', code: 'DI-2', input: '\u2193\u2191\u2190\u2192\u2193\u2191', magazine: 3, spareRounds: 12, rpm: 100, durable: 1000, direct: 1000, splash: 150, ap: 6, splashAp: 3, radius: 3, innerRadius: 1.5, unit: '폭발탄 1발', tags: ['유도'], summary: '방어막에 피해를 주고 뚫도록 만든 폭발탄 발사기.', usage: '유도와 비유도 사격을 바꿔 쓸 수 있습니다. 방어막이나 보호막을 두른 적을 먼저 노리세요. 방어막에는 피해가 25% 더 들어가 1,250을 주고, 방어막을 뚫고 나간 탄은 속도가 90%로 줄어듭니다. 탄은 초속 150m로 나가 250m까지 빨라지며, 유도 사격은 0.6초 겨누면 고정됩니다. 폭발의 철거력은 30입니다. 유도 사격은 표적이 움직일 자리를 내다보고 날아가 빠른 비행 적도 맞힙니다.', warning: '탄창이 3발이라 연달아 오래 쏘기 어렵습니다. 게이트키퍼와 버레이시터의 방어막은 뚫지 못합니다.',
+    // Unguided and guided fire, as the Warrant (user request 2026-12-21): the wiki's Tactical Information and the game
+    // data sheet's lock-on (0.6 s, 300 m).
+    firingModes: [
+      { id: 'unguided', name: '비유도', rows: [
+        { label: '표적 고정', value: '필요 없음', caption: '조준한 곳으로 곧게 날아감' },
+      ], note: '원하는 부위를 직접 노릴 수 있습니다. 적 대응의 처치 횟수는 이 모드로 계산합니다.' },
+      { id: 'guided', name: '유도 사격', rows: [
+        { label: '락온 거리', value: '300', unit: 'm' },
+        { label: '고정 시간', value: '0.6', unit: '초', caption: '조준하고 있을 때' },
+        { label: '고정 대상', value: '중형 이상', caption: '소형 적은 고정할 수 없음' },
+      ], note: '표적을 고정해야 발사됩니다. 탄은 표적이 움직일 자리를 내다보고 날아가 빠른 비행 적도 맞히지만, 적의 몸 중심을 노려 약점을 고를 수 없습니다.' },
+    ],
+    firingModesNote: '피해 수치는 두 모드가 같습니다.' },
   // Radiation zone: the game sheet's RadiationStingBomb tick (4,000, armor penetration 10, every 0.5 s; the wiki says the same),
   // 8,000 a second (user request 2026-12-21). Inner and outer radius are both 40 m (datamine r1 = r2).
   { id: 'stone-burner', belt: true, noDirect: true, extraStats: [{ label: '경직 반경', value: 75, unit: 'm', caption: '피해 반경과 별도', after: 'reach' }, { label: '방사선 지속', value: 11.5, unit: '초', caption: '폭발 뒤 그 자리에 방사선 지대가 남음' }, { label: '방사선 피해', value: 8000, unit: '/s', caption: '0.5초마다 4,000 · 관통 10' }], name: '암석 연소기', en: 'BOM-30 Stone Burner', code: 'BOM-30', input: '\u2193\u2192\u2191\u2193\u2193', direct: 0, splash: 10000, ap: 10, splashAp: 10, radius: 40, innerRadius: 40, tags: ['원격 기폭', '양손 운반'], summary: '목표 가까이 옮겨 터뜨리는 작고 강력한 휴대용 폭약.', usage: '폭약을 목표 근처에 두고 충분히 떨어진 뒤 터뜨리세요. 폭발 뒤 그 자리에 남는 방사선도 0.5초마다 피해 4,000·관통 10이라, 지대가 사라지기 전에는 들어가지 마세요.', warning: '피해 반경이 40m로 넓습니다. 동료가 범위 밖에 있는지 알리고 터뜨리세요.' },
