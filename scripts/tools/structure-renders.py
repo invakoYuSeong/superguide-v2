@@ -122,7 +122,8 @@ EXTRA_MODELS = {"warp-gate": ["il_spawner_fx.glb"], "warp-ship": ["il_encounter_
                 "infested-tower": ["city_bug_spawner_shrieker_74m.glb", "city_bug_spawner_shrieker_108m.glb"]}
 # A thumbnail from another render (user requests 2026-12-08): the Stalker Lair's from the stalker spawner's quarter
 # view, the Shrieker Nest's and the Spore Spewer's from their spawners' back.
-THUMB_FROM = {"stalker-lair": "bug_spawner_stalker_q34", "shrieker-nest": "bug_spawner_shrieker_back", "spore-spewer": "bug_fog_generator_back",
+# The Stalker Lair's and the Spore Spewer's with their effects on, the Spore Spewer's from the front (user requests 2026-12-21).
+THUMB_FROM = {"stalker-lair": "bug_spawner_stalker_default_q34", "shrieker-nest": "bug_spawner_shrieker_back", "spore-spewer": "bug_fog_generator_default_front",
               # The Disruptor battery keeps its far side's quarter view (user request 2026-12-08).
               "disruptor-psu": "il_scrambler_battery_q34_left",
               # The Monolith's from the front (user request 2026-12-14), the Overship's too (user request 2026-12-15).
@@ -133,7 +134,9 @@ THUMB_FROM = {"stalker-lair": "bug_spawner_stalker_q34", "shrieker-nest": "bug_s
 PICTURES_OF = {"shrieker-nest": ["bug_spawner_shrieker_nest_d.glb"]}
 # The Cargo Container (closed and open): only the quarter view, no view tabs (user request 2026-12-08).
 # The Dark Fluid cell, the Command Bunker and the Stockpiled Ammunition too (user request 2026-12-15).
-QUARTER_ONLY = {"smuggler_cache", "smuggler_cache_open", "il_weather_device_battery", "cyborg_command_bunker", "cy_ammunition_stockpile_01"}
+# The Stalker Lair's standalone hole too, with its effects on (user request 2026-12-21).
+QUARTER_ONLY = {"smuggler_cache", "smuggler_cache_open", "il_weather_device_battery", "cyborg_command_bunker", "cy_ammunition_stockpile_01",
+                "bug_spawner_stalker"}
 # Structures shown in the quarter view and from the front only, every model of them (user request 2026-12-15).
 QUARTER_FRONT = {"megafactory-gate", "orbital-cannon", "fuel-reserve", "gunship-facility", "detector", "gazer-spire", "lightning-spire",
                  "disruptor-psu", "jammer", "terrorist-memorial", "transmission-network", "shrieker-nest", "infested-tower",
@@ -155,7 +158,11 @@ ZOOM = {"bug_tac_stalkerlair_01": (0.515, 0.55, 0.55), "bug_tac_stalkerlair_02":
 # Models with an effect state whose 2048 px original is named <name>_default_<view> (the HD2 project's effect-state
 # step, 2026-12-09): the Stratagem Jammer with its pulse rings and the Overship with its shield. Until that original is
 # here, the site render (which has the effect) stands in, not the effect-less original of the plain name.
-ORIGINAL_OF = {"cyborg_strategem_blocker_base": "cyborg_strategem_blocker_base_default", "il_mothership": "il_mothership_default"}
+# The Spore Spewer's spore clouds, the Bug Holes' and the Titan Hole's glow in the hole, the Stalker Lair's hole (user request
+# 2026-12-21: every picture with its effects on; their plain originals have them off).
+ORIGINAL_OF = {"cyborg_strategem_blocker_base": "cyborg_strategem_blocker_base_default", "il_mothership": "il_mothership_default",
+               **{name: f"{name}_default" for name in ["bug_fog_generator", "bug_spawner_small_01", "bug_spawner_medium_01",
+                                                      "bug_spawner_large_01", "colony_bug_spawner_01", "bug_spawner_stalker"]}}
 records, thumbs, missing, total = {}, {}, [], 0
 for structure, files in structures.items():
     models = []
