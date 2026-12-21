@@ -183,7 +183,8 @@ const POI_LINKS = { container: [['벙커', 'bunker', 'bunker'], ['물자 포드'
 const POI_NAMES = { bunker: L('벙커', 'Bunker'), 'supply-pod': L('물자 포드', 'Supply pod') };
 // Model tabs (user requests 2026-12-08): the state where the models are one thing in two states, else 'Type n'.
 const CLOSED_OPEN = [L('닫힘', 'Closed'), L('열림', 'Open')];
-const MODEL_NAMES = { container: CLOSED_OPEN, 'warp-ship': [L('기본', 'Normal'), L('보호막', 'Shielded')], 'warp-gate': [L('포털 꺼짐', 'Portal off'), L('포털 켜짐', 'Portal on')] };
+const MODEL_NAMES = { container: CLOSED_OPEN, 'warp-ship': [L('기본', 'Normal'), L('보호막', 'Shielded')], 'warp-gate': [L('포털 꺼짐', 'Portal off'), L('포털 켜짐', 'Portal on')],
+  'spore-lung': [L('본체', 'Body'), L('촉수 포함', 'With tentacles')] };
 // The first '요새' / 'Fortress' of a structure's panel carries the fortress tier icon, as on the enemy pages (user request
 // 2026-12-13: the Detector Tower's tactics); `seen` keeps it to the first.
 const FORTRESS = /요새|Fortress(?:es)?/;

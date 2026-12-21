@@ -118,7 +118,11 @@ VIEW_FROM = {"statue_01": STATUE, "statue_02": STATUE, "statue_03": STATUE}
 # The Infested Tower also in its two taller builds, as models 2 and 3 (user request 2026-12-08).
 EXTRA_MODELS = {"warp-gate": ["il_spawner_fx.glb"], "warp-ship": ["il_encounter_ship_landed_active.glb"],
                 # (The Overship shows only its shielded model: user request 2026-12-21.)
-                "infested-tower": ["city_bug_spawner_shrieker_74m.glb", "city_bug_spawner_shrieker_108m.glb"]}
+                "infested-tower": ["city_bug_spawner_shrieker_74m.glb", "city_bug_spawner_shrieker_108m.glb"],
+                # The Spore Lung assembled with its tentacles (user request 2026-12-21).
+                "spore-lung": ["hive_world_spore_lung_assembled.glb"]}
+# Pictures from another folder of the renders than 철거: (folder, render name).
+OTHER_FOLDER = {"hive_world_spore_lung_assembled": ("조립", "hive_world_spore_lung")}
 # A thumbnail from another render (user requests 2026-12-08): the Stalker Lair's from the stalker spawner's quarter
 # view, the Shrieker Nest's and the Spore Spewer's from their spawners' back.
 # The Stalker Lair's and the Spore Spewer's with their effects on, the Spore Spewer's from the front (user requests 2026-12-21).
@@ -179,8 +183,9 @@ for structure, files in structures.items():
             src = turned.get(view, view)
             if src is None:
                 continue
-            original = hd2 / ORIGINALS / f"{ORIGINAL_OF.get(name, name)}_{src}.png"
-            site = source / "철거" / f"{name}_{src}.webp"
+            folder, base = OTHER_FOLDER.get(name, ("철거", name))
+            original = hd2 / ORIGINALS.removesuffix("/철거") / folder / f"{ORIGINAL_OF.get(name, base)}_{src}.png"
+            site = source / folder / f"{base}_{src}.webp"
             file = original if original.exists() else site if site.exists() else None
             if not file:
                 missing.append(f"{name}_{view}")
