@@ -144,7 +144,7 @@ export const weaponProfiles = {
   // Game 8.0.0 (user request 2026-12-09): the game data sheet's rounds, no datamine record yet.
   // Unguided and guided fire, as the Warrant's (user request 2026-12-21): the guided rounds go for the target's middle
   // (wiki DI-2 Shield Piercer, Tactical Information), so only unguided fire at the chosen part is counted.
-  'shield-piercer': profile('DI-2_Shield_Piercer', [shot('standard', '비유도', 1000, 1000, 6, 150, 3),
+  'shield-piercer': profile('DI-2_Shield_Piercer', [shot('standard', '비유도', 1000, 1000, 6, 150, 3, { explosionDurable: 150, innerRadius: 1.5, radius: 3 }),
     { id: 'guided', name: '유도 사격', unsupported: '유도탄은 적의 몸 중심을 노려 어느 부위에 맞을지 정할 수 없어 유도 사격은 계산하지 않습니다.' }],
   '조준해 쏜 폭발탄이 이 부위에 바로 맞는다고 보고 계산합니다.'),
   'commando': profile('MLS-4X_Commando', [shot('standard', '미사일 1발', 1100, 1100, 6, 150, 3)], '유도한 미사일이 이 부위에 바로 맞는다고 보고 계산합니다.'),
