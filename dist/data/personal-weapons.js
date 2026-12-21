@@ -7830,7 +7830,8 @@ export const personalWeapons = [
     playerNotes: [],
     traitTags: ['guided'],
     extraStats: [
-      { label: '탐지 반경', value: 50, unit: 'm', caption: '적을 찾아 날아가는 거리', after: 'reach' },
+      { label: '탐지 반경', value: 50, unit: 'm', caption: '적을 찾아 날아가는 거리 · 표시한 적 먼저', after: 'reach' },
+      { label: '배터리', value: 30, unit: '초', caption: '적을 찾지 못하면 그대로 떨어짐', after: 'reach' },
     ],
     image: 'G-50 Seeker Throwable Render.png',
     sourceRevision: 143810,
@@ -8018,7 +8019,7 @@ export const personalWeapons = [
     playerNotes: ['던지면 드론이 사용자를 따라다니다가 가까운 적을 찾으면 날아가 부딪혀 터집니다. 제조기에 핑을 찍으면 벽을 지나 환풍구 근처에서 터져 보통 하나로 부서집니다.'],
     traitTags: ['guided'],
     extraStats: [
-      { label: '탐지 반경', value: 50, unit: 'm', caption: '적을 찾아 날아가는 거리', after: 'reach' },
+      { label: '탐지 반경', value: 50, unit: 'm', caption: '적을 찾아 날아가는 거리 · 눈보라·모래 폭풍에서는 30m · 표시한 적 먼저', after: 'reach' },
     ],
     image: 'G-60 Anti-Tank Seeker Throwable Render.png',
     sourceRevision: 143819,

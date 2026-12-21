@@ -214,8 +214,11 @@ export const EXTRA_STATS = {
   smoke: [{ label: '연막 지속 시간', value: 30, unit: '초', caption: '연막 구름 3개 각각', after: 'reach' }],
   smokescreen: [{ label: '연막 지속 시간', value: 30, unit: '초', caption: '연막 구름 3개 각각', after: 'reach' }],
   urchin: [{ label: '기절 시간', value: 13.7, unit: '초', caption: '첫 파동부터 약', after: 'reach' }],
-  seeker: [{ label: '탐지 반경', value: 50, unit: 'm', caption: '적을 찾아 날아가는 거리', after: 'reach' }],
-  'anti-tank-seeker': [{ label: '탐지 반경', value: 50, unit: 'm', caption: '적을 찾아 날아가는 거리', after: 'reach' }],
+  // The pinged enemy first, the G-50's 30 s battery, the G-60's 30 m in a blizzard or sandstorm: the wiki pages
+  // (user request 2026-12-21).
+  seeker: [{ label: '탐지 반경', value: 50, unit: 'm', caption: '적을 찾아 날아가는 거리 · 표시한 적 먼저', after: 'reach' },
+    { label: '배터리', value: 30, unit: '초', caption: '적을 찾지 못하면 그대로 떨어짐', after: 'reach' }],
+  'anti-tank-seeker': [{ label: '탐지 반경', value: 50, unit: 'm', caption: '적을 찾아 날아가는 거리 · 눈보라·모래 폭풍에서는 30m · 표시한 적 먼저', after: 'reach' }],
   'stim-pistol': [{ label: '치유', value: 90, unit: '%', caption: '체력의 약 90% · 약 4초에 걸쳐', after: 'damage' }],
   // The pilot light: the attack datamine's lighter_lightup_time 0.7 s and lighter_time_to_shutoff 10 s (user request 2026-11-27).
   torcher: [{ label: '연속 분사', value: 12.4, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
