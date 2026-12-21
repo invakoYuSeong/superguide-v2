@@ -195,9 +195,9 @@ export const enemyListThumbs = {
  },
  "gunship": {
   "src": "./assets/pickers/small/enemy-gunship-render.webp",
-  "width": 120,
-  "height": 93,
-  "sourceSha256": "ca7bd79acaeac6699a4bd896193caa8fef8903f334935409a3e25c2978390a75"
+  "width": 111,
+  "height": 96,
+  "sourceSha256": "91cf0ae34ec2770cd9b61862a3e79153f352b53718482c106bfddf7de639b3d9"
  },
  "harvester": {
   "src": "./assets/pickers/small/enemy-harvester-render.webp",

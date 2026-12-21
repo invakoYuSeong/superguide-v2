@@ -47,7 +47,8 @@ RENDERS = {
     # cha_warrior_tier_2_guard) that came 2026-12-03 (user 2026-12-03: received as they should be).
     "predator-stalker": "조립/cha_prowler_q34",
     "alpha-warrior": "조립/cha_warrior_tier_2_guard_q34",
-    "gunship": "조립/cyborg_gunship_q34",
+    # With its searchlights on, as the Dropship (user request 2026-12-21).
+    "gunship": "조립/cyborg_gunship_active_q34",
     "hulk-obliterator": "조립/cha_lieutenant_artillery_q34",
     "hulk-bruiser": "조립/cha_lieutenant_suppressor_q34",
     "annihilator-tank": "조립/cyborg_tank_heavycannon_q34",
@@ -146,6 +147,7 @@ GALLERY = {
         "q34": "적/cyborg_fighter_off_q34",
         "side": "적/cyborg_fighter_side",
         "eye45": "적/cyborg_fighter_eye45",
+        "low_eye": "적/cyborg_fighter_low_eye",
     },
     "hive-lord": {
         "front": "적_자세/cha_hive_lord__hesitate_front",
@@ -189,7 +191,7 @@ def original(render):
     with no .json of its own (the Watcher's _active renders) is the PNG of the same name."""
     if "." in pathlib.Path(render).name:
         return render_file(render)
-    match = re.search(r"_(front|side|q34|eye45|back|bottom)$", render)
+    match = re.search(r"_(front|side|q34|eye45|back|bottom|low_eye)$", render)
     base, view = render[: match.start()], match.group(1)
     meta = hd2 / ORIGINALS / f"{base}.json"
     if meta.exists():
@@ -250,7 +252,8 @@ MORE_MODELS = {
     "crusher": ["조립/cha_bodyhorror_helmetguy_helmet_broken_front"],
     # Its shield up and its staff in the other hand (user request 2026-12-07: the shield look lacked the staff).
     "overseer": ["조립/cha_illuminate_guy_staff_shield_staff_active_q34"],
-    "harvester": ["적/cha_tripod_active_q34"],
+    # The assembled model as its first one, so both share one render (user request 2026-12-21: their sheen differed).
+    "harvester": ["조립/cha_tripod_active_q34"],
     "veracitor": ["적/cha_exomech_melee_default_q34"],
     "gatekeeper": ["조립/cha_exomech_ranged_default_q34"],
     "warp-ship": ["적/illuminate_dropship_active_q34"],  # the hull under its shield; the assembled render is all shield
@@ -345,17 +348,21 @@ WITH_BACK = {"aa-emplacement", "mortar-emplacement", "bunker-turret", "cannon-tu
              "barrager-tank", "war-strider", "vox-engine", "elevated-overseer", "crescent-overseer"}
 # The underside too (user request 2026-12-16): what a Helldiver under them shoots at. The plain render, as the back.
 WITH_BOTTOM = {"vox-engine", "factory-strider"}
+# From below at eye level too (user request 2026-12-21): the fliers and the tall units one looks up at.
+WITH_LOW_EYE = {"stingray", "leviathan", "warp-ship", "bile-titan", "spore-burst-bile-titan", "autonomous-strafer", "dropship",
+                "gunship", "factory-strider"}
 
 
-# Pictures kept as they are: the Warp Ship under its shield. Its newer effects-on render also has the beam below it,
-# which shrinks the ship and hides the shield (user decision 2026-12-17).
-KEPT = {"warp-ship-model2"}
+# Pictures kept as they are (none now: the Warp Ship's shielded model takes its effects-on render, beam included,
+# user decision 2026-12-21; it had kept its shield-only picture since 2026-12-17).
+KEPT = set()
 
 
 def gallery_shots(name, render, views=None):
     """The four sides of a render (and its back for WITH_BACK, its underside for WITH_BOTTOM) as 1024 px WebP in
     dist/assets/enemy-renders/<name>-<view>.webp."""
-    order = VIEWS + (["back"] if name in WITH_BACK else []) + (["bottom"] if name in WITH_BOTTOM else [])
+    enemy = re.sub(r"-model\d+$", "", name)
+    order = VIEWS + (["back"] if name in WITH_BACK else []) + (["bottom"] if name in WITH_BOTTOM else []) + (["low_eye"] if enemy in WITH_LOW_EYE else [])
     views = views or {v: re.sub(r"_(front|side|q34|eye45)$", f"_{v}", render) for v in order}
     shots = []
     for view in order:

@@ -162,7 +162,9 @@ ZOOM = {"bug_tac_stalkerlair_01": (0.515, 0.55, 0.55), "bug_tac_stalkerlair_02":
 # 2026-12-21: every picture with its effects on; their plain originals have them off).
 ORIGINAL_OF = {"cyborg_strategem_blocker_base": "cyborg_strategem_blocker_base_default", "il_mothership": "il_mothership_default",
                **{name: f"{name}_default" for name in ["bug_fog_generator", "bug_spawner_small_01", "bug_spawner_medium_01",
-                                                      "bug_spawner_large_01", "colony_bug_spawner_01", "bug_spawner_stalker"]}}
+                                                      "bug_spawner_large_01", "colony_bug_spawner_01", "bug_spawner_stalker",
+                                                      # The landed Warp Ship's legs lit: its plain original is the older render.
+                                                      "il_encounter_ship_landed"]}}
 records, thumbs, missing, total = {}, {}, [], 0
 for structure, files in structures.items():
     models = []
