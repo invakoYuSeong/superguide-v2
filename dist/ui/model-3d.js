@@ -140,7 +140,7 @@ class Model3d extends Base {
     this.glass = new Set(JSON.parse(this.dataset.glass || '[]'));
     this.innerHTML = `<div class="model-3d-head">${files.length > 1 ? `<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${files.map((_, i) => `<button type="button" data-model="${i}" aria-pressed="${i === 0}">${names[i] ?? L(`타입 ${i + 1}`, `Type ${i + 1}`)}</button>`).join('')}</div>` : ''}
       <label class="model-3d-fx" hidden><input type="checkbox" data-fx-active> ${L('행동 효과', 'Action effects')}</label>
-      <span class="caption">${L('좌클릭 드래그로 회전, 우클릭 드래그로 이동, 휠로 확대', 'Left-drag to rotate, right-drag to pan, wheel to zoom')}</span></div>
+      <span class="caption"><span class="hint-mouse">${L('좌클릭 드래그로 회전, 우클릭 드래그로 이동, 휠로 확대', 'Left-drag to rotate, right-drag to pan, wheel to zoom')}</span><span class="hint-touch">${L('한 손가락으로 끌어 회전, 두 손가락으로 이동·확대', 'One finger to rotate, two fingers to pan and zoom')}</span></span></div>
       <div class="model-3d-host"></div><p class="caption model-3d-note" hidden></p>`;
     const host = this.querySelector('.model-3d-host');
     const renderer = this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
