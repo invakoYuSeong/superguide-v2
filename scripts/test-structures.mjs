@@ -11,8 +11,8 @@ import { enemies, weaponProfiles, DEMOLITION_ONLY } from '../dist/data/combat-da
 import { additionalEnemies } from '../dist/data/combat-enemies-additional.js';
 import { enemySizes, enemySizeEvidence, unmappedEnemySizes } from '../dist/data/enemy-sizes.js';
 import { pickerStructureImages, pickerEnemyImages } from '../dist/data/selector-images.js';
-import { solveDemolition, healthDamage } from '../dist/core/demolition.js';
-import { solveMatchup } from '../dist/core/combat.js';
+import { solveDemolition, healthDamage, forceRange } from '../dist/core/demolition.js';
+import { solveMatchup, blastFalloff } from '../dist/core/combat.js';
 import { validateSvg } from './svg-safety.mjs';
 import { anatomySnapshot, anatomyRows } from './anatomy-source.mjs';
 
@@ -106,6 +106,14 @@ for (const [structure, route] of alternateRoutes) {
   const outer = reach('eagle-airstrike', 'detector'), lower = reach('orbital-precision', 'broadcast');
   ok(outer == null && lower.distance > 4 && lower.distance < 12, 'no reach when the force falls short; a standard blast stays between its radii');
   ok(WIDE_BLASTS.every(key => demolitionProfiles[key.split('/')[0]].modes.find(mode => !key.includes('/') || mode.id === key.split('/')[1])?.blast?.wide), 'wide blasts carry the wide falloff');
+  // Every reach past the inner radius is where the falloff leaves exactly the threshold (1 - sqrt x, or 1 - x^2 wide).
+  for (const [id, profile] of Object.entries(demolitionProfiles)) for (const mode of profile.modes) for (const structure of structures) {
+    const found = solveDemolition(structure, profile, mode, { jammerDisabled: true, shieldCleared: true });
+    if (!found.reach?.falloff) continue;
+    const x = (found.reach.distance - mode.blast.inner) / (mode.blast.outer - mode.blast.inner);
+    ok(Math.abs(forceRange(mode.explosion).min * blastFalloff(x, mode.blast.wide) - found.route.threshold) < 1e-6, `${id}/${mode.id} on ${structure.id}: the force at its reach is the threshold`);
+  }
+  ok(Math.abs(reach('orbital-precision', 'container').distance - 6.9) < 0.05, 'Orbital Precision Strike: force 20 out to about 6.9 m');
 }
 
 // --- Engine: an unverified threshold never passes or fails -----------------------------

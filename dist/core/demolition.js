@@ -21,9 +21,13 @@ export function blastReach(attack, threshold) {
   if (!blast || threshold == null || !(force >= threshold)) return null;
   const share = threshold / force;
   if (!(blast.outer > blast.inner) || share === 1) return { distance: blast.inner, falloff: false };
-  const x = blast.wide ? Math.sqrt(1 - share) : (1 - Math.sqrt(share)) ** 2;
+  const x = blast.wide ? Math.sqrt(1 - share) : (1 - share) ** 2;
   return { distance: blast.inner + x * (blast.outer - blast.inner), falloff: true };
 }
+
+// Whether any of the attack's damage meets the health pool's armor.
+const pierces = (attack, health) => [attack.damage, attack.hits?.base, attack.hits?.each].filter(Boolean)
+  .some(d => d.standard > 0 && d.ap >= health.armor || d.explosion > 0 && d.explosionAp >= health.armor);
 
 const POSSIBLE = ['demolish', 'health', 'conditional'];
 export const isPossible = result => POSSIBLE.includes(result.outcome);
@@ -101,7 +105,8 @@ export function solveDemolition(structure, profile, attack, { shieldCleared = fa
   else if (routes.some(row => row.verdict === 'unknown')) result.reason = structure.routes.every(route => route.threshold == null) ? 'threshold-unknown' : 'force-unknown';
   // Why the health path is left out, where the data says (attack.healthNote; user request 2026-11-27).
   else if (structure.health && !health) Object.assign(result, { reason: 'health-unknown', ...(attack.healthNote && { healthNote: attack.healthNote }) });
-  else Object.assign(result, { outcome: 'blocked', reason: attack.damage?.none && structure.health ? 'blocked-no-damage' : health ? 'blocked-armor' : 'blocked-force' });
+  // blocked-durable: its penetration meets the armor, yet no damage is left (the Mega Factory gate's 800% durability).
+  else Object.assign(result, { outcome: 'blocked', reason: attack.damage?.none && structure.health ? 'blocked-no-damage' : !health ? 'blocked-force' : pierces(attack, structure.health) ? 'blocked-durable' : 'blocked-armor' });
 
   if (result.method && structure.antiAir && profile.aircraft) return Object.assign(result, { outcome: 'antiair', reason: 'anti-air' });
   if (result.method) {

@@ -29,7 +29,7 @@ const gearMode = (w, mode) => {
     id: mode?.id || 'standard', name: mode?.name || L('기본 공격', 'Basic attack'), direct, explosion, forceUnknown: direct == null && explosion == null,
     ...(radii && explosion > 0 && { blast: { inner: radii.innerRadius, outer: radii.radius, wide: false } }),
     damage: mode ? { standard: mode.standard ?? 0, durable: mode.durable ?? 0, ap: mode.ap ?? 0, explosion: blast.standard, explosionAp: blast.ap, explosionDurable: blast.durable } : null,
-    unit: mode?.unit || '발', ...(SHIELD_BYPASS.has(w.id) && { shieldBypass: true }),
+    unit: mode?.unit || (w.category === 'throwable' ? '개' : '발'), ...(SHIELD_BYPASS.has(w.id) && { shieldBypass: true }),
     ...(mode?.hitCondition && gearHits(w, mode)),
   };
 };
