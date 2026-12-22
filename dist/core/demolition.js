@@ -160,6 +160,8 @@ export function solveDemolition(structure, profile, attack, { shieldCleared = fa
 export function structureOverview(structure, stratagems, profiles, options = {}) {
   const entries = [];
   let unknown = 0, blocked = 0, impracticalCount = 0;
+  // rest: the stratagems off the list, each with every mode's result (outcome unknown | impractical | blocked).
+  const rest = [];
   const antiAir = [];
   for (const weapon of stratagems) {
     const profile = profiles[weapon.id];
@@ -176,12 +178,12 @@ export function structureOverview(structure, stratagems, profiles, options = {})
         || (a.attack.result.outcome === 'health' && a.attack.result.unit === b.attack.result.unit ? a.attack.result.hits - b.attack.result.hits : 0) || a.index - b.index)
       .map(item => item.attack);
     if (viable.length) entries.push({ weapon, profile, attacks: viable, outcome: viable[0].result.outcome }); else if (attacks.some(attack => attack.result.outcome === 'antiair')) antiAir.push({ weapon, profile, attacks: attacks.filter(attack => attack.result.outcome === 'antiair'), outcome: 'antiair' });
-    else if (!attacks.length || attacks.some(attack => attack.result.outcome === 'unknown')) unknown++;
-    else if (attacks.some(attack => attack.result.outcome === 'impractical')) impracticalCount++;
-    else blocked++;
+    else if (!attacks.length || attacks.some(attack => attack.result.outcome === 'unknown')) { unknown++; rest.push({ weapon, profile, attacks, outcome: 'unknown' }); }
+    else if (attacks.some(attack => attack.result.outcome === 'impractical')) { impracticalCount++; rest.push({ weapon, profile, attacks, outcome: 'impractical' }); }
+    else { blocked++; rest.push({ weapon, profile, attacks, outcome: 'blocked' }); }
   }
   const conditional = entries.filter(entry => entry.outcome === 'conditional').length;
-  return { structure, entries, antiAir, possible: entries.length - conditional, conditional, unknown, blocked, impractical: impracticalCount };
+  return { structure, entries, antiAir, rest, possible: entries.length - conditional, conditional, unknown, blocked, impractical: impracticalCount };
 }
 
 /** Weapon-first view: one attack mode against every structure. */

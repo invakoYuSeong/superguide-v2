@@ -60,7 +60,8 @@ const gearIcon = (w, size = 40) => weaponImages[w.id]?.src ? html`<img src="${we
 // page's objectives, the search) then scrolls to its result (user request 2026-12-10).
 let root, ctx, renderedBy = null, arrived = false;
 // tacticsOpen: the Tactics fold starts open and keeps the player's choice across structures.
-const state = { hitPct: {}, by: 'structure', structure: null, weapon: null, gear: null, mode: null, shieldCleared: false, jammerDisabled: false, q: '', gearQ: '', tacticsOpen: true };
+// restOpen: the fold of stratagems off a structure's list, kept the same way.
+const state = { hitPct: {}, by: 'structure', structure: null, weapon: null, gear: null, mode: null, shieldCleared: false, jammerDisabled: false, q: '', gearQ: '', tacticsOpen: true, restOpen: false };
 
 // --- Text -----------------------------------------------------------------------------
 const OUTCOME = {
@@ -298,6 +299,13 @@ function structurePanel(structure) {
   </section>`;
 }
 
+// One stratagem on a structure's list: every listed mode with its result; opens its leading mode.
+const weaponCard = (entry, outcome) => html`<a class="panel result-item" data-outcome="${OUTCOME[outcome].tone}" style="text-decoration:none" href="#/demolition?w=${entry.weapon.id}&m=${entry.attacks[0].mode.id}${state.shieldCleared ? '&shield=1' : ''}${state.jammerDisabled ? '&jammer=0' : ''}">
+        <header>${weaponIcon(entry.weapon.id)}<div><b>${entry.weapon.name}</b><small>${categoryOf(entry.weapon.category).name}</small></div></header>
+        <ul class="mode-lines">${entry.attacks.map(({ mode, result }) => html`<li>${entry.profile.modes.length > 1 || mode.name !== '기본 공격' ? html`<b>${mode.name}</b>` : ''}<span class="how">${howText(result)}</span>
+          ${result.conditions.map(condition => html`<span style="color:var(--bleed)">· ${conditionText(condition, entry.profile)}</span>`)}</li>`)}</ul>
+      </a>`;
+
 function structureResults(structure) {
   const overview = structureOverview(structure, stratagems, demolitionProfiles, state);
   const groups = [
@@ -307,18 +315,23 @@ function structureResults(structure) {
     ['antiair', L('대공에 막힘', 'Blocked by anti-air'), L('이글·버저드는 대공 거치포가 서 있는 동안 150m 안에서 부를 수 없습니다.', 'Eagles and Buzzards cannot be called in within 150 m while it stands.')],
   ].map(([outcome, title, hint]) => ({ outcome, title, hint, entries: outcome === 'antiair' ? overview.antiAir : overview.entries.filter(entry => entry.outcome === outcome) })).filter(group => group.entries.length);
   const needJammer = structure.condition === 'jammer' && overview.entries.some(entry => entry.profile.requiresCallIn);
+  const section = group => html`<section class="result-group"><h3>${badge(OUTCOME[group.outcome].label, OUTCOME[group.outcome].tone)} ${group.title} <span class="faint" style="font-weight:500;font-size:13px">${group.entries.length}${L('종', '')} · ${group.hint}</span></h3>
+      <div class="result-list">${group.entries.map(entry => weaponCard(entry, group.outcome))}</div></section>`;
+  // The stratagems that do not make the list stay one fold away (user request 2026-12-22): practically impossible,
+  // no verdict, cannot. Left out for a structure nothing reaches, where every card would say the same.
+  const rest = structure.outOfReach ? [] : [
+    ['impractical', L('사실상 부술 수 없음', 'No practical way'), L('공격이 닿지 않거나, 체력을 깎기에는 횟수가 너무 많습니다.', 'The attack does not reach it, or wearing its health down takes too many hits.')],
+    ['unknown', L('판정 보류', 'No verdict'), L('파괴할 수 없다는 뜻은 아닙니다.', 'That does not mean they cannot destroy it.')],
+    ['blocked', L('부술 수 없음', 'Cannot destroy it'), L('철거력이나 피해가 모자랍니다.', 'Not enough demolition force or damage.')],
+  ].map(([outcome, title, hint]) => ({ outcome, title, hint, entries: overview.rest.filter(entry => entry.outcome === outcome) })).filter(group => group.entries.length);
+  const restCount = rest.reduce((sum, group) => sum + group.entries.length, 0);
   return html`
     ${conditionToggles(structure.condition === 'shield', needJammer)}
     <div class="verdict" data-tone="${overview.possible ? 'kill' : ''}"><span class="label">${structure.name} × ${L('모든 스트라타젬', 'every stratagem')}</span>
-      <h3>${structure.outOfReach ? L('행성 방어 포대로만 파괴할 수 있습니다', 'Only the planetary defense cannon can destroy it') : overview.entries.length ? L(html`<span class="big">${overview.possible}</span>종 바로 가능 · 조건부 ${overview.conditional}종`, html`<span class="big">${overview.possible}</span> work outright · ${overview.conditional} conditional`) : L('파괴할 수 있는 스트라타젬이 아직 확인되지 않았습니다', 'No stratagem is verified to destroy it yet')}</h3>
-      ${overview.unknown && !structure.outOfReach ? html`<p>${L(`판정을 보류한 ${overview.unknown}종은 목록에서 뺐습니다. 파괴할 수 없다는 뜻은 아닙니다.`, `${overview.unknown} stratagems with no verdict are left off the list. That does not mean they cannot destroy it.`)}</p>` : ''}
-      ${overview.impractical && !structure.outOfReach ? html`<p>${L(`사실상 불가로 본 ${overview.impractical}종도 목록에서 뺐습니다.`, `${overview.impractical} more that are practically impossible are left off too.`)}</p>` : ''}</div>
-    <div class="result-groups">${groups.map(group => html`<section class="result-group"><h3>${badge(OUTCOME[group.outcome].label, OUTCOME[group.outcome].tone)} ${group.title} <span class="faint" style="font-weight:500;font-size:13px">${group.entries.length}${L('종', '')} · ${group.hint}</span></h3>
-      <div class="result-list">${group.entries.map(entry => html`<a class="panel result-item" data-outcome="${OUTCOME[group.outcome].tone}" style="text-decoration:none" href="#/demolition?w=${entry.weapon.id}&m=${entry.attacks[0].mode.id}${state.shieldCleared ? '&shield=1' : ''}${state.jammerDisabled ? '&jammer=0' : ''}">
-        <header>${weaponIcon(entry.weapon.id)}<div><b>${entry.weapon.name}</b><small>${categoryOf(entry.weapon.category).name}</small></div></header>
-        <ul class="mode-lines">${entry.attacks.map(({ mode, result }) => html`<li>${entry.profile.modes.length > 1 || mode.name !== '기본 공격' ? html`<b>${mode.name}</b>` : ''}<span class="how">${howText(result)}</span>
-          ${result.conditions.map(condition => html`<span style="color:var(--bleed)">· ${conditionText(condition, entry.profile)}</span>`)}</li>`)}</ul>
-      </a>`)}</div></section>`)}</div>`;
+      <h3>${structure.outOfReach ? L('행성 방어 포대로만 파괴할 수 있습니다', 'Only the planetary defense cannon can destroy it') : overview.entries.length ? L(html`<span class="big">${overview.possible}</span>종 바로 가능 · 조건부 ${overview.conditional}종`, html`<span class="big">${overview.possible}</span> work outright · ${overview.conditional} conditional`) : L('파괴할 수 있는 스트라타젬이 아직 확인되지 않았습니다', 'No stratagem is verified to destroy it yet')}</h3></div>
+    <div class="result-groups">${groups.map(section)}</div>
+    ${restCount ? html`<details class="disclosure" data-demo-rest ${state.restOpen ? raw('open') : ''}><summary>${L(`그 밖의 스트라타젬 ${restCount}종`, `${restCount} other stratagems`)} <span class="faint">· ${rest.map(group => `${OUTCOME[group.outcome].label} ${group.entries.length}${L('종', '')}`).join(', ')}</span></summary>
+      <div class="result-groups">${rest.map(section)}</div></details>` : ''}`;
 }
 
 // Grouped by the stratagem type, offensive, defensive, supply, mission (user request 2026-11-27).
@@ -497,6 +510,7 @@ export function mount(container, context) {
   // <details> toggle does not bubble: listen in the capture phase.
   root.addEventListener('toggle', event => {
     if (event.target.matches?.('[data-demo-tactics]')) state.tacticsOpen = event.target.open;
+    if (event.target.matches?.('[data-demo-rest]')) state.restOpen = event.target.open;
   }, true);
   root.addEventListener('click', event => {
     const target = event.target.closest('button');

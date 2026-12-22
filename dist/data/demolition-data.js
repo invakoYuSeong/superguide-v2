@@ -305,12 +305,13 @@ for (const [id, profile] of Object.entries(demolitionProfiles)) {
 // Structures a stratagem's attack does not reach, whatever its numbers say (user decisions 2026-12-22). The result is
 // 'practically impossible' (core/demolition.js cannotReach).
 //  - The Hive World Gate and the Spore Lung lie buried in cave terrain, so nothing that comes down from the sky gets at
-//    them: every orbital, Eagle and Buzzard strike, the mortar sentries, the Solo Silo and the SEAF Artillery.
+//    them: every orbital, Eagle and Buzzard strike, the mortar sentries, the Solo Silo, the SEAF Artillery and the
+//    called-in Hellbomb, whose pod cannot land there (the Portable Hellbomb is carried in).
 //  - The minefields do not reach those two, nor the Illegal Broadcast, the Fabricators and the Transmission Network.
 const HIVE_WORLD = ['hive-world-gate', 'spore-lung'];
 const MINES_MISS = [...HIVE_WORLD, 'broadcast', 'fabricator', 'bulk-fabricator', 'transmission-network'];
 const FROM_THE_SKY = [...stratagems.filter(item => ['orbital', 'eagle', 'buzzard'].includes(item.category)).map(item => item.id),
-  'mortar-sentry', 'ems-mortar', 'gas-mortar', 'solo-silo', 'seaf-artillery'];
+  'mortar-sentry', 'ems-mortar', 'gas-mortar', 'solo-silo', 'seaf-artillery', 'hellbomb'];
 for (const id of FROM_THE_SKY) if (demolitionProfiles[id]) demolitionProfiles[id].cannotReach = HIVE_WORLD;
 for (const id of ['at-mines', 'personnel-mines', 'incendiary-mines', 'gas-mines']) demolitionProfiles[id].cannotReach = MINES_MISS;
 // What each stratagem weapon holds when full and how fast it fires, where its table says: the line past which wearing
