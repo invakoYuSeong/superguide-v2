@@ -24,6 +24,7 @@
 | [enemies.json](source/game_sheets/enemies.json) · [enemy_zones.json](source/game_sheets/enemy_zones.json) | 26926980 | 적과 부속 모델 176행씩. 본체와 부위 수치, 부위 모양·위치 |
 | [system.json](source/game_sheets/system.json) | 26926980 | 은하 효과 100, 행성 지역 361, 정책 9, 상태 이상 75 |
 | [stance.json](source/game_sheets/stance.json) | 27243501 | 헬다이버 자세별 눈·손 높이 5, 나는 적이 떠 있는 높이 |
+| [mass.json](source/game_sheets/mass.json) | 27243501 | 탈것과 엑소슈트 9, 적 178의 무게(보관용). 세 칸은 뜻이 서로 달라 섞어 쓰지 않음 |
 | [hf_catalog.json](source/game_sheets/hf_catalog.json) | 26926980 | 적 150, 헬다이버 1, 스트라타젬 17, 무기 23, 구조물 31. 항목의 위치는 카탈로그 빌드 25480438 기준 |
 | [strike_measured.json](source/game_sheets/strike_measured.json) · [strike_sim.json](source/game_sheets/strike_sim.json) | 26568081 | 폭격 실측과 모의 계산의 보충값. 최신 시트와 빌드가 다름 |
 

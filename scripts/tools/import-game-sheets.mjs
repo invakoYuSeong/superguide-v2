@@ -25,6 +25,9 @@ const FILES = [
   ['시스템.json', 'system.json'],
   // The Helldiver's eye and trigger hand height by stance, and how high some flying enemies hover (도구/stance_heights.py).
   ['자세_높이.json', 'stance.json'],
+  // Weights of the Helldivers' vehicles, exosuits and the enemies (도구/mass_sheet.py), kept for reference: the site shows
+  // only the five wheeled and tracked vehicles' weight (user decision 2026-12-22).
+  ['질량.json', 'mass.json'],
   ['README.md', 'README.md'],
   ['반동_재현.md', 'recoil_reconstruction.md'],
   // Strike simulation (scripts/build-strike-sim.mjs): measured Eagle drop layouts, and the values the game data does
@@ -80,6 +83,7 @@ const SECTIONS = {
   'enemies.json': ['적'],
   'system.json': ['은하_효과', '행성_지역', '정책', '상태_이상'],
   'enemy_zones.json': ['적'],
+  'mass.json': ['탈것', '적'],
   'hf_catalog.json': ['적', '헬다이버', '스트라타젬', '무기', '구조물'],
 };
 const RECORDS = {
