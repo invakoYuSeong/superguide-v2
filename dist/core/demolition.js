@@ -29,8 +29,34 @@ export function blastReach(attack, threshold) {
 const pierces = (attack, health) => [attack.damage, attack.hits?.base, attack.hits?.each].filter(Boolean)
   .some(d => d.standard > 0 && d.ap >= health.armor || d.explosion > 0 && d.explosionAp >= health.armor);
 
+// --- Practically impossible (user decision 2026-12-22) ---------------------------------------------------------
+// Wearing health down counts as a way only while it stays within reach of one Helldiver:
+//  - more shots or throws than the weapon holds when full (supply.rounds), or
+//  - over a minute of unbroken fire (a count in seconds, or the count at the weapon's fire rate, supply.rpm), or
+//  - with neither figure known, over 100 hits
+// is the outcome 'impractical', not 'health'. Reloads and resupplies are left out of both sides.
+export const IMPRACTICAL_SECONDS = 60, IMPRACTICAL_HITS = 100;
+// What a weapon record holds when full (magazine and spares, or what it carries to throw) and how fast it fires.
+export const supplyOf = record => {
+  if (!record) return null;
+  const rounds = record.throwableCapacity ?? (record.magazine == null ? null : record.spareMags != null ? record.magazine * (1 + record.spareMags)
+    : record.spareRounds != null ? record.magazine + record.spareRounds : record.noReload ? record.magazine : null);
+  const rpm = record.rpm ?? record.swingsPerMinute ?? null;
+  return rounds == null && rpm == null ? null : { rounds, rpm };
+};
+// null, or { why: 'ammo' | 'time' | 'count', rounds?, seconds? }.
+export function impractical(hits, unit, supply) {
+  if (unit === '초') return hits > IMPRACTICAL_SECONDS ? { why: 'time', seconds: hits } : null;
+  // Swings ('회') spend no ammunition.
+  const rounds = unit === '회' ? null : supply?.rounds ?? null;
+  if (rounds != null && hits > rounds) return { why: 'ammo', rounds };
+  if (supply?.rpm) return hits > supply.rpm * IMPRACTICAL_SECONDS / 60 ? { why: 'time', seconds: Math.round(hits / supply.rpm * 60) } : null;
+  return rounds == null && hits > IMPRACTICAL_HITS ? { why: 'count' } : null;
+}
+
 const POSSIBLE = ['demolish', 'health', 'conditional'];
 export const isPossible = result => POSSIBLE.includes(result.outcome);
+const BEST = ['demolish', 'health', 'conditional'];
 
 function checkForce(route, attack) {
   const parts = ['direct', 'explosion'].map(kind => {
@@ -77,11 +103,11 @@ export function healthDamage(structure, attack, { hitPct } = {}) {
 }
 
 /**
- * outcome: demolish | health | conditional | blocked | unknown | antiair (it would, but the structure is an
+ * outcome: demolish | health | conditional | impractical (health, but out of one Helldiver's reach) | blocked | unknown | antiair (it would, but the structure is an
  * Anti-Air Emplacement and the attack an Eagle or Buzzard strike, which cannot be called in near it)
  * conditions: [{ kind: 'opening'|'aim'|'shield'|'jammer', text? }]
  */
-export function solveDemolition(structure, profile, attack, { shieldCleared = false, jammerDisabled = false, hitPct } = {}) {
+export function solveDemolition(structure, profile, attack, { shieldCleared = false, jammerDisabled = false, hitPct, anyCount = false } = {}) {
   const base = { structure, outcome: 'unknown', method: null, route: null, via: null, hits: null, unit: attack?.unit || '발', conditions: [], routes: [], health: null };
   // A structure no Helldiver attack reaches (structure.outOfReach: the Fleet Carrier above the clouds, only the mission's
   // defence cannon brings it down; user decision 2026-12-09).
@@ -95,14 +121,18 @@ export function solveDemolition(structure, profile, attack, { shieldCleared = fa
   const outer = routes.find(row => row.verdict === 'pass' && !row.route.opening);
   const opening = routes.find(row => row.verdict === 'pass' && row.route.opening);
   const result = { ...base, routes, health };
+  // anyCount: no 'practically impossible' line, as before it existed (the parity test's replay of the old results).
+  const slow = health?.hits && !anyCount ? impractical(health.hits, base.unit, attack.supply) : null;
 
   // Outer surface first, then wearing down health, then an explosion inside an opening.
   // reach: how far from the explosion's center the route still falls (blastReach), where the blast's radii are known.
   if (outer) Object.assign(result, { outcome: 'demolish', method: 'force', route: outer.route, via: outer.via, reason: outer.via === 'explosion' ? 'force-blast' : 'force-direct',
     reach: outer.via === 'explosion' ? blastReach(attack, outer.route.threshold) : null });
-  else if (health?.hits) Object.assign(result, { outcome: 'health', method: 'health', hits: health.hits, reason: 'health', ...(attack.perCall && { perCall: attack.perCall }) });
+  else if (health?.hits && !slow) Object.assign(result, { outcome: 'health', method: 'health', hits: health.hits, reason: 'health', ...(attack.perCall && { perCall: attack.perCall }) });
   else if (opening) Object.assign(result, { outcome: 'demolish', method: 'force', route: opening.route, via: opening.via, reason: 'force-opening' });
   else if (routes.some(row => row.verdict === 'unknown')) result.reason = structure.routes.every(route => route.threshold == null) ? 'threshold-unknown' : 'force-unknown';
+  // Health it could wear down, but not within reach: no method, so no condition applies and nothing counts it as a way.
+  else if (slow) Object.assign(result, { outcome: 'impractical', hits: health.hits, reason: 'impractical', slow, ...(attack.perCall && { perCall: attack.perCall }) });
   // Why the health path is left out, where the data says (attack.healthNote; user request 2026-11-27).
   else if (structure.health && !health) Object.assign(result, { reason: 'health-unknown', ...(attack.healthNote && { healthNote: attack.healthNote }) });
   // blocked-durable: its penetration meets the armor, yet no damage is left (the Mega Factory gate's 800% durability).
@@ -122,7 +152,7 @@ export function solveDemolition(structure, profile, attack, { shieldCleared = fa
 /** Structure-first view: which stratagems (and which of their modes) can destroy it. */
 export function structureOverview(structure, stratagems, profiles, options = {}) {
   const entries = [];
-  let unknown = 0, blocked = 0;
+  let unknown = 0, blocked = 0, impracticalCount = 0;
   const antiAir = [];
   for (const weapon of stratagems) {
     const profile = profiles[weapon.id];
@@ -131,16 +161,20 @@ export function structureOverview(structure, stratagems, profiles, options = {})
     if (!profile) continue;
     // Each firing mode stands alone; an unverified mode is never lifted by another.
     const attacks = (profile?.modes || []).map(mode => ({ mode, result: solveDemolition(structure, profile, mode, options) }));
-    const viable = attacks.filter(attack => isPossible(attack.result));
-    if (viable.length) {
-      const outcome = viable.find(attack => attack.result.outcome !== 'conditional')?.result.outcome || 'conditional';
-      entries.push({ weapon, profile, attacks: viable, outcome });
-    } else if (attacks.some(attack => attack.result.outcome === 'antiair')) antiAir.push({ weapon, profile, attacks: attacks.filter(attack => attack.result.outcome === 'antiair'), outcome: 'antiair' });
+    // The mode with the best result leads and names the group (user decision 2026-12-22): demolishes, then through
+    // health (the fewest hits where the unit is the same), then conditional. A vehicle's own death blast (selfDestruct)
+    // never leads while another mode works.
+    const viable = attacks.filter(attack => isPossible(attack.result)).map((attack, index) => ({ attack, index }))
+      .sort((a, b) => Number(Boolean(a.attack.mode.selfDestruct)) - Number(Boolean(b.attack.mode.selfDestruct)) || BEST.indexOf(a.attack.result.outcome) - BEST.indexOf(b.attack.result.outcome)
+        || (a.attack.result.outcome === 'health' && a.attack.result.unit === b.attack.result.unit ? a.attack.result.hits - b.attack.result.hits : 0) || a.index - b.index)
+      .map(item => item.attack);
+    if (viable.length) entries.push({ weapon, profile, attacks: viable, outcome: viable[0].result.outcome }); else if (attacks.some(attack => attack.result.outcome === 'antiair')) antiAir.push({ weapon, profile, attacks: attacks.filter(attack => attack.result.outcome === 'antiair'), outcome: 'antiair' });
     else if (!attacks.length || attacks.some(attack => attack.result.outcome === 'unknown')) unknown++;
+    else if (attacks.some(attack => attack.result.outcome === 'impractical')) impracticalCount++;
     else blocked++;
   }
   const conditional = entries.filter(entry => entry.outcome === 'conditional').length;
-  return { structure, entries, antiAir, possible: entries.length - conditional, conditional, unknown, blocked };
+  return { structure, entries, antiAir, possible: entries.length - conditional, conditional, unknown, blocked, impractical: impracticalCount };
 }
 
 /** Weapon-first view: one attack mode against every structure. */

@@ -11,7 +11,9 @@ import { enemies, weaponProfiles, DEMOLITION_ONLY } from '../dist/data/combat-da
 import { additionalEnemies } from '../dist/data/combat-enemies-additional.js';
 import { enemySizes, enemySizeEvidence, unmappedEnemySizes } from '../dist/data/enemy-sizes.js';
 import { pickerStructureImages, pickerEnemyImages } from '../dist/data/selector-images.js';
-import { solveDemolition, healthDamage, forceRange } from '../dist/core/demolition.js';
+import { solveDemolition, healthDamage, forceRange, impractical, isPossible, structureOverview } from '../dist/core/demolition.js';
+import { gearProfiles } from '../dist/core/gear-demolition.js';
+import { stratagems } from '../dist/core/catalog.js';
 import { solveMatchup, blastFalloff } from '../dist/core/combat.js';
 import { validateSvg } from './svg-safety.mjs';
 import { anatomySnapshot, anatomyRows } from './anatomy-source.mjs';
@@ -233,6 +235,35 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
   ok(Object.keys(structureRenders).every(id => structureThumbs[id]), 'every structure with pictures has a thumbnail');
   for (const [id, [src]] of Object.entries(structureThumbs)) ok(await access(new URL(`../dist/${src.replace(/^\.\//, '')}`, import.meta.url)).then(() => true, () => false), `${id}: missing thumbnail ${src}`);
   ok(view.includes('data-structure-pictures') && !view.includes('model-3d'), 'the structure panel opens the pictures from its thumbnail, not the 3D model');
+}
+// --- Practically impossible, the leading mode, homing grenades (user decisions 2026-12-22) ---------------------------
+{
+  // Wearing health down stops counting as a way past what the weapon holds when full, past a minute of unbroken fire,
+  // or, with neither figure known, past 100 hits.
+  ok(impractical(100, '발', null) === null && impractical(101, '발', null).why === 'count', 'no figures: over 100 hits');
+  ok(impractical(60, '초', null) === null && impractical(60.1, '초', null).why === 'time', 'a count in seconds: over a minute');
+  ok(impractical(405, '발', { rounds: 405, rpm: 640 }) === null && impractical(406, '발', { rounds: 405, rpm: 640 }).why === 'ammo', 'more than it holds when full');
+  ok(impractical(750, '발', { rounds: null, rpm: 750 }) === null && impractical(751, '발', { rounds: null, rpm: 750 }).why === 'time', 'unlimited ammunition: over a minute at its fire rate');
+  ok(impractical(150, '회', { rounds: 11, rpm: 150 }) === null, 'swings spend no ammunition');
+  const tower = byId.get('infested-tower');
+  const on = (profiles, id) => solveDemolition(tower, profiles[id], profiles[id].modes[0], { jammerDisabled: true });
+  const liberator = on(gearProfiles, 'liberator');
+  ok(liberator.outcome === 'impractical' && liberator.slow.why === 'ammo' && liberator.slow.rounds === 405 && liberator.hits === 1072 && !liberator.method && !isPossible(liberator), 'Liberator on the Infested Tower: 1,072 rounds against the 405 it holds');
+  ok(on(gearProfiles, 'sickle').slow?.why === 'time' && on(demolitionProfiles, 'rover').slow?.why === 'time' && on(demolitionProfiles, 'gas-mines').slow?.why === 'count', 'Sickle and Rover by time, Gas Mines by count');
+  ok(on(demolitionProfiles, 'hellbomb').outcome !== 'impractical' && on(demolitionProfiles, 'recoilless').outcome !== 'impractical', 'what brings it down outright stays a way');
+  ok(solveDemolition(tower, gearProfiles.liberator, gearProfiles.liberator.modes[0], { anyCount: true }).outcome === 'health', 'anyCount switches the line off');
+  // Structure first: the mode with the best result leads its entry and names its group; a vehicle's death blast never leads.
+  const spewer = structureOverview(byId.get('spore-spewer'), stratagems, demolitionProfiles, { jammerDisabled: true });
+  const entry = id => spewer.entries.find(item => item.weapon.id === id);
+  ok(entry('epoch').attacks[0].mode.id === 'charged' && entry('epoch').outcome === entry('epoch').attacks[0].result.outcome, 'Epoch: the charged shot leads');
+  ok(spewer.entries.every(item => !item.attacks[0].mode.selfDestruct || item.attacks.every(attack => attack.mode.selfDestruct)), 'a death blast leads only when nothing else works');
+  ok(structures.every(structure => structureOverview(structure, stratagems, demolitionProfiles, { jammerDisabled: true, shieldCleared: true }).entries
+    .every(item => item.attacks.every(attack => ['demolish', 'health', 'conditional'].indexOf(attack.result.outcome) >= ['demolish', 'health', 'conditional'].indexOf(item.outcome) || attack.mode.selfDestruct))), 'no listed mode beats the one that names the group');
+  // A grenade that homes in on enemies cannot be aimed at a structure: conditional, as its bug hole note on the gear tab.
+  for (const id of ['seeker', 'anti-tank-seeker']) {
+    const hole = solveDemolition(byId.get('bug-hole'), gearProfiles[id], gearProfiles[id].modes[0], {});
+    ok(hole.outcome === 'conditional' && hole.conditions.some(condition => condition.kind === 'aim'), `${id}: conditional on a bug hole`);
+  }
 }
 const allRoutes = structures.flatMap(item => item.routes);
 const unknownThresholds = allRoutes.filter(route => !route.healthOnly && route.threshold == null);

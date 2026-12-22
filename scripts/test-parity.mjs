@@ -285,7 +285,8 @@ for (const expected of golden.demolition) {
   const structure = legacyStructure(structures.find(item => item.id === expected.structure));
   const profile = legacyProfiles[expected.weapon];
   const mode = profile.modes.find(item => item.id === expected.mode);
-  const result = solveDemolition(structure, profile, mode, expected.options);
+  // anyCount: the fixture predates the 'practically impossible' line (user decision 2026-12-22).
+  const result = solveDemolition(structure, profile, mode, { ...expected.options, anyCount: true });
   // A structure the stratagem is known not to destroy (profile.notOn, user decision 2026-11-20) departs from the
   // legacy numbers on purpose: it must come out blocked for that reason.
   if (profile.notOn?.includes(expected.structure)) {
@@ -315,7 +316,8 @@ assert.equal(legacyStructures.length, 18, 'legacy structure list size');
 // The known exceptions (profile.notOn) turn the legacy result for that pair into 'cannot'.
 const knownNot = (weapon, structure) => legacyProfiles[weapon]?.notOn?.includes(structure);
 for (const expected of golden.selections) {
-  const options = { shieldCleared: expected.shieldCleared, jammerDisabled: false };
+  // anyCount: the fixture predates the 'practically impossible' line (user decision 2026-12-22).
+  const options = { shieldCleared: expected.shieldCleared, jammerDisabled: false, anyCount: true };
   const structure = legacyStructure(structures.find(item => item.id === expected.structure));
   const label = `${expected.structure} × ${expected.weapon}/${expected.mode}`;
   if (expected.view === 'empty') {
@@ -329,7 +331,13 @@ for (const expected of golden.selections) {
     for (const entry of dropped) { counts[entry[1] === 'conditional' ? 1 : 0]--; counts[3]++; }
     // Stratagems with no attack profile are no longer counted as unverified (user request 2026-11-27).
     counts[2] -= legacyCatalogue.filter(item => !legacyProfiles[item.id]).length;
-    assert.deepEqual(overview.entries.map(entry => [entry.weapon.id, entry.outcome, entry.attacks.map(attack => attack.mode.id)]).sort(byId), expected.entries.filter(entry => !dropped.includes(entry)).sort(byId), label);
+    // The best mode now leads an entry and names its group (user decision 2026-12-22): the fixture's view is the modes in
+    // their own order, grouped by the first that is not conditional.
+    const asBefore = entry => {
+      const attacks = [...entry.attacks].sort((a, b) => entry.profile.modes.indexOf(a.mode) - entry.profile.modes.indexOf(b.mode));
+      return [entry.weapon.id, attacks.find(attack => attack.result.outcome !== 'conditional')?.result.outcome || 'conditional', attacks.map(attack => attack.mode.id)];
+    };
+    assert.deepEqual(overview.entries.map(asBefore).sort(byId), expected.entries.filter(entry => !dropped.includes(entry)).sort(byId), label);
     assert.deepEqual([overview.possible, overview.conditional, overview.unknown, overview.blocked], counts, label);
   } else {
     const profile = legacyProfiles[expected.weapon];

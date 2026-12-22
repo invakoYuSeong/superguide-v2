@@ -6,6 +6,7 @@ import { stratagemStats } from './stratagem-stats.js';
 import { vehicles } from './data-equipment.js';
 import { stratagems } from '../core/catalog.js';
 import { WIDE_BLASTS as wideBlasts } from '../core/combat.js';
+import { supplyOf } from '../core/demolition.js';
 
 // Structures whose missions hand out a Hellbomb (user request 2026-12-08: a small Hellbomb icon on their tile). From the
 // wiki mission pages (wiki_objectives.json): the Hellbomb 'available to call down' or the mission's own Hellbomb (the
@@ -299,5 +300,14 @@ for (const [id, profile] of Object.entries(demolitionProfiles)) {
     const variant = item?.variants?.find(v => v.id === mode.id);
     const source = [mode.damage, variant, item?.variants?.length ? null : item].find(r => r?.radius != null && r?.innerRadius != null);
     if (source) mode.blast = { inner: source.innerRadius, outer: source.radius, wide: WIDE_BLASTS.includes(id) || WIDE_BLASTS.includes(`${id}/${mode.id}`) };
+  }
+}
+// What each stratagem weapon holds when full and how fast it fires, where its table says: the line past which wearing
+// health down is 'practically impossible' (core/demolition.js impractical, user decision 2026-12-22).
+for (const [id, profile] of Object.entries(demolitionProfiles)) {
+  const item = stratagemById.get(id);
+  for (const mode of profile.modes) {
+    const supply = supplyOf({ ...item, ...item?.variants?.find(v => v.id === mode.id) });
+    if (supply) mode.supply = supply;
   }
 }

@@ -3,6 +3,7 @@
 import { personalWeapons } from '../data/personal-weapons.js';
 import { personalProfiles, personalUnsupported } from '../data/personal-profiles.js';
 import { L } from './i18n.js';
+import { supplyOf } from './demolition.js';
 
 // Gear (primaries, secondaries, throwables) as demolition profiles: each combat mode of personal-profiles.js with the
 // demolition force of its datamine record (personal-weapons.js `demolition` direct, `splashDemolition` blast). A mode
@@ -29,7 +30,7 @@ const gearMode = (w, mode) => {
     id: mode?.id || 'standard', name: mode?.name || L('기본 공격', 'Basic attack'), direct, explosion, forceUnknown: direct == null && explosion == null,
     ...(radii && explosion > 0 && { blast: { inner: radii.innerRadius, outer: radii.radius, wide: false } }),
     damage: mode ? { standard: mode.standard ?? 0, durable: mode.durable ?? 0, ap: mode.ap ?? 0, explosion: blast.standard, explosionAp: blast.ap, explosionDurable: blast.durable } : null,
-    unit: mode?.unit || (w.category === 'throwable' ? '개' : '발'), ...(SHIELD_BYPASS.has(w.id) && { shieldBypass: true }),
+    unit: mode?.unit || (w.category === 'throwable' ? '개' : '발'), ...(supplyOf(w) && { supply: supplyOf(w) }), ...(SHIELD_BYPASS.has(w.id) && { shieldBypass: true }),
     ...(mode?.hitCondition && gearHits(w, mode)),
   };
 };
@@ -59,6 +60,10 @@ const NO_DAMAGE = new Set(['stun', 'urchin', 'smoke', 'smokescreen', 'shield', '
 const POOL_NOTE = L('불 웅덩이는 시설 체력 계산을 하지 않습니다.', 'The fire pool is left out of the structure health math.');
 const unshot = w => ({ ...gearMode(w, null), ...(NO_DAMAGE.has(w.id) ? { damage: { none: true } }
   : { healthNote: personalProfiles[w.id]?.modes.some(mode => mode.stream?.burnOnly) ? POOL_NOTE : personalUnsupported[w.id] }) });
+// Grenades that fly to an enemy by themselves: no structure can be aimed at (as the gear tab's bug hole note says).
+const HOMING = new Set(['seeker', 'anti-tank-seeker']);
+const HOMING_NOTE = L('적에게 유도되는 수류탄이라 시설을 직접 겨냥할 수 없습니다. 시설 가까이 있는 적에게 날아가 터질 때만 해당합니다.', 'It homes in on enemies, so no structure can be aimed at: this holds only when it flies to an enemy by the structure and explodes there.');
 export const gearProfiles = Object.fromEntries(personalWeapons.map(w => [w.id, {
+  ...(HOMING.has(w.id) && { conditionalAim: true, note: HOMING_NOTE }),
   source: w.source, modes: [...shotModes(w).map(mode => gearMode(w, mode)), ...streamModes(w).map(mode => streamMode(w, mode))].concat(shotModes(w).length || streamModes(w).length ? [] : [unshot(w)]),
 }]));
