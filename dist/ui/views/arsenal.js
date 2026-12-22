@@ -735,7 +735,7 @@ const statGrid = (item, effects = [], expanded = false) => {
   if (FEAR_SLOW.has(item.id) && !item.extraStats?.some(cell => cell.label === '입자 피해')) direct.label = tipLabel(direct.label, FEAR_SLOW_NOTE());
   // Direct, durable, then blast damage (user request 2026-11-26). A bomb with no hit at all (noDirect: Stone Burner,
   // Hellbombs) leaves the direct cell out (user request 2026-12-11).
-  return html`<dl class="detail-grid">${absent(direct) || item.noDirect ? '' : statCell(direct)}${durable}${absent(blast) ? '' : statCell(blast)}${absent(ap) ? '' : statCell(ap)}${extra('damage')}${unverifiedArea || item.noReach ? '' : statCell(reach)}${extra('reach')}${turretCells(item)}${ammo}${extra('ammo')}${coolCell(item)}${rateCell(item)}${reloadCell(item)}${sentryCells.map(statCell)}${timeCells.map(statCell)}${bodyCells.map(statCell)}${handling.map(statCell)}${effects}</dl>`;
+  return html`<dl class="detail-grid">${absent(direct) || item.noDirect ? '' : statCell(direct)}${durable}${absent(blast) ? '' : statCell(blast)}${absent(ap) ? '' : statCell(ap)}${extra('damage')}${unverifiedArea || item.noReach ? '' : statCell(reach)}${extra('reach')}${turretCells(item)}${ammo}${extra('ammo')}${coolCell(item)}${rateCell(item)}${reloadCell(item)}${sentryCells.map(statCell)}${timeCells.map(statCell)}${bodyCells.map(statCell)}${item.weight ? statCell({ label: L('무게', 'Weight'), text: num(item.weight), unit: 'kg' }) : ''}${handling.map(statCell)}${effects}</dl>`;
 };
 
 // Weapons whose shot grows with the charge rather than switching modes (user request 2026-11-25): no mode tabs; the
