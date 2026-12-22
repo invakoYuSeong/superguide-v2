@@ -184,9 +184,8 @@ function statusTab() {
 }
 
 // A hazard's pictures in the side sheet, as on the Demolition tab: one model and one view at a time by tabs. Views:
-// quarter view (45 degrees round, from above), front, side, half side (45 degrees round, eye level); the Lava Pits
-// have only the quarter view, and no view tabs.
-const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view'), scene: L('장면', 'Scene') };
+// quarter view (45 degrees round, from above), and the sinkhole's front; a hazard with one view has no view tabs.
+const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), scene: L('장면', 'Scene') };
 function openPictures(item) {
   const scenes = hazardScenes[item.id], models = scenes ?? hazardRenders[item.id], name = title(item);
   const views = Object.keys(VIEW_NAMES).filter(view => models.some(([, shots]) => shots.some(shot => shot[0] === view))), first = views[0];

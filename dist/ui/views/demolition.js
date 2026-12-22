@@ -190,7 +190,7 @@ function missionsBlock(structure) {
 // button at its top left opens them all large in the side sheet, one model and one view at a time by tabs. Views:
 // quarter view (45 degrees round, from above), front, side, half side (45 degrees round, eye level); the Stalker Lair
 // has only its burrow entrance view, and no view tabs (user request 2026-12-07).
-const VIEW_NAMES = { hole: L('굴 입구', 'Burrow entrance'), q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), back: L('후면', 'Back'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view') };
+const VIEW_NAMES = { hole: L('굴 입구', 'Burrow entrance'), q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), back: L('후면', 'Back'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view'), low_eye: L('낮은 눈높이', 'Low eye level') };
 function structureArt(structure) {
   const thumb = structureThumbs[structure.id] ?? structure.thumb;
   if (!thumb) return structureImage(structure, 56);
@@ -204,7 +204,7 @@ const POI_NAMES = { bunker: L('벙커', 'Bunker'), 'supply-pod': L('물자 포�
 // Model tabs (user requests 2026-12-08): the state where the models are one thing in two states, else 'Type n'.
 const CLOSED_OPEN = [L('닫힘', 'Closed'), L('열림', 'Open')];
 const MODEL_NAMES = { container: CLOSED_OPEN, 'warp-ship': [L('기본', 'Normal'), L('보호막', 'Shielded')], 'warp-gate': [L('포털 꺼짐', 'Portal off'), L('포털 켜짐', 'Portal on')],
-  overship: [L('보호막', 'Shielded'), L('보호막 꺼짐', 'Shield down')] };
+  'spore-lung': [L('본체', 'Body'), L('촉수 포함', 'With tentacles')] };
 // The first '요새' / 'Fortress' of a structure's panel carries the fortress tier icon, as on the enemy pages (user request
 // 2026-12-13: the Detector Tower's tactics); `seen` keeps it to the first.
 const FORTRESS = /요새|Fortress(?:es)?/;
@@ -240,7 +240,7 @@ function openPictures(structure, poi = null) {
     <div class="sheet-content image-viewer render-gallery"><h2 id="sheet-title" style="font-size:20px">${structure.name}</h2>
       <div class="demo-images-body" data-model="0" data-view="${first}">
         ${models.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${models.map((model, i) => html`<button type="button" data-render-model="${i}" aria-pressed="${i === 0}">${modelName(i)}</button>`)}</div>` : ''}
-        ${views.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('구도', 'View')}">${views.map(view => html`<button type="button" data-render-view="${view}" aria-pressed="${view === first}">${VIEW_NAMES[view]}</button>`)}</div>` : ''}
+        ${views.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('구도', 'View')}"${own(0).length > 1 ? '' : raw(' hidden')}>${views.map(view => html`<button type="button" data-render-view="${view}" aria-pressed="${view === first}"${own(0).includes(view) ? '' : raw(' hidden')}>${VIEW_NAMES[view]}</button>`)}</div>` : ''}
         ${models.map(([, shots], i) => shots.map(([view, src, width, height]) => html`<figure data-model="${i}" data-view="${view}"${i === 0 && view === first ? '' : raw(' hidden')}><img src="${src}" alt="${structure.name} · ${VIEW_NAMES[view]}" width="${width}" height="${height}" decoding="async"></figure>`))}
       </div></div>`, { wide: true, label: L(`${structure.name} 2D 사진`, `${structure.name} 2D photos`) });
 }
@@ -260,6 +260,12 @@ function switchPicture(button) {
   if (button.dataset.renderModel != null) body.dataset.model = button.dataset.renderModel;
   else body.dataset.view = button.dataset.renderView;
   for (const tab of button.parentElement.querySelectorAll('button')) tab.setAttribute('aria-pressed', String(tab === button));
+  // The chosen model's own views: keep the view when it has it, else its first.
+  const has = new Set([...body.querySelectorAll(`figure[data-model="${body.dataset.model}"]`)].map(figure => figure.dataset.view));
+  const viewTabs = [...body.querySelectorAll('[data-render-view]')];
+  if (!has.has(body.dataset.view)) body.dataset.view = viewTabs.map(tab => tab.dataset.renderView).find(view => has.has(view)) ?? body.dataset.view;
+  for (const tab of viewTabs) { tab.hidden = !has.has(tab.dataset.renderView); tab.setAttribute('aria-pressed', String(tab.dataset.renderView === body.dataset.view)); }
+  if (viewTabs.length) viewTabs[0].parentElement.hidden = has.size < 2;
   for (const figure of body.querySelectorAll('figure')) figure.hidden = figure.dataset.model !== body.dataset.model || figure.dataset.view !== body.dataset.view;
 }
 
