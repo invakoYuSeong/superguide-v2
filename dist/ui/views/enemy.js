@@ -915,11 +915,11 @@ async function openGallery() {
   const enemy = enemyById.get(state.enemy), shots = renderGallery[enemy.id] ?? [];
   const mod = await loadExtra();
   if (ctx.route.view !== 'enemy' || state.enemy !== enemy.id) return;
-  const pictures = L('2D 이미지', '2D images');
+  const pictures = L('2D 사진', '2D photos');
   showSheet(html`<div class="sheet-top"><span>${enemy.name} · <span data-view-title>${pictures}</span></span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
     <div class="sheet-content image-viewer render-gallery"><h2 id="sheet-title" style="font-size:20px">${enemy.name}</h2>
       ${mod.viewTabs([['photo', pictures, galleryTabs(enemy, [shots, ...(renderMoreModels[enemy.id] ?? [])])], ['model', L('3D 모델', '3D model'), mod.galleryModel(enemy)]])}
-    </div>`, L(`${enemy.name} 2D 이미지`, `${T(enemy.name)} 2D images`));
+    </div>`, L(`${enemy.name} 2D 사진`, `${T(enemy.name)} 2D photos`));
   lazyModels();
 }
 

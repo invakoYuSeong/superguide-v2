@@ -189,13 +189,13 @@ const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Fr
 function openPictures(item) {
   const scenes = hazardScenes[item.id], models = scenes ?? hazardRenders[item.id], name = title(item);
   const views = Object.keys(VIEW_NAMES).filter(view => models.some(([, shots]) => shots.some(shot => shot[0] === view))), first = views[0];
-  ctx.openSheet(html`<div class="sheet-top"><span>${name} · ${L('2D 이미지', '2D images')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
+  ctx.openSheet(html`<div class="sheet-top"><span>${name} · ${L('2D 사진', '2D photos')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
     <div class="sheet-content image-viewer render-gallery"><h2 id="sheet-title" style="font-size:20px">${name}</h2>
       <div class="demo-images-body" data-model="0" data-view="${first}">
         ${models.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${models.map((model, i) => html`<button type="button" data-render-model="${i}" aria-pressed="${i === 0}">${scenes ? L(`장면 ${i + 1}`, `Scene ${i + 1}`) : L(`타입 ${i + 1}`, `Type ${i + 1}`)}</button>`)}</div>` : ''}
         ${views.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('구도', 'View')}">${views.map(view => html`<button type="button" data-render-view="${view}" aria-pressed="${view === first}">${VIEW_NAMES[view]}</button>`)}</div>` : ''}
         ${models.map(([, shots], i) => shots.map(([view, src, width, height]) => html`<figure data-model="${i}" data-view="${view}"${i === 0 && view === first ? '' : raw(' hidden')}><img src="${src}" alt="${name} · ${VIEW_NAMES[view]}" width="${width}" height="${height}" decoding="async"></figure>`))}
-      </div></div>`, { wide: true, label: L(`${name} 2D 이미지`, `${name} 2D images`) });
+      </div></div>`, { wide: true, label: L(`${name} 2D 사진`, `${name} 2D photos`) });
 }
 // The pictures' tabs sit in the side sheet, outside the page: listen there once.
 let sheetTabsBound = false;
