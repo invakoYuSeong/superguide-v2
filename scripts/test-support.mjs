@@ -102,6 +102,9 @@ const table = {
   'defoliation-tool': { hit: ['damage', 'CQC-9 DEFOLIATION TOOL_dm'] },
   // The table row is the missile; the engine mode is a burning time (user request 2026-11-27).
   'expendable-napalm': shot('EAT-700_P'),
+  // Unguided and guided fire shoot the same round.
+  'shield-piercer:unguided': shot('DI-2_P'),
+  'shield-piercer:guided': shot('DI-2_P'),
 };
 
 const notCompared = {

@@ -8,9 +8,9 @@
 // of the current and the new kick on each axis, a new climb kick replaces the one still being applied (kept for the
 // sideways climb; the upward climb follows the measured curve below), and once the
 // view is more than about 0.57 degrees to one side a kick back towards the middle is cut to 1/16.
-// The build PC's reference (db/source/game_sheets/recoil_reconstruction.md, 2026-11-25) found none of the site
+// The reference reconstruction (db/source/game_sheets/recoil_reconstruction.md, 2026-11-25) found none of the site
 // estimates below, nor the stance multipliers, in the game data: they stay estimates.
-// The view climbs steadily in a long burst (nobody pulls it down), 0.0013 degrees a round per recoil unit: seven mission recordings on the build PC (Stalwart standing and prone at 700 and 1,150 RPM, Liberator
+// The view climbs steadily in a long burst (nobody pulls it down), 0.0013 degrees a round per recoil unit: seven mission recordings (Stalwart standing and prone at 700 and 1,150 RPM, Liberator
 // standing, crouched and prone; first person; recoil_reconstruction.md section 9, 2026-11-27) climbed 0.0011-0.0014
 // degrees per unit of vertical camera recoil a round, median 0.0013, straight for 250 rounds, with each round's climb
 // in within 20-40 ms and the stance ratios 0.9 / 0.6 / 0.4 (user decision 2026-11-27). Both weapons have a vertical
@@ -18,12 +18,12 @@
 // recordings drift to the side more than it does. The spring fitted to the armory's recoil simulation view (recoil_reconstruction.md
 // section 8) climbed and held instead; that view does not draw the real view (user decision 2026-11-25: follow the
 // mission recording, still an estimate from one weapon, and show no angles on the page).
-// The build PC's second measurement (6 weapons, 17 magazines, no cold; recoil_reconstruction.md section 11, user
+// A second set of recordings (6 weapons, 17 magazines, no cold; recoil_reconstruction.md section 11, user
 // decision 2026-11-30): the view's side-to-side swing around its average was 1.55-2.08 times the site's for 5 of the
 // 6 weapons (the Liberator 4.4), so the swing of the camera kick is widened 1.7 times about its average (the average
 // pull to one side is kept; the Stalwart's, 3.4 times the site's, is not explained); the sideways view does not
 // come back (measured).
-// The view's climb, round by round (HD2 analysis PC fit to the build PC's third measurement, 8 weapons, 51 magazines;
+// The view's climb, round by round (fit to a third set of recordings, 8 weapons, 51 magazines;
 // recoil_reconstruction.md section 12; user decision 2026-12-01): each round adds its own curve, whatever the gap to
 // the next. From the moment it fires the view rises evenly to the round's peak k in RISE (0.05 s), holds it until
 // HOLD (0.10 s), then eases back with a FADE (0.34 s) time constant towards KEPT x k, the share left for good: 0.5 for

@@ -276,11 +276,6 @@
    "몸": "cha_stalker",
    "부모_엔티티": "content/fac_bugs/cha_prowler/cha_prowler"
   },
-  "cha_soldier_riotgunner": {
-   "glb": "cha_soldier_riotgunner.glb",
-   "몸": "cha_soldier_heavy_weapon",
-   "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier_riotgunner"
-  },
   "cha_soldier": {
    "glb": "cha_soldier.glb",
    "몸": "cha_soldier",
@@ -315,6 +310,11 @@
    "glb": "cha_soldier_mg_ivory_legion.glb",
    "몸": "cha_soldier_heavy_weapon",
    "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier_mg_ivory_legion"
+  },
+  "cha_soldier_riotgunner": {
+   "glb": "cha_soldier_riotgunner.glb",
+   "몸": "cha_soldier_heavy_weapon",
+   "부모_엔티티": "content/fac_cyborgs/cha_soldier/cha_soldier_riotgunner"
   },
   "cha_soldier_rpg": {
    "glb": "cha_soldier_rpg.glb",

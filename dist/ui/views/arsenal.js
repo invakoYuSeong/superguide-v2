@@ -11,7 +11,7 @@ import { ballisticsBlock } from '../ballistics-view.js';
 import { recoilSimBlock } from '../recoil-sim.js';
 import { strikeSimBlock } from '../strike-sim.js';
 import { modeIcon } from '../mode-icons.js';
-import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
+import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, compareHead, compareDiffToggle, afterSheetClose, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { stratagemRanges, stratagemTurrets } from '../../data/game-catalog.js';
 import { supportProjectileRecords } from '../../data/support-records.js';
 // Count units the English edition leaves out ('4 uses' reads as '4'); seconds become 's'.
@@ -41,7 +41,7 @@ const SORTS = [
   { id: 'ap', name: L('관통력 순', 'Penetration'), value: item => chargeTop(item).ap },
   { id: 'reach', name: L('사거리·반경 순', 'Range / radius'), value: item => item.noReach ? null : item.range ?? item.innerRadius ?? item.radius },
 ];
-const MAX_COMPARE = 3;
+const MAX_COMPARE = 4;
 
 let root, ctx;
 // In-game permit (menu colour) from each stratagem's wiki page (stratagem-stats.js).
@@ -87,7 +87,7 @@ function stats(item) {
   const value = (number, text, zero) => text ? { text } : none ? { text: '—', dim: true } : number == null ? { text: L('미확인', 'Unverified'), dim: true } : number === 0 && zero ? { text: zero, dim: true } : { text: num(number), unit: dps && zero == null ? '/s' : '' };
   // Where the game's targeting range (data/game-catalog.js, user decision 2026-12-02) is not the range shown (the Tesla
   // Tower's arc reach, the Flame Sentry's spray), the caption adds it.
-  const detect = stratagemRanges[item.id], reachCaption = detect != null && detect !== item.range ? L(`${item.rangeType ?? ''} · 표적 탐지 ${num(detect)} m`, `${T(item.rangeType ?? '')} · targets from ${num(detect)} m`) : item.rangeType;
+  const detect = stratagemRanges[item.id], reachCaption = detect != null && detect !== item.range ? L(`${item.rangeType ?? ''} · 표적 탐지 ${num(detect)}m`, `${T(item.rangeType ?? '')} · targets from ${num(detect)} m`) : item.rangeType;
   const reach = item.range != null ? { text: num(item.range), unit: 'm', label: L('사거리', 'Range'), caption: reachCaption }
     // With both radii known, the full-damage core is the headline and the falloff edge the caption (user decision 2026-11-23).
     : item.radius != null && item.innerRadius != null ? { text: num(item.innerRadius), unit: 'm', label: L('반경', 'Radius'), caption: blastCaption(item) }
@@ -352,6 +352,14 @@ const coolCell = item => {
   return cool != null ? statCell({ label: coolLabel(delay != null), text: num(cool), unit: L('초', 's'),
     ...(delay != null && { caption: L(`발사 후 대기 ${num(delay)}초`, `${num(delay)} s wait after firing`) }) }) : '';
 };
+function refillCell(item, cell) {
+  const refill = stratagemStats[item.id]?.refill;
+  if (!refill) return '';
+  const unit = item.countUnit ? L('개', '') : item.spareRounds != null ? L('발', ' rounds') : item.fuel || item.gas ? (item.spareMags != null ? L('개', '') : '') : L('탄창', ' mags');
+  // Only an ammo box value on the page (the Apex): that one alone.
+  if (refill.supply == null) return cell(L('탄약 상자', 'Ammo box'), num(refill.ammo), unit, '');
+  return cell(L('보급 상자', 'Supply box'), num(refill.supply), unit, refill.ammo != null ? L(`탄약 상자 ${num(refill.ammo)}${unit}`, `Ammo box ${num(refill.ammo)}${unit}`) : '');
+}
 function ammoCells(item) {
   const heat = stratagemStats[item.id]?.heat;
   const cell = (label, text, unit, caption) => html`<div><dt>${label}</dt><dd>${text}${unit ? html`<small>${unit}</small>` : ''}</dd>${caption ? html`<div class="caption">${caption}</div>` : ''}</div>`;
@@ -370,6 +378,9 @@ function ammoCells(item) {
     item.magazine != null ? cell(item.fuel ? L('연료', 'Fuel') : item.gas ? L('가스', 'Gas') : L('용량', 'Capacity'), num(item.magazine), item.fuel || item.gas ? '' : item.countUnit ? L('개', '') : L('발', ''), [ownNote, spare].filter(Boolean).join(' · ')) : '',
     item.magazine == null && item.spareMags != null ? cell(item.fuel ? L('예비 연료통', 'Spare tanks') : L('예비 탄창', 'Spare magazines'), num(item.spareMags), L('개', ''), L('최대 보유', 'Maximum carried')) : '',
     item.magazine == null && item.spareRounds != null ? cell(L('예비탄', 'Spare rounds'), num(item.spareRounds), L('발', ''), L('최대 보유', 'Maximum carried')) : '',
+    // What a supply box gives back, the ammo box's in the caption (wiki infobox, user request 2026-12-21): rounds,
+    // magazines, tanks or charges as the weapon counts its spares.
+    refillCell(item, cell),
     // Beam weapons that heat up (datamine heatdata, stratagem-stats.js): how long they fire in a row before
     // overheating; a support weapon then swaps a heat sink, the Laser Sentry burns out and self-destructs.
     // The caption holds only the warm-up (data-support.js warmUp: the Laser Cannon's 0.5 s); the spare heat sinks are a
@@ -401,7 +412,9 @@ function reloadCell(item) {
     r.time != null && r.tactical != null && r.time < r.tactical ? (stratagemStats[item.id]?.heat ? heatSwapCaption(num(v('tactical')))
       : L(`탄창을 비웠을 때 · 전술 재장전 ${num(v('tactical'))}초(비우고 장전하는 쪽이 더 빠름)`, `From empty · tactical reload ${num(v('tactical'))}s (emptying first is faster)`))
     : r.time != null && r.tactical != null ? (r.time === r.tactical ? L('전술 재장전 없음', 'No tactical reload') : L(`전술 재장전 ${num(v('tactical'))}초`, `Tactical reload ${num(v('tactical'))}s`)) : r.time == null ? L('전술 재장전', 'Tactical reload') : L('탄창을 비웠을 때', 'From empty'),
-    r.clipFirst != null ? L(`클립 하나씩 장전 ${num(v('clipFirst'))}초, 다음 클립 ${num(v('clipRest'))}초`, `Clip by clip: ${num(v('clipFirst'))}s, then ${num(v('clipRest'))}s each`) : '',
+    // Only the clip-fed Autocannon (the one with a per-clip assisted time) loads by clip; the others load round by round.
+    r.clipFirst != null ? (r.assistedPerClip != null ? L(`클립 하나씩 장전 ${num(v('clipFirst'))}초, 다음 클립 ${num(v('clipRest'))}초`, `Clip by clip: ${num(v('clipFirst'))}s, then ${num(v('clipRest'))}s each`)
+      : L(`한 발씩 장전 ${num(v('clipFirst'))}초, 다음 발 ${num(v('clipRest'))}초`, `Round by round: ${num(v('clipFirst'))}s, then ${num(v('clipRest'))}s each`)) : '',
     r.assisted != null ? L(`동료가 장전하면 ${num(r.assisted)}초`, `${num(r.assisted)}s when a teammate loads it`) : r.assistedPerClip != null ? L(`동료가 장전하면 클립당 ${num(r.assistedPerClip)}초`, `${num(r.assistedPerClip)}s a clip when a teammate loads it`) : '',
     // Stationary reload is a chip already (reloadBadges), not repeated here (user request 2026-11-27).
   ].filter(Boolean).map((part, i) => i ? [' · ', part] : part); // an array, so the tooltip's markup stays markup
@@ -722,7 +735,7 @@ const statGrid = (item, effects = [], expanded = false) => {
   if (FEAR_SLOW.has(item.id) && !item.extraStats?.some(cell => cell.label === '입자 피해')) direct.label = tipLabel(direct.label, FEAR_SLOW_NOTE());
   // Direct, durable, then blast damage (user request 2026-11-26). A bomb with no hit at all (noDirect: Stone Burner,
   // Hellbombs) leaves the direct cell out (user request 2026-12-11).
-  return html`<dl class="detail-grid">${absent(direct) || item.noDirect ? '' : statCell(direct)}${durable}${absent(blast) ? '' : statCell(blast)}${absent(ap) ? '' : statCell(ap)}${extra('damage')}${unverifiedArea || item.noReach ? '' : statCell(reach)}${extra('reach')}${turretCells(item)}${ammo}${extra('ammo')}${coolCell(item)}${rateCell(item)}${reloadCell(item)}${sentryCells.map(statCell)}${timeCells.map(statCell)}${bodyCells.map(statCell)}${handling.map(statCell)}${effects}</dl>`;
+  return html`<dl class="detail-grid">${absent(direct) || item.noDirect ? '' : statCell(direct)}${durable}${absent(blast) ? '' : statCell(blast)}${absent(ap) ? '' : statCell(ap)}${extra('damage')}${unverifiedArea || item.noReach ? '' : statCell(reach)}${extra('reach')}${turretCells(item)}${ammo}${extra('ammo')}${coolCell(item)}${rateCell(item)}${reloadCell(item)}${sentryCells.map(statCell)}${timeCells.map(statCell)}${bodyCells.map(statCell)}${item.weight ? statCell({ label: L('무게', 'Weight'), text: num(item.weight), unit: 'kg' }) : ''}${handling.map(statCell)}${effects}</dl>`;
 };
 
 // Weapons whose shot grows with the charge rather than switching modes (user request 2026-11-25): no mode tabs; the
@@ -747,7 +760,7 @@ export function stratagemDetail(item, { demolition = false, force = null, header
   // Every vehicle comes down with a Pelican that fires on enemies nearby (game sheet shuttle_gunship_turret_hmg: 500
   // rounds, 300 a minute, 40mm shell 450 AP 5, blast 150 out to 6 m; the in-game meter saw 3-shot bursts about 2 s apart,
   // 39 shells from 3 Pelicans in about 15 s, HD2 project 2026-11-29; user decision 2026-11-30).
-  const pelican = item.category === 'vehicle' ? L('탈것을 내려 주는 펠리컨이 주변 적을 쏩니다. 40mm 포탄(피해 450, 관통 5, 폭발 150, 반경 6 m)을 약 2초마다 3발씩 쏩니다.', 'The Pelican that drops the vehicle fires on enemies nearby: 40mm shells (450 damage, AP 5, 150 blast out to 6 m) in bursts of 3 about every 2 seconds.') : '';
+  const pelican = item.category === 'vehicle' ? L('탈것을 내려 주는 펠리컨이 주변 적을 쏩니다. 40mm 포탄(피해 450, 관통 5, 폭발 150, 반경 6m)을 약 2초마다 3발씩 쏩니다.', 'The Pelican that drops the vehicle fires on enemies nearby: 40mm shells (450 damage, AP 5, 150 blast out to 6 m) in bursts of 3 about every 2 seconds.') : '';
   // The Combat Belt's two utility slots (user decision 2026-12-11). The C4 Pack reloads its charges from the backpack, so
   // a second detonator alone is no use: it says the backpack is needed instead (user request 2026-12-11). The Stone
   // Burner's detonator goes on the belt but the charge itself is carried in both hands (user request 2026-12-11).
@@ -814,6 +827,7 @@ export function stratagemDetail(item, { demolition = false, force = null, header
       ${combat ? html`<a class="button primary" href="#/enemy?w=${item.id}">${icon('enemy', 18)} ${L('적 대응 계산', 'Shots to kill')}</a>` : ''}
       ${demolition ? html`<a class="button" href="#/demolition?w=${item.id}">${icon('demolition', 18)} ${L('철거 가능 시설', 'What it can demolish')}</a>` : ''}
       ${compare ? html`<button class="button ghost" type="button" data-compare="${item.id}" aria-pressed="${inCompare}">${icon(inCompare ? 'check' : 'plus', 18)} ${compareAction(inCompare)}</button>` : ''}
+      ${compare && state.compare.size >= 2 ? html`<button class="button ghost" type="button" data-compare-open>${icon('compare', 18)} ${L(`나란히 비교 (${state.compare.size})`, `Side by side (${state.compare.size})`)}</button>` : ''}
     </div>
     <div class="sources">
       ${item.source ? external(item.source, L('위키 항목', 'Wiki page')) : ''}
@@ -937,16 +951,32 @@ export function comparisonContent(items) {
     })}</tr>`;
   };
   const textRow = (label, pick) => html`<tr><th scope="row">${label}</th>${items.map(item => html`<td>${pick(item) || html`<span class="faint">—</span>`}</td>`)}</tr>`;
+  // Cooldown, call-in and uses (user request 2026-12-22), with the list's ship module choice as the detail sheet shows
+  // them. The shortest time is marked when every item has a number; uses are not ranked (an Eagle's are per rearm).
+  const timeRow = (label, key, unit, how, note = () => '') => {
+    const values = items.map(item => (key === 'cooldown' && stratagemStats[item.id]?.cooldownSource === 'conflict' ? 'pending' : timingOf(item)?.[key]));
+    if (!values.some(value => typeof value === 'number' || value === 'pending')) return '';
+    const known = values.filter(value => typeof value === 'number');
+    const top = how && known.length === values.length && new Set(known).size > 1 ? Math[how](...known) : null;
+    return html`<tr><th scope="row">${label}</th>${values.map((value, i) => value === 'pending' ? html`<td><span class="faint">${L('미확인', 'Unconfirmed')}</span></td>`
+      : typeof value !== 'number' ? html`<td>—</td>` : html`<td class="${value === top ? 'best' : ''}">${num(key === 'cooldown' ? Math.round(value) : value)}${unit}${note(items[i]) ? html`<small>${note(items[i])}</small>` : ''}</td>`)}</tr>`;
+  };
+  const s = L('초', 's');
   return html`<div class="sheet-top"><span>${L('나란히 비교', 'Side by side')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
   <div class="sheet-content">
     <h2 id="sheet-title" style="font-size:22px">${items.map(item => T(item.name)).join(' vs ')}</h2>
-    <div class="compare-scroll" role="region" aria-label="${L('비교표', 'Comparison table')}" tabindex="0"><table class="compare-table">
-      <thead><tr><th></th>${items.map(item => html`<th scope="col"><div style="display:flex;gap:10px;align-items:center">${iconOf(item)}<div>${item.name}<small class="faint" style="display:block;font-weight:500;font-size:12px">${categoryOf(item.category).name}</small></div></div></th>`)}</tr></thead>
+    ${compareDiffToggle()}
+    <div class="compare-scroll" role="region" aria-label="${L('비교표', 'Comparison table')}" tabindex="0"><table class="compare-table side" style="--cols:${items.length}">
+      ${compareHead(items, { art: iconOf, name: item => item.name, sub: item => categoryOf(item.category).name })}
       <tbody>
         ${numericRow(L('기본 피해', 'Damage'), 0)}
         ${numericRow(L('폭발·아크 피해', 'Blast / arc damage'), 1)}
         ${numericRow(L('관통', 'Penetration'), 2)}
         ${numericRow(L('사거리·반경', 'Range / radius'), 3)}
+        ${timeRow(L('재사용 대기시간', 'Cooldown'), 'cooldown', s, 'min')}
+        ${timeRow(L('호출 시간', 'Call-in time'), 'callIn', s, 'min')}
+        ${timeRow(L('사용 횟수', 'Uses'), 'uses', L('회', ''), null, item => (timingOf(item)?.rearm != null ? L('재무장당', 'Per rearm') : ''))}
+        ${timeRow(L('재무장 시간', 'Rearm time'), 'rearm', s, 'min')}
         ${items.some(item => item.variants) ? textRow(L('모드별', 'Modes'), item => item.variants ? html`<ul class="compare-modes">${item.variants.map(v => html`<li><b>${v.name}</b> ${variantBrief(item, v)}</li>`)}</ul>` : '') : ''}
         ${textRow(L('호출 코드', 'Stratagem code'), item => item.input ? keycaps(item.input) : L('미확인', 'Unverified'))}
         ${items.some(item => item.defense) ? textRow(L('방어', 'Defense'), item => item.defense?.type === 'energy' ? L(`보호막 ${num(item.defense.shield?.capacity)} · 재생 ${num(item.defense.shield?.regeneration)}/초`, `Shield ${num(item.defense.shield?.capacity)} · regen ${num(item.defense.shield?.regeneration)}/s`) : item.defense ? L(`본체 체력 ${num(item.defense.body?.hp)} · 장갑 ${item.defense.body?.armor}`, `Body health ${num(item.defense.body?.hp)} · armor ${item.defense.body?.armor}`) : '') : ''}
@@ -955,14 +985,19 @@ export function comparisonContent(items) {
         ${textRow(L('주의', 'Watch out'), item => item.warning)}
       </tbody>
     </table></div>
-    <p class="faint" style="font-size:12.5px">${L('한 줄의 수치를 모두 같은 기준으로 비교할 수 있을 때만 가장 높은 값을 노란색으로 표시합니다.', 'Yellow marks the highest value only when the values in a row are directly comparable.')}</p>
+    <p class="faint" style="font-size:12.5px">${L('한 줄의 수치를 모두 같은 기준으로 비교할 수 있을 때만 가장 좋은 값을 노란색으로 표시합니다. 시간은 짧은 쪽, 피해·관통·사거리는 높은 쪽입니다. 재사용 대기시간과 사용 횟수는 목록의 함선 모듈 설정을 따릅니다.', 'Yellow marks the best value only when the values in a row are directly comparable: the shortest time, or the highest damage, penetration and reach. Cooldown and uses follow the list\'s ship module setting.')}</p>
   </div>`;
 }
 
 function openCompare() {
   const items = [...state.compare].map(id => stratagemById.get(id));
   if (items.length < 2) return;
-  ctx.openSheet(comparisonContent(items), { wide: true, label: L('스트라타젬 비교', 'Stratagem comparison') });
+  ctx.openSheet(comparisonContent(items), { wide: true, transient: true, label: L('스트라타젬 비교', 'Stratagem comparison') });
+}
+// From the comparison sheet: a column taken out (the sheet closes when fewer than two are left), or an item's details.
+function removeFromCompare(id) {
+  toggleCompare(id);
+  if (state.compare.size >= 2) openCompare(); else ctx.closeSheet();
 }
 
 // Keep focus and scroll position when an off-screen card still has an estimated
@@ -1058,7 +1093,8 @@ export function mount(container, context) {
   // Buttons inside the sheet live outside `root`; register that listener once.
   if (!sheetListener) {
     sheetListener = true;
-    bindItemSheetActions('arsenal', state, ctx, { onCompare: toggleCompare, onVariant: syncUrl });
+    bindItemSheetActions('arsenal', state, ctx, { onCompare: toggleCompare, onVariant: syncUrl, onCompareOpen: () => afterSheetClose(openCompare),
+      onCompareRemove: removeFromCompare, onCompareDetail: id => afterSheetClose(() => openItemPanel(ctx, id)) });
   }
 }
 let sheetListener = false;

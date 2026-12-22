@@ -136,7 +136,7 @@ const koreanGroups = at => [
       <li>광선 가운데는 멜타건만 줄어듭니다. 10m까지는 그대로이고, 거기서부터 고르게 줄어 15m에서 60%가 됩니다.</li>
       <li>앞으로 달리며 쏘면 그 속도가 탄에 더해져 100%를 조금 넘을 수 있습니다.</li>
       <li>'적 대응'에서 사격 거리를 고르면 줄어든 피해로 다시 계산합니다. 처음 값은 감쇠가 없는 0m입니다.</li>
-      <li><b>적중 불가</b>: 탄이 떨어지거나 수명이 다해 고른 거리에 닿지 못하는 무기, 사거리를 넘는 아크·화염 무기와 근접 무기는 순위 아래에 따로 묶습니다. 높이 겨눠야 닿는 탄은 필요한 각도를 함께 보여 줍니다. 투척 무기는 서서 높이 던졌을 때 닿는 거리로 판정합니다. 같은 높이의 적을 기준으로 합니다.</li></ul>`],
+      <li><b>적중 불가</b>: 탄이 떨어지거나 수명이 다해 고른 거리에 닿지 못하는 무기, 사거리를 넘는 아크·화염 무기와 근접 무기는 순위 아래에 따로 묶습니다. 높이 조준해야 닿는 탄은 필요한 각도를 함께 보여 줍니다. 투척 무기는 서서 높이 던졌을 때 닿는 거리로 판정합니다. 같은 높이의 적을 기준으로 합니다.</li></ul>`],
     ['armor', '관통(AP)과 장갑', html`${rule('관통 < 장갑: 0% · 관통 = 장갑: 65% · 관통 > 장갑: 100%')}
       <p>폭발은 폭발 자체의 관통으로 따로 따집니다. 배율을 곱한 뒤 소수점 아래는 버립니다(예: 3 x 65% = 1.95 → 1).</p>${armorTable()}
       <p>탄의 관통은 맞는 각도에 따라 네 단계로 나뉩니다(25°, 60°, 80° 기준). 거의 스치듯 맞으면 관통이 0이 되어 튕기는 탄이 많습니다. '적 대응'은 정면으로 맞은 관통으로 계산합니다.</p>`],
@@ -163,7 +163,7 @@ const koreanGroups = at => [
       <li><b>거의 같은 순간에 지난 부위</b>끼리는 피해가 줄지 않습니다. 빠른 탄은 한 적 안에서 대부분 온전한 피해를 주고, 뒤에 선 적부터 줄어듭니다.</li>
       <li><b>맞으면 터지는 탄</b>(유탄, 로켓 등)은 처음 맞은 부위에서 터지고 더 가지 않습니다.</li></ul>${passExample()}
       <p>'적 대응'의 횟수와 순위는 한 발이 한 부위만 맞힌다고 보고 셉니다. 차저의 후방 복부처럼 뒤에 약한 부위가 있는 곳은 '뚫고 맞히면' 횟수를 따로 보여 줍니다. '적 대응 시뮬레이션'은 탄이 뚫고 지나간 부위의 피해까지 더합니다.</p>
-      <p>탄은 떨어지는 만큼 위로 겨누면 거의 같은 각도로 들어갑니다. 그래서 어느 부위를 뚫고 가는지는 무기보다 쏘는 방향이 정합니다. 차저는 바로 뒤에서 몸통 쪽으로 쏠 때 속 살점까지 가장 잘 닿습니다.</p>`]]],
+      <p>탄은 떨어지는 만큼 위로 조준하면 거의 같은 각도로 들어갑니다. 그래서 어느 부위를 뚫고 가는지는 무기보다 쏘는 방향이 정합니다. 차저는 바로 뒤에서 몸통 쪽으로 쏠 때 속 살점까지 가장 잘 닿습니다.</p>`]]],
   ['폭발과 철거', [
     ['blast', '폭발', html`<p>폭발은 부위의 '폭발 저항'만큼 덜 들어가고, 저항이 막은 몫은 본체로도 넘어가지 않습니다. 폭발에 면역인 부위는 그 폭발을 본체 기준으로 따집니다.</p><ul>
       <li><b>안쪽 반경</b>: 피해 100%, 관통 그대로. 장애물 너머까지 닿습니다.</li>
@@ -189,7 +189,7 @@ const koreanGroups = at => [
       <li>이미 한쪽으로 약 0.57도 넘게 튄 상태에서는 반대쪽 반동이 1/16로 줄어듭니다.</li>
       <li>충전·과열하는 무기는 반동이 최대 2배까지 커집니다.</li>
       <li>장비 상세의 '흔들림'은 여기에 곱하는 무기별 배율입니다.</li></ul>`]]],
-  ['자료', [['sources', '자료 출처', html`<p>이 가이드는 2026년 9월 16일에 처음 작성했고 12월 16일에 마지막으로 갱신했으며, 게임 패치와 실시간으로 연동되지 않습니다. 수치는 함선 강화, 행성 효과, 방어구 효과를 뺀 기본값입니다.</p>
+  ['자료', [['sources', '자료 출처', html`<p>이 가이드는 2026년 9월 16일에 처음 작성했고 12월 22일에 마지막으로 갱신했으며, 게임 패치와 실시간으로 연동되지 않습니다. 수치는 함선 강화, 행성 효과, 방어구 효과를 뺀 기본값입니다.</p>
       <p>아이콘과 부위 이미지는 Helldivers Wiki 기여자들의 작업으로, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ko" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0<span aria-hidden="true"> ↗</span></a> 조건에 따라 webp로 변환하고 크기를 줄여 사용합니다. 각 부위 사진 아래 링크에서 원본 파일과 원작자를 확인할 수 있습니다.</p>
       <p class="sources" style="margin-top:8px">${external(damageSource, '피해 계산 규칙')}${external(COMBAT_PAGE, '전투 규칙')}${external(helldiverArmor.source.page, '방어구 배율표')}${external('https://helldivers.wiki.gg/wiki/Demolition', '철거력')}${external('https://helldivers.wiki.gg/wiki/Stratagems', '스트라타젬 목록')}</p>`]]],
 ];
@@ -265,7 +265,7 @@ const englishGroups = at => [
       <li>Once the weapon has kicked more than about 0.57 degrees to one side, a kick the other way is cut to 1/16.</li>
       <li>Charging or heating weapons can recoil up to twice as hard.</li>
       <li>The Sway figure in gear details is the weapon's own multiplier on top of this.</li></ul>`]]],
-  ['Sources', [['sources', 'Sources', html`<p>This guide was first written on September 16, 2026 and last updated on December 16, and it is not linked to live game patches. Its numbers are base values without ship modules, planetary effects or armor passives.</p>
+  ['Sources', [['sources', 'Sources', html`<p>This guide was first written on September 16, 2026 and last updated on December 22, and it is not linked to live game patches. Its numbers are base values without ship modules, planetary effects or armor passives.</p>
       <p>Icons and part images are the work of Helldivers Wiki contributors, used under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0<span aria-hidden="true"> ↗</span></a> and converted to WebP and resized. The link under each part photo leads to the original file and its author.</p>
       <p class="sources" style="margin-top:8px">${external(damageSource, 'Damage rules')}${external(COMBAT_PAGE, 'Combat rules')}${external(helldiverArmor.source.page, 'Armor rating table')}${external('https://helldivers.wiki.gg/wiki/Demolition', 'Demolition force')}${external('https://helldivers.wiki.gg/wiki/Stratagems', 'Stratagem list')}</p>`]]],
 ];

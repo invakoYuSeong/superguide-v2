@@ -6,9 +6,9 @@
 // pointer over a part to name it, click a surface to set the blast there. Game axes: x right, y front, z up; three.js
 // is y up, so a game point (x, y, z) is drawn at (x, z, -y). Loaded only when the simulation opens.
 // Where the site has the enemy's 3D model (enemy.model: assets/enemy-models, the game's own mesh cut to 20,000
-// triangles with one primitive per damage zone whose material is named after the zone; HD2 project, user request
+// triangles with one primitive per damage zone whose material is named after the zone; user request
 // 2026-11-30; since 2026-12-01 for 42 of the 69 enemies, each triangle given its zone through the game's own link,
-// bone to physics actor to zone, as asked in letter 20261201_0937), the model is drawn instead of the shapes, coloured
+// bone to physics actor to zone), the model is drawn instead of the shapes, coloured
 // by part; the shapes can be laid over it. glTF is y up
 // with the front at -z, the same axes as this view, so the model goes in as it is.
 import * as THREE from '../vendor/three/three.module.min.js';
@@ -47,8 +47,8 @@ export function loadModel(url) {
 // is off) nor an effect seen only while the enemy acts (`기본_보임` false), as the HD2 project's models mark them
 // (2026-12-02); the loader keeps a node's extras in userData, on a group above the meshes of a piece.
 export function shownByDefault(object) {
-  // An effect that needs the game's own drawing (셰이더: the Strafer's and the Gunship's jet wash and searchlight) is not
-  // drawn: the site does not carry the game's shader code (user decision 2026-12-16).
+  // An effect drawn by a shader (셰이더: the Strafer's and the Gunship's jet wash and searchlight) is left out here; the
+  // enemy sheets' 3D view draws it with the site's own shaders (model-3d.js, fx-3d.js).
   for (let o = object; o; o = o.parent) if (o.userData.hidden || o.userData.기본_보임 === false || o.userData.셰이더) return false;
   return true;
 }
@@ -188,7 +188,8 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
     if (z !== hovered) { hovered = z; onHover(z == null ? null : String(z)); }
   });
   renderer.domElement.addEventListener('pointerleave', () => { hovered = null; onHover(null); });
-  renderer.domElement.addEventListener('pointerdown', ev => { down = ev.button === 0 ? [ev.clientX, ev.clientY] : null; }); // the right button pans
+  // The right button pans; a second finger (not the primary pointer) starts a pinch, never a pick.
+  renderer.domElement.addEventListener('pointerdown', ev => { down = ev.button === 0 && ev.isPrimary ? [ev.clientX, ev.clientY] : null; });
   renderer.domElement.addEventListener('pointerup', ev => {
     if (!down || Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 4) { down = null; return; }
     down = null;
@@ -261,7 +262,9 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
       if (diver) { placeDiver(side, at); fadeDiver(); }
       render();
     },
-    dispose() { cancelAnimationFrame(frame); resizer.disconnect(); controls.dispose(); disposeScene(scene); renderer.dispose(); renderer.domElement.remove(); },
+    // forceContextLoss: a browser keeps about 16 WebGL contexts and drops the oldest, which may be a view still on
+    // screen; a redrawn sheet makes a new view each time (2026-12-22).
+    dispose() { cancelAnimationFrame(frame); resizer.disconnect(); controls.dispose(); disposeScene(scene); renderer.forceContextLoss(); renderer.dispose(); renderer.domElement.remove(); },
   };
   return view;
 }

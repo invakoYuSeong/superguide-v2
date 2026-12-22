@@ -13,7 +13,7 @@ record in dist/data/weapon-images.js is replaced (or added in id order), marked 
 scripts/tools/fetch-weapon-images.py keeps it. A render found in none of the given folders is skipped.
 
 Usage: python -Xutf8 scripts/tools/weapon-game-renders.py [--only id,id] <render folder> [<render folder> ...]
-  the folder is the HD2 project's 2048 px originals, "C:/HD2/자원/작업/render2d" (PNG)
+  the folder is the HD2 project's 2048 px originals, "<HD2>/자원/작업/render2d" (PNG)
 (requires Pillow with WebP)
 """
 

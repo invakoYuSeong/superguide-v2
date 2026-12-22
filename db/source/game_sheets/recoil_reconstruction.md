@@ -1,7 +1,7 @@
 # 반동 궤적 재현: 게임 데이터로 정해지는 것과 추정인 것
 
 2026-11-25, 게임 26568081. 게임은 켜지 않았고 데이터 표(`data/game/*.dl_bin`, 형식 정의 `dl_library.dl_typelib`)만 봤다. 칸 자리는 typelib, 칸 이름은 filediver datalibrary 구조체 순서로 맞췄다. 사이트 시뮬레이션 식은 2026-11-25 반동 궤적 재현 자료의 설명을 따랐다.
-참고 구현은 `사이트용\ui\recoil-sim-ref.js`.
+참고 구현은 `자원\배포\ui\recoil-sim-ref.js`.
 
 ## 1. 사이트 추정 상수 4개의 결론
 

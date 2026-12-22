@@ -36,7 +36,7 @@ export const ergonomicsNote = canReach => (canReach
 export const FEAR_SLOW_NOTE = () => L('맞은 적에게 1초간 공포 및 0.5초간 슬로우를 겁니다.', 'Hit enemies are frightened for 1 s and slowed for 0.5 s.');
 export const detailStatCell = (stat, keepClass = false) => html`<div><dt>${stat.icon ? html`<span class="ico-${stat.icon}" aria-hidden="true"></span>` : ''}${stat.label}</dt><dd${stat.dim || keepClass ? raw(` class="${stat.dim ? 'dim' : ''}"`) : ''}>${stat.text}${stat.unit ? html`<small>${stat.unit}</small>` : ''}</dd>${stat.caption ? html`<div class="caption">${stat.caption}</div>` : ''}${stat.warn ? html`<div class="caption force-note">${stat.warn}</div>` : ''}</div>`;
 
-export function bindItemSheetActions(viewName, state, ctx, { onCompare = null, onVariant = null } = {}) {
+export function bindItemSheetActions(viewName, state, ctx, { onCompare = null, onVariant = null, onCompareOpen = null, onCompareRemove = null, onCompareDetail = null } = {}) {
   const sheet = $('#sheet');
   sheet.addEventListener('click', event => {
     if (document.body.dataset.view !== viewName) return;
@@ -44,6 +44,12 @@ export function bindItemSheetActions(viewName, state, ctx, { onCompare = null, o
       const compareBtn = event.target.closest('[data-compare]');
       if (compareBtn) onCompare(compareBtn.dataset.compare);
     }
+    // The comparison sheet's column heads (compareHead), and the detail sheet's way into the comparison.
+    const remove = event.target.closest('[data-compare-remove]');
+    if (remove) { onCompareRemove?.(remove.dataset.compareRemove); return; }
+    const detail = event.target.closest('[data-compare-detail]');
+    if (detail) { onCompareDetail?.(detail.dataset.compareDetail); return; }
+    if (event.target.closest('[data-compare-open]')) { onCompareOpen?.(); return; }
     const pick = event.target.closest('[data-variant]');
     if (pick) {
       selectItemVariant(state, pick.dataset.variant);
@@ -51,6 +57,40 @@ export function bindItemSheetActions(viewName, state, ctx, { onCompare = null, o
     }
     if (event.target.closest('[data-item-detail-toggle]')) toggleItemDetail(ctx);
   });
+  // The comparison sheet's 'only rows that differ' box.
+  sheet.addEventListener('change', event => {
+    const box = event.target.closest('[data-compare-diff]');
+    if (!box || document.body.dataset.view !== viewName) return;
+    for (const row of $$('.compare-table tbody tr', sheet)) row.hidden = box.checked && new Set($$('td', row).map(cell => cell.textContent.trim())).size === 1;
+  });
+}
+
+// --- Side-by-side comparison (stratagems and gear; user request 2026-12-22) ---------
+// A column head: the item, which opens its details, and a button that takes it out of the comparison.
+export const compareHead = (items, { art, name, sub }) => html`<thead><tr><th></th>${items.map(item => html`<th scope="col"><div class="compare-head">
+  <button type="button" class="compare-head-open" data-compare-detail="${item.id}" title="${L('상세 보기', 'View details')}">${art(item)}<span>${name(item)}<small>${sub(item)}</small></span></button>
+  <button class="icon-button" type="button" data-compare-remove="${item.id}" aria-label="${name(item)} ${L('비교에서 빼기', 'Remove from comparison')}" title="${L('비교에서 빼기', 'Remove from comparison')}">${icon('close', 16)}</button></div></th>`)}</tr></thead>`;
+export const compareDiffToggle = () => html`<label class="compare-diff"><input type="checkbox" data-compare-diff> ${L('값이 다른 줄만 보기', 'Only rows that differ')}</label>`;
+// The picked items at the foot of a list, with the buttons that empty the comparison and open it.
+export function renderCompareTray(tray, names, max) {
+  tray.hidden = !names.length;
+  if (!names.length) return;
+  tray.innerHTML = html`<span class="names">${icon('compare', 18)} ${names.join(' · ')}</span>
+    <span class="faint num">${names.length}/${max}</span>
+    <button class="button small" type="button" data-compare-clear>${L('비우기', 'Clear')}</button>
+    <button class="button small primary" type="button" data-compare-open ${names.length < 2 ? html`disabled title="${L('2개 이상 담으면 비교할 수 있습니다', 'Add 2 or more to compare')}"` : ''}>${L('비교하기', 'Compare')}</button>`;
+}
+// Close the open sheet the way its close button does, then go on. The sheet's own close handling may step back in
+// history (an item panel's entry, a sheet's own mark), and that has to finish first.
+export function afterSheetClose(next) {
+  const sheet = $('#sheet');
+  if (!sheet.open) { next(); return; }
+  const back = history.state?.itemDetail === 'panel' || history.state?.sheetMark != null;
+  sheet.addEventListener('close', () => {
+    if (back) addEventListener('popstate', () => setTimeout(next), { once: true });
+    else setTimeout(next);
+  }, { once: true });
+  sheet.close();
 }
 
 export function itemDetailToggle(expanded) {

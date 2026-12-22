@@ -12,7 +12,7 @@ const { personalProfiles } = await import('../dist/data/personal-profiles.js');
 const { stratagems } = await import('../dist/core/catalog.js');
 const { armors } = await import('../dist/data/armor.js');
 const { warbonds } = await import('../dist/data/warbonds.js');
-const { weaponDetail } = await import('../dist/ui/views/gear.js');
+const { weaponDetail, gearComparison } = await import('../dist/ui/views/gear.js');
 const { stratagemDetail, comparisonContent, loadDemolition } = await import('../dist/ui/views/arsenal.js');
 const { armorDetail } = await import('../dist/ui/views/gear-armor.js');
 const { renderBoosters } = await import('../dist/ui/views/gear-boosters.js');
@@ -52,6 +52,9 @@ for (const w of personalWeapons) {
     check(w.id + '/' + mode.id, weaponDetail(w, { variant: mode.id, expandable: true, expanded: true }));
   }
 }
+// Mixed gear comparisons (four at a time, and each group's ends together).
+for (let i = 0; i < personalWeapons.length; i += 4) check('gear-compare/' + i, gearComparison(personalWeapons.slice(i, i + 4)));
+assert.match(String(gearComparison(['liberator', 'liberator-penetrator'].map(id => personalWeapons.find(w => w.id === id)))), /class="best"/, 'two rifles rank at least one row');
 await visit('arsenal');
 for (const item of stratagems) {
   const options = { demolition: !!profiles[item.id], force: profiles[item.id] };
@@ -79,7 +82,8 @@ assert.match(charged[2], /AP 4~5/);
 assert.doesNotMatch(charged[3], /충전량|Varies with charge/);
 const blasts = tableRows(compare('stone-burner', 'hellbomb', 'portable-hellbomb'));
 assert.ok(blasts[0].startsWith(english ? 'Blast damage' : '폭발 피해'));
-assert.doesNotMatch(blasts[2], /class="best"/, 'inner and outer radii are not comparable');
+// Every blast item has an inner radius now (the Stone Burner's is 40 m, the same as its outer one), so its full-damage 40 m wins.
+assert.match(blasts[2], /class="best">40m/, 'full-damage radii compare');
 assert.doesNotMatch(tableRows(compare('laser-cannon', 'machine-gun'))[3], /1,?000m/);
 await visit('gear', 'gear-armor');
 for (const armor of armors) check(armor.id, armorDetail(armor));

@@ -1,5 +1,5 @@
 // Additive fallback only: never modifies the single-part combat engine.
-import { FATAL, againstEnemy, hitDamage, known, partPool, passOn, solveMatchup, spearCannotLock } from './combat.js';
+import { FATAL, ROUTE_DISTANCES, againstEnemy, anyFalls, hitDamage, known, partPool, passOn, solveMatchup, spearCannotLock } from './combat.js';
 import { L } from './i18n.js';
 
 const MAX_HITS = 20000;
@@ -58,7 +58,22 @@ function instanceTrace(enemy, part, mode, options) {
  * Explicit instance counts only. Unknown/layered/conditional parts are skipped.
  * Null means no supported accumulation route, not proof the enemy is unkillable.
  */
+const NEARER_NOTE = L('더 가까운 거리의 결과입니다. 탄 피해가 줄어드는 거리에서 부위 순서가 바뀌어 계산상 더 적게 나와도, 가까운 거리보다 유리하게 세지 않습니다.', 'The result from a nearer range. Where falling shot damage reorders the parts and the count comes out lower, it is never counted better than nearer.');
+// Never fewer hits at range than nearer (user decision 2026-12-22, as solveMatchup's 0 m rule for single parts): the
+// order the parts are taken in shifts with the falling damage, which can make a farther count come out lower. The
+// range buttons nearer than the distance are solved too, and the highest count stands, with its own steps.
 export function solveAccumulation(enemy, mode, options = {}) {
+  const here = accumulate(enemy, mode, options);
+  if (!here || !(options?.distance > 0) || !anyFalls(mode)) return here;
+  let most = here;
+  for (const distance of ROUTE_DISTANCES) {
+    if (distance >= options.distance) break;
+    const nearer = accumulate(enemy, mode, { ...options, distance });
+    if (nearer && nearer.hits > most.hits) most = nearer;
+  }
+  return most === here ? here : { ...most, nearRow: true, notes: [...most.notes, NEARER_NOTE] };
+}
+function accumulate(enemy, mode, options = {}) {
   options ||= {};
   mode = againstEnemy(enemy, mode, options);
   if (!enemy?.parts?.length || !enemy.main || !known(enemy.main.hp) || enemy.main.hp === 0

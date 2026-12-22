@@ -2111,7 +2111,7 @@ export const expandedEnemies = [
         "effect": "break",
         "tip": "방패를 우회하거나 폭발로 경직시켜 빈틈을 노리세요.",
         "constitution": 0,
-        "unknownReason": "방패 체력이 무한로 표시되어 일반적인 체력 파괴 횟수를 계산하지 않습니다.",
+        "unknownReason": "방패 체력이 무한으로 표시되어 일반적인 체력 파괴 횟수를 계산하지 않습니다.",
         "sourcePart": "Shield"
       },
       {
@@ -3761,7 +3761,7 @@ export const expandedEnemies = [
         "effect": "kill",
         "tip": "상부 또는 하부 방열판 3개를 모두 부수면 대응하는 해치가 열립니다. 열린 해치에 투척 수류탄을 넣으면 파괴되며, 오토캐넌·유탄 발사기 같은 폭발탄은 이 조건에 해당하지 않습니다.",
         "constitution": null,
-        "unknownReason": "체력·내구도·폭발저항 수치가 없고 투척물만 적용되는 특수 처치 기믹입니다. 일반 지원무기 횟수 계산에서는 제외합니다.",
+        "unknownReason": "체력·내구도·폭발저항 수치가 없고 투척 무기만 적용되는 특수 처치 기믹입니다. 일반 지원 무기 횟수 계산에서는 제외합니다.",
         "sourcePart": "Hatches (2)"
       },
       {
@@ -4167,11 +4167,10 @@ export const expandedEnemies = [
         "armor": 4,
         "durability": 85,
         "exdr": 0,
-        "toMain": null,
-        "overflowCap": null,
+        "toMain": 0,
+        "overflowCap": true,
         "effect": "break",
-        "tip": "하부 빔 포탑 하나를 노리세요. 파괴하면 공격을 줄일 수 있지만 본체 전달 비율은 미확인입니다.",
-        "unknownReason": "본체 피해 전달 비율이 자료 미확인이라 이 부위의 최종 횟수는 계산 보류합니다.",
+        "tip": "하부 포탑 하나입니다. 부수면 그 포탑의 공격이 멈추지만, 부숴도 죽지 않고 본체에 피해가 가지 않습니다.",
         "sourcePart": "Turrets (4)"
       },
       {

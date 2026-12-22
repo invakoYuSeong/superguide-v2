@@ -89,7 +89,7 @@ function exposedBy(enemy, row) {
 // after the last hit or after it breaks, 2,000 a second) and the Warp Ship's (1 s after a hit, 200 a second; 15 s after
 // it breaks).
 const SHIELD_REGEN = {
-  harvester: () => L('반지름 8 m · 맞거나 깨진 뒤 12초가 지나면 곧바로 다시 가득 참', 'Radius 8 m · full again 12 s after the last hit or after it breaks'),
+  harvester: () => L('반지름 8m · 맞거나 깨진 뒤 12초가 지나면 곧바로 다시 가득 참', 'Radius 8 m · full again 12 s after the last hit or after it breaks'),
   'warp-ship': () => L('맞고 1초가 지나면 초당 200씩 회복 · 깨지면 15초 뒤 다시 켜짐', 'Recovers 200 a second from 1 s after a hit · back on 15 s after it breaks'),
 };
 function anatomyNotes(enemy, row) {
@@ -226,7 +226,7 @@ export function viewTabs(views) {
   const shown = views.filter(([, , content]) => content && (!Array.isArray(content) || content.length));
   if (shown.length < 2) return shown.map(([, , content]) => content);
   // The 3D model's how-to sits on the tab row, shown while its tab is on (user request 2026-12-03).
-  return html`<div class="view-tabs-row"><div class="segmented view-tabs" role="group" aria-label="${L('보기', 'View')}">${shown.map(([key, label], i) => html`<button type="button" data-view-tab="${key}" aria-pressed="${i === 0}">${label}</button>`)}</div>${shown.some(([key]) => key === 'model') ? html`<span class="caption" data-view-hint="model"${shown[0][0] === 'model' ? '' : raw(' hidden')}>${L('좌클릭 드래그로 회전, 우클릭 드래그로 이동, 휠로 확대', 'Left-drag to rotate, right-drag to pan, wheel to zoom')}</span>` : ''}</div>
+  return html`<div class="view-tabs-row"><div class="segmented view-tabs" role="group" aria-label="${L('보기', 'View')}">${shown.map(([key, label], i) => html`<button type="button" data-view-tab="${key}" aria-pressed="${i === 0}">${label}</button>`)}</div>${shown.some(([key]) => key === 'model') ? html`<span class="caption" data-view-hint="model"${shown[0][0] === 'model' ? '' : raw(' hidden')}><span class="hint-mouse">${L('좌클릭 드래그로 회전, 우클릭 드래그로 이동, 휠로 확대', 'Left-drag to rotate, right-drag to pan, wheel to zoom')}</span><span class="hint-touch">${L('한 손가락으로 끌어 회전, 두 손가락으로 이동·확대', 'One finger to rotate, two fingers to pan and zoom')}</span></span>` : ''}</div>
     ${shown.map(([key, , content], i) => html`<div class="view-pane" data-view-pane="${key}"${i ? raw(' hidden') : ''}>${content}</div>`)}`;
 }
 
@@ -378,6 +378,13 @@ function photoModel(enemy, target) {
   if (!enemyModelParts[enemy.id]) return '';
   const { file, highlight, cover, glass } = modelZones(enemy, [target]);
   return html`<model-3d class="model-3d" data-folder="enemy-models" ${filesAttr(enemy, file)}${raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}' data-glass='${JSON.stringify(glass)}'`)}></model-3d>`;
+}
+
+// The whole enemy in the game's colours, for the 3D model tab of its large pictures (ui/views/enemy.js openGallery;
+// user request 2026-12-22).
+export function galleryModel(enemy) {
+  if (!enemyModelParts[enemy.id]) return '';
+  return html`<model-3d class="model-3d" data-folder="enemy-models" ${filesAttr(enemy, enemyModelParts[enemy.id][0])}></model-3d>`;
 }
 
 export function anatomySheet(enemy, index) {

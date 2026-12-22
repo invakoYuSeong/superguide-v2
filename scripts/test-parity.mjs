@@ -58,6 +58,10 @@ const LEGACY_TEXT = {
   "포자 스캐빈저처럼 참고 시간을 보여 줍니다. 화염 피해 배율은 몸체가 같은 일반 스캐빈저의 배율(0.5)로 계산했습니다. 산탄총과 수류탄도 효과적입니다.": "포자 스캐빈저처럼 참고 시간을 보여 줍니다. 위키에 이 적의 화염 피해 배율이 없어, 몸체가 같은 일반 스캐빈저의 배율(0.5)로 계산했습니다. 공식 공지는 산탄총과 수류탄도 함께 권합니다.",
   '이 부위의 필요 횟수는 계산하지 않습니다.': '부위 표는 체력 1,500, 전술 설명은 750으로 충돌합니다. 해당 부위의 필요 횟수는 자료 확인 전 보류합니다.',
   '착륙한 제조 시설과 구분되는 증원 수송선입니다. 보호막 제거 뒤의 횟수입니다.': '착륙한 제조 시설과 구분되는 증원 수송선입니다. 보호막 제거 뒤의 횟수이며, 선체 한 구역 파괴 뒤 같은 부위의 추가 피해 조건은 추정하지 않습니다.',
+  // Particle fix (user request 2026-12-18).
+  '방패 체력이 무한으로 표시되어': '방패 체력이 무한로 표시되어',
+  // Game spacing of weapon class names (user request 2026-12-18).
+  '체력·내구도·폭발저항 수치가 없고 투척 무기만 적용되는 특수 처치 기믹입니다. 일반 지원 무기 횟수 계산에서는 제외합니다.': '체력·내구도·폭발저항 수치가 없고 투척물만 적용되는 특수 처치 기믹입니다. 일반 지원무기 횟수 계산에서는 제외합니다.',
 };
 const legacyText = text => {
   let out = text;
@@ -96,6 +100,11 @@ const LEGACY_SHIELD_NOTES = {
   "방어막이 다시 생기기 전에 선체에 명중해야 합니다.": "보호막 용량 2,500. 보호막 제거에 쓴 공격은 제외합니다. 방어막이 다시 생기기 전에 선체에 명중해야 합니다.",
   "보호막은 강한 한 발도 흡수하고 다시 생성될 수 있습니다.": "보호막은 강한 한 발도 흡수하고 다시 생성될 수 있습니다. 보호막 제거에 쓴 탄수는 아래 계산에서 제외합니다."
 };
+// Parts whose hold the user lifted with a game value (2026-12-18: the Leviathan's lower turrets pass 0 to main, the
+// game giving each turret its own health): the legacy results are replayed on the fields they had then.
+const LEGACY_PART_FIELDS = {
+  'leviathan/turret': { toMain: null, overflowCap: null, unknownReason: '본체 피해 전달 비율이 자료 미확인이라 이 부위의 최종 횟수는 계산 보류합니다.' },
+};
 function legacyEnemy(enemy) {
   // Deliberate change (user decision 2026-11-30): a broken part that stays (staysWhenBroken: the Harvester's eye, the
   // Vox Engine's sarcophagus...) keeps passing the damage of shots into the same spot to main; the legacy engine
@@ -107,6 +116,9 @@ function legacyEnemy(enemy) {
   // The Veracitor's and the Gatekeeper's shield lost its note (user request 2026-12-07).
   const legacyNote = LEGACY_SHIELD_NOTES[enemy.shield?.note] ?? (['veracitor', 'gatekeeper'].includes(enemy.id) ? "조종석 보호막 체력 1,300·장갑 2. 조종사 공격은 보호막 제거 뒤 기준이며 제거 공격은 제외합니다. 몸통·다리처럼 보호막 밖 부위는 이 확인 없이 계산합니다." : undefined);
   if (legacyNote) enemy = { ...enemy, shield: { ...enemy.shield, note: legacyNote } };
+  if (enemy.parts.some(part => LEGACY_PART_FIELDS[`${enemy.id}/${part.id}`])) {
+    enemy = { ...enemy, parts: enemy.parts.map(part => ({ ...part, ...LEGACY_PART_FIELDS[`${enemy.id}/${part.id}`] })) };
+  }
   if (!enemy.anatomyLegacy) return enemy;
   const copy = structuredClone(enemy);
   for (const [path, value] of Object.entries(enemy.anatomyLegacy)) {
@@ -273,9 +285,15 @@ for (const expected of golden.demolition) {
   const structure = legacyStructure(structures.find(item => item.id === expected.structure));
   const profile = legacyProfiles[expected.weapon];
   const mode = profile.modes.find(item => item.id === expected.mode);
-  const result = solveDemolition(structure, profile, mode, expected.options);
+  // anyCount: the fixture predates the 'practically impossible' line (user decision 2026-12-22).
+  const result = solveDemolition(structure, profile, mode, { ...expected.options, anyCount: true });
   // A structure the stratagem is known not to destroy (profile.notOn, user decision 2026-11-20) departs from the
   // legacy numbers on purpose: it must come out blocked for that reason.
+  // A structure the attack does not reach (profile.cannotReach, user decision 2026-12-22) departs the same way.
+  if (profile.cannotReach?.includes(expected.structure)) {
+    assert.deepEqual([result.outcome, result.reason], ['impractical', 'cannot-reach'], `${expected.structure} × ${expected.weapon}: out of its reach`);
+    continue;
+  }
   if (profile.notOn?.includes(expected.structure)) {
     assert.deepEqual([result.outcome, result.reason], ['blocked', 'blocked-known'], `${expected.structure} × ${expected.weapon}: known exception`);
     continue;
@@ -302,8 +320,11 @@ const legacyStructures = structures.filter(item => legacyStructureIds.has(item.i
 assert.equal(legacyStructures.length, 18, 'legacy structure list size');
 // The known exceptions (profile.notOn) turn the legacy result for that pair into 'cannot'.
 const knownNot = (weapon, structure) => legacyProfiles[weapon]?.notOn?.includes(structure);
+// The structures an attack does not reach (profile.cannotReach) turn it into 'practically impossible', off the list.
+const outOfReach = (weapon, structure) => legacyProfiles[weapon]?.cannotReach?.includes(structure);
 for (const expected of golden.selections) {
-  const options = { shieldCleared: expected.shieldCleared, jammerDisabled: false };
+  // anyCount: the fixture predates the 'practically impossible' line (user decision 2026-12-22).
+  const options = { shieldCleared: expected.shieldCleared, jammerDisabled: false, anyCount: true };
   const structure = legacyStructure(structures.find(item => item.id === expected.structure));
   const label = `${expected.structure} × ${expected.weapon}/${expected.mode}`;
   if (expected.view === 'empty') {
@@ -312,12 +333,18 @@ for (const expected of golden.selections) {
     // The new catalogue lists stratagems in plain category order, so compare as sets.
     const overview = structureOverview(structure, legacyCatalogue, legacyProfiles, options);
     const byId = (a, b) => a[0].localeCompare(b[0]);
-    const dropped = expected.entries.filter(entry => knownNot(entry[0], expected.structure));
+    const dropped = expected.entries.filter(entry => knownNot(entry[0], expected.structure) || outOfReach(entry[0], expected.structure));
     const counts = [...expected.counts];
-    for (const entry of dropped) { counts[entry[1] === 'conditional' ? 1 : 0]--; counts[3]++; }
+    for (const entry of dropped) { counts[entry[1] === 'conditional' ? 1 : 0]--; if (!outOfReach(entry[0], expected.structure)) counts[3]++; }
     // Stratagems with no attack profile are no longer counted as unverified (user request 2026-11-27).
     counts[2] -= legacyCatalogue.filter(item => !legacyProfiles[item.id]).length;
-    assert.deepEqual(overview.entries.map(entry => [entry.weapon.id, entry.outcome, entry.attacks.map(attack => attack.mode.id)]).sort(byId), expected.entries.filter(entry => !dropped.includes(entry)).sort(byId), label);
+    // The best mode now leads an entry and names its group (user decision 2026-12-22): the fixture's view is the modes in
+    // their own order, grouped by the first that is not conditional.
+    const asBefore = entry => {
+      const attacks = [...entry.attacks].sort((a, b) => entry.profile.modes.indexOf(a.mode) - entry.profile.modes.indexOf(b.mode));
+      return [entry.weapon.id, attacks.find(attack => attack.result.outcome !== 'conditional')?.result.outcome || 'conditional', attacks.map(attack => attack.mode.id)];
+    };
+    assert.deepEqual(overview.entries.map(asBefore).sort(byId), expected.entries.filter(entry => !dropped.includes(entry)).sort(byId), label);
     assert.deepEqual([overview.possible, overview.conditional, overview.unknown, overview.blocked], counts, label);
   } else {
     const profile = legacyProfiles[expected.weapon];
@@ -325,7 +352,7 @@ for (const expected of golden.selections) {
     const targets = expected.structure === 'all' ? legacyStructures : [structure];
     // The structure order changed on purpose (user decision 2026-12-11), so compare as sets.
     const byId = (a, b) => a[0].localeCompare(b[0]);
-    assert.deepEqual(weaponOverview(targets, profile, mode, options).map(row => [row.structure.id, row.outcome]).sort(byId), expected.rows.map(([id, outcome]) => [id, knownNot(expected.weapon, id) ? 'blocked' : outcome]).sort(byId), label);
+    assert.deepEqual(weaponOverview(targets, profile, mode, options).map(row => [row.structure.id, row.outcome]).sort(byId), expected.rows.map(([id, outcome]) => [id, outOfReach(expected.weapon, id) ? 'impractical' : knownNot(expected.weapon, id) ? 'blocked' : outcome]).sort(byId), label);
   }
 }
 

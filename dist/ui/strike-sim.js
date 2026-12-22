@@ -1,5 +1,5 @@
 // Strike simulation on an orbital or Eagle stratagem's detail: a top-down map of where and when the shells or bombs
-// land around the thrown stratagem, played back in time (hd2-modding build PC prototype, user requests 2026-11-28).
+// land around the thrown stratagem, played back in time (after an hd2-modding prototype, user requests 2026-11-28).
 // Inputs: data/strike-sim.js (scripts/build-strike-sim.mjs), from the game data sheets and the game recordings of
 // the hd2-modding repository (db/source/game_sheets/strike_measured.json, strike_sim.json).
 // Rules:

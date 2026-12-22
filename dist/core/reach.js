@@ -79,4 +79,4 @@ export const reachText = ({ why, max }) => why === 'melee' ? L('근접 공격이
 // From this angle on the shot is lobbed rather than aimed straight.
 const LOB = 5;
 /** 'about 12° up' for a shot that has to be lobbed, else ''. */
-export const lobText = reach => reach.ok && reach.angle >= LOB ? L(`약 ${Math.round(reach.angle)}° 위로 겨눔`, `Aim about ${Math.round(reach.angle)}° up`) : '';
+export const lobText = reach => reach.ok && reach.angle >= LOB ? L(`약 ${Math.round(reach.angle)}° 위로 조준`, `Aim about ${Math.round(reach.angle)}° up`) : '';

@@ -22,7 +22,7 @@ import { blastFigure, blastCaption } from '../blast.js';
 import { ballisticsBlock } from '../ballistics-view.js';
 import { recoilSimBlock } from '../recoil-sim.js';
 import { modeIcon } from '../mode-icons.js';
-import { detailColumns, detailDisclosure, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
+import { detailColumns, detailDisclosure, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, compareHead, compareDiffToggle, renderCompareTray, afterSheetClose, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { warbondChip } from '../warbond-chip.js';
 import { bindTips, tipLabel, heatSwapCaption, coolLabel } from '../tips.js';
 import { GROUPS, groupOf, typeName, weaponById, displayName, orderTypes, oneHanded, holeTier, HOLE_OUTER, HOLE_INNER, HOLE_CONDITIONS } from '../gear-shared.js';
@@ -46,7 +46,8 @@ const SORTS = [
 ];
 
 let root, ctx;
-const state = { tab: 'browse', cat: 'primary', type: '', hand: false, hole: false, q: '', sort: '', detail: null, variant: '', expanded: false };
+const state = { tab: 'browse', cat: 'primary', type: '', hand: false, hole: false, q: '', sort: '', detail: null, variant: '', expanded: false, compare: new Set() };
+const MAX_COMPARE = 4;
 const HOLE = {
   outer: [L('굴 파괴', 'Closes bug holes'), L(`철거력 ${HOLE_OUTER} 이상이라 굴 밖에 맞혀도 버그 구멍이 닫힙니다.`, `Demolition force ${HOLE_OUTER}+: closes a bug hole even hitting outside it.`)],
   inner: [L('굴 안쪽 파괴', 'Bug holes from inside'), L(`폭발 철거력 ${HOLE_INNER} 이상이라 굴 안쪽에 넣어 터뜨려야 버그 구멍이 닫힙니다.`, `Blast demolition force ${HOLE_INNER}+: closes a bug hole when it explodes inside.`)],
@@ -336,6 +337,15 @@ function detailRows(w) {
   const spare = spareText(w), heat = w.heatCapacity?.raw;
   if (w.magazine != null) add(w.fuel ? L('연료', 'Fuel') : L('용량', 'Capacity'), num(w.magazine), w.fuel ? '' : L('발', ''), spare);
   else if (w.spareMags != null && !heat) add(L('예비 탄창', 'Spare magazines'), num(w.spareMags), L('개', ''), L('최대 보유', 'Maximum carried'));
+  // What a supply box gives back, the ammo box's in the caption (wiki infobox, user request 2026-12-21): magazines,
+  // rounds or heat sinks as the weapon counts its spares; one number per ammunition where it has two.
+  if (w.refill?.supply) {
+    const unit = w.spareRounds != null ? L('발', ' rounds') : heat ? L('개', '') : L('탄창', ' mags');
+    const label = text => text === 'Flamethrower' ? L('화염방사기', 'flamethrower') : text;
+    const amount = parts => parts.length === 1 ? `${num(parts[0].count)}${unit}` : parts.map(p => `${num(p.count)} (${label(p.label)})`).join(' · ');
+    const one = w.refill.supply.length === 1;
+    add(L('보급 상자', 'Supply box'), one ? num(w.refill.supply[0].count) : amount(w.refill.supply), one ? unit : '', w.refill.ammo ? L(`탄약 상자 ${amount(w.refill.ammo)}`, `Ammo box ${amount(w.refill.ammo)}`) : '');
+  }
   extra('ammo');
   if (heat) {
     // A beam that warms up before it fires (wiki page text, else the game sheet: Scythe 0.25 s, Dagger 0.25 s; user requests 2026-11-26, 2026-12-12).
@@ -405,6 +415,8 @@ function detailRows(w) {
   if (w.throwableCapacity != null) add(L('소지 수', 'Carried'), num(w.throwableCapacity), L('개', ''), w.throwableStart != null ? L(`출격 시 ${w.throwableStart}개`, `${w.throwableStart} at deployment`) : '');
   if (w.fuse != null) add(L('신관', 'Fuse'), num(w.fuse), s, L('던진 뒤 폭발까지', 'From throw to detonation'));
   else if (fuseText(w)) add(L('신관', 'Fuse'), fuseText(w), '', { impact: L('닿는 순간 폭발', 'Explodes on contact'), proximity: L('적이 가까이 오면 폭발', 'Explodes when an enemy comes close'), selectable: L('던지기 전에 시간 선택', 'Pick the timer before throwing') }[w.fuseType] || '');
+  // Whether the fuse can run in the hand before the throw (wiki Infobox Throwable cookable, user request 2026-12-21).
+  if (w.cookable != null) add(L('쿠킹', 'Cooking'), w.cookable ? L('가능', 'Yes') : L('불가', 'No'), '', w.cookable ? L('쥐고 있는 동안에도 신관 시간이 흐름', 'The fuse runs while you hold it') : '');
   if (w.spreadModes?.length) add(L('퍼뜨리기', 'Spread'), w.spreadModes.map(id => ({ narrow: L('좁게', 'Narrow'), wide: L('넓게', 'Wide') })[id] ?? id).join(' / '), '', L('던지기 전에 선택', 'Pick before throwing'));
   // Quick melee (melee.js): every Helldiver's strike, or the bayonet on the weapons that carry one.
   if ((w.category === 'primary' || w.category === 'secondary') && w.type !== 'melee') {
@@ -644,7 +656,7 @@ export function attachmentTable(w, expanded = false) {
     </table></div>`;
   }
   const content = html`${bodyTable}
-    <p class="faint attach-note">${L('+/-와 %는 기본 상태 대비 변화, 탄창 용량과 탄창 수, 재장전 시간은 장착했을 때의 값입니다. 해금은 무기 레벨(누적 경험치는 그 레벨까지 필요한 무기 경험치로 모든 주무기가 같음), 비용은 요청 신청서 기준입니다. 한국어 이름을 확인하지 못한 부착물은 영어 이름으로 표시합니다.', 'Signed numbers and percentages are changes from the base weapon; capacity, magazine counts and reload times are the values with the attachment fitted. Unlock is the weapon level (the XP total to reach it is the same for every primary); cost is in Requisition Slips.')} ${external(`${w.source}#Attachments`, L('위키 부착물 표', 'Wiki attachments table'))}</p>
+    <p class="faint attach-note">${L('+/-와 %는 기본 상태 대비 변화, 탄창 용량과 탄창 수, 재장전 시간은 장착했을 때의 값입니다. 해금은 무기 레벨(누적 경험치는 그 레벨까지 필요한 무기 경험치로 모든 주 무기가 같음), 비용은 요청 신청서 기준입니다. 한국어 이름을 확인하지 못한 부착물은 영어 이름으로 표시합니다.', 'Signed numbers and percentages are changes from the base weapon; capacity, magazine counts and reload times are the values with the attachment fitted. Unlock is the weapon level (the XP total to reach it is the same for every primary); cost is in Requisition Slips.')} ${external(`${w.source}#Attachments`, L('위키 부착물 표', 'Wiki attachments table'))}</p>
   `;
   return detailDisclosure(L('커스터마이징', 'Customization'), content, {
     className: 'gear-block gear-attach-block',
@@ -687,7 +699,8 @@ function apBadge(w) {
   return apOf(w) != null ? badge(`${apText(w)} · ${apBandOf({ ap: apOf(w) })?.name}`, 'accent') : '';
 }
 
-export function weaponDetail(w, { header = null, titleId = 'sheet-title', variant = state.variant, expandable = false, expanded = false } = {}) {
+export function weaponDetail(w, { header = null, titleId = 'sheet-title', variant = state.variant, expandable = false, expanded = false, compare = false } = {}) {
+  const inCompare = state.compare.has(w.id);
   const group = groupOf(w.category);
   const image = weaponImages[w.id];
   const modes = personalProfiles[w.id]?.modes || [];
@@ -731,6 +744,8 @@ export function weaponDetail(w, { header = null, titleId = 'sheet-title', varian
     <div class="links">
       ${w.category !== 'throwable' || w.splash != null ? html`<a class="button primary" href="#/enemy?w=${w.id}">${icon('enemy', 18)} ${L('적 대응 계산', 'Shots to kill')}</a>` : ''}
       <a class="button" href="${raw(loadoutHref({ [slotOf(w)]: w.id }))}">${icon('gear', 18)} ${L('로드아웃에 넣기', 'Add to loadout')}</a>
+      ${compare ? html`<button class="button ghost" type="button" data-compare="${w.id}" aria-pressed="${inCompare}">${icon(inCompare ? 'check' : 'plus', 18)} ${inCompare ? L('비교에서 빼기', 'Remove from comparison') : L('비교에 담기', 'Add to compare')}</button>` : ''}
+      ${compare && state.compare.size >= 2 ? html`<button class="button ghost" type="button" data-compare-open>${icon('compare', 18)} ${L(`나란히 비교 (${state.compare.size})`, `Side by side (${state.compare.size})`)}</button>` : ''}
     </div>
     <div class="sources">
       ${external(w.source, L('위키 항목', 'Wiki page'))}
@@ -742,10 +757,87 @@ export function weaponDetail(w, { header = null, titleId = 'sheet-title', varian
 function openDetail(id, keepScroll = false) {
   const w = weaponById.get(id);
   if (!w) return;
-  openItemSheet(ctx, state, weaponDetail(w, { expandable: true, expanded: state.expanded }), {
+  openItemSheet(ctx, state, weaponDetail(w, { expandable: true, expanded: state.expanded, compare: true }), {
     label: `${T(displayName(w))} ${L('상세', 'details')}`,
     keepScroll,
   });
+}
+
+// --- Comparison (user request 2026-12-22) -------------------------------------------
+// The detail sheet's key stats side by side, each row under its label. A weapon with firing modes shows its first
+// mode, and one shown as a range of states (the Loyalist's charge) its lowest to highest number.
+const rowKey = label => String(label).replace(/<span class="sr-only">[\s\S]*?<\/span>/g, '').replace(/<[^>]+>/g, '').trim();
+function compareRows(w) {
+  const range = stateRange(w);
+  if (range) {
+    const [low, high] = range.map(detailRows);
+    return low.map(row => {
+      const top = high.find(other => rowKey(other.label) === rowKey(row.label));
+      return top && top.text !== row.text ? { ...row, text: `${row.text}~${top.text}`, varies: true } : row;
+    });
+  }
+  const modes = personalProfiles[w.id]?.modes || [];
+  return detailRows((modes.length > 1 && modeView(w, modes[0])) || shownAs(w));
+}
+// Rows where the highest, or the lowest, number is the best one. A row is ranked only when every weapon has a plain
+// number in it, in the same unit.
+const HIGHER = new Set([L('직격 피해', 'Direct damage'), L('펠릿당 피해', 'Damage per pellet'), L('내구 피해', 'Durable damage'), L('폭발 피해', 'Blast damage'), L('관통', 'Penetration'), L('폭발 반경', 'Blast radius'), L('용량', 'Capacity'), L('예비 탄창', 'Spare magazines'), L('연사', 'Fire rate'), L('인체공학형', 'Ergonomics'), L('소지 수', 'Carried'), L('최대 투척 거리', 'Farthest throw')]);
+const LOWER = new Set([L('재장전', 'Reload'), L('흔들림', 'Sway')]);
+export function gearComparison(items) {
+  const columns = items.map(w => new Map(compareRows(w).map(row => [rowKey(row.label), row])));
+  // Every label once, each weapon's own order kept: a new label goes after the one before it in its weapon.
+  const keys = [];
+  for (const column of columns) {
+    let at = -1;
+    for (const key of column.keys()) {
+      const found = keys.indexOf(key);
+      if (found >= 0) at = found; else keys.splice(++at, 0, key);
+    }
+  }
+  const number = cell => (cell && !cell.varies && /^(AP )?[\d,]+(\.\d+)?$/.test(String(cell.text)) ? Number(String(cell.text).replace(/^AP |,/g, '')) : null);
+  const statRow = key => {
+    const cells = columns.map(column => column.get(key));
+    const values = cells.map(number), units = new Set(cells.filter(Boolean).map(cell => String(cell.unit ?? '')));
+    const how = HIGHER.has(key) ? 'max' : LOWER.has(key) ? 'min' : null;
+    const top = how && values.every(value => value != null) && units.size === 1 && new Set(values).size > 1 ? Math[how](...values) : null;
+    // A caption every weapon shares ('rounds per minute') says nothing in a comparison and is left out.
+    const shared = cells.length > 1 && cells.every(Boolean) && new Set(cells.map(cell => String(cell.caption ?? ''))).size === 1;
+    return html`<tr><th scope="row">${cells.find(Boolean).label}</th>${cells.map((cell, i) => !cell ? html`<td><span class="faint">—</span></td>`
+      : html`<td class="${top != null && values[i] === top ? 'best' : ''}">${cell.text}${cell.unit || ''}${cell.caption && !shared ? html`<small>${cell.caption}</small>` : ''}</td>`)}</tr>`;
+  };
+  const textRow = (label, pick) => html`<tr><th scope="row">${label}</th>${items.map(w => html`<td>${pick(w) || html`<span class="faint">—</span>`}</td>`)}</tr>`;
+  const modesOf = w => personalProfiles[w.id]?.modes || [];
+  return html`<div class="sheet-top"><span>${L('나란히 비교', 'Side by side')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
+  <div class="sheet-content">
+    <h2 id="sheet-title" style="font-size:22px">${items.map(w => T(displayName(w))).join(' vs ')}</h2>
+    ${compareDiffToggle()}
+    <div class="compare-scroll" role="region" aria-label="${L('비교표', 'Comparison table')}" tabindex="0"><table class="compare-table side" style="--cols:${items.length}">
+      ${compareHead(items, { art: w => weaponArt(w, 'gear-art compare-art'), name: displayName, sub: w => `${T(groupOf(w.category).name)} · ${T(typeName(w.type))}` })}
+      <tbody>
+        ${keys.map(statRow)}
+        ${items.some(w => modesOf(w).length > 1) ? textRow(modeTitle(items.find(w => modesOf(w).length > 1)), w => modesOf(w).length > 1 ? html`${modesOf(w).map(mode => T(mode.name)).join(' · ')}<small>${L(`위 수치는 ${T(modesOf(w)[0].name)} 기준`, `The numbers above are for ${T(modesOf(w)[0].name)}`)}</small>` : '') : ''}
+        ${textRow(L('특성', 'Traits'), w => chipRow(traitChips(w)).length ? html`<div class="chips">${chipRow(traitChips(w))}</div>` : '')}
+      </tbody>
+    </table></div>
+    <p class="faint" style="font-size:12.5px">${L('한 줄의 수치를 모두 같은 기준으로 비교할 수 있을 때만 가장 좋은 값을 노란색으로 표시합니다. 재장전과 흔들림은 낮은 쪽, 피해·관통·탄약·연사는 높은 쪽입니다.', 'Yellow marks the best value only when the values in a row are directly comparable: the lowest reload and sway, or the highest damage, penetration, ammo and fire rate.')}</p>
+  </div>`;
+}
+const renderTray = () => renderCompareTray($('#gear-tray', root), [...state.compare].map(id => T(displayName(weaponById.get(id)))), MAX_COMPARE);
+function openCompare() {
+  const items = [...state.compare].map(id => weaponById.get(id));
+  if (items.length < 2) return;
+  ctx.openSheet(gearComparison(items), { wide: true, transient: true, label: L('장비 비교', 'Gear comparison') });
+}
+function toggleCompare(id) {
+  if (state.compare.has(id)) state.compare.delete(id);
+  else if (state.compare.size >= MAX_COMPARE) { ctx.toast(L(`비교는 최대 ${MAX_COMPARE}개까지입니다. 하나를 빼 주세요.`, `You can compare up to ${MAX_COMPARE}. Remove one first.`)); return; }
+  else state.compare.add(id);
+  renderTray();
+  if (state.detail === id) openDetail(id, true);
+}
+function removeFromCompare(id) {
+  toggleCompare(id);
+  if (state.compare.size >= 2) openCompare(); else ctx.closeSheet();
 }
 
 // --- Loadout -----------------------------------------------------------------------
@@ -912,13 +1004,15 @@ const LEDES = {
 const tabFailed = (tab, text) => error => {
   console.error(error);
   if (state.tab !== tab || document.body.dataset.view !== 'gear') return;
+  setTally('');
   ctx.toast(text);
   render($(`#gear-${tab}`, root), html`<p class="faint" style="padding:24px 0">${L('불러오지 못했습니다. 연결을 확인한 뒤 탭을 다시 눌러 주세요.', 'This could not be loaded. Check your connection and pick the tab again.')}</p>`);
 };
 function showTab() {
   for (const button of $$('[data-tab-pick]', root)) button.setAttribute('aria-pressed', String(button.dataset.tabPick === state.tab));
   $('#gear-lede', root).textContent = LEDES[state.tab];
-  setTally(state.tab === 'browse' ? L(`무기 ${personalWeapons.length}종`, `${personalWeapons.length} weapons`) : '');
+  // Armor and boosters fill in their count once loaded; the badge keeps its row until then (2026-12-22).
+  setTally(state.tab === 'browse' ? L(`무기 ${personalWeapons.length}종`, `${personalWeapons.length} weapons`) : state.tab === 'loadout' ? '' : '…');
   $('#gear-browse', root).hidden = state.tab !== 'browse';
   $('#gear-loadout', root).hidden = state.tab !== 'loadout';
   $('#gear-armor', root).hidden = state.tab !== 'armor';
@@ -936,7 +1030,7 @@ export function mount(container, context) {
   // A fresh visit has no open detail; leaving through a link skips the close handler that clears it.
   Object.assign(state, { detail: null, variant: '', expanded: false, panelSnapshot: null });
   const count = id => personalWeapons.filter(w => w.category === id).length;
-  LEDES.browse = L('주무기, 보조무기, 투척 무기의 피해와 관통, 탄약 같은 수치를 한눈에 비교해 보세요. 카드를 누르면 자세한 수치와 그 기준이 열립니다.', 'Compare the damage, penetration, ammo and other numbers of primaries, secondaries and throwables at a glance. Open a card for the detailed numbers and what they are based on.');
+  LEDES.browse = L('주 무기, 보조 무기, 투척 무기의 피해와 관통, 탄약 같은 수치를 한눈에 비교해 보세요. 카드를 누르면 자세한 수치와 그 기준이 열립니다.', 'Compare the damage, penetration, ammo and other numbers of primaries, secondaries and throwables at a glance. Open a card for the detailed numbers and what they are based on.');
   render(root, html`<div class="page-head gear-head"><div><div class="eyebrow">Armory</div>
     <h1 class="sr-only">${L('장비', 'Gear')}</h1>
     <div class="gear-tabs" role="group" aria-label="${L('장비 보기', 'Gear views')}"><button type="button" data-tab-pick="browse">${L('장비 둘러보기', 'Browse gear')}</button><button type="button" data-tab-pick="armor">${L('방어구', 'Armor')}</button><button type="button" data-tab-pick="boosters">${L('부스터', 'Boosters')}</button><button type="button" data-tab-pick="loadout">${L('로드아웃 점검', 'Loadout check')}</button></div>
@@ -952,6 +1046,7 @@ export function mount(container, context) {
     </div>
     <div class="arsenal-meta"><span id="gear-count" role="status"></span></div>
     <div id="gear-grid" class="grid gear-grid"></div>
+    <div id="gear-tray" class="tray" hidden></div>
   </div>
   <div id="gear-loadout" hidden></div>
   <div id="gear-armor" hidden></div>
@@ -970,11 +1065,15 @@ export function mount(container, context) {
     else if (target.dataset.hole != null) { state.hole = !state.hole; if (target.classList.contains('is-empty')) { state.type = ''; state.hand = false; } renderBrowse(); syncUrl(); }
     else if (target.dataset.type != null) { state.type = state.type === target.dataset.type ? '' : target.dataset.type; if (target.classList.contains('is-empty')) { state.hand = false; state.hole = false; } renderBrowse(); syncUrl(); }
     else if (target.dataset.open) openItemPanel(ctx, target.dataset.open);
+    else if (target.hasAttribute('data-compare-clear')) { state.compare.clear(); renderTray(); }
+    else if (target.hasAttribute('data-compare-open')) openCompare();
   });
+  renderTray();
   // Mode buttons inside the sheet live outside `root`; register that listener once.
   if (!sheetListener) {
     sheetListener = true;
-    bindItemSheetActions('gear', state, ctx, { onVariant: syncUrl });
+    bindItemSheetActions('gear', state, ctx, { onVariant: syncUrl, onCompare: toggleCompare, onCompareOpen: () => afterSheetClose(openCompare),
+      onCompareRemove: removeFromCompare, onCompareDetail: id => afterSheetClose(() => openItemPanel(ctx, id)) });
   }
 }
 let sheetListener = false;

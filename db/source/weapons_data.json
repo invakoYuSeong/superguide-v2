@@ -14097,12 +14097,6 @@
       "level": 1
      },
      {
-      "type": "projectile",
-      "name": "DI-2_P1",
-      "parent": "DI-2 SHIELD PIERCER",
-      "level": 1
-     },
-     {
       "type": "explosion",
       "name": "DI-2_P_IE",
       "parent": "DI-2_P",
@@ -14127,16 +14121,16 @@
    "retrievedAt": "2026-12-16"
   },
   {
-   "weapon": "DI-2 SHIELD PIERCER",
+   "weapon": "BOM-30 STONE BURNER",
    "revision": 144742,
    "revisionTimestamp": "2026-12-15T15:20:50Z",
    "retrievedAt": "2026-12-16"
   },
   {
-   "weapon": "BOM-30 STONE BURNER",
-   "revision": 144742,
-   "revisionTimestamp": "2026-12-15T15:20:50Z",
-   "retrievedAt": "2026-12-16"
+   "weapon": "DI-2 SHIELD PIERCER",
+   "revision": 144829,
+   "revisionTimestamp": "2026-12-16T02:45:41Z",
+   "retrievedAt": "2026-12-21"
   }
  ]
 }

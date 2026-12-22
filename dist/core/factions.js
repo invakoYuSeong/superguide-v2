@@ -51,7 +51,8 @@ export function recommend(unit, choice, enemy = findEnemy(unit.enemy), engineOpt
   const route = options[0] || (pick && aims.length ? null : matchup.best)
     || (accumulated ? { hits: accumulated.hits, outcome: accumulated.outcome, target: { id: 'accumulated', name: L('덩어리를 차례로 터뜨림', 'Lumps popped in turn') }, stages: [], notes: [], accumulated } : null);
   return {
-    enemy, weaponId, profile, mode, pick, approach, route,
+    // mode: the one the count was solved with, so the card words its assumed hit count as the enemy page does.
+    enemy, weaponId, profile, mode: solved, pick, approach, route,
     alternatives: options.slice(1),
     reference: wikiReference(enemy, weaponId, mode),
     tactic: factionTactics[`${enemy.id}:${choice}`] || null,

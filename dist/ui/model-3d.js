@@ -14,13 +14,23 @@ import { OrbitControls } from '../vendor/three/OrbitControls.js';
 import { loadModel, loadHelldiver, PIXEL_RATIO, disposeScene, shownByDefault } from './blast-3d.js';
 import { L } from '../core/i18n.js';
 import { enemyMasks } from '../data/enemy-masks.js';
+import { attachEffects, depthPass, drawsEffect } from './fx-3d.js';
+// The game's daylight and screen transform, from the HD2 project (user decision 2026-12-15: the site's 3D uses the
+// game's formulas too): the sun, the sky light, the exposure and the colour table (ACES with the day's grading) the 2D
+// renders use (assets/game-look, game_look.py --web). It sets a global (HD2LOOK); without its files the old lights stay.
+// The effect pieces (jet wash, searchlights, a shield) are drawn by the site's own shaders (fx-3d.js): the game's shader
+// code is not carried (user decision 2026-12-16).
+import '../vendor/hd2/game_look.js';
 
 const MODEL = '#a9b1b9'; // a model with no texture
-const GREEN = '#3ddc68'; // a highlighted part, as the wiki's anatomy images mark it
+// A highlighted part, as the wiki's anatomy images mark it; deeper than their #3ddc68 with a faint glow, as that read
+// washed out under the game's light (user request 2026-12-21).
+const GREEN = '#22a24a';
+const GREEN_GLOW = 0.1;
 // Part masks (data/enemy-masks.js, user decision 2026-12-07): an enemy model with one is painted by the picture in its
 // texture space, texel by texel, not by whole triangles (whose edges made the borders jagged). It covers the pieces
 // shown by default with a texture; the flesh under armor, hidden pieces and effect pieces keep their own zone.
-const GREEN_LINEAR = '0.0467, 0.7157, 0.1384'; // GREEN in the shader's linear colour space
+const GREEN_LINEAR = '0.0160, 0.3613, 0.0685'; // GREEN in the shader's linear colour space
 const maskTextures = new Map();
 function maskTexture(src) {
   if (!maskTextures.has(src)) maskTextures.set(src, new THREE.TextureLoader().loadAsync(new URL(`../${src.slice(2)}`, import.meta.url).href).then(tex => {
@@ -57,7 +67,7 @@ function paintByMask(material, mask, lookup, uv1, size) {
         float partLit = smoothstep(0.4, 0.6, partMix);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${GREEN_LINEAR}), partLit);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += vec3(${GREEN_LINEAR}) * 0.25 * partLit;`);
+        totalEmissiveRadiance += vec3(${GREEN_LINEAR}) * ${GREEN_GLOW} * partLit;`);
   };
   material.customProgramCacheKey = () => (uv1 ? 'part-mask-uv1' : 'part-mask');
 }
@@ -85,6 +95,9 @@ const FIX = {
   ...Object.fromEntries(['assembled/cha_lieutenant_assault_jumppack.glb', 'assembled/cha_lieutenant_suppressor_jumppack.glb'].map(file => [file, { hide: ['c_back_weakspot', '효과:hulk_vent'] }])) };
 const EFFECT = /^효과:/; // the HD2 project's effect pieces (a shield bubble, engine glow)
 const ABOVE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02); // keeps what is above the ground
+const asset = path => new URL(`../assets/${path}`, import.meta.url).href;
+const readJson = path => fetch(asset(path)).then(r => (r.ok ? r.json() : null)).catch(() => null);
+let lookPack = null; // the daylight pack, read once, when a first 3D view opens
 
 // The box of a model's points (above the ground only, with `above`: the tunnels below would push the camera far away;
 // shown pieces only, with `shown`: a hidden effect such as the Dropship's searchlight cone would lift it off the ground).
@@ -92,7 +105,8 @@ function boxOf(object, above, shown = false) {
   const box = new THREE.Box3(), v = new THREE.Vector3();
   object.updateMatrixWorld(true);
   object.traverse(o => {
-    const pos = o.isMesh && (!shown || o.visible) && o.geometry.attributes.position;
+    // An effect (a jet wash below a ship) does not count: it would lift a flying ship off its height.
+    const pos = o.isMesh && (!shown || (o.visible && !o.userData.셰이더)) && o.geometry.attributes.position;
     if (!pos) return;
     for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); if (!above || v.y >= 0) box.expandByPoint(v); }
   });
@@ -125,7 +139,8 @@ class Model3d extends Base {
     this.cover = new Set(JSON.parse(this.dataset.cover || '[]'));
     this.glass = new Set(JSON.parse(this.dataset.glass || '[]'));
     this.innerHTML = `<div class="model-3d-head">${files.length > 1 ? `<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${files.map((_, i) => `<button type="button" data-model="${i}" aria-pressed="${i === 0}">${names[i] ?? L(`타입 ${i + 1}`, `Type ${i + 1}`)}</button>`).join('')}</div>` : ''}
-      <span class="caption">${L('좌클릭 드래그로 회전, 우클릭 드래그로 이동, 휠로 확대', 'Left-drag to rotate, right-drag to pan, wheel to zoom')}</span></div>
+      <label class="model-3d-fx" hidden><input type="checkbox" data-fx-active> ${L('행동 효과', 'Action effects')}</label>
+      <span class="caption"><span class="hint-mouse">${L('좌클릭 드래그로 회전, 우클릭 드래그로 이동, 휠로 확대', 'Left-drag to rotate, right-drag to pan, wheel to zoom')}</span><span class="hint-touch">${L('한 손가락으로 끌어 회전, 두 손가락으로 이동·확대', 'One finger to rotate, two fingers to pan and zoom')}</span></span></div>
       <div class="model-3d-host"></div><p class="caption model-3d-note" hidden></p>`;
     const host = this.querySelector('.model-3d-host');
     const renderer = this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -133,16 +148,46 @@ class Model3d extends Base {
     renderer.localClippingEnabled = this.ground;
     host.append(renderer.domElement);
     const scene = this.scene = new THREE.Scene(), camera = this.camera = new THREE.PerspectiveCamera(40, 1, 0.05, 2000);
-    scene.add(new THREE.HemisphereLight('#ffffff', '#3a4048', 1.3));
+    const sky = new THREE.HemisphereLight('#ffffff', '#3a4048', 1.3);
     this.sun = new THREE.DirectionalLight('#ffffff', 1.4);
-    scene.add(this.sun, this.sun.target);
+    scene.add(sky, this.sun, this.sun.target);
     this.controls = new OrbitControls(camera, renderer.domElement);
     // An enemy can be turned to look up from below the ground, at its belly and sacs (user request 2026-12-07); a model cut
     // at the ground (data-ground) stays above it.
     this.controls.enableDamping = false; this.controls.maxPolarAngle = this.ground ? Math.PI * 0.495 : Math.PI;
     // Seen from below the ground the grid would lie between the camera and the enemy: hidden there.
-    this.render = () => { cancelAnimationFrame(this.frame); this.frame = requestAnimationFrame(() => { if (this.grid) this.grid.visible = camera.position.y >= 0; renderer.render(scene, camera); }); };
+    // While an effect shows and the view is on screen, it is drawn every frame: its flow moves with time.
+    this.render = () => {
+      cancelAnimationFrame(this.frame);
+      this.frame = requestAnimationFrame(() => {
+        if (!this.renderer) return;
+        if (this.grid) this.grid.visible = camera.position.y >= 0;
+        this.fxUpdate?.(performance.now() / 1000);
+        // The scene's depth first, for the effects that meet the body (fx-3d.js depthPass).
+        if (this.fxLive) this.depth.render(renderer, scene, camera, [...this.fxMeshes, ...(this.grid ? [this.grid] : [])]);
+        if (this.look) this.look.render(scene, camera); else renderer.render(scene, camera);
+        if (this.fxLive && this.onScreen) this.render();
+      });
+    };
+    this.depth = depthPass();
+    this.onScreen = true;
+    this.inView = new IntersectionObserver(entries => { this.onScreen = entries.some(entry => entry.isIntersecting); if (this.onScreen) this.render(); });
+    this.inView.observe(this);
+    // Every effect (jet wash and its light on the hull, a searchlight, the Warp Ship's beam, a shield) only on request,
+    // off at first (user decision 2026-12-22).
+    this.querySelector('[data-fx-active]').addEventListener('change', e => { this.fxActive = e.target.checked; this.paint(); this.render(); });
     this.controls.addEventListener('change', this.render);
+    // The game's daylight replaces the two lights above once its pack is read.
+    this.packs = (lookPack ??= readJson('game-look/look.json')).then(look => {
+      if (!this.renderer) return;
+      if (look && globalThis.HD2LOOK) {
+        this.look = globalThis.HD2LOOK.create(THREE, renderer, look, file => asset(`game-look/${file}`));
+        scene.remove(sky, this.sun);
+        this.look.install(scene);
+        this.look.ready.then(() => this.render());
+      }
+      this.render();
+    });
     const resize = () => {
       const w = host.clientWidth, h = Math.max(260, Math.min(480, Math.round(w * 0.6)));
       if (!w) return;
@@ -164,14 +209,19 @@ class Model3d extends Base {
     loadModel(new URL(`../assets/${this.folder}/${file}`, import.meta.url).href).then(async gltf => {
       const mask = this.folder === 'enemy-models' ? enemyMasks[file] : null;
       this.mask = mask ? { ...mask, texture: await maskTexture(mask.src).catch(() => null) } : null;
+      await this.packs;
       if (token !== this.token || !this.renderer) return;
       const model = gltf.scene, fix = FIX[file] ?? {};
       this.hiddenZones = new Set(fix.hide ?? []);
       // see: a see-through piece keeps its own colour and opacity (the Gatekeeper's and Veracitor's cockpit shield, shown
       // by default since the user's decision of 2026-12-03, a dark blue glass).
-      model.traverse(o => { if (o.isMesh) { o.userData.zone = o.material.name; o.userData.map = o.material.map ?? null; o.userData.later = !shownByDefault(o);
+      model.traverse(o => { if (o.isMesh) { o.userData.zone = o.material.name; o.userData.map = o.material.map ?? null; o.userData.orm = o.material.aoMap ? { ao: o.material.aoMap, rough: o.material.roughnessMap, metal: o.material.metalnessMap } : null; o.userData.later = !shownByDefault(o);
         o.userData.see = o.material.transparent ? { color: o.material.color.clone(), emissive: o.material.emissive?.clone() ?? new THREE.Color(0), opacity: o.material.opacity } : null; } });
       if (this.model) { this.scene.remove(this.model); disposeScene(this.model); } // the previous model's GPU memory
+      this.fxUpdate = attachEffects(model, this.depth.uniforms);
+      this.fxMeshes = [];
+      model.traverse(o => { if (drawsEffect(o)) this.fxMeshes.push(o); });
+      this.querySelector('.model-3d-fx').hidden = !this.fxMeshes.length;
       this.model = model;
       this.paint();
       if (fix.turn) model.rotation.y = Math.PI * fix.turn;
@@ -200,7 +250,9 @@ class Model3d extends Base {
     }).catch(error => console.warn('3D model', error));
   }
 
-  // The model's materials: its baked colour texture, matte (the baked colour already holds the shading's tint), and the
+  // The model's materials: its baked colour texture, with the occlusion, roughness and metalness pictures the HD2 project
+  // bakes into the model (site_ao.py, 2026-12-17: without them the game's daylight left the models far brighter than its 2D
+  // renders), matte where a model has none (the baked colour already holds the shading's tint), and the
   // part in green. A piece the enemy shows only later (blast-3d.js shownByDefault) stays hidden, except the flesh
   // under armor in its own row (a cover is set): what of it lies in this row's zones or in the armor over them (the
   // flesh a broken plate leaves, painted with the plate's zone: the Charger's side) shows, in green; so does that of
@@ -219,24 +271,35 @@ class Model3d extends Base {
       lookup.needsUpdate = true;
     }
     this.model.traverse(o => {
+      if (o.isLight) o.visible = Boolean(this.fxActive); // the Gunship's engine light on its hull
       if (!o.isMesh) return;
       // An effect piece hidden by default (the Harvester's shield bubble) shows when its row paints it.
-      const name = o.userData.zone, flesh = o.userData.later && ((this.cover.size > 0 && (this.highlight.has(name) || this.cover.has(name))) || (this.glass.size > 0 && this.highlight.has(name)) || (EFFECT.test(name) && this.highlight?.has(name)));
+      const name = o.userData.zone, fxMat = o.userData.fxMat;
+      // An effect piece keeps its shader unless this row paints it, and shows when asked.
+      if (fxMat && !this.highlight?.has(name)) {
+        if (o.material !== fxMat) { o.material.dispose(); o.material = fxMat; }
+        o.visible = Boolean(this.fxActive) && !this.hiddenZones?.has(name);
+        return;
+      }
+      const flesh = o.userData.later && ((this.cover.size > 0 && (this.highlight.has(name) || this.cover.has(name))) || (this.glass.size > 0 && this.highlight.has(name)) || (EFFECT.test(name) && this.highlight?.has(name)));
       const maskUv = mask?.uv === 'uv1' ? 'uv1' : 'uv';
       const map = o.userData.map, masked = Boolean(mask && map && !o.userData.later && o.geometry.attributes[maskUv] && !EFFECT.test(name));
       const on = !masked && (this.highlight?.has(name) || flesh), see = this.highlight && (this.cover.has(name) || this.glass.has(name)) && !flesh;
       // A plain false: three.js draws a piece whose visible is undefined (flesh is, in a view with no highlight).
       o.visible = Boolean(!o.userData.later || flesh) && !this.hiddenZones?.has(name);
       if (on && o.visible) lit++;
-      o.material.dispose();
+      if (o.material !== fxMat) o.material.dispose();
       const own = !on && !see && o.userData.see;
       // A painted effect hidden by default (a shield bubble round the body) is see-through green, so the body inside
       // shows; one always shown (the Hulks' vent grid) is plain green.
       const veil = on && EFFECT.test(name) && o.userData.later;
-      o.material = new THREE.MeshStandardMaterial({ map: on ? null : map, color: on ? GREEN : own ? own.color : map ? '#ffffff' : MODEL, emissive: on ? GREEN : own ? own.emissive : '#000000', emissiveIntensity: on ? 0.25 : own ? 1 : 0,
-        roughness: 0.75, metalness: 0, side: THREE.DoubleSide, clippingPlanes: this.ground ? [ABOVE] : [], transparent: see || !!own || veil, opacity: veil ? 0.3 : see ? 0.25 : own ? own.opacity : 1, depthWrite: !see && !own && !veil });
+      o.material = new THREE.MeshStandardMaterial({ map: on ? null : map, color: on ? GREEN : own ? own.color : map ? '#ffffff' : MODEL, emissive: on ? GREEN : own ? own.emissive : '#000000', emissiveIntensity: on ? GREEN_GLOW : own ? 1 : 0,
+        aoMap: on ? null : o.userData.orm?.ao ?? null, roughnessMap: on ? null : o.userData.orm?.rough ?? null, metalnessMap: on ? null : o.userData.orm?.metal ?? null,
+        roughness: !on && o.userData.orm?.rough ? 1 : 0.75, metalness: !on && o.userData.orm?.metal ? 1 : 0, side: THREE.DoubleSide, clippingPlanes: this.ground ? [ABOVE] : [], transparent: see || !!own || veil, opacity: veil ? 0.3 : see ? 0.25 : own ? own.opacity : 1, depthWrite: !see && !own && !veil });
       if (masked) paintByMask(o.material, mask.texture, lookup, maskUv === 'uv1', mask.size);
     });
+    this.fxLive = false;
+    this.model.traverse(o => { if (o.visible && o.userData.fxMat && o.material === o.userData.fxMat) this.fxLive = true; });
     const note = this.querySelector('.model-3d-note');
     note.hidden = !this.highlight || lit > 0;
     note.textContent = L('이 부위는 모델의 겉면에서 찾지 못했습니다(몸 안쪽에 있거나 모양 자료가 없음).', 'This part has no surface on the model (it lies inside the body or has no shape data).');
@@ -244,10 +307,12 @@ class Model3d extends Base {
 
   disconnectedCallback() {
     this.lookup?.dispose(); this.lookup = null;
-    this.seen?.disconnect(); this.seen = null;
+    this.seen?.disconnect(); this.seen = null; this.inView?.disconnect(); this.inView = null;
+    this.fxLive = false; this.look?.dispose(); this.look = null; this.depth?.dispose(); this.depth = null;
     cancelAnimationFrame(this.frame); this.resizer?.disconnect(); this.controls?.dispose();
     if (this.scene) disposeScene(this.scene);
-    this.renderer?.dispose(); this.renderer?.domElement.remove();
+    // forceContextLoss: the browser keeps about 16 WebGL contexts and drops the oldest, which may still be on screen.
+    this.renderer?.forceContextLoss(); this.renderer?.dispose(); this.renderer?.domElement.remove();
     this.renderer = null; this.built = false;
   }
 }

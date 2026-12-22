@@ -1812,42 +1812,6 @@ export const anatomyRowImages = {
       "retrievedAt": "2026-11-25"
     }
   },
-  "aa-emplacement": {
-    "Main": {
-      "src": "./assets/anatomy/row-aa-emplacement-main.webp",
-      "thumbnail": "./assets/anatomy/row-aa-emplacement-main-thumb.webp",
-      "title": "Anti-Air Emplacement Front.png",
-      "source": "https://helldivers.wiki.gg/wiki/File:Anti-Air_Emplacement_Front.png",
-      "originalUrl": "https://helldivers.wiki.gg/images/Anti-Air_Emplacement_Front.png?d6d260",
-      "renderedUrl": "https://helldivers.wiki.gg/images/thumb/Anti-Air_Emplacement_Front.png/800px-Anti-Air_Emplacement_Front.png?d6d260",
-      "thumbnailUrl": "https://helldivers.wiki.gg/images/thumb/Anti-Air_Emplacement_Front.png/320px-Anti-Air_Emplacement_Front.png?d6d260",
-      "width": 800,
-      "height": 533,
-      "thumbnailWidth": 320,
-      "thumbnailHeight": 213,
-      "sha256": "a1cb6f779f8af754dd60471add41148330f054de8248de5967e5743ebb873b3a",
-      "thumbnailSha256": "a5a432d965fc7dd54d3e1b00ee172a60ad032224565396ab32a6e46091be9674",
-      "retrievedAt": "2026-11-25"
-    }
-  },
-  "mortar-emplacement": {
-    "Main": {
-      "src": "./assets/anatomy/row-mortar-emplacement-main.webp",
-      "thumbnail": "./assets/anatomy/row-mortar-emplacement-main-thumb.webp",
-      "title": "Mortar Emplacement Front.png",
-      "source": "https://helldivers.wiki.gg/wiki/File:Mortar_Emplacement_Front.png",
-      "originalUrl": "https://helldivers.wiki.gg/images/Mortar_Emplacement_Front.png?21cf70",
-      "renderedUrl": "https://helldivers.wiki.gg/images/thumb/Mortar_Emplacement_Front.png/800px-Mortar_Emplacement_Front.png?21cf70",
-      "thumbnailUrl": "https://helldivers.wiki.gg/images/thumb/Mortar_Emplacement_Front.png/320px-Mortar_Emplacement_Front.png?21cf70",
-      "width": 800,
-      "height": 533,
-      "thumbnailWidth": 320,
-      "thumbnailHeight": 213,
-      "sha256": "f08179e4b612a507c80562ff79cc15b2aacfba7c22c00e1da4b3077c0765b0bf",
-      "thumbnailSha256": "ea5dec488d8addd4b974d6bf9f277fb11e18c8aff7fa8658f58d335e0b58b631",
-      "retrievedAt": "2026-11-25"
-    }
-  },
   "gunship": {
     "Main": {
       "src": "./assets/anatomy/row-gunship-main.webp",
@@ -1881,24 +1845,6 @@ export const anatomyRowImages = {
       "thumbnailHeight": 213,
       "sha256": "e0929b8dff33d0d3bd4328b6caa1d2bb39d86839af98a1de86e3b0de5ce09ce1",
       "thumbnailSha256": "8c06b3a2a74bdfef401460cdba47cf0a45ac32b7ec66d7e9b545dec09bb92783",
-      "retrievedAt": "2026-11-25"
-    }
-  },
-  "dropship-base": {
-    "Main": {
-      "src": "./assets/anatomy/row-dropship-base-main.webp",
-      "thumbnail": "./assets/anatomy/row-dropship-base-main-thumb.webp",
-      "title": "Parked Dropship Front.png",
-      "source": "https://helldivers.wiki.gg/wiki/File:Parked_Dropship_Front.png",
-      "originalUrl": "https://helldivers.wiki.gg/images/Parked_Dropship_Front.png?4b77be",
-      "renderedUrl": "https://helldivers.wiki.gg/images/thumb/Parked_Dropship_Front.png/800px-Parked_Dropship_Front.png?4b77be",
-      "thumbnailUrl": "https://helldivers.wiki.gg/images/thumb/Parked_Dropship_Front.png/320px-Parked_Dropship_Front.png?4b77be",
-      "width": 800,
-      "height": 533,
-      "thumbnailWidth": 320,
-      "thumbnailHeight": 213,
-      "sha256": "ce8f9559eb12957ce0301faa60cf0a34fbc7d0e05583608edbf7e64fc33e954c",
-      "thumbnailSha256": "6dc5a2fd55e63d8d0e4e30dd5a3369d21d06507780ab6bc3e97ae84be57a352f",
       "retrievedAt": "2026-11-25"
     }
   },

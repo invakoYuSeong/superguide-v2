@@ -107,7 +107,7 @@ function modifiersTab() {
     <p class="lede-note">${L('행사나 주요 명령 기간에 행성 전체에 붙는 효과입니다. 모든 난이도에 적용됩니다.', 'Effects added to planets during events or Major Orders, on every difficulty.')}</p>
     <ul class="info-list">${eventEffects.map(effectCard)}</ul>
     <h2 class="planet-sub">${L('그 밖의 이벤트 효과', 'Other event effects')}</h2>
-    <p class="lede-note">${L('게임 파일에 들어 있는 이벤트 효과 문장입니다. 행사나 주요 명령에 따라 붙고, 이름과 수치(N)는 그때마다 다릅니다.', 'Event effect sentences found in the game files. They come with events or Major Orders, and the name and amount (N) change each time.')}</p>
+    <p class="lede-note">${L('행사마다 이름과 수치(N)가 달라지는 효과 문장입니다.', 'Effect sentences whose name and amount (N) change with each event.')}</p>
     <ul class="info-list">${eventKinds.map(kind => html`<li class="info-item plain" id="planet-${kind.id}" ${kind.id === state.biome ? 'data-focus' : ''}>
       <div class="info-body">
         <h3>${lang === 'en' ? kind.en : kind.name}</h3>
@@ -166,8 +166,8 @@ function timeTab() {
 }
 
 // The wiki's damage type icons (Damage_*_Icon.svg, Dogo314) for the statuses (user request 2026-11-24); poison has
-// none, so it uses a site-made picture built from the wiki Noxious Strain icon.
-const STATUS_ICONS = { acid: 'damage-acid.svg', bleed: 'damage-bleed.svg', fire: 'damage-fire.svg', gas: 'damage-gas.svg', stun: 'damage-arc.svg', poison: 'status-poison.svg', stagger: 'damage-stagger.svg' };
+// none, so it shows the game HUD's venom drop with a skull, its flat ground cut away (user request 2026-12-21).
+const STATUS_ICONS = { acid: 'damage-acid.svg', bleed: 'damage-bleed.svg', fire: 'damage-fire.svg', gas: 'damage-gas.svg', stun: 'damage-arc.svg', poison: 'status-poison.png', stagger: 'damage-stagger.svg' };
 
 function statusTab() {
   // How a status builds up (user request 2026-11-26): the wiki's weapon pages give each attack a Status Strength, and the
@@ -184,19 +184,18 @@ function statusTab() {
 }
 
 // A hazard's pictures in the side sheet, as on the Demolition tab: one model and one view at a time by tabs. Views:
-// quarter view (45 degrees round, from above), front, side, half side (45 degrees round, eye level); the Lava Pits
-// have only the quarter view, and no view tabs.
-const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), side: L('측면', 'Side'), eye45: L('반측면', 'Three-quarter view'), scene: L('장면', 'Scene') };
+// quarter view (45 degrees round, from above), and the sinkhole's front; a hazard with one view has no view tabs.
+const VIEW_NAMES = { q34: L('쿼터뷰', 'Quarter view'), front: L('정면', 'Front'), scene: L('장면', 'Scene') };
 function openPictures(item) {
   const scenes = hazardScenes[item.id], models = scenes ?? hazardRenders[item.id], name = title(item);
   const views = Object.keys(VIEW_NAMES).filter(view => models.some(([, shots]) => shots.some(shot => shot[0] === view))), first = views[0];
-  ctx.openSheet(html`<div class="sheet-top"><span>${name} · ${L('2D 이미지', '2D images')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
+  ctx.openSheet(html`<div class="sheet-top"><span>${name} · ${L('2D 사진', '2D photos')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
     <div class="sheet-content image-viewer render-gallery"><h2 id="sheet-title" style="font-size:20px">${name}</h2>
       <div class="demo-images-body" data-model="0" data-view="${first}">
         ${models.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${models.map((model, i) => html`<button type="button" data-render-model="${i}" aria-pressed="${i === 0}">${scenes ? L(`장면 ${i + 1}`, `Scene ${i + 1}`) : L(`타입 ${i + 1}`, `Type ${i + 1}`)}</button>`)}</div>` : ''}
         ${views.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('구도', 'View')}">${views.map(view => html`<button type="button" data-render-view="${view}" aria-pressed="${view === first}">${VIEW_NAMES[view]}</button>`)}</div>` : ''}
         ${models.map(([, shots], i) => shots.map(([view, src, width, height]) => html`<figure data-model="${i}" data-view="${view}"${i === 0 && view === first ? '' : raw(' hidden')}><img src="${src}" alt="${name} · ${VIEW_NAMES[view]}" width="${width}" height="${height}" decoding="async"></figure>`))}
-      </div></div>`, { wide: true, label: L(`${name} 2D 이미지`, `${name} 2D images`) });
+      </div></div>`, { wide: true, label: L(`${name} 2D 사진`, `${name} 2D photos`) });
 }
 // The pictures' tabs sit in the side sheet, outside the page: listen there once.
 let sheetTabsBound = false;
