@@ -5,7 +5,7 @@
   {
    "경로": "content/fac_helldivers/vehicles/frv/frv",
    "en": "M-102 GUNNER FRV",
-   "ko": "",
+   "ko": "M-102 포격 FRV",
    "체력칸_질량": 0.0,
    "물리_본체": 3000.0,
    "물리_합": 3000.0,
@@ -24,7 +24,7 @@
   {
    "경로": "content/fac_helldivers/vehicles/frv_supply/frv_supply",
    "en": "M-103 Supply FRV",
-   "ko": "",
+   "ko": "M-103 보급 고속 정찰 차량",
    "체력칸_질량": 0.0,
    "물리_본체": 2500.0,
    "물리_합": 2500.0,
@@ -43,7 +43,7 @@
   {
    "경로": "content/fac_helldivers/vehicles/frv_heavy/frv_flamer",
    "en": "M-104 Incinerator FRV",
-   "ko": "",
+   "ko": "M-104 소각형 고속 정찰 차량",
    "체력칸_질량": 0.0,
    "물리_본체": 7500.0,
    "물리_합": 7500.0,
@@ -62,7 +62,7 @@
   {
    "경로": "content/fac_helldivers/vehicles/tank_storm/tank_storm",
    "en": "TD-110 Maelstrom",
-   "ko": "",
+   "ko": "TD-110 마엘스트롬",
    "체력칸_질량": 0.0,
    "물리_본체": 30000.0,
    "물리_합": 30000.0,
@@ -81,7 +81,7 @@
   {
    "경로": "content/fac_helldivers/vehicles/tank/tank",
    "en": "TD-220 Bastion Mk XVI",
-   "ko": "",
+   "ko": "TD-220 바스티온 Mk XVI",
    "체력칸_질량": 0.0,
    "물리_본체": 30000.0,
    "물리_합": 30000.0,
@@ -100,7 +100,7 @@
   {
    "경로": "content/fac_helldivers/vehicles/combat_walker/combat_walker",
    "en": "EXO-45 Patriot Exosuit",
-   "ko": "",
+   "ko": "EXO-45 애국자 엑소슈트",
    "체력칸_질량": 0.0,
    "물리_본체": null,
    "물리_합": 0.0,
@@ -113,7 +113,7 @@
   {
    "경로": "content/fac_helldivers/vehicles/combat_walker_obsidian/combat_walker_obsidian",
    "en": "EXO-49 Emancipator Exosuit",
-   "ko": "",
+   "ko": "EXO-49 해방자 엑소슈트",
    "체력칸_질량": 0.0,
    "물리_본체": null,
    "물리_합": 0.0,
@@ -126,7 +126,7 @@
   {
    "경로": "content/fac_helldivers/vehicles/combat_walker_lumberer/combat_walker_lumberer",
    "en": "EXO-51 Lumberer Exosuit",
-   "ko": "",
+   "ko": "EXO-51 벌목꾼 엑소슈트",
    "체력칸_질량": 0.0,
    "물리_본체": null,
    "물리_합": 0.0,
@@ -139,7 +139,7 @@
   {
    "경로": "content/fac_helldivers/vehicles/combat_walker_breacher/combat_walker_breacher",
    "en": "EXO-55 Breakthrough Exosuit",
-   "ko": "",
+   "ko": "EXO-55 돌파구 엑소슈트",
    "체력칸_질량": 0.0,
    "물리_본체": null,
    "물리_합": 0.0,
