@@ -129,7 +129,7 @@ RENDERS = {
     "leviathan": "조립/illuminate_war_machine_q34",
     # The game 8.0.0 enemies the wiki has no portrait of yet (2026-12-09).
     "cyborg-hound": "적/cha_cyborg_dog_q34",
-    "autonomous-strafer": "적/cyborg_fighter_off_q34",  # its jets end in a stray red bit behind the wing from here
+    "autonomous-strafer": "적/cyborg_fighter_q34",  # its jets on (the red bit behind the wing is its lower nozzle's flame)
 }
 
 # The enemy page's large view (user request 2026-12-03): each enemy's render from four sides, as 512 px WebP in
@@ -141,10 +141,10 @@ GALLERY_MAX = 1024
 ORIGINALS = "자원/작업/render2d"
 GALLERY_QUALITY = 80
 GALLERY = {
-    # Its jets in the views that show them whole (the portrait's render has them off).
+    # Its jets in every view, from below at eye level too.
     "autonomous-strafer": {
         "front": "적/cyborg_fighter_front",
-        "q34": "적/cyborg_fighter_off_q34",
+        "q34": "적/cyborg_fighter_q34",
         "side": "적/cyborg_fighter_side",
         "eye45": "적/cyborg_fighter_eye45",
         "low_eye": "적/cyborg_fighter_low_eye",
@@ -243,7 +243,7 @@ def render_file(render):
 # portrait's where set in MODEL_1 (the Watcher searching, its blue cone on; its portrait stays), and the further models
 # in MORE_MODELS (the Stalker cloaked, the Watcher having spotted you, the Agitator and the Crusher with their helmets
 # broken, the Overseer with its shield up, the Harvester shielded, the Veracitor and the Gatekeeper without their
-# shields (lights on: the 2048 px originals' _default renders), the Wretch standing).
+# shields (lights on, only the shield off: the 2048 px originals' _noshield renders, 2026-12-22), the Wretch standing).
 # The flying Warp Ship shows only its shielded, all-effects render (user request 2026-12-21: no plain model).
 MODEL_1 = {"watcher": "적/cha_observer_active_q34", "warp-ship": "적/illuminate_dropship_active_q34"}
 MORE_MODELS = {
@@ -255,8 +255,8 @@ MORE_MODELS = {
     "overseer": ["조립/cha_illuminate_guy_staff_shield_staff_active_q34"],
     # The assembled model as its first one, so both share one render (user request 2026-12-21: their sheen differed).
     "harvester": ["조립/cha_tripod_active_q34"],
-    "veracitor": ["적/cha_exomech_melee_default_q34"],
-    "gatekeeper": ["조립/cha_exomech_ranged_default_q34"],
+    "veracitor": ["적/cha_exomech_melee_noshield_q34"],
+    "gatekeeper": ["조립/cha_exomech_ranged_noshield_q34"],
     "wretch": ["적/cha_bodyhorror_bladed_q34"],  # standing, its picture before the low pose
     # Attacking, its tentacles in the ground (user request 2026-12-07): GROUND_CUT hides them below the ground.
     "impaler": ["적_자세/cha_impaler__attack_q34"],

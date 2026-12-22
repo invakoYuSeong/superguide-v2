@@ -175,7 +175,9 @@ ORIGINAL_OF = {"cyborg_strategem_blocker_base": "cyborg_strategem_blocker_base_d
                **{name: f"{name}_default" for name in ["bug_fog_generator", "bug_spawner_small_01", "bug_spawner_medium_01",
                                                       "bug_spawner_large_01", "colony_bug_spawner_01",
                                                       # The landed Warp Ship's legs lit: its plain original is the older render.
-                                                      "il_encounter_ship_landed"]}}
+                                                      "il_encounter_ship_landed",
+                                                      # Their burrow's orange glow and smoke (2026-12-22).
+                                                      "bug_tac_stalkerlair_01", "bug_tac_stalkerlair_02", "bug_tac_stalkerlair_03"]}}
 records, thumbs, missing, total = {}, {}, [], 0
 for structure, files in structures.items():
     models = []
