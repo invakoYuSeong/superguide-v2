@@ -189,7 +189,7 @@ const koreanGroups = at => [
       <li>이미 한쪽으로 약 0.57도 넘게 튄 상태에서는 반대쪽 반동이 1/16로 줄어듭니다.</li>
       <li>충전·과열하는 무기는 반동이 최대 2배까지 커집니다.</li>
       <li>장비 상세의 '흔들림'은 여기에 곱하는 무기별 배율입니다.</li></ul>`]]],
-  ['자료', [['sources', '자료 출처', html`<p>이 가이드는 2026년 9월 16일에 처음 작성했고 12월 16일에 마지막으로 갱신했으며, 게임 패치와 실시간으로 연동되지 않습니다. 수치는 함선 강화, 행성 효과, 방어구 효과를 뺀 기본값입니다.</p>
+  ['자료', [['sources', '자료 출처', html`<p>이 가이드는 2026년 9월 16일에 처음 작성했고 12월 22일에 마지막으로 갱신했으며, 게임 패치와 실시간으로 연동되지 않습니다. 수치는 함선 강화, 행성 효과, 방어구 효과를 뺀 기본값입니다.</p>
       <p>아이콘과 부위 이미지는 Helldivers Wiki 기여자들의 작업으로, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ko" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0<span aria-hidden="true"> ↗</span></a> 조건에 따라 webp로 변환하고 크기를 줄여 사용합니다. 각 부위 사진 아래 링크에서 원본 파일과 원작자를 확인할 수 있습니다.</p>
       <p class="sources" style="margin-top:8px">${external(damageSource, '피해 계산 규칙')}${external(COMBAT_PAGE, '전투 규칙')}${external(helldiverArmor.source.page, '방어구 배율표')}${external('https://helldivers.wiki.gg/wiki/Demolition', '철거력')}${external('https://helldivers.wiki.gg/wiki/Stratagems', '스트라타젬 목록')}</p>`]]],
 ];
@@ -265,7 +265,7 @@ const englishGroups = at => [
       <li>Once the weapon has kicked more than about 0.57 degrees to one side, a kick the other way is cut to 1/16.</li>
       <li>Charging or heating weapons can recoil up to twice as hard.</li>
       <li>The Sway figure in gear details is the weapon's own multiplier on top of this.</li></ul>`]]],
-  ['Sources', [['sources', 'Sources', html`<p>This guide was first written on September 16, 2026 and last updated on December 16, and it is not linked to live game patches. Its numbers are base values without ship modules, planetary effects or armor passives.</p>
+  ['Sources', [['sources', 'Sources', html`<p>This guide was first written on September 16, 2026 and last updated on December 22, and it is not linked to live game patches. Its numbers are base values without ship modules, planetary effects or armor passives.</p>
       <p>Icons and part images are the work of Helldivers Wiki contributors, used under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0<span aria-hidden="true"> ↗</span></a> and converted to WebP and resized. The link under each part photo leads to the original file and its author.</p>
       <p class="sources" style="margin-top:8px">${external(damageSource, 'Damage rules')}${external(COMBAT_PAGE, 'Combat rules')}${external(helldiverArmor.source.page, 'Armor rating table')}${external('https://helldivers.wiki.gg/wiki/Demolition', 'Demolition force')}${external('https://helldivers.wiki.gg/wiki/Stratagems', 'Stratagem list')}</p>`]]],
 ];

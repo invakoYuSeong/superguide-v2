@@ -6,7 +6,7 @@
 // dist/data/game-ui-icons.js. The wiki icons (boosters.js, armor-images.js) stay as the record of the wiki files; the
 // gear views show these in their place.
 //
-// Usage: node scripts/tools/import-ui-icons.mjs "C:/HD2/자원/배포"
+// Usage: node scripts/tools/import-ui-icons.mjs "<HD2>/자원/배포"
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

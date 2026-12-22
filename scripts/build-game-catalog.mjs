@@ -21,11 +21,16 @@ const site = [...new Map(modules.flatMap(m => Object.values(m).filter(v => Array
 // A unit named by its hash alone matches whatever case the catalog writes it in (the game 8.0.0 enemies: 0x6914D7705E2E23C5).
 const hashKey = path => (/^0x[0-9a-f]+$/i.test(path ?? '') ? path.toLowerCase() : path);
 const unitOf = gameUnitFinder(sheet), hfByPath = new Map(hf.적.map(e => [hashKey(e.엔티티), e.값]));
+// A row still named by its hash after the enemy sheet gave the unit its path name (2026-12-15: the Cyborg Hound and the
+// Autonomous Strafer) is found by its Korean name, when only one row has it.
+const hfByName = new Map(), named = hf.적.filter(e => e.ko);
+for (const e of named) if (named.filter(o => o.ko === e.ko).length === 1) hfByName.set(e.ko, e.값);
+const valuesOf = unit => hfByPath.get(hashKey(unit?.경로)) ?? (unit?.ko ? hfByName.get(unit.ko) : undefined);
 const num = v => (Number.isFinite(v) ? v : undefined);
 
 const enemies = {}, unpaired = [];
 for (const s of site) {
-  const v = hfByPath.get(hashKey(unitOf(s)?.경로));
+  const v = valuesOf(unitOf(s));
   if (!v) { unpaired.push(s.id); continue; }
   const min = num(v['status::fire.min_buildup']), sure = num(v['status::fire.sure_buildup']);
   const entry = {

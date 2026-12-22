@@ -1,0 +1,1138 @@
+{
+ "설명": "도구/demolition_models.py models 가 만듦(직접 고치지 않음). 형식은 같은 폴더 README.md",
+ "사이트_id": "infested-tower-74m",
+ "사이트_이름": "인스페티드 타워",
+ "사이트_철거력": 50,
+ "짝": "맞음",
+ "메모": "레벨 배치 변형(꼭대기 74m, LAYOUT 근거)",
+ "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_base",
+ "unit_해시": "0x1471eccf96d5bd73",
+ "철거_등급": 5,
+ "철거력": 50,
+ "glb": "city_bug_spawner_shrieker_74m.glb",
+ "glb_바이트": 623500,
+ "삼각형": 19999,
+ "원본_보이는_삼각형": 285603,
+ "크기_m": {
+  "x": [
+   -35.85,
+   34.0
+  ],
+  "y": [
+   -0.99,
+   97.9
+  ],
+  "z": [
+   -18.16,
+   23.09
+  ]
+ },
+ "좌표": "glTF 표준(Y 위, 앞 -Z), m, 레벨 원점, 바인드 자세. 조합_배치 행렬 = 조각 glb 좌표 -> 이 모델 좌표(4x4 row-major)",
+ "조합": [
+  "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_base",
+  "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_middle",
+  "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_top",
+  "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_01",
+  "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_02",
+  "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_03",
+  "content/env_bugs/cities/buildings/28x16_slice_01",
+  "content/env_bugs/cities/buildings/28x16_slice_02",
+  "content/env_bugs/cities/buildings/28x16_slice_03",
+  "content/env_bugs/cities/buildings/28x16_slice_04"
+ ],
+ "조합_배치": [
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_base",
+   "행렬": [
+    0.258819,
+    -0.0,
+    -0.965926,
+    15.445484,
+    0.0,
+    1.0,
+    -0.0,
+    0.007675,
+    0.965926,
+    -0.0,
+    0.258819,
+    -3.473381,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_base",
+   "행렬": [
+    -0.258819,
+    0.0,
+    0.965926,
+    -15.754526,
+    -0.0,
+    1.0,
+    -0.0,
+    0.007668,
+    -0.965926,
+    -0.0,
+    -0.258819,
+    3.699998,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_middle",
+   "행렬": [
+    -0.258819,
+    -0.0,
+    -0.965926,
+    -14.155529,
+    0.0,
+    1.0,
+    -0.0,
+    18.912588,
+    0.965926,
+    -0.0,
+    -0.258819,
+    0.719367,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_middle",
+   "행렬": [
+    0.258819,
+    0.0,
+    0.965926,
+    13.846485,
+    -0.0,
+    1.0,
+    -0.0,
+    19.812595,
+    -0.965926,
+    -0.0,
+    0.258819,
+    4.207247,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_middle",
+   "행렬": [
+    -0.866025,
+    -0.0,
+    -0.5,
+    0.544472,
+    0.0,
+    1.0,
+    -0.0,
+    37.599991,
+    0.5,
+    -0.0,
+    -0.866025,
+    -5.600002,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_middle",
+   "행렬": [
+    0.991445,
+    0.0,
+    0.130526,
+    0.046485,
+    -0.0,
+    1.0,
+    -0.0,
+    39.299997,
+    -0.130526,
+    -0.0,
+    0.991445,
+    13.807247,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_middle",
+   "행렬": [
+    -0.130526,
+    0.0,
+    0.991445,
+    17.83146,
+    -0.0,
+    1.0,
+    -0.0,
+    56.25096,
+    -0.991445,
+    -0.0,
+    -0.130526,
+    -3.731022,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_middle",
+   "행렬": [
+    -0.258819,
+    -0.0,
+    -0.965926,
+    -15.053515,
+    0.0,
+    1.0,
+    -0.0,
+    58.100001,
+    0.965926,
+    -0.0,
+    -0.258819,
+    3.599997,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_top",
+   "행렬": [
+    0.981281,
+    -0.007758,
+    -0.192424,
+    -0.879581,
+    -0.012913,
+    0.994289,
+    -0.105939,
+    73.696994,
+    0.192147,
+    0.106441,
+    0.975577,
+    1.442756,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_01",
+   "행렬": [
+    0.91746,
+    -0.351166,
+    -0.186947,
+    2.925165,
+    0.000234,
+    -0.469443,
+    0.882962,
+    9.847928,
+    -0.397827,
+    -0.810127,
+    -0.430613,
+    8.146746,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_01",
+   "행렬": [
+    -0.982875,
+    0.071774,
+    0.169723,
+    7.931844,
+    -0.176907,
+    -0.625364,
+    -0.760016,
+    12.019024,
+    0.051589,
+    -0.777026,
+    0.627351,
+    -1.078505,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_01",
+   "행렬": [
+    -0.9973,
+    0.070476,
+    0.020643,
+    1.772436,
+    0.039866,
+    0.755629,
+    -0.653786,
+    24.945265,
+    -0.061675,
+    -0.651198,
+    -0.756398,
+    8.5233,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_01",
+   "행렬": [
+    0.03406,
+    0.827998,
+    -0.559696,
+    5.808654,
+    0.108448,
+    0.553652,
+    0.825657,
+    29.263217,
+    0.993518,
+    -0.08882,
+    -0.070937,
+    -1.710362,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_01",
+   "행렬": [
+    -0.575501,
+    -0.713158,
+    0.400255,
+    8.304403,
+    0.020093,
+    -0.501611,
+    -0.86486,
+    35.068002,
+    0.817554,
+    -0.489685,
+    0.303007,
+    4.728216,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_01",
+   "행렬": [
+    0.667294,
+    -0.585174,
+    -0.460749,
+    -8.22253,
+    0.002811,
+    -0.616643,
+    0.787238,
+    44.762409,
+    -0.744789,
+    -0.526615,
+    -0.409837,
+    6.086077,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_01",
+   "행렬": [
+    0.95554,
+    0.106068,
+    -0.275125,
+    1.360068,
+    -0.088827,
+    -0.786168,
+    -0.611596,
+    50.884949,
+    -0.281165,
+    0.608843,
+    -0.741793,
+    7.700729,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_01",
+   "행렬": [
+    -0.153525,
+    -0.103749,
+    -0.860236,
+    6.991271,
+    -0.035499,
+    0.873655,
+    -0.099032,
+    53.94511,
+    0.865742,
+    0.017425,
+    -0.15661,
+    7.660162,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_01",
+   "행렬": [
+    0.132284,
+    0.810597,
+    0.570468,
+    6.326553,
+    -0.933178,
+    0.295884,
+    -0.204039,
+    58.982645,
+    -0.334185,
+    -0.505357,
+    0.795572,
+    -2.634146,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_01",
+   "행렬": [
+    0.268925,
+    -0.669219,
+    -0.692695,
+    8.128662,
+    -0.033681,
+    -0.725283,
+    0.687627,
+    60.110778,
+    -0.962572,
+    -0.161589,
+    -0.217587,
+    4.632313,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_01",
+   "행렬": [
+    -0.072027,
+    0.801453,
+    0.593705,
+    -6.257762,
+    0.961632,
+    -0.102184,
+    0.254604,
+    68.207944,
+    0.26472,
+    0.589263,
+    -0.763343,
+    -6.129338,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_01",
+   "행렬": [
+    0.036398,
+    0.508381,
+    0.860363,
+    11.342542,
+    -0.998686,
+    -0.012568,
+    0.049677,
+    72.170513,
+    0.036068,
+    -0.861041,
+    0.507256,
+    -3.763734,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_02",
+   "행렬": [
+    -0.282719,
+    0.585687,
+    -0.759632,
+    -9.336172,
+    -0.508116,
+    -0.763145,
+    -0.399285,
+    9.382562,
+    -0.813565,
+    0.273096,
+    0.513352,
+    1.222717,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_02",
+   "행렬": [
+    0.023211,
+    0.962107,
+    -0.271683,
+    -8.258955,
+    0.801586,
+    -0.180309,
+    -0.570042,
+    9.571961,
+    -0.597428,
+    -0.204546,
+    -0.775397,
+    7.417524,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_02",
+   "행렬": [
+    0.559423,
+    0.729724,
+    0.393126,
+    -8.689028,
+    0.17451,
+    -0.567343,
+    0.804778,
+    16.101165,
+    0.810303,
+    -0.381607,
+    -0.444729,
+    8.877848,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_02",
+   "행렬": [
+    -0.071343,
+    0.660954,
+    -0.747027,
+    -9.093061,
+    -0.64247,
+    -0.603335,
+    -0.472461,
+    18.821784,
+    -0.762982,
+    0.446236,
+    0.467687,
+    7.23826,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_02",
+   "행렬": [
+    -0.826223,
+    0.419719,
+    0.375754,
+    -8.434046,
+    -0.54497,
+    -0.764459,
+    -0.344399,
+    18.953442,
+    0.142698,
+    -0.489325,
+    0.860348,
+    0.132284,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_02",
+   "행렬": [
+    -0.849286,
+    -0.473855,
+    -0.232752,
+    10.454169,
+    -0.024754,
+    -0.404647,
+    0.914138,
+    18.977199,
+    -0.527352,
+    0.782126,
+    0.331932,
+    -1.437677,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_02",
+   "행렬": [
+    0.484856,
+    -0.102113,
+    0.868613,
+    -11.600294,
+    0.864042,
+    0.209736,
+    -0.457648,
+    23.364012,
+    -0.135448,
+    0.972411,
+    0.189922,
+    -6.85733,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_02",
+   "행렬": [
+    0.367694,
+    0.151252,
+    -0.917564,
+    7.064774,
+    -0.54497,
+    -0.764459,
+    -0.344399,
+    25.114176,
+    -0.753531,
+    0.626678,
+    -0.198659,
+    -2.554691,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_02",
+   "행렬": [
+    -0.309867,
+    0.116808,
+    0.943578,
+    -4.192197,
+    0.053417,
+    -0.988718,
+    0.139938,
+    28.283628,
+    0.949278,
+    0.093765,
+    0.300131,
+    8.677467,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_02",
+   "행렬": [
+    0.774246,
+    -0.367442,
+    -0.515295,
+    6.322067,
+    -0.620254,
+    -0.602393,
+    -0.502401,
+    34.440343,
+    -0.125807,
+    0.708597,
+    -0.694308,
+    -3.671615,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_02",
+   "행렬": [
+    -0.537042,
+    0.259133,
+    0.802768,
+    3.19225,
+    -0.831741,
+    -0.32138,
+    -0.452684,
+    35.043747,
+    0.140688,
+    -0.910805,
+    0.388126,
+    10.879755,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_02",
+   "행렬": [
+    0.152177,
+    0.9857,
+    0.072372,
+    12.153868,
+    0.849014,
+    -0.092885,
+    -0.520141,
+    37.573436,
+    -0.505981,
+    0.140599,
+    -0.851008,
+    -3.711384,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_02",
+   "행렬": [
+    0.61728,
+    0.783939,
+    -0.066367,
+    -8.283882,
+    0.01052,
+    0.076124,
+    0.997043,
+    37.770032,
+    0.786673,
+    -0.616153,
+    0.038743,
+    4.166089,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_02",
+   "행렬": [
+    0.773311,
+    -0.609543,
+    -0.174492,
+    9.757191,
+    -0.623042,
+    -0.679559,
+    -0.387321,
+    47.408771,
+    0.117511,
+    0.408235,
+    -0.905282,
+    0.855858,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_02",
+   "행렬": [
+    0.815134,
+    -0.579258,
+    -0.004077,
+    -0.257589,
+    -0.54497,
+    -0.764459,
+    -0.344399,
+    57.591945,
+    0.196379,
+    0.282953,
+    -0.938815,
+    8.72048,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_02",
+   "행렬": [
+    0.116899,
+    -0.476017,
+    0.871632,
+    -5.571041,
+    -0.54497,
+    -0.764459,
+    -0.344399,
+    60.398513,
+    0.830266,
+    -0.434753,
+    -0.348779,
+    8.538677,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_02",
+   "행렬": [
+    -0.358579,
+    -0.901883,
+    -0.240888,
+    13.412912,
+    0.854723,
+    -0.213449,
+    -0.473167,
+    63.383124,
+    0.375324,
+    -0.37556,
+    0.8474,
+    -2.041352,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_02",
+   "행렬": [
+    0.868268,
+    -0.484893,
+    -0.104824,
+    -1.034885,
+    0.037408,
+    -0.146702,
+    0.988473,
+    66.806395,
+    -0.494682,
+    -0.862181,
+    -0.109238,
+    9.723524,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_02",
+   "행렬": [
+    -0.99485,
+    0.095269,
+    0.034583,
+    -10.673712,
+    -0.062475,
+    -0.30776,
+    -0.949411,
+    87.441513,
+    -0.079806,
+    -0.946682,
+    0.312127,
+    11.611562,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_03",
+   "행렬": [
+    0.050401,
+    0.89084,
+    -0.451513,
+    8.28101,
+    -0.696593,
+    0.355324,
+    0.623299,
+    43.473526,
+    0.715693,
+    0.283106,
+    0.638462,
+    3.472232,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/assets/gameplay/city_bug_spawner_shrieker/city_bug_spawner_shrieker_bulb_03",
+   "행렬": [
+    -0.63909,
+    -0.476092,
+    -0.604071,
+    -7.267074,
+    -0.115307,
+    0.835823,
+    -0.536753,
+    53.965945,
+    0.76044,
+    -0.27338,
+    -0.589063,
+    0.196743,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/cities/buildings/28x16_slice_01",
+   "행렬": [
+    1.0,
+    0.0,
+    0.0,
+    3.034241,
+    0.0,
+    1.0,
+    0.0,
+    0.007679,
+    0.0,
+    0.0,
+    1.0,
+    2.591545,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/cities/buildings/28x16_slice_02",
+   "행렬": [
+    1.0,
+    0.0,
+    0.0,
+    3.034241,
+    0.0,
+    1.0,
+    0.0,
+    0.007683,
+    0.0,
+    0.0,
+    1.0,
+    2.591545,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/cities/buildings/28x16_slice_03",
+   "행렬": [
+    1.0,
+    0.0,
+    0.0,
+    3.034241,
+    0.0,
+    1.0,
+    0.0,
+    0.007679,
+    0.0,
+    0.0,
+    1.0,
+    2.591545,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/cities/buildings/28x16_slice_03",
+   "행렬": [
+    1.0,
+    0.0,
+    0.0,
+    3.034241,
+    0.0,
+    1.0,
+    0.0,
+    16.000001,
+    0.0,
+    0.0,
+    1.0,
+    2.591544,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/cities/buildings/28x16_slice_03",
+   "행렬": [
+    1.0,
+    0.0,
+    0.0,
+    3.034241,
+    0.0,
+    1.0,
+    0.0,
+    31.999997,
+    0.0,
+    0.0,
+    1.0,
+    2.591543,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "unit": "content/env_bugs/cities/buildings/28x16_slice_04",
+   "행렬": [
+    1.0,
+    0.0,
+    0.0,
+    3.034241,
+    0.0,
+    1.0,
+    0.0,
+    31.999993,
+    0.0,
+    0.0,
+    1.0,
+    2.591543,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  }
+ ],
+ "배치_근거": {
+  "레벨": "0x0c28b9772974d4d6",
+  "기준_unit_uuid": null,
+  "고른_법": "레벨 원점",
+  "조각_수": {
+   "city_bug_spawner_shrieker_base": 2,
+   "city_bug_spawner_shrieker_middle": 6,
+   "city_bug_spawner_shrieker_top": 1,
+   "city_bug_spawner_shrieker_bulb_01": 12,
+   "city_bug_spawner_shrieker_bulb_02": 19,
+   "city_bug_spawner_shrieker_bulb_03": 2,
+   "28x16_slice_01": 1,
+   "28x16_slice_02": 1,
+   "28x16_slice_03": 3,
+   "28x16_slice_04": 1
+  },
+  "출처": "filediver --level-format json(게임 .level 의 unit 위치, 회전 사원수 xyzw, 크기)"
+ },
+ "면_한도": 20000,
+ "색": {
+  "방식": "filediver '정확한 HD2 셰이더' .blend 재질의 Bake_Color(셰이더 템플릿 출력, 없으면 바탕색)를 원본 UV 를 다시 배치한 텍스처에 구움(도구/model_color.py)",
+  "텍스처_px": 1024,
+  "텍스처_형식": "JPEG(glb 안 baseColorTexture, 모든 재질이 한 장을 같이 씀)",
+  "빠지는_것": "광택, 금속감, 투명 구멍 무늬(격자 등), 실시간 데칼(발광은 '발광' 칸)",
+  "고화질_원본": {
+   "경로": "자원/작업/glb/철거/city_bug_spawner_shrieker_74m.glb",
+   "바이트": 18254524,
+   "삼각형": 285594,
+   "텍스처_px": 4096,
+   "git": "밖(저장소에 안 넣음)"
+  },
+  "맞춤_확인": {
+   "자세": "바인드",
+   "원본_상자": [
+    [
+     -35.9,
+     -23.089,
+     -0.994
+    ],
+    [
+     34.005,
+     18.162,
+     99.097
+    ]
+   ],
+   "대상_상자": [
+    [
+     -35.847,
+     -23.089,
+     -0.994
+    ],
+    [
+     34.005,
+     18.162,
+     97.9
+    ]
+   ],
+   "상자_차이_m": 1.198
+  }
+ },
+ "발광": {
+  "방식": "원본 .blend 발광(템플릿 Bake_Emissive, filediver Principled 발광, 게임 머티리얼 변수)을 따로 구워 glb emissiveTexture 로(도구/model_glow.py)",
+  "glTF": "emissiveTexture(JPEG, baseColor 와 같은 UV, 모든 재질 같이 씀) x emissiveFactor 1 x KHR_materials_emissive_strength 2",
+  "대응_규칙": "그림 값 = 게임 발광 선형 색 / (최대 채널 + 2): 색상 그대로, 밝기는 넘침 없이 눌러 담음(사이트용, 게임 값이 아님)",
+  "블룸": "glb 에 없음. 빛 번짐은 사이트 후처리(UnrealBloomPass 등)에서",
+  "그림_px": 1024,
+  "사이트_구움": {
+   "원본_최대_밝기": 0.637,
+   "그림_최대": 0.637,
+   "발광_화소": 24409,
+   "발광_화소_pct": 2.328
+  },
+  "게임_변수_발광": [
+   "m_embryo_01 materials/m_embryo.001(게임 변수 emissive_*_01: 색 [0.659, 0.208, 0.157] x 바탕 그림, 세기 55, Mra G 0 -> 1 [마스크 채널, 바탕 곱 추정])",
+   "m_bug_web_01 materials/bug_web_01(게임 변수 emissive_*_01: 색 [0.788, 0.749, 0.451] x 바탕 그림, 세기 1.5, Mra G 0.82 -> 1.3 [마스크 채널, 바탕 곱 추정])",
+   "m_embryo_01 materials/m_embryo(게임 변수 emissive_*_01: 색 [0.659, 0.208, 0.157] x 바탕 그림, 세기 55, Mra G 0 -> 1 [마스크 채널, 바탕 곱 추정])",
+   "m_embryo_01 materials/m_embryo.002(게임 변수 emissive_*_01: 색 [0.659, 0.208, 0.157] x 바탕 그림, 세기 55, Mra G 0 -> 1 [마스크 채널, 바탕 곱 추정])",
+   "m_bug_web_01 materials/bug_web_01.001(게임 변수 emissive_*_01: 색 [0.788, 0.749, 0.451] x 바탕 그림, 세기 1.5, Mra G 0.82 -> 1.3 [마스크 채널, 바탕 곱 추정])",
+   "m_webs materials/bug_web_01(게임 변수 emissive_*_01: 색 [0.788, 0.749, 0.451] x 바탕 그림, 세기 1.5, Mra G 0.82 -> 1.3 [마스크 채널, 바탕 곱 추정])",
+   "m_emissive materials/m_embryo(게임 변수 emissive_*_01: 색 [0.659, 0.208, 0.157] x 바탕 그림, 세기 55, Mra G 0 -> 1 [마스크 채널, 바탕 곱 추정])",
+   "m_emissive materials/m_embryo.001(게임 변수 emissive_*_01: 색 [0.659, 0.208, 0.157] x 바탕 그림, 세기 55, Mra G 0 -> 1 [마스크 채널, 바탕 곱 추정])",
+   "m_emissive materials/m_embryo.002(게임 변수 emissive_*_01: 색 [0.659, 0.208, 0.157] x 바탕 그림, 세기 55, Mra G 0 -> 1 [마스크 채널, 바탕 곱 추정])",
+   "m_emissive materials/m_embryo.003(게임 변수 emissive_*_01: 색 [0.659, 0.208, 0.157] x 바탕 그림, 세기 55, Mra G 0 -> 1 [마스크 채널, 바탕 곱 추정])"
+  ]
+ }
+}

@@ -7,7 +7,7 @@ bounding box (상자_m) at the metres per pixel the render list gives (픽셀당
 box under its middle. Each picture is cut to its opaque pixels and written as dist/assets/blast/<id>.webp, and
 dist/data/blast-scale.js lists its size, metres per pixel and ground point.
 
-Usage: python -Xutf8 scripts/tools/blast-scale-renders.py "C:/HD2/자원/배포/2D_그림"
+Usage: python -Xutf8 scripts/tools/blast-scale-renders.py "<HD2>/자원/배포/2D_그림"
 (requires Pillow with WebP)
 """
 

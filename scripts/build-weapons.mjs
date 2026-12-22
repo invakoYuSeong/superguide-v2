@@ -225,7 +225,7 @@ const weapons = Object.entries(roster).flatMap(([categoryName, category]) =>
     const primaryAttack = attacks.find(attack => attack.level === 1) ?? attacks[0];
     const notes = [];
     for (const repair of referenceRepairs.filter(item => item.weapon === dataKey)) notes.push(`원본 참조 보정: 공격 참조 ${repair.reference}에 해당하는 기록이 없어, 띄어쓰기·밑줄만 다른 기록 ${repair.record}에 연결했습니다.`);
-    if (korean?.matchedCode) notes.push(`한국어 이름 보정: 위키 제목 ${code}와 데이터 키 ${dataKey}의 제식 번호를 함께 대조하여 나무위키 ${korean.evidence}에 연결했습니다.`);
+    if (korean?.matchedCode) notes.push(`한국어 이름 보정: 위키 제목 ${code}, 데이터 키 ${dataKey}의 제식 번호를 함께 대조하여 나무위키 ${korean.evidence}에 연결했습니다.`);
     if (extras.heatCapacity.raw && extras.heatCapacity.seconds === null) notes.push(`열 용량 단위 미확인: capacity=${extras.heatCapacity.raw}. 초·발수를 추정하지 않고 raw에 보존합니다.`);
     if (code === 'ARC-12' && /five arcs with damage of 50/.test(page.wikitext)) notes.push('인포박스 아크 피해 250은 본문에 명시된 50 피해 아크 5개의 합계입니다. DB는 아크당 피해를 유지합니다.');
     if (page.error) notes.push(`위키 페이지 수집 실패: ${page.error}. ${page.wikitext ? '이전 원문을 사용합니다.' : '인포박스 값은 미확인입니다.'}`);

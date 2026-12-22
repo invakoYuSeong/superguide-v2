@@ -16,7 +16,7 @@
 | 경로 | 내용 |
 | --- | --- |
 | `dist/` | 배포되는 사이트 전체. `index.html`, `ui/`(화면), `core/`(계산 엔진), `data/`(데이터), `i18n/en/`(영어 사전), `assets/`(이미지) |
-| `db/` | 무기 원본 DB. `db/source/*.json`은 위키에서 받아 둔 원본, `db/weapons.js`는 생성 결과. API 계약은 [db/README.md](db/README.md) |
+| `db/` | 무기 원본 DB. `db/source/`는 위키와 게임 자료에서 받아 둔 원본(게임 시트는 `game_sheets/`), `db/weapons.js`는 생성 결과. API 계약은 [db/README.md](db/README.md) |
 | `scripts/` | 위키 수집(`fetch-*`), 생성(`build-*`), 검사(`test-*`, `check*.mjs`) 스크립트 |
 | `server.mjs` | 로컬 미리보기 서버 (http://127.0.0.1:4173) |
 
@@ -31,7 +31,7 @@
 
 ## 데이터 원칙
 
-- 수치는 [Helldivers Wiki](https://helldivers.wiki.gg/)와 위키 datamine을 따릅니다. 출처 없이 숫자를 손으로 고치지 않습니다. 검사가 실패합니다.
+- 수치는 게임 시트(`db/source/game_sheets/`)가 먼저이고, 거기에 없으면 [Helldivers Wiki](https://helldivers.wiki.gg/)와 위키 datamine을 따릅니다. 위키와 달라지는 새 게임 값은 사용자 확인 뒤에 반영합니다. 출처 없이 숫자를 손으로 고치지 않습니다. 검사가 실패합니다.
 - 단, 적 3D 모델처럼 패치로 바뀌지 않아 한 번만 가져오면 되는 자료(게임 파일에서 뽑은 모델·부위 모양 등)는 위 원칙의 예외입니다. 출처는 그 파일을 만드는 스크립트나 파일 머리 주석에 적습니다.
 - 확인되지 않은 값은 0으로 채우지 않고 '미확인'·'계산 보류'로 둡니다.
 - 생성 파일(`db/weapons.js`, `dist/data/personal-weapons.js`, `dist/data/personal-profiles.js`, `dist/data/enemy-sizes.js`)은 직접 고치지 말고 생성 스크립트로 다시 만드세요. 이 파일들은 줄바꿈이 LF여야 합니다.
@@ -45,7 +45,7 @@
 - 사용자 판단이 틀려 보이면 그냥 따르지 말고 이유를 들어 의견을 말한 뒤, 최종 결정은 사용자에게 맡깁니다.
 - 커밋: 검사가 통과하고 변경 범위가 깨끗할 때만 관련 변경을 **로컬 커밋**합니다. 검사 실패나 엉뚱한 변경이 섞였으면 커밋하지 않습니다.
 - 커밋 메시지는 기존 기록처럼 영어 명령문으로 씁니다. 예: `Add the TD-110 Maelstrom vehicle`
-- **push는 사용자가 명시적으로 요청할 때만** 합니다(push = 사이트 배포).
+- **원본 저장소(`modocracy/superguide-v2`)로의 push는 사용자가 명시적으로 요청할 때만** 합니다(push = 사이트 배포). 본인 fork의 작업 브랜치에는 해당하지 않습니다.
 - 이 저장소만 작업 범위입니다. 같은 `modocracy` 조직의 다른 저장소, 특히 모드 매니저(`modocracy/modocracy`)는 사용자가 정확히 지목하지 않는 한 절대 건드리지 않습니다.
 - 비밀번호·API 키·환경 파일은 열거나 저장소에 넣지 않습니다.
 - 대량 삭제·이동, `reset --hard`, 강제 push 같은 되돌리기 어려운 명령은 사용자 요청 없이 하지 않습니다.

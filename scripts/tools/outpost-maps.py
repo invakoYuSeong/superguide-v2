@@ -8,7 +8,7 @@ Writes dist/assets/outposts/<level>.webp (plan, 1400 px), <level>_<view>.webp (q
 dist/data/outposts.js. Do not edit the outputs. The tier icons (tier-*.png) were copied once from the HD2 project's level
 viewer and are kept as they are.
 
-Usage: python -Xutf8 scripts/tools/outpost-maps.py "C:/HD2/자원/배포/전초기지"
+Usage: python -Xutf8 scripts/tools/outpost-maps.py "<HD2>/자원/배포/전초기지"
 (requires Pillow with WebP and numpy)
 """
 

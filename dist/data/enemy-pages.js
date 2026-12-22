@@ -2870,7 +2870,7 @@ export const enemyPages = {
   "revision": 142046,
   "summaryRevision": 142046,
   "subfaction": null,
-  "fireMult": null,
+  "fireMult": 2,
   "arcMult": null,
   "staggerReq": null,
   "spawning": [

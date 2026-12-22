@@ -387,7 +387,7 @@ export default {
   "방패를 피해 공격할 수 있습니다. 방패는 에너지 보호막으로 다루지 않습니다.": "You can get past the shield. The shield is not treated as an energy shield.",
   "방패 표는 체력 800·장갑 4·폭발 저항 0%이지만 본문은 실탄이 방패에 피해를 주지 않는다고 명시합니다. 직격 면역의 정확한 적용 조건이 불명확해 방패 직격 계산은 보류합니다.": "The shield table lists 800 health, armor 4 and 0% explosive resistance, but the article text states that bullets do not damage the shield. The exact conditions of its direct-hit immunity are unclear, so direct hits on the shield are not calculated.",
   "파괴할 수 없는 방패라, 방패를 피해 노출된 부위를 직접 맞혀야 합니다.": "The shield cannot be broken, so get past it and hit the exposed parts directly.",
-  "방패 체력이 무한로 표시되어 일반적인 체력 파괴 횟수를 계산하지 않습니다.": "Shield health is listed as infinite, so the usual number of hits to break it is not calculated.",
+  "방패 체력이 무한으로 표시되어 일반적인 체력 파괴 횟수를 계산하지 않습니다.": "Shield health is listed as infinite, so the usual number of hits to break it is not calculated.",
   "제트팩 파괴는 점프 능력을 없애며 주변에 폭발·화염을 일으키지만, 표에서는 치명 부위가 아닙니다. 제트팩 자체 파괴와 처치를 구분합니다.": "Destroying the jetpack removes its jump ability and causes an explosion and fire around it, but the table does not list it as a fatal part. Destroying the jetpack itself is counted separately from a kill.",
   "독립 장치 자체의 파괴 기준입니다. 본체로 전달되는 피해와 후속 폭발에 의한 처치 횟수는 합산하지 않습니다.": "Based on destroying the separate device itself. Damage transferred to main and kills from the follow-up explosion are not added.",
   "후방이 열린 기본형입니다. 조종사와 보행 기체는 별도 체력이며, 조종사 머리 계산에는 조종사 체력 125를 적용합니다.": "The basic version with an open rear. The pilot and the walker have separate health; the pilot head calculation uses the pilot's 125 health.",
