@@ -237,7 +237,7 @@ export function photosSheet(enemy, targetId, backBtn) {
     label: `${T(enemy.name)} ${T(target.name)} ${L('사진', 'photos')}`,
     content: html`<div class="sheet-top"><span>${L('부위 위치', 'Part location')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
       <div class="sheet-content image-viewer">${backBtn}<h2 id="sheet-title" style="font-size:20px">${enemy.name} · ${target.name}</h2><p class="muted">${target.tip}${enemy.id === 'harvester' ? L(' 좌우는 적의 몸 기준입니다.', ' Left and right are from the enemy\'s point of view.') : ''}</p>
-      ${viewTabs([['photo', L('2D 사진', '2D photo'), photos.length ? photos.map(photo => { const caption = photo.caption || (target.next ? (photo.stage === 'initial' ? L('① 장갑이 남아 있는 상태', '① With the armor still on') : L('② 장갑을 벗긴 뒤 드러난 부위', '② Exposed once the armor is off')) : target.name);
+      ${viewTabs([['photo', L('2D 이미지', '2D image'), photos.length ? photos.map(photo => { const caption = photo.caption || (target.next ? (photo.stage === 'initial' ? L('① 장갑이 남아 있는 상태', '① With the armor still on') : L('② 장갑을 벗긴 뒤 드러난 부위', '② Exposed once the armor is off')) : target.name);
         return html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${caption} — 색칠된 영역이 조준 부위`, `${T(enemy.name)} ${T(caption)} — the colored area is where to aim`)}" width="${photo.width}" height="${photo.height}" decoding="async"><span class="sources">${photoSource(photo)}</span></figure>`; }) : null],
         ['model', L('3D 모델', '3D model'), photoModel(enemy, target)]])}</div>`,
   };
@@ -380,6 +380,13 @@ function photoModel(enemy, target) {
   return html`<model-3d class="model-3d" data-folder="enemy-models" ${filesAttr(enemy, file)}${raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}' data-glass='${JSON.stringify(glass)}'`)}></model-3d>`;
 }
 
+// The whole enemy in the game's colours, for the 3D model tab of its large pictures (ui/views/enemy.js openGallery;
+// user request 2026-12-22).
+export function galleryModel(enemy) {
+  if (!enemyModelParts[enemy.id]) return '';
+  return html`<model-3d class="model-3d" data-folder="enemy-models" ${filesAttr(enemy, enemyModelParts[enemy.id][0])}></model-3d>`;
+}
+
 export function anatomySheet(enemy, index) {
   const row = enemyAnatomy[enemy.id]?.rows[index];
   if (!row) return null;
@@ -391,7 +398,7 @@ export function anatomySheet(enemy, index) {
       <div class="sheet-content image-viewer"><h2 id="sheet-title" style="font-size:20px">${enemy.name} · ${name}</h2>
       ${lang === 'en' ? '' : html`<p class="faint">${L('영문 이름', 'English name')}: ${row.name}${row.count ? ` (${row.count})` : ''}</p>`}
       ${tips.map(tip => html`<p class="muted">${tip}</p>`)}${notes.map(note => html`<p class="muted">${note}</p>`)}
-      ${photo ? viewTabs([['photo', L('2D 사진', '2D photo'), photo.kind === 'capture'
+      ${photo ? viewTabs([['photo', L('2D 이미지', '2D image'), photo.kind === 'capture'
         ? html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} ${name} — 색칠된 영역이 이 부위`, `${T(enemy.name)} ${row.name} — the colored area is this part`)}" width="${photo.width}" height="${photo.height}" decoding="async"></figure>`
         : photo.kind === 'render'
         ? html`<figure><img src="${photo.src}" alt="${L(`${enemy.name} 게임 모델 · ${name}`, `${T(enemy.name)} game model · ${row.name}`)}" width="${photo.width}" height="${photo.height}" decoding="async"></figure>`

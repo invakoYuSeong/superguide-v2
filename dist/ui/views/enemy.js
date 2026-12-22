@@ -903,12 +903,21 @@ function switchView(button) {
   for (const pane of box.querySelectorAll('[data-view-pane]')) pane.hidden = pane.dataset.viewPane !== key;
   for (const hint of box.querySelectorAll('[data-view-hint]')) hint.hidden = hint.dataset.viewHint !== key;
 }
-function openGallery() {
+// The large pictures and, where the site has the enemy's model, the 3D model, one at a time by the part sheets' tabs
+// (user request 2026-12-22).
+async function openGallery() {
   const enemy = enemyById.get(state.enemy), shots = renderGallery[enemy.id] ?? [];
-  ctx.openSheet(html`<div class="sheet-top"><span>${enemy.name} · ${L('2D 이미지', '2D images')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
+  // The large pictures' top bar names the view that is on.
+  const title = button.closest('#sheet') && $('#sheet [data-view-title]');
+  if (title) title.textContent = button.textContent;
+  const mod = await loadExtra();
+  if (ctx.route.view !== 'enemy' || state.enemy !== enemy.id) return;
+  const pictures = L('2D 이미지', '2D images');
+  showSheet(html`<div class="sheet-top"><span>${enemy.name} · <span data-view-title>${pictures}</span></span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
     <div class="sheet-content image-viewer render-gallery"><h2 id="sheet-title" style="font-size:20px">${enemy.name}</h2>
-      ${galleryTabs(enemy, [shots, ...(renderMoreModels[enemy.id] ?? [])])}
-    </div>`, { wide: true, label: L(`${enemy.name} 2D 이미지`, `${T(enemy.name)} 2D images`) });
+      ${mod.viewTabs([['photo', pictures, galleryTabs(enemy, [shots, ...(renderMoreModels[enemy.id] ?? [])])], ['model', L('3D 모델', '3D model'), mod.galleryModel(enemy)]])}
+    </div>`, L(`${enemy.name} 2D 이미지`, `${T(enemy.name)} 2D images`));
+  lazyModels();
 }
 
 async function openPhotos(targetId) {
