@@ -112,7 +112,7 @@ function reachText(reach) {
   if (!reach) return '';
   if (!reach.falloff) return L(` · 폭발 중심 ${num(Math.round(reach.distance * 10) / 10)}m 안`, ` · within ${num(Math.round(reach.distance * 10) / 10)} m of the blast center`);
   const d = num(reach.distance >= 10 ? Math.round(reach.distance) : Math.round(reach.distance * 10) / 10);
-  return html`${L(' · 폭발 중심 ', ' · within ')}${tipLabel(L(`약 ${d} m`, `about ${d} m`), REACH_TIP)}${L(' 안', ' of the blast center')}`;
+  return html`${L(' · 폭발 중심 ', ' · within ')}${tipLabel(L(`약 ${d}m`, `about ${d} m`), REACH_TIP)}${L(' 안', ' of the blast center')}`;
 }
 
 function howText(result) {
