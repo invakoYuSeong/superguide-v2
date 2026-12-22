@@ -8,6 +8,7 @@
 // Rules follow https://helldivers.wiki.gg/wiki/Damage.
 import { L } from './i18n.js';
 import { ballisticsOf, falloffAt, fallsWithRange } from './ballistics.js';
+import { enemySize } from './enemy-size.js';
 import { blastData } from './blast-data.js';
 
 const EPSILON = 1e-9;
@@ -721,5 +722,8 @@ export const sortRoutes = rows => [...rows].sort(byFewestHits);
 // The Spear only locks onto listed large targets. Newer entries carry the flag.
 const SPEAR_TARGETS = new Set(['charger', 'behemoth', 'bile-titan', 'hulk', 'harvester', 'brood-commander', 'stalker', 'impaler', 'scout-strider', 'reinforced-strider', 'gunship', 'annihilator-tank']);
 export const NO_LOCK = L('이 적은 해당 유도 무기의 확인된 락온 대상이 아닙니다.', 'This enemy is not a verified lock-on target for this guided weapon.');
-export const spearCannotLock = (enemy, attack) => attack?.delivery === 'guided'
-  && !(typeof enemy.spearLock === 'boolean' ? enemy.spearLock : SPEAR_TARGETS.has(enemy.id));
+// The W.A.S.P. (mode.lockFrom 'medium') locks onto medium enemies and larger, by the wiki's size classes
+// (core/enemy-size.js); an enemy with no size class is counted (user decision 2026-12-22: every lock-on weapon).
+export const spearCannotLock = (enemy, attack) => (attack?.delivery === 'guided'
+  ? !(typeof enemy.spearLock === 'boolean' ? enemy.spearLock : SPEAR_TARGETS.has(enemy.id))
+  : attack?.lockFrom === 'medium' && enemySize(enemy) === 'small');

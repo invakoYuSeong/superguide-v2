@@ -123,6 +123,8 @@ export const weaponProfiles = {
     modes: [
       shot('submunitions', '분산탄 · 명중 가정', 20, 2, 0, 600, 3, {
         delivery: 'cluster', unit: '발', magazine: null, explosionDurable: 600, innerRadius: 3, radius: 5, coneAngle: 25,
+        // It locks onto medium enemies and larger (data-support.js '고정 대상'): combat.js spearCannotLock.
+        lockFrom: 'medium',
         hitCondition: { kind: 'bomblets', min: 0, max: 7, default: 1, defaultPct: 20,
           defaultPrimaryHit: 'none', defaultBombletDirect: true },
         bomblet: { standard: 200, durable: 200, ap: 6, explosion: 600, explosionDurable: 600, explosionAp: 3, innerRadius: 2.5, radius: 5 },
