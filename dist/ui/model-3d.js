@@ -311,7 +311,8 @@ class Model3d extends Base {
     this.fxLive = false; this.look?.dispose(); this.look = null; this.depth?.dispose(); this.depth = null;
     cancelAnimationFrame(this.frame); this.resizer?.disconnect(); this.controls?.dispose();
     if (this.scene) disposeScene(this.scene);
-    this.renderer?.dispose(); this.renderer?.domElement.remove();
+    // forceContextLoss: the browser keeps about 16 WebGL contexts and drops the oldest, which may still be on screen.
+    this.renderer?.forceContextLoss(); this.renderer?.dispose(); this.renderer?.domElement.remove();
     this.renderer = null; this.built = false;
   }
 }

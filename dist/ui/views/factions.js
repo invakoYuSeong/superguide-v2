@@ -43,6 +43,9 @@ function routeBlock(pick) {
     ${routeNotes(route, mode).length ? html`<ul class="notes" style="margin-top:6px">${routeNotes(route, mode).map(note => html`<li>${note}</li>`)}</ul>` : ''}</div>`;
 }
 
+// A wiki note that points 'below' at a block only the enemy page has: on this card it is in Enemies.
+const hereNote = note => L(note.replace('아래 ‘왜 가능한가’에', '적 대응의 ‘왜 가능한가’에'), T(note).replace('below under ‘Why it works’', 'in Enemies under ‘Why it works’'));
+
 // The reference time of a held flame stream on an advice pick, and whether it lights before the kill.
 function streamReference({ streamRoute: route, streamMode: mode, enemy, weaponId }) {
   const lit = route.ignitedAt != null && route.ignitedAt <= route.seconds;
@@ -70,7 +73,7 @@ function pickRow(unit, choice, index) {
   const outcome = route ? outcomeOf(tactic?.hits != null || byReference ? { ...route, outcome: reference?.outcome ?? route.outcome } : route) : null;
   const shield = enemy.shield?.partial ? L('조종사 보호막과 기체를 구분하세요. 아래 기체 부위는 보호막 밖 경로입니다.', 'Tell the pilot\'s shield apart from the machine. The machine parts below are routes outside the shield.')
     : enemy.shield ? L(`${enemy.shield.kind === 'energy' ? '보호막을' : '방패를'} 제거·우회한 상태 기준입니다. 그 공격은 횟수에 넣지 않습니다.`, `Assumes the shield has been removed or bypassed; those attacks are not counted.`) : '';
-  const advice = tactic || (reference ? { title: L(`${reference.target} 명중 시 ${num(reference.hits)}${unitWord} ${outcomeOf({ outcome: reference.outcome, target: {} }).label}`, `${num(reference.hits)}${unitOf(mode, reference.hits).unit} on ${T(reference.target)} · ${outcomeOf({ outcome: reference.outcome, target: {} }).label}`), body: reference.note, source: reference.source } : null);
+  const advice = tactic || (reference ? { title: L(`${reference.target} 명중 시 ${num(reference.hits)}${unitWord} ${outcomeOf({ outcome: reference.outcome, target: {} }).label}`, `${num(reference.hits)}${unitOf(mode, reference.hits).unit} on ${T(reference.target)} · ${outcomeOf({ outcome: reference.outcome, target: {} }).label}`), body: hereNote(reference.note), source: reference.source } : null);
   return html`<details class="pick"><summary><span class="rank-num">${index + 1}</span>${weaponIcon(weapon.id)}
     <span><b>${weapon.name}</b><small>${profile.modes.length > 1 ? html`${mode.name} · ` : ''}${pick.pick?.label || ''}</small></span>
     <span class="pick-result">${route ? html`<b>${num(shownHits)}<small style="display:inline;font-size:12px;color:var(--text-3)">${unitWord}${route.lowerBound ? '+' : ''}</small></b><small>${badge(outcome.label, outcome.tone)}</small>` : badge(mode.unsupported ? L('계산 미지원', 'Not supported') : L('계산 보류', 'Not calculated'), 'unknown')}</span></summary>
@@ -78,7 +81,7 @@ function pickRow(unit, choice, index) {
       ${pick.pick?.note ? html`<p class="how">${pick.pick.note}</p>` : ''}
       ${shield ? html`<p class="note" style="color:var(--bleed)">${shield}</p>` : ''}
       ${advice ? html`<div class="callout info"><h3>${advice.title}</h3><p>${advice.body} ${external(advice.source, L('위키 항목', 'Wiki page'))}</p></div>` : ''}
-      ${route ? (advice ? html`<details class="disclosure"><summary>${L('단일 부위 계산 보기', 'Single-part calculation')}</summary><div>${routeBlock(pick)}</div></details>` : routeBlock(pick)) : html`<p>${mode.unsupported || L('확인된 처치 경로가 없어 계산을 보류했습니다.', 'No verified kill route, so it was not calculated.')}</p>`}
+      ${route ? (advice ? html`<details class="disclosure"><summary>${route.accumulated ? L('누적 처치 계산 보기', 'Cumulative kill calculation') : L('단일 부위 계산 보기', 'Single-part calculation')}</summary><div>${routeBlock(pick)}</div></details>` : routeBlock(pick)) : html`<p>${mode.unsupported || L('확인된 처치 경로가 없어 계산을 보류했습니다.', 'No verified kill route, so it was not calculated.')}</p>`}
       ${!advice && alternatives.length ? html`<details class="disclosure"><summary>${L(`다른 조준 위치 ${alternatives.length}곳`, `${alternatives.length} other aim ${alternatives.length === 1 ? 'point' : 'points'}`)}</summary><div>${alternatives.map(other => routeBlock({ ...pick, route: other, approach: null }))}</div></details>` : ''}
       <div class="links"><a class="button small" href="#/enemy/${enemy.id}?w=${weapon.id}&m=${mode.id}" aria-label="${L(`적 대응에서 자세히 · ${enemy.name} · ${weapon.name}`, `Full details in Enemies · ${T(enemy.name)} · ${T(weapon.name)}`)}">${L('적 대응에서 자세히 →', 'Full details in Enemies →')}</a></div>
       ${pick.approach ? html`<p class="faint" style="font-size:12.5px">${L('적 대응 화면은 선택 부위에 직접 맞히는 기준이라, 위의 정면 폭발 계산(제트팩 직격 제외)과 다를 수 있습니다.', 'The Enemies screen counts direct hits on the chosen part, so it can differ from the frontal-blast math above (which leaves out direct hits on the jetpack).')}</p>` : ''}

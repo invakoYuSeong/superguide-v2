@@ -188,7 +188,8 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
     if (z !== hovered) { hovered = z; onHover(z == null ? null : String(z)); }
   });
   renderer.domElement.addEventListener('pointerleave', () => { hovered = null; onHover(null); });
-  renderer.domElement.addEventListener('pointerdown', ev => { down = ev.button === 0 ? [ev.clientX, ev.clientY] : null; }); // the right button pans
+  // The right button pans; a second finger (not the primary pointer) starts a pinch, never a pick.
+  renderer.domElement.addEventListener('pointerdown', ev => { down = ev.button === 0 && ev.isPrimary ? [ev.clientX, ev.clientY] : null; });
   renderer.domElement.addEventListener('pointerup', ev => {
     if (!down || Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 4) { down = null; return; }
     down = null;
@@ -261,7 +262,9 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
       if (diver) { placeDiver(side, at); fadeDiver(); }
       render();
     },
-    dispose() { cancelAnimationFrame(frame); resizer.disconnect(); controls.dispose(); disposeScene(scene); renderer.dispose(); renderer.domElement.remove(); },
+    // forceContextLoss: a browser keeps about 16 WebGL contexts and drops the oldest, which may be a view still on
+    // screen; a redrawn sheet makes a new view each time (2026-12-22).
+    dispose() { cancelAnimationFrame(frame); resizer.disconnect(); controls.dispose(); disposeScene(scene); renderer.forceContextLoss(); renderer.dispose(); renderer.domElement.remove(); },
   };
   return view;
 }
