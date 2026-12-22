@@ -23,14 +23,19 @@ const REVIEWED = new Set(['bullet-storm:cooldown_upgraded']);
 
 for (const id of PENDING_COOLDOWNS) {
   const item = stratagems.find(s => s.id === id);
-  const wiki = source.stratagems[id];
-  const code = wikiInput(wiki.infobox);
-  ok(item?.category === 'mission' && code, `${id}: individual mission page with an input code`);
-  if (id === 'comms-relay') ok(!item.input && code === '↑↑↓↓←←↓', 'relay: do not present a disputed code as confirmed');
-  else if (id === 'sssd-delivery') ok(item.usage.includes(code) && gameCooldown({ ...item, input: code }) != null, 'SSSD also lists the shorter code');
-  else ok(item.input === code && gameCooldown(item) != null, `${id}: wiki and sheet agree on the code`);
   ok(stratagemStats[id].cooldownSource === 'conflict' && timingOf(item, true).cooldown == null
     && timingOf(item, false).cooldown == null, `${id}: hold cooldown until sources are reconciled`);
+}
+// The five mission tools whose wiki page gives another cooldown than the game data sheet show the sheet's (user decision
+// 2026-12-22; the cooldown itself is checked with GAME_COOLDOWNS below). Their call codes are the sheet's too: the same
+// as the wiki's but for the relay, where the wiki has left twice and the sheet right twice.
+for (const id of ['seismic-probe', 'prospecting-drill', 'sssd-delivery', 'e711-drill', 'comms-relay']) {
+  const item = stratagems.find(s => s.id === id);
+  const code = wikiInput(source.stratagems[id].infobox);
+  ok(item?.category === 'mission' && code && GAME_COOLDOWNS.includes(id) && gameCooldown(item) != null, `${id}: mission tool with a code the game data sheet has`);
+  if (id === 'comms-relay') { ok(item.input === '↑↑↓↓→→↓', 'relay: the game data sheet code'); if (code !== '↑↑↓↓←←↓') console.warn(`CHECK ${id}: the wiki code is now ${code}`); }
+  else if (id === 'sssd-delivery') ok(item.usage.includes(code) && gameCooldown({ ...item, input: code }) != null, 'SSSD also lists the shorter code');
+  else ok(item.input === code, `${id}: wiki and sheet agree on the code`);
 }
 const silo = timingOf({ id: 'solo-silo' }, true);
 ok(silo.type === 'Utility Item' && ['streamlined-request', 'streamlined-launch'].every(id => silo.modules.some(m => m.id === id)),
