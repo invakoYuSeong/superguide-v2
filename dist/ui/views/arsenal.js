@@ -265,6 +265,12 @@ const listKey = () => JSON.stringify([state.c, state.ap, state.p, state.q, state
 function renderList() {
   drawnList = listKey();
   const items = visibleItems();
+  // A sort that cannot reorder this list (no item here has the value, or all share one) is greyed out: among the
+  // expendables 'direct damage' left the order as it was.
+  for (const option of $('#arsenal-sort', root).options) {
+    const sort = SORTS.find(item => item.id === option.value);
+    option.disabled = Boolean(sort?.value) && new Set(items.map(item => sort.value(item) ?? -1)).size < 2;
+  }
   // The type (permit) comes first: the categories under it count only its stratagems (user request 2026-11-27); a
   // category with none of them stays, dimmed with 0, so the chips do not move (user decision 2026-12-08).
   const catCounts = new Map();
