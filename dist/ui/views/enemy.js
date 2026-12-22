@@ -19,7 +19,7 @@ import { difficultyIcons } from '../../data/difficulty-icons.js';
 import { factionGuides } from '../../data/faction-data.js';
 import { subfactionIcons } from '../../data/subfaction-icons.js';
 import { stratagems, stratagemById, isCarried } from '../../core/catalog.js';
-import { againstEnemy, solveMatchup, withHitAssumption, spearCannotLock, partPool, isFatal, FATAL, explosionsOf, ROUTE_DISTANCES } from '../../core/combat.js';
+import { againstEnemy, solveMatchup, withHitAssumption, spearCannotLock, NO_LOCK, partPool, isFatal, FATAL, explosionsOf, ROUTE_DISTANCES } from '../../core/combat.js';
 import { blastZoneIds } from '../../data/blast-zone-ids.js';
 import { compareAttacks } from '../../core/compare.js';
 import { enemySize, isLargeEnemy, SIZE_NAMES } from '../../core/enemy-size.js';
@@ -186,6 +186,8 @@ function rankWeapons(enemy, shieldCleared, group = state.group) {
     if (!profile) return { weapon, order, status: 'unsupported', reason: unsupportedOf(weapon.id) };
     const tries = profile.modes.map(mode => {
       if (mode.unsupported) return { mode, status: 'unsupported', reason: mode.unsupported };
+      // A guided weapon that cannot lock on to this enemy is not calculated (user decision 2026-12-22).
+      if (spearCannotLock(enemy, mode)) return { mode, status: 'unsupported', reason: NO_LOCK };
       // Out of reach at the chosen distance (user request 2026-12-16): listed apart, without a count.
       const reach = reachAt(weapon.id, mode, state.distance);
       if (!reach.ok) return { mode, status: 'far', reach };
@@ -207,13 +209,18 @@ function rankWeapons(enemy, shieldCleared, group = state.group) {
     const preferred = PREFERRED_MODE[weapon.id] && routes.find(item => item.mode.id === PREFERRED_MODE[weapon.id]);
     const pick = preferred || routes[0] || tries.find(item => item.status === 'assume') || tries.find(item => item.status === 'none')
       || tries.filter(item => item.status === 'far').sort((a, b) => b.reach.max - a.reach.max)[0] || tries[0];
-    return { weapon, order, profile, ...pick, spear: spearCannotLock(enemy, pick.mode), reference: wikiReference(enemy, weapon.id, pick.mode) };
+    return { weapon, order, profile, ...pick, reference: wikiReference(enemy, weapon.id, pick.mode) };
   });
   const tier = entry => ({ route: 0, assume: 1, far: 2, none: 3, unsupported: 4 })[entry.status];
-  entries.sort((a, b) => tier(a) - tier(b) || (a.status === 'route' ? a.best.hits - b.best.hits || Number(a.best.outcome !== 'kill') - Number(b.best.outcome !== 'kill') : a.status === 'far' ? b.reach.max - a.reach.max : 0) || a.order - b.order);
+  const lead = entry => tacticOf(entry.reference, entry.best) || entry.best;
+  entries.sort((a, b) => tier(a) - tier(b) || (a.status === 'route' ? lead(a).hits - lead(b).hits || Number(lead(a).outcome !== 'kill') - Number(lead(b).outcome !== 'kill') : a.status === 'far' ? b.reach.max - a.reach.max : 0) || a.order - b.order);
   rankCache.set(key, entries);
   return entries;
 }
+
+// A wiki tactic that needs no more hits than the best single part gives the count and the result shown (user decision
+// 2026-12-22: the Leveller kills a Vox Engine in one, where one part alone stops at a bleed-out), as on the faction cards.
+const tacticOf = (reference, best) => (reference && best && reference.hits <= best.hits ? reference : null);
 
 // --- Pieces -------------------------------------------------------------------------
 // The list takes the small portrait (enemy-list-thumbs.js, user request 2026-12-14); the panel the full one.
@@ -368,9 +375,10 @@ function rankRow(entry, selected, large = false, noFatal = false) {
   const conditional = conditionalBest(entry);
   let part = '', hits = html`<span class="hits dim">—</span>`, tag = '';
   if (status === 'route') {
-    const outcome = outcomeOf(entry.best);
-    const aside = entry.reference ? L(`전술: ${entry.reference.target} ${entry.reference.hits}${unit}`, `Tactic: ${T(entry.reference.target)} ${entry.reference.hits}${unitOf(entry.mode, entry.reference.hits).unit}`)
-      : entry.spear ? L('직접 락온 불가 · 참고값', 'No direct lock-on · reference only')
+    const tactic = tacticOf(entry.reference, entry.best);
+    const outcome = tactic ? outcomeOf({ outcome: tactic.outcome, target: {} }) : outcomeOf(entry.best);
+    const aside = tactic ? L(`전술 · 한 부위만 따지면 ${entry.best.target.name} ${num(entry.best.hits)}${unit}`, `Tactic · one part alone: ${T(entry.best.target.name)} ${num(entry.best.hits)}${unit}`)
+      : entry.reference ? L(`전술: ${entry.reference.target} ${entry.reference.hits}${unit}`, `Tactic: ${T(entry.reference.target)} ${entry.reference.hits}${unitOf(entry.mode, entry.reference.hits).unit}`)
       : entry.best.accumulated ? L('누적 처치 · 덩어리를 차례로 터뜨림', 'Cumulative kill · pop the lumps in turn')
       : entry.best.blastRoute ? L('폭발이 주변 부위에도 닿는 것까지 합산', 'Counts the parts around it the blast also hits')
       : entry.best.keptOn ? L('부서진 뒤에도 같은 자리를 계속 맞힘', 'Keep shooting the same spot after it breaks')
@@ -378,9 +386,9 @@ function rankRow(entry, selected, large = false, noFatal = false) {
       : entry.mode?.stream?.capacity ? capacityText(entry.mode.stream.capacity, entry.best.fireSeconds ?? entry.best.seconds ?? entry.best.hits)
       : entry.defaulted ? defaultLabel(entry.mode) : assumptionTag(entry.mode);
     const under = [aside, lobText(entry.reach ?? { ok: true })].filter(Boolean).join(' · ');
-    part = html`<span>${entry.best.target.name}</span>${under ? html`<small>${under}</small>` : ''}`;
+    part = html`<span>${tactic ? tactic.target : entry.best.target.name}</span>${under ? html`<small>${under}</small>` : ''}`;
     // A fire grenade or napalm whose blast kills on its own (best.blastKill) counts one grenade or shot, not '0 s'.
-    hits = entry.best.blastKill ? html`<span class="hits">1<small>${L(entry.mode?.stream?.countUnit ?? '개', entry.mode?.stream?.countUnit === '발' ? ' shot' : ' grenade')}</small></span>` : html`<span class="hits">${num(entry.best.hits)}<small>${unit}${entry.best.lowerBound ? '+' : ''}</small></span>`;
+    hits = tactic ? html`<span class="hits">${num(tactic.hits)}<small>${unitOf(entry.mode, tactic.hits).unit}</small></span>` : entry.best.blastKill ? html`<span class="hits">1<small>${L(entry.mode?.stream?.countUnit ?? '개', entry.mode?.stream?.countUnit === '발' ? ' shot' : ' grenade')}</small></span>` : html`<span class="hits">${num(entry.best.hits)}<small>${unit}${entry.best.lowerBound ? '+' : ''}</small></span>`;
     tag = badge(outcome.label, outcome.tone);
   } else if (status === 'assume') {
     part = html`<span class="faint">${L('명중 수 가정 필요', 'Pick a hit assumption')}</span>`; tag = badge(L('가정 선택', 'Assumption'), 'unknown');
@@ -453,13 +461,15 @@ function stageLines(row, enemy, mode) {
       const who = event.name ? html`<b>${event.name}${event.times > 1 ? ` ×${event.times}` : ''}</b> ` : '';
       const blasts = d.blasts.map(blast => blast.excluded ? html`<br><span class="faint">${blast.name}: ${L('장치는 폭발 면역 → 0', 'device is immune to explosions → 0')}</span>`
         : html`<br><span>${blast.name}: AP ${num(blast.effectiveAp)} → ${blast.redirected ? L('본체', 'main') : L('부위', 'part')} ${L('장갑', 'armor')} ${num(blast.armor)}, ${L('폭발 저항', 'explosive resistance')} ${pct(blast.exdr)} → <code>${num(blast.redirected ? blast.toMain : blast.toPart)}</code>${blast.redirected ? L(' (본체로)', ' (to main)') : ''}</span>`);
-      const ranged = rangeFor(event.attack) && d.direct > 0 ? html` <span class="faint">(${L(`${state.distance}m 거리 감쇠 반영`, `after ${state.distance} m falloff`)})</span>` : '';
+      const ranged = !row.nearRow && rangeFor(event.attack) && d.direct > 0 ? html` <span class="faint">(${L(`${state.distance}m 거리 감쇠 반영`, `after ${state.distance} m falloff`)})</span>` : '';
       return html`<div>${who}${event.attack.extraDirect ? L('광선 + 직격', 'Beam + direct hit') : deliveryOf(event.attack).hit} <code>${num(d.direct)}</code>${event.attack.stream ? L('/초', '/s') : ''}${ranged} · ${L('부위 폭발', 'part explosion')} <code>${num(d.explosion)}</code>${d.mainExplosion ? html` · ${L('본체 폭발', 'main explosion')} <code>${num(d.mainExplosion)}</code>` : ''}${blasts}</div>`;
     });
     const transfer = part.partOnly ? L('독립 장치 — 본체 전달 없음', 'Separate device — nothing passes to main') : `${L('본체 전달', 'To main')} ${num(part.toMain)}%${part.overflowCap == null ? L(' · 상한 미확인', ' · cap unverified') : part.overflowCap ? L(` · 누적 상한 ${num(partPool(part) + (part.constitution || 0) + (part.transferExtraHealth || 0))}`, ` · total cap ${num(partPool(part) + (part.constitution || 0) + (part.transferExtraHealth || 0))}`) : L(' · 상한 없음', ' · no cap')}`;
     const contact = mode?.stream?.gas ? L('가스 중독 약', 'Poisoned about') : mode?.delivery === 'saw' ? L('톱날 접촉 약', 'Blade contact about') : mode?.stream?.fire ? L('불길 접촉 약', 'Flame contact about') : L('광선 접촉 약', 'Beam contact about');
     const burned = Number.isFinite(stage.burnTotal) && stage.burnTotal > 0 ? html` · ${mode?.stream?.gas ? L('가스 피해', 'gas damage') : L('화상', 'burning')} <code>${num(Math.round(stage.burnTotal))}</code>` : '';
-    const beam = Number.isFinite(stage.contactSeconds) ? html`<div>${contact} <code>${num(stage.contactSeconds)}${L('초', 's')}</code> · ${L('부위 누적', 'part total')} <code>${num(stage.partTotal)}</code> · ${L('본체 전달', 'to main')} <code>${num(stage.mainTotal)}</code>${burned}</div>` : '';
+    // A blast that kills on its own (row.blastKill) shows its damage, not a contact time of 0 s.
+    const beam = row.blastKill ? html`<div>${L('부위 폭발', 'part explosion')} <code>${num(stage.damage.explosion)}</code>${stage.damage.mainExplosion ? html` · ${L('본체 폭발', 'main explosion')} <code>${num(stage.damage.mainExplosion)}</code>` : ''} · ${L('본체 전달', 'to main')} <code>${num(stage.mainTotal)}</code></div>`
+      : Number.isFinite(stage.contactSeconds) ? html`<div>${contact} <code>${num(stage.contactSeconds)}${L('초', 's')}</code> · ${L('부위 누적', 'part total')} <code>${num(stage.partTotal)}</code> · ${L('본체 전달', 'to main')} <code>${num(stage.mainTotal)}</code>${burned}</div>` : '';
     const header = html`<b>${stageName(stage)}</b> — ${L('체력', 'health')} ${num(partPool(stage.part))}, ${L('장갑', 'armor')} ${num(stage.part.armor)}, ${L('내구도', 'durability')} ${pct(stage.part.durability)}${countsByStage(row) && !Number.isFinite(stage.contactSeconds) && stage.hits > 0 ? html` → <b>${num(stage.hits)}${unitOf(mode, stage.hits).unit}</b>` : ''}${stage.carried ? html`<div class="faint">${L(`장갑 부위를 파괴한 탄의 폭발이 ${num(stage.carried)} 피해를 먼저 줍니다.`, `The blast of the round that broke the armor deals ${num(stage.carried)} first.`)}</div>` : ''}`;
     return html`<li>${header}${lines}${beam}<div class="faint">${transfer}${index === 0 ? L(` · 본체 체력 ${num(main.hp)}`, ` · main health ${num(main.hp)}`) : ''}</div></li>`;
   });
@@ -502,7 +512,7 @@ function partCard(row, enemy, mode, isBest) {
     </dl>
     <div class="aim">${aimText(row, mode).map((line, index) => html`<p>${index === 0 ? '' : '· '}${line}</p>`)}</div>
     ${notes.length ? html`<ul class="notes">${notes.map(note => html`<li>${note}</li>`)}</ul>` : ''}
-    ${row.stages.length ? html`<details class="disclosure"><summary>${L(`${unitOf(mode).one} 피해 계산 과정`, `Damage math for ${unitOf(mode).one}`)}</summary><div class="calc"><ol>${stageLines(row, enemy, mode)}</ol></div></details>` : ''}
+    ${row.stages.length ? html`<details class="disclosure"><summary>${row.blastKill ? L(`1${mode?.stream?.countUnit ?? '개'} 피해 계산 과정`, `Damage math for ${mode?.stream?.countUnit === '발' ? '1 shot' : '1 grenade'}`) : L(`${unitOf(mode).one} 피해 계산 과정`, `Damage math for ${unitOf(mode).one}`)}</summary><div class="calc"><ol>${stageLines(row, enemy, mode)}</ol></div></details>` : ''}
   </article>`;
 }
 
@@ -563,17 +573,23 @@ function verdict(enemy, weapon, mode, matchup, reference) {
   const unitFor = count => unitOf(mode, count).unit;
   const label = html`<span class="label">${enemy.name} × ${weapon.name}${mode ? html` · ${modeName(weapon, mode)}` : ''}</span>`;
   if (!mode || mode.unsupported) {
-    return html`<div class="verdict">${label}<h3>${L(`이 ${mode ? '모드' : '무기'}는 정밀 계산을 지원하지 않습니다`, `This ${mode ? 'mode' : 'weapon'} is not supported by the calculator`)}</h3><p>${mode?.unsupported || unsupportedOf(weapon.id) || L('이 무기의 부위별 피해 조건을 아직 검증하지 않았습니다.', 'Its per-part damage has not been verified yet.')} ${L('처치할 수 없다는 뜻은 아닙니다.', 'That does not mean it cannot kill.')}</p></div>`;
+    return html`<div class="verdict">${label}<h3>${L(`이 ${mode ? '모드' : '무기'}는 정밀 계산을 지원하지 않습니다`, `This ${mode ? 'mode' : 'weapon'} is not supported by the calculator`)}</h3><p>${mode?.unsupported || unsupportedOf(weapon.id) || L('이 무기의 부위별 피해 조건을 아직 검증하지 않았습니다.', 'Its per-part damage has not been verified yet.')} ${mode?.noLock ? '' : L('처치할 수 없다는 뜻은 아닙니다.', 'That does not mean it cannot kill.')}</p></div>`;
   }
   if (mode.hitCondition && !mode.assumption) return html`<div class="verdict">${label}<h3>${L('명중 수 가정을 먼저 고르세요', 'Pick a hit assumption first')}</h3><p>${assumptionText(mode)}</p></div>`;
-  const spear = spearCannotLock(enemy, mode);
   const best = matchup.best;
+  const tactic = tacticOf(reference, best);
+  if (tactic) {
+    const outcome = outcomeOf({ outcome: tactic.outcome, target: {} });
+    return html`<div class="verdict" data-tone="${outcome.tone}">${label}
+      <h3><span class="big">${num(tactic.hits)}${unitFor(tactic.hits)}</span> · ${tactic.target} · ${outcome.label}</h3>
+      <p>${L(`아래 전술 기준입니다. 한 부위만 따지면 ${best.target.name} ${num(best.hits)}${unitFor(best.hits)} ${outcomeOf(best).label}입니다.`, `By the tactic below. One part alone: ${T(best.target.name)}, ${num(best.hits)}${unitFor(best.hits)}, ${T(outcomeOf(best).label)}.`)}</p>
+    </div>`;
+  }
   if (best) {
     const outcome = outcomeOf(best);
     return html`<div class="verdict" data-tone="${outcome.tone}">${label}
       <h3><span class="big">${best.blastKill ? L(`1${mode?.stream?.countUnit ?? '개'}`, mode?.stream?.countUnit === '발' ? '1 shot' : '1 grenade') : html`${num(best.hits)}${L('', best.lowerBound ? '+' : '')}${unitFor(best.hits)}`}</span>${best.lowerBound ? L(' 이상', '') : ''} · ${best.target.name} · ${outcome.label}</h3>
       <p>${countsByStage(best) ? best.stages.map(stage => stageCount(stage, mode)).join(' → ') + ' · ' : best.stages.length > 1 ? L('폭발이 주변 부위에도 닿는 것까지 합산', 'Counts the parts around it the blast also hits') + ' · ' : ''}${best.target.tip}</p>
-      ${spear ? html`<p style="color:var(--bleed)">${L('스피어는 이 적에게 직접 락온할 수 없습니다. 다른 표적으로 쏜 미사일이 이 부위에 맞았을 때의 참고값입니다.', 'The Spear cannot lock on to this enemy directly. This is a reference value for when a missile fired at another target hits this part.')}</p>` : ''}
       ${best.lowerBound ? html`<p>${best.notes[0]}</p>` : ''}
     </div>`;
   }
@@ -585,6 +601,7 @@ function verdict(enemy, weapon, mode, matchup, reference) {
     return html`<div class="verdict" data-tone="kill">${label}
       <h3><span class="big">${num(acc.hits)}${unitFor(acc.hits)}</span> · ${L('누적 처치', 'Cumulative kill')}</h3>
       <p>${L(`치명 부위가 없어 여러 부위에 피해를 쌓아 본체 체력 ${num(enemy.main.hp)}을 깎는 경로입니다. 부위를 하나씩 부수며 이 순서로 맞히세요.`, `With no fatal part, damage has to build up over several parts to wear down its ${num(enemy.main.hp)} main health. Break the parts one at a time in this order.`)}</p>
+      ${acc.nearRow ? html`<p>${acc.notes.at(-1)}</p>` : ''}
       <ol class="acc-steps">${acc.steps.map(step => html`<li><b>${L(`${stepName(step)} ${step.instances}개`, `${stepName(step)} ×${step.instances}`)}</b> · ${L(`하나당 ${num(step.hitsPerInstance)}${unitFor(step.hitsPerInstance)}`, `${num(step.hitsPerInstance)}${unitFor(step.hitsPerInstance)} each`)} → ${num(step.hits)}${unitFor(step.hits)} <span class="faint">(${L('본체', 'main')} ${num(step.mainDamage)})</span></li>`)}</ol>
       <p class="faint">${L('폭발이 여러 부위에 동시에 닿는 피해는 빼고 계산한 보수적인 값입니다. 실제로는 더 적게 들 수 있습니다.', 'A conservative value that leaves out explosions hitting several parts at once. In practice it can take fewer.')}</p></div>`;
   }
@@ -611,7 +628,9 @@ function matchupSection(enemy, entries) {
   const group = groupOf(weapon.group);
   // An explicit mode wins; otherwise show the weapon's best-ranked mode.
   const rawMode = profile?.modes.find(mode => mode.id === state.mode) || entries.find(entry => entry.weapon.id === weapon.id)?.mode || profile?.modes[0];
-  const mode = withHitAssumption(rawMode, effectiveAssume(rawMode));
+  const assumed = withHitAssumption(rawMode, effectiveAssume(rawMode));
+  // A guided weapon that cannot lock on to this enemy is shown as not calculated, like an unsupported mode.
+  const mode = spearCannotLock(enemy, assumed) ? { ...assumed, unsupported: NO_LOCK, noLock: true } : assumed;
   const matchup = solveMatchup(enemy, mode, { shieldCleared: state.shield, distance: rangeFor(mode), ...fireOptions(enemy) });
   const reference = wikiReference(enemy, weapon.id, mode);
   const stats = attackStats(mode, { distance: rangeFor(mode) });
@@ -622,7 +641,7 @@ function matchupSection(enemy, entries) {
   // The calculation's assumption joins the notes (user request 2026-11-30: not beside the section title).
   const reach = reachAt(weapon.id, mode, state.distance), lob = lobText(reach);
   const lobNote = lob ? L(`${state.distance}m까지 탄이 떨어지는 만큼 총구를 약 ${Math.round(reach.angle)}° 들어야 하고, 맞을 때까지 약 ${num(Math.round(reach.time * 10) / 10)}초 걸립니다.`, `To reach ${state.distance} m the muzzle has to be raised about ${Math.round(reach.angle)}° for the drop, and the shot takes about ${num(Math.round(reach.time * 10) / 10)} s to land.`) : '';
-  const notes = [assumptionText(mode), reach.ok ? rangeNote : '', lobNote, mode?.note, profile?.note].filter(Boolean);
+  const notes = [mode ? assumptionText(mode) : '', reach.ok ? rangeNote : '', lobNote, mode?.note, profile?.note].filter(Boolean);
   return html`<section class="matchup" id="matchup">
     <div class="section-title" style="margin-bottom:0"><h2>${L('부위별 계산', 'Part by part')}</h2></div>
     <div class="panel" style="padding:16px;display:grid;gap:12px">
@@ -743,7 +762,8 @@ function compareAssumptions() {
 
 function compareContent() {
   const enemy = enemyById.get(state.enemy);
-  const result = compareAttacks(enemy, compare.picks, { partId: compare.part || undefined, shieldCleared: state.shield, distance: state.distance, ...fireOptions(enemy), assume: compareAssumptions() });
+  // The several-parts-in-turn route only where the ranking and the part sheet offer it.
+  const result = compareAttacks(enemy, compare.picks, { partId: compare.part || undefined, shieldCleared: state.shield, distance: state.distance, ...fireOptions(enemy), assume: compareAssumptions(), accumulation: noFatalPart(enemy) });
   const routes = result.entries.filter(entry => entry.status === 'route' && entry.hits != null);
   const fewest = routes.length > 1 ? Math.min(...routes.map(entry => entry.hits)) : null;
   const partName = entry => entry.part?.name || entry.route?.target?.name || entry.best?.target?.name || '';
@@ -901,14 +921,14 @@ function switchView(button) {
   for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.viewTab === key));
   for (const pane of box.querySelectorAll('[data-view-pane]')) pane.hidden = pane.dataset.viewPane !== key;
   for (const hint of box.querySelectorAll('[data-view-hint]')) hint.hidden = hint.dataset.viewHint !== key;
+  // The large pictures' top bar names the view that is on.
+  const title = button.closest('#sheet') && $('#sheet [data-view-title]');
+  if (title) title.textContent = button.textContent;
 }
 // The large pictures and, where the site has the enemy's model, the 3D model, one at a time by the part sheets' tabs
 // (user request 2026-12-22).
 async function openGallery() {
   const enemy = enemyById.get(state.enemy), shots = renderGallery[enemy.id] ?? [];
-  // The large pictures' top bar names the view that is on.
-  const title = button.closest('#sheet') && $('#sheet [data-view-title]');
-  if (title) title.textContent = button.textContent;
   const mod = await loadExtra();
   if (ctx.route.view !== 'enemy' || state.enemy !== enemy.id) return;
   const pictures = L('2D 사진', '2D photos');

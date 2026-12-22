@@ -29,7 +29,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const fmt = v => v.toLocaleString(lang === 'en' ? 'en-US' : 'ko-KR');
 // A layer with no name of its own goes by the armor over it ('몸통 장갑 → 내부 살점': '몸통 장갑 안쪽').
 const zoneName = z => (z.name ? T(z.name) : z.inside ? L(`${z.inside} 안쪽`, `${z.inside} (inside)`) : L(`이름 없는 부위(${z.id})`, `Unnamed part (${z.id})`)) + (z.nth ? ` ${z.nth}` : '');
-// The last blast centre per enemy, kept while the page is open.
+// The last blast centre the user set per enemy ({ p, zone }: zone, the index picked in the list, else null), kept while
+// the page is open.
 const points = new Map();
 
 // 2D convex hull (monotone chain) of projected points, for drawing a hull shape in one view.
@@ -79,8 +80,11 @@ class BlastSim extends Base {
     this.attack = { standard: direct?.standard || 0, durable: direct?.durable || 0, ap: direct?.ap || 0, record: direct?.record, explosions: blasts };
     this.outer = Math.max(0, ...blasts.map(b => b.radius || 0));
     this.inner = Math.max(0, ...blasts.map(b => b.innerRadius || 0));
-    this.p = points.get(this.dataset.enemy) ?? startPoint(this.enemy);
-    const options = this.enemy.zones.map((z, i) => `<option value="${i}">${esc(zoneName(z))}</option>`).join('');
+    // Until the user sets one, the part this attack kills fastest from (user request 2026-12-17).
+    const kept = points.get(this.dataset.enemy), best = kept ? null : this.fastest();
+    this.p = kept?.p ?? (best != null ? this.aimAt(this.enemy.zones[best]) : startPoint(this.enemy));
+    const picked = kept ? kept.zone : best;
+    const options = this.enemy.zones.map((z, i) => `<option value="${i}"${i === picked ? ' selected' : ''}>${esc(zoneName(z))}</option>`).join('');
     this.innerHTML = `<div class="blast-sim-ctl">
         <label>${L('착탄 위치', 'Impact position')}<select data-zone><option value="">${L('직접 지정하기', 'Set it yourself')}</option>${options}</select></label>
         <label>${L('착탄 지점(m) · 오른쪽 · 앞 · 높이', 'Impact point (m) · right · forward · height')}<span class="blast-sim-xyz"><input type="number" step="0.1" data-k="x" aria-label="${L('오른쪽', 'Right')}"><input type="number" step="0.1" data-k="y" aria-label="${L('앞', 'Forward')}"><input type="number" step="0.1" data-k="z" aria-label="${L('높이', 'Height')}"></span></label>
@@ -114,10 +118,7 @@ class BlastSim extends Base {
     this.querySelector('[data-zone]').addEventListener('change', e => {
       const z = this.enemy.zones[Number(e.target.value)];
       if (!z) return;
-      // Where a shot aimed at the part goes off: on the surface it touches first, not inside the part (user request
-      // 2026-11-30).
-      const p = (this.round && aimedPoint(this.enemy, z, this.distance)) ?? impactPoint(this.enemy, z), r = v => Math.round(v * 10) / 10;
-      this.move({ x: r(p.x), y: r(p.y), z: r(p.z) }, true);
+      this.move(this.aimAt(z), true);
     });
     this.querySelectorAll('[data-k]').forEach(input => input.addEventListener('change', () => {
       const v = parseFloat(input.value);
@@ -132,7 +133,7 @@ class BlastSim extends Base {
         this.move(next);
       };
       svg.addEventListener('pointerdown', ev => { svg.setPointerCapture(ev.pointerId); at(ev); svg.onpointermove = at; });
-      svg.addEventListener('pointerup', () => { svg.onpointermove = null; });
+      for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) svg.addEventListener(end, () => { svg.onpointermove = null; });
     }
     // A part under the pointer (in any view or the table) is outlined everywhere.
     this.addEventListener('pointerover', ev => this.focusZone(ev.target.closest?.('[data-z]')?.dataset.z ?? null));
@@ -175,10 +176,36 @@ class BlastSim extends Base {
   }
 
   move(p, fromList = false) {
-    this.p = p; points.set(this.dataset.enemy, p);
+    // Kept within the blast's reach of the enemy: the views frame the point, so a pointer dragged off a view, or a
+    // large number typed in, would push it and the frame out without end (2026-12-22).
+    const b = boundsOf(this.enemy), room = this.outer + 3;
+    const near = (v, i) => Math.round(Math.min(b.mx[i] + room, Math.max(b.mn[i] - room, v)) * 10) / 10;
+    p = { ...p, x: near(p.x, 0), y: near(p.y, 1), z: Math.max(0, near(p.z, 2)) };
+    this.p = p;
     // Moved by hand (a view or the numbers): the list goes back to setting it yourself.
     if (!fromList) this.querySelector('[data-zone]').value = '';
+    const zone = this.querySelector('[data-zone]').value;
+    points.set(this.dataset.enemy, { p, zone: zone === '' ? null : Number(zone) });
     this.draw();
+  }
+
+  // Where a shot aimed at the part goes off: on the surface it touches first, not inside the part (user request
+  // 2026-11-30).
+  aimAt(z) {
+    const p = (this.round && aimedPoint(this.enemy, z, this.distance)) ?? impactPoint(this.enemy, z), r = v => Math.round(v * 10) / 10;
+    return { x: r(p.x), y: r(p.y), z: r(p.z) };
+  }
+
+  // The index of the part with the fewest rounds to kill when aimed at, counted as draw() counts them; on a tie the
+  // first in the list. Null when no part kills.
+  fastest() {
+    let best = null, fewest = Infinity;
+    this.enemy.zones.forEach((z, i) => {
+      const p = this.aimAt(z), through = this.round ? shotThrough(this.enemy, this.round, this.distance, p) : null;
+      const hits = blastAt(this.enemy, this.attack, p, { behind: through?.behind, distance: this.distance }).kill?.hits;
+      if (hits < fewest) { fewest = hits; best = i; }
+    });
+    return best;
   }
 
   focusZone(z) {

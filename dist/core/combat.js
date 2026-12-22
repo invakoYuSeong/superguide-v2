@@ -8,6 +8,7 @@
 // Rules follow https://helldivers.wiki.gg/wiki/Damage.
 import { L } from './i18n.js';
 import { ballisticsOf, falloffAt, fallsWithRange } from './ballistics.js';
+import { enemySize } from './enemy-size.js';
 import { blastData } from './blast-data.js';
 
 const EPSILON = 1e-9;
@@ -686,20 +687,33 @@ const byFewestHits = (a, b) => a.hits - b.hits || Number(a.outcome !== 'kill') -
 // replay). The round's direct hit on the part it touches is counted first, then the blast.
 const HOW = { k: 'kill', b: 'bleed', d: 'down' };
 function withBlastRoute(enemy, part, attack, options, row) {
-  if (options.blastRoutes === false || attack.hitCondition || enemy.shield && !options.shieldCleared) return row;
+  if (!attack || options.blastRoutes === false || attack.hitCondition || enemy.shield && !options.shieldCleared) return row;
   if (explosionsOf(attack).filter(b => b.radius > 0 && b.durable > 0).length !== 1) return row;
-  // At the chosen distance (a distance not counted ahead finds no route, and the part route stands). Never fewer than
+  // At the chosen distance; between two of the distances counted ahead, the farther one's count (less direct damage),
+  // so the count by metre does not jump at the counted distances (2026-12-22). Never fewer than
   // at point blank: with less direct damage a piece can last a round longer and pass more on, which would make a
   // longer shot look quicker (user principle 2026-11-30: not the best case everywhere).
-  const kills = blastData.kills[enemy.id], code = kills?.[routeSignature(atDistance(attack, options.distance))]?.[part.id];
+  const ahead = ROUTE_DISTANCES.find(d => d >= (options.distance || 0)) ?? options.distance;
+  const kills = blastData.kills[enemy.id], code = kills?.[routeSignature(atDistance(attack, ahead))]?.[part.id];
   if (!code) return row;
   const near = kills[routeSignature(attack)]?.[part.id];
   const hits = Math.max(parseInt(code, 10), near ? parseInt(near, 10) : 0), outcome = HOW[code.at(-1)];
   if (FATAL.includes(row.outcome) && !row.conditional && row.hits <= hits) return row;
   return { ...row, outcome, hits, via: 'blast', blastRoute: true, conditional: Boolean(part.prerequisite), reason: undefined, lowerBound: false };
 }
+// A part is never counted better at a distance than at 0 m (user decision 2026-12-22, as the blast routes above): with
+// less shot damage a part can last a round longer and pass more on, so the math would give fewer rounds, or a kill
+// where point blank only breaks the part. Such a part keeps its 0 m result, with a note.
+const NEAR_NOTE = L('0m 기준 결과입니다. 탄 피해가 줄어드는 거리에서 계산상 더 유리해지는 부위는 0m보다 유리하게 세지 않습니다.', 'The result at 0 m. Where falling shot damage would make a part look better at range, it is never counted better than at 0 m.');
+const counted = row => FATAL.includes(row.outcome) && row.hits != null;
+export const anyFalls = attack => fallsWithRange(attack) || (attack.events || []).some(event => event.attack && fallsWithRange(event.attack));
 export function solveMatchup(enemy, attack, options = {}) {
-  const rows = enemy.parts.map(part => withBlastRoute(enemy, part, attack, options, solveRoute(enemy, part, attack, options)));
+  const solve = given => enemy.parts.map(part => withBlastRoute(enemy, part, attack, given, solveRoute(enemy, part, attack, given)));
+  let rows = solve(options);
+  if (options.distance > 0 && attack && anyFalls(attack)) {
+    const near = solve({ ...options, distance: 0 });
+    rows = rows.map((row, i) => (counted(row) && (!counted(near[i]) || row.hits < near[i].hits) ? { ...near[i], nearRow: true, notes: [...(near[i].notes || []), NEAR_NOTE] } : row));
+  }
   const best = rows.filter(row => !row.conditional && FATAL.includes(row.outcome)).sort(byFewestHits)[0] || null;
   return { rows, best };
 }
@@ -707,5 +721,9 @@ export const sortRoutes = rows => [...rows].sort(byFewestHits);
 
 // The Spear only locks onto listed large targets. Newer entries carry the flag.
 const SPEAR_TARGETS = new Set(['charger', 'behemoth', 'bile-titan', 'hulk', 'harvester', 'brood-commander', 'stalker', 'impaler', 'scout-strider', 'reinforced-strider', 'gunship', 'annihilator-tank']);
-export const spearCannotLock = (enemy, attack) => attack?.delivery === 'guided'
-  && !(typeof enemy.spearLock === 'boolean' ? enemy.spearLock : SPEAR_TARGETS.has(enemy.id));
+export const NO_LOCK = L('이 적은 해당 유도 무기의 확인된 락온 대상이 아닙니다.', 'This enemy is not a verified lock-on target for this guided weapon.');
+// The W.A.S.P. (mode.lockFrom 'medium') locks onto medium enemies and larger, by the wiki's size classes
+// (core/enemy-size.js); an enemy with no size class is counted (user decision 2026-12-22: every lock-on weapon).
+export const spearCannotLock = (enemy, attack) => (attack?.delivery === 'guided'
+  ? !(typeof enemy.spearLock === 'boolean' ? enemy.spearLock : SPEAR_TARGETS.has(enemy.id))
+  : attack?.lockFrom === 'medium' && enemySize(enemy) === 'small');
