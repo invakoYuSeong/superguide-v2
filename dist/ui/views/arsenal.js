@@ -526,6 +526,8 @@ function timingBlock(item, expanded = false) {
       const enhanced = upgraded?.[key];
       if (enhanced == null || enhanced === value) return L('함선 모듈 미적용', 'Without ship modules');
       const adjusted = num(key === 'cooldown' ? Math.round(enhanced) : enhanced);
+      // A short cooldown rounds to the same second with the modules (10 s and 9.5 s): nothing to tell apart.
+      if (key === 'cooldown' && adjusted === num(Math.round(value))) return L('함선 모듈 미적용', 'Without ship modules');
       return L(`함선 모듈 적용 시 ${adjusted}${unit}`, `With ship modules: ${adjusted}${unit}`);
     }
     // With modules on, a changed value explains itself in its label's tooltip (moduleNote) and an unchanged one says
@@ -538,6 +540,8 @@ function timingBlock(item, expanded = false) {
     const base = t[`${key}Base`], value = t[key];
     if (!on || base == null || value == null || value === base) return '';
     const unit = key === 'uses' ? L('회', '') : s, shown = num(key === 'cooldown' ? Math.round(value) : value);
+    // No note where both show as the same second (10 s to 9.5 s read '10초에서 10초로 줄어듭니다').
+    if (shown === num(base)) return '';
     const [ko, en] = NAMES[key], fewer = value < base;
     return L(`함선 모듈 업그레이드 시 ${ko}${key === 'uses' ? '가' : '이'} ${num(base)}${unit}에서 ${shown}${unit}${fewer ? '로 줄어듭니다' : '로 늘어납니다'}.`,
       `With the ship module upgrades ${en} goes from ${num(base)}${unit} to ${shown}${unit}.`);
