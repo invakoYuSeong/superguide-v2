@@ -627,12 +627,14 @@ function sheetPick(entries) {
   const weapon = weaponById.get(state.weapon) || entries[0].weapon, profile = profileOf(weapon.id);
   return { weapon, profile, rawMode: profile?.modes.find(mode => mode.id === state.mode) || entries.find(entry => entry.weapon.id === weapon.id)?.mode || profile?.modes[0] };
 }
-// The sheet's distance buttons change nothing for a mode that loses no damage with range, is in reach with a level
-// muzzle at every distance, and has no flight the simulation draws the way in of (beams, arcs, guided rounds, an enemy
-// without a simulation), nor for a weapon that is not calculated: greyed out there (user decision 2026-12-22).
+// The sheet's distance buttons change no count for a mode that loses no damage with range, is in reach with a level
+// muzzle at every distance and has no pass-through line here that distance changes, nor for a weapon that is not
+// calculated: greyed out there. Only the simulation's way in of a round in flight would follow them, and that was not
+// worth live buttons (user decision 2026-12-22).
 const distanceIdle = (enemy, weapon, mode) => !(mode && fallsWithRange(mode) && hitsDirect(mode))
-  && !(mode && mode.delivery !== 'guided' && ballisticsOf(mode) && simAttacks(enemy, mode))
-  && DISTANCES.every(d => { const reach = reachAt(weapon.id, mode, d); return reach.ok && !lobText(reach); });
+  && DISTANCES.every(d => { const reach = reachAt(weapon.id, mode, d); return reach.ok && !lobText(reach); })
+  && !(mode && !mode.unsupported && passesThrough(mode) && solveMatchup(enemy, mode, { shieldCleared: state.shield, distance: rangeFor(mode), ...fireOptions(enemy) }).rows
+    .some(row => !row.shieldShots && new Set(DISTANCES.map(d => JSON.stringify(passThroughShots(enemy.id, row.target.id, mode, d, row.hits)))).size > 1));
 
 function matchupSection(enemy, entries) {
   const { weapon, profile, rawMode } = sheetPick(entries);
@@ -712,9 +714,8 @@ function rangeTableBlock(enemy, mode, weaponId) {
 // seconds, nor arcs, pellets and bomblets, counted by hit assumptions).
 const blastIds = new Set(blastZoneIds);
 const loadBlastSim = () => import('../blast-sim.js').catch(console.error);
-// What the matchup simulation counts for a mode on an enemy; null where it has no simulation.
-function simAttacks(enemy, mode) {
-  if (!mode || mode.unsupported || !blastIds.has(enemy.id)) return null;
+function blastSimBlock(enemy, weapon, mode) {
+  if (!mode || mode.unsupported || !blastIds.has(enemy.id)) return '';
   const blasts = explosionsOf(mode).filter(b => b.radius > 0 && b.durable > 0).map(b => ({ standard: b.standard, durable: b.durable, ap: b.ap, innerRadius: b.innerRadius ?? 0, radius: b.radius }));
   // The round's own hit too (user request 2026-11-30: the simulation counts the direct hit, renamed for it); not for a
   // mode counted by hit assumptions (pellets, bomblets).
@@ -723,12 +724,7 @@ function simAttacks(enemy, mode) {
   // (user request 2026-12-16).
   const distance = rangeFor(mode), own = againstEnemy(enemy, mode);
   const direct = !mode.hitCondition && (mode.standard > 0 || mode.durable > 0) ? { standard: own.standard || 0, durable: own.durable || 0, ap: mode.ap || 0, record: mode.record, through: passesThrough(mode) } : null;
-  return !blasts.length && !(direct && !mode.beam && !mode.stream && !mode.events) ? null : { blasts, direct, distance };
-}
-function blastSimBlock(enemy, weapon, mode) {
-  const sim = simAttacks(enemy, mode);
-  if (!sim) return '';
-  const { blasts, direct, distance } = sim;
+  if (!blasts.length && !(direct && !mode.beam && !mode.stream && !mode.events)) return '';
   // For the Helldiver and the shot's way in the 3D view: the picked distance (0 where it does not get there) and the
   // round's flight record; none for a guided round, whose way in is not known.
   const range = reachAt(weapon.id, mode, state.distance).ok ? state.distance : 0, flight = mode.delivery !== 'guided' && ballisticsOf(mode) ? mode.record : '';
@@ -891,7 +887,7 @@ function showMatchupSheet(keepScroll = false) {
     sheetView = 'matchup';
     const picks = compare.picks.length;
     const pick = sheetPick(entries), idle = distanceIdle(enemy, pick.weapon, pick.rawMode);
-    const idleNote = L('이 무기 모드는 사격 거리에 따라 달라지는 것이 없습니다.', 'Nothing changes with shooting distance for this weapon mode.');
+    const idleNote = L('이 무기 모드는 사격 거리로 결과가 달라지지 않습니다.', 'Shooting distance does not change the result for this weapon mode.');
     showSheet(html`<div class="sheet-top"><span>${enemy.name} · ${L('부위별 계산', 'Part by part')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
       <div class="sheet-content matchup-sheet">
         <div class="rank-filters"><div class="segmented range-tabs" role="group" aria-label="${L('사격 거리', 'Shooting distance')}" ${idle ? html`title="${idleNote}"` : ''}>${DISTANCES.map(d => html`<button type="button" data-distance="${d}" aria-pressed="${d === state.distance}" ${idle ? raw('disabled') : ''}>${d}m</button>`)}</div>
