@@ -4,7 +4,7 @@
 For every model dist/data/structure-models.js lists for a structure, each view is cut to the object and written as
 1024 px WebP to dist/assets/structure-renders/<model>-<view>.webp, from the 2048 px original (the HD2 project's
 자원/작업/render2d/철거, git-ignored there) where it is, else the 512 px site render (2D_그림/철거).
-dist/data/structure-renders.js lists them.
+dist/data/structure-renders.js lists them. Also the Hive World Gate's list icon, dist/assets/pickers.
 
 Usage: python -Xutf8 scripts/tools/structure-renders.py "<HD2>/자원/배포/2D_그림"
 (requires Pillow with WebP)
@@ -178,6 +178,10 @@ ORIGINAL_OF = {"cyborg_strategem_blocker_base": "cyborg_strategem_blocker_base_d
                                                       "il_encounter_ship_landed",
                                                       # Their burrow's orange glow and smoke (2026-12-22).
                                                       "bug_tac_stalkerlair_01", "bug_tac_stalkerlair_02", "bug_tac_stalkerlair_03"]}}
+# List icons (dist/assets/pickers) drawn from a render, where the game has no icon: the Hive World Gate's from the front,
+# fitted in a 256 px square (user request 2026-12-22).
+ICON_SIDE = 256
+ICON_FROM = {"structure-hive-world-gate": "bug_membrane_door_front"}
 records, thumbs, missing, total = {}, {}, [], 0
 for structure, files in structures.items():
     models = []
@@ -231,6 +235,13 @@ for structure, files in structures.items():
             models.append([name, shots])
     if models:
         records[structure] = models
+for icon, render in ICON_FROM.items():
+    image = Image.open(hd2 / ORIGINALS / f"{render}.png").convert("RGBA")
+    image = image.crop(image.getchannel("A").getbbox())
+    image.thumbnail((ICON_SIDE, ICON_SIDE), Image.LANCZOS)
+    square = Image.new("RGBA", (ICON_SIDE, ICON_SIDE))
+    square.paste(image, ((ICON_SIDE - image.width) // 2, (ICON_SIDE - image.height) // 2))
+    square.save(root / "dist" / "assets" / "pickers" / f"{icon}.webp", quality=88)
 pois = {}
 for poi, renders in POI.items():
     pois[poi] = []
