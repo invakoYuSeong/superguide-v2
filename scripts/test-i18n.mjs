@@ -21,15 +21,19 @@ const ok = (value, message) => { assert(value, message); checks++; };
 // --- Collect every Korean string the data modules export -----------------------------
 const data = new URL('../dist/data/', import.meta.url);
 const strings = new Map(); // text -> first place it was seen
+const kept = new Set(); // text of a hidden record: shown nowhere, its English is kept for when it comes back
 const seen = new WeakSet();
-function walk(value, key, where) {
+function walk(value, key, where, hidden = false) {
   if (typeof value === 'string') {
-    if (HANGUL.test(value) && !SKIP_KEYS.has(key) && !LOGIC_WORDS.has(value) && !strings.has(value)) strings.set(value, where);
+    if (hidden) kept.add(value);
+    else if (HANGUL.test(value) && !SKIP_KEYS.has(key) && !LOGIC_WORDS.has(value) && !strings.has(value)) strings.set(value, where);
     return;
   }
   if (!value || typeof value !== 'object' || seen.has(value)) return;
   seen.add(value);
-  for (const [k, item] of Object.entries(value)) walk(item, Array.isArray(value) ? key : k, `${where}.${value.id ? `${value.id}.` : ''}${k}`);
+  // A record the catalogue leaves out (hidden: the Buzzard stratagems, not usable in the game yet) is shown nowhere:
+  // its strings need no English, and the English they have is not stale.
+  for (const [k, item] of Object.entries(value)) walk(item, Array.isArray(value) ? key : k, `${where}.${value.id ? `${value.id}.` : ''}${k}`, hidden || value.hidden === true);
 }
 for (const file of (await readdir(data)).filter(name => name.endsWith('.js') && !SKIP_FILES.has(name)).sort()) {
   const module = await import(new URL(file, data));
@@ -49,7 +53,7 @@ const owner = new Map();
 for (const [area, entries] of Object.entries(areas)) for (const text of Object.keys(entries)) {
   ok(!owner.has(text), `${JSON.stringify(text)} is in both en/${owner.get(text)}.js and en/${area}.js`);
   owner.set(text, area);
-  ok(strings.has(text) || official.has(text), `en/${area}.js: ${JSON.stringify(text)} no longer appears in dist/data — remove or update it`);
+  ok(strings.has(text) || official.has(text) || kept.has(text), `en/${area}.js: ${JSON.stringify(text)} no longer appears in dist/data — remove or update it`);
 }
 
 // --- Helpers ---------------------------------------------------------------------------

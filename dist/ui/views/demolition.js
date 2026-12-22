@@ -170,7 +170,7 @@ function conditionToggles(needShield, needJammer) {
   if (!needShield && !needJammer) return '';
   return html`<div style="display:grid;gap:8px">
     ${needShield ? html`<label class="toggle"><input type="checkbox" data-opt="shieldCleared" ${state.shieldCleared ? raw('checked') : ''}><div><b>${L('워프 함선 보호막을 이미 벗겼다고 가정', 'Assume the Warp Ship shield is already down')}</b><span>${L('켜지 않으면 보호막을 통과하지 못하는 공격은 ‘조건부’로 표시합니다.', 'If off, attacks that cannot get through the shield are marked “Conditional”.')}</span></div></label>` : ''}
-    ${needJammer ? html`<label class="toggle"><input type="checkbox" data-opt="jammerDisabled" ${state.jammerDisabled ? raw('checked') : ''}><div><b>${L('교란기를 이미 껐다고 가정', 'Assume the jammer is already off')}</b><span>${L('교란기가 켜져 있으면 궤도·이글·버저드 같은 호출 공격은 쓸 수 없습니다.', 'While the jammer is on, called-in attacks such as Orbitals, Eagles and Buzzards cannot be used.')}</span></div></label>` : ''}
+    ${needJammer ? html`<label class="toggle"><input type="checkbox" data-opt="jammerDisabled" ${state.jammerDisabled ? raw('checked') : ''}><div><b>${L('교란기를 이미 껐다고 가정', 'Assume the jammer is already off')}</b><span>${L('교란기가 켜져 있으면 궤도·이글 같은 호출 공격은 쓸 수 없습니다.', 'While the jammer is on, called-in attacks such as Orbitals and Eagles cannot be used.')}</span></div></label>` : ''}
   </div>`;
 }
 
@@ -312,7 +312,7 @@ function structureResults(structure) {
     ['demolish', L('바로 철거', 'Demolishes outright'), L('한 번의 명중이나 폭발로 무너뜨립니다.', 'One hit or explosion brings it down.')],
     ['health', L('체력으로 파괴', 'Destroys through health'), L('여러 번 맞혀 체력을 깎아 부숩니다.', 'Wears its health down over several hits.')],
     ['conditional', L('조건부', 'Conditional'), L('아래 조건을 충족해야 합니다.', 'Only if the condition below is met.')],
-    ['antiair', L('대공에 막힘', 'Blocked by anti-air'), L('이글·버저드는 대공 거치포가 서 있는 동안 150m 안에서 부를 수 없습니다.', 'Eagles and Buzzards cannot be called in within 150 m while it stands.')],
+    ['antiair', L('대공에 막힘', 'Blocked by anti-air'), L('이글은 대공 거치포가 서 있는 동안 150m 안에서 부를 수 없습니다.', 'Eagles cannot be called in within 150 m while it stands.')],
   ].map(([outcome, title, hint]) => ({ outcome, title, hint, entries: outcome === 'antiair' ? overview.antiAir : overview.entries.filter(entry => entry.outcome === outcome) })).filter(group => group.entries.length);
   const needJammer = structure.condition === 'jammer' && overview.entries.some(entry => entry.profile.requiresCallIn);
   const section = group => html`<section class="result-group"><h3>${badge(OUTCOME[group.outcome].label, OUTCOME[group.outcome].tone)} ${group.title} <span class="faint" style="font-weight:500;font-size:13px">${group.entries.length}${L('종', '')} · ${group.hint}</span></h3>
