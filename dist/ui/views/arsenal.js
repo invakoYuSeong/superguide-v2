@@ -11,7 +11,7 @@ import { ballisticsBlock } from '../ballistics-view.js';
 import { recoilSimBlock } from '../recoil-sim.js';
 import { strikeSimBlock } from '../strike-sim.js';
 import { modeIcon } from '../mode-icons.js';
-import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
+import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, compareHead, compareDiffToggle, afterSheetClose, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { stratagemRanges, stratagemTurrets } from '../../data/game-catalog.js';
 import { supportProjectileRecords } from '../../data/support-records.js';
 // Count units the English edition leaves out ('4 uses' reads as '4'); seconds become 's'.
@@ -41,7 +41,7 @@ const SORTS = [
   { id: 'ap', name: L('관통력 순', 'Penetration'), value: item => chargeTop(item).ap },
   { id: 'reach', name: L('사거리·반경 순', 'Range / radius'), value: item => item.noReach ? null : item.range ?? item.innerRadius ?? item.radius },
 ];
-const MAX_COMPARE = 3;
+const MAX_COMPARE = 4;
 
 let root, ctx;
 // In-game permit (menu colour) from each stratagem's wiki page (stratagem-stats.js).
@@ -825,6 +825,7 @@ export function stratagemDetail(item, { demolition = false, force = null, header
       ${combat ? html`<a class="button primary" href="#/enemy?w=${item.id}">${icon('enemy', 18)} ${L('적 대응 계산', 'Shots to kill')}</a>` : ''}
       ${demolition ? html`<a class="button" href="#/demolition?w=${item.id}">${icon('demolition', 18)} ${L('철거 가능 시설', 'What it can demolish')}</a>` : ''}
       ${compare ? html`<button class="button ghost" type="button" data-compare="${item.id}" aria-pressed="${inCompare}">${icon(inCompare ? 'check' : 'plus', 18)} ${compareAction(inCompare)}</button>` : ''}
+      ${compare && state.compare.size >= 2 ? html`<button class="button ghost" type="button" data-compare-open>${icon('compare', 18)} ${L(`나란히 비교 (${state.compare.size})`, `Side by side (${state.compare.size})`)}</button>` : ''}
     </div>
     <div class="sources">
       ${item.source ? external(item.source, L('위키 항목', 'Wiki page')) : ''}
@@ -948,16 +949,32 @@ export function comparisonContent(items) {
     })}</tr>`;
   };
   const textRow = (label, pick) => html`<tr><th scope="row">${label}</th>${items.map(item => html`<td>${pick(item) || html`<span class="faint">—</span>`}</td>`)}</tr>`;
+  // Cooldown, call-in and uses (user request 2026-12-22), with the list's ship module choice as the detail sheet shows
+  // them. The shortest time is marked when every item has a number; uses are not ranked (an Eagle's are per rearm).
+  const timeRow = (label, key, unit, how, note = () => '') => {
+    const values = items.map(item => (key === 'cooldown' && stratagemStats[item.id]?.cooldownSource === 'conflict' ? 'pending' : timingOf(item)?.[key]));
+    if (!values.some(value => typeof value === 'number' || value === 'pending')) return '';
+    const known = values.filter(value => typeof value === 'number');
+    const top = how && known.length === values.length && new Set(known).size > 1 ? Math[how](...known) : null;
+    return html`<tr><th scope="row">${label}</th>${values.map((value, i) => value === 'pending' ? html`<td><span class="faint">${L('미확인', 'Unconfirmed')}</span></td>`
+      : typeof value !== 'number' ? html`<td>—</td>` : html`<td class="${value === top ? 'best' : ''}">${num(key === 'cooldown' ? Math.round(value) : value)}${unit}${note(items[i]) ? html`<small>${note(items[i])}</small>` : ''}</td>`)}</tr>`;
+  };
+  const s = L('초', 's');
   return html`<div class="sheet-top"><span>${L('나란히 비교', 'Side by side')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
   <div class="sheet-content">
     <h2 id="sheet-title" style="font-size:22px">${items.map(item => T(item.name)).join(' vs ')}</h2>
-    <div class="compare-scroll" role="region" aria-label="${L('비교표', 'Comparison table')}" tabindex="0"><table class="compare-table">
-      <thead><tr><th></th>${items.map(item => html`<th scope="col"><div style="display:flex;gap:10px;align-items:center">${iconOf(item)}<div>${item.name}<small class="faint" style="display:block;font-weight:500;font-size:12px">${categoryOf(item.category).name}</small></div></div></th>`)}</tr></thead>
+    ${compareDiffToggle()}
+    <div class="compare-scroll" role="region" aria-label="${L('비교표', 'Comparison table')}" tabindex="0"><table class="compare-table side" style="--cols:${items.length}">
+      ${compareHead(items, { art: iconOf, name: item => item.name, sub: item => categoryOf(item.category).name })}
       <tbody>
         ${numericRow(L('기본 피해', 'Damage'), 0)}
         ${numericRow(L('폭발·아크 피해', 'Blast / arc damage'), 1)}
         ${numericRow(L('관통', 'Penetration'), 2)}
         ${numericRow(L('사거리·반경', 'Range / radius'), 3)}
+        ${timeRow(L('재사용 대기시간', 'Cooldown'), 'cooldown', s, 'min')}
+        ${timeRow(L('호출 시간', 'Call-in time'), 'callIn', s, 'min')}
+        ${timeRow(L('사용 횟수', 'Uses'), 'uses', L('회', ''), null, item => (timingOf(item)?.rearm != null ? L('재무장당', 'Per rearm') : ''))}
+        ${timeRow(L('재무장 시간', 'Rearm time'), 'rearm', s, 'min')}
         ${items.some(item => item.variants) ? textRow(L('모드별', 'Modes'), item => item.variants ? html`<ul class="compare-modes">${item.variants.map(v => html`<li><b>${v.name}</b> ${variantBrief(item, v)}</li>`)}</ul>` : '') : ''}
         ${textRow(L('호출 코드', 'Stratagem code'), item => item.input ? keycaps(item.input) : L('미확인', 'Unverified'))}
         ${items.some(item => item.defense) ? textRow(L('방어', 'Defense'), item => item.defense?.type === 'energy' ? L(`보호막 ${num(item.defense.shield?.capacity)} · 재생 ${num(item.defense.shield?.regeneration)}/초`, `Shield ${num(item.defense.shield?.capacity)} · regen ${num(item.defense.shield?.regeneration)}/s`) : item.defense ? L(`본체 체력 ${num(item.defense.body?.hp)} · 장갑 ${item.defense.body?.armor}`, `Body health ${num(item.defense.body?.hp)} · armor ${item.defense.body?.armor}`) : '') : ''}
@@ -966,14 +983,19 @@ export function comparisonContent(items) {
         ${textRow(L('주의', 'Watch out'), item => item.warning)}
       </tbody>
     </table></div>
-    <p class="faint" style="font-size:12.5px">${L('한 줄의 수치를 모두 같은 기준으로 비교할 수 있을 때만 가장 높은 값을 노란색으로 표시합니다.', 'Yellow marks the highest value only when the values in a row are directly comparable.')}</p>
+    <p class="faint" style="font-size:12.5px">${L('한 줄의 수치를 모두 같은 기준으로 비교할 수 있을 때만 가장 좋은 값을 노란색으로 표시합니다. 시간은 짧은 쪽, 피해·관통·사거리는 높은 쪽입니다. 재사용 대기시간과 사용 횟수는 목록의 함선 모듈 설정을 따릅니다.', 'Yellow marks the best value only when the values in a row are directly comparable: the shortest time, or the highest damage, penetration and reach. Cooldown and uses follow the list\'s ship module setting.')}</p>
   </div>`;
 }
 
 function openCompare() {
   const items = [...state.compare].map(id => stratagemById.get(id));
   if (items.length < 2) return;
-  ctx.openSheet(comparisonContent(items), { wide: true, label: L('스트라타젬 비교', 'Stratagem comparison') });
+  ctx.openSheet(comparisonContent(items), { wide: true, transient: true, label: L('스트라타젬 비교', 'Stratagem comparison') });
+}
+// From the comparison sheet: a column taken out (the sheet closes when fewer than two are left), or an item's details.
+function removeFromCompare(id) {
+  toggleCompare(id);
+  if (state.compare.size >= 2) openCompare(); else ctx.closeSheet();
 }
 
 // Keep focus and scroll position when an off-screen card still has an estimated
@@ -1069,7 +1091,8 @@ export function mount(container, context) {
   // Buttons inside the sheet live outside `root`; register that listener once.
   if (!sheetListener) {
     sheetListener = true;
-    bindItemSheetActions('arsenal', state, ctx, { onCompare: toggleCompare, onVariant: syncUrl });
+    bindItemSheetActions('arsenal', state, ctx, { onCompare: toggleCompare, onVariant: syncUrl, onCompareOpen: () => afterSheetClose(openCompare),
+      onCompareRemove: removeFromCompare, onCompareDetail: id => afterSheetClose(() => openItemPanel(ctx, id)) });
   }
 }
 let sheetListener = false;
