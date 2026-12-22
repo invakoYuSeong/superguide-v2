@@ -380,6 +380,13 @@ function photoModel(enemy, target) {
   return html`<model-3d class="model-3d" data-folder="enemy-models" ${filesAttr(enemy, file)}${raw(` data-highlight='${JSON.stringify(highlight)}' data-cover='${JSON.stringify(cover)}' data-glass='${JSON.stringify(glass)}'`)}></model-3d>`;
 }
 
+// The whole enemy in the game's colours, for the 3D model tab of its large pictures (ui/views/enemy.js openGallery;
+// user request 2026-12-22).
+export function galleryModel(enemy) {
+  if (!enemyModelParts[enemy.id]) return '';
+  return html`<model-3d class="model-3d" data-folder="enemy-models" ${filesAttr(enemy, enemyModelParts[enemy.id][0])}></model-3d>`;
+}
+
 export function anatomySheet(enemy, index) {
   const row = enemyAnatomy[enemy.id]?.rows[index];
   if (!row) return null;

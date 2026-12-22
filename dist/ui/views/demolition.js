@@ -212,14 +212,17 @@ function openPictures(structure, poi = null) {
   const names = poi ? CLOSED_OPEN : MODEL_NAMES[structure.id];
   if (poi) structure = { name: POI_NAMES[poi] };
   const modelName = i => names?.[i] ?? L(`타입 ${i + 1}`, `Type ${i + 1}`);
-  const views = Object.keys(VIEW_NAMES).filter(view => models.some(([, shots]) => shots.some(shot => shot[0] === view))), first = views[0];
-  ctx.openSheet(html`<div class="sheet-top"><span>${structure.name} · ${L('2D 이미지', '2D images')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
+  const views = Object.keys(VIEW_NAMES).filter(view => models.some(([, shots]) => shots.some(shot => shot[0] === view)));
+  // Models may have different views (the Stalker Lair: its hole from the quarter view, its mounds into the burrow):
+  // a model shows only its own view tabs, and none when it has one view.
+  const own = i => views.filter(view => models[i][1].some(shot => shot[0] === view)), first = own(0)[0];
+  ctx.openSheet(html`<div class="sheet-top"><span>${structure.name} · ${L('2D 사진', '2D photos')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
     <div class="sheet-content image-viewer render-gallery"><h2 id="sheet-title" style="font-size:20px">${structure.name}</h2>
       <div class="demo-images-body" data-model="0" data-view="${first}">
         ${models.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('모델', 'Model')}">${models.map((model, i) => html`<button type="button" data-render-model="${i}" aria-pressed="${i === 0}">${modelName(i)}</button>`)}</div>` : ''}
         ${views.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('구도', 'View')}">${views.map(view => html`<button type="button" data-render-view="${view}" aria-pressed="${view === first}">${VIEW_NAMES[view]}</button>`)}</div>` : ''}
         ${models.map(([, shots], i) => shots.map(([view, src, width, height]) => html`<figure data-model="${i}" data-view="${view}"${i === 0 && view === first ? '' : raw(' hidden')}><img src="${src}" alt="${structure.name} · ${VIEW_NAMES[view]}" width="${width}" height="${height}" decoding="async"></figure>`))}
-      </div></div>`, { wide: true, label: L(`${structure.name} 2D 이미지`, `${structure.name} 2D images`) });
+      </div></div>`, { wide: true, label: L(`${structure.name} 2D 사진`, `${structure.name} 2D photos`) });
 }
 // The pictures' tabs sit in the side sheet, outside the page: listen there once.
 let sheetTabsBound = false;

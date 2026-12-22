@@ -811,7 +811,7 @@ blast-sim { display: grid; gap: 12px; }
 .blast-sim-3d { display: grid; gap: 8px; }
 .blast-sim-3d figure { margin: 0; display: grid; gap: 4px; }
 .blast-sim-3d figcaption { font-size: 12.5px; font-weight: 650; color: var(--text-2); display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: space-between; align-items: center; }
-.blast-sim-shapes { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; cursor: pointer; }
+.blast-sim-shapes { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; cursor: pointer; margin-right: auto; }
 .blast-sim-shapes[hidden] { display: none; }
 .blast-sim-issue { margin: 0; }
 .blast-sim-3d-host { background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; min-height: 260px; touch-action: none; cursor: grab; }
@@ -1018,7 +1018,9 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .view-tabs-row .caption[hidden] { display: none; }
 /* In a tab, the 3D model sits as close as the picture does; its how-to is on the tab row. */
 .view-pane .model-3d { margin: 0; }
-.view-pane .model-3d-head:not(:has(.segmented)) { display: none; }
+.view-pane .model-3d-head:not(:has(.segmented, .model-3d-fx:not([hidden]))) { display: none; }
+/* Right after the model tabs, not at the row's far end (user request 2026-12-22). */
+.model-3d-fx { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); margin-right: auto; }
 .view-pane .model-3d-head .caption { display: none; }
 .view-pane[hidden] { display: none !important; }
 .demo-images-body { display: grid; gap: 12px; justify-items: start; }
