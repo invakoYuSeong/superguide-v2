@@ -259,6 +259,18 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
   ok(spewer.entries.every(item => !item.attacks[0].mode.selfDestruct || item.attacks.every(attack => attack.mode.selfDestruct)), 'a death blast leads only when nothing else works');
   ok(structures.every(structure => structureOverview(structure, stratagems, demolitionProfiles, { jammerDisabled: true, shieldCleared: true }).entries
     .every(item => item.attacks.every(attack => ['demolish', 'health', 'conditional'].indexOf(attack.result.outcome) >= ['demolish', 'health', 'conditional'].indexOf(item.outcome) || attack.mode.selfDestruct))), 'no listed mode beats the one that names the group');
+  // Structures an attack does not reach (user decision 2026-12-22): mortars and the Solo Silo on the two Hive World
+  // structures, mines on those and four more.
+  const reachOf = (id, structure) => solveDemolition(byId.get(structure), demolitionProfiles[id], demolitionProfiles[id].modes[0], { jammerDisabled: true, shieldCleared: true });
+  for (const id of ['mortar-sentry', 'ems-mortar', 'gas-mortar', 'solo-silo', 'at-mines', 'personnel-mines', 'incendiary-mines', 'gas-mines']) for (const structure of ['hive-world-gate', 'spore-lung']) {
+    const result = reachOf(id, structure);
+    ok(result.outcome === 'impractical' && result.reason === 'cannot-reach' && !isPossible(result), `${id} does not reach ${structure}`);
+  }
+  for (const id of ['at-mines', 'personnel-mines', 'incendiary-mines', 'gas-mines']) for (const structure of ['broadcast', 'fabricator', 'bulk-fabricator', 'transmission-network']) ok(reachOf(id, structure).reason === 'cannot-reach', `${id} does not reach ${structure}`);
+  ok(isPossible(reachOf('solo-silo', 'broadcast')) && isPossible(reachOf('mortar-sentry', 'fabricator')) && isPossible(reachOf('at-mines', 'bug-hole')), 'the rest of their results stand');
+  // A call-in that brings two of the weapon holds twice over: the Bullet Storm's 313 rounds on a Spore Lung fit in 2 x 300.
+  const storm = demolitionProfiles['bullet-storm'].modes[0];
+  ok(storm.supply.rounds === 600 && solveDemolition(byId.get('spore-lung'), demolitionProfiles['bullet-storm'], storm, {}).outcome === 'health', 'Bullet Storm: two per call-in');
   // A grenade that homes in on enemies cannot be aimed at a structure: conditional, as its bug hole note on the gear tab.
   for (const id of ['seeker', 'anti-tank-seeker']) {
     const hole = solveDemolition(byId.get('bug-hole'), gearProfiles[id], gearProfiles[id].modes[0], {});

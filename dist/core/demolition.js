@@ -39,8 +39,12 @@ export const IMPRACTICAL_SECONDS = 60, IMPRACTICAL_HITS = 100;
 // What a weapon record holds when full (magazine and spares, or what it carries to throw) and how fast it fires.
 export const supplyOf = record => {
   if (!record) return null;
-  const rounds = record.throwableCapacity ?? (record.magazine == null ? null : record.spareMags != null ? record.magazine * (1 + record.spareMags)
+  const own = record.throwableCapacity ?? (record.magazine == null ? null : record.spareMags != null ? record.magazine * (1 + record.spareMags)
     : record.spareRounds != null ? record.magazine + record.spareRounds : record.noReload ? record.magazine : null);
+  // A call-in that delivers several of the weapon (the Bullet Storm's two, its '호출당' stat) holds that many times over
+  // (user decision 2026-12-22).
+  const perCall = parseInt((record.extraStats || []).find(stat => stat.label === '호출당')?.value, 10);
+  const rounds = own != null && perCall > 1 ? own * perCall : own;
   const rpm = record.rpm ?? record.swingsPerMinute ?? null;
   return rounds == null && rpm == null ? null : { rounds, rpm };
 };
@@ -115,6 +119,9 @@ export function solveDemolition(structure, profile, attack, { shieldCleared = fa
   if (!profile || !attack) return { ...base, reason: 'no-data' };
   // A structure the stratagem is known not to destroy, whatever its numbers say (profile.notOn).
   if (profile.notOn?.includes(structure.id)) return { ...base, outcome: 'blocked', reason: 'blocked-known' };
+  // A structure the attack does not reach, whatever its numbers say (profile.cannotReach, user decision 2026-12-22):
+  // practically impossible, like a health count out of reach.
+  if (profile.cannotReach?.includes(structure.id)) return { ...base, outcome: 'impractical', reason: 'cannot-reach' };
 
   const routes = structure.routes.map(route => checkForce(route, attack));
   const health = healthDamage(structure, attack, { hitPct });
