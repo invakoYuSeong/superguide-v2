@@ -19,7 +19,7 @@ import { difficultyIcons } from '../../data/difficulty-icons.js';
 import { factionGuides } from '../../data/faction-data.js';
 import { subfactionIcons } from '../../data/subfaction-icons.js';
 import { stratagems, stratagemById, isCarried } from '../../core/catalog.js';
-import { againstEnemy, solveMatchup, withHitAssumption, spearCannotLock, partPool, isFatal, FATAL, explosionsOf, ROUTE_DISTANCES } from '../../core/combat.js';
+import { againstEnemy, solveMatchup, withHitAssumption, spearCannotLock, NO_LOCK, partPool, isFatal, FATAL, explosionsOf, ROUTE_DISTANCES } from '../../core/combat.js';
 import { blastZoneIds } from '../../data/blast-zone-ids.js';
 import { compareAttacks } from '../../core/compare.js';
 import { enemySize, isLargeEnemy, SIZE_NAMES } from '../../core/enemy-size.js';
@@ -186,6 +186,8 @@ function rankWeapons(enemy, shieldCleared, group = state.group) {
     if (!profile) return { weapon, order, status: 'unsupported', reason: unsupportedOf(weapon.id) };
     const tries = profile.modes.map(mode => {
       if (mode.unsupported) return { mode, status: 'unsupported', reason: mode.unsupported };
+      // A guided weapon that cannot lock on to this enemy is not calculated (user decision 2026-12-22).
+      if (spearCannotLock(enemy, mode)) return { mode, status: 'unsupported', reason: NO_LOCK };
       // Out of reach at the chosen distance (user request 2026-12-16): listed apart, without a count.
       const reach = reachAt(weapon.id, mode, state.distance);
       if (!reach.ok) return { mode, status: 'far', reach };
@@ -207,7 +209,7 @@ function rankWeapons(enemy, shieldCleared, group = state.group) {
     const preferred = PREFERRED_MODE[weapon.id] && routes.find(item => item.mode.id === PREFERRED_MODE[weapon.id]);
     const pick = preferred || routes[0] || tries.find(item => item.status === 'assume') || tries.find(item => item.status === 'none')
       || tries.filter(item => item.status === 'far').sort((a, b) => b.reach.max - a.reach.max)[0] || tries[0];
-    return { weapon, order, profile, ...pick, spear: spearCannotLock(enemy, pick.mode), reference: wikiReference(enemy, weapon.id, pick.mode) };
+    return { weapon, order, profile, ...pick, reference: wikiReference(enemy, weapon.id, pick.mode) };
   });
   const tier = entry => ({ route: 0, assume: 1, far: 2, none: 3, unsupported: 4 })[entry.status];
   entries.sort((a, b) => tier(a) - tier(b) || (a.status === 'route' ? a.best.hits - b.best.hits || Number(a.best.outcome !== 'kill') - Number(b.best.outcome !== 'kill') : a.status === 'far' ? b.reach.max - a.reach.max : 0) || a.order - b.order);
@@ -370,7 +372,6 @@ function rankRow(entry, selected, large = false, noFatal = false) {
   if (status === 'route') {
     const outcome = outcomeOf(entry.best);
     const aside = entry.reference ? L(`전술: ${entry.reference.target} ${entry.reference.hits}${unit}`, `Tactic: ${T(entry.reference.target)} ${entry.reference.hits}${unitOf(entry.mode, entry.reference.hits).unit}`)
-      : entry.spear ? L('직접 락온 불가 · 참고값', 'No direct lock-on · reference only')
       : entry.best.accumulated ? L('누적 처치 · 덩어리를 차례로 터뜨림', 'Cumulative kill · pop the lumps in turn')
       : entry.best.blastRoute ? L('폭발이 주변 부위에도 닿는 것까지 합산', 'Counts the parts around it the blast also hits')
       : entry.best.keptOn ? L('부서진 뒤에도 같은 자리를 계속 맞힘', 'Keep shooting the same spot after it breaks')
@@ -453,7 +454,7 @@ function stageLines(row, enemy, mode) {
       const who = event.name ? html`<b>${event.name}${event.times > 1 ? ` ×${event.times}` : ''}</b> ` : '';
       const blasts = d.blasts.map(blast => blast.excluded ? html`<br><span class="faint">${blast.name}: ${L('장치는 폭발 면역 → 0', 'device is immune to explosions → 0')}</span>`
         : html`<br><span>${blast.name}: AP ${num(blast.effectiveAp)} → ${blast.redirected ? L('본체', 'main') : L('부위', 'part')} ${L('장갑', 'armor')} ${num(blast.armor)}, ${L('폭발 저항', 'explosive resistance')} ${pct(blast.exdr)} → <code>${num(blast.redirected ? blast.toMain : blast.toPart)}</code>${blast.redirected ? L(' (본체로)', ' (to main)') : ''}</span>`);
-      const ranged = rangeFor(event.attack) && d.direct > 0 ? html` <span class="faint">(${L(`${state.distance}m 거리 감쇠 반영`, `after ${state.distance} m falloff`)})</span>` : '';
+      const ranged = !row.nearRow && rangeFor(event.attack) && d.direct > 0 ? html` <span class="faint">(${L(`${state.distance}m 거리 감쇠 반영`, `after ${state.distance} m falloff`)})</span>` : '';
       return html`<div>${who}${event.attack.extraDirect ? L('광선 + 직격', 'Beam + direct hit') : deliveryOf(event.attack).hit} <code>${num(d.direct)}</code>${event.attack.stream ? L('/초', '/s') : ''}${ranged} · ${L('부위 폭발', 'part explosion')} <code>${num(d.explosion)}</code>${d.mainExplosion ? html` · ${L('본체 폭발', 'main explosion')} <code>${num(d.mainExplosion)}</code>` : ''}${blasts}</div>`;
     });
     const transfer = part.partOnly ? L('독립 장치 — 본체 전달 없음', 'Separate device — nothing passes to main') : `${L('본체 전달', 'To main')} ${num(part.toMain)}%${part.overflowCap == null ? L(' · 상한 미확인', ' · cap unverified') : part.overflowCap ? L(` · 누적 상한 ${num(partPool(part) + (part.constitution || 0) + (part.transferExtraHealth || 0))}`, ` · total cap ${num(partPool(part) + (part.constitution || 0) + (part.transferExtraHealth || 0))}`) : L(' · 상한 없음', ' · no cap')}`;
@@ -565,17 +566,15 @@ function verdict(enemy, weapon, mode, matchup, reference) {
   const unitFor = count => unitOf(mode, count).unit;
   const label = html`<span class="label">${enemy.name} × ${weapon.name}${mode ? html` · ${modeName(weapon, mode)}` : ''}</span>`;
   if (!mode || mode.unsupported) {
-    return html`<div class="verdict">${label}<h3>${L(`이 ${mode ? '모드' : '무기'}는 정밀 계산을 지원하지 않습니다`, `This ${mode ? 'mode' : 'weapon'} is not supported by the calculator`)}</h3><p>${mode?.unsupported || unsupportedOf(weapon.id) || L('이 무기의 부위별 피해 조건을 아직 검증하지 않았습니다.', 'Its per-part damage has not been verified yet.')} ${L('처치할 수 없다는 뜻은 아닙니다.', 'That does not mean it cannot kill.')}</p></div>`;
+    return html`<div class="verdict">${label}<h3>${L(`이 ${mode ? '모드' : '무기'}는 정밀 계산을 지원하지 않습니다`, `This ${mode ? 'mode' : 'weapon'} is not supported by the calculator`)}</h3><p>${mode?.unsupported || unsupportedOf(weapon.id) || L('이 무기의 부위별 피해 조건을 아직 검증하지 않았습니다.', 'Its per-part damage has not been verified yet.')} ${mode?.noLock ? '' : L('처치할 수 없다는 뜻은 아닙니다.', 'That does not mean it cannot kill.')}</p></div>`;
   }
   if (mode.hitCondition && !mode.assumption) return html`<div class="verdict">${label}<h3>${L('명중 수 가정을 먼저 고르세요', 'Pick a hit assumption first')}</h3><p>${assumptionText(mode)}</p></div>`;
-  const spear = spearCannotLock(enemy, mode);
   const best = matchup.best;
   if (best) {
     const outcome = outcomeOf(best);
     return html`<div class="verdict" data-tone="${outcome.tone}">${label}
       <h3><span class="big">${best.blastKill ? L(`1${mode?.stream?.countUnit ?? '개'}`, mode?.stream?.countUnit === '발' ? '1 shot' : '1 grenade') : html`${num(best.hits)}${L('', best.lowerBound ? '+' : '')}${unitFor(best.hits)}`}</span>${best.lowerBound ? L(' 이상', '') : ''} · ${best.target.name} · ${outcome.label}</h3>
       <p>${countsByStage(best) ? best.stages.map(stage => stageCount(stage, mode)).join(' → ') + ' · ' : best.stages.length > 1 ? L('폭발이 주변 부위에도 닿는 것까지 합산', 'Counts the parts around it the blast also hits') + ' · ' : ''}${best.target.tip}</p>
-      ${spear ? html`<p style="color:var(--bleed)">${L('스피어는 이 적에게 직접 락온할 수 없습니다. 다른 표적으로 쏜 미사일이 이 부위에 맞았을 때의 참고값입니다.', 'The Spear cannot lock on to this enemy directly. This is a reference value for when a missile fired at another target hits this part.')}</p>` : ''}
       ${best.lowerBound ? html`<p>${best.notes[0]}</p>` : ''}
     </div>`;
   }
@@ -613,7 +612,9 @@ function matchupSection(enemy, entries) {
   const group = groupOf(weapon.group);
   // An explicit mode wins; otherwise show the weapon's best-ranked mode.
   const rawMode = profile?.modes.find(mode => mode.id === state.mode) || entries.find(entry => entry.weapon.id === weapon.id)?.mode || profile?.modes[0];
-  const mode = withHitAssumption(rawMode, effectiveAssume(rawMode));
+  const assumed = withHitAssumption(rawMode, effectiveAssume(rawMode));
+  // A guided weapon that cannot lock on to this enemy is shown as not calculated, like an unsupported mode.
+  const mode = spearCannotLock(enemy, assumed) ? { ...assumed, unsupported: NO_LOCK, noLock: true } : assumed;
   const matchup = solveMatchup(enemy, mode, { shieldCleared: state.shield, distance: rangeFor(mode), ...fireOptions(enemy) });
   const reference = wikiReference(enemy, weapon.id, mode);
   const stats = attackStats(mode, { distance: rangeFor(mode) });

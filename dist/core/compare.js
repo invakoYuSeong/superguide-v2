@@ -2,7 +2,7 @@ import { stratagemById, isCarried } from './catalog.js';
 import { personalWeapons } from '../data/personal-weapons.js';
 import { personalProfiles, personalUnsupported } from './personal-combat.js';
 import { weaponProfiles, unsupportedWeapons } from '../data/support-profiles.js';
-import { solveMatchup, withHitAssumption, isFatal, spearCannotLock } from './combat.js';
+import { solveMatchup, withHitAssumption, isFatal, spearCannotLock, NO_LOCK } from './combat.js';
 import { solveAccumulation } from './accumulate.js';
 import { assumptionSummary } from './explain.js';
 import { reachAt, reachText } from './reach.js';
@@ -114,7 +114,7 @@ export function compareAttacks(enemy, entries = [], options = {}) {
     if (options.partId && !(enemy.parts || []).some(part => part.id === options.partId)) return { ...base, status: 'none', reason: L('선택한 부위를 찾을 수 없습니다.', 'The selected part was not found.') };
     const reach = reachAt(weaponId, rawMode, options.distance);
     if (!reach.ok) return { ...base, status: 'far', reason: reachText(reach) };
-    if (spearCannotLock(enemy, rawMode)) return { ...base, reason: L('이 적은 해당 유도 무기의 확인된 락온 대상이 아닙니다.', 'This enemy is not a verified lock-on target for this guided weapon.') };
+    if (spearCannotLock(enemy, rawMode)) return { ...base, reason: NO_LOCK };
     const requested = options.assume?.[`${weaponId}:${rawMode.id}`] || options.assume || {};
     const defaulted = (requested.hitCount == null || requested.hitCount === '') && Number.isFinite(rawMode.hitCondition?.default);
     const assume = defaulted ? { ...requested, hitCount: rawMode.hitCondition.default } : requested;
