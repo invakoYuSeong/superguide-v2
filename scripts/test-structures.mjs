@@ -264,7 +264,7 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
   const reachOf = (id, structure) => solveDemolition(byId.get(structure), demolitionProfiles[id], demolitionProfiles[id].modes[0], { jammerDisabled: true, shieldCleared: true });
   // The two Hive World structures lie buried in cave terrain: nothing from the sky reaches them.
   const fromTheSky = [...stratagems.filter(item => ['orbital', 'eagle', 'buzzard'].includes(item.category) && demolitionProfiles[item.id]).map(item => item.id), 'mortar-sentry', 'ems-mortar', 'gas-mortar', 'solo-silo', 'seaf-artillery', 'hellbomb'];
-  ok(fromTheSky.length === 31, 'orbital, Eagle and Buzzard strikes, mortars, the Solo Silo, the SEAF Artillery and the called-in Hellbomb');
+  ok(fromTheSky.length === 26, 'orbital and Eagle strikes, mortars, the Solo Silo, the SEAF Artillery and the called-in Hellbomb');
   for (const id of [...fromTheSky, 'at-mines', 'personnel-mines', 'incendiary-mines', 'gas-mines']) for (const structure of ['hive-world-gate', 'spore-lung']) {
     const result = reachOf(id, structure);
     ok(result.outcome === 'impractical' && result.reason === 'cannot-reach' && !isPossible(result), `${id} does not reach ${structure}`);
