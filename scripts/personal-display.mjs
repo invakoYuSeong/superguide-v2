@@ -214,16 +214,21 @@ export const EXTRA_STATS = {
   smoke: [{ label: '연막 지속 시간', value: 30, unit: '초', caption: '연막 구름 3개 각각', after: 'reach' }],
   smokescreen: [{ label: '연막 지속 시간', value: 30, unit: '초', caption: '연막 구름 3개 각각', after: 'reach' }],
   urchin: [{ label: '기절 시간', value: 13.7, unit: '초', caption: '첫 파동부터 약', after: 'reach' }],
-  seeker: [{ label: '탐지 반경', value: 50, unit: 'm', caption: '적을 찾아 날아가는 거리', after: 'reach' }],
-  'anti-tank-seeker': [{ label: '탐지 반경', value: 50, unit: 'm', caption: '적을 찾아 날아가는 거리', after: 'reach' }],
+  // The pinged enemy first, the G-50's 30 s battery, the G-60's 30 m in a blizzard or sandstorm: the wiki pages
+  // (user request 2026-12-21).
+  seeker: [{ label: '탐지 반경', value: 50, unit: 'm', caption: '적을 찾아 날아가는 거리 · 표시한 적 먼저', after: 'reach' },
+    { label: '배터리', value: 30, unit: '초', caption: '적을 찾지 못하면 그대로 떨어짐', after: 'reach' }],
+  'anti-tank-seeker': [{ label: '탐지 반경', value: 50, unit: 'm', caption: '적을 찾아 날아가는 거리 · 눈보라·모래 폭풍에서는 30m · 표시한 적 먼저', after: 'reach' }],
   'stim-pistol': [{ label: '치유', value: 90, unit: '%', caption: '체력의 약 90% · 약 4초에 걸쳐', after: 'damage' }],
   // The pilot light: the attack datamine's lighter_lightup_time 0.7 s and lighter_time_to_shutoff 10 s (user request 2026-11-27).
   torcher: [{ label: '연속 분사', value: 12.4, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
   crisper: [{ label: '연속 분사', value: 6.1, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
   stoker: [{ label: '연속 분사', value: 6.1, unit: '초', caption: '연료통 하나', after: 'ammo' }, { label: '점화', value: 0.7, unit: '초', caption: '하부 화염방사기 · 첫 발사 전 · 마지막 발사 후 약 10초 켜져 있음', after: 'ammo' }],
-  // Lock-on range (user request 2026-12-13): the wiki pages' maximum lock-on distance (P-33 100 m, P-92 60 m).
-  'missile-pistol': [{ label: '최대 사거리', value: 200, unit: 'm', caption: '맞지 않으면 3초 뒤 폭발', after: 'reach' }, { label: '락온 거리', value: 100, unit: 'm', caption: '유도 모드', after: 'reach' }],
-  warrant: [{ label: '락온 거리', value: 60, unit: 'm', caption: '유도 모드', after: 'reach' }],
+  // Lock-on range (user request 2026-12-13): the wiki pages' maximum lock-on distance (P-33 100 m, P-92 60 m). Lock-on time
+  // and targets (user request 2026-12-21): the same pages (P-33 one second, medium to massive; P-92 about half a second,
+  // small to large).
+  'missile-pistol': [{ label: '최대 사거리', value: 200, unit: 'm', caption: '맞지 않으면 3초 뒤 폭발', after: 'reach' }, { label: '락온 거리', value: 100, unit: 'm', caption: '유도 모드', after: 'reach' }, { label: '고정 시간', value: 1, unit: '초', caption: '유도 모드 · 조준하고 있을 때', after: 'reach' }, { label: '고정 대상', value: '중형 이상', caption: '소형 적은 고정할 수 없음', after: 'reach' }],
+  warrant: [{ label: '락온 거리', value: 60, unit: 'm', caption: '유도 모드', after: 'reach' }, { label: '고정 시간', value: 0.5, unit: '초', caption: '유도 모드 · 가까운 다음 적은 거의 바로', after: 'reach' }, { label: '고정 대상', value: '대형 이하', caption: '초대형 적은 고정할 수 없음', after: 'reach' }],
   breacher: [{ label: '지연 폭발', value: 6, unit: '초', caption: '쏜 뒤 붙은 탄이 터질 때까지', after: 'damage' }],
   // In-game measurement, current build, 2026-11-28: five blasts exactly 2.00 s apart in all nine records, each 3-8 m from the
   // last (user request 2026-12-03). Its hits (50-318, rising by 53 a bounce on one target) are left out.

@@ -166,8 +166,8 @@ function timeTab() {
 }
 
 // The wiki's damage type icons (Damage_*_Icon.svg, Dogo314) for the statuses (user request 2026-11-24); poison has
-// none, so it uses a site-made picture built from the wiki Noxious Strain icon.
-const STATUS_ICONS = { acid: 'damage-acid.svg', bleed: 'damage-bleed.svg', fire: 'damage-fire.svg', gas: 'damage-gas.svg', stun: 'damage-arc.svg', poison: 'status-poison.svg', stagger: 'damage-stagger.svg' };
+// none, so it shows the game HUD's venom drop with a skull, its flat ground cut away (user request 2026-12-21).
+const STATUS_ICONS = { acid: 'damage-acid.svg', bleed: 'damage-bleed.svg', fire: 'damage-fire.svg', gas: 'damage-gas.svg', stun: 'damage-arc.svg', poison: 'status-poison.png', stagger: 'damage-stagger.svg' };
 
 function statusTab() {
   // How a status builds up (user request 2026-11-26): the wiki's weapon pages give each attack a Status Strength, and the

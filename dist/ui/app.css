@@ -533,6 +533,8 @@ details > summary::-webkit-details-marker { display: none; }
 .variant-panel:not([hidden]) { display: grid; gap: 12px; }
 /* Firing mode icons (mode-icons.js), in the mode tabs and the full-screen mode headings. */
 .mode-icon { width: 18px; height: 18px; flex: none; }
+/* A game icon (mode-icons.js GAME): its shape as a mask over the text colour. */
+.mode-icon[data-game] { display: inline-block; background: currentColor; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .item-detail-mode > h4 .mode-icon { margin-right: 6px; vertical-align: -3px; }
 /* The mode panel's 'Key stats' title reads like the key stats title of a weapon without modes: same size and the
    same space down to the grid (user request 2026-11-25). */
