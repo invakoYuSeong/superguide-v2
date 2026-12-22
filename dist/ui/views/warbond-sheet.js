@@ -40,7 +40,7 @@ const sc = value => value === 0 ? L('무료', 'Free') : html`${count(value)}<sma
 const medals = value => html`${count(value)}<small>${L(' 메달', ' medals')}</small>`;
 
 const KIND = {
-  primary: ['주무기', 'Primary'], secondary: ['보조무기', 'Secondary'], throwable: ['투척', 'Throwable'], weapon: ['무기', 'Weapon'],
+  primary: ['주 무기', 'Primary'], secondary: ['보조 무기', 'Secondary'], throwable: ['투척', 'Throwable'], weapon: ['무기', 'Weapon'],
   stratagem: ['스트라타젬', 'Stratagem'], booster: ['부스터', 'Booster'], helmet: ['헬멧', 'Helmet'], armor: ['아머', 'Armor'],
   cape: ['망토', 'Cape'], 'player-card': ['플레이어 카드', 'Player card'], pattern: ['패턴', 'Pattern'], emote: ['감정 표현', 'Emote'],
   'victory-pose': ['승리 포즈', 'Victory pose'], title: ['칭호', 'Title'], 'super-credits': ['슈퍼 크레딧', 'Super Credits'], other: ['기타', 'Other'],

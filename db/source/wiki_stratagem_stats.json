@@ -249,16 +249,16 @@
   },
   "shield-piercer": {
    "title": "DI-2 Shield Piercer",
-   "revision": 144820,
-   "timestamp": "2026-12-15T23:19:08Z",
-   "infobox": "{{Infobox Support Weapon\n| title = DI-2 Shield Piercer\n| stratagem_image = Shield Piercer Stratagem Icon Background.svg\n| permit_type = Supply\n| unlock_cost = {{Currency|Medals|110}}\n| source= [[Desert Legionnaires Legendary Warbond#Page3|Desert Legionnaires]]\n| traits = Support Weapon {{*}} Anti-Tan {{*}} Guided {{*}} Anti-Shield\n| stratagem_code = {{Stratagem_code|down|up|left|right|down|up}}\n| stratagem_type = Support Weapon\n| base_cooldown = 480s\n| weapon_image = DI-2 Shield Piercer Support Render.png\n| damage = 1000\n| penetration = {{Armor|6|AP}}\n| capacity = 3\n| fire_rate = 100 rpm\n| firing_modes = Guided {{*}} Non-Guided\n| weapon_category = Support Weapons\n| supply_box_refill = 12\n| ammo_box_refill = 3\n}}",
+   "revision": 145157,
+   "timestamp": "2026-12-20T17:42:31Z",
+   "infobox": "{{Infobox Support Weapon\n| title = DI-2 Shield Piercer\n| stratagem_image = Shield Piercer Stratagem Icon Background.svg\n| permit_type = Supply\n| unlock_cost = {{Currency|Medals|110}}\n| source= [[Desert Legionnaires Legendary Warbond#Page3|Desert Legionnaires]] <small>{{Tooltip|P3|Page 3}}</small>\n| traits = Support Weapon {{*}} Anti-Tank {{*}} Guided {{*}} Anti-Shield\n| stratagem_code = {{Stratagem_code|down|up|left|right|down|up}}\n| stratagem_type = Support Weapon\n| base_cooldown = 480s\n| weapon_image = DI-2 Shield Piercer Support Render.png\n| damage = {{Damage|Ballistic|1,000}} <br> {{Damage|Explosion|150}} \n| penetration = {{Armor|6|AP}} (Projectile) {{Armor|3|AP}} (Explosion)\n| capacity = 3\n| spare_rounds = 12\n| supply_box_refill = 12\n| ammo_box_refill = 3\n| rounds_reload_full_time = 2.7s\n| rounds_reload_first = 1.1s (Empty)<br>1.1s (Partial)\n| rounds_reload_rest = 0.8s\n| fire_rate = 100 rpm\n| firing_modes = Guided {{*}} Non-Guided\n| weapon_category = Support Weapons\n}}",
    "statsTable": "{{Stratagem Stats Table\n| call_time = 7.75\n| call_time_upgraded = 4.75\n| uses = Unlimited\n| cooldown = 480\n| cooldown_upgraded = 432\n}}"
   },
   "stone-burner": {
    "title": "BOM-30 Stone Burner",
-   "revision": 144813,
-   "timestamp": "2026-12-15T21:58:21Z",
-   "infobox": "{{Infobox Stratagem\n |title          = BOM-30 Stone Burner\n |image          = Stone Burner Stratagem Icon Background.svg\n |permit_type    = Supply\n |unlock_cost    = {{Currency|Medals|110}}\n |source    =  [[Desert Legionnaires Legendary Warbond#Page3|Desert Legionnaires]]\n | traits = Explosive {{*}} Anti-Tank {{*}} Utility Item {{*}} Remote Detonated {{*}} Two-Handed Carry\n |stratagem_code = {{Stratagem code|down|right|up|down|down}}\n |stratagem_type = Utility Item\n | base_cooldown = 300s\n}}",
+   "revision": 145159,
+   "timestamp": "2026-12-20T20:09:16Z",
+   "infobox": "{{Infobox Stratagem\n |title          = BOM-30 Stone Burner\n |image          = Stone Burner Stratagem Icon Background.svg\n |permit_type    = Supply\n |unlock_cost    = {{Currency|Medals|110}}\n |source    =  [[Desert Legionnaires Legendary Warbond#Page3|Desert Legionnaires]] <small>{{Tooltip|P3|Page 3}}</small>\n |traits = Explosive {{*}} Anti-Tank {{*}} Utility Item {{*}} Remote Detonated {{*}} Two-Handed Carry\n |stratagem_code = {{Stratagem code|down|right|up|down|down}}\n |stratagem_type = Utility\n |base_cooldown = 300s\n}}",
    "statsTable": "{{Stratagem Stats Table\n| call_time = 9.75\n| uses = Unlimited\n| cooldown = 300\n| cooldown_upgraded = 285\n}}"
   },
   "orbital-precision": {

@@ -396,7 +396,7 @@ export const personalProfiles = {
   lasgun: {
     source: 'https://helldivers.wiki.gg/wiki/CE-96_Lasgun',
     checkedAt: '2026-12-12',
-    sourceRevision: 144790,
+    sourceRevision: 145091,
     note: '같은 부위를 계속 맞힌다고 가정합니다. 연사와 점사도 한 발씩 세며 입사각, 도탄, 기절은 반영하지 않습니다. 폭발은 게임 속 부위 위치를 기준으로 범위 안에 들어온 부위의 피해를 합산합니다.',
     modes: [
       {

@@ -28,7 +28,7 @@ export function createPalette(ctx, loadMore = loadDescriptions) {
   const sideById = new Map(factionSides.map(s => [s.id, s]));
   const armorCountByPassive = new Map();
   for (const armor of armors) armorCountByPassive.set(armor.passive, (armorCountByPassive.get(armor.passive) || 0) + 1);
-  const GEAR_GROUP = L({ primary: '주무기', secondary: '보조무기', throwable: '투척' }, { primary: 'Primary', secondary: 'Secondary', throwable: 'Throwable' });
+  const GEAR_GROUP = L({ primary: '주 무기', secondary: '보조 무기', throwable: '투척' }, { primary: 'Primary', secondary: 'Secondary', throwable: 'Throwable' });
   // In English the subtitle skips the English name, which is already the title.
   const withEn = (text, en) => lang === 'en' ? text : `${text} · ${en}`;
   // Tile kinds as the warbond and superstore boards name them.

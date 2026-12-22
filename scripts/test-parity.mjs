@@ -58,6 +58,8 @@ const LEGACY_TEXT = {
   "포자 스캐빈저처럼 참고 시간을 보여 줍니다. 화염 피해 배율은 몸체가 같은 일반 스캐빈저의 배율(0.5)로 계산했습니다. 산탄총과 수류탄도 효과적입니다.": "포자 스캐빈저처럼 참고 시간을 보여 줍니다. 위키에 이 적의 화염 피해 배율이 없어, 몸체가 같은 일반 스캐빈저의 배율(0.5)로 계산했습니다. 공식 공지는 산탄총과 수류탄도 함께 권합니다.",
   '이 부위의 필요 횟수는 계산하지 않습니다.': '부위 표는 체력 1,500, 전술 설명은 750으로 충돌합니다. 해당 부위의 필요 횟수는 자료 확인 전 보류합니다.',
   '착륙한 제조 시설과 구분되는 증원 수송선입니다. 보호막 제거 뒤의 횟수입니다.': '착륙한 제조 시설과 구분되는 증원 수송선입니다. 보호막 제거 뒤의 횟수이며, 선체 한 구역 파괴 뒤 같은 부위의 추가 피해 조건은 추정하지 않습니다.',
+  // Game spacing of weapon class names (user request 2026-12-18).
+  '체력·내구도·폭발저항 수치가 없고 투척 무기만 적용되는 특수 처치 기믹입니다. 일반 지원 무기 횟수 계산에서는 제외합니다.': '체력·내구도·폭발저항 수치가 없고 투척물만 적용되는 특수 처치 기믹입니다. 일반 지원무기 횟수 계산에서는 제외합니다.',
 };
 const legacyText = text => {
   let out = text;
@@ -96,6 +98,11 @@ const LEGACY_SHIELD_NOTES = {
   "방어막이 다시 생기기 전에 선체에 명중해야 합니다.": "보호막 용량 2,500. 보호막 제거에 쓴 공격은 제외합니다. 방어막이 다시 생기기 전에 선체에 명중해야 합니다.",
   "보호막은 강한 한 발도 흡수하고 다시 생성될 수 있습니다.": "보호막은 강한 한 발도 흡수하고 다시 생성될 수 있습니다. 보호막 제거에 쓴 탄수는 아래 계산에서 제외합니다."
 };
+// Parts whose hold the user lifted with a game value (2026-12-18: the Leviathan's lower turrets pass 0 to main, the
+// game giving each turret its own health): the legacy results are replayed on the fields they had then.
+const LEGACY_PART_FIELDS = {
+  'leviathan/turret': { toMain: null, overflowCap: null, unknownReason: '본체 피해 전달 비율이 자료 미확인이라 이 부위의 최종 횟수는 계산 보류합니다.' },
+};
 function legacyEnemy(enemy) {
   // Deliberate change (user decision 2026-11-30): a broken part that stays (staysWhenBroken: the Harvester's eye, the
   // Vox Engine's sarcophagus...) keeps passing the damage of shots into the same spot to main; the legacy engine
@@ -107,6 +114,9 @@ function legacyEnemy(enemy) {
   // The Veracitor's and the Gatekeeper's shield lost its note (user request 2026-12-07).
   const legacyNote = LEGACY_SHIELD_NOTES[enemy.shield?.note] ?? (['veracitor', 'gatekeeper'].includes(enemy.id) ? "조종석 보호막 체력 1,300·장갑 2. 조종사 공격은 보호막 제거 뒤 기준이며 제거 공격은 제외합니다. 몸통·다리처럼 보호막 밖 부위는 이 확인 없이 계산합니다." : undefined);
   if (legacyNote) enemy = { ...enemy, shield: { ...enemy.shield, note: legacyNote } };
+  if (enemy.parts.some(part => LEGACY_PART_FIELDS[`${enemy.id}/${part.id}`])) {
+    enemy = { ...enemy, parts: enemy.parts.map(part => ({ ...part, ...LEGACY_PART_FIELDS[`${enemy.id}/${part.id}`] })) };
+  }
   if (!enemy.anatomyLegacy) return enemy;
   const copy = structuredClone(enemy);
   for (const [path, value] of Object.entries(enemy.anatomyLegacy)) {

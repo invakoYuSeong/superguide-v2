@@ -2053,15 +2053,15 @@ export const weapons = [
     en: 'CE-96 Lasgun',
     code: 'CE-96',
     name: '라스건',
-    nameSource: { file: 'db/source/game_names_ko.json', code: 'CE-96', game: 'Lasgun', build: '26568081' },
+    nameSource: { file: 'db/source/game_names_ko.json', code: 'CE-96', game: 'Lasgun', build: '27243501' },
     fieldSources: {
       type: {
         file: 'db/source/wiki_pages.json',
         title: 'CE-96 Lasgun',
         field: 'infobox.weapon_type',
-        revision: 144790,
+        revision: 145091,
         source: 'https://helldivers.wiki.gg/wiki/CE-96_Lasgun',
-        retrievedAt: '2026-12-16',
+        retrievedAt: '2026-12-21',
       },
       fuse: null,
       reload: null,
@@ -2071,9 +2071,9 @@ export const weapons = [
         file: 'db/source/wiki_pages.json',
         title: 'CE-96 Lasgun',
         field: 'infobox.capacity',
-        revision: 144790,
+        revision: 145091,
         source: 'https://helldivers.wiki.gg/wiki/CE-96_Lasgun',
-        retrievedAt: '2026-12-16',
+        retrievedAt: '2026-12-21',
       },
       swingsPerMinute: null,
       rpmModes: null,
@@ -2081,9 +2081,9 @@ export const weapons = [
         file: 'db/source/wiki_pages.json',
         title: 'CE-96 Lasgun',
         field: 'infobox.fire_rate',
-        revision: 144790,
+        revision: 145091,
         source: 'https://helldivers.wiki.gg/wiki/CE-96_Lasgun',
-        retrievedAt: '2026-12-16',
+        retrievedAt: '2026-12-21',
       },
       spareRounds: null,
       refill: null,
@@ -2122,18 +2122,18 @@ export const weapons = [
     spareMags: 0,
     rpm: 800,
     dot: { element: null, perSecond: null, duration: null, raw: null },
-    heatCapacity: { seconds: 4, shots: null, raw: '4s' },
+    heatCapacity: { seconds: 4, shots: 55, raw: '4s (55)' },
     roundsReload: null,
     swingsPerMinute: null,
     rpmModes: [],
     refill: null,
     cookable: null,
     infoboxRaw: {
-      damage: '40',
+      damage: '{{Damage|Ballistic|40}}',
       penetration: '{{Armor|4|AP}}',
-      capacity: '4s',
+      capacity: '4s (55)',
       fire_rate: '800 rpm',
-      spare_mags: null,
+      spare_mags: 'N/A',
       spare_rounds: null,
       radius: null,
     },
@@ -3595,7 +3595,7 @@ export const weapons = [
     en: 'LAS-22 Shear',
     code: 'LAS-22',
     name: '전단기',
-    nameSource: { file: 'db/source/game_names_ko.json', code: 'LAS-22', game: 'Shear', build: '26568081' },
+    nameSource: { file: 'db/source/game_names_ko.json', code: 'LAS-22', game: 'Shear', build: '27243501' },
     fieldSources: {
       type: {
         file: 'db/source/wiki_pages.json',
@@ -6845,7 +6845,7 @@ export const weapons = [
     en: 'R/40-K Hot-Shot Marksman Rifle',
     code: 'R/40-K',
     name: '핫샷 마크맨 라이플',
-    nameSource: { file: 'db/source/game_names_ko.json', code: 'R/40-K', game: 'HOT-SHOT MARKSMAN RIFLE', build: '26568081' },
+    nameSource: { file: 'db/source/game_names_ko.json', code: 'R/40-K', game: 'HOT-SHOT MARKSMAN RIFLE', build: '27243501' },
     fieldSources: {
       type: {
         file: 'db/source/wiki_pages.json',
@@ -7936,7 +7936,7 @@ export const weapons = [
     en: 'SG-8P Punisher Plasma',
     code: 'SG-8P',
     name: '퍼니셔 플라스마',
-    nameSource: { file: 'db/source/game_names_ko.json', code: 'SG-8P', game: 'PUNISHER PLASMA', build: '26568081' },
+    nameSource: { file: 'db/source/game_names_ko.json', code: 'SG-8P', game: 'PUNISHER PLASMA', build: '27243501' },
     fieldSources: {
       type: {
         file: 'db/source/wiki_pages.json',
@@ -10208,7 +10208,7 @@ export const weapons = [
     en: 'CQC-63 Crysknife',
     code: 'CQC-63',
     name: '크리스나이프',
-    nameSource: { file: 'db/source/game_names_ko.json', code: 'CQC-63', game: 'CRYSKNIFE', build: '26568081' },
+    nameSource: { file: 'db/source/game_names_ko.json', code: 'CQC-63', game: 'CRYSKNIFE', build: '27243501' },
     fieldSources: {
       type: {
         file: 'db/source/wiki_pages.json',
@@ -13727,7 +13727,7 @@ export const weapons = [
     en: 'BE-3 Hive',
     code: 'BE-3',
     name: '하이브',
-    nameSource: { file: 'db/source/game_names_ko.json', code: 'BE-3', game: 'Hive', build: '26568081' },
+    nameSource: { file: 'db/source/game_names_ko.json', code: 'BE-3', game: 'Hive', build: '27243501' },
     fieldSources: {
       type: {
         file: 'db/source/wiki_pages.json',

@@ -189,8 +189,7 @@ export function buildAttachments(snapshot, weaponPages, namu = null, weapons = P
   // Every gear weapon whose wiki page has the attachments table has data, and the other way round.
   for (const weapon of weapons) {
     const wikitext = weaponPages.pages[weapon.en]?.wikitext ?? '';
-    // The Lasgun's table on the wiki is a placeholder without attachment data (2026-12-16).
-    const onPage = /\{\{\s*Attachments Table\s*\|/.test(wikitext) && weapon.en !== 'CE-96 Lasgun';
+    const onPage = /\{\{\s*Attachments Table\s*\|/.test(wikitext);
     if (onPage !== Boolean(out[weapon.id])) throw new Error(`${weapon.en}: the wiki page ${onPage ? 'has' : 'has no'} {{Attachments Table}} but the attachment data ${out[weapon.id] ? 'lists' : 'does not list'} it`);
   }
   const used = new Set(Object.values(out).flat().map(item => item.part));

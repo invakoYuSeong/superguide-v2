@@ -58,7 +58,7 @@ export function unitOf(mode, count = 2) {
     return { unit: ` ${word}`, noun, one: `1 ${one}`, word };
   }
   if (mode?.unit === '개' && mode.unitLabel) return { unit: '개', noun: `${mode.unitLabel} 개수`, one: `${mode.unitLabel} 1개` };
-  if (mode?.unit === '개' && mode.delivery === 'explosive') return { unit: '개', noun: '투척물 개수', one: '투척물 1개' };
+  if (mode?.unit === '개' && mode.delivery === 'explosive') return { unit: '개', noun: '투척 무기 개수', one: '투척 무기 1개' };
   if (mode?.unit === '개') return { unit: '개', noun: '장약 수', one: '장약 1개' };
   if (mode?.unit === '회') return { unit: '회', noun: '타격 수', one: '타격 1회' };
   if (mode?.unit === '초') return { unit: '초', noun: '시간', one: '1초' };
