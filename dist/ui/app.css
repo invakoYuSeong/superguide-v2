@@ -966,6 +966,25 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .compare-table tbody th { color: var(--text-3); font-weight: 600; font-size: 13px; width: 120px; white-space: nowrap; }
 .compare-table td.best { color: var(--accent-text); font-weight: 800; }
 .compare-table td small { display: block; color: var(--text-3); font-size: 12px; font-weight: 500; }
+/* Side-by-side comparison (2026-12-22): a column head opens the item and has a button that takes it out. */
+.compare-head { display: flex; align-items: flex-start; gap: 6px; min-width: 150px; }
+.compare-head-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.compare-head-open:hover > span { text-decoration: underline; }
+.compare-head-open small { display: block; font-weight: 500; font-size: 12px; color: var(--text-3); text-decoration: none; }
+.compare-head .icon-button { flex: none; width: 28px; height: 28px; }
+.compare-head .compare-art { flex: none; width: 76px; height: 44px; margin: 0; background: none; }
+.compare-head .compare-art img { max-width: 100%; max-height: 40px; }
+.compare-diff { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; font-size: 13.5px; color: var(--text-2); cursor: pointer; }
+.compare-table .chips { gap: 4px; }
+/* Phones: two items fit side by side without scrolling; more scroll inside the table's box. */
+@media (max-width: 600px) {
+  .compare-table.side { min-width: calc(84px + var(--cols, 3) * 114px); font-size: 13px; }
+  .compare-table.side th, .compare-table.side td { padding: 8px 6px; }
+  .compare-table.side tbody th { width: 84px; white-space: normal; }
+  .compare-table.side thead th { font-size: 13.5px; }
+  .compare-head { min-width: 0; gap: 2px; }
+  .compare-head-open { flex-direction: column; align-items: flex-start; gap: 4px; }
+}
 
 /* --- Palette ------------------------------------------------------------------ */
 .palette { margin: calc(10vh / var(--zoom)) auto auto; width: min(640px, calc(calc(100vw / var(--zoom)) - 24px)); padding: 0; border: 1px solid var(--line-strong); border-top: 4px solid var(--accent); background: var(--bg-raise); box-shadow: var(--shadow); overflow: hidden; }

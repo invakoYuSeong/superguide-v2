@@ -12,7 +12,7 @@ const { personalProfiles } = await import('../dist/data/personal-profiles.js');
 const { stratagems } = await import('../dist/core/catalog.js');
 const { armors } = await import('../dist/data/armor.js');
 const { warbonds } = await import('../dist/data/warbonds.js');
-const { weaponDetail } = await import('../dist/ui/views/gear.js');
+const { weaponDetail, gearComparison } = await import('../dist/ui/views/gear.js');
 const { stratagemDetail, comparisonContent, loadDemolition } = await import('../dist/ui/views/arsenal.js');
 const { armorDetail } = await import('../dist/ui/views/gear-armor.js');
 const { renderBoosters } = await import('../dist/ui/views/gear-boosters.js');
@@ -52,6 +52,9 @@ for (const w of personalWeapons) {
     check(w.id + '/' + mode.id, weaponDetail(w, { variant: mode.id, expandable: true, expanded: true }));
   }
 }
+// Mixed gear comparisons (four at a time, and each group's ends together).
+for (let i = 0; i < personalWeapons.length; i += 4) check('gear-compare/' + i, gearComparison(personalWeapons.slice(i, i + 4)));
+assert.match(String(gearComparison(['liberator', 'liberator-penetrator'].map(id => personalWeapons.find(w => w.id === id)))), /class="best"/, 'two rifles rank at least one row');
 await visit('arsenal');
 for (const item of stratagems) {
   const options = { demolition: !!profiles[item.id], force: profiles[item.id] };
