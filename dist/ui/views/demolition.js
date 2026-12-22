@@ -60,13 +60,16 @@ const gearIcon = (w, size = 40) => weaponImages[w.id]?.src ? html`<img src="${we
 // page's objectives, the search) then scrolls to its result (user request 2026-12-10).
 let root, ctx, renderedBy = null, arrived = false;
 // tacticsOpen: the Tactics fold starts open and keeps the player's choice across structures.
-const state = { hitPct: {}, by: 'structure', structure: null, weapon: null, gear: null, mode: null, shieldCleared: false, jammerDisabled: false, q: '', gearQ: '', tacticsOpen: true };
+// restOpen: the fold of stratagems off a structure's list, kept the same way.
+const state = { hitPct: {}, by: 'structure', structure: null, weapon: null, gear: null, mode: null, shieldCleared: false, jammerDisabled: false, q: '', gearQ: '', tacticsOpen: true, restOpen: false };
 
 // --- Text -----------------------------------------------------------------------------
 const OUTCOME = {
   demolish: { label: L('철거 가능', 'Demolishes'), tone: 'kill' },
   health: { label: L('체력 파괴', 'Via health'), tone: 'health' },
   conditional: { label: L('조건부', 'Conditional'), tone: 'conditional' },
+  // Health it could wear down, but past what one Helldiver carries or a minute of fire (core/demolition.js impractical).
+  impractical: { label: L('사실상 불가', 'Practically impossible'), tone: 'blocked' },
   blocked: { label: L('불가', 'Cannot'), tone: 'blocked' },
   // An Eagle or Buzzard strike the Anti-Air Emplacement keeps from being called in (user request 2026-12-15).
   antiair: { label: L('대공에 막힘', 'Blocked by anti-air'), tone: 'blocked' },
@@ -80,11 +83,20 @@ const REASON = {
   // A structure with health: neither the force nor the penetration is enough; one only force brings down: the force
   // falls short (user requests 2026-11-27).
   'blocked-armor': L('철거력과 장갑 관통이 모두 부족합니다.', 'Neither its demolition force nor its armor penetration is enough.'),
+  'blocked-durable': L('철거력이 부족하고, 내구도가 높아 체력에도 피해를 주지 못합니다.', 'Not enough demolition force, and the structure is too durable for its damage to count.'),
   'blocked-force': L('철거력이 부족합니다.', 'Not enough demolition force.'),
   'blocked-no-damage': L('피해를 주지 않는 장비이고, 철거력도 부족합니다.', 'It deals no damage, and its demolition force falls short.'),
-  'out-of-reach': L('하늘 높이 떠 있어 헬다이버의 공격이 닿지 않습니다.', 'It flies too high for any Helldiver attack to reach.'),
+  'out-of-reach': L('행성 방어 포대로만 파괴할 수 있습니다.', 'Only the planetary defense cannon can destroy it.'),
   'blocked-known': L('수치로는 가능해 보이지만, 실제로는 이 시설을 부수지 못하는 것으로 알려져 있습니다.', 'The numbers suggest it could, but in play it is known not to destroy this structure.'),
 };
+// A structure only its health brings down: demolition force is not in question.
+const HEALTH_ONLY_REASON = {
+  'health-unknown': L('체력으로만 부술 수 있는 시설인데, 이 공격의 피해가 확인되지 않았습니다.', 'Only its health brings it down, and this attack\'s damage is unverified.'),
+  'blocked-armor': L('장갑 관통이 부족합니다.', 'Not enough armor penetration.'),
+  'blocked-durable': L('내구도가 높아 체력에 피해를 주지 못합니다.', 'The structure is too durable for its damage to count.'),
+  'blocked-no-damage': L('피해를 주지 않는 장비입니다.', 'It deals no damage.'),
+};
+const healthOnly = structure => structure.routes.every(route => route.healthOnly);
 const forceText = (value, unknown) => {
   if (unknown) return L('미확인', 'Unverified');
   const force = forceRange(value);
@@ -117,6 +129,14 @@ function reachText(reach) {
 
 function howText(result) {
   if (result.reason === 'anti-air') return L('대공 거치포의 반경 150m 안에서는 부를 수 없습니다.', 'Cannot be called in within 150 m of the AA Emplacement.');
+  if (result.reason === 'cannot-reach') return L('이 시설에는 공격이 닿지 않습니다.', 'Its attack does not reach this structure.');
+  if (result.outcome === 'impractical') {
+    // Short of ammunition: the count says it, with no figure for what the weapon holds (user decision 2026-12-22).
+    const { why, seconds } = result.slow, need = `${num(result.hits)}${result.unit}`;
+    const ko = why === 'time' ? (result.unit === '초' ? ' · 1분 넘게 계속 맞혀야 함' : ` · 쉬지 않고 공격해도 약 ${num(seconds)}초`) : '';
+    const en = why === 'time' ? (result.unit === '초' ? ' · over a minute held on it' : ` · about ${num(seconds)} s without a pause`) : '';
+    return L(`체력 파괴에 ${need} 필요${ko}`, `Its health takes ${num(result.hits)}${unitText(result.unit, result.hits)}${en}`);
+  }
   if (result.method === 'health') {
     const openings = result.routes.filter(row => row.verdict === 'pass' && row.route.opening).map(row => row.route.name);
     // A call-in that sends several shells or bombs (result.perCall) says how many calls that is.
@@ -128,8 +148,8 @@ function howText(result) {
   // A beam or flame stream (counted in seconds) demolishes as soon as it touches.
   if (result.method === 'force' && result.unit === '초') return html`${L(`${result.route.name}에 닿으면 바로 철거`, `Demolishes the ${T(result.route.name)} as soon as it touches`)}${reachText(result.reach)}`;
   if (result.method === 'force') return html`${L(`${result.route.name}에 ${result.via === 'explosion' ? '폭발' : '직접 명중'} 1${result.unit}로 철거`, `One ${result.via === 'explosion' ? 'explosion' : 'direct hit'} on the ${T(result.route.name)} demolishes it`)}${reachText(result.reach)}`;
-  if (result.reason === 'health-unknown' && result.healthNote) return L(`철거력은 부족합니다. ${result.healthNote}`, `Not enough demolition force. ${T(result.healthNote)}`);
-  return REASON[result.reason] || '';
+  if (result.reason === 'health-unknown' && result.healthNote) return healthOnly(result.structure) ? T(result.healthNote) : L(`철거력은 부족합니다. ${result.healthNote}`, `Not enough demolition force. ${T(result.healthNote)}`);
+  return healthOnly(result.structure) && HEALTH_ONLY_REASON[result.reason] || REASON[result.reason] || '';
 }
 
 const weaponIcon = (id, size = 36) => html`<img class="strat-icon" style="width:${size}px;height:${size}px" src="${stratagemIcons[id]?.src}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async">`;
@@ -273,6 +293,13 @@ function structurePanel(structure) {
   </section>`;
 }
 
+// One stratagem on a structure's list: every listed mode with its result; opens its leading mode.
+const weaponCard = (entry, outcome) => html`<a class="panel result-item" data-outcome="${OUTCOME[outcome].tone}" style="text-decoration:none" href="#/demolition?w=${entry.weapon.id}&m=${entry.attacks[0].mode.id}${state.shieldCleared ? '&shield=1' : ''}${state.jammerDisabled ? '&jammer=0' : ''}">
+        <header>${weaponIcon(entry.weapon.id)}<div><b>${entry.weapon.name}</b><small>${categoryOf(entry.weapon.category).name}</small></div></header>
+        <ul class="mode-lines">${entry.attacks.map(({ mode, result }) => html`<li>${entry.profile.modes.length > 1 || mode.name !== '기본 공격' ? html`<b>${mode.name}:</b>` : ''}<span class="how">${howText(result)}</span>
+          ${result.conditions.map(condition => html`<span style="color:var(--bleed)">· ${conditionText(condition, entry.profile)}</span>`)}</li>`)}</ul>
+      </a>`;
+
 function structureResults(structure) {
   const overview = structureOverview(structure, stratagems, demolitionProfiles, state);
   const groups = [
@@ -282,17 +309,23 @@ function structureResults(structure) {
     ['antiair', L('대공에 막힘', 'Blocked by anti-air'), L('이글·버저드는 대공 거치포가 서 있는 동안 150 m 안에서 부를 수 없습니다.', 'Eagles and Buzzards cannot be called in within 150 m while it stands.')],
   ].map(([outcome, title, hint]) => ({ outcome, title, hint, entries: outcome === 'antiair' ? overview.antiAir : overview.entries.filter(entry => entry.outcome === outcome) })).filter(group => group.entries.length);
   const needJammer = structure.condition === 'jammer' && overview.entries.some(entry => entry.profile.requiresCallIn);
+  const section = group => html`<section class="result-group"><h3>${badge(OUTCOME[group.outcome].label, OUTCOME[group.outcome].tone)} ${group.title} <span class="faint" style="font-weight:500;font-size:13px">${group.entries.length}${L('종', '')} · ${group.hint}</span></h3>
+      <div class="result-list">${group.entries.map(entry => weaponCard(entry, group.outcome))}</div></section>`;
+  // The stratagems that do not make the list stay one fold away (user request 2026-12-22): practically impossible,
+  // no verdict, cannot. Left out for a structure nothing reaches, where every card would say the same.
+  const rest = structure.outOfReach ? [] : [
+    ['impractical', L('사실상 부술 수 없음', 'No practical way'), L('공격이 닿지 않거나, 체력을 깎기에는 횟수가 너무 많습니다.', 'The attack does not reach it, or wearing its health down takes too many hits.')],
+    ['unknown', L('판정 보류', 'No verdict'), L('파괴할 수 없다는 뜻은 아닙니다.', 'That does not mean they cannot destroy it.')],
+    ['blocked', L('부술 수 없음', 'Cannot destroy it'), L('철거력이나 피해가 모자랍니다.', 'Not enough demolition force or damage.')],
+  ].map(([outcome, title, hint]) => ({ outcome, title, hint, entries: overview.rest.filter(entry => entry.outcome === outcome) })).filter(group => group.entries.length);
+  const restCount = rest.reduce((sum, group) => sum + group.entries.length, 0);
   return html`
     ${conditionToggles(structure.condition === 'shield', needJammer)}
     <div class="verdict" data-tone="${overview.possible ? 'kill' : ''}"><span class="label">${structure.name} × ${L('모든 스트라타젬', 'every stratagem')}</span>
-      <h3>${structure.outOfReach ? L('헬다이버의 무기와 스트라타젬은 닿지 않습니다', 'No Helldiver weapon or stratagem reaches it') : overview.entries.length ? L(html`<span class="big">${overview.possible}</span>종 바로 가능 · 조건부 ${overview.conditional}종`, html`<span class="big">${overview.possible}</span> work outright · ${overview.conditional} conditional`) : L('파괴할 수 있는 스트라타젬이 아직 확인되지 않았습니다', 'No stratagem is verified to destroy it yet')}</h3>
-      ${overview.unknown && !structure.outOfReach ? html`<p>${L(`철거 자료가 없는 ${overview.unknown}종은 목록에서 뺐습니다. 파괴할 수 없다는 뜻은 아닙니다.`, `${overview.unknown} stratagems without demolition data are left off the list. That does not mean they cannot destroy it.`)}</p>` : ''}</div>
-    <div class="result-groups">${groups.map(group => html`<section class="result-group"><h3>${badge(OUTCOME[group.outcome].label, OUTCOME[group.outcome].tone)} ${group.title} <span class="faint" style="font-weight:500;font-size:13px">${group.entries.length}${L('종', '')} · ${group.hint}</span></h3>
-      <div class="result-list">${group.entries.map(entry => html`<a class="panel result-item" data-outcome="${OUTCOME[group.outcome].tone}" style="text-decoration:none" href="#/demolition?w=${entry.weapon.id}&m=${entry.attacks[0].mode.id}">
-        <header>${weaponIcon(entry.weapon.id)}<div><b>${entry.weapon.name}</b><small>${categoryOf(entry.weapon.category).name}</small></div></header>
-        <ul class="mode-lines">${entry.attacks.map(({ mode, result }) => html`<li>${entry.profile.modes.length > 1 || mode.name !== '기본 공격' ? html`<b>${mode.name}</b>` : ''}<span class="how">${howText(result)}</span>
-          ${result.conditions.map(condition => html`<span style="color:var(--bleed)">· ${conditionText(condition, entry.profile)}</span>`)}</li>`)}</ul>
-      </a>`)}</div></section>`)}</div>`;
+      <h3>${structure.outOfReach ? L('행성 방어 포대로만 파괴할 수 있습니다', 'Only the planetary defense cannon can destroy it') : overview.entries.length ? L(html`<span class="big">${overview.possible}</span>종 바로 가능 · 조건부 ${overview.conditional}종`, html`<span class="big">${overview.possible}</span> work outright · ${overview.conditional} conditional`) : L('파괴할 수 있는 스트라타젬이 아직 확인되지 않았습니다', 'No stratagem is verified to destroy it yet')}</h3></div>
+    <div class="result-groups">${groups.map(section)}</div>
+    ${restCount ? html`<details class="disclosure" data-demo-rest ${state.restOpen ? raw('open') : ''}><summary>${L(`그 밖의 스트라타젬 ${restCount}종`, `${restCount} other stratagems`)} <span class="faint">· ${rest.map(group => `${OUTCOME[group.outcome].label} ${group.entries.length}${L('종', '')}`).join(', ')}</span></summary>
+      <div class="result-groups">${rest.map(section)}</div></details>` : ''}`;
 }
 
 // Grouped by the stratagem type, offensive, defensive, supply, mission (user request 2026-11-27).
@@ -319,10 +352,12 @@ function weaponResults(head, profile) {
   const mode = profile.modes.find(item => item.id === state.mode) || profile.modes[0];
   const rows = structures.map(structure => solveDemolition(structure, profile, mode, state));
   // Grouped by verdict, in the order the badges read: demolishes, via health, conditional, blocked by anti-air, unverified, cannot.
-  const order = { demolish: 0, health: 1, conditional: 2, antiair: 3, unknown: 4, blocked: 5 };
+  const order = { demolish: 0, health: 1, conditional: 2, antiair: 3, unknown: 4, impractical: 5, blocked: 6 };
   const sorted = rows.map((row, index) => ({ row, index })).sort((a, b) => order[a.row.outcome] - order[b.row.outcome] || a.index - b.index).map(item => item.row);
-  const shown = sorted.filter(row => row.outcome !== 'blocked');
-  const blocked = sorted.filter(row => row.outcome === 'blocked');
+  const shown = sorted.filter(row => !['blocked', 'impractical'].includes(row.outcome));
+  // The fold holds what it cannot destroy, the practically impossible first.
+  const blocked = sorted.filter(row => ['blocked', 'impractical'].includes(row.outcome));
+  const impractical = blocked.filter(row => row.outcome === 'impractical').length;
   const possible = rows.filter(row => ['demolish', 'health'].includes(row.outcome)).length;
   const conditional = rows.filter(row => row.outcome === 'conditional').length;
   const notes = [profile.note, mode.note].filter(Boolean);
@@ -339,9 +374,9 @@ function weaponResults(head, profile) {
       ${mode.hits ? hitRateControl(mode) : ''}
       ${notes.length || mode.shieldBypass || mode.damage?.falloff ? html`<ul class="notes">${notes.map(note => html`<li>${note}</li>`)}${mode.shieldBypass ? html`<li>${L('워프 함선: 본체에 닿으면 보호막을 벗기기 전에도 부술 수 있는 공격입니다.', 'Warp Ship: if it reaches the hull, this attack can destroy it even before the shield is down.')}</li>` : ''}${mode.damage?.falloff ? html`<li>${L('체력 계산은 거리 감쇠 전 최대 피해 기준입니다.', 'Health math uses full damage before falloff.')}</li>` : ''}</ul>` : ''}
     </section>
-    ${conditionToggles(shown.some(row => row.structure.condition === 'shield'), profile.requiresCallIn && shown.some(row => row.structure.condition === 'jammer'))}
+    ${conditionToggles(structures.some(structure => structure.condition === 'shield' && solveDemolition(structure, profile, mode, { ...state, shieldCleared: false }).conditions.some(condition => condition.kind === 'shield')), profile.requiresCallIn && shown.some(row => row.structure.condition === 'jammer'))}
     <div class="verdict" data-tone="${possible ? 'kill' : ''}"><span class="label">${head.name} · ${mode.name} × ${L(`시설 ${structures.length}종`, `${structures.length} structures`)}</span>
-      <h3>${L(html`<span class="big">${possible}</span>곳 바로 가능 · 조건부 ${conditional}곳`, html`<span class="big">${possible}</span> right away · ${conditional} conditional`)}</h3><p>${L(`자료 미확인 ${rows.filter(row => row.outcome === 'unknown').length}곳, 불가 ${blocked.length}곳.`, `${rows.filter(row => row.outcome === 'unknown').length} unverified, ${blocked.length} not possible.`)}</p></div>
+      <h3>${L(html`<span class="big">${possible}</span>곳 바로 가능 · 조건부 ${conditional}곳`, html`<span class="big">${possible}</span> right away · ${conditional} conditional`)}</h3><p>${L(`자료 미확인 ${rows.filter(row => row.outcome === 'unknown').length}곳, ${impractical ? `사실상 불가 ${impractical}곳, ` : ''}불가 ${blocked.length - impractical}곳.`, `${rows.filter(row => row.outcome === 'unknown').length} unverified, ${impractical ? `${impractical} practically impossible, ` : ''}${blocked.length - impractical} not possible.`)}</p></div>
     <div class="result-list">${shown.map(row => resultCard(row, profile, mode))}</div>
     ${blocked.length ? html`<details class="disclosure"><summary>${L(`이 공격으로 부술 수 없는 시설 ${blocked.length}곳`, `${blocked.length} structures it cannot destroy`)}</summary><div class="result-list">${blocked.map(row => resultCard(row, profile, mode))}</div></details>` : ''}
     <p class="sources">${external(demolitionSource, L('철거력·시설 기준', 'Demolition force and structures'))}${external(profile.source || head.source, L('위키 항목', 'Wiki page'))}${external(structureDamageSource, L('시설 피해 규칙', 'Structure damage rules'))}${profile.damageSource ? external(profile.damageSource, L('탄종 피해', 'Shell damage')) : ''}</p>`;
@@ -371,7 +406,7 @@ function resultCard(row, profile, mode) {
     <details class="disclosure"><summary>${L('판정 근거', 'Why')}</summary><div>
       <ul class="notes">${row.routes.map(result => result.route.healthOnly ? html`<li>${result.route.name}: ${L('체력으로만', 'through health only')}</li>` : html`<li>${result.route.name}: ${L('철거력', 'demolition force')} ${thresholdText(result.route)}${result.route.explosiveOnly ? html` (${blastIcon()}${L('내부 폭발', 'explosion inside')})` : ''} — ${result.parts.filter(part => part.verdict !== 'n/a').map(part => `${part.kind === 'direct' ? L('직접', 'direct') : L('폭발', 'blast')} ${forceText(mode[part.kind], mode.forceUnknown)} ${verdictWord[part.verdict]}`).join(' / ')}</li>`)}</ul>
       ${row.health?.perSecond ? html`<p class="note">${L('체력 계산', 'Health math')}: ${L('초당', 'per second')} ${num(row.health.total)}${row.health.hits ? L(` → ${num(s.health.hp)} ÷ ${num(row.health.total)}${row.health.warmUp ? ` + 예열 ${num(row.health.warmUp)}` : ''} = ${num(row.health.hits)}초 (0.1초 단위 올림)`, ` → ${num(s.health.hp)} ÷ ${num(row.health.total)}${row.health.warmUp ? ` + ${num(row.health.warmUp)} warm-up` : ''} = ${num(row.health.hits)} s (rounded up to 0.1 s)`) : L(' → 피해 없음', ' → no damage')}</p>`
-      : row.health ? html`<p class="note">${L('체력 계산', 'Health math')}${row.health.hitCount != null ? L(` (${HIT_KINDS[mode.hits.kind].noun} ${row.health.hitCount}${HIT_KINDS[mode.hits.kind].unit} 명중, 명중률 ${row.health.hitPct}%)`, ` (${row.health.hitCount} ${HIT_KINDS[mode.hits.kind].noun} hit, ${row.health.hitPct}%)`) : ''}: ${L('직격', 'direct')} ${num(row.health.direct)} + ${L('폭발', 'blast')} ${num(row.health.explosion)} = ${num(row.health.total)}${row.health.hits ? L(` → ${num(s.health.hp)} ÷ ${num(row.health.total)} = ${num(row.health.hits)}${row.unit} (올림)`, ` → ${num(s.health.hp)} ÷ ${num(row.health.total)} = ${num(row.health.hits)}${unitText(row.unit, row.health.hits)} (rounded up)`) : L(' → 피해 없음', ' → no damage')}</p>` : s.health ? html`<p class="note">${row.healthNote ? L(`체력 계산: ${row.healthNote}`, `Health math: ${T(row.healthNote)}`) : L('체력 계산: 이 공격의 시설 피해가 확인되지 않았습니다.', 'Health math: this attack\'s structure damage is unverified.')}</p>` : ''}
+      : row.health ? html`<p class="note">${L('체력 계산', 'Health math')}${row.health.hitCount != null ? L(` (${HIT_KINDS[mode.hits.kind].noun} ${row.health.hitCount}${HIT_KINDS[mode.hits.kind].unit} 명중, 명중률 ${row.health.hitPct}%)`, ` (${row.health.hitCount} ${HIT_KINDS[mode.hits.kind].noun} hit, ${row.health.hitPct}%)`) : ''}: ${L('직격', 'direct')} ${num(row.health.direct)} + ${L('폭발', 'blast')} ${num(row.health.explosion)} = ${num(row.health.total)}${row.health.hits ? L(` → ${num(s.health.hp)} ÷ ${num(row.health.total)} = ${num(row.health.hits)}${row.unit} (올림)`, ` → ${num(s.health.hp)} ÷ ${num(row.health.total)} = ${num(row.health.hits)}${unitText(row.unit, row.health.hits)} (rounded up)`) : L(' → 피해 없음', ' → no damage')}</p>` : s.health && !['out-of-reach', 'cannot-reach'].includes(row.reason) ? html`<p class="note">${row.healthNote ? L(`체력 계산: ${row.healthNote}`, `Health math: ${T(row.healthNote)}`) : L('체력 계산: 이 공격의 시설 피해가 확인되지 않았습니다.', 'Health math: this attack\'s structure damage is unverified.')}</p>` : ''}
       <p class="note">${s.tip}</p>
     </div></details>
   </article>`;
@@ -469,6 +504,7 @@ export function mount(container, context) {
   // <details> toggle does not bubble: listen in the capture phase.
   root.addEventListener('toggle', event => {
     if (event.target.matches?.('[data-demo-tactics]')) state.tacticsOpen = event.target.open;
+    if (event.target.matches?.('[data-demo-rest]')) state.restOpen = event.target.open;
   }, true);
   root.addEventListener('click', event => {
     const target = event.target.closest('button');

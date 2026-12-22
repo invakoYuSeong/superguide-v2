@@ -38,7 +38,8 @@ export const HOLE_OUTER = bugHole.routes.find(route => !route.explosiveOnly).thr
 // 2026-11-20). They get the conditional tier, with how it happens.
 export const HOLE_CONDITIONS = {
   seeker: L('굴 가까이 있는 적에게 유도되어 굴 안쪽에서 터질 때만 버그 구멍이 닫힙니다. 직접 굴에 넣을 수는 없습니다.', 'Closes a bug hole only when it homes in on an enemy by the hole and explodes inside it; you cannot put it into the hole yourself.'),
-  'anti-tank-seeker': L('굴 가까이 있는 적에게 유도되어 굴 안쪽에서 터질 때만 버그 구멍이 닫힙니다. 직접 굴에 넣을 수는 없습니다.', 'Closes a bug hole only when it homes in on an enemy by the hole and explodes inside it; you cannot put it into the hole yourself.'),
+  // Its force meets the hole's outer threshold, so a blast right by the hole closes it too.
+  'anti-tank-seeker': L('굴 가까이 있는 적에게 유도되어 굴 바로 옆이나 안쪽에서 터질 때만 버그 구멍이 닫힙니다. 직접 굴을 겨냥할 수는 없습니다.', 'Closes a bug hole only when it homes in on an enemy by the hole and explodes right beside or inside it; you cannot aim it at the hole yourself.'),
   'lure-mine': L('굴 입구에 설치해 두고 적이 밟아 굴 안쪽에서 터질 때만 버그 구멍이 닫힙니다.', 'Closes a bug hole only when it is set at the hole\'s mouth and an enemy steps on it, exploding inside.'),
 };
 const HOLE_TIER_CACHE = new Map();

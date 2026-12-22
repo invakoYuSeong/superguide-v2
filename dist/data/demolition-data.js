@@ -6,6 +6,7 @@ import { stratagemStats } from './stratagem-stats.js';
 import { vehicles } from './data-equipment.js';
 import { stratagems } from '../core/catalog.js';
 import { WIDE_BLASTS as wideBlasts } from '../core/combat.js';
+import { supplyOf } from '../core/demolition.js';
 
 // Structures whose missions hand out a Hellbomb (user request 2026-12-08: a small Hellbomb icon on their tile). From the
 // wiki mission pages (wiki_objectives.json): the Hellbomb 'available to call down' or the mission's own Hellbomb (the
@@ -62,7 +63,7 @@ function datamineProfiles(options) {
     const wreck = parts.find(part => part.kind === 'wreck');
     const notes = [opt.note, opt.many && '여러 무기 중 철거력이 가장 큰 공격 기준입니다.'].filter(Boolean).join(' ');
     const modes = opt.tabs ? weaponModes(id) : [mode('standard', '기본 공격', direct || null, blast || null, {
-      ...(opt.label && { directLabel: opt.label }), ...(opt.damage && { damage: combatDamage(id, opt.damage) }), ...(notes && { note: notes }) })];
+      ...(opt.label && { directLabel: opt.label }), ...(opt.unit && { unit: opt.unit }), ...(opt.damage && { damage: combatDamage(id, opt.damage) }), ...(notes && { note: notes }) })];
     if (wreck) modes.push(mode('wreck', '연료 탱크 폭발', null, wreck.demo, { selfDestruct: true, damage: damage(0, 0, 0, wreck.damage, wreck.ap),
       note: '차량이 파괴될 때의 폭발입니다(이글 500kg 폭탄과 같은 크기). 화염방사기 연료가 다 떨어진 뒤에는 일반 차량 폭발로 바뀌고, 타고 있던 헬다이버는 죽습니다.' }));
     const extra = { source: wiki('Module:Decodedata-Attacks/stratagems_data.json'), ...(opt.automatic && { conditionalAim: true, note: automatic }) };
@@ -100,8 +101,8 @@ export const demolitionProfiles = {
   'belt-fed-gl': profile(shot(null, 30, { damage: combatDamage('belt-fed-gl', 'standard') })),
   'c4-pack': profile(shot(null, 40, { name: '장약 폭발', unit: '개', damage: damage(0, 0, 0, 2000, 7), shieldBypass: true, note: '본체가 폭발 중심 3 m 안에 있는 조건입니다. 워프 함선은 보호막이 있어도 장약 한 개로 체력을 소진할 수 있습니다.' }), { source: wiki('B/MD_C4_Pack') }),
   'breaching-hammer': profile([
-    mode('melee', '일반 타격', 30, null, { directLabel: '타격', damage: combatDamage('breaching-hammer', 'melee') }),
-    mode('charge', '폭발 장약 사용', 30, 30, { directLabel: '타격', damage: combatDamage('breaching-hammer', 'explosive') }),
+    mode('melee', '일반 타격', 30, null, { directLabel: '타격', unit: '회', damage: combatDamage('breaching-hammer', 'melee') }),
+    mode('charge', '폭발 장약 사용', 30, 30, { directLabel: '타격', unit: '회', damage: combatDamage('breaching-hammer', 'explosive') }),
   // Known in play not to close bug holes, even from inside (user decision 2026-11-20).
   ], { notOn: ['bug-hole'] }),
   // The Leveller and the Solo Silo destroy a Grounded Warp Ship in one hit whatever its shield (user's play experience
@@ -174,7 +175,7 @@ export const demolitionProfiles = {
   // Not in the wiki Demolition summary: the force is the attack datamine's demo value (stratagem-stats.js `forces`,
   // the strongest hit and the strongest blast; fragments left out), 2026-11-23.
   ...datamineProfiles({
-    flamethrower: { label: '분사' }, sterilizer: { label: '분사' }, cremator: { label: '분사' }, 'defoliation-tool': {}, 'one-true-flag': { damage: 'melee' },
+    flamethrower: { label: '분사' }, sterilizer: { label: '분사' }, cremator: { label: '분사' }, 'defoliation-tool': {}, 'one-true-flag': { damage: 'melee', unit: '회' },
     'airburst-launcher': { damage: 'flak', note: '집속 모드의 로켓은 공중에서 갈라져 직격하지 않습니다.' }, 'expendable-napalm': {},
     'orbital-airburst': { callIn: true, noDirect: true, note: '공중에서 터지는 포탄이라 직격은 사실상 일어나지 않습니다. 폭발이 시설에 닿아야 합니다.' },
     'eagle-gas': { callIn: true },
@@ -299,5 +300,26 @@ for (const [id, profile] of Object.entries(demolitionProfiles)) {
     const variant = item?.variants?.find(v => v.id === mode.id);
     const source = [mode.damage, variant, item?.variants?.length ? null : item].find(r => r?.radius != null && r?.innerRadius != null);
     if (source) mode.blast = { inner: source.innerRadius, outer: source.radius, wide: WIDE_BLASTS.includes(id) || WIDE_BLASTS.includes(`${id}/${mode.id}`) };
+  }
+}
+// Structures a stratagem's attack does not reach, whatever its numbers say (user decisions 2026-12-22). The result is
+// 'practically impossible' (core/demolition.js cannotReach).
+//  - The Hive World Gate and the Spore Lung lie buried in cave terrain, so nothing that comes down from the sky gets at
+//    them: every orbital, Eagle and Buzzard strike, the mortar sentries, the Solo Silo, the SEAF Artillery and the
+//    called-in Hellbomb, whose pod cannot land there (the Portable Hellbomb is carried in).
+//  - The minefields do not reach those two, nor the Illegal Broadcast, the Fabricators and the Transmission Network.
+const HIVE_WORLD = ['hive-world-gate', 'spore-lung'];
+const MINES_MISS = [...HIVE_WORLD, 'broadcast', 'fabricator', 'bulk-fabricator', 'transmission-network'];
+const FROM_THE_SKY = [...stratagems.filter(item => ['orbital', 'eagle', 'buzzard'].includes(item.category)).map(item => item.id),
+  'mortar-sentry', 'ems-mortar', 'gas-mortar', 'solo-silo', 'seaf-artillery', 'hellbomb'];
+for (const id of FROM_THE_SKY) if (demolitionProfiles[id]) demolitionProfiles[id].cannotReach = HIVE_WORLD;
+for (const id of ['at-mines', 'personnel-mines', 'incendiary-mines', 'gas-mines']) demolitionProfiles[id].cannotReach = MINES_MISS;
+// What each stratagem weapon holds when full and how fast it fires, where its table says: the line past which wearing
+// health down is 'practically impossible' (core/demolition.js impractical, user decision 2026-12-22).
+for (const [id, profile] of Object.entries(demolitionProfiles)) {
+  const item = stratagemById.get(id);
+  for (const mode of profile.modes) {
+    const supply = supplyOf({ ...item, ...item?.variants?.find(v => v.id === mode.id) });
+    if (supply) mode.supply = supply;
   }
 }
