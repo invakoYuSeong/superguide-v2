@@ -261,7 +261,7 @@ const fireText = mult => mult == null ? L('미확인', 'Unverified') : pct(Math.
 function speedText([patrol, combat, charge]) {
   const parts = [patrol != null && L(`순찰 ${num(patrol)}`, `patrol ${num(patrol)}`), L(`전투 ${num(combat)}`, `combat ${num(combat)}`), charge != null && L(`돌진 ${num(charge)}`, `charge ${num(charge)}`)].filter(Boolean);
   const sprint = helldiverStats.speed.sprint, faster = Math.max(combat, charge ?? 0) > sprint;
-  return faster ? html`<span title="${L(`질주(${num(sprint)})보다 빠름`, `Faster than a sprint (${num(sprint)})`)}">${parts.join(' · ')} m/s</span>` : `${parts.join(' · ')} m/s`;
+  return faster ? html`<span title="${L(`질주(${num(sprint)})보다 빠름`, `Faster than a sprint (${num(sprint)})`)}">${parts.join(' · ')}\u00a0m/s</span>` : `${parts.join(' · ')}\u00a0m/s`;
 }
 
 // "난이도 N" / "Difficulty N" in a summary line: the wiki difficulty icon and the game's name for that level. The top
@@ -335,7 +335,7 @@ function hero(enemy) {
     // Arc resistance only where the wiki infobox gives arc_mult (the Fleshmob, user request 2026-11-26).
     ...(info?.fireMult != null ? [[L('화염 저항', 'Fire resistance'), fireText(info.fireMult)]] : []), ...(info?.arcMult != null ? [[L('아크 저항', 'Arc resistance'), fireText(info.arcMult)]] : []), ...(info?.staggerReq != null ? [[L('경직치', 'Stagger threshold'), num(info.staggerReq)]] : []),
     ...(game?.speed ? [[L('이동 속도', 'Speed'), speedText(game.speed)]] : []),
-    ...(game?.sight ? [[L('시야', 'Sight'), `${num(game.sight)} m`]] : []),
+    ...(game?.sight ? [[L('시야', 'Sight'), L(`${num(game.sight)}m`, `${num(game.sight)} m`)]] : []),
     // Enemies that can call reinforcements (wiki Behavior): worth killing first.
     ...(info?.reinforcements ? [[L('증원 호출', 'Calls reinforcements'), REINFORCEMENTS[info.reinforcements]]] : []),
   ];

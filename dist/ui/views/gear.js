@@ -1004,13 +1004,15 @@ const LEDES = {
 const tabFailed = (tab, text) => error => {
   console.error(error);
   if (state.tab !== tab || document.body.dataset.view !== 'gear') return;
+  setTally('');
   ctx.toast(text);
   render($(`#gear-${tab}`, root), html`<p class="faint" style="padding:24px 0">${L('불러오지 못했습니다. 연결을 확인한 뒤 탭을 다시 눌러 주세요.', 'This could not be loaded. Check your connection and pick the tab again.')}</p>`);
 };
 function showTab() {
   for (const button of $$('[data-tab-pick]', root)) button.setAttribute('aria-pressed', String(button.dataset.tabPick === state.tab));
   $('#gear-lede', root).textContent = LEDES[state.tab];
-  setTally(state.tab === 'browse' ? L(`무기 ${personalWeapons.length}종`, `${personalWeapons.length} weapons`) : '');
+  // Armor and boosters fill in their count once loaded; the badge keeps its row until then (2026-12-22).
+  setTally(state.tab === 'browse' ? L(`무기 ${personalWeapons.length}종`, `${personalWeapons.length} weapons`) : state.tab === 'loadout' ? '' : '…');
   $('#gear-browse', root).hidden = state.tab !== 'browse';
   $('#gear-loadout', root).hidden = state.tab !== 'loadout';
   $('#gear-armor', root).hidden = state.tab !== 'armor';

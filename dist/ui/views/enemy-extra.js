@@ -226,7 +226,7 @@ export function viewTabs(views) {
   const shown = views.filter(([, , content]) => content && (!Array.isArray(content) || content.length));
   if (shown.length < 2) return shown.map(([, , content]) => content);
   // The 3D model's how-to sits on the tab row, shown while its tab is on (user request 2026-12-03).
-  return html`<div class="view-tabs-row"><div class="segmented view-tabs" role="group" aria-label="${L('보기', 'View')}">${shown.map(([key, label], i) => html`<button type="button" data-view-tab="${key}" aria-pressed="${i === 0}">${label}</button>`)}</div>${shown.some(([key]) => key === 'model') ? html`<span class="caption" data-view-hint="model"${shown[0][0] === 'model' ? '' : raw(' hidden')}>${L('좌클릭 드래그로 회전, 우클릭 드래그로 이동, 휠로 확대', 'Left-drag to rotate, right-drag to pan, wheel to zoom')}</span>` : ''}</div>
+  return html`<div class="view-tabs-row"><div class="segmented view-tabs" role="group" aria-label="${L('보기', 'View')}">${shown.map(([key, label], i) => html`<button type="button" data-view-tab="${key}" aria-pressed="${i === 0}">${label}</button>`)}</div>${shown.some(([key]) => key === 'model') ? html`<span class="caption" data-view-hint="model"${shown[0][0] === 'model' ? '' : raw(' hidden')}><span class="hint-mouse">${L('좌클릭 드래그로 회전, 우클릭 드래그로 이동, 휠로 확대', 'Left-drag to rotate, right-drag to pan, wheel to zoom')}</span><span class="hint-touch">${L('한 손가락으로 끌어 회전, 두 손가락으로 이동·확대', 'One finger to rotate, two fingers to pan and zoom')}</span></span>` : ''}</div>
     ${shown.map(([key, , content], i) => html`<div class="view-pane" data-view-pane="${key}"${i ? raw(' hidden') : ''}>${content}</div>`)}`;
 }
 

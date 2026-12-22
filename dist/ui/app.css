@@ -1,6 +1,10 @@
 /* HD2 필드 가이드 — design tokens first, then layout, then components. */
 /* Game style: Super Earth olive-black, field yellow, hazard stripes, clipped corners,
    Barlow Condensed for Latin labels and figures (Pretendard covers Hangul). */
+/* Until Barlow Condensed is in, its figures are Arial's at its width (bold Barlow figures are 0.50 em, Arial's 0.556):
+   a row of count chips that just fits on one line no longer wraps and unwraps when the font arrives (2026-12-17). */
+@font-face { font-family: 'Barlow Figures'; src: local('Arial'), local('ArialMT'); font-weight: 100 500; size-adjust: 90%; unicode-range: U+0030-0039; }
+@font-face { font-family: 'Barlow Figures'; src: local('Arial Bold'), local('Arial-BoldMT'); font-weight: 600 900; size-adjust: 90%; unicode-range: U+0030-0039; }
 :root {
   color-scheme: dark;
   --bg: #0c0e0d;
@@ -48,12 +52,13 @@
   --cut: 14px;
   --shadow: 0 18px 50px rgba(0, 0, 0, .5);
   --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
-  --cond: 'Barlow Condensed', 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif;
+  --cond: 'Barlow Condensed', 'Barlow Figures', 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif;
   --mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace;
   --bar-h: 60px;
   --page: 1280px;
 }
 /* Light: paper with olive ink. Yellow stays a fill (buttons, flags, stripes); yellow text turns dark gold.
+   The status and weight colours are read as small text on their own tint: 4.5:1 there too (2026-12-22).
    Follows the system unless the header toggle picked a theme. */
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
@@ -63,15 +68,15 @@
     --text: #15170f; --text-2: #3c4138; --text-3: #5c6358;
     --accent-soft: rgba(244, 228, 84, .3); --accent-text: #6b5f00; --accent-hover: #ffea3d; --focus: #15170f; --stripe-dark: #15170f; --field: #ffffff;
     --tier-standard: #8a9186; --tier-standard-text: #5c6358; --tier-essential-text: #5b2fa8; --tier-premium-text: #6b5f00; --tier-legendary-text: #a14d06;
-    --kill: #16904c; --kill-soft: rgba(22, 144, 76, .1);
-    --bleed: #b8650a; --bleed-soft: rgba(184, 101, 10, .1);
-    --break: #1f6fc2; --break-soft: rgba(31, 111, 194, .1);
-    --blocked: #c93434; --blocked-soft: rgba(201, 52, 52, .09);
-    --unknown: #66717b; --unknown-soft: rgba(102, 113, 123, .1);
+    --kill: #0b6a35; --kill-soft: rgba(11, 106, 53, .1);
+    --bleed: #8f4c06; --bleed-soft: rgba(143, 76, 6, .1);
+    --break: #175a9f; --break-soft: rgba(23, 90, 159, .1);
+    --blocked: #ab2424; --blocked-soft: rgba(171, 36, 36, .09);
+    --unknown: #4f5962; --unknown-soft: rgba(79, 89, 98, .1);
     --terminid: #8a6800; --automaton: #dd0209; --illuminate: #a310ff; --hellbomb: #ac923e;
     --c-support: #1f7fcf; --c-orbital: #c8402a; --c-eagle: #e0734f; --c-buzzard: #c42e4c; --c-defense: #4b8f2a;
     --c-backpack: #2fa0c8; --c-vehicle: #3a5cc0; --c-mission: #b88a00;
-    --w-light: #1a86c2; --w-medium: #4b8f2a; --w-heavy: #d4492a;
+    --w-light: #126a9c; --w-medium: #38721d; --w-heavy: #b83a1e;
     --g-primary: #b89800; --g-secondary: #1f6fc2; --g-throwable: #d4582a;
     --shadow: 0 18px 50px rgba(30, 34, 20, .18);
   }
@@ -83,15 +88,15 @@
   --text: #15170f; --text-2: #3c4138; --text-3: #5c6358;
   --accent-soft: rgba(244, 228, 84, .3); --accent-text: #6b5f00; --accent-hover: #ffea3d; --focus: #15170f; --stripe-dark: #15170f; --field: #ffffff;
   --tier-standard: #8a9186; --tier-standard-text: #5c6358; --tier-essential-text: #5b2fa8; --tier-premium-text: #6b5f00; --tier-legendary-text: #a14d06;
-  --kill: #16904c; --kill-soft: rgba(22, 144, 76, .1);
-  --bleed: #b8650a; --bleed-soft: rgba(184, 101, 10, .1);
-  --break: #1f6fc2; --break-soft: rgba(31, 111, 194, .1);
-  --blocked: #c93434; --blocked-soft: rgba(201, 52, 52, .09);
-  --unknown: #66717b; --unknown-soft: rgba(102, 113, 123, .1);
+  --kill: #0b6a35; --kill-soft: rgba(11, 106, 53, .1);
+  --bleed: #8f4c06; --bleed-soft: rgba(143, 76, 6, .1);
+  --break: #175a9f; --break-soft: rgba(23, 90, 159, .1);
+  --blocked: #ab2424; --blocked-soft: rgba(171, 36, 36, .09);
+  --unknown: #4f5962; --unknown-soft: rgba(79, 89, 98, .1);
   --terminid: #8a6800; --automaton: #dd0209; --illuminate: #a310ff; --hellbomb: #ac923e;
   --c-support: #1f7fcf; --c-orbital: #c8402a; --c-eagle: #e0734f; --c-buzzard: #c42e4c; --c-defense: #4b8f2a;
   --c-backpack: #2fa0c8; --c-vehicle: #3a5cc0; --c-mission: #b88a00;
-  --w-light: #1a86c2; --w-medium: #4b8f2a; --w-heavy: #d4492a;
+  --w-light: #126a9c; --w-medium: #38721d; --w-heavy: #b83a1e;
   --g-primary: #b89800; --g-secondary: #1f6fc2; --g-throwable: #d4582a;
   --shadow: 0 18px 50px rgba(30, 34, 20, .18);
 }
@@ -104,7 +109,10 @@ body {
   margin: 0; min-height: calc(100vh / var(--zoom)); background: var(--bg); color: var(--text);
   font: 15px/1.6 var(--font); font-feature-settings: 'tnum' 1; letter-spacing: -.005em;
   -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; container: page / inline-size;
+  /* Korean breaks between words, not inside them; a word longer than its line still breaks (2026-12-22). */
+  word-break: keep-all; overflow-wrap: break-word;
 }
+p, li, dd, small { text-wrap: pretty; } /* no single word left alone on the last line */
 img { max-width: 100%; display: block; }
 a { color: inherit; }
 button, input, select { font: inherit; color: inherit; }
@@ -280,7 +288,7 @@ a.wb-tile-body:focus-visible { outline: 2px solid var(--tile-accent); outline-of
 .wb-tile-cost { position: absolute; z-index: 1; top: 5px; right: 6px; display: inline-flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 750; line-height: 1; }
 .wb-tile-cost .badge, .wb-tile-flag .badge { height: 18px; padding: 0 5px; font-size: 11px; }
 .wb-medal { width: 15px; height: 15px; object-fit: contain; flex: none; }
-.wb-tile-kind { position: absolute; top: 6px; left: var(--pad-l); right: 52px; font: 650 9.5px/1.2 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: rgba(240, 241, 233, .5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wb-tile-kind { position: absolute; top: 6px; left: var(--pad-l); right: 52px; font: 650 11px/1.2 var(--font); text-transform: uppercase; color: rgba(240, 241, 233, .62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Drawn at four times the size and scaled to a quarter (the same box on screen): a browser's forced dark mode (Samsung Internet's
    dark mode) takes a small picture for an icon and inverts it, which turned helmets, player cards and titles into white
    shapes on phones (user report 2026-12-13, S25+ Samsung Internet). The 4 x sizes below keep that. */
@@ -367,8 +375,8 @@ main[aria-busy] { opacity: .5; transition: opacity .2s .15s; }
 .page-head p { color: var(--text-2); margin-top: 4px; }
 .eyebrow { font: 600 13px/1 var(--cond); letter-spacing: .16em; text-transform: uppercase; color: var(--accent-text); display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .eyebrow::before { content: ''; width: 18px; height: 3px; background: var(--accent); }
-/* Until the first view is in, the footer waits below the screen instead of jumping down (2026-12-17). */
-#view:empty { min-height: calc(100vh / var(--zoom)); }
+/* Until the first view or a sub-tab is in, the footer waits below the screen instead of jumping down (2026-12-17). */
+#view:empty, :is(#gear-armor, #gear-boosters, #gear-loadout, #arsenal-modules):has(> .faint:only-child) { min-height: calc(100vh / var(--zoom)); }
 .footer { max-width: var(--page); margin: 0 auto; width: 100%; padding: 22px 20px 40px; border-top: 1px solid var(--line); color: var(--text-3); font-size: 13px; display: grid; gap: 4px; }
 .footer a { color: var(--text-2); }
 
@@ -377,7 +385,7 @@ main[aria-busy] { opacity: .5; transition: opacity .2s .15s; }
 .field .icon { position: absolute; left: 12px; color: var(--text-3); pointer-events: none; }
 .input {
   width: 100%; height: 42px; padding: 0 12px 0 40px; border-radius: var(--radius-sm); border: 1px solid var(--line-strong);
-  background: var(--field); color: var(--text); font-size: 15px;
+  background: var(--field); color: var(--text); font-size: 15px; text-overflow: ellipsis;
 }
 .input::placeholder { color: var(--text-3); }
 .input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
@@ -516,7 +524,7 @@ details > summary::-webkit-details-marker { display: none; }
 .card .en { margin-top: 2px; font: 600 13.5px/1.2 var(--cond); letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
 .card .summary { font-size: 13.5px; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .card-keys { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-3); min-height: 20px; }
-.stat-row { display: grid; grid-template-columns: repeat(var(--cols, 4), 1fr); border: 1px solid var(--line); overflow: hidden; margin-top: auto; }
+.stat-row { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(min-content, 1fr)); border: 1px solid var(--line); overflow: hidden; margin-top: auto; }
 .stat-row > div { padding: 7px 8px; border-left: 1px solid var(--line); min-width: 0; }
 .stat-row > div:first-child { border-left: 0; }
 .stat-row dt { font-size: 11px; color: var(--text-3); font-weight: 600; }
@@ -774,7 +782,8 @@ html:has(dialog:modal), html:has(dialog:modal) body { overflow: hidden; }
 /* Strike simulation (strike-sim.js): stats, a top-down impact map, a timeline and the playback controls. */
 .strike-sim-block { container-type: inline-size; }
 .strike-sim-block[open] > summary { margin-bottom: 8px; }
-.strike-sim { display: grid; gap: 12px; }
+/* One column no wider than the sheet: the 'At a glance' table scrolls inside its own box (2026-12-22). */
+.strike-sim { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 /* The numbers are a .detail-grid table like the key stats; four or five across when there is room. */
 .strike-sim-stats dd { font-variant-numeric: tabular-nums; }
 @container (min-width: 520px) { .detail-grid.strike-sim-stats { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } .detail-grid.strike-sim-stats > div:last-child:nth-child(odd) { grid-column: auto; } }
@@ -795,7 +804,7 @@ html:has(dialog:modal), html:has(dialog:modal) body { overflow: hidden; }
 @container (max-width: 420px) { .strike-sim-field { height: 260px; } }
 /* 'At a glance' under a toggle (the arrow and heading come from .planet-effects): every simulated orbital and
    Eagle, the open one marked. */
-.strike-sim-compare[open] { display: grid; gap: 8px; }
+.strike-sim-compare[open] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .strike-sim-compare td { font-variant-numeric: tabular-nums; }
 .strike-sim-compare tr[aria-current="true"] { background: var(--accent-soft); }
 /* Blast placement simulation (blast-sim.js) in the enemy matchup: a top and a side view of the part shapes with the
@@ -856,7 +865,7 @@ model-3d:not(:defined), model-3d:empty { display: block; min-height: 300px; } /*
 .blast-sim-verdict { font-size: 14px; color: var(--text-2); }
 .blast-sim-air { color: var(--blocked); font-weight: 700; }
 .blast-sim-verdict b { color: var(--text); }
-.blast-sim-table td, .blast-sim-table th { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.blast-sim-table td, .blast-sim-table th { white-space: nowrap; font-variant-numeric: tabular-nums; padding-inline: 10px; }
 .blast-sim-table tr.off td, .blast-sim-table tr.off th { color: var(--text-3); }
 /* The round's direct hit, above the blast rows (user request 2026-11-30). */
 .blast-sim-table tr.strike > * { font-weight: 700; border-bottom: 2px solid var(--line-strong); }
@@ -1015,6 +1024,9 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .view-tabs { justify-self: start; }
 .view-tabs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .view-tabs-row .caption[hidden] { display: none; }
+/* The 3D views' how-to: the mouse wording, or the finger wording on a touch screen (2026-12-22). */
+.hint-touch { display: none; }
+@media (hover: none) and (pointer: coarse) { .hint-mouse { display: none; } .hint-touch { display: inline; } }
 /* In a tab, the 3D model sits as close as the picture does; its how-to is on the tab row. */
 .view-pane .model-3d { margin: 0; }
 .view-pane .model-3d-head:not(:has(.segmented, .model-3d-fx:not([hidden]))) { display: none; }
@@ -1060,7 +1072,7 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .rank-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .rank-row img { width: 34px; height: 34px; }
 .rank-row .w b { display: block; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rank-row .w small, .rank-row .part small { display: block; font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rank-row .w small, .rank-row .part small { display: block; font-size: 12px; line-height: 1.4; color: var(--text-3); }
 .rank-row .part { font-size: 13.5px; color: var(--text-2); min-width: 0; }
 .rank-row .part span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rank-row .hits { text-align: right; font: 700 26px/1 var(--cond); }
@@ -1128,7 +1140,7 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 /* Six cells (health, armor, durability, explosive resistance, % to main, transfer cap) in 3 x 2 (user request 2026-11-30). */
 .part-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border-radius: 7px; overflow: hidden; border: 1px solid var(--line); }
 .part-stats div { background: var(--surface-2); padding: 6px 8px; }
-.part-stats dt { font-size: 10.5px; color: var(--text-3); font-weight: 650; }
+.part-stats dt { font-size: 11px; color: var(--text-3); font-weight: 650; }
 .part-stats dd { margin: 0; font-size: 13.5px; font-weight: 750; white-space: nowrap; }
 .aim { font-size: 13.5px; color: var(--text-2); display: grid; gap: 4px; }
 .aim p:first-child { color: var(--text); }
@@ -1355,7 +1367,7 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .armor-effects { list-style: none; margin: 12px 0 14px; padding: 0; display: grid; gap: 4px; font-size: 14px; color: var(--text-2); }
 .armor-effects li { position: relative; padding-left: 16px; }
 .armor-effects li::before { content: ''; position: absolute; left: 0; top: .55em; width: 7px; height: 7px; background: var(--accent); }
-.armor-effects .armor-exact { color: var(--accent-text); font-weight: 750; white-space: nowrap; }
+.armor-effects .armor-exact { color: var(--accent-text); font-weight: 750; }
 .armor-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 8px; }
 .armor-item { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 10px; background: var(--surface-2); border: 1px solid var(--line);
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
@@ -1455,7 +1467,7 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .armor-detail-art { display: grid; place-items: center; height: 220px; background: #141714; border: 1px solid var(--line-strong); font: 600 13px/1.2 var(--cond); color: var(--text-3); }
 .armor-detail-art img { max-width: 90%; max-height: 200px; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35)); }
 .detail-grid dd.dim a { color: var(--accent-text); font-weight: 650; }
-.group-tabs .count { font-size: 12px; opacity: .6; font-weight: 500; }
+.group-tabs .count { font-size: 12px; opacity: .8; font-weight: 500; }
 /* Part-by-part sheet (enemy page): distance tabs and the comparison count above the calculation. */
 .matchup-sheet .matchup { display: grid; gap: 12px; }
 .matchup-sheet .matchup > .section-title { margin: 0; }
@@ -1610,9 +1622,8 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .lo-thumb img { max-width: 92%; max-height: 82%; object-fit: contain; }
 .lo-thumb.empty { color: var(--text-3); background: transparent; border: 1px dashed var(--line-strong); }
 .lo-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.lo-actions .segmented button[data-side][aria-pressed="true"] { color: var(--fc); }
-/* The Terminids' orange is faint on the pressed yellow: a darker shade of it (user request 2026-12-08). */
-.lo-actions .segmented button[data-side="terminid"][aria-pressed="true"] { color: color-mix(in srgb, var(--terminid) 55%, #000); }
+/* The faction colours are faint on the pressed yellow: a darker shade of each (Terminids by user request 2026-12-08, all three 2026-12-22). */
+.lo-actions .segmented button[data-side][aria-pressed="true"] { color: color-mix(in srgb, var(--fc) 45%, #000); }
 .lo-empty { margin-top: 16px; }
 .lo-summary { display: flex; align-items: center; gap: 16px; margin-top: 18px; padding: 14px 16px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
 .lo-score { display: flex; align-items: baseline; gap: 4px; flex: none; }
@@ -1631,6 +1642,7 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .lo-answer > span:nth-child(2) { flex: 1 1 140px; min-width: 0; }
 .lo-answer small { color: var(--text-3); font-size: 12.5px; }
 .lo-also { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: 12.5px; color: var(--text-2); border-top: 1px dashed var(--line); padding-top: 7px; }
+.lo-also small { font-size: 11.5px; }
 .lo-also > small { color: var(--text-3); font-weight: 650; }
 .lo-also-item { display: inline-flex; align-items: center; flex-wrap: wrap; max-width: 100%; gap: 3px 5px; }
 .lo-also-item b { font-weight: 650; color: var(--text); }
@@ -1640,7 +1652,7 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .lo-fix-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; width: 100%; }
 .lo-fix-group > span { font-size: 12px; font-weight: 700; color: var(--text-2); min-width: 92px; }
 .lo-shield { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); }
-.lo-shield input { accent-color: var(--accent); }
+.lo-shield input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 .lo-picker .lo-choices { display: grid; gap: 10px; max-height: none; }
 .lo-choice-group { display: grid; gap: 2px; }
 .lo-choice-group .picker-group { border-bottom: 1px solid var(--line); margin-bottom: 2px; padding-bottom: 6px; }
@@ -1648,7 +1660,7 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 .lo-kinds .chip { height: 30px; padding: 0 10px; font-size: 13px; }
 /* Loadout check additions (2026-12-08): slot chips, favorites, saved loadouts, owned warbonds, enemies by size. */
 .lo-slot-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; width: 100%; }
-.lo-slot-chips .badge { height: 18px; padding: 0 5px; font-size: 10.5px; }
+.lo-slot-chips .badge { height: 18px; padding: 0 5px; font-size: 11px; }
 .lo-choice-row { display: flex; align-items: center; gap: 2px; }
 .lo-choice-row .lo-choice { flex: 1; min-width: 0; }
 .lo-fav { flex: none; width: 34px; height: 34px; color: var(--text-3); }
@@ -1708,14 +1720,15 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
   .tabs a { padding: 0 10px; }
   .search-trigger { min-width: 0; }
 }
+@container page (max-width: 1480px) { :root[lang="en"] .bar { gap: 12px; } :root[lang="en"] .tabs a { padding: 0 8px; } :root[lang="en"] .bar-actions { gap: 6px; } :root[lang="en"] .search-trigger { min-width: 0; gap: 6px; } }
 @container page (max-width: 1320px) { :root[lang="en"] .search-label { display: none; } }
 @container page (max-width: 1180px) {
-  .tabs a { padding: 0 8px; }
+  .tabs a, :root[lang="en"] .tabs a { padding: 0 8px; }
   .tabs a .icon { display: none; }
 }
 @container page (min-width: 821px) and (max-width: 1000px) {
-  .bar { gap: 12px; padding: 0 16px; }
-  .tabs a { padding: 0 7px; }
+  .bar, :root[lang="en"] .bar { gap: 12px; padding: 0 16px; }
+  .tabs a, :root[lang="en"] .tabs a { padding: 0 7px; }
   .bar-actions { gap: 6px; }
   .brand-text { display: none; } /* the yellow mark stays and still links home (aria-label) */
 }
@@ -1736,7 +1749,7 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
   .lo-enemy img, .lo-enemy > span { width: 60px; height: 48px; }
   body > * { --bar-h: 54px; }
   .tabs { display: none; }
-  .bar { gap: 12px; }
+  .bar, :root[lang="en"] .bar { gap: 12px; }
   .tabbar {
     display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
     padding: 6px 2px calc(6px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line);
@@ -1747,7 +1760,7 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
   .wb-latest-flag b { font-size: 12px; }
   .wb-latest-cta { width: 100%; }
   .wb-filters .chips { width: 100%; flex-wrap: wrap; }
-  .wb-filters .chip { flex: 1 0 auto; justify-content: center; padding: 0 6px; }
+  .wb-filters .chip { padding: 0 10px; }
   .tally { width: 100%; flex-wrap: wrap; }
   .tally > div { flex: 1 1 28%; padding: 8px 12px; }
   /* Five cells: the currency totals take a second row. */
@@ -1757,8 +1770,8 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
   .detail-grid.wb-info { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wb-latest-cover { aspect-ratio: 5 / 2; }
   .wb-latest-name h2 { font-size: 28px; }
-  .tabbar a { display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 6px 0; font-size: 11px; white-space: nowrap; font-weight: 650; color: var(--text-3); text-decoration: none; overflow: hidden; }
-  :root[lang="en"] .tabbar a { font-size: clamp(9px, calc(2.5vw / var(--zoom)), 11px); letter-spacing: -0.02em; }
+  .tabbar a { display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 6px 0; font-size: min(11px, calc(2.9vw / var(--zoom))); white-space: nowrap; font-weight: 650; color: var(--text-3); text-decoration: none; overflow: hidden; }
+  :root[lang="en"] .tabbar a { font-size: min(11px, calc(2.5vw / var(--zoom))); letter-spacing: -0.02em; }
   .tabbar a[aria-current] { color: var(--accent-text); }
   .footer { margin-bottom: calc(68px + env(safe-area-inset-bottom)); }
   main { padding: 20px 16px 40px; }
@@ -1774,10 +1787,15 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
   .rank-row .hits { grid-column: 3; grid-row: 1; }
   .rank-row .badge { grid-column: 3; grid-row: 2; }
   .rank-row img { grid-row: span 2; }
+  .rank-row .w b, .rank-row .part span { white-space: normal; }
   .enemy-hero { grid-template-columns: 96px 1fr; gap: 14px; padding: 14px; }
   .enemy-hero img { width: 96px; height: 80px; }
   .enemy-hero h1 { font-size: 22px; }
   .matchup-head .segmented { margin-left: 0; }
+  /* Finger room for the one-line folds and links. */
+  details > summary { min-height: 28px; }
+  .wb-full-page, .th-sort, .strike-sim-ctl input[type=range] { min-height: 28px; }
+  :is(.sources, .module-total) .ext, .footer .link, .method-toc .link { padding-top: 4px; }
   .parts, .units, .result-list { grid-template-columns: 1fr; }
   .units { grid-template-columns: minmax(0, 1fr); }
   .pick-body { padding-left: 16px; }
@@ -1801,7 +1819,7 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
   .lo-slot-tools { margin-left: auto; }
   .lo-slot-chips .badge { max-width: 100%; height: auto; min-height: 18px; white-space: normal; overflow-wrap: anywhere; }
   .lo-slot-text b { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
-  .stat-row { grid-template-columns: repeat(2, 1fr); }
+  .stat-row { grid-template-columns: repeat(2, minmax(min-content, 1fr)); }
   .stat-row > div:nth-child(3) { border-left: 0; }
   .stat-row > div:nth-child(n+3) { border-top: 1px solid var(--line); }
   .part-top { grid-template-columns: 1fr; }
@@ -1809,7 +1827,7 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
   .part-stats { grid-template-columns: repeat(2, 1fr); }
   .force-row { grid-template-columns: 1fr 48px; }
   .force-row .force-bar { grid-column: 1 / -1; grid-row: 2; width: 50%; }
-  .bar { padding-inline: 12px; gap: 8px; }
+  .bar, :root[lang="en"] .bar { padding-inline: 12px; gap: 8px; }
   .brand { gap: 6px; }
   .brand-text { font-size: 15px; }
   /* Room for the language button: phones have no "/" key to hint at, and the
@@ -1824,8 +1842,19 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
   .armor-item { grid-template-columns: 56px minmax(0, 1fr); gap: 10px; }
   .armor-art { height: 112px; }
   .armor-art img { max-height: 104px; }
+  /* Room for the longest label ('스태미나 회복'); where a label still takes two lines, the three values stay level (2026-12-22). */
+  .stat-row.armor-stats { grid-template-columns: 1fr 1fr minmax(min-content, 1.4fr); }
+  .stat-row.armor-stats > div { display: flex; flex-direction: column; justify-content: space-between; }
+  /* A row of distance, view or weight buttons stays one row; the four weapon groups stand two by two (2026-12-22). */
+  .rank-filters .segmented, :root:not([lang="en"]) .op-view-row .segmented, #armor-filters > .segmented { display: grid; width: 100%; }
+  .rank-filters .range-tabs, :root:not([lang="en"]) .op-view-row .segmented, #armor-filters > .segmented { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .rank-filters .group-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :is(.rank-filters, #armor-filters) > .segmented button, :root:not([lang="en"]) .op-view-row .segmented button { justify-content: center; padding-inline: 2px; gap: 4px; min-width: 0; }
+  .enemy-hero { align-items: start; }
 }
 @container page (max-width: 350px) {
+  .tally > div { padding: 8px; }
+  .tally dd { font-size: 21px; }
   .brand-text { font-size: 0; }
   .brand-text b { font-size: 15px; }
 }
@@ -1935,7 +1964,15 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
   .enemy-attack-table .col-effects { width: 23%; }
   .enemy-attack-table td.effects .force-line small, .enemy-attack-table td.effects .effect-note { font-size: 11px; }
   .enemy-attack-table th, .enemy-attack-table td { padding: 8px 5px; }
-  .enemy-attack-table thead th { font-size: 13px; }
+  .enemy-attack-table thead th { font-size: 13px; padding: 8px 5px; }
+  /* The three armor columns are narrow: their words stay whole (2026-12-22). */
+  .enemy-attack-table thead .hits { padding-inline: 1px; font-size: 12px; }
+  :root[lang="en"] .enemy-attack-table thead th { font-family: var(--cond); font-size: 14px; }
+  :root[lang="en"] .enemy-attack-table thead .hits { font-size: 12px; letter-spacing: -.01em; }
+  /* English words are longer than their columns here: a wider damage column, a narrower effects one. */
+  :root[lang="en"] .enemy-attack-table .col-attack { width: 25%; }
+  :root[lang="en"] .enemy-attack-table .col-damage { width: 19%; }
+  :root[lang="en"] .enemy-attack-table .col-effects { width: 22%; }
   .enemy-attack-table thead .hits-head { font-size: 12px; }
   .enemy-attack-table thead .hits small { display: none; }
   .enemy-attack-table thead th { word-break: keep-all; }
@@ -1945,8 +1982,7 @@ span.w-thumb.long img { max-width: none; max-height: none; width: 125%; height: 
 }
 /* Gear browse: the one-handed filter sits after the type chips. */
 /* The extra filters stand apart from the type chips; the hole filter too where there is no one-handed one (user request 2026-11-27). */
-.chip-hand, .chip-hole { margin-left: 8px; }
-.chip-hand + .chip-hole { margin-left: 0; }
+@container page (min-width: 821px) { .chip-hand, .chip-hole { margin-left: 8px; } .chip-hand + .chip-hole { margin-left: 0; } }
 /* Armor passive: a worked example under the effect lines (Scout detection range). */
 .passive-note { margin: -6px 0 14px; padding: 8px 10px; font-size: 13.5px; color: var(--text-2); background: var(--surface-2); border-left: 3px solid var(--accent); }
 .passive-note .ext { margin-left: 4px; }

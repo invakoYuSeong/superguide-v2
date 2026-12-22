@@ -82,7 +82,7 @@ class BlastSim extends Base {
         <label>${L('착탄 위치', 'Impact position')}<select data-zone><option value="">${L('직접 지정하기', 'Set it yourself')}</option>${options}</select></label>
         <label>${L('착탄 지점(m) · 오른쪽 · 앞 · 높이', 'Impact point (m) · right · forward · height')}<span class="blast-sim-xyz"><input type="number" step="0.1" data-k="x" aria-label="${L('오른쪽', 'Right')}"><input type="number" step="0.1" data-k="y" aria-label="${L('앞', 'Forward')}"><input type="number" step="0.1" data-k="z" aria-label="${L('높이', 'Height')}"></span></label>
       </div>
-      <div class="blast-sim-3d"><figure><figcaption>${L('3D 보기 · 좌클릭 드래그로 회전, 우클릭 드래그로 이동, 휠로 확대, 클릭하면 그 자리에 적중', 'In 3D · left-drag to rotate, right-drag to pan, wheel to zoom, click to hit that spot')}
+      <div class="blast-sim-3d"><figure><figcaption><span class="hint-mouse">${L('3D 보기 · 좌클릭 드래그로 회전, 우클릭 드래그로 이동, 휠로 확대, 클릭하면 그 자리에 적중', 'In 3D · left-drag to rotate, right-drag to pan, wheel to zoom, click to hit that spot')}</span><span class="hint-touch">${L('3D 보기 · 한 손가락으로 끌어 회전, 두 손가락으로 이동·확대, 누르면 그 자리에 적중', 'In 3D · one finger to rotate, two fingers to pan and zoom, tap to hit that spot')}</span>
           <label class="blast-sim-shapes" hidden><input type="checkbox" data-shapes> ${L('부위 충돌 모양 겹쳐 보기', 'Show the part collision shapes')}</label></figcaption><div class="blast-sim-3d-host" data-3d></div></figure>
         <p class="blast-sim-shooter"></p>
         <ul class="blast-sim-legend">${this.legend()}</ul></div>
