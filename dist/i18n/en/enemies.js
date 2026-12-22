@@ -569,7 +569,7 @@ export default {
   "네 날개 중 같은 날개 한쪽을 계속 맞히세요. 총 4,000을 소진하면 즉사하며 1,500만 깎고 기다리는 출혈 경로가 아닙니다.": "Keep hitting the same one of its four wings. Depleting 4,000 total kills it outright; this isn't a bleed-out path where you knock off only 1,500 and wait.",
   "몸 아래 앞쪽의 부푼 낭 한 개를 맞히세요. 낭 파괴만으로 즉사하지 않습니다.": "Hit the one swollen sac at the front of its underside. Destroying the sac alone won't kill it.",
   "몸 아래 뒤쪽의 부푼 낭을 노리세요. 흉부 낭과 다른 체력입니다.": "Aim for the swollen sac at the rear of its underside. Its health is separate from the thorax sac.",
-  "외부 조직이 제거되어 드러난 흉부 내부입니다. 장갑 4·폭발 저항 100%입니다.": "The thorax innards exposed once the outer tissue is removed. Armor 4 · explosive resistance 100%.",
+  "외부 조직이 제거되어 드러난 흉부 내부입니다. 장갑 2·폭발 저항 0%입니다.": "The thorax innards exposed once the outer tissue is removed. Armor 2 · explosive resistance 0%.",
   "복부를 덮은 장갑 자체를 맞히세요. 이 부위 파괴는 치명 판정입니다.": "Hit the armor covering the abdomen itself. Destroying this part is fatal.",
   "정면 머리를 정확히 맞히세요. 목이나 몸통에 맞은 탄은 이 계산에 포함되지 않습니다.": "Hit the head squarely from the front. Shots that land on the neck or body aren't counted here.",
   "아래쪽의 부푼 담즙낭입니다. 이 부위 하나의 파괴만으로 즉사하지 않습니다.": "A swollen bile sac on its underside. Destroying this one part alone won't kill it.",
