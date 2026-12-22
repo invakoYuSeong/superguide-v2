@@ -302,7 +302,7 @@ function structurePanel(structure) {
 // One stratagem on a structure's list: every listed mode with its result; opens its leading mode.
 const weaponCard = (entry, outcome) => html`<a class="panel result-item" data-outcome="${OUTCOME[outcome].tone}" style="text-decoration:none" href="#/demolition?w=${entry.weapon.id}&m=${entry.attacks[0].mode.id}${state.shieldCleared ? '&shield=1' : ''}${state.jammerDisabled ? '&jammer=0' : ''}">
         <header>${weaponIcon(entry.weapon.id)}<div><b>${entry.weapon.name}</b><small>${categoryOf(entry.weapon.category).name}</small></div></header>
-        <ul class="mode-lines">${entry.attacks.map(({ mode, result }) => html`<li>${entry.profile.modes.length > 1 || mode.name !== '기본 공격' ? html`<b>${mode.name}</b>` : ''}<span class="how">${howText(result)}</span>
+        <ul class="mode-lines">${entry.attacks.map(({ mode, result }) => html`<li>${entry.profile.modes.length > 1 || mode.name !== '기본 공격' ? html`<b>${mode.name}:</b>` : ''}<span class="how">${howText(result)}</span>
           ${result.conditions.map(condition => html`<span style="color:var(--bleed)">· ${conditionText(condition, entry.profile)}</span>`)}</li>`)}</ul>
       </a>`;
 
