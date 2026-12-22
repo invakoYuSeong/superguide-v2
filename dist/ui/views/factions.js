@@ -65,9 +65,12 @@ function pickRow(unit, choice, index) {
   const { route, mode, reference, tactic, enemy, alternatives, profile } = pick;
   // The headline count: a wiki tactic's own count (tactic.hits, or a wiki reference below the single-part count) comes
   // before the single-part calculation (user request 2026-11-27: Vox Engine Leveller and Solo Silo 1, Fleshmob 4).
-  const shownHits = tactic?.hits ?? (reference && route && reference.hits < route.hits ? reference.hits : route?.hits);
+  // A wiki reference that needs no more hits than the single-part count also gives the result (user decision 2026-12-22:
+  // the Leveller kills a Vox Engine in one, where the single-part count stops at a bleed-out).
+  const byReference = Boolean(reference && route && reference.hits <= route.hits);
+  const shownHits = tactic?.hits ?? (byReference ? reference.hits : route?.hits);
   const unitWord = unitOf(mode, shownHits).unit;
-  const outcome = route ? outcomeOf(tactic?.hits != null || shownHits !== route.hits ? { ...route, outcome: reference?.outcome ?? route.outcome } : route) : null;
+  const outcome = route ? outcomeOf(tactic?.hits != null || byReference ? { ...route, outcome: reference?.outcome ?? route.outcome } : route) : null;
   const shield = enemy.shield?.partial ? L('조종사 보호막과 기체를 구분하세요. 아래 기체 부위는 보호막 밖 경로입니다.', 'Tell the pilot\'s shield apart from the machine. The machine parts below are routes outside the shield.')
     : enemy.shield ? L(`${enemy.shield.kind === 'energy' ? '보호막을' : '방패를'} 제거·우회한 상태 기준입니다. 그 공격은 횟수에 넣지 않습니다.`, `Assumes the shield has been removed or bypassed; those attacks are not counted.`) : '';
   const advice = tactic || (reference ? { title: L(`${reference.target} 명중 시 ${num(reference.hits)}${unitWord} ${outcomeOf({ outcome: reference.outcome, target: {} }).label}`, `${num(reference.hits)}${unitOf(mode, reference.hits).unit} on ${T(reference.target)} · ${outcomeOf({ outcome: reference.outcome, target: {} }).label}`), body: hereNote(reference.note), source: reference.source } : null);

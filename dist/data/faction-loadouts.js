@@ -160,7 +160,7 @@ export const factionLoadouts = {
     // count is shown from the numbers instead: a 10,000 AP 7 direct hit (data-offense.js) beats the sarcophagus's
     // 7,000 health at armor 5 (combat-data.js), and destroying the sarcophagus kills it.
     { ...pick('orbital-railcannon', null, '자동 조준 · 석관 한 발', '신호기 주변에서 가장 큰 적을 자동으로 골라 쏩니다. 복스 엔진 가까이 던지면 한 발로 처치합니다. 근처에 다른 대형 적이 있으면 그쪽을 맞힐 수 있습니다.'), adviceOnly: true, shownHits: 1,
-      source: 'https://helldivers.wiki.gg/wiki/Vox_Engine', limitation: '스트라타젬은 사이트의 전투 계산 대상이 아닙니다. 직격 피해 10,000(관통 7)이 석관 체력 7,000(장갑 5)보다 커서 한 발로 처치됩니다. 다만 스피커에 맞으면 그 부위의 피해 상한 때문에 한 번에 처치되지 않을 수 있습니다.' },
+      source: 'https://helldivers.wiki.gg/wiki/Vox_Engine', limitation: '맞는 부위를 고를 수 없어 부위별 계산 대신 수치로 따진 결과입니다. 직격 피해 10,000(관통 7)이 석관 체력 7,000(장갑 5)보다 커서 한 발로 처치됩니다. 다만 스피커에 맞으면 그 부위의 피해 상한 때문에 한 번에 처치되지 않을 수 있습니다.' },
   ],
   // Caustic Strain (wiki Caustic_Strain rev 142183, Tactical Information): they burst in bile when they die, so the
   // picks keep distance; the wiki suggests long-range options for the Caustic Spewer and guided ones in the Charger's fog.
@@ -325,7 +325,7 @@ export const factionLoadouts = {
     // count is shown from the numbers: a 10,000 AP 7 direct hit (data-offense.js) matches its 10,000 main health and
     // is more than the 2,500 of its head (combat-data.js); a hit on an armor plate passes only part of it on.
     { ...pick('orbital-railcannon', null, '자동 조준 · 한 발', '신호기 주변에서 가장 큰 적을 자동으로 골라 쏩니다. 팩토리 스트라이더 가까이 던지면 한 발로 처치합니다. 근처에 다른 대형 적이 있으면 그쪽을 맞힐 수 있습니다.'), adviceOnly: true, shownHits: 1,
-      source: 'https://helldivers.wiki.gg/wiki/Factory_Strider', limitation: '스트라타젬은 사이트의 전투 계산 대상이 아닙니다. 직격 피해 10,000(관통 7)이 본체 체력 10,000과 같고 머리 체력 2,500보다 커서 한 발로 처치됩니다. 다만 본체에 피해를 일부만 넘기는 장갑판에 맞으면 한 번에 처치되지 않을 수 있습니다.' },
+      source: 'https://helldivers.wiki.gg/wiki/Factory_Strider', limitation: '맞는 부위를 고를 수 없어 부위별 계산 대신 수치로 따진 결과입니다. 직격 피해 10,000(관통 7)이 본체 체력 10,000과 같고 머리 체력 2,500보다 커서 한 발로 처치됩니다. 다만 본체에 피해를 일부만 넘기는 장갑판에 맞으면 한 번에 처치되지 않을 수 있습니다.' },
     pick('quasar', 'belly-panel', '배 밑 복부 문 · 충전 대기', '탄약 보급이 필요 없습니다. 충전하는 동안 표적을 따라가야 하고 다음 발까지 냉각을 기다려야 합니다.'),
   ],
   'war-strider': [
@@ -357,14 +357,14 @@ export const factionLoadouts = {
     pick('spear', 'head', '머리 한 발 · 유도 미사일', '표적을 잠근 뒤 쏘면 미사일이 따라가 날아다니는 적도 맞힙니다. 탄약 배낭이 필요하고, 잠그는 동안 표적을 계속 겨눠야 합니다.'),
     pick('quasar', 'head', '머리 한 발 · 충전 대기', '탄약 보급이 필요 없습니다. 충전하는 동안 표적을 따라가야 하고 다음 발까지 냉각을 기다려야 합니다.'),
     { ...pick('orbital-railcannon', null, '자동 조준 · 큰 한 방', '신호기 주변에서 가장 큰 적을 자동으로 골라 한 번에 큰 피해를 줍니다. 근처에 다른 대형 적이 있으면 그쪽을 맞힐 수 있으니 드래곤로치가 가까이 왔을 때 던지세요.'), adviceOnly: true, shownHits: 1,
-      source: 'https://helldivers.wiki.gg/wiki/Dragonroach', limitation: '스트라타젬은 사이트의 전투 계산 대상이 아닙니다. 직격 피해 10,000(관통 7)이 머리 체력 1,500(장갑 4)보다 훨씬 커서 머리에 맞으면 한 발로 처치됩니다. 다만 몸통 장갑에 맞으면 한 번에 처치되지 않을 수 있습니다.' },
+      source: 'https://helldivers.wiki.gg/wiki/Dragonroach', limitation: '맞는 부위를 고를 수 없어 부위별 계산 대신 수치로 따진 결과입니다. 직격 피해 10,000(관통 7)이 머리 체력 1,500(장갑 4)보다 훨씬 커서 머리에 맞으면 한 발로 처치됩니다. 다만 몸통 장갑에 맞으면 한 번에 처치되지 않을 수 있습니다.' },
   ],
   'hive-lord': [
     { ...pick('eagle-strafing', null, '장갑판 깎기 · 짧은 재사용 대기시간', '기총탄이 일렬로 쏟아져 같은 흉부 장갑을 여러 번 때립니다. 재사용 대기시간이 짧아 장갑을 떼어 낼 때까지 반복해서 부르기 좋습니다.'), adviceOnly: true,
-      source: 'https://helldivers.wiki.gg/wiki/Hive_Lord', limitation: '스트라타젬은 사이트의 전투 계산 대상이 아니라 처치 횟수를 표시하지 않습니다. 실전 경험에 따른 추천입니다.' },
+      source: 'https://helldivers.wiki.gg/wiki/Hive_Lord', limitation: '맞는 위치에 따라 결과가 크게 달라져 처치 횟수를 표시하지 않습니다. 실전 경험에 따른 추천입니다.' },
     { ...pick('orbital-gatling', null, '연속 포격 · 누적 피해', '포탄이 잇달아 떨어져 큰 몸통에 피해를 쌓습니다. 하이브 로드가 땅 위로 올라와 있을 때 몸통 가까이 던지세요.'), adviceOnly: true,
-      source: 'https://helldivers.wiki.gg/wiki/Hive_Lord', limitation: '스트라타젬은 사이트의 전투 계산 대상이 아니라 처치 횟수를 표시하지 않습니다. 실전 경험에 따른 추천입니다.' },
+      source: 'https://helldivers.wiki.gg/wiki/Hive_Lord', limitation: '맞는 위치에 따라 결과가 크게 달라져 처치 횟수를 표시하지 않습니다. 실전 경험에 따른 추천입니다.' },
     { ...pick('portable-hellbomb', null, '흉부 장갑 파괴 · 대피 필요', '하이브 로드 가까이에서 터뜨리는 강력한 폭탄입니다. 폭발 범위가 매우 넓으니 타이머를 켠 뒤 멀리 피하세요.'), adviceOnly: true,
-      source: 'https://helldivers.wiki.gg/wiki/Hive_Lord', limitation: '스트라타젬은 사이트의 전투 계산 대상이 아니라 처치 횟수를 표시하지 않습니다. 실전 경험에 따른 추천입니다.' },
+      source: 'https://helldivers.wiki.gg/wiki/Hive_Lord', limitation: '맞는 위치에 따라 결과가 크게 달라져 처치 횟수를 표시하지 않습니다. 실전 경험에 따른 추천입니다.' },
   ],
 };

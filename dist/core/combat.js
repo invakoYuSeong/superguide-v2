@@ -706,7 +706,7 @@ function withBlastRoute(enemy, part, attack, options, row) {
 // where point blank only breaks the part. Such a part keeps its 0 m result, with a note.
 const NEAR_NOTE = L('0m 기준 결과입니다. 탄 피해가 줄어드는 거리에서 계산상 더 유리해지는 부위는 0m보다 유리하게 세지 않습니다.', 'The result at 0 m. Where falling shot damage would make a part look better at range, it is never counted better than at 0 m.');
 const counted = row => FATAL.includes(row.outcome) && row.hits != null;
-const anyFalls = attack => fallsWithRange(attack) || (attack.events || []).some(event => event.attack && fallsWithRange(event.attack));
+export const anyFalls = attack => fallsWithRange(attack) || (attack.events || []).some(event => event.attack && fallsWithRange(event.attack));
 export function solveMatchup(enemy, attack, options = {}) {
   const solve = given => enemy.parts.map(part => withBlastRoute(enemy, part, attack, given, solveRoute(enemy, part, attack, given)));
   let rows = solve(options);

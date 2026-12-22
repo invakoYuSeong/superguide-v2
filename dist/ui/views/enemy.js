@@ -212,10 +212,15 @@ function rankWeapons(enemy, shieldCleared, group = state.group) {
     return { weapon, order, profile, ...pick, reference: wikiReference(enemy, weapon.id, pick.mode) };
   });
   const tier = entry => ({ route: 0, assume: 1, far: 2, none: 3, unsupported: 4 })[entry.status];
-  entries.sort((a, b) => tier(a) - tier(b) || (a.status === 'route' ? a.best.hits - b.best.hits || Number(a.best.outcome !== 'kill') - Number(b.best.outcome !== 'kill') : a.status === 'far' ? b.reach.max - a.reach.max : 0) || a.order - b.order);
+  const lead = entry => tacticOf(entry.reference, entry.best) || entry.best;
+  entries.sort((a, b) => tier(a) - tier(b) || (a.status === 'route' ? lead(a).hits - lead(b).hits || Number(lead(a).outcome !== 'kill') - Number(lead(b).outcome !== 'kill') : a.status === 'far' ? b.reach.max - a.reach.max : 0) || a.order - b.order);
   rankCache.set(key, entries);
   return entries;
 }
+
+// A wiki tactic that needs no more hits than the best single part gives the count and the result shown (user decision
+// 2026-12-22: the Leveller kills a Vox Engine in one, where one part alone stops at a bleed-out), as on the faction cards.
+const tacticOf = (reference, best) => (reference && best && reference.hits <= best.hits ? reference : null);
 
 // --- Pieces -------------------------------------------------------------------------
 // The list takes the small portrait (enemy-list-thumbs.js, user request 2026-12-14); the panel the full one.
@@ -370,8 +375,10 @@ function rankRow(entry, selected, large = false, noFatal = false) {
   const conditional = conditionalBest(entry);
   let part = '', hits = html`<span class="hits dim">—</span>`, tag = '';
   if (status === 'route') {
-    const outcome = outcomeOf(entry.best);
-    const aside = entry.reference ? L(`전술: ${entry.reference.target} ${entry.reference.hits}${unit}`, `Tactic: ${T(entry.reference.target)} ${entry.reference.hits}${unitOf(entry.mode, entry.reference.hits).unit}`)
+    const tactic = tacticOf(entry.reference, entry.best);
+    const outcome = tactic ? outcomeOf({ outcome: tactic.outcome, target: {} }) : outcomeOf(entry.best);
+    const aside = tactic ? L(`전술 · 한 부위만 따지면 ${entry.best.target.name} ${num(entry.best.hits)}${unit}`, `Tactic · one part alone: ${T(entry.best.target.name)} ${num(entry.best.hits)}${unit}`)
+      : entry.reference ? L(`전술: ${entry.reference.target} ${entry.reference.hits}${unit}`, `Tactic: ${T(entry.reference.target)} ${entry.reference.hits}${unitOf(entry.mode, entry.reference.hits).unit}`)
       : entry.best.accumulated ? L('누적 처치 · 덩어리를 차례로 터뜨림', 'Cumulative kill · pop the lumps in turn')
       : entry.best.blastRoute ? L('폭발이 주변 부위에도 닿는 것까지 합산', 'Counts the parts around it the blast also hits')
       : entry.best.keptOn ? L('부서진 뒤에도 같은 자리를 계속 맞힘', 'Keep shooting the same spot after it breaks')
@@ -379,9 +386,9 @@ function rankRow(entry, selected, large = false, noFatal = false) {
       : entry.mode?.stream?.capacity ? capacityText(entry.mode.stream.capacity, entry.best.fireSeconds ?? entry.best.seconds ?? entry.best.hits)
       : entry.defaulted ? defaultLabel(entry.mode) : assumptionTag(entry.mode);
     const under = [aside, lobText(entry.reach ?? { ok: true })].filter(Boolean).join(' · ');
-    part = html`<span>${entry.best.target.name}</span>${under ? html`<small>${under}</small>` : ''}`;
+    part = html`<span>${tactic ? tactic.target : entry.best.target.name}</span>${under ? html`<small>${under}</small>` : ''}`;
     // A fire grenade or napalm whose blast kills on its own (best.blastKill) counts one grenade or shot, not '0 s'.
-    hits = entry.best.blastKill ? html`<span class="hits">1<small>${L(entry.mode?.stream?.countUnit ?? '개', entry.mode?.stream?.countUnit === '발' ? ' shot' : ' grenade')}</small></span>` : html`<span class="hits">${num(entry.best.hits)}<small>${unit}${entry.best.lowerBound ? '+' : ''}</small></span>`;
+    hits = tactic ? html`<span class="hits">${num(tactic.hits)}<small>${unitOf(entry.mode, tactic.hits).unit}</small></span>` : entry.best.blastKill ? html`<span class="hits">1<small>${L(entry.mode?.stream?.countUnit ?? '개', entry.mode?.stream?.countUnit === '발' ? ' shot' : ' grenade')}</small></span>` : html`<span class="hits">${num(entry.best.hits)}<small>${unit}${entry.best.lowerBound ? '+' : ''}</small></span>`;
     tag = badge(outcome.label, outcome.tone);
   } else if (status === 'assume') {
     part = html`<span class="faint">${L('명중 수 가정 필요', 'Pick a hit assumption')}</span>`; tag = badge(L('가정 선택', 'Assumption'), 'unknown');
@@ -570,6 +577,14 @@ function verdict(enemy, weapon, mode, matchup, reference) {
   }
   if (mode.hitCondition && !mode.assumption) return html`<div class="verdict">${label}<h3>${L('명중 수 가정을 먼저 고르세요', 'Pick a hit assumption first')}</h3><p>${assumptionText(mode)}</p></div>`;
   const best = matchup.best;
+  const tactic = tacticOf(reference, best);
+  if (tactic) {
+    const outcome = outcomeOf({ outcome: tactic.outcome, target: {} });
+    return html`<div class="verdict" data-tone="${outcome.tone}">${label}
+      <h3><span class="big">${num(tactic.hits)}${unitFor(tactic.hits)}</span> · ${tactic.target} · ${outcome.label}</h3>
+      <p>${L(`아래 전술 기준입니다. 한 부위만 따지면 ${best.target.name} ${num(best.hits)}${unitFor(best.hits)} ${outcomeOf(best).label}입니다.`, `By the tactic below. One part alone: ${T(best.target.name)}, ${num(best.hits)}${unitFor(best.hits)}, ${T(outcomeOf(best).label)}.`)}</p>
+    </div>`;
+  }
   if (best) {
     const outcome = outcomeOf(best);
     return html`<div class="verdict" data-tone="${outcome.tone}">${label}
@@ -586,6 +601,7 @@ function verdict(enemy, weapon, mode, matchup, reference) {
     return html`<div class="verdict" data-tone="kill">${label}
       <h3><span class="big">${num(acc.hits)}${unitFor(acc.hits)}</span> · ${L('누적 처치', 'Cumulative kill')}</h3>
       <p>${L(`치명 부위가 없어 여러 부위에 피해를 쌓아 본체 체력 ${num(enemy.main.hp)}을 깎는 경로입니다. 부위를 하나씩 부수며 이 순서로 맞히세요.`, `With no fatal part, damage has to build up over several parts to wear down its ${num(enemy.main.hp)} main health. Break the parts one at a time in this order.`)}</p>
+      ${acc.nearRow ? html`<p>${acc.notes.at(-1)}</p>` : ''}
       <ol class="acc-steps">${acc.steps.map(step => html`<li><b>${L(`${stepName(step)} ${step.instances}개`, `${stepName(step)} ×${step.instances}`)}</b> · ${L(`하나당 ${num(step.hitsPerInstance)}${unitFor(step.hitsPerInstance)}`, `${num(step.hitsPerInstance)}${unitFor(step.hitsPerInstance)} each`)} → ${num(step.hits)}${unitFor(step.hits)} <span class="faint">(${L('본체', 'main')} ${num(step.mainDamage)})</span></li>`)}</ol>
       <p class="faint">${L('폭발이 여러 부위에 동시에 닿는 피해는 빼고 계산한 보수적인 값입니다. 실제로는 더 적게 들 수 있습니다.', 'A conservative value that leaves out explosions hitting several parts at once. In practice it can take fewer.')}</p></div>`;
   }

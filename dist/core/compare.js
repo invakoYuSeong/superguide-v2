@@ -3,7 +3,7 @@ import { personalWeapons } from '../data/personal-weapons.js';
 import { personalProfiles, personalUnsupported } from './personal-combat.js';
 import { weaponProfiles, unsupportedWeapons } from '../data/support-profiles.js';
 import { solveMatchup, withHitAssumption, isFatal, spearCannotLock, NO_LOCK } from './combat.js';
-import { solveAccumulation } from './accumulate.js';
+import { solveAccumulation, noFatalPart } from './accumulate.js';
 import { assumptionSummary } from './explain.js';
 import { reachAt, reachText } from './reach.js';
 import { L } from './i18n.js';
@@ -58,8 +58,9 @@ function matchup(enemy, rawMode, options, readonly = false) {
   const blastParts = typeof options.blastParts === 'function' ? options.blastParts : Number.isInteger(options.blastParts) && options.blastParts > 0 ? options.blastParts : null;
   const blastRoutes = options.blastRoutes !== false;
   const blastKey = typeof blastParts === 'function' ? options.blastPartsKey ?? 'fn' : blastParts;
-  // accumulation false: no several-parts-in-turn fallback (the enemy view offers it only where no part is fatal).
-  const accumulation = options.accumulation !== false;
+  // The several-parts-in-turn fallback only where no part is fatal, as the enemy view offers it (the loadout check too,
+  // user decision 2026-12-22); accumulation false switches it off altogether.
+  const accumulation = options.accumulation !== false && noFatalPart(enemy);
   const key = JSON.stringify([options.shieldCleared === true, distance, fireMult, ignition, blastKey, blastRoutes, accumulation, assume.hitCount ?? '',
     assume.primaryHit === undefined ? rawMode.hitCondition?.defaultPrimaryHit ?? 'blast' : assume.primaryHit,
     assume.bombletDirect === undefined ? rawMode.hitCondition?.defaultBombletDirect ?? false : assume.bombletDirect]);
