@@ -262,12 +262,16 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
   // Structures an attack does not reach (user decision 2026-12-22): mortars and the Solo Silo on the two Hive World
   // structures, mines on those and four more.
   const reachOf = (id, structure) => solveDemolition(byId.get(structure), demolitionProfiles[id], demolitionProfiles[id].modes[0], { jammerDisabled: true, shieldCleared: true });
-  for (const id of ['mortar-sentry', 'ems-mortar', 'gas-mortar', 'solo-silo', 'at-mines', 'personnel-mines', 'incendiary-mines', 'gas-mines']) for (const structure of ['hive-world-gate', 'spore-lung']) {
+  // The two Hive World structures lie buried in cave terrain: nothing from the sky reaches them.
+  const fromTheSky = [...stratagems.filter(item => ['orbital', 'eagle', 'buzzard'].includes(item.category) && demolitionProfiles[item.id]).map(item => item.id), 'mortar-sentry', 'ems-mortar', 'gas-mortar', 'solo-silo', 'seaf-artillery'];
+  ok(fromTheSky.length === 30, 'orbital, Eagle and Buzzard strikes, mortars, the Solo Silo and the SEAF Artillery');
+  for (const id of [...fromTheSky, 'at-mines', 'personnel-mines', 'incendiary-mines', 'gas-mines']) for (const structure of ['hive-world-gate', 'spore-lung']) {
     const result = reachOf(id, structure);
     ok(result.outcome === 'impractical' && result.reason === 'cannot-reach' && !isPossible(result), `${id} does not reach ${structure}`);
   }
   for (const id of ['at-mines', 'personnel-mines', 'incendiary-mines', 'gas-mines']) for (const structure of ['broadcast', 'fabricator', 'bulk-fabricator', 'transmission-network']) ok(reachOf(id, structure).reason === 'cannot-reach', `${id} does not reach ${structure}`);
   ok(isPossible(reachOf('solo-silo', 'broadcast')) && isPossible(reachOf('mortar-sentry', 'fabricator')) && isPossible(reachOf('at-mines', 'bug-hole')), 'the rest of their results stand');
+  ok(isPossible(reachOf('eagle-500kg', 'bug-hole')) && isPossible(reachOf('recoilless', 'hive-world-gate')) && isPossible(reachOf('portable-hellbomb', 'spore-lung')), 'strikes elsewhere and carried weapons in the caves stand');
   // A call-in that brings two of the weapon holds twice over: the Bullet Storm's 313 rounds on a Spore Lung fit in 2 x 300.
   const storm = demolitionProfiles['bullet-storm'].modes[0];
   ok(storm.supply.rounds === 600 && solveDemolition(byId.get('spore-lung'), demolitionProfiles['bullet-storm'], storm, {}).outcome === 'health', 'Bullet Storm: two per call-in');

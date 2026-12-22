@@ -85,7 +85,7 @@ const REASON = {
   'blocked-durable': L('철거력이 부족하고, 내구도가 높아 체력에도 피해를 주지 못합니다.', 'Not enough demolition force, and the structure is too durable for its damage to count.'),
   'blocked-force': L('철거력이 부족합니다.', 'Not enough demolition force.'),
   'blocked-no-damage': L('피해를 주지 않는 장비이고, 철거력도 부족합니다.', 'It deals no damage, and its demolition force falls short.'),
-  'out-of-reach': L('하늘 높이 떠 있어 헬다이버의 공격이 닿지 않습니다.', 'It flies too high for any Helldiver attack to reach.'),
+  'out-of-reach': L('행성 방어 포대로만 파괴할 수 있습니다.', 'Only the planetary defense cannon can destroy it.'),
   'blocked-known': L('수치로는 가능해 보이지만, 실제로는 이 시설을 부수지 못하는 것으로 알려져 있습니다.', 'The numbers suggest it could, but in play it is known not to destroy this structure.'),
 };
 // A structure only its health brings down: demolition force is not in question.
@@ -310,7 +310,7 @@ function structureResults(structure) {
   return html`
     ${conditionToggles(structure.condition === 'shield', needJammer)}
     <div class="verdict" data-tone="${overview.possible ? 'kill' : ''}"><span class="label">${structure.name} × ${L('모든 스트라타젬', 'every stratagem')}</span>
-      <h3>${structure.outOfReach ? L('헬다이버의 무기와 스트라타젬은 닿지 않습니다', 'No Helldiver weapon or stratagem reaches it') : overview.entries.length ? L(html`<span class="big">${overview.possible}</span>종 바로 가능 · 조건부 ${overview.conditional}종`, html`<span class="big">${overview.possible}</span> work outright · ${overview.conditional} conditional`) : L('파괴할 수 있는 스트라타젬이 아직 확인되지 않았습니다', 'No stratagem is verified to destroy it yet')}</h3>
+      <h3>${structure.outOfReach ? L('행성 방어 포대로만 파괴할 수 있습니다', 'Only the planetary defense cannon can destroy it') : overview.entries.length ? L(html`<span class="big">${overview.possible}</span>종 바로 가능 · 조건부 ${overview.conditional}종`, html`<span class="big">${overview.possible}</span> work outright · ${overview.conditional} conditional`) : L('파괴할 수 있는 스트라타젬이 아직 확인되지 않았습니다', 'No stratagem is verified to destroy it yet')}</h3>
       ${overview.unknown && !structure.outOfReach ? html`<p>${L(`판정을 보류한 ${overview.unknown}종은 목록에서 뺐습니다. 파괴할 수 없다는 뜻은 아닙니다.`, `${overview.unknown} stratagems with no verdict are left off the list. That does not mean they cannot destroy it.`)}</p>` : ''}
       ${overview.impractical && !structure.outOfReach ? html`<p>${L(`사실상 불가로 본 ${overview.impractical}종도 목록에서 뺐습니다.`, `${overview.impractical} more that are practically impossible are left off too.`)}</p>` : ''}</div>
     <div class="result-groups">${groups.map(group => html`<section class="result-group"><h3>${badge(OUTCOME[group.outcome].label, OUTCOME[group.outcome].tone)} ${group.title} <span class="faint" style="font-weight:500;font-size:13px">${group.entries.length}${L('종', '')} · ${group.hint}</span></h3>
