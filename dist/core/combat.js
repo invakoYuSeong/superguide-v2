@@ -686,12 +686,14 @@ const byFewestHits = (a, b) => a.hits - b.hits || Number(a.outcome !== 'kill') -
 // replay). The round's direct hit on the part it touches is counted first, then the blast.
 const HOW = { k: 'kill', b: 'bleed', d: 'down' };
 function withBlastRoute(enemy, part, attack, options, row) {
-  if (options.blastRoutes === false || attack.hitCondition || enemy.shield && !options.shieldCleared) return row;
+  if (!attack || options.blastRoutes === false || attack.hitCondition || enemy.shield && !options.shieldCleared) return row;
   if (explosionsOf(attack).filter(b => b.radius > 0 && b.durable > 0).length !== 1) return row;
-  // At the chosen distance (a distance not counted ahead finds no route, and the part route stands). Never fewer than
+  // At the chosen distance; between two of the distances counted ahead, the farther one's count (less direct damage),
+  // so the count by metre does not jump at the counted distances (2026-12-22). Never fewer than
   // at point blank: with less direct damage a piece can last a round longer and pass more on, which would make a
   // longer shot look quicker (user principle 2026-11-30: not the best case everywhere).
-  const kills = blastData.kills[enemy.id], code = kills?.[routeSignature(atDistance(attack, options.distance))]?.[part.id];
+  const counted = ROUTE_DISTANCES.find(d => d >= (options.distance || 0)) ?? options.distance;
+  const kills = blastData.kills[enemy.id], code = kills?.[routeSignature(atDistance(attack, counted))]?.[part.id];
   if (!code) return row;
   const near = kills[routeSignature(attack)]?.[part.id];
   const hits = Math.max(parseInt(code, 10), near ? parseInt(near, 10) : 0), outcome = HOW[code.at(-1)];

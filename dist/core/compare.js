@@ -58,7 +58,9 @@ function matchup(enemy, rawMode, options, readonly = false) {
   const blastParts = typeof options.blastParts === 'function' ? options.blastParts : Number.isInteger(options.blastParts) && options.blastParts > 0 ? options.blastParts : null;
   const blastRoutes = options.blastRoutes !== false;
   const blastKey = typeof blastParts === 'function' ? options.blastPartsKey ?? 'fn' : blastParts;
-  const key = JSON.stringify([options.shieldCleared === true, distance, fireMult, ignition, blastKey, blastRoutes, assume.hitCount ?? '',
+  // accumulation false: no several-parts-in-turn fallback (the enemy view offers it only where no part is fatal).
+  const accumulation = options.accumulation !== false;
+  const key = JSON.stringify([options.shieldCleared === true, distance, fireMult, ignition, blastKey, blastRoutes, accumulation, assume.hitCount ?? '',
     assume.primaryHit === undefined ? rawMode.hitCondition?.defaultPrimaryHit ?? 'blast' : assume.primaryHit,
     assume.bombletDirect === undefined ? rawMode.hitCondition?.defaultBombletDirect ?? false : assume.bombletDirect]);
   let cached = values.get(key);
@@ -67,12 +69,12 @@ function matchup(enemy, rawMode, options, readonly = false) {
     const mode = withHitAssumption(rawMode, assume);
     const combatOptions = { shieldCleared: options.shieldCleared === true, distance, fireMult, ignition, ...(blastParts != null && { blastParts }), ...(!blastRoutes && { blastRoutes: false }) };
     const single = solveMatchup(enemy, mode, combatOptions);
-    const accumulated = single.best ? null : solveAccumulation(enemy, mode, combatOptions);
+    const accumulated = single.best || !accumulation ? null : solveAccumulation(enemy, mode, combatOptions);
     // A synthetic target distinguishes a sequence from any single hitbox.
-    const accumulation = accumulated ? { ...accumulated,
+    const sequence = accumulated ? { ...accumulated,
       target: { id: 'accumulation', name: L('여러 부위 순차 타격', 'Several parts in turn') }, stages: [],
       via: 'main', conditional: false } : null;
-    cached = { mode, ...single, bestIndex: single.best ? single.rows.indexOf(single.best) : -1, accumulation };
+    cached = { mode, ...single, bestIndex: single.best ? single.rows.indexOf(single.best) : -1, accumulation: sequence };
     values.set(key, cached);
   }
   // Cached route objects must not be mutable through a caller's previous result.

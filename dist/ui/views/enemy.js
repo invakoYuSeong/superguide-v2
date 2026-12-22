@@ -459,7 +459,9 @@ function stageLines(row, enemy, mode) {
     const transfer = part.partOnly ? L('독립 장치 — 본체 전달 없음', 'Separate device — nothing passes to main') : `${L('본체 전달', 'To main')} ${num(part.toMain)}%${part.overflowCap == null ? L(' · 상한 미확인', ' · cap unverified') : part.overflowCap ? L(` · 누적 상한 ${num(partPool(part) + (part.constitution || 0) + (part.transferExtraHealth || 0))}`, ` · total cap ${num(partPool(part) + (part.constitution || 0) + (part.transferExtraHealth || 0))}`) : L(' · 상한 없음', ' · no cap')}`;
     const contact = mode?.stream?.gas ? L('가스 중독 약', 'Poisoned about') : mode?.delivery === 'saw' ? L('톱날 접촉 약', 'Blade contact about') : mode?.stream?.fire ? L('불길 접촉 약', 'Flame contact about') : L('광선 접촉 약', 'Beam contact about');
     const burned = Number.isFinite(stage.burnTotal) && stage.burnTotal > 0 ? html` · ${mode?.stream?.gas ? L('가스 피해', 'gas damage') : L('화상', 'burning')} <code>${num(Math.round(stage.burnTotal))}</code>` : '';
-    const beam = Number.isFinite(stage.contactSeconds) ? html`<div>${contact} <code>${num(stage.contactSeconds)}${L('초', 's')}</code> · ${L('부위 누적', 'part total')} <code>${num(stage.partTotal)}</code> · ${L('본체 전달', 'to main')} <code>${num(stage.mainTotal)}</code>${burned}</div>` : '';
+    // A blast that kills on its own (row.blastKill) shows its damage, not a contact time of 0 s.
+    const beam = row.blastKill ? html`<div>${L('부위 폭발', 'part explosion')} <code>${num(stage.damage.explosion)}</code>${stage.damage.mainExplosion ? html` · ${L('본체 폭발', 'main explosion')} <code>${num(stage.damage.mainExplosion)}</code>` : ''} · ${L('본체 전달', 'to main')} <code>${num(stage.mainTotal)}</code></div>`
+      : Number.isFinite(stage.contactSeconds) ? html`<div>${contact} <code>${num(stage.contactSeconds)}${L('초', 's')}</code> · ${L('부위 누적', 'part total')} <code>${num(stage.partTotal)}</code> · ${L('본체 전달', 'to main')} <code>${num(stage.mainTotal)}</code>${burned}</div>` : '';
     const header = html`<b>${stageName(stage)}</b> — ${L('체력', 'health')} ${num(partPool(stage.part))}, ${L('장갑', 'armor')} ${num(stage.part.armor)}, ${L('내구도', 'durability')} ${pct(stage.part.durability)}${countsByStage(row) && !Number.isFinite(stage.contactSeconds) && stage.hits > 0 ? html` → <b>${num(stage.hits)}${unitOf(mode, stage.hits).unit}</b>` : ''}${stage.carried ? html`<div class="faint">${L(`장갑 부위를 파괴한 탄의 폭발이 ${num(stage.carried)} 피해를 먼저 줍니다.`, `The blast of the round that broke the armor deals ${num(stage.carried)} first.`)}</div>` : ''}`;
     return html`<li>${header}${lines}${beam}<div class="faint">${transfer}${index === 0 ? L(` · 본체 체력 ${num(main.hp)}`, ` · main health ${num(main.hp)}`) : ''}</div></li>`;
   });
@@ -502,7 +504,7 @@ function partCard(row, enemy, mode, isBest) {
     </dl>
     <div class="aim">${aimText(row, mode).map((line, index) => html`<p>${index === 0 ? '' : '· '}${line}</p>`)}</div>
     ${notes.length ? html`<ul class="notes">${notes.map(note => html`<li>${note}</li>`)}</ul>` : ''}
-    ${row.stages.length ? html`<details class="disclosure"><summary>${L(`${unitOf(mode).one} 피해 계산 과정`, `Damage math for ${unitOf(mode).one}`)}</summary><div class="calc"><ol>${stageLines(row, enemy, mode)}</ol></div></details>` : ''}
+    ${row.stages.length ? html`<details class="disclosure"><summary>${row.blastKill ? L(`1${mode?.stream?.countUnit ?? '개'} 피해 계산 과정`, `Damage math for ${mode?.stream?.countUnit === '발' ? '1 shot' : '1 grenade'}`) : L(`${unitOf(mode).one} 피해 계산 과정`, `Damage math for ${unitOf(mode).one}`)}</summary><div class="calc"><ol>${stageLines(row, enemy, mode)}</ol></div></details>` : ''}
   </article>`;
 }
 
@@ -622,7 +624,7 @@ function matchupSection(enemy, entries) {
   // The calculation's assumption joins the notes (user request 2026-11-30: not beside the section title).
   const reach = reachAt(weapon.id, mode, state.distance), lob = lobText(reach);
   const lobNote = lob ? L(`${state.distance}m까지 탄이 떨어지는 만큼 총구를 약 ${Math.round(reach.angle)}° 들어야 하고, 맞을 때까지 약 ${num(Math.round(reach.time * 10) / 10)}초 걸립니다.`, `To reach ${state.distance} m the muzzle has to be raised about ${Math.round(reach.angle)}° for the drop, and the shot takes about ${num(Math.round(reach.time * 10) / 10)} s to land.`) : '';
-  const notes = [assumptionText(mode), reach.ok ? rangeNote : '', lobNote, mode?.note, profile?.note].filter(Boolean);
+  const notes = [mode ? assumptionText(mode) : '', reach.ok ? rangeNote : '', lobNote, mode?.note, profile?.note].filter(Boolean);
   return html`<section class="matchup" id="matchup">
     <div class="section-title" style="margin-bottom:0"><h2>${L('부위별 계산', 'Part by part')}</h2></div>
     <div class="panel" style="padding:16px;display:grid;gap:12px">
@@ -743,7 +745,8 @@ function compareAssumptions() {
 
 function compareContent() {
   const enemy = enemyById.get(state.enemy);
-  const result = compareAttacks(enemy, compare.picks, { partId: compare.part || undefined, shieldCleared: state.shield, distance: state.distance, ...fireOptions(enemy), assume: compareAssumptions() });
+  // The several-parts-in-turn route only where the ranking and the part sheet offer it.
+  const result = compareAttacks(enemy, compare.picks, { partId: compare.part || undefined, shieldCleared: state.shield, distance: state.distance, ...fireOptions(enemy), assume: compareAssumptions(), accumulation: noFatalPart(enemy) });
   const routes = result.entries.filter(entry => entry.status === 'route' && entry.hits != null);
   const fewest = routes.length > 1 ? Math.min(...routes.map(entry => entry.hits)) : null;
   const partName = entry => entry.part?.name || entry.route?.target?.name || entry.best?.target?.name || '';
@@ -902,14 +905,14 @@ function switchView(button) {
   for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.viewTab === key));
   for (const pane of box.querySelectorAll('[data-view-pane]')) pane.hidden = pane.dataset.viewPane !== key;
   for (const hint of box.querySelectorAll('[data-view-hint]')) hint.hidden = hint.dataset.viewHint !== key;
+  // The large pictures' top bar names the view that is on.
+  const title = button.closest('#sheet') && $('#sheet [data-view-title]');
+  if (title) title.textContent = button.textContent;
 }
 // The large pictures and, where the site has the enemy's model, the 3D model, one at a time by the part sheets' tabs
 // (user request 2026-12-22).
 async function openGallery() {
   const enemy = enemyById.get(state.enemy), shots = renderGallery[enemy.id] ?? [];
-  // The large pictures' top bar names the view that is on.
-  const title = button.closest('#sheet') && $('#sheet [data-view-title]');
-  if (title) title.textContent = button.textContent;
   const mod = await loadExtra();
   if (ctx.route.view !== 'enemy' || state.enemy !== enemy.id) return;
   const pictures = L('2D 이미지', '2D images');

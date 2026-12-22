@@ -125,7 +125,7 @@ class BlastSim extends Base {
         this.move(next);
       };
       svg.addEventListener('pointerdown', ev => { svg.setPointerCapture(ev.pointerId); at(ev); svg.onpointermove = at; });
-      svg.addEventListener('pointerup', () => { svg.onpointermove = null; });
+      for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) svg.addEventListener(end, () => { svg.onpointermove = null; });
     }
     // A part under the pointer (in any view or the table) is outlined everywhere.
     this.addEventListener('pointerover', ev => this.focusZone(ev.target.closest?.('[data-z]')?.dataset.z ?? null));
@@ -168,6 +168,11 @@ class BlastSim extends Base {
   }
 
   move(p, fromList = false) {
+    // Kept within the blast's reach of the enemy: the views frame the point, so a pointer dragged off a view, or a
+    // large number typed in, would push it and the frame out without end (2026-12-22).
+    const b = boundsOf(this.enemy), room = this.outer + 3;
+    const near = (v, i) => Math.round(Math.min(b.mx[i] + room, Math.max(b.mn[i] - room, v)) * 10) / 10;
+    p = { ...p, x: near(p.x, 0), y: near(p.y, 1), z: Math.max(0, near(p.z, 2)) };
     this.p = p;
     // Moved by hand (a view or the numbers): the list goes back to setting it yourself.
     if (!fromList) this.querySelector('[data-zone]').value = '';
