@@ -16,7 +16,7 @@
 | 경로 | 내용 |
 | --- | --- |
 | `dist/` | 배포되는 사이트 전체. `index.html`, `ui/`(화면), `core/`(계산 엔진), `data/`(데이터), `i18n/en/`(영어 사전), `assets/`(이미지) |
-| `db/` | 무기 원본 DB. `db/source/*.json`은 위키에서 받아 둔 원본, `db/weapons.js`는 생성 결과. API 계약은 [db/README.md](db/README.md) |
+| `db/` | 무기 원본 DB. `db/source/`는 위키와 게임 자료에서 받아 둔 원본(게임 시트는 `game_sheets/`), `db/weapons.js`는 생성 결과. API 계약은 [db/README.md](db/README.md) |
 | `scripts/` | 위키 수집(`fetch-*`), 생성(`build-*`), 검사(`test-*`, `check*.mjs`) 스크립트 |
 | `server.mjs` | 로컬 미리보기 서버 (http://127.0.0.1:4173) |
 
@@ -31,7 +31,7 @@
 
 ## 데이터 원칙
 
-- 수치는 [Helldivers Wiki](https://helldivers.wiki.gg/)와 위키 datamine을 따릅니다. 출처 없이 숫자를 손으로 고치지 않습니다. 검사가 실패합니다.
+- 수치는 게임 시트(`db/source/game_sheets/`)가 먼저이고, 거기에 없으면 [Helldivers Wiki](https://helldivers.wiki.gg/)와 위키 datamine을 따릅니다. 위키와 달라지는 새 게임 값은 사용자 확인 뒤에 반영합니다. 출처 없이 숫자를 손으로 고치지 않습니다. 검사가 실패합니다.
 - 단, 적 3D 모델처럼 패치로 바뀌지 않아 한 번만 가져오면 되는 자료(게임 파일에서 뽑은 모델·부위 모양 등)는 위 원칙의 예외입니다. 출처는 그 파일을 만드는 스크립트나 파일 머리 주석에 적습니다.
 - 확인되지 않은 값은 0으로 채우지 않고 '미확인'·'계산 보류'로 둡니다.
 - 생성 파일(`db/weapons.js`, `dist/data/personal-weapons.js`, `dist/data/personal-profiles.js`, `dist/data/enemy-sizes.js`)은 직접 고치지 말고 생성 스크립트로 다시 만드세요. 이 파일들은 줄바꿈이 LF여야 합니다.
