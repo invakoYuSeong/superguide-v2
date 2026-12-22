@@ -14,7 +14,7 @@ import { OrbitControls } from '../vendor/three/OrbitControls.js';
 import { loadModel, loadHelldiver, PIXEL_RATIO, disposeScene, shownByDefault } from './blast-3d.js';
 import { L } from '../core/i18n.js';
 import { enemyMasks } from '../data/enemy-masks.js';
-import { attachEffects, depthPass, drawsEffect, passiveEffect } from './fx-3d.js';
+import { attachEffects, depthPass, drawsEffect } from './fx-3d.js';
 // The game's daylight and screen transform, from the HD2 project (user decision 2026-12-15: the site's 3D uses the
 // game's formulas too): the sun, the sky light, the exposure and the colour table (ACES with the day's grading) the 2D
 // renders use (assets/game-look, game_look.py --web). It sets a global (HD2LOOK); without its files the old lights stay.
@@ -173,8 +173,8 @@ class Model3d extends Base {
     this.onScreen = true;
     this.inView = new IntersectionObserver(entries => { this.onScreen = entries.some(entry => entry.isIntersecting); if (this.onScreen) this.render(); });
     this.inView.observe(this);
-    // Effects the enemy shows only when it acts (a searchlight, the Warp Ship's beam, a shield), on request
-    // (user decision 2026-12-17).
+    // Every effect (jet wash and its light on the hull, a searchlight, the Warp Ship's beam, a shield) only on request,
+    // off at first (user decision 2026-12-22).
     this.querySelector('[data-fx-active]').addEventListener('change', e => { this.fxActive = e.target.checked; this.paint(); this.render(); });
     this.controls.addEventListener('change', this.render);
     // The game's daylight replaces the two lights above once its pack is read.
@@ -220,9 +220,8 @@ class Model3d extends Base {
       if (this.model) { this.scene.remove(this.model); disposeScene(this.model); } // the previous model's GPU memory
       this.fxUpdate = attachEffects(model, this.depth.uniforms);
       this.fxMeshes = [];
-      let acts = false;
-      model.traverse(o => { if (!drawsEffect(o)) return; this.fxMeshes.push(o); if (!passiveEffect(o)) acts = true; });
-      this.querySelector('.model-3d-fx').hidden = !acts;
+      model.traverse(o => { if (drawsEffect(o)) this.fxMeshes.push(o); });
+      this.querySelector('.model-3d-fx').hidden = !this.fxMeshes.length;
       this.model = model;
       this.paint();
       if (fix.turn) model.rotation.y = Math.PI * fix.turn;
@@ -272,13 +271,14 @@ class Model3d extends Base {
       lookup.needsUpdate = true;
     }
     this.model.traverse(o => {
+      if (o.isLight) o.visible = Boolean(this.fxActive); // the Gunship's engine light on its hull
       if (!o.isMesh) return;
       // An effect piece hidden by default (the Harvester's shield bubble) shows when its row paints it.
       const name = o.userData.zone, fxMat = o.userData.fxMat;
-      // An effect piece keeps its shader unless this row paints it: shown as the enemy stands, or when it acts if asked.
+      // An effect piece keeps its shader unless this row paints it, and shows when asked.
       if (fxMat && !this.highlight?.has(name)) {
         if (o.material !== fxMat) { o.material.dispose(); o.material = fxMat; }
-        o.visible = (passiveEffect(o) || Boolean(this.fxActive)) && !this.hiddenZones?.has(name);
+        o.visible = Boolean(this.fxActive) && !this.hiddenZones?.has(name);
         return;
       }
       const flesh = o.userData.later && ((this.cover.size > 0 && (this.highlight.has(name) || this.cover.has(name))) || (this.glass.size > 0 && this.highlight.has(name)) || (EFFECT.test(name) && this.highlight?.has(name)));

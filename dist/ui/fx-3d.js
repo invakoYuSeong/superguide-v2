@@ -261,8 +261,6 @@ function texture(id) {
 
 /** Whether a node is an effect piece this module draws. */
 export const drawsEffect = o => Boolean(o.isMesh && SYSTEMS[o.userData.셰이더]);
-/** Whether it shows as the enemy stands (passive), not only when it acts. */
-export const passiveEffect = o => o.userData.효과 !== '액티브' && o.userData.기본_보임 !== false;
 
 /** The scene's depth for the effects that meet a surface: drawn before each frame while an effect shows, without the
  * effect pieces and the grid. Its uniforms are shared by every effect material of the view. */
