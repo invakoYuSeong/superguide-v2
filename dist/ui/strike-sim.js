@@ -406,7 +406,9 @@ class StrikeSim extends Base {
   draw() {
     if (!this.geo) return;
     const { W, H, k, X, Y } = this.geo, s = this.s, mod = this.mod, d = this.dist, T = this.T;
-    const col = s.type === 'orbital' ? 'var(--c-orbital)' : s.type === 'buzzard' ? 'var(--c-buzzard)' : 'var(--c-eagle)';
+    // One red (the orbitals') for every simulation's blasts, impacts and timeline, Eagles and Buzzards too (user request
+    // 2026-12-23).
+    const col = 'var(--c-orbital)';
     let g = '';
     const step = k * 10 < 12 ? 50 : 10;
     for (let v = -500; v <= 500; v += step) {
