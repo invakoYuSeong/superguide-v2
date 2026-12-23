@@ -202,6 +202,12 @@ function syncUrl() {
 
 function renderBrowse() {
   const items = visibleItems();
+  // A sort that cannot reorder this list (no item here has the value, or all share one) is greyed out: the throwables
+  // have no fire rate.
+  for (const option of $('#gear-sort', root).options) {
+    const sort = SORTS.find(item => item.id === option.value);
+    option.disabled = Boolean(sort?.value) && new Set(items.map(item => sort.value(item) ?? -1)).size < 2;
+  }
   for (const button of $$('[data-cat]', root)) button.setAttribute('aria-pressed', String(!state.q && button.dataset.cat === state.cat));
   const types = typesOf(state.cat);
   // Count each type, one-handed, and bug-hole chip in a single pass over the active group.
