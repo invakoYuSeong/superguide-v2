@@ -999,11 +999,16 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .compare-head .compare-art img { max-width: 100%; max-height: 40px; }
 .compare-diff { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; font-size: 13.5px; color: var(--text-2); cursor: pointer; }
 .compare-table .chips { gap: 4px; }
+/* Side by side: the item columns share the width evenly, however long one item's text is (user request 2026-12-23). */
+.compare-table.side { table-layout: fixed; }
+.compare-table.side thead th:first-child { width: 120px; }
+.compare-table.side td { overflow-wrap: anywhere; }
+.compare-table.side .keys { flex-wrap: wrap; }
 /* Phones: two items fit side by side without scrolling; more scroll inside the table's box. */
 @media (max-width: 600px) {
   .compare-table.side { min-width: calc(84px + var(--cols, 3) * 114px); font-size: 13px; }
   .compare-table.side th, .compare-table.side td { padding: 8px 6px; }
-  .compare-table.side tbody th { width: 84px; white-space: normal; }
+  .compare-table.side tbody th, .compare-table.side thead th:first-child { width: 84px; white-space: normal; }
   .compare-table.side thead th { font-size: 13.5px; }
   .compare-head { min-width: 0; gap: 2px; }
   .compare-head-open { flex-direction: column; align-items: flex-start; gap: 4px; }
