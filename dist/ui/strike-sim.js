@@ -8,7 +8,8 @@
 //   the game value, x 0.85 with Atmospheric Monitoring; it lines up with the world axes, so it turns with the throw:
 //   a random angle each playback), a circle (measured radius) for the Gatling and Walking Barrage; the Walking
 //   Barrage moves each salvo away from the Helldiver; the Gatling fires one explosive round in four; the Airburst
-//   bursts in the air into 12 fragments each within about 24 m (AIRBURST_SCATTER). A new random layout every time playback starts over.
+//   bursts in the air into 12 fragments each, which land where a recorded call's did, turned by a random angle (the
+//   recordings carry no throw direction). A new random layout every time playback starts over.
 // - Eagles: the measured drop layout turned to the throw (forward = from the Helldiver towards the stratagem); the
 //   strafing run starts at the stratagem and runs away from the Helldiver; the 500 kg lands about 5 m short and its
 //   main blast follows 0.8 s later; the Eagle crosses the throw at a right angle (Airstrike, Cluster, Napalm, Smoke,
@@ -55,9 +56,9 @@ export const effBlast = (s, mod) => (s.blast && mod && s.dense ? s.blast.map(v =
 const per = s => (s.n - 1) * s.within + s.between; // one salvo's start to the next
 const isSmoke = s => s.smoke || s.kind === 'smoke';
 
-// How far an Airburst shell's fragments land from it: the farthest impact from the middle of a call's impacts over the
-// five recorded calls, 17.9 to 23.6 m (game sheet strike_measured.json RRR; user decision 2026-12-23, 40 m before).
-export const AIRBURST_SCATTER = 24;
+// How far the Airburst's recorded fragments (s.frags: per call, per shell, [x, y] m from the middle of the call's
+// impacts; game sheet strike_measured.json, user request 2026-12-23) landed from that middle, nearest first.
+export const fragDistances = s => s.frags.flat(2).map(([x, y]) => Math.hypot(x, y)).sort((a, b) => a - b);
 
 // Every impact: t (s after the stratagem lands), x (m, right of the throw line), y (m from the Helldiver along it),
 // r0 / r1 (inner / outer blast) and k: hit, air (a blast above or after), pt (fragment or bomblet), dud (no blast),
@@ -68,6 +69,8 @@ export function gen(s, { mod = true, dist = 45, seed = 7 } = {}) {
     const S = salvos(s, mod), P = per(s), t0 = (s.arrival ? mid(s.arrival) : 1) + (mod ? 0 : 1), bl = effBlast(s, mod) || [1, 3], R = effR(s, mod);
     const h = s.sq ? sqHalf(s, mod) : 0;
     if (s.sq) out.rot = r() * Math.PI / 2; // the square's angle to the throw (kept on the sorted array)
+    // The Airburst: one recorded call, turned by a random angle.
+    const air = s.airburst ? { call: s.frags[Math.floor(r() * s.frags.length)], turn: 2 * Math.PI * r() } : null;
     for (let k = 0; k < S; k++) {
       const cy = dist + (s.move ? s.move * P * k : 0);
       for (let j = 0; j < s.n; j++) {
@@ -78,7 +81,8 @@ export function gen(s, { mod = true, dist = 45, seed = 7 } = {}) {
         if (s.gatling && j % 4) { out.push({ t, x, y, r0: 0, r1: 0, k: 'dud' }); continue; }
         if (s.airburst) {
           out.push({ t, x, y, r0: 0, r1: 3, k: 'air' });
-          for (let f = 0; f < 12; f++) { const fr = AIRBURST_SCATTER * Math.sqrt(r()), fa = 2 * Math.PI * r(); out.push({ t: t + 0.1 + 0.1 * r(), x: x + fr * Math.cos(fa), y: y + fr * Math.sin(fa), r0: s.sub ? s.sub[0] : 0, r1: s.sub ? s.sub[1] : 0, k: 'pt' }); }
+          const c = Math.cos(air.turn), sn = Math.sin(air.turn);
+          for (const [fx, fy] of air.call[k % air.call.length]) out.push({ t: t + 0.1 + 0.1 * r(), x: fx * c - fy * sn, y: cy + fx * sn + fy * c, r0: s.sub ? s.sub[0] : 0, r1: s.sub ? s.sub[1] : 0, k: 'pt' });
           continue;
         }
         out.push({ t, x, y, r0: bl[0], r1: bl[1], k: 'hit' });
@@ -114,7 +118,7 @@ export function safety(s, ev, { mod = true, dist = 45 } = {}) {
   const bl = effBlast(s, mod) || [0, 0];
   const haz = round1((s.stag || (s.late ? s.late.blast[1] : s.sub ? s.sub[1] : bl[1])) * (mod && s.dense ? 1.1 : 1));
   let real;
-  if (s.type === 'orbital' && !s.rail) real = (s.reach ? s.reach + effR(s, mod) - (s.rm || s.r) : effR(s, mod) + (s.airburst ? AIRBURST_SCATTER : 0)) + haz;
+  if (s.type === 'orbital' && !s.rail) real = (s.reach ? s.reach + effR(s, mod) - (s.rm || s.r) : s.airburst ? Math.ceil(fragDistances(s).at(-1)) : effR(s, mod)) + haz;
   else real = Math.max(haz, ...ev.filter(v => v.k !== 'open').map(v => (Math.abs(v.x) < haz ? -(v.y - dist) + Math.sqrt(haz * haz - v.x * v.x) : 0)));
   return { haz, real, hud: Math.round(real + CAM) };
 }
@@ -164,7 +168,11 @@ function caption(id, s, mod) {
       b.push(L(`포탄 ${tot}발 중 4발마다 1발(<b>${ex}발</b>)은 폭발탄으로, 맞은 자리에서 한 번 더 폭발함(중심 ${m(bl[0])}, 외곽 ${m(bl[1])}). 나머지 <b>${tot - ex}발</b>은 폭발 없이 맞은 대상에만 피해를 줌(지도의 작은 회색 점).`,
         `One in four of the ${tot} rounds (<b>${ex}</b>) is explosive and bursts where it lands (inner ${m(bl[0])}, outer ${m(bl[1])}). The other <b>${tot - ex}</b> do not explode and hurt only what they hit (small grey dots on the map).`));
     }
-    if (s.airburst) b.push(L(`포탄은 공중에서 터지고, 포탄마다 파편 12개가 반경 약 ${AIRBURST_SCATTER}m 안 무작위 위치에 떨어짐.`, `Shells burst in the air, each scattering 12 fragments at random within about ${AIRBURST_SCATTER} m.`));
+    if (s.airburst) {
+      const far = fragDistances(s), at = share => Math.round(far[Math.floor(far.length * share)]);
+      b.push(L(`포탄은 공중에서 터지고, 포탄마다 파편 12개가 흩어져 떨어짐. 파편의 절반은 스트라타젬에서 약 ${at(0.5)}m 안, 90%는 약 ${at(0.9)}m 안에 떨어지고 가장 먼 것은 약 ${Math.ceil(far.at(-1))}m.`,
+        `Shells burst in the air, each scattering 12 fragments. Half of them land within about ${at(0.5)} m of the stratagem, 90% within about ${at(0.9)} m, and the farthest about ${Math.ceil(far.at(-1))} m out.`));
+    }
     const ring = s.sub ? L(` 번쩍이는 원은 파편 폭발 반경 중심 ${m(s.sub[0])}, 외곽 ${m(s.sub[1])}.`, ` Flashing circles: fragment blast, inner ${m(s.sub[0])}, outer ${m(s.sub[1])}.`)
       : bl ? L(` 번쩍이는 원은 폭발 반경 중심 ${m(bl[0])}, 외곽 ${m(bl[1])}.`, ` Flashing circles: blast radius, inner ${m(bl[0])}, outer ${m(bl[1])}.`) : '';
     b.push(`<br><span class="faint">${s.sq ? L('점선 사각형은 탄착 범위.', 'The dashed square is the spread area.') : L('점선 큰 원은 탄착 반경.', 'The large dashed circle is the spread radius.')}${ring}</span>`);
@@ -201,7 +209,7 @@ function safetyText(s, sf) {
   let parts;
   if (s.type === 'orbital' && !s.rail) {
     const base = Math.round(sf.real - sf.haz);
-    const what = s.sq ? L('정사각형 중심에서 모서리', 'square centre to corner') : s.reach ? L('가장 멀리 떨어지는 포탄', 'farthest shell') : s.airburst ? L('탄착 반경과 파편', 'spread radius and fragments') : L('탄착 반경', 'spread radius');
+    const what = s.sq ? L('정사각형 중심에서 모서리', 'square centre to corner') : s.reach ? L('가장 멀리 떨어지는 포탄', 'farthest shell') : s.airburst ? L('가장 멀리 떨어지는 파편', 'farthest fragment') : L('탄착 반경', 'spread radius');
     parts = L(`${what} ${base}m + ${knock} ${sf.haz}m`, `${what} ${base} m + ${knock} ${sf.haz} m`);
   } else {
     parts = L(`헬다이버 쪽으로 가장 멀리 미치는 ${s.stag ? '충격파' : '폭발'} ${Math.round(sf.real)}m`, `${s.stag ? 'knockdown' : 'blast'} reaching ${Math.round(sf.real)} m towards the Helldiver`);

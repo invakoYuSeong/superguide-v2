@@ -16,7 +16,7 @@ ok(await readFile(new URL('../dist/data/strike-sim.js', import.meta.url), 'utf8'
 const known = new Set([...orbitals, ...eagles].map(item => item.id));
 for (const id of Object.keys(strikeSim)) ok(known.has(id), `${id} is an orbital or Eagle stratagem`);
 
-const { gen, stats, safety, salvos, arrivalText, sqHalf } = await import('../dist/ui/strike-sim.js');
+const { gen, stats, safety, salvos, arrivalText, sqHalf, fragDistances } = await import('../dist/ui/strike-sim.js');
 // Values are not pinned (a balance patch must not stop deploys): only the rules.
 for (const [id, s] of Object.entries(strikeSim)) {
   for (const mod of [true, false]) {
@@ -56,8 +56,13 @@ const airFar = measured.궤도_포격.RRR.호출.map(call => call.중심_최대_
 const clusterFar = measured.이글.URDDR.호출.map(call => Math.max(...call.착탄.map(hit => Math.hypot(hit[1], hit[2]))));
 const spreadText = far => `약 ${Math.round(Math.min(...far))}~${Math.round(Math.max(...far))}`;
 const spreadCell = id => [...orbitals, ...eagles].find(item => item.id === id).extraStats.find(cell => cell.label === '착탄 범위').value;
-const { AIRBURST_SCATTER } = await import('../dist/ui/strike-sim.js');
-ok(AIRBURST_SCATTER === Math.ceil(Math.max(...airFar)), `Airburst fragments scatter within the farthest recorded impact (${Math.max(...airFar)} m)`);
+// The Airburst's fragments land where one recorded call's did (turned, so only the distances from the stratagem compare).
+const air = strikeSim['orbital-airburst'], near = list => list.map(d => Math.round(d * 10)).sort((a, b) => a - b).join();
+for (const seed of [1, 2, 3, 4, 5, 6]) {
+  const played = near(gen(air, { dist: 45, seed }).filter(e => e.k === 'pt').map(e => Math.hypot(e.x, e.y - 45)));
+  ok(air.frags.some(call => near(call.flat().map(([x, y]) => Math.hypot(x, y))) === played), `orbital-airburst: fragments keep a recorded call's layout (seed ${seed})`);
+}
+ok(Math.abs(Math.max(...airFar) - fragDistances(air).at(-1)) < 0.1 && safety(air, gen(air)).real === Math.ceil(Math.max(...airFar)) + safety(air, gen(air)).haz, 'orbital-airburst: the safe distance starts from the farthest recorded fragment');
 ok(spreadCell('orbital-airburst') === spreadText(airFar) && spreadCell('eagle-cluster') === spreadText(clusterFar), `impact spread cells follow the recorded calls (${spreadText(airFar)}, ${spreadText(clusterFar)})`);
 const k500 = strikeSim['eagle-500kg'];
 if (k500) ok(gen(k500, { dist: 45 }).filter(e => e.k === 'hit').every(e => e.y < 45), 'eagle-500kg lands short towards the Helldiver');
