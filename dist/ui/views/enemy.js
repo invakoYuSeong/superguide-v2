@@ -622,12 +622,23 @@ function modeName(weapon, mode) {
 }
 const modeLabel = (weapon, mode) => html`${modeIcon(`${stratagemById.has(weapon.id) ? 'arsenal' : 'gear'}/${weapon.id}`, mode.id)}${modeName(weapon, mode)}`;
 
+// The weapon and mode a matchup sheet shows: an explicit mode wins; otherwise the weapon's best-ranked mode.
+function sheetPick(entries) {
+  const weapon = weaponById.get(state.weapon) || entries[0].weapon, profile = profileOf(weapon.id);
+  return { weapon, profile, rawMode: profile?.modes.find(mode => mode.id === state.mode) || entries.find(entry => entry.weapon.id === weapon.id)?.mode || profile?.modes[0] };
+}
+// The sheet's distance buttons change no count for a mode that loses no damage with range, is in reach with a level
+// muzzle at every distance and has no pass-through line here that distance changes, nor for a weapon that is not
+// calculated: greyed out there. Only the simulation's way in of a round in flight would follow them, and that was not
+// worth live buttons (user decision 2026-12-22).
+const distanceIdle = (enemy, weapon, mode) => !(mode && fallsWithRange(mode) && hitsDirect(mode))
+  && DISTANCES.every(d => { const reach = reachAt(weapon.id, mode, d); return reach.ok && !lobText(reach); })
+  && !(mode && !mode.unsupported && passesThrough(mode) && solveMatchup(enemy, mode, { shieldCleared: state.shield, distance: rangeFor(mode), ...fireOptions(enemy) }).rows
+    .some(row => !row.shieldShots && new Set(DISTANCES.map(d => JSON.stringify(passThroughShots(enemy.id, row.target.id, mode, d, row.hits)))).size > 1));
+
 function matchupSection(enemy, entries) {
-  const weapon = weaponById.get(state.weapon) || entries[0].weapon;
-  const profile = profileOf(weapon.id);
+  const { weapon, profile, rawMode } = sheetPick(entries);
   const group = groupOf(weapon.group);
-  // An explicit mode wins; otherwise show the weapon's best-ranked mode.
-  const rawMode = profile?.modes.find(mode => mode.id === state.mode) || entries.find(entry => entry.weapon.id === weapon.id)?.mode || profile?.modes[0];
   const assumed = withHitAssumption(rawMode, effectiveAssume(rawMode));
   // A guided weapon that cannot lock on to this enemy is shown as not calculated, like an unsupported mode.
   const mode = spearCannotLock(enemy, assumed) ? { ...assumed, unsupported: NO_LOCK, noLock: true } : assumed;
@@ -875,9 +886,11 @@ function showMatchupSheet(keepScroll = false) {
     const entries = rankWeapons(enemy, state.shield);
     sheetView = 'matchup';
     const picks = compare.picks.length;
+    const pick = sheetPick(entries), idle = distanceIdle(enemy, pick.weapon, pick.rawMode);
+    const idleNote = L('이 무기 모드는 사격 거리로 결과가 달라지지 않습니다.', 'Shooting distance does not change the result for this weapon mode.');
     showSheet(html`<div class="sheet-top"><span>${enemy.name} · ${L('부위별 계산', 'Part by part')}</span><button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
       <div class="sheet-content matchup-sheet">
-        <div class="rank-filters"><div class="segmented range-tabs" role="group" aria-label="${L('사격 거리', 'Shooting distance')}">${DISTANCES.map(d => html`<button type="button" data-distance="${d}" aria-pressed="${d === state.distance}">${d}m</button>`)}</div>
+        <div class="rank-filters"><div class="segmented range-tabs" role="group" aria-label="${L('사격 거리', 'Shooting distance')}" ${idle ? html`title="${idleNote}"` : ''}>${DISTANCES.map(d => html`<button type="button" data-distance="${d}" aria-pressed="${d === state.distance}" ${idle ? raw('disabled') : ''}>${d}m</button>`)}</div>
           ${picks ? html`<span class="sheet-compare">${L(`비교에 담은 무기 ${picks}/${MAX_COMPARE}`, `${picks}/${MAX_COMPARE} in the comparison`)} <button class="button small" type="button" data-compare-open ${picks < 2 ? raw('disabled') : ''}>${L('비교 보기', 'Compare')}</button></span>` : ''}</div>
         ${matchupSection(enemy, entries)}
       </div>`, L(`${enemy.name} 부위별 계산`, `${T(enemy.name)} part by part`), keepScroll);
