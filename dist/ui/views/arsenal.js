@@ -471,7 +471,8 @@ function planetLines(t) {
   const pct = factor => Math.round((factor - 1) * 100);
   const lines = stratagemEffects.filter(effect => !effect.types || effect.types.includes(t.type)).flatMap(effect => {
     const label = `${T(effect.name)} (${EFFECT_KIND[effect.kind]})`;
-    if (effect.disable) return [L(`${label}: 스트라타젬이 간헐적으로 막힘`, `${label}: stratagems are disabled at times`)];
+    // Ion Storms only block stratagems now and then: no number to show, so no line (user request 2026-12-23).
+    if (effect.disable) return [];
     if (effect.cooldownUp && t.cooldown != null) return [L(`${label}: 재사용 대기시간 증가(수치 미확인)`, `${label}: longer cooldown (amount unverified)`)];
     const rows = [];
     if (effect.cooldown && t.cooldown != null) rows.push(L(`${label}: 재사용 대기시간 +${pct(effect.cooldown)}% → ${num(Math.round(t.cooldown * effect.cooldown))}${s}`, `${label}: cooldown +${pct(effect.cooldown)}% → ${num(Math.round(t.cooldown * effect.cooldown))}${s}`));
