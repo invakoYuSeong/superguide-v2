@@ -8,6 +8,7 @@ import { stratagemIcons } from '../../data/stratagem-icons.js';
 import { html, raw, render, $, $$, icon, keycaps, external } from '../dom.js';
 import { blastFigure, blastCaption } from '../blast.js';
 import { ballisticsBlock } from '../ballistics-view.js';
+import { thrownReach } from '../../core/ballistics.js';
 import { recoilSimBlock } from '../recoil-sim.js';
 import { strikeSimBlock } from '../strike-sim.js';
 import { modeIcon } from '../mode-icons.js';
@@ -333,12 +334,15 @@ function defenseBlock(item) {
   </section>`;
 }
 
+// A cell or row that names a fragment or bomblet record (thrown) shows how far those can land (core/ballistics.js
+// thrownReach; user request 2026-12-23).
+const aboutReach = record => L(`약 ${num(thrownReach(record))}`, `About ${num(thrownReach(record))}`);
 // Measured spread of sub-munitions: big numbers first, then the conditions behind them.
 function spreadBlock(item) {
   const s = item.spread;
   if (!s) return '';
   return html`<section class="block"><h3>${s.title}</h3>
-    <dl class="detail-grid">${s.rows.map(row => html`<div><dt>${row.label}</dt><dd>${row.value}<small>${L(row.unit, row.unit === '개' ? '' : row.unit)}</small></dd><div class="caption">${row.caption}</div></div>`)}</dl>
+    <dl class="detail-grid">${s.rows.map(row => html`<div><dt>${row.label}</dt><dd>${row.thrown ? aboutReach(row.thrown) : row.value}<small>${L(row.unit, row.unit === '개' ? '' : row.unit)}</small></dd><div class="caption">${row.caption}</div></div>`)}</dl>
     <ul class="notes" style="margin-top:10px">${s.notes.map(note => html`<li>${note}</li>`)}</ul>
     <p class="faint" style="font-size:12.5px;margin-top:8px">${s.source}</p>
   </section>`;
@@ -724,7 +728,7 @@ const statGrid = (item, effects = [], expanded = false) => {
   // follows the list's ship module choice, on by default (user decision 2026-11-28).
   const withModules = cell => cell.modules != null && modulesOn();
   const extra = after => (item.extraStats ?? []).filter(cell => (cell.after ?? 'damage') === after)
-    .map(cell => statCell({ label: FEAR_SLOW.has(item.id) && cell.label === '입자 피해' ? tipLabel(cell.label, FEAR_SLOW_NOTE()) : cell.label, icon: cell.icon, text: withModules(cell) ? num(cell.modules) : typeof cell.value === 'number' ? num(cell.value) : cell.value, unit: lang === 'en' ? UNIT_EN[cell.unit] ?? cell.unit : cell.unit,
+    .map(cell => statCell({ label: FEAR_SLOW.has(item.id) && cell.label === '입자 피해' ? tipLabel(cell.label, FEAR_SLOW_NOTE()) : cell.label, icon: cell.icon, text: cell.thrown ? aboutReach(cell.thrown) : withModules(cell) ? num(cell.modules) : typeof cell.value === 'number' ? num(cell.value) : cell.value, unit: lang === 'en' ? UNIT_EN[cell.unit] ?? cell.unit : cell.unit,
       // A warning part (the overcharge) shows in the overcharge blast note's colour (user request 2026-11-26).
       caption: cell.warn ? html`${cell.caption ? html`${cell.caption} · ` : ''}<span class="force-note">${cell.warn}</span>`
         : withModules(cell) ? (cell.caption === '기본' ? L('함선 모듈 적용', 'With ship modules') : html`${cell.caption} · ${L('함선 모듈 적용', 'with ship modules')}`) : cell.caption }));
