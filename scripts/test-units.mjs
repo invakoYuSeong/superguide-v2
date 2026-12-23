@@ -30,8 +30,8 @@ let checks = 0;
 const ok = (value, message) => { assert(value, message); checks++; };
 
 // --- Catalogue -------------------------------------------------------------------
-// 122 in the data, less the six hidden ones (the Buzzard strikes and their rearm, user request 2026-12-22).
-ok(stratagems.length === 116 && !stratagems.some(item => item.hidden || /buzzard/.test(item.id)) && !categories.some(cat => cat.id === 'buzzard'), 'catalogue keeps the 116 stratagems on show, none of the hidden ones');
+// All 122 in the data: none is hidden now (the Buzzard strikes and their rearm came back, user request 2026-12-23).
+ok(stratagems.length === 122 && !stratagems.some(item => item.hidden) && stratagems.filter(item => item.category === 'buzzard').length === 5 && stratagems.some(item => item.id === 'buzzard-rearm'), 'catalogue keeps all 122 stratagems, none of them hidden');
 ok(new Set(stratagems.map(item => item.id)).size === stratagems.length, 'stratagem ids are unique');
 for (const item of stratagems) {
   ok(categories.some(cat => cat.id === item.category), `${item.id}: category`);
