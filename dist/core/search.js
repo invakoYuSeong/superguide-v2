@@ -103,8 +103,9 @@ export function search(items, query, fields) {
     .map(entry => entry.item);
 }
 
-// Legendary warbonds made with another game: that game's name also finds the warbond (in the search
-// palette) and its weapons, stratagems and armor (in their own lists, as the keywords field), keyed by warbond id (user decision 2026-11-23).
+// Legendary warbonds made with another game: that game's name also finds the warbond and its weapons, stratagems and
+// armor, in their own lists and in the search palette (the keywords field), keyed by warbond id (user decisions
+// 2026-11-23; the palette lists the items too since 2026-12-23).
 export const COLLAB_KEYWORDS = {
   'castellans-creed': ['워해머', '워해머 40K', 'Warhammer', 'Warhammer 40,000'],
   'righteous-revenants': ['킬존', 'Killzone'],
@@ -112,6 +113,11 @@ export const COLLAB_KEYWORDS = {
   'desert-legionnaires': ['듄', 'Dune'],
 };
 export const collabKeywords = warbondId => COLLAB_KEYWORDS[warbondId] ?? [];
+/** Whether a query names a collab game outright (the word, its full initials or its first syllables), as the scorer's KEYWORD. */
+export function namesCollab(query) {
+  const score = scorer(query);
+  return !!normalize(query) && Object.values(COLLAB_KEYWORDS).some(keywords => score({ names: [], keywords }) === KEYWORD);
+}
 
 /** Searchable names of a primary, secondary or throwable: Korean, English with and without its code, the code, and aliases. */
 export const personalNames = item => [item.name, item.en, item.en?.replace(/^\S+\s/, ''), item.code, ...(item.aliases || [])].filter(Boolean);

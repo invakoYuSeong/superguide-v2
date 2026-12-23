@@ -1,7 +1,7 @@
 // Global search across stratagems, gear, armor, boosters, ship modules, enemies, structures, faction guides,
 // warbonds and their items, the superstore, planet conditions, modifiers, biomes, planets and status effects.
 import { categoryOf } from '../core/stratagem-categories.js';
-import { search, normalize, stratagemFields, personalNames, collabKeywords } from '../core/search.js';
+import { search, normalize, stratagemFields, personalNames, collabKeywords, namesCollab } from '../core/search.js';
 import { searchData } from '../data/search-data.js';
 import { warbondImages } from '../data/warbond-images.js';
 import { html, render, $ } from './dom.js';
@@ -45,8 +45,8 @@ export function createPalette(ctx, loadMore = loadDescriptions) {
     ['status', L('상태 이상', 'Status effects'), [statusEffects]],
   ];
   const groups = [
-    { id: 'stratagems', name: L('스트라타젬', 'Stratagems'), items: stratagems.map(item => ({ fields: stratagemFields(item), label: nameOf(item), sub: withEn(categoryOf(item.category).name, item.en), image: item.image, route: { view: 'arsenal', id: item.id } })) },
-    { id: 'gear', name: L('장비', 'Gear'), items: personalWeapons.map(item => ({ fields: { names: personalNames(item), text: [GEAR_GROUP[item.category]] }, label: displayName(item), sub: withEn(GEAR_GROUP[item.category], item.en), image: item.image, route: { view: 'gear', id: item.id } })) },
+    { id: 'stratagems', name: L('스트라타젬', 'Stratagems'), items: stratagems.map(item => ({ fields: { ...stratagemFields(item), keywords: collabKeywords(item.collab) }, label: nameOf(item), sub: withEn(categoryOf(item.category).name, item.en), image: item.image, route: { view: 'arsenal', id: item.id } })) },
+    { id: 'gear', name: L('장비', 'Gear'), items: personalWeapons.map(item => ({ fields: { names: personalNames(item), text: [GEAR_GROUP[item.category]], keywords: collabKeywords(item.collab) }, label: displayName(item), sub: withEn(GEAR_GROUP[item.category], item.en), image: item.image, route: { view: 'gear', id: item.id } })) },
     // Armor passives: the armor tab showing that passive's sets (#/gear?tab=armor&p=<passive>).
     { id: 'passives', name: L('방어구 패시브', 'Armor passives'), items: armorPassives.map(item => {
       const count = armorCountByPassive.get(item.id) || 0;
@@ -55,7 +55,7 @@ export function createPalette(ctx, loadMore = loadDescriptions) {
     { id: 'armor', name: L('방어구', 'Armor'), items: armors.map(item => {
       const passive = passiveById.get(item.passive);
       const weight = weightById.get(item.weight);
-      return { fields: { names: [item.name, item.en, item.code].filter(Boolean), text: [passive?.name, passive?.en, weight?.name] }, label: nameOf(item), sub: withEn(`${nameOf(weight)} · ${nameOf(passive)}`, item.en), image: item.image, route: { view: 'gear', query: { tab: 'armor', a: item.id } } };
+      return { fields: { names: [item.name, item.en, item.code].filter(Boolean), text: [passive?.name, passive?.en, weight?.name], keywords: collabKeywords(item.collab) }, label: nameOf(item), sub: withEn(`${nameOf(weight)} · ${nameOf(passive)}`, item.en), image: item.image, route: { view: 'gear', query: { tab: 'armor', a: item.id } } };
     }) },
     { id: 'boosters', name: L('부스터', 'Boosters'), items: boosters.map(item => ({ fields: { names: [item.name, item.en], text: [item.description, item.descriptionEn, item.detail].filter(Boolean) }, label: nameOf(item), sub: withEn(L('부스터', 'Booster'), item.en), image: item.image, route: { view: 'gear', query: { tab: 'boosters', b: item.id } } })) },
     { id: 'modules', name: L('함선 모듈', 'Ship modules'), items: shipModuleSections.flatMap(section => section.modules.map(item => ({ fields: { names: [item.name, item.en], text: [section.name, section.en, item.effect, item.effectEn] }, label: L(item.name, item.en), sub: withEn(L(`${section.name} ${item.tier}단계`, `${section.en}, tier ${item.tier}`), item.en), image: section.image, route: { view: 'arsenal', query: { tab: 'modules', u: item.id } } }))) },
@@ -138,7 +138,10 @@ export function createPalette(ctx, loadMore = loadDescriptions) {
   function run() {
     waitingForText = false;
     const query = input.value.trim();
-    const shown = groups.map(group => ({ name: group.name, items: query ? search(group.items, query, item => item.fields).slice(0, LIMIT) : group.id === 'enemies' || group.id === 'stratagems' ? group.items.slice(0, 4) : [] }))
+    // A collab game's name (워해머, Halo, 듄): its warbond first, then the warbond's stratagems, gear and armor (user
+    // request 2026-12-23).
+    const ordered = query && namesCollab(query) ? [...groups.filter(group => group.id === 'warbonds'), ...groups.filter(group => group.id !== 'warbonds')] : groups;
+    const shown = ordered.map(group => ({ name: group.name, items: query ? search(group.items, query, item => item.fields).slice(0, LIMIT) : group.id === 'enemies' || group.id === 'stratagems' ? group.items.slice(0, 4) : [] }))
       .filter(group => group.items.length);
     let inText = false;
     if (query && !shown.length) {

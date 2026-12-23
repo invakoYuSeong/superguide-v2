@@ -21,6 +21,8 @@ import * as planets from '../dist/data/planets.js';
 import { biomeImages } from '../dist/data/biome-images.js';
 import { hazardImages } from '../dist/data/hazard-images.js';
 import { english } from '../dist/i18n/en.js';
+import { warbondSources } from '../dist/data/warbond-sources.js';
+import { COLLAB_KEYWORDS } from '../dist/core/search.js';
 
 // Each warbond or superstore tile with its board cell (<page>-<n>, the n-th tile of that page), as the boards mark it.
 const tiles = (pages, keep) => pages.flatMap(page => page.items.map((item, i) => [item, `${page.number}-${i + 1}`]).filter(([item]) => keep(item)));
@@ -28,10 +30,12 @@ const tiles = (pages, keep) => pages.flatMap(page => page.items.map((item, i) =>
 export function searchDataSource() {
   // Keep both the searchable English name and any dictionary override used for display (e.g. 증원).
   const named = ({ name, en }) => ({ name, en: en ?? english[name], labelEn: en && en !== english[name] ? english[name] : undefined });
+  // The collab warbond an item comes from (core/search.js COLLAB_KEYWORDS), so that game's name finds it too.
+  const collab = id => (Object.hasOwn(COLLAB_KEYWORDS, id ?? '') ? id : undefined);
   const planetLists = ['conditions', 'gloomLevels', 'specialEffects', 'operationModifiers', 'eventEffects', 'hazards', 'statusEffects', 'biomes'];
   const data = {
     stratagems: stratagems.map(s => ({ id: s.id, ...named(s), category: s.category, aliases: s.aliases, code: s.code, summary: s.summary,
-      tags: s.tags, variants: s.variants?.map(({ name }) => ({ name })), image: stratagemIcons[s.id]?.src })),
+      tags: s.tags, variants: s.variants?.map(({ name }) => ({ name })), image: stratagemIcons[s.id]?.src, collab: collab(warbondSources[`arsenal/${s.id}`]?.id) })),
     boosters: boosters.map(b => ({ id: b.id, ...named(b), description: b.description, descriptionEn: b.descriptionEn, detail: b.detail, image: b.icon.src })),
     shipModuleSections: shipModuleSections.map(s => ({ name: s.name, en: s.en, image: s.icon?.src,
       modules: s.modules.map(({ id, name, en, tier, effect, effectEn }) => ({ id, name, en, tier, effect, effectEn })) })),
@@ -43,9 +47,9 @@ export function searchDataSource() {
     structures: structures.map(s => ({ id: s.id, ...named(s), faction: s.faction, factionEn: english[s.faction], tip: s.tip, tipEn: english[s.tip], image: pickerStructureImages[s.id]?.src })),
     factionGuides: factionGuides.map(g => ({ id: g.id, side: g.side, name: g.name, en: g.en || english[g.name], intro: g.intro, introEn: english[g.intro] })),
     factionSides: factionSides.map(s => ({ id: s.id, ...named(s), icon: s.icon })),
-    gear: personalWeapons.map(w => ({ id: w.id, name: w.name, en: w.en, code: w.code, aliases: w.aliases, category: w.category, image: weaponImages[w.id]?.src })),
+    gear: personalWeapons.map(w => ({ id: w.id, name: w.name, en: w.en, code: w.code, aliases: w.aliases, category: w.category, image: weaponImages[w.id]?.src, collab: collab(warbondSources[`gear/${w.id}`]?.id) })),
     passives: armorPassives.map(p => ({ id: p.id, ...named(p), effects: p.effects.map(e => ({ name: e.name, en: e.en })), image: armorImages[p.icon]?.src })),
-    armor: armors.map(a => ({ id: a.id, ...named(a), code: a.code, passive: a.passive, weight: a.weight, image: armorImages[a.image]?.src })),
+    armor: armors.map(a => ({ id: a.id, ...named(a), code: a.code, passive: a.passive, weight: a.weight, image: armorImages[a.image]?.src, collab: collab(a.source?.warbondId) })),
     weights: armorWeights.map(w => ({ id: w.id, ...named(w) })),
     tiers: warbondTiers.map(t => ({ id: t.id, ...named(t) })),
     warbonds: warbonds.map(b => ({ id: b.id, ...named(b), tier: b.tier, date: b.date })),

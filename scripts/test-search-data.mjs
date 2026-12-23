@@ -37,6 +37,14 @@ try {
       assert.match(names, /Stalker/);
     }
     assert.doesNotMatch(names, /본문에서 찾음|found in the text/);
+    // A collab game's name lists its warbond first, then that warbond's stratagems, gear and armor (user request
+    // 2026-12-23); one consonant names no collab, so the warbond keeps its usual place.
+    for (const [query, ko, en] of [['듄', ['사막 군단병', '방어막 파쇄기', '크리스나이프', '죽음의 특공대'], ['Desert Legionnaires', 'Shield Piercer', 'Crysknife', 'Death Commando']],
+      ['Warhammer', ['카스텔란의 신조', '멜타건', '볼트 피스톨', '샤프슈터'], ['Castellan', 'Meltagun', 'Bolt Pistol', 'Sharpshooter']]]) {
+      const found = type(query), at = (language === 'ko' ? ko : en).map(text => found.indexOf(text));
+      assert.ok(at[0] >= 0 && at.every((place, i) => !i || place > at[i - 1]), `${query}: the warbond, then its stratagems, gear and armor (${language}: ${at})`);
+    }
+    assert.doesNotMatch(type('ㄷ'), /^<li class="group"[^>]*>(전쟁 채권|Warbonds)</, 'one consonant does not name a collab');
     type('zzz-not-a-name');
     type(language === 'ko' ? '즉사' : 'instantly');
     await (language === 'ko' ? import('../dist/data/search-more.js') : import('../dist/data/search-more-en.js'));
