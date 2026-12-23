@@ -122,4 +122,9 @@ export const stratagemStats = {
   "aquifer-drill": {"type":"Objective","permit":"mission","cooldown":120,"callIn":10,"callInModules":null,"uses":1,"rearm":null,"revision":131906,"ergonomics":null,"sway":null,"forces":[],"cooldownSource":"game"},
   "tactical-camera": {"type":"Objective","permit":"mission","cooldown":null,"callIn":null,"callInModules":null,"uses":null,"rearm":null,"revision":136974,"ergonomics":null,"sway":null,"forces":[]},
   "comms-relay": {"type":"Objective","permit":"mission","cooldown":120,"callIn":10,"callInModules":null,"uses":1,"rearm":null,"revision":136975,"ergonomics":null,"sway":null,"forces":[],"cooldownSource":"game"},
+  "buzzard-napalm-barrage": {"type":"Buzzard","permit":"offensive","cooldown":45,"callIn":null,"callInModules":null,"uses":2,"rearm":300,"revision":null,"ergonomics":null,"sway":null,"forces":[],"cooldownSource":"game","gameOnly":true},
+  "buzzard-200kg-bombing-run": {"type":"Buzzard","permit":"offensive","cooldown":45,"callIn":null,"callInModules":null,"uses":2,"rearm":300,"revision":null,"ergonomics":null,"sway":null,"forces":[],"cooldownSource":"game","gameOnly":true},
+  "buzzard-mini-nuke-strike": {"type":"Buzzard","permit":"offensive","cooldown":45,"callIn":null,"callInModules":null,"uses":1,"rearm":300,"revision":null,"ergonomics":null,"sway":null,"forces":[],"cooldownSource":"game","gameOnly":true},
+  "buzzard-heavy-strafing-run": {"type":"Buzzard","permit":"offensive","cooldown":45,"callIn":null,"callInModules":null,"uses":3,"rearm":300,"revision":null,"ergonomics":null,"sway":null,"forces":[],"cooldownSource":"game","gameOnly":true},
+  "buzzard-pursuit-missile-strike": {"type":"Buzzard","permit":"offensive","cooldown":45,"callIn":null,"callInModules":null,"uses":2,"rearm":300,"revision":null,"ergonomics":null,"sway":null,"forces":[],"cooldownSource":"game","gameOnly":true},
 };
