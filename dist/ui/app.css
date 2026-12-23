@@ -809,6 +809,27 @@ html:has(dialog:modal), html:has(dialog:modal) body { overflow: hidden; }
 .strike-sim-compare[open] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .strike-sim-compare td { font-variant-numeric: tabular-nums; }
 .strike-sim-compare tr[aria-current="true"] { background: var(--accent-soft); }
+/* Simulations side by side in a comparison (compare-sims.js): each in its compact form, one play button for all. */
+.compare-sims { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.compare-sims-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.compare-sims-head h3 { margin: 0 auto 0 0; }
+.compare-sims-head output { min-width: 5.5em; font: 700 15px/1 var(--cond); color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.compare-sims-head output:empty { display: none; }
+.compare-sims-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px 12px; align-items: start; }
+.compare-sims-cell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; align-content: start; min-width: 0; }
+.compare-sims-cell h4 { margin: 0; font-size: 14.5px; }
+.compare-sims-cell > small { font-size: 12px; color: var(--text-3); }
+.compare-sims .caption { font-size: 12.5px; color: var(--text-3); }
+.strike-sim[data-compact] { gap: 8px; }
+.strike-sim[data-compact] :is(.strike-sim-ctl, .strike-sim-option, .strike-sim-cap, .strike-sim-compare) { display: none; }
+.strike-sim[data-compact] .strike-sim-field { height: 240px; }
+/* The numbers go under the map and the timeline, two across, so the maps line up along the row. */
+.strike-sim[data-compact] .detail-grid.strike-sim-stats { order: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.strike-sim[data-compact] .detail-grid.strike-sim-stats > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.strike-sim[data-compact] .strike-sim-stats dd { font-size: 17px; }
+.strike-sim[data-compact] .strike-sim-player { padding: 4px 8px; }
+.recoil-sim[data-compact] { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'view' 'notes'; }
+.recoil-sim[data-compact] :is(.recoil-sim-side, .recoil-sim-notes .caption + .caption) { display: none; }
 /* Blast placement simulation (blast-sim.js) in the enemy matchup: a top and a side view of the part shapes with the
    blast's circles, the totals and a table by part. */
 .blast-sim-block { container-type: inline-size; }

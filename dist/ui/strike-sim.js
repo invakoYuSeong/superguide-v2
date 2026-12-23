@@ -27,6 +27,9 @@
 //   Smoke deals no damage: no safe distance.
 // - Ship modules follow the list's choice (core/modules.js); the arsenal re-renders the detail when it changes.
 // The map draws no shell trajectories (the Super Destroyer's position changes between drops).
+// Compact form (data-compact, a side-by-side comparison: compare-sims.js): the numbers, the map and the timeline only,
+// no controls of its own; the comparison plays every one of its simulations on one clock (syncStrikeSims) and their
+// maps share the smallest scale among them, so their sizes compare.
 import { strikeSim } from '../data/strike-sim.js';
 import { orbitals, eagles, buzzards } from '../data/data-offense.js';
 import { L, T } from '../core/i18n.js';
@@ -267,6 +270,7 @@ class StrikeSim extends Base {
     if (!this.s || this.built) return;
     this.built = true;
     this.mod = modulesOn();
+    this.compact = this.hasAttribute('data-compact');
     this.dist = 45; this.seed = 7; this.T = 0; this.playing = false;
     this.mark = `ss${++uid}`;
     const s = this.s, eagle = s.type !== 'orbital'; // an Eagle or a Buzzard: a drop layout, not a spread area
@@ -336,6 +340,7 @@ class StrikeSim extends Base {
       location.hash = `#/arsenal/${id}${params.size ? `?${params}` : ''}`;
     });
     // Opening the 'Strike simulation' toggle starts playback at once (user request 2026-11-30); closing it stops.
+    if (this.compact) { syncStrikeSims(this.group()); return; }
     const box = this.closest('details');
     box?.addEventListener('toggle', () => { if (box.open && !this.playing) this.toggle(); else if (!box.open) this.stop(); });
     if (focusNext) { focusNext = false; this.reveal(); }
@@ -355,11 +360,17 @@ class StrikeSim extends Base {
 
   q(name) { return this.querySelector(`[data-f="${name}"]`); }
 
+  // The simulations it shares a clock and a map scale with: those of its comparison, or itself alone.
+  group() {
+    const box = this.compact ? this.closest('[data-compare-sims]') : null;
+    return box ? [...box.querySelectorAll('strike-sim')].filter(sim => sim.built && sim.ev) : [this];
+  }
+
   select(keepT) {
     const s = this.s, mod = this.mod;
     this.ev = gen(s, { mod, dist: this.dist, seed: this.seed });
     const st = stats(s, this.ev, mod);
-    this.tEnd = Math.ceil(this.ev.at(-1).t + 1.5);
+    this.tEnd = this.ownEnd = Math.ceil(this.ev.at(-1).t + 1.5);
     this.tS = Math.max(0, Math.round((st.t1 - 1) * 10) / 10); // playback starts 1 s before the first impact
     this.range.min = this.tS; this.range.max = this.tEnd;
     this.q('n').textContent = st.n; this.q('nl').textContent = st.lab;
@@ -382,7 +393,7 @@ class StrikeSim extends Base {
   // Map frame: every impact with its outer blast and the spread circles fit, centred on the throw line.
   layout() {
     const W = this.map.clientWidth, H = this.map.clientHeight, s = this.s, mod = this.mod, d = this.dist;
-    if (!W || !H) { this.geo = null; return; }
+    if (!W || !H) { this.geo = this.fit = null; return; }
     const c = [[0, 0, 0], [0, d, 0]];
     for (const v of this.ev) if (v.k !== 'open' || Math.abs(v.x) < 90) c.push([v.x, v.y, v.r1 || 0]);
     if (s.type === 'orbital') for (let i = 0; i < (s.move ? salvos(s, mod) : 1); i++) c.push([0, d + (s.move ? s.move * per(s) * i : 0), effR(s, mod)]);
@@ -393,8 +404,15 @@ class StrikeSim extends Base {
     let k = fit();
     // Walking Barrage: room for its arrow and label beside the spread circles.
     if (s.move) for (let i = 0; i < 4; i++) { const need = effR(s, mod) + (effBlast(s, mod) || [0, 0])[1] + 76 / k; if (half >= need) break; half = need; k = fit(); }
-    const cy = (y0 + y1) / 2;
-    this.geo = { W, H, k, X: x => W / 2 + x * k, Y: y => H / 2 - (y - cy) * k };
+    this.fit = { W, H, k, cy: (y0 + y1) / 2 };
+    // Alone, its own scale; in a comparison every map takes the smallest one, and the others are drawn again.
+    const group = this.group(), scale = Math.min(...group.map(sim => sim.fit?.k ?? Infinity));
+    for (const sim of group) {
+      if (!sim.fit) continue;
+      const f = sim.fit;
+      sim.geo = { W: f.W, H: f.H, k: scale, X: x => f.W / 2 + x * scale, Y: y => f.H / 2 - (y - f.cy) * scale };
+      if (sim !== this && sim.range) sim.draw();
+    }
   }
 
   draw() {
@@ -484,6 +502,15 @@ class StrikeSim extends Base {
 if (globalThis.customElements && !customElements.get('strike-sim')) customElements.define('strike-sim', StrikeSim);
 
 export const hasStrikeSim = id => !!strikeSim[id];
+
+// One clock for the simulations of a comparison (compare-sims.js): from the stratagems' landing to the last one's end.
+// restart: a new random layout for each and back to the start; else every map shows its end. Returns the end (s).
+export function syncStrikeSims(sims, restart = false) {
+  if (restart) for (const sim of sims) { sim.seed++; sim.select(); }
+  const end = Math.max(...sims.map(sim => sim.ownEnd));
+  for (const sim of sims) { sim.tS = 0; sim.tEnd = end; sim.range.min = 0; sim.range.max = end; sim.setTime(restart ? 0 : end); }
+  return end;
+}
 
 // The simulation for an orbital, Eagle or Buzzard stratagem as a disclosure of its own after the blast radius, closed at first
 // on the panel; on full screen an open section like the others. '' when the stratagem has no inputs.

@@ -55,6 +55,13 @@ for (const w of personalWeapons) {
 // Mixed gear comparisons (four at a time, and each group's ends together).
 for (let i = 0; i < personalWeapons.length; i += 4) check('gear-compare/' + i, gearComparison(personalWeapons.slice(i, i + 4)));
 assert.match(String(gearComparison(['liberator', 'liberator-penetrator'].map(id => personalWeapons.find(w => w.id === id)))), /class="best"/, 'two rifles rank at least one row');
+// The comparison carries its items' simulations side by side under one play button (user request 2026-12-23), each in
+// its compact form; none when fewer than two items have one.
+const simsOf = markup => [...String(markup).matchAll(/<(strike|recoil)-sim class="\1-sim" data-(?:id|key)="([^"]+)" data-compact>/g)].map(m => m[2]);
+const gearSims = gearComparison(['liberator', 'liberator-penetrator', 'frag'].map(id => personalWeapons.find(w => w.id === id)));
+assert.deepEqual(simsOf(gearSims), ['gear/liberator', 'gear/liberator-penetrator'], 'gear comparison: a recoil simulation per weapon that has one');
+assert.equal(String(gearSims).match(/data-sims-play/g)?.length, 1, 'gear comparison: one button plays them all');
+assert.doesNotMatch(String(gearComparison(['liberator', 'frag'].map(id => personalWeapons.find(w => w.id === id)))), /data-compare-sims/, 'gear comparison: one simulation alone is not shown');
 await visit('arsenal');
 for (const item of stratagems) {
   const options = { demolition: !!profiles[item.id], force: profiles[item.id] };
@@ -67,6 +74,8 @@ for (const item of stratagems) {
 const compare = (...ids) => String(comparisonContent(ids.map(id => stratagems.find(s => s.id === id))));
 const tableRows = markup => [...markup.matchAll(/<tr><th scope="row">([\s\S]*?)<\/tr>/g)].map(m => m[1]);
 for (let i = 0; i < stratagems.length; i += 3) check('compare/' + i, comparisonContent(stratagems.slice(i, i + 3)));
+assert.deepEqual(simsOf(compare('orbital-120', 'eagle-airstrike', 'buzzard-napalm-barrage', 'machine-gun')), ['orbital-120', 'eagle-airstrike', 'buzzard-napalm-barrage', 'arsenal/machine-gun'], 'stratagem comparison: strike and recoil simulations in column order');
+assert.doesNotMatch(compare('reinforce', 'resupply', 'orbital-120'), /data-compare-sims/, 'stratagem comparison: one simulation alone is not shown');
 for (const ids of [['machine-gun', 'flamethrower'], ['flamethrower', 'machine-gun']]) {
   const rows = tableRows(compare(...ids, 'grenade-launcher'));
   assert.doesNotMatch(rows[0], /class="best"/, 'do not rank damage per shot against damage per second');
