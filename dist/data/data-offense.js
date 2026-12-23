@@ -31,8 +31,8 @@ export const eagles = [
 ];
 
 // The Buzzard bomber of game 8.0.0, a category of its own after the Eagles (user request 2026-12-09).
-// On show again (user request 2026-12-23) after a day hidden; only the Buzzard Rearm (data-mission.js) still carries
-// hidden: true, which keeps a stratagem out of the catalogue and so off every screen.
+// On show again (user request 2026-12-23) after a day hidden, the Buzzard Rearm (data-mission.js) too. hidden: true
+// on a stratagem keeps it out of the catalogue and so off every screen.
 export const buzzards = [
   // Game 8.0.0 Buzzard bomber (user request 2026-12-09): no wiki pages yet, every number from the game data sheet
   // (db/source/game_sheets/stratagems.json, the HD2 project's 신규_스트라타젬_800.json), its stats too (gameOnly).

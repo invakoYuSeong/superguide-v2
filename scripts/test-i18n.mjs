@@ -31,7 +31,7 @@ function walk(value, key, where, hidden = false) {
   }
   if (!value || typeof value !== 'object' || seen.has(value)) return;
   seen.add(value);
-  // A record the catalogue leaves out (hidden: the Buzzard Rearm, not usable in the game yet) is shown nowhere:
+  // A record the catalogue leaves out (hidden: a stratagem not usable in the game yet, as the Buzzard was) is shown nowhere:
   // its strings need no English, and the English they have is not stale.
   for (const [k, item] of Object.entries(value)) walk(item, Array.isArray(value) ? key : k, `${where}.${value.id ? `${value.id}.` : ''}${k}`, hidden || value.hidden === true);
 }

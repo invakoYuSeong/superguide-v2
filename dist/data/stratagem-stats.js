@@ -127,4 +127,5 @@ export const stratagemStats = {
   "buzzard-mini-nuke-strike": {"type":"Buzzard","permit":"offensive","cooldown":45,"callIn":null,"callInModules":null,"uses":1,"rearm":300,"revision":null,"ergonomics":null,"sway":null,"forces":[],"cooldownSource":"game","gameOnly":true},
   "buzzard-heavy-strafing-run": {"type":"Buzzard","permit":"offensive","cooldown":45,"callIn":null,"callInModules":null,"uses":3,"rearm":300,"revision":null,"ergonomics":null,"sway":null,"forces":[],"cooldownSource":"game","gameOnly":true},
   "buzzard-pursuit-missile-strike": {"type":"Buzzard","permit":"offensive","cooldown":45,"callIn":null,"callInModules":null,"uses":2,"rearm":300,"revision":null,"ergonomics":null,"sway":null,"forces":[],"cooldownSource":"game","gameOnly":true},
+  "buzzard-rearm": {"type":"Ship","permit":"mission","cooldown":300,"callIn":null,"callInModules":null,"uses":"unlimited","rearm":null,"revision":null,"ergonomics":null,"sway":null,"forces":[],"cooldownSource":"game","gameOnly":true},
 };
