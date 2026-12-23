@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { stratagems, categories, apBands, apBandOf } from '../dist/core/catalog.js';
-import { search, stratagemFields, personalNames, initials, normalize } from '../dist/core/search.js';
+import { search, stratagemFields, personalNames, initials, normalize, collabKeywords } from '../dist/core/search.js';
 import { personalWeapons } from '../dist/data/personal-weapons.js';
 import { parseRoute, formatRoute } from '../dist/core/route.js';
 import { josa, countText, outcomeOf, reasonText, aimText, countsByStage } from '../dist/core/explain.js';
@@ -208,6 +208,11 @@ ok(collabFind('ㅇㅎㅁ').join() === '머시너리 갑옷,위험물 전문가,�
 ok(collabFind('워해머').join() === '머시너리 갑옷' && collabFind('warhammer').join() === '머시너리 갑옷', 'collab name finds its items');
 ok(collabFind('해머').join() === '머시너리 갑옷', 'part of a collab name still finds it');
 ok(collabFind('위험물').length === 2 && collabFind('ㅇㅎ').length === 2, 'other queries match as before');
+// A one-syllable collab name (듄): the word and the English name list its items first, its single consonant does not.
+const duneItems = [{ name: '디에스컬레이터' }, { name: '크리스나이프', keywords: collabKeywords('desert-legionnaires') }];
+const duneFind = query => search(duneItems, query, item => ({ names: [item.name], keywords: item.keywords })).map(item => item.name);
+ok(duneFind('듄').join() === '크리스나이프' && duneFind('dune').join() === '크리스나이프', '듄 and Dune find the Desert Legionnaires items');
+ok(duneFind('ㄷ').join() === '디에스컬레이터', 'one consonant does not name a collab');
 
 // --- Routing -----------------------------------------------------------------------
 const route = parseRoute('#/enemy/charger?w=autocannon&m=aphet');
