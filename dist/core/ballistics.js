@@ -128,3 +128,11 @@ export function farthestArc(b, height = 0) {
   for (let deg = 1; deg <= 60; deg++) { const r = arcAt(b, deg, height); if (r && (!best || r.range > best.range)) best = { deg, ...r }; }
   return best;
 }
+
+// How far a fragment or bomblet an explosion throws out can land (record.thrown): its farthest arc from a burst at
+// ground height on level ground, in whole metres (user request 2026-12-23). null for one that does not fall.
+const THROWN_REACH = new Map();
+export function thrownReach(record) {
+  if (!THROWN_REACH.has(record)) { const b = projectileBallistics[record]; THROWN_REACH.set(record, (b && Math.round(farthestArc(b)?.range ?? 0)) || null); }
+  return THROWN_REACH.get(record);
+}

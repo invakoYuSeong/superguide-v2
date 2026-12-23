@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { ballisticsOutput } from './build-ballistics.mjs';
 import { projectileBallistics } from '../dist/data/ballistics.js';
-import { dragOf, falloffAt, falloffThrough, distanceAt, trajectory, ballisticsOf, speedAt, timeAt, arcAt, arcTo, farthestArc, GAME_GRAVITY, MUZZLE_HEIGHT } from '../dist/core/ballistics.js';
+import { dragOf, falloffAt, falloffThrough, distanceAt, trajectory, ballisticsOf, speedAt, timeAt, arcAt, arcTo, farthestArc, thrownReach, GAME_GRAVITY, MUZZLE_HEIGHT } from '../dist/core/ballistics.js';
+import { support } from '../dist/data/data-support.js';
 import { num } from '../dist/core/explain.js';
 import { hitDamage, solveMatchup, passCost, apAfterPass } from '../dist/core/combat.js';
 import { compareAttacks } from '../dist/core/compare.js';
@@ -180,5 +181,13 @@ const linked = modes.filter(mode => mode.record).length;
   check(diverJson.images?.length && diverJson.images.every(image => image.mimeType === 'image/webp'), 'the Helldiver model has its colour texture, in WebP (python scripts/tools/models-to-webp.py)');
   check(arcAt(projectileBallistics['GL-21_P'], 5, 1.5).range > arcAt(projectileBallistics['GL-21_P'], 5).range, 'a raised muzzle lands farther');
 }
+
+// How far the fragments and bomblets of an explosion can land (user request 2026-12-23): the farthest arc from a burst
+// on level ground, and every key stat that shows one names a record an explosion throws out and that comes down.
+check(thrownReach('AC-8_P2') === 90 && thrownReach('G-7_P') === 15 && thrownReach('RL-77_P1') === 15 && thrownReach('RL-77_P3') === 15 && thrownReach('EAT-700_P1') === 5, 'fragments reach about 90 m, Pineapple and Airburst bomblets 15 m, napalm bomblets 5 m');
+check(thrownReach('BE-3 HIVE MISSILE_P') === null && thrownReach('no such record') === null, 'a missile that does not fall, or an unknown record, has no reach');
+const thrownCells = support.flatMap(item => [...(item.extraStats ?? []), ...(item.spread?.rows ?? []), ...(item.variants ?? []).flatMap(variant => variant.extraStats ?? [])].filter(cell => cell.thrown).map(cell => [item.id, cell.thrown]));
+check(thrownCells.length === 3, `three support weapons show a fragment or bomblet reach (${thrownCells.length})`);
+for (const [id, record] of thrownCells) check(projectileBallistics[record]?.thrown && thrownReach(record) > 0, `${id}: ${record} is thrown by an explosion and lands`);
 
 console.log(`PASS ballistics: ${checks} checks (${Object.keys(projectileBallistics).length} projectile records, ${linked} combat modes with a projectile record).`);
