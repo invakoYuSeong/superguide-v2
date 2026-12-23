@@ -42,6 +42,8 @@
 // chokes and the duckbill change only the spread; a muzzle can also set the fire rate, as the Sai's Focus Lens does),
 // the magazine (the rounds fired, user request 2026-11-26) and the armor passive
 // that cuts recoil by 30% (Engineering Kit, Fortified: 0.7 in the game data; it works in every stance, armor.js).
+// Compact form (data-compact, a side-by-side comparison: compare-sims.js): the view and what it fires only, with the
+// default choices; the comparison fires every one of its simulations at the same moment.
 import { weaponRecoil } from '../data/weapon-recoil.js';
 import { L } from '../core/i18n.js';
 import { html, raw } from './dom.js';

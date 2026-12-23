@@ -11,6 +11,7 @@ import { ballisticsBlock } from '../ballistics-view.js';
 import { thrownReach } from '../../core/ballistics.js';
 import { recoilSimBlock } from '../recoil-sim.js';
 import { strikeSimBlock } from '../strike-sim.js';
+import { compareSimsBlock } from '../compare-sims.js';
 import { modeIcon } from '../mode-icons.js';
 import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, compareHead, compareDiffToggle, afterSheetClose, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { stratagemRanges, stratagemTurrets } from '../../data/game-catalog.js';
@@ -989,6 +990,7 @@ export function comparisonContent(items) {
         ${textRow(L('주의', 'Watch out'), item => item.warning)}
       </tbody>
     </table></div>
+    ${compareSimsBlock(items.map(item => ({ name: T(item.name), strike: item.id, recoil: `arsenal/${item.id}` })))}
     <p class="faint" style="font-size:12.5px">${L('한 줄의 수치를 모두 같은 기준으로 비교할 수 있을 때만 가장 좋은 값을 노란색으로 표시합니다. 시간은 짧은 쪽, 피해·관통·사거리는 높은 쪽입니다. 재사용 대기시간과 사용 횟수는 목록의 함선 모듈 설정을 따릅니다.', 'Yellow marks the best value only when the values in a row are directly comparable: the shortest time, or the highest damage, penetration and reach. Cooldown and uses follow the list\'s ship module setting.')}</p>
   </div>`;
 }

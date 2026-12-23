@@ -22,6 +22,7 @@ import { html, raw, render, $, $$, icon, badge, external } from '../dom.js';
 import { blastFigure, blastCaption } from '../blast.js';
 import { ballisticsBlock } from '../ballistics-view.js';
 import { recoilSimBlock } from '../recoil-sim.js';
+import { compareSimsBlock } from '../compare-sims.js';
 import { modeIcon } from '../mode-icons.js';
 import { detailColumns, detailDisclosure, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, compareHead, compareDiffToggle, renderCompareTray, afterSheetClose, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { warbondChip } from '../warbond-chip.js';
@@ -823,6 +824,7 @@ export function gearComparison(items) {
         ${textRow(L('특성', 'Traits'), w => chipRow(traitChips(w)).length ? html`<div class="chips">${chipRow(traitChips(w))}</div>` : '')}
       </tbody>
     </table></div>
+    ${compareSimsBlock(items.map(w => ({ name: T(displayName(w)), recoil: `gear/${w.id}` })))}
     <p class="faint" style="font-size:12.5px">${L('한 줄의 수치를 모두 같은 기준으로 비교할 수 있을 때만 가장 좋은 값을 노란색으로 표시합니다. 재장전과 흔들림은 낮은 쪽, 피해·관통·탄약·연사는 높은 쪽입니다.', 'Yellow marks the best value only when the values in a row are directly comparable: the lowest reload and sway, or the highest damage, penetration, ammo and fire rate.')}</p>
   </div>`;
 }
