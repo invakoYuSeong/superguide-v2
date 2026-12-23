@@ -8,8 +8,10 @@ import { stratagemIcons } from '../../data/stratagem-icons.js';
 import { html, raw, render, $, $$, icon, keycaps, external } from '../dom.js';
 import { blastFigure, blastCaption } from '../blast.js';
 import { ballisticsBlock } from '../ballistics-view.js';
+import { thrownReach } from '../../core/ballistics.js';
 import { recoilSimBlock } from '../recoil-sim.js';
 import { strikeSimBlock } from '../strike-sim.js';
+import { compareSimsBlock } from '../compare-sims.js';
 import { modeIcon } from '../mode-icons.js';
 import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, compareHead, compareDiffToggle, afterSheetClose, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { stratagemRanges, stratagemTurrets } from '../../data/game-catalog.js';
@@ -265,6 +267,12 @@ const listKey = () => JSON.stringify([state.c, state.ap, state.p, state.q, state
 function renderList() {
   drawnList = listKey();
   const items = visibleItems();
+  // A sort that cannot reorder this list (no item here has the value, or all share one) is greyed out: among the
+  // expendables 'direct damage' left the order as it was.
+  for (const option of $('#arsenal-sort', root).options) {
+    const sort = SORTS.find(item => item.id === option.value);
+    option.disabled = Boolean(sort?.value) && new Set(items.map(item => sort.value(item) ?? -1)).size < 2;
+  }
   // The type (permit) comes first: the categories under it count only its stratagems (user request 2026-11-27); a
   // category with none of them stays, dimmed with 0, so the chips do not move (user decision 2026-12-08).
   const catCounts = new Map();
@@ -333,12 +341,15 @@ function defenseBlock(item) {
   </section>`;
 }
 
+// A cell or row that names a fragment or bomblet record (thrown) shows how far those can land (core/ballistics.js
+// thrownReach; user request 2026-12-23).
+const aboutReach = record => L(`약 ${num(thrownReach(record))}`, `About ${num(thrownReach(record))}`);
 // Measured spread of sub-munitions: big numbers first, then the conditions behind them.
 function spreadBlock(item) {
   const s = item.spread;
   if (!s) return '';
   return html`<section class="block"><h3>${s.title}</h3>
-    <dl class="detail-grid">${s.rows.map(row => html`<div><dt>${row.label}</dt><dd>${row.value}<small>${L(row.unit, row.unit === '개' ? '' : row.unit)}</small></dd><div class="caption">${row.caption}</div></div>`)}</dl>
+    <dl class="detail-grid">${s.rows.map(row => html`<div><dt>${row.label}</dt><dd>${row.thrown ? aboutReach(row.thrown) : row.value}<small>${L(row.unit, row.unit === '개' ? '' : row.unit)}</small></dd><div class="caption">${row.caption}</div></div>`)}</dl>
     <ul class="notes" style="margin-top:10px">${s.notes.map(note => html`<li>${note}</li>`)}</ul>
     <p class="faint" style="font-size:12.5px;margin-top:8px">${s.source}</p>
   </section>`;
@@ -461,7 +472,8 @@ function planetLines(t) {
   const pct = factor => Math.round((factor - 1) * 100);
   const lines = stratagemEffects.filter(effect => !effect.types || effect.types.includes(t.type)).flatMap(effect => {
     const label = `${T(effect.name)} (${EFFECT_KIND[effect.kind]})`;
-    if (effect.disable) return [L(`${label}: 스트라타젬이 간헐적으로 막힘`, `${label}: stratagems are disabled at times`)];
+    // Ion Storms only block stratagems now and then: no number to show, so no line (user request 2026-12-23).
+    if (effect.disable) return [];
     if (effect.cooldownUp && t.cooldown != null) return [L(`${label}: 재사용 대기시간 증가(수치 미확인)`, `${label}: longer cooldown (amount unverified)`)];
     const rows = [];
     if (effect.cooldown && t.cooldown != null) rows.push(L(`${label}: 재사용 대기시간 +${pct(effect.cooldown)}% → ${num(Math.round(t.cooldown * effect.cooldown))}${s}`, `${label}: cooldown +${pct(effect.cooldown)}% → ${num(Math.round(t.cooldown * effect.cooldown))}${s}`));
@@ -526,6 +538,8 @@ function timingBlock(item, expanded = false) {
       const enhanced = upgraded?.[key];
       if (enhanced == null || enhanced === value) return L('함선 모듈 미적용', 'Without ship modules');
       const adjusted = num(key === 'cooldown' ? Math.round(enhanced) : enhanced);
+      // A short cooldown rounds to the same second with the modules (10 s and 9.5 s): nothing to tell apart.
+      if (key === 'cooldown' && adjusted === num(Math.round(value))) return L('함선 모듈 미적용', 'Without ship modules');
       return L(`함선 모듈 적용 시 ${adjusted}${unit}`, `With ship modules: ${adjusted}${unit}`);
     }
     // With modules on, a changed value explains itself in its label's tooltip (moduleNote) and an unchanged one says
@@ -538,6 +552,8 @@ function timingBlock(item, expanded = false) {
     const base = t[`${key}Base`], value = t[key];
     if (!on || base == null || value == null || value === base) return '';
     const unit = key === 'uses' ? L('회', '') : s, shown = num(key === 'cooldown' ? Math.round(value) : value);
+    // No note where both show as the same second (10 s to 9.5 s read '10초에서 10초로 줄어듭니다').
+    if (shown === num(base)) return '';
     const [ko, en] = NAMES[key], fewer = value < base;
     return L(`함선 모듈 업그레이드 시 ${ko}${key === 'uses' ? '가' : '이'} ${num(base)}${unit}에서 ${shown}${unit}${fewer ? '로 줄어듭니다' : '로 늘어납니다'}.`,
       `With the ship module upgrades ${en} goes from ${num(base)}${unit} to ${shown}${unit}.`);
@@ -724,7 +740,7 @@ const statGrid = (item, effects = [], expanded = false) => {
   // follows the list's ship module choice, on by default (user decision 2026-11-28).
   const withModules = cell => cell.modules != null && modulesOn();
   const extra = after => (item.extraStats ?? []).filter(cell => (cell.after ?? 'damage') === after)
-    .map(cell => statCell({ label: FEAR_SLOW.has(item.id) && cell.label === '입자 피해' ? tipLabel(cell.label, FEAR_SLOW_NOTE()) : cell.label, icon: cell.icon, text: withModules(cell) ? num(cell.modules) : typeof cell.value === 'number' ? num(cell.value) : cell.value, unit: lang === 'en' ? UNIT_EN[cell.unit] ?? cell.unit : cell.unit,
+    .map(cell => statCell({ label: FEAR_SLOW.has(item.id) && cell.label === '입자 피해' ? tipLabel(cell.label, FEAR_SLOW_NOTE()) : cell.label, icon: cell.icon, text: cell.thrown ? aboutReach(cell.thrown) : withModules(cell) ? num(cell.modules) : typeof cell.value === 'number' ? num(cell.value) : cell.value, unit: lang === 'en' ? UNIT_EN[cell.unit] ?? cell.unit : cell.unit,
       // A warning part (the overcharge) shows in the overcharge blast note's colour (user request 2026-11-26).
       caption: cell.warn ? html`${cell.caption ? html`${cell.caption} · ` : ''}<span class="force-note">${cell.warn}</span>`
         : withModules(cell) ? (cell.caption === '기본' ? L('함선 모듈 적용', 'With ship modules') : html`${cell.caption} · ${L('함선 모듈 적용', 'with ship modules')}`) : cell.caption }));
@@ -804,7 +820,7 @@ export function stratagemDetail(item, { demolition = false, force = null, header
     ? raw(rangeGrid(...[chargeRecords[0], chargeRecords.at(-1)].map(record => String(ballisticsBlock([{ label: '', record }], expanded, recoilStats(`arsenal/${item.id}`))))))
     : ballisticsBlock(Object.entries(supportProjectileRecords[item.id] ?? DETAIL_RECORDS[item.id] ?? {}).map(([modeId, record]) => ({ label: T(item.variants?.find(v => v.id === modeId)?.name) ?? MODE_LABELS[modeId] ?? item.name, record })), expanded, recoilStats(`arsenal/${item.id}`));
   const recoilSim = recoilSimBlock(`arsenal/${item.id}`, expanded);
-  // Orbital and Eagle strikes: where and when the shells or bombs land, after the blast radius (strike-sim.js).
+  // Orbital, Eagle and Buzzard strikes: where and when the shells or bombs land, after the blast radius (strike-sim.js).
   const strikeSim = strikeSimBlock(item.id, expanded);
   const statsLayout = expanded
     ? html`${timing}${variantStats || !blasts ? base : detailColumns(base, blasts)}
@@ -985,6 +1001,7 @@ export function comparisonContent(items) {
         ${textRow(L('주의', 'Watch out'), item => item.warning)}
       </tbody>
     </table></div>
+    ${compareSimsBlock(items.map(item => ({ name: T(item.name), strike: item.id, recoil: `arsenal/${item.id}` })))}
     <p class="faint" style="font-size:12.5px">${L('한 줄의 수치를 모두 같은 기준으로 비교할 수 있을 때만 가장 좋은 값을 노란색으로 표시합니다. 시간은 짧은 쪽, 피해·관통·사거리는 높은 쪽입니다. 재사용 대기시간과 사용 횟수는 목록의 함선 모듈 설정을 따릅니다.', 'Yellow marks the best value only when the values in a row are directly comparable: the shortest time, or the highest damage, penetration and reach. Cooldown and uses follow the list\'s ship module setting.')}</p>
   </div>`;
 }

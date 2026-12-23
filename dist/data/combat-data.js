@@ -419,6 +419,10 @@ const originalEnemies = [
     // the strider tab and the Pilot tab. Parts after the first three were added then.
     anatomyRevision: 139387, anatomyCheckedAt: '2026-12-13',
     anatomyOmitted: { Pilot: 'The pilot health pool is the Pilot tab, whose parts are modelled one by one' },
+    // The game data sheet (db/source/game_sheets/enemies.json) has the pilot's torso take half of an explosion, like the
+    // pilot's own health; the site follows the game there (user decision 2026-12-22).
+    anatomyGame: { 'pilot-torso.exdr': { wiki: 100, source: 'Game data sheet, game build 27243501' } },
+    anatomyLegacy: { 'pilot-torso.exdr': 100 },
     parts: [
       part('pilot-head', '노출된 조종사 머리', 40, 0, 0, 100, 100, true, 'kill', '뒤로 돌아가거나 높은 곳에서 드러난 조종사의 머리를 직접 맞히세요. 사진은 같은 조종사 모델의 머리 위치입니다.', { main: { ...main(125, 0, 0, 50), name: '조종사' }, sourcePart: 'Pilot: Head', sourceMain: 'Pilot: Main' }),
       part('waist', '허리 연결부', 300, 3, 0, 100, 100, true, 'kill', '정면 장갑판 아래, 두 다리 위의 연결부를 맞히세요.', { sourcePart: 'Waist' }),
@@ -426,7 +430,7 @@ const originalEnemies = [
       part('front-plate', '정면 장갑판', 350, 4, 40, 0, 0, false, 'kill', '조종석 앞을 가린 큰 장갑판입니다. 체력이 따로 있고, 파괴하면 기체가 쓰러집니다.', { sourcePart: 'Front Plate' }),
       part('hmg', '중기관총', 300, 4, 100, 0, 0, false, 'kill', '조종석 아래의 중기관총입니다. 체력이 따로 있고, 파괴하면 기체가 쓰러집니다.', { sourcePart: 'HMG' }),
       part('turret-system', '포탑 연결부', 300, 3, 0, 100, 100, true, 'kill', '조종석과 하부 보행 장치 사이의 회전 연결부를 맞히세요.', { sourcePart: 'Turret System' }),
-      part('pilot-torso', '노출된 조종사 몸통', 100, 0, 0, 100, 100, true, 'kill', '뒤로 돌아가거나 높은 곳에서 드러난 조종사의 몸통을 맞히세요.', { main: { ...main(125, 0, 0, 50), name: '조종사' }, sourcePart: 'Pilot: Torso', sourceMain: 'Pilot: Main' }),
+      part('pilot-torso', '노출된 조종사 몸통', 100, 0, 0, 50, 100, true, 'kill', '뒤로 돌아가거나 높은 곳에서 드러난 조종사의 몸통을 맞히세요.', { main: { ...main(125, 0, 0, 50), name: '조종사' }, sourcePart: 'Pilot: Torso', sourceMain: 'Pilot: Main' }),
       part('pilot-arm', '노출된 조종사 팔', 65, 0, 0, 100, 50, false, 'break', '조종사의 팔 하나입니다. 부숴도 죽지 않지만 피해의 절반이 조종사 체력으로 들어갑니다.', { main: { ...main(125, 0, 0, 50), name: '조종사' }, sourcePart: 'Pilot: Arms (2)', sourceMain: 'Pilot: Main' }),
       part('pilot-leg', '노출된 조종사 다리', 90, 0, 0, 100, 65, true, 'kill', '조종사의 다리 하나입니다. 파괴하면 조종사가 죽습니다.', { main: { ...main(125, 0, 0, 50), name: '조종사' }, sourcePart: 'Pilot: Legs (2)', sourceMain: 'Pilot: Main' }),
     ],

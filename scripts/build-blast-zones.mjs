@@ -103,6 +103,9 @@ const ZONE_PART = {
   impaler: { c98ebc56: 'rear-armor' },
   agitator: { '698cf267': 'pauldron', f3c6b261: 'pauldron' },
   'factory-strider': { front_armor: 'front-armor' },
+  // The Hive Lord's dorsal and sterna plates have the same values since the site took the game's explosive resistance
+  // (user decision 2026-12-22): spine0-5 are the sterna plates, the _back zones the dorsal ones.
+  'hive-lord': Object.fromEntries([0, 1, 2, 3, 4, 5].map(i => [`spine${i}`, 'sterna-armor'])),
   // The Veracitor's two back_leg zones: the first is its rear hip (actor c_hip_back), the second its rear leg (HD2
   // 2026-12-03). The Reinforced Strider's torso is its Waist under the turret, as on the Scout Strider.
   veracitor: { back_leg: 'rear-hip', 'back_leg#24': 'rear-leg' }, 'reinforced-strider': { torso: 'waist' },
@@ -113,8 +116,9 @@ const ZONE_PART = {
 // zone unpainted. The Rocket Devastator's two small right_hip zones (armor 1) sit on its Pelvis, which follows the
 // game sheet's pelvis zone at armor 2 (user decision 2026-12-02). The Bile Titan's rear sac is the wiki's Lower Sac (a
 // row the matchup leaves out here, painted by its name); the front one stays the Upper Sac. The Hive Lord's plates and crown
-// match no site part (the wiki's explosive resistance 25 and crown share against the game's 0), and its body segments
-// are the Inner Flesh under the dorsal plates, not the Mouth (user request 2026-12-02).
+// were set here while they matched no site part (the wiki's explosive resistance 25 and crown share against the game's 0,
+// taken by the site 2026-12-22), and its body segments are the Inner Flesh under the dorsal plates, not the Mouth (user
+// request 2026-12-02).
 const HIVE_PLATES = Object.fromEntries([0, 1, 2, 3, 4, 5].flatMap(i => [[`spine${i}`, 'sterna-armor'], [`body_spine${i}`, 0]]));
 const PAINT = {
   'rocket-devastator': { right_hip: 'pelvis', 'right_hip#9': 'pelvis' },

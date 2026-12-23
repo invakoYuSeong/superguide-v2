@@ -669,7 +669,7 @@ export const enemyAnatomy = {
     "armor": 1,
     "durability": 20,
     "exdr": 100,
-    "toMain": 50,
+    "toMain": 100,
     "cap": false,
     "bleed": {
      "hp": 200,
@@ -679,7 +679,10 @@ export const enemyAnatomy = {
     "images": [
      "Alpha Warrior Head Front.png",
      "Alpha Warrior Head Side.png"
-    ]
+    ],
+    "game": {
+     "toMain": 50
+    }
    },
    {
     "name": "Claws",
@@ -689,14 +692,17 @@ export const enemyAnatomy = {
     "armor": 1,
     "durability": 0,
     "exdr": 100,
-    "toMain": 50,
+    "toMain": 40,
     "cap": false,
     "bleed": null,
     "fatal": "no",
     "images": [
      "Alpha Warrior Claws Front.png",
      "Alpha Warrior Claws Side.png"
-    ]
+    ],
+    "game": {
+     "toMain": 50
+    }
    },
    {
     "name": "Legs",
@@ -706,14 +712,17 @@ export const enemyAnatomy = {
     "armor": 1,
     "durability": 0,
     "exdr": 100,
-    "toMain": 50,
+    "toMain": 40,
     "cap": false,
     "bleed": null,
     "fatal": "no",
     "images": [
      "Alpha Warrior Legs Front.png",
      "Alpha Warrior Legs Side.png"
-    ]
+    ],
+    "game": {
+     "toMain": 50
+    }
    }
   ]
  },
@@ -3179,9 +3188,9 @@ export const enemyAnatomy = {
     "name": "Thorax Innards",
     "part": "thorax-innards",
     "hp": 3000,
-    "armor": 4,
+    "armor": 2,
     "durability": 80,
-    "exdr": 100,
+    "exdr": 0,
     "toMain": 60,
     "cap": false,
     "bleed": null,
@@ -3189,16 +3198,20 @@ export const enemyAnatomy = {
     "images": [
      "Dragonroach Thorax Innards Front.png",
      "Dragonroach Thorax Innards Side.png"
-    ]
+    ],
+    "game": {
+     "armor": 4,
+     "exdr": 100
+    }
    },
    {
     "name": "Abdomen Innards",
     "part": "abdomen-innards",
     "hp": null,
     "hpText": "main",
-    "armor": 4,
-    "durability": 100,
-    "exdr": 100,
+    "armor": 0,
+    "durability": 70,
+    "exdr": 50,
     "toMain": 100,
     "cap": false,
     "bleed": null,
@@ -3206,7 +3219,12 @@ export const enemyAnatomy = {
     "images": [
      "Dragonroach Abdominal Innards Front.png",
      "Dragonroach Abdominal Innards Side.png"
-    ]
+    ],
+    "game": {
+     "armor": 4,
+     "durability": 100,
+     "exdr": 100
+    }
    },
    {
     "name": "Abdomen Armor",
@@ -3230,7 +3248,7 @@ export const enemyAnatomy = {
     "part": "leg-armor",
     "hp": 1000,
     "armor": 4,
-    "durability": 0,
+    "durability": 100,
     "exdr": 50,
     "toMain": 100,
     "cap": false,
@@ -3239,7 +3257,10 @@ export const enemyAnatomy = {
     "images": [
      "Dragonroach Leg Armor Front.png",
      "Dragonroach Leg Armor Side.png"
-    ]
+    ],
+    "game": {
+     "durability": 0
+    }
    }
   ]
  },
@@ -3700,14 +3721,17 @@ export const enemyAnatomy = {
     "armor": 10,
     "durability": 0,
     "exdr": 100,
-    "toMain": 25,
+    "toMain": 0,
     "cap": true,
     "bleed": null,
     "fatal": "no",
     "images": [
      "Hive Lord Crown Top.png",
      "Hive Lord Crown Side.png"
-    ]
+    ],
+    "game": {
+     "toMain": 25
+    }
    },
    {
     "name": "Jaws",
@@ -3765,7 +3789,7 @@ export const enemyAnatomy = {
     "hp": 15000,
     "armor": 5,
     "durability": 0,
-    "exdr": 25,
+    "exdr": 0,
     "toMain": 10,
     "cap": true,
     "bleed": {
@@ -3776,7 +3800,10 @@ export const enemyAnatomy = {
     "images": [
      "Hive Lord Dorsal Plate Top.png",
      "Hive Lord Dorsal Plate Side.png"
-    ]
+    ],
+    "game": {
+     "exdr": 25
+    }
    },
    {
     "name": "Sterna Plate Armor",
@@ -3785,7 +3812,7 @@ export const enemyAnatomy = {
     "hp": 15000,
     "armor": 5,
     "durability": 0,
-    "exdr": 25,
+    "exdr": 0,
     "toMain": 10,
     "cap": true,
     "bleed": {
@@ -3795,7 +3822,10 @@ export const enemyAnatomy = {
     "fatal": "no",
     "images": [
      "Hive Lord Sterna Plates Side.png"
-    ]
+    ],
+    "game": {
+     "exdr": 25
+    }
    },
    {
     "name": "Lower Sterna Plate Armor",
@@ -6793,7 +6823,7 @@ export const enemyAnatomy = {
     "hp": 100,
     "armor": 0,
     "durability": 0,
-    "exdr": 100,
+    "exdr": 50,
     "toMain": 100,
     "cap": true,
     "bleed": null,
@@ -6801,7 +6831,10 @@ export const enemyAnatomy = {
     "images": [
      "Trooper Torso Front.png",
      "Trooper Torso Side.png"
-    ]
+    ],
+    "game": {
+     "exdr": 100
+    }
    },
    {
     "name": "Pilot: Arms",
@@ -8567,7 +8600,7 @@ export const enemyAnatomy = {
     "hp": 2200,
     "armor": 5,
     "durability": 100,
-    "exdr": 40,
+    "exdr": 0,
     "toMain": 30,
     "cap": true,
     "bleed": null,
@@ -8576,7 +8609,10 @@ export const enemyAnatomy = {
      "Factory Strider Front Top Armor Front.png",
      "Factory Strider Front Top Armor Side.png",
      "Factory Strider Front Top Armor Rear.png"
-    ]
+    ],
+    "game": {
+     "exdr": 40
+    }
    },
    {
     "name": "Front Engine Weakspot",

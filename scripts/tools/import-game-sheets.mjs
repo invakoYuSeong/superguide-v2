@@ -89,7 +89,7 @@ const SECTIONS = {
 const RECORDS = {
   'system.json': ['헬다이버_조작'],
   'stance.json': ['헬다이버_자세'],
-  'strike_measured.json': ['궤도_포격', '이글'],
+  'strike_measured.json': ['궤도_포격', '이글', '탄_추적'],
   'strike_sim.json': ['탄착_반경', '첫_착탄', '지속_효과'],
 };
 // Read and validate the complete selection before replacing any of the existing snapshots.

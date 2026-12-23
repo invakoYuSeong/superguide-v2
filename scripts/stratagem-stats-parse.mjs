@@ -18,11 +18,15 @@ export const value = text => {
 // Charged before every shot though the wiki lists no Chargeup trait: the Nova, 1.6 s (user request 2026-11-30).
 export const CHARGE_UP = ['nova'];
 // Game 8.0.0 (build 26926980): the Expendable Napalm's 140 -> 100 s (user decision 2026-12-09).
-export const GAME_COOLDOWNS = ['reinforce', 'sos', 'eagle-rearm', 'seaf-artillery', 'cargo-container', 'hive-breaker', 'super-earth-flag', 'upload-data', 'aquifer-drill', 'expendable-napalm'];
+// The five mission tools whose wiki page gives another cooldown (27.5, 0, 8, 0 and 0 s) take the sheet's 30, 30, 10, 20
+// and 120 s, and the Portable Comms Relay its call code (the wiki has left twice where the sheet has right twice; user
+// decision 2026-12-22).
+export const GAME_COOLDOWNS = ['reinforce', 'sos', 'eagle-rearm', 'seaf-artillery', 'cargo-container', 'hive-breaker', 'super-earth-flag', 'upload-data', 'aquifer-drill', 'expendable-napalm',
+  'seismic-probe', 'prospecting-drill', 'sssd-delivery', 'e711-drill', 'comms-relay'];
 const ARROWS = { up: '↑', down: '↓', left: '←', right: '→' };
-// The new mission pages disagree with the game sheet. Preserve the other stats
-// and avoid treating either value (including 0) as a confirmed cooldown.
-export const PENDING_COOLDOWNS = new Set(['seismic-probe', 'prospecting-drill', 'sssd-delivery', 'e711-drill', 'comms-relay']);
+// Stratagems whose cooldown is held back as unconfirmed while the wiki page and the game sheet disagree: the other
+// stats are kept and neither value (including 0) is shown. None since 2026-12-22.
+export const PENDING_COOLDOWNS = new Set();
 export function wikiInput(box) {
   const match = /\|\s*stratagem_code\s*=\s*\{\{Stratagem[_ ]code\|([a-z| ]+)\}\}/i.exec(box || '');
   const keys = match?.[1].split('|').map(a => ARROWS[a.trim().toLowerCase()]);

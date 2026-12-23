@@ -61,9 +61,10 @@ export function scorer(query) {
   // Latin letters it only adds noise ("500" would match "M-105").
   const anyOrder = chars.length > 1 && /[가-힣]/.test(q);
   // The whole keyword, its full initials ('ㅇㅎㅁ' for 워해머) or a start of two or more Korean syllables ('워해').
+  // One consonant names no keyword: 'ㄷ' alone is not 듄.
   const namesKeyword = word => {
     const n = normalize(word);
-    return n === q || (jamo ? initials(word) === q : multiHangul && n.startsWith(q));
+    return n === q || (jamo ? q.length > 1 && initials(word) === q : multiHangul && n.startsWith(q));
   };
   return ({ names, text = [], keywords = [] }) => {
     if (keywords.length && keywords.some(namesKeyword)) return KEYWORD;
@@ -108,6 +109,7 @@ export const COLLAB_KEYWORDS = {
   'castellans-creed': ['워해머', '워해머 40K', 'Warhammer', 'Warhammer 40,000'],
   'righteous-revenants': ['킬존', 'Killzone'],
   'obedient-democracy-support-troopers': ['헤일로', 'Halo', 'ODST'],
+  'desert-legionnaires': ['듄', 'Dune'],
 };
 export const collabKeywords = warbondId => COLLAB_KEYWORDS[warbondId] ?? [];
 

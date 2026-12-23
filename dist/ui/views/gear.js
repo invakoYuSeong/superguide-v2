@@ -8,6 +8,7 @@
 import { personalWeapons } from '../../data/personal-weapons.js';
 import { throwableStats } from '../../data/game-catalog.js';
 import { THROWS } from '../../core/reach.js';
+import { thrownReach } from '../../core/ballistics.js';
 import { personalProfiles } from '../../data/personal-profiles.js';
 import { weaponImages } from '../../data/weapon-images.js';
 import { attachmentParts, weaponAttachments } from '../../data/weapon-attachments.js';
@@ -21,6 +22,7 @@ import { html, raw, render, $, $$, icon, badge, external } from '../dom.js';
 import { blastFigure, blastCaption } from '../blast.js';
 import { ballisticsBlock } from '../ballistics-view.js';
 import { recoilSimBlock } from '../recoil-sim.js';
+import { compareSimsBlock } from '../compare-sims.js';
 import { modeIcon } from '../mode-icons.js';
 import { detailColumns, detailDisclosure, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, compareHead, compareDiffToggle, renderCompareTray, afterSheetClose, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { warbondChip } from '../warbond-chip.js';
@@ -200,6 +202,12 @@ function syncUrl() {
 
 function renderBrowse() {
   const items = visibleItems();
+  // A sort that cannot reorder this list (no item here has the value, or all share one) is greyed out: the throwables
+  // have no fire rate.
+  for (const option of $('#gear-sort', root).options) {
+    const sort = SORTS.find(item => item.id === option.value);
+    option.disabled = Boolean(sort?.value) && new Set(items.map(item => sort.value(item) ?? -1)).size < 2;
+  }
   for (const button of $$('[data-cat]', root)) button.setAttribute('aria-pressed', String(!state.q && button.dataset.cat === state.cat));
   const types = typesOf(state.cat);
   // Count each type, one-handed, and bug-hole chip in a single pass over the active group.
@@ -306,6 +314,9 @@ function detailRows(w) {
     L(`1발당 직격 ${num(missile.direct)} (AP ${missile.ap}) · 폭발 ${num(missile.splash)} (AP ${missile.splashAp})`,
       `Each deals ${num(missile.direct)} impact (AP ${missile.ap}) and ${num(missile.splash)} blast damage (AP ${missile.splashAp})`));
   else if (w.shrapnelCount) add(L('파편', 'Fragments'), num(w.shrapnelCount), L('개', ''), L('폭발 1회당 · 다 맞지는 않음', 'Per explosion · not all of them hit'));
+  // How far those fragments can land (core/ballistics.js thrownReach; user request 2026-12-23).
+  const fragmentReach = !missile && w.shrapnelCount ? thrownReach(w.variants?.find(v => v.id === 'shrapnel')?.record) : null;
+  if (fragmentReach) add(L('파편 최대 도달 거리', 'Farthest fragment reach'), L(`약 ${num(fragmentReach)}`, `About ${num(fragmentReach)}`), 'm', L('평지에서 터질 때 · 높은 곳에서 터지면 더 멀리', 'burst on level ground · farther from a burst higher up'));
   extra('damage');
   // A flame spray's wiki damage is its spray (above), so its burn is the Fire status instead.
   if (w.dot?.perSecond != null && kind !== 'spray') add(L(`${ELEMENTS[w.dot.element] || '지속'} 피해`, `${ELEMENTS[w.dot.element] || 'Over-time'} damage`), num(w.dot.perSecond), perSecond, w.dot.duration != null ? L(`${num(w.dot.duration)}초 동안`, `For ${num(w.dot.duration)}s`) : w.dot.element === 'gas' ? L('중독되어 있는 동안', 'While poisoned') : L('불이 붙어 있는 동안', 'While it burns'));
@@ -819,6 +830,7 @@ export function gearComparison(items) {
         ${textRow(L('특성', 'Traits'), w => chipRow(traitChips(w)).length ? html`<div class="chips">${chipRow(traitChips(w))}</div>` : '')}
       </tbody>
     </table></div>
+    ${compareSimsBlock(items.map(w => ({ name: T(displayName(w)), recoil: `gear/${w.id}` })))}
     <p class="faint" style="font-size:12.5px">${L('한 줄의 수치를 모두 같은 기준으로 비교할 수 있을 때만 가장 좋은 값을 노란색으로 표시합니다. 재장전과 흔들림은 낮은 쪽, 피해·관통·탄약·연사는 높은 쪽입니다.', 'Yellow marks the best value only when the values in a row are directly comparable: the lowest reload and sway, or the highest damage, penetration, ammo and fire rate.')}</p>
   </div>`;
 }

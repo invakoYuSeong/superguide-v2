@@ -194,7 +194,7 @@ export const demolitionProfiles = {
   ], { source: wiki('Module:Decodedata-Attacks/weapons_data.json'), note: '과충전 자폭은 제외합니다.' }),
 };
 
-// A stratagem the catalogue leaves out (hidden, the Buzzard) has no demolition result either. Its profile is set aside,
+// A stratagem the catalogue leaves out (hidden) has no demolition result either. Its profile is set aside,
 // not thrown away: nothing reads hiddenProfiles but the translation check, which keeps its English for the return.
 export const hiddenProfiles = { hidden: true };
 for (const id of Object.keys(demolitionProfiles)) if (!stratagems.some(item => item.id === id)) {

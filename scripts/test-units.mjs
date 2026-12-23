@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { stratagems, categories, apBands, apBandOf } from '../dist/core/catalog.js';
-import { search, stratagemFields, personalNames, initials, normalize } from '../dist/core/search.js';
+import { search, stratagemFields, personalNames, initials, normalize, collabKeywords } from '../dist/core/search.js';
 import { personalWeapons } from '../dist/data/personal-weapons.js';
 import { parseRoute, formatRoute } from '../dist/core/route.js';
 import { josa, countText, outcomeOf, reasonText, aimText, countsByStage } from '../dist/core/explain.js';
@@ -30,8 +30,8 @@ let checks = 0;
 const ok = (value, message) => { assert(value, message); checks++; };
 
 // --- Catalogue -------------------------------------------------------------------
-// 122 in the data, less the six hidden ones (the Buzzard strikes and their rearm, user request 2026-12-22).
-ok(stratagems.length === 116 && !stratagems.some(item => item.hidden || /buzzard/.test(item.id)) && !categories.some(cat => cat.id === 'buzzard'), 'catalogue keeps the 116 stratagems on show, none of the hidden ones');
+// All 122 in the data: none is hidden now (the Buzzard strikes and their rearm came back, user request 2026-12-23).
+ok(stratagems.length === 122 && !stratagems.some(item => item.hidden) && stratagems.filter(item => item.category === 'buzzard').length === 5 && stratagems.some(item => item.id === 'buzzard-rearm'), 'catalogue keeps all 122 stratagems, none of them hidden');
 ok(new Set(stratagems.map(item => item.id)).size === stratagems.length, 'stratagem ids are unique');
 for (const item of stratagems) {
   ok(categories.some(cat => cat.id === item.category), `${item.id}: category`);
@@ -208,6 +208,11 @@ ok(collabFind('ㅇㅎㅁ').join() === '머시너리 갑옷,위험물 전문가,�
 ok(collabFind('워해머').join() === '머시너리 갑옷' && collabFind('warhammer').join() === '머시너리 갑옷', 'collab name finds its items');
 ok(collabFind('해머').join() === '머시너리 갑옷', 'part of a collab name still finds it');
 ok(collabFind('위험물').length === 2 && collabFind('ㅇㅎ').length === 2, 'other queries match as before');
+// A one-syllable collab name (듄): the word and the English name list its items first, its single consonant does not.
+const duneItems = [{ name: '디에스컬레이터' }, { name: '크리스나이프', keywords: collabKeywords('desert-legionnaires') }];
+const duneFind = query => search(duneItems, query, item => ({ names: [item.name], keywords: item.keywords })).map(item => item.name);
+ok(duneFind('듄').join() === '크리스나이프' && duneFind('dune').join() === '크리스나이프', '듄 and Dune find the Desert Legionnaires items');
+ok(duneFind('ㄷ').join() === '디에스컬레이터', 'one consonant does not name a collab');
 
 // --- Routing -----------------------------------------------------------------------
 const route = parseRoute('#/enemy/charger?w=autocannon&m=aphet');

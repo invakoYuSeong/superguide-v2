@@ -410,6 +410,8 @@ main[aria-busy] { opacity: .5; transition: opacity .2s .15s; }
 .segmented button { border: 0; background: transparent; padding: 6px 12px; color: var(--text-2); font-weight: 650; font-size: 13.5px; display: inline-flex; align-items: center; gap: 7px; }
 .segmented button:hover { color: var(--text); background: var(--surface-2); }
 .segmented button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.segmented button:disabled { opacity: .45; cursor: not-allowed; }
+.segmented button:disabled:not([aria-pressed="true"]):hover { color: var(--text-2); background: transparent; }
 .button {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: var(--radius-sm);
   border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); font-weight: 650; font-size: 14px; text-decoration: none; white-space: nowrap;
@@ -807,6 +809,27 @@ html:has(dialog:modal), html:has(dialog:modal) body { overflow: hidden; }
 .strike-sim-compare[open] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .strike-sim-compare td { font-variant-numeric: tabular-nums; }
 .strike-sim-compare tr[aria-current="true"] { background: var(--accent-soft); }
+/* Simulations side by side in a comparison (compare-sims.js): each in its compact form, one play button for all. */
+.compare-sims { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.compare-sims-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.compare-sims-head h3 { margin: 0 auto 0 0; }
+.compare-sims-head output { min-width: 5.5em; font: 700 15px/1 var(--cond); color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.compare-sims-head output:empty { display: none; }
+.compare-sims-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px 12px; align-items: start; }
+.compare-sims-cell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; align-content: start; min-width: 0; }
+.compare-sims-cell h4 { margin: 0; font-size: 14.5px; }
+.compare-sims-cell > small { font-size: 12px; color: var(--text-3); }
+.compare-sims .caption { font-size: 12.5px; color: var(--text-3); }
+.strike-sim[data-compact] { gap: 8px; }
+.strike-sim[data-compact] :is(.strike-sim-ctl, .strike-sim-option, .strike-sim-cap, .strike-sim-compare) { display: none; }
+.strike-sim[data-compact] .strike-sim-field { height: 240px; }
+/* The numbers go under the map and the timeline, two across, so the maps line up along the row. */
+.strike-sim[data-compact] .detail-grid.strike-sim-stats { order: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.strike-sim[data-compact] .detail-grid.strike-sim-stats > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.strike-sim[data-compact] .strike-sim-stats dd { font-size: 17px; }
+.strike-sim[data-compact] .strike-sim-player { padding: 4px 8px; }
+.recoil-sim[data-compact] { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'view' 'notes'; }
+.recoil-sim[data-compact] :is(.recoil-sim-side, .recoil-sim-notes .caption + .caption) { display: none; }
 /* Blast placement simulation (blast-sim.js) in the enemy matchup: a top and a side view of the part shapes with the
    blast's circles, the totals and a table by part. */
 .blast-sim-block { container-type: inline-size; }
@@ -976,11 +999,16 @@ section.ballistic-block .ballistic > .compare-scroll { margin: 0 18px 18px; }
 .compare-head .compare-art img { max-width: 100%; max-height: 40px; }
 .compare-diff { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; font-size: 13.5px; color: var(--text-2); cursor: pointer; }
 .compare-table .chips { gap: 4px; }
+/* Side by side: the item columns share the width evenly, however long one item's text is (user request 2026-12-23). */
+.compare-table.side { table-layout: fixed; }
+.compare-table.side thead th:first-child { width: 120px; }
+.compare-table.side td { overflow-wrap: anywhere; }
+.compare-table.side .keys { flex-wrap: wrap; }
 /* Phones: two items fit side by side without scrolling; more scroll inside the table's box. */
 @media (max-width: 600px) {
   .compare-table.side { min-width: calc(84px + var(--cols, 3) * 114px); font-size: 13px; }
   .compare-table.side th, .compare-table.side td { padding: 8px 6px; }
-  .compare-table.side tbody th { width: 84px; white-space: normal; }
+  .compare-table.side tbody th, .compare-table.side thead th:first-child { width: 84px; white-space: normal; }
   .compare-table.side thead th { font-size: 13.5px; }
   .compare-head { min-width: 0; gap: 2px; }
   .compare-head-open { flex-direction: column; align-items: flex-start; gap: 4px; }

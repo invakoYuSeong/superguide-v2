@@ -1,4 +1,4 @@
-// Strike simulation on an orbital or Eagle stratagem's detail: a top-down map of where and when the shells or bombs
+// Strike simulation on an orbital, Eagle or Buzzard stratagem's detail: a top-down map of where and when the shells or bombs
 // land around the thrown stratagem, played back in time (after an hd2-modding prototype, user requests 2026-11-28).
 // Inputs: data/strike-sim.js (scripts/build-strike-sim.mjs), from the game data sheets and the game recordings of
 // the hd2-modding repository (db/source/game_sheets/strike_measured.json, strike_sim.json).
@@ -8,11 +8,16 @@
 //   the game value, x 0.85 with Atmospheric Monitoring; it lines up with the world axes, so it turns with the throw:
 //   a random angle each playback), a circle (measured radius) for the Gatling and Walking Barrage; the Walking
 //   Barrage moves each salvo away from the Helldiver; the Gatling fires one explosive round in four; the Airburst
-//   bursts in the air into 12 fragments each within about 40 m. A new random layout every time playback starts over.
+//   bursts in the air into 12 fragments each, which land where a recorded call's did, turned by a random angle (the
+//   recordings carry no throw direction). A new random layout every time playback starts over.
 // - Eagles: the measured drop layout turned to the throw (forward = from the Helldiver towards the stratagem); the
 //   strafing run starts at the stratagem and runs away from the Helldiver; the 500 kg lands about 5 m short and its
 //   main blast follows 0.8 s later; the Eagle crosses the throw at a right angle (Airstrike, Cluster, Napalm, Smoke,
 //   Gas) or comes from behind the Helldiver (500 kg, Strafing Run, Rockets).
+// - Buzzards (user request 2026-12-23): the bombs of one recorded call, a new one picked every time playback starts
+//   over, placed from the stratagem (forward = the throw) at the times recorded; the Buzzard comes from behind the
+//   Helldiver along the throw. The Mini-Nuke's main blast follows its landing as the 500 kg's does. Ship modules
+//   change nothing here (whether the Eagle modules apply is not known).
 // - Arrival: from the moment the stratagem lands and activates to the first impact. Orbitals: the call-in (activation
 //   delay, -1 s with the Targeting Software Upgrade) plus the shell's flight; Eagles: as recorded.
 // - Safe distance: how far back from the stratagem, on the side the Helldiver threw from, the knockdown radius stops
@@ -22,8 +27,11 @@
 //   Smoke deals no damage: no safe distance.
 // - Ship modules follow the list's choice (core/modules.js); the arsenal re-renders the detail when it changes.
 // The map draws no shell trajectories (the Super Destroyer's position changes between drops).
+// Compact form (data-compact, a side-by-side comparison: compare-sims.js): the numbers, the map and the timeline only,
+// no controls of its own; the comparison plays every one of its simulations on one clock (syncStrikeSims) and their
+// maps share the smallest scale among them, so their sizes compare.
 import { strikeSim } from '../data/strike-sim.js';
-import { orbitals, eagles } from '../data/data-offense.js';
+import { orbitals, eagles, buzzards } from '../data/data-offense.js';
 import { L, T } from '../core/i18n.js';
 import { raw } from './dom.js';
 import { modulesOn } from '../core/modules.js';
@@ -55,6 +63,10 @@ export const effBlast = (s, mod) => (s.blast && mod && s.dense ? s.blast.map(v =
 const per = s => (s.n - 1) * s.within + s.between; // one salvo's start to the next
 const isSmoke = s => s.smoke || s.kind === 'smoke';
 
+// How far the Airburst's recorded fragments (s.frags: per call, per shell, [x, y] m from the middle of the call's
+// impacts; game sheet strike_measured.json, user request 2026-12-23) landed from that middle, nearest first.
+export const fragDistances = s => s.frags.flat(2).map(([x, y]) => Math.hypot(x, y)).sort((a, b) => a - b);
+
 // Every impact: t (s after the stratagem lands), x (m, right of the throw line), y (m from the Helldiver along it),
 // r0 / r1 (inner / outer blast) and k: hit, air (a blast above or after), pt (fragment or bomblet), dud (no blast),
 // open (a Cluster bomb opening). dist = throw distance (m); seed = the random layout.
@@ -64,6 +76,8 @@ export function gen(s, { mod = true, dist = 45, seed = 7 } = {}) {
     const S = salvos(s, mod), P = per(s), t0 = (s.arrival ? mid(s.arrival) : 1) + (mod ? 0 : 1), bl = effBlast(s, mod) || [1, 3], R = effR(s, mod);
     const h = s.sq ? sqHalf(s, mod) : 0;
     if (s.sq) out.rot = r() * Math.PI / 2; // the square's angle to the throw (kept on the sorted array)
+    // The Airburst: one recorded call, turned by a random angle.
+    const air = s.airburst ? { call: s.frags[Math.floor(r() * s.frags.length)], turn: 2 * Math.PI * r() } : null;
     for (let k = 0; k < S; k++) {
       const cy = dist + (s.move ? s.move * P * k : 0);
       for (let j = 0; j < s.n; j++) {
@@ -74,19 +88,22 @@ export function gen(s, { mod = true, dist = 45, seed = 7 } = {}) {
         if (s.gatling && j % 4) { out.push({ t, x, y, r0: 0, r1: 0, k: 'dud' }); continue; }
         if (s.airburst) {
           out.push({ t, x, y, r0: 0, r1: 3, k: 'air' });
-          for (let f = 0; f < 12; f++) { const fr = 40 * Math.sqrt(r()), fa = 2 * Math.PI * r(); out.push({ t: t + 0.1 + 0.1 * r(), x: x + fr * Math.cos(fa), y: y + fr * Math.sin(fa), r0: s.sub ? s.sub[0] : 0, r1: s.sub ? s.sub[1] : 0, k: 'pt' }); }
+          const c = Math.cos(air.turn), sn = Math.sin(air.turn);
+          for (const [fx, fy] of air.call[k % air.call.length]) out.push({ t: t + 0.1 + 0.1 * r(), x: fx * c - fy * sn, y: cy + fx * sn + fy * c, r0: s.sub ? s.sub[0] : 0, r1: s.sub ? s.sub[1] : 0, k: 'pt' });
           continue;
         }
         out.push({ t, x, y, r0: bl[0], r1: bl[1], k: 'hit' });
       }
     }
   } else {
-    const t0 = mid(s.arrival), bl = s.blast, sh = s.shift || 0;
+    // A Buzzard: one recorded call, its times already counted from the stratagem's landing.
+    const drop = s.calls ? s.calls[Math.floor(r() * s.calls.length)] : s.hits;
+    const t0 = s.calls ? 0 : mid(s.arrival), bl = s.blast, sh = s.shift || 0;
     // Strafing: the first round on the stratagem, the run centred on the throw line.
     const o = s.kind === 'strafing' ? [0, [...s.hits].sort((p, q) => p[0] - q[0])[0][1], s.hits.reduce((a, h) => a + h[2], 0) / s.hits.length] : [0, 0, 0];
-    for (const h of s.hits) out.push({ t: t0 + h[0], x: -(h[2] - o[2]), y: dist + h[1] - o[1] + sh, r0: bl ? bl[0] : s.sub ? s.sub[0] : 0, r1: bl ? bl[1] : s.sub ? s.sub[1] : 0, k: bl ? 'hit' : 'pt' });
-    if (s.late) for (const h of s.hits) out.push({ t: t0 + h[0] + s.late.delay, x: -(h[2] - o[2]), y: dist + h[1] - o[1] + sh, r0: s.late.blast[0], r1: s.late.blast[1], k: 'air' });
-    for (const h of s.open) out.push({ t: t0 + h[0], x: -h[2], y: dist + h[1] + sh, k: 'open' });
+    for (const h of drop) out.push({ t: t0 + h[0], x: -(h[2] - o[2]), y: dist + h[1] - o[1] + sh, r0: bl ? bl[0] : s.sub ? s.sub[0] : 0, r1: bl ? bl[1] : s.sub ? s.sub[1] : 0, k: bl ? 'hit' : 'pt' });
+    if (s.late) for (const h of drop) out.push({ t: t0 + h[0] + s.late.delay, x: -(h[2] - o[2]), y: dist + h[1] - o[1] + sh, r0: s.late.blast[0], r1: s.late.blast[1], k: 'air' });
+    for (const h of s.open ?? []) out.push({ t: t0 + h[0], x: -h[2], y: dist + h[1] + sh, k: 'open' });
   }
   return out.sort((a, b) => a.t - b.t);
 }
@@ -97,7 +114,7 @@ export function stats(s, ev, mod = true) {
   const opens = ev.filter(e => e.k === 'open').length;
   let n = hits.length, lab = s.type === 'orbital' ? L('포탄 수', 'Shells') : s.kind === 'strafing' ? L('탄환 수', 'Rounds') : s.kind === 'rockets' ? L('로켓 수', 'Rockets') : L('폭탄 수', 'Bombs');
   if (s.airburst) { n = salvos(s, mod) * s.n; lab = L(`포탄 수(파편 ${n * 12})`, `Shells (${n * 12} fragments)`); }
-  if (s.kind === '500kg') n = s.hits.length;
+  if (s.late) n = hits.filter(e => e.k === 'hit').length; // a landing and its main blast are one bomb
   if (s.kind === 'cluster') { const b = !mod && s.xxl ? opens - 1 : opens; lab = L(`자탄 수(모탄 ${b})`, `Bomblets (${b} bombs)`); }
   if (!mod && s.xxl) n -= s.kind === 'cluster' ? 8 : 1;
   return { n, lab, t1, dur: t2 - t1 };
@@ -110,7 +127,7 @@ export function safety(s, ev, { mod = true, dist = 45 } = {}) {
   const bl = effBlast(s, mod) || [0, 0];
   const haz = round1((s.stag || (s.late ? s.late.blast[1] : s.sub ? s.sub[1] : bl[1])) * (mod && s.dense ? 1.1 : 1));
   let real;
-  if (s.type === 'orbital' && !s.rail) real = (s.reach ? s.reach + effR(s, mod) - (s.rm || s.r) : effR(s, mod) + (s.airburst ? 40 : 0)) + haz;
+  if (s.type === 'orbital' && !s.rail) real = (s.reach ? s.reach + effR(s, mod) - (s.rm || s.r) : s.airburst ? Math.ceil(fragDistances(s).at(-1)) : effR(s, mod)) + haz;
   else real = Math.max(haz, ...ev.filter(v => v.k !== 'open').map(v => (Math.abs(v.x) < haz ? -(v.y - dist) + Math.sqrt(haz * haz - v.x * v.x) : 0)));
   return { haz, real, hud: Math.round(real + CAM) };
 }
@@ -136,6 +153,19 @@ const LINGER = {
   'orbital-smoke': () => L('연막이 30초 동안 남음(반경 12m)', 'smoke lingers for 30 s (radius 12 m)'),
   'eagle-smoke': () => L('폭탄마다 연막이 30초 동안 남음(반경 12m)', 'each bomb leaves smoke for 30 s (radius 12 m)'),
 };
+// A Buzzard's layout in words, its numbers from the recorded calls (past = beyond the stratagem along the throw).
+function buzzardNote(s) {
+  const range = list => { const a = Math.round(Math.min(...list)), b = Math.round(Math.max(...list)); return a === b ? `${a}` : `${a}~${b}`; };
+  if (s.calls.every(call => call.length === 1)) {
+    const off = Math.round(Math.max(...s.calls.flat().map(h => Math.hypot(h[1], h[2]))));
+    return L(`폭탄 1개가 스트라타젬 위치에서 약 ${off}m 안에 떨어짐. 땅에 박힐 때 작은 폭발(중심 ${s.blast[0]}m, 외곽 ${s.blast[1]}m)이 나고, ${s.late.delay}초 뒤 같은 자리에서 본 폭발이 일어남.`,
+      `One bomb, landing within about ${off} m of the stratagem. A small blast as it hits the ground (inner ${s.blast[0]} m, outer ${s.blast[1]} m), then the main blast at the same spot ${s.late.delay} s later.`);
+  }
+  const count = range(s.calls.map(call => call.length)), near = range(s.calls.map(call => Math.min(...call.map(h => h[1])))), far = range(s.calls.map(call => Math.max(...call.map(h => h[1]))));
+  const side = Math.round(Math.max(...s.calls.flat().map(h => Math.abs(h[2])))), time = (Math.max(...s.calls.map(call => call.at(-1)[0] - call[0][0]))).toFixed(1);
+  return L(`폭탄 <b>${count}개</b>가 스트라타젬 위치를 약 ${near}m 지난 곳부터 약 ${far}m 지난 곳까지 던진 방향으로 길게 떨어지고, 좌우로는 약 ${side}m 안에 흩어짐. 첫 폭탄에서 마지막 폭탄까지 약 ${time}초. 배치는 호출마다 다름(그림은 그중 한 번).`,
+    `<b>${count}</b> bombs land in a long run along the throw, from about ${near} m to about ${far} m past the stratagem and within about ${side} m to either side. About ${time} s from the first bomb to the last. The layout changes with every call (one call shown).`);
+}
 function caption(id, s, mod) {
   const b = [], bl = effBlast(s, mod), m = v => `${v}m`;
   if (s.rail) {
@@ -160,7 +190,11 @@ function caption(id, s, mod) {
       b.push(L(`포탄 ${tot}발 중 4발마다 1발(<b>${ex}발</b>)은 폭발탄으로, 맞은 자리에서 한 번 더 폭발함(중심 ${m(bl[0])}, 외곽 ${m(bl[1])}). 나머지 <b>${tot - ex}발</b>은 폭발 없이 맞은 대상에만 피해를 줌(지도의 작은 회색 점).`,
         `One in four of the ${tot} rounds (<b>${ex}</b>) is explosive and bursts where it lands (inner ${m(bl[0])}, outer ${m(bl[1])}). The other <b>${tot - ex}</b> do not explode and hurt only what they hit (small grey dots on the map).`));
     }
-    if (s.airburst) b.push(L('포탄은 공중에서 터지고, 포탄마다 파편 12개가 반경 약 40m 안 무작위 위치에 떨어짐.', 'Shells burst in the air, each scattering 12 fragments at random within about 40 m.'));
+    if (s.airburst) {
+      const far = fragDistances(s), at = share => Math.round(far[Math.floor(far.length * share)]);
+      b.push(L(`포탄은 공중에서 터지고, 포탄마다 파편 12개가 흩어져 떨어짐. 파편의 절반은 스트라타젬에서 약 ${at(0.5)}m 안, 90%는 약 ${at(0.9)}m 안에 떨어지고 가장 먼 것은 약 ${Math.ceil(far.at(-1))}m.`,
+        `Shells burst in the air, each scattering 12 fragments. Half of them land within about ${at(0.5)} m of the stratagem, 90% within about ${at(0.9)} m, and the farthest about ${Math.ceil(far.at(-1))} m out.`));
+    }
     const ring = s.sub ? L(` 번쩍이는 원은 파편 폭발 반경 중심 ${m(s.sub[0])}, 외곽 ${m(s.sub[1])}.`, ` Flashing circles: fragment blast, inner ${m(s.sub[0])}, outer ${m(s.sub[1])}.`)
       : bl ? L(` 번쩍이는 원은 폭발 반경 중심 ${m(bl[0])}, 외곽 ${m(bl[1])}.`, ` Flashing circles: blast radius, inner ${m(bl[0])}, outer ${m(bl[1])}.`) : '';
     b.push(`<br><span class="faint">${s.sq ? L('점선 사각형은 탄착 범위.', 'The dashed square is the spread area.') : L('점선 큰 원은 탄착 반경.', 'The large dashed circle is the spread radius.')}${ring}</span>`);
@@ -173,7 +207,7 @@ function caption(id, s, mod) {
         'One bomb, landing about 5 m short of the stratagem towards the Helldiver. A small blast as it hits the ground (inner 1 m, outer 3 m), then the main blast at the same spot 0.8 s later.'),
       rockets: () => L('로켓 6발, 2발씩 0.15초 간격으로 3번.', 'Six rockets, two at a time, three times 0.15 s apart.'),
     };
-    b.push((notes[s.kind] ?? (() => L('매번 같은 배치(호출마다 1~2m 안에서 같음).', 'The same layout every time (within 1~2 m between calls).')))());
+    b.push((s.calls ? () => buzzardNote(s) : notes[s.kind] ?? (() => L('매번 같은 배치(호출마다 1~2m 안에서 같음).', 'The same layout every time (within 1~2 m between calls).')))());
     const ring = s.late ? L(`번쩍이는 원은 본 폭발 반경 중심 ${m(s.late.blast[0])}, 외곽 ${m(s.late.blast[1])}.`, `Flashing circle: main blast, inner ${m(s.late.blast[0])}, outer ${m(s.late.blast[1])}.`)
       : bl ? L(`번쩍이는 원은 폭발 반경 중심 ${m(bl[0])}, 외곽 ${m(bl[1])}.`, `Flashing circles: blast radius, inner ${m(bl[0])}, outer ${m(bl[1])}.`)
         : s.sub ? L(`번쩍이는 원은 자탄 폭발 반경 중심 ${m(s.sub[0])}, 외곽 ${m(s.sub[1])}.`, `Flashing circles: bomblet blast, inner ${m(s.sub[0])}, outer ${m(s.sub[1])}.`)
@@ -197,7 +231,7 @@ function safetyText(s, sf) {
   let parts;
   if (s.type === 'orbital' && !s.rail) {
     const base = Math.round(sf.real - sf.haz);
-    const what = s.sq ? L('정사각형 중심에서 모서리', 'square centre to corner') : s.reach ? L('가장 멀리 떨어지는 포탄', 'farthest shell') : s.airburst ? L('탄착 반경과 파편', 'spread radius and fragments') : L('탄착 반경', 'spread radius');
+    const what = s.sq ? L('정사각형 중심에서 모서리', 'square centre to corner') : s.reach ? L('가장 멀리 떨어지는 포탄', 'farthest shell') : s.airburst ? L('가장 멀리 떨어지는 파편', 'farthest fragment') : L('탄착 반경', 'spread radius');
     parts = L(`${what} ${base}m + ${knock} ${sf.haz}m`, `${what} ${base} m + ${knock} ${sf.haz} m`);
   } else {
     parts = L(`헬다이버 쪽으로 가장 멀리 미치는 ${s.stag ? '충격파' : '폭발'} ${Math.round(sf.real)}m`, `${s.stag ? 'knockdown' : 'blast'} reaching ${Math.round(sf.real)} m towards the Helldiver`);
@@ -206,11 +240,11 @@ function safetyText(s, sf) {
   return L(`${safeLabel()} <b>${sf.hud}m</b> = ${parts} + 카메라와 캐릭터 사이 ${CAM}m.${ems}`, `${safeLabel()} <b>${sf.hud} m</b> = ${parts} + ${CAM} m between the camera and the character.${ems}`);
 }
 
-// 'At a glance': every simulated orbital and Eagle in one table under a toggle with the same arrow as 'Changes under
+// 'At a glance': every simulated orbital, Eagle and Buzzard in one table under a toggle with the same arrow as 'Changes under
 // planet conditions and ship modules' (.planet-effects, user requests 2026-11-28), with the
 // same ship module choice and a 45 m throw; a row opens that stratagem.
 export function compareRows(mod = true) {
-  return [...orbitals, ...eagles].filter(item => strikeSim[item.id]).map(item => {
+  return [...orbitals, ...eagles, ...buzzards].filter(item => strikeSim[item.id]).map(item => {
     const s = strikeSim[item.id], ev = gen(s, { mod, dist: 45, seed: 7 }), st = stats(s, ev, mod), sf = safety(s, ev, { mod, dist: 45 });
     return { id: item.id, name: T(item.name), type: s.type, n: st.n, arrival: arrivalText(s, mod), dur: st.dur > 0.05 ? st.dur.toFixed(1) : '-',
       r: s.type === 'orbital' && !s.rail ? (s.sq ? spreadText(s, mod).replace('m', '') : L(`반경 ${effR(s, mod)}`, `radius ${effR(s, mod)}`)) : '-', safe: sf.hud ?? '-' };
@@ -236,11 +270,12 @@ class StrikeSim extends Base {
     if (!this.s || this.built) return;
     this.built = true;
     this.mod = modulesOn();
+    this.compact = this.hasAttribute('data-compact');
     this.dist = 45; this.seed = 7; this.T = 0; this.playing = false;
     this.mark = `ss${++uid}`;
-    const s = this.s, eagle = s.type === 'eagle';
-    // One bomb (the 500kg) has no width or depth to show (user request 2026-11-30).
-    const spread = !eagle || s.hits.length > 1;
+    const s = this.s, eagle = s.type !== 'orbital'; // an Eagle or a Buzzard: a drop layout, not a spread area
+    // One bomb (the 500kg, the Mini-Nuke) has no width or depth to show (user request 2026-11-30).
+    const spread = !eagle || (s.calls ? s.calls[0] : s.hits).length > 1;
     // The numbers as a table like the key stats (.detail-grid, user request 2026-11-28).
     this.innerHTML = `<dl class="detail-grid strike-sim-stats">
         <div><dt data-f="nl"></dt><dd data-f="n"></dd></div>
@@ -305,6 +340,7 @@ class StrikeSim extends Base {
       location.hash = `#/arsenal/${id}${params.size ? `?${params}` : ''}`;
     });
     // Opening the 'Strike simulation' toggle starts playback at once (user request 2026-11-30); closing it stops.
+    if (this.compact) { syncStrikeSims(this.group()); return; }
     const box = this.closest('details');
     box?.addEventListener('toggle', () => { if (box.open && !this.playing) this.toggle(); else if (!box.open) this.stop(); });
     if (focusNext) { focusNext = false; this.reveal(); }
@@ -324,18 +360,26 @@ class StrikeSim extends Base {
 
   q(name) { return this.querySelector(`[data-f="${name}"]`); }
 
+  // The simulations it shares a clock and a map scale with: those of its comparison, or itself alone.
+  group() {
+    const box = this.compact ? this.closest('[data-compare-sims]') : null;
+    return box ? [...box.querySelectorAll('strike-sim')].filter(sim => sim.built && sim.ev) : [this];
+  }
+
   select(keepT) {
     const s = this.s, mod = this.mod;
     this.ev = gen(s, { mod, dist: this.dist, seed: this.seed });
     const st = stats(s, this.ev, mod);
-    this.tEnd = Math.ceil(this.ev.at(-1).t + 1.5);
+    this.tEnd = this.ownEnd = Math.ceil(this.ev.at(-1).t + 1.5);
     this.tS = Math.max(0, Math.round((st.t1 - 1) * 10) / 10); // playback starts 1 s before the first impact
     this.range.min = this.tS; this.range.max = this.tEnd;
     this.q('n').textContent = st.n; this.q('nl').textContent = st.lab;
     this.q('arrival').textContent = arrivalText(s, mod);
-    if (s.type === 'eagle') {
-      if (s.hits.length > 1) {
-        const span = i => `${Math.round(Math.max(...s.hits.map(h => h[i])) - Math.min(...s.hits.map(h => h[i])))}m`;
+    if (s.type !== 'orbital') {
+      // A Buzzard: the call now on the map.
+      const drop = s.calls ? this.ev.filter(e => e.k === 'hit').map(e => [e.t, e.y, e.x]) : s.hits;
+      if (drop.length > 1) {
+        const span = i => `${Math.round(Math.max(...drop.map(h => h[i])) - Math.min(...drop.map(h => h[i])))}m`;
         this.q('r').textContent = span(2); this.q('depth').textContent = span(1);
       }
     } else this.q('r').textContent = s.rail ? '-' : spreadText(s, mod);
@@ -349,7 +393,7 @@ class StrikeSim extends Base {
   // Map frame: every impact with its outer blast and the spread circles fit, centred on the throw line.
   layout() {
     const W = this.map.clientWidth, H = this.map.clientHeight, s = this.s, mod = this.mod, d = this.dist;
-    if (!W || !H) { this.geo = null; return; }
+    if (!W || !H) { this.geo = this.fit = null; return; }
     const c = [[0, 0, 0], [0, d, 0]];
     for (const v of this.ev) if (v.k !== 'open' || Math.abs(v.x) < 90) c.push([v.x, v.y, v.r1 || 0]);
     if (s.type === 'orbital') for (let i = 0; i < (s.move ? salvos(s, mod) : 1); i++) c.push([0, d + (s.move ? s.move * per(s) * i : 0), effR(s, mod)]);
@@ -360,14 +404,23 @@ class StrikeSim extends Base {
     let k = fit();
     // Walking Barrage: room for its arrow and label beside the spread circles.
     if (s.move) for (let i = 0; i < 4; i++) { const need = effR(s, mod) + (effBlast(s, mod) || [0, 0])[1] + 76 / k; if (half >= need) break; half = need; k = fit(); }
-    const cy = (y0 + y1) / 2;
-    this.geo = { W, H, k, X: x => W / 2 + x * k, Y: y => H / 2 - (y - cy) * k };
+    this.fit = { W, H, k, cy: (y0 + y1) / 2 };
+    // Alone, its own scale; in a comparison every map takes the smallest one, and the others are drawn again.
+    const group = this.group(), scale = Math.min(...group.map(sim => sim.fit?.k ?? Infinity));
+    for (const sim of group) {
+      if (!sim.fit) continue;
+      const f = sim.fit;
+      sim.geo = { W: f.W, H: f.H, k: scale, X: x => f.W / 2 + x * scale, Y: y => f.H / 2 - (y - f.cy) * scale };
+      if (sim !== this && sim.range) sim.draw();
+    }
   }
 
   draw() {
     if (!this.geo) return;
     const { W, H, k, X, Y } = this.geo, s = this.s, mod = this.mod, d = this.dist, T = this.T;
-    const col = s.type === 'orbital' ? 'var(--c-orbital)' : 'var(--c-eagle)';
+    // One red (the orbitals') for every simulation's blasts, impacts and timeline, Eagles and Buzzards too (user request
+    // 2026-12-23).
+    const col = 'var(--c-orbital)';
     let g = '';
     const step = k * 10 < 12 ? 50 : 10;
     for (let v = -500; v <= 500; v += step) {
@@ -388,8 +441,9 @@ class StrikeSim extends Base {
       const y2 = d + s.move * per(s) * (salvos(s, mod) - 1), ax = X(effR(s, mod) + (effBlast(s, mod) || [0, 0])[1]) + 8;
       g += arrow(ax, Y(d), ax, Y(y2), L('진행 방향', 'Advance'), ax + 8, (Y(d) + Y(y2)) / 2 + 4);
     }
-    // Eagle heading: across the throw (left to right) or from behind the Helldiver.
-    if (s.type === 'eagle') g += s.side ? arrow(8, Y(d) - 22, 44, Y(d) - 22, L('이글 방향', 'Eagle heading'), 8, Y(d) - 30) : arrow(X(0) - 16, Y(0) - 6, X(0) - 16, Y(0) - 46, L('이글 방향', 'Eagle heading'), X(0) - 22, Y(0) - 22, 'end');
+    // Eagle heading: across the throw (left to right) or from behind the Helldiver; a Buzzard always from behind.
+    const heading = s.type === 'buzzard' ? L('버저드 방향', 'Buzzard heading') : L('이글 방향', 'Eagle heading');
+    if (s.type !== 'orbital') g += s.side ? arrow(8, Y(d) - 22, 44, Y(d) - 22, heading, 8, Y(d) - 30) : arrow(X(0) - 16, Y(0) - 6, X(0) - 16, Y(0) - 46, heading, X(0) - 22, Y(0) - 22, 'end');
     for (const e of this.ev) {
       if (e.t > T) continue;
       const age = T - e.t, x = X(e.x), y = Y(e.y);
@@ -449,7 +503,16 @@ if (globalThis.customElements && !customElements.get('strike-sim')) customElemen
 
 export const hasStrikeSim = id => !!strikeSim[id];
 
-// The simulation for an orbital or Eagle stratagem as a disclosure of its own after the blast radius, closed at first
+// One clock for the simulations of a comparison (compare-sims.js): from the stratagems' landing to the last one's end.
+// restart: a new random layout for each and back to the start; else every map shows its end. Returns the end (s).
+export function syncStrikeSims(sims, restart = false) {
+  if (restart) for (const sim of sims) { sim.seed++; sim.select(); }
+  const end = Math.max(...sims.map(sim => sim.ownEnd));
+  for (const sim of sims) { sim.tS = 0; sim.tEnd = end; sim.range.min = 0; sim.range.max = end; sim.setTime(restart ? 0 : end); }
+  return end;
+}
+
+// The simulation for an orbital, Eagle or Buzzard stratagem as a disclosure of its own after the blast radius, closed at first
 // on the panel; on full screen an open section like the others. '' when the stratagem has no inputs.
 export function strikeSimBlock(id, expanded = false) {
   if (!hasStrikeSim(id)) return '';

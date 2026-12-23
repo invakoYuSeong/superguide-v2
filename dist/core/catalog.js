@@ -15,8 +15,8 @@ export const isCarried = item => item?.category === 'support' || item?.category 
 const wiki = title => `https://helldivers.wiki.gg/wiki/${title.replaceAll(' ', '_')}`;
 const groups = { support, orbital: orbitals, eagle: eagles, buzzard: buzzards, defense, backpack: backpacks, vehicle: vehicles, mission: missions };
 
-// hidden: in the game's data but not usable in the game yet (the Buzzard, user request 2026-12-22). Left out here, so
-// no screen, search or calculation knows of them.
+// hidden: in the game's data but not usable in the game yet (the Buzzard stratagems for a day, back 2026-12-23; none
+// now). Left out here, so no screen, search or calculation knows of them.
 export const stratagems = Object.entries(groups).flatMap(([category, items]) => items.filter(item => !item.hidden).map(item => ({
   category: item.belt ? 'belt' : category,
   direct: null, splash: null, ap: null, range: null, radius: null,
