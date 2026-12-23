@@ -8,7 +8,7 @@
 //   the game value, x 0.85 with Atmospheric Monitoring; it lines up with the world axes, so it turns with the throw:
 //   a random angle each playback), a circle (measured radius) for the Gatling and Walking Barrage; the Walking
 //   Barrage moves each salvo away from the Helldiver; the Gatling fires one explosive round in four; the Airburst
-//   bursts in the air into 12 fragments each within about 40 m. A new random layout every time playback starts over.
+//   bursts in the air into 12 fragments each within about 24 m (AIRBURST_SCATTER). A new random layout every time playback starts over.
 // - Eagles: the measured drop layout turned to the throw (forward = from the Helldiver towards the stratagem); the
 //   strafing run starts at the stratagem and runs away from the Helldiver; the 500 kg lands about 5 m short and its
 //   main blast follows 0.8 s later; the Eagle crosses the throw at a right angle (Airstrike, Cluster, Napalm, Smoke,
@@ -55,6 +55,10 @@ export const effBlast = (s, mod) => (s.blast && mod && s.dense ? s.blast.map(v =
 const per = s => (s.n - 1) * s.within + s.between; // one salvo's start to the next
 const isSmoke = s => s.smoke || s.kind === 'smoke';
 
+// How far an Airburst shell's fragments land from it: the farthest impact from the middle of a call's impacts over the
+// five recorded calls, 17.9 to 23.6 m (game sheet strike_measured.json RRR; user decision 2026-12-23, 40 m before).
+export const AIRBURST_SCATTER = 24;
+
 // Every impact: t (s after the stratagem lands), x (m, right of the throw line), y (m from the Helldiver along it),
 // r0 / r1 (inner / outer blast) and k: hit, air (a blast above or after), pt (fragment or bomblet), dud (no blast),
 // open (a Cluster bomb opening). dist = throw distance (m); seed = the random layout.
@@ -74,7 +78,7 @@ export function gen(s, { mod = true, dist = 45, seed = 7 } = {}) {
         if (s.gatling && j % 4) { out.push({ t, x, y, r0: 0, r1: 0, k: 'dud' }); continue; }
         if (s.airburst) {
           out.push({ t, x, y, r0: 0, r1: 3, k: 'air' });
-          for (let f = 0; f < 12; f++) { const fr = 40 * Math.sqrt(r()), fa = 2 * Math.PI * r(); out.push({ t: t + 0.1 + 0.1 * r(), x: x + fr * Math.cos(fa), y: y + fr * Math.sin(fa), r0: s.sub ? s.sub[0] : 0, r1: s.sub ? s.sub[1] : 0, k: 'pt' }); }
+          for (let f = 0; f < 12; f++) { const fr = AIRBURST_SCATTER * Math.sqrt(r()), fa = 2 * Math.PI * r(); out.push({ t: t + 0.1 + 0.1 * r(), x: x + fr * Math.cos(fa), y: y + fr * Math.sin(fa), r0: s.sub ? s.sub[0] : 0, r1: s.sub ? s.sub[1] : 0, k: 'pt' }); }
           continue;
         }
         out.push({ t, x, y, r0: bl[0], r1: bl[1], k: 'hit' });
@@ -110,7 +114,7 @@ export function safety(s, ev, { mod = true, dist = 45 } = {}) {
   const bl = effBlast(s, mod) || [0, 0];
   const haz = round1((s.stag || (s.late ? s.late.blast[1] : s.sub ? s.sub[1] : bl[1])) * (mod && s.dense ? 1.1 : 1));
   let real;
-  if (s.type === 'orbital' && !s.rail) real = (s.reach ? s.reach + effR(s, mod) - (s.rm || s.r) : effR(s, mod) + (s.airburst ? 40 : 0)) + haz;
+  if (s.type === 'orbital' && !s.rail) real = (s.reach ? s.reach + effR(s, mod) - (s.rm || s.r) : effR(s, mod) + (s.airburst ? AIRBURST_SCATTER : 0)) + haz;
   else real = Math.max(haz, ...ev.filter(v => v.k !== 'open').map(v => (Math.abs(v.x) < haz ? -(v.y - dist) + Math.sqrt(haz * haz - v.x * v.x) : 0)));
   return { haz, real, hud: Math.round(real + CAM) };
 }
@@ -160,7 +164,7 @@ function caption(id, s, mod) {
       b.push(L(`포탄 ${tot}발 중 4발마다 1발(<b>${ex}발</b>)은 폭발탄으로, 맞은 자리에서 한 번 더 폭발함(중심 ${m(bl[0])}, 외곽 ${m(bl[1])}). 나머지 <b>${tot - ex}발</b>은 폭발 없이 맞은 대상에만 피해를 줌(지도의 작은 회색 점).`,
         `One in four of the ${tot} rounds (<b>${ex}</b>) is explosive and bursts where it lands (inner ${m(bl[0])}, outer ${m(bl[1])}). The other <b>${tot - ex}</b> do not explode and hurt only what they hit (small grey dots on the map).`));
     }
-    if (s.airburst) b.push(L('포탄은 공중에서 터지고, 포탄마다 파편 12개가 반경 약 40m 안 무작위 위치에 떨어짐.', 'Shells burst in the air, each scattering 12 fragments at random within about 40 m.'));
+    if (s.airburst) b.push(L(`포탄은 공중에서 터지고, 포탄마다 파편 12개가 반경 약 ${AIRBURST_SCATTER}m 안 무작위 위치에 떨어짐.`, `Shells burst in the air, each scattering 12 fragments at random within about ${AIRBURST_SCATTER} m.`));
     const ring = s.sub ? L(` 번쩍이는 원은 파편 폭발 반경 중심 ${m(s.sub[0])}, 외곽 ${m(s.sub[1])}.`, ` Flashing circles: fragment blast, inner ${m(s.sub[0])}, outer ${m(s.sub[1])}.`)
       : bl ? L(` 번쩍이는 원은 폭발 반경 중심 ${m(bl[0])}, 외곽 ${m(bl[1])}.`, ` Flashing circles: blast radius, inner ${m(bl[0])}, outer ${m(bl[1])}.`) : '';
     b.push(`<br><span class="faint">${s.sq ? L('점선 사각형은 탄착 범위.', 'The dashed square is the spread area.') : L('점선 큰 원은 탄착 반경.', 'The large dashed circle is the spread radius.')}${ring}</span>`);

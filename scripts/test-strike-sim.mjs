@@ -49,6 +49,16 @@ for (const mod of [true, false]) {
   const rows = compareRows(mod);
   ok(rows.length === Object.keys(strikeSim).length && rows.every(r => r.name && strikeSim[r.id]), 'At a glance: a row per simulated stratagem with its name');
 }
+// The recorded impact spread (strike_measured.json: the farthest impact from the middle of each call's impacts) is what
+// the Airburst's fragments scatter within and what the two key stats cells show (user decision 2026-12-23).
+const measured = JSON.parse(await readFile(new URL('../db/source/game_sheets/strike_measured.json', import.meta.url), 'utf8'));
+const airFar = measured.궤도_포격.RRR.호출.map(call => call.중심_최대_거리_m);
+const clusterFar = measured.이글.URDDR.호출.map(call => Math.max(...call.착탄.map(hit => Math.hypot(hit[1], hit[2]))));
+const spreadText = far => `약 ${Math.round(Math.min(...far))}~${Math.round(Math.max(...far))}`;
+const spreadCell = id => [...orbitals, ...eagles].find(item => item.id === id).extraStats.find(cell => cell.label === '착탄 범위').value;
+const { AIRBURST_SCATTER } = await import('../dist/ui/strike-sim.js');
+ok(AIRBURST_SCATTER === Math.ceil(Math.max(...airFar)), `Airburst fragments scatter within the farthest recorded impact (${Math.max(...airFar)} m)`);
+ok(spreadCell('orbital-airburst') === spreadText(airFar) && spreadCell('eagle-cluster') === spreadText(clusterFar), `impact spread cells follow the recorded calls (${spreadText(airFar)}, ${spreadText(clusterFar)})`);
 const k500 = strikeSim['eagle-500kg'];
 if (k500) ok(gen(k500, { dist: 45 }).filter(e => e.k === 'hit').every(e => e.y < 45), 'eagle-500kg lands short towards the Helldiver');
 console.log(`PASS strike-sim: ${checks} checks (${Object.keys(strikeSim).length} stratagems; module on and off).`);

@@ -812,4 +812,10 @@ export default {
   "파편 최대 도달 거리": "Farthest fragment reach",
   "자탄 최대 도달 거리": "Farthest bomblet reach",
   "평지에서 터질 때 · 높은 곳에서 터지면 더 멀리": "burst on level ground · farther from a burst higher up",
+  "착탄 범위": "Impact spread",
+  "약 18~24": "About 18-24",
+  "약 42~53": "About 42-53",
+  "폭탄 1개당": "Per bomb",
+  "한 번 호출했을 때 착탄 중심에서 가장 먼 파편까지": "Per call-in, from the middle of the impacts to the farthest fragment",
+  "한 번 호출했을 때 착탄 중심에서 가장 먼 자탄까지": "Per call-in, from the middle of the impacts to the farthest bomblet",
 };
