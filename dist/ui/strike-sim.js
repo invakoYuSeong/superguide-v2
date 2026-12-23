@@ -153,10 +153,10 @@ const LINGER = {
 // A Buzzard's layout in words, its numbers from the recorded calls (past = beyond the stratagem along the throw).
 function buzzardNote(s) {
   const range = list => { const a = Math.round(Math.min(...list)), b = Math.round(Math.max(...list)); return a === b ? `${a}` : `${a}~${b}`; };
-  const ahead = s.calls.flat().map(h => h[1]);
   if (s.calls.every(call => call.length === 1)) {
-    return L(`폭탄 1개가 스트라타젬 위치를 약 ${range(ahead)}m 지난 곳에 떨어짐. 땅에 박힐 때 작은 폭발(중심 ${s.blast[0]}m, 외곽 ${s.blast[1]}m)이 나고, ${s.late.delay}초 뒤 같은 자리에서 본 폭발이 일어남.`,
-      `One bomb, landing about ${range(ahead)} m past the stratagem. A small blast as it hits the ground (inner ${s.blast[0]} m, outer ${s.blast[1]} m), then the main blast at the same spot ${s.late.delay} s later.`);
+    const off = Math.round(Math.max(...s.calls.flat().map(h => Math.hypot(h[1], h[2]))));
+    return L(`폭탄 1개가 스트라타젬 위치에서 약 ${off}m 안에 떨어짐. 땅에 박힐 때 작은 폭발(중심 ${s.blast[0]}m, 외곽 ${s.blast[1]}m)이 나고, ${s.late.delay}초 뒤 같은 자리에서 본 폭발이 일어남.`,
+      `One bomb, landing within about ${off} m of the stratagem. A small blast as it hits the ground (inner ${s.blast[0]} m, outer ${s.blast[1]} m), then the main blast at the same spot ${s.late.delay} s later.`);
   }
   const count = range(s.calls.map(call => call.length)), near = range(s.calls.map(call => Math.min(...call.map(h => h[1])))), far = range(s.calls.map(call => Math.max(...call.map(h => h[1]))));
   const side = Math.round(Math.max(...s.calls.flat().map(h => Math.abs(h[2])))), time = (Math.max(...s.calls.map(call => call.at(-1)[0] - call[0][0]))).toFixed(1);
