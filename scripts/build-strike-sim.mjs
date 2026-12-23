@@ -6,7 +6,9 @@
 //   weapons.json      `투사체` (speed, impact explosion `착탄_폭발`, the 500 kg's delayed `수명_끝_폭발`,
 //                     fragments `파편_탄_종류`, knockdown radius `경직_반경`)
 //   strike_measured.json   game recordings (2026-11-28): the Eagle drop layouts relative to their middle
-//                          ([time, forward, left, height]; forward = from the Helldiver towards the stratagem), and
+//                          ([time, forward, left, height]; forward = from the Helldiver towards the stratagem),
+//                          and where the Airburst's fragments landed (`착탄_월드축`: [time, world x, world y,
+//                          height, shell 1-4] from the middle of the call's impacts; no throw direction), and
 //                          the Buzzard bombs tracked to the ground (`탄_추적`, 2026-12-23: [s after the
 //                          stratagem lands, forward, left, height] from the stratagem)
 //   strike_sim.json        what the game data does not give: which random barrages fall in a square
@@ -83,6 +85,10 @@ export async function buildStrikeSim() {
       moreGuns: MORE_GUNS.has(code), atmos: ATMOS.has(code), dense: DENSE.has(code), sq: code in square,
       airburst: code === 'RRR', gatling: code === 'RDLUU', smoke: code === 'RRDU', ems: code === 'RRLD',
     };
+    // The Airburst's fragments as recorded: per call, per shell, [x, y] in metres from the middle of the call's impacts.
+    const calls = me.궤도_포격[code].호출.filter(call => call.착탄_월드축);
+    if (calls.length) out[item.id].frags = calls.map(call => [...new Set(call.착탄_월드축.map(hit => hit[4]))].sort((a, b) => a - b)
+      .map(shell => call.착탄_월드축.filter(hit => hit[4] === shell).map(hit => [Math.round(hit[1] * 10) / 10, Math.round(hit[2] * 10) / 10])));
   }
   for (const item of eagles) {
     const code = [...item.input].map(c => ARROW[c] ?? '').join('');
@@ -119,7 +125,8 @@ export function strikeSimText({ build, sims }) {
     + '// measurements (db/source/game_sheets/strike_measured.json, strike_sim.json). Do not edit.\n'
     + '// Per stratagem id: orbital (shells n x salvo, spread r / measured rm, farthest shell reach, gaps within / between,\n'
     + '// walking speed move, blast [inner, outer], fragments sub, knockdown stag, arrival [s, s] after the stratagem lands,\n'
-    + '// ship module flags) or eagle (drop layout hits / open as [s after the first, forward m, left m], blast, delayed\n'
+    + '// ship module flags; frags: the Airburst fragments of each recorded call, per shell, [x, y] m from the middle of the\n'
+    + '// call) or eagle (drop layout hits / open as [s after the first, forward m, left m], blast, delayed\n'
     + '// main blast late, bomblets sub, knockdown stag, arrival, shift forward m, side = crosses the throw at a right angle)\n'
     + '// or buzzard (calls: each recorded call\'s bombs as [s after the stratagem lands, forward m, left m] from the\n'
     + '// stratagem; blast, late, stag and arrival as an Eagle\'s).\n'
