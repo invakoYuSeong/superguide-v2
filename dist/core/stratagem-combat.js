@@ -46,7 +46,8 @@ export const stratagemCombatProfiles = Object.fromEntries(stratagems
 // (sentries, mines, vehicles) keep their own count of rounds.
 export function callModel(id) {
   const sim = strikeSim[id];
-  if (!sim) return null;
+  // A Buzzard's simulation is for its detail only: its calls are counted as before it had one.
+  if (!sim || sim.type === 'buzzard') return null;
   if (sim.type === 'eagle') {
     const inner = sim.blast?.[0] ?? 0;
     return { perCall: Math.max(1, (sim.hits || []).filter(([, x, y]) => Math.hypot(x, y) <= inner).length), barrage: false };

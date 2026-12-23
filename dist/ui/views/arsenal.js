@@ -819,7 +819,7 @@ export function stratagemDetail(item, { demolition = false, force = null, header
     ? raw(rangeGrid(...[chargeRecords[0], chargeRecords.at(-1)].map(record => String(ballisticsBlock([{ label: '', record }], expanded, recoilStats(`arsenal/${item.id}`))))))
     : ballisticsBlock(Object.entries(supportProjectileRecords[item.id] ?? DETAIL_RECORDS[item.id] ?? {}).map(([modeId, record]) => ({ label: T(item.variants?.find(v => v.id === modeId)?.name) ?? MODE_LABELS[modeId] ?? item.name, record })), expanded, recoilStats(`arsenal/${item.id}`));
   const recoilSim = recoilSimBlock(`arsenal/${item.id}`, expanded);
-  // Orbital and Eagle strikes: where and when the shells or bombs land, after the blast radius (strike-sim.js).
+  // Orbital, Eagle and Buzzard strikes: where and when the shells or bombs land, after the blast radius (strike-sim.js).
   const strikeSim = strikeSimBlock(item.id, expanded);
   const statsLayout = expanded
     ? html`${timing}${variantStats || !blasts ? base : detailColumns(base, blasts)}

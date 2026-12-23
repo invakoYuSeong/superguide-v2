@@ -1,20 +1,20 @@
 // Strike simulation: dist/data/strike-sim.js is what build-strike-sim.mjs makes from the game data sheets and the
-// hd2-modding measurements, every key is an orbital or Eagle stratagem, and the simulation keeps its rules:
+// hd2-modding measurements, every key is an orbital, Eagle or Buzzard stratagem, and the simulation keeps its rules:
 // shells = per salvo x salvos (More Guns +1 when ship modules are on), the Gatling's one round in four explodes,
 // square barrages stay inside their square, Eagles keep their recorded drop count, the 500 kg lands short towards the Helldiver, smoke has no safe distance,
-// and the safe distance reaches past the knockdown radius plus the 3 m camera.
+// a Buzzard drops the bombs of one recorded call, and the safe distance reaches past the knockdown radius plus the 3 m camera.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { strikeSim } from '../dist/data/strike-sim.js';
-import { orbitals, eagles } from '../dist/data/data-offense.js';
+import { orbitals, eagles, buzzards } from '../dist/data/data-offense.js';
 import { buildStrikeSim, strikeSimText } from './build-strike-sim.mjs';
 
 let checks = 0;
 const ok = (value, message) => { assert(value, message); checks++; };
 
 ok(await readFile(new URL('../dist/data/strike-sim.js', import.meta.url), 'utf8') === strikeSimText(await buildStrikeSim()), 'strike-sim.js is out of date: run node scripts/build-strike-sim.mjs');
-const known = new Set([...orbitals, ...eagles].map(item => item.id));
-for (const id of Object.keys(strikeSim)) ok(known.has(id), `${id} is an orbital or Eagle stratagem`);
+const known = new Set([...orbitals, ...eagles, ...buzzards].map(item => item.id));
+for (const id of Object.keys(strikeSim)) ok(known.has(id), `${id} is an orbital, Eagle or Buzzard stratagem`);
 
 const { gen, stats, safety, salvos, arrivalText, sqHalf, fragDistances } = await import('../dist/ui/strike-sim.js');
 // Values are not pinned (a balance patch must not stop deploys): only the rules.
@@ -32,6 +32,14 @@ for (const [id, s] of Object.entries(strikeSim)) {
     }
     if (s.gatling) ok(ev.filter(e => e.k === 'hit').length * 4 === st.n, `${id}: one round in four explodes`);
     if (s.type === 'eagle' && s.kind !== '500kg' && s.kind !== 'cluster') ok(st.n === s.hits.length - (!mod && s.xxl ? 1 : 0), `${id}: the recorded drop count`);
+    // A Buzzard: the bombs of one recorded call where and when they landed, counted from the stratagem; a delayed
+    // main blast follows each landing at the same spot.
+    if (s.type === 'buzzard') for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const played = gen(s, { mod, dist: 45, seed }), key = list => JSON.stringify(list.map(h => h.map(v => Math.round(v * 100))));
+      const bombs = played.filter(e => e.k === 'hit');
+      ok(s.calls.some(call => key(call) === key(bombs.map(e => [e.t, e.y - 45, -e.x]))) && stats(s, played, mod).n === bombs.length, `${id}: the bombs of one recorded call (seed ${seed})`);
+      if (s.late) ok(played.filter(e => e.k === 'air').every((e, i) => Math.abs(e.t - bombs[i].t - s.late.delay) < 1e-9 && e.x === bombs[i].x && e.y === bombs[i].y), `${id}: the main blast follows the landing (seed ${seed})`);
+    }
     const sf = safety(s, ev, { mod, dist: 45 });
     if (s.smoke || s.kind === 'smoke') ok(sf.hud === null, `${id}: smoke has no safe distance`);
     else ok(sf.hud >= Math.round(sf.haz + 3) && Number.isInteger(sf.hud), `${id}: the safe distance covers the knockdown radius and the camera`);
