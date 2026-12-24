@@ -127,8 +127,8 @@ OTHER_FOLDER = {"hive_world_spore_lung_assembled": ("조립", "hive_world_spore_
 # view, the Shrieker Nest's and the Spore Spewer's from their spawners' back.
 # The Stalker Lair's and the Spore Spewer's with their effects on, the Spore Spewer's from the front (user requests 2026-12-21).
 THUMB_FROM = {"stalker-lair": "bug_spawner_stalker_default_q34", "shrieker-nest": "bug_spawner_shrieker_back", "spore-spewer": "bug_fog_generator_default_front",
-              # The Disruptor battery keeps its far side's quarter view (user request 2026-12-08).
-              "disruptor-psu": "il_scrambler_battery_q34_left",
+              # The Disruptor battery's quarter view without the beam, its front turned to the right (user request 2026-12-24).
+              "disruptor-psu": "il_scrambler_battery_q34",
               # The Monolith's from the front (user request 2026-12-14), the Overship's too (user request 2026-12-15).
               "monolith": "il_monolith_default_front", "overship": "il_mothership_default_front",
               # The Void Blossom's and the Infested Tower's from the front (user request 2026-12-15).
