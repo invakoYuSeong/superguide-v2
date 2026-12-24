@@ -69,6 +69,14 @@
    "상자_차이_m": 0.0
   }
  },
+ "정면": {
+  "glTF_방향": [
+   -1.0,
+   0.0,
+   0.0
+  ],
+  "까닭": "가운데 발광 칸이 하나로 보이고 꽂는 가시가 뒤로 가는 쪽이 unit 왼쪽(-X, glTF -X)(사용자 지정 12-24)"
+ },
  "발광": {
   "방식": "원본 .blend 발광(템플릿 Bake_Emissive, filediver Principled 발광, 게임 머티리얼 변수)을 따로 구워 glb emissiveTexture 로(도구/model_glow.py)",
   "glTF": "emissiveTexture(JPEG, baseColor 와 같은 UV, 모든 재질 같이 씀) x emissiveFactor 1 x KHR_materials_emissive_strength 2",
