@@ -3,25 +3,22 @@
 // A card opens the outpost in the side sheet: the plan from above and the quarter views as tabs, and its objectives, each
 // linking to how to destroy it on the Demolition page.
 import { outposts, outpostTiers } from '../../data/outposts.js';
-import { structures } from '../../data/demolition-data.js';
-import { pickerStructureImages, pickerEnemyImages } from '../../data/selector-images.js';
-import { enemyListThumbs } from '../../data/enemy-list-thumbs.js';
-import { num } from '../../core/explain.js';
-import { L } from '../../core/i18n.js';
+import { outpostNames, outpostTierNames } from '../../core/outpost-names.js';
+import { outpostTargets } from '../../data/outpost-targets.js';
+import { L, num } from '../../core/i18n.js';
 import { html, render, $, icon } from '../dom.js';
 import { demolitionTabs } from '../demolition-tabs.js';
 
-const structureById = new Map(structures.map(item => [item.id, item]));
+const targetName = to => L(outpostTargets[to].name, outpostTargets[to].en);
 const byId = new Map(outposts.map(item => [item.id, item]));
 const SIDES = [['terminid', L('테르미니드', 'Terminids')], ['automaton', L('오토마톤', 'Automatons')], ['illuminate', L('일루미닛', 'Illuminate')]];
 // The game's names of the tiers (game strings: Stronghold, Fortress); the Terminid top tier is '최상급 둥지' in Korean, not
 // the game's '거점' (user decision 2026-12-10). Only these two tiers are shown, to save space (user decision 2026-12-10).
-const TIER_NAMES = { 'bug-stronghold': L('최상급 둥지', 'Stronghold'), 'bot-fortress': L('요새', 'Fortress') };
 const VARIANT_NAMES = { 'hive-world': L('하이브 월드', 'Hive World'), predator: L('프레데터 변종', 'Predator Strain') };
 const VIEW_NAMES = { plan: L('위에서', 'From above'), se: L('남동쪽', 'South-east'), n: L('북쪽', 'North'), e: L('동쪽', 'East'), s: L('남쪽', 'South'), w: L('서쪽', 'West'), nw: L('북서쪽', 'North-west') };
 const tierById = new Map(outpostTiers.map(item => [item.id, item]));
 const outpostHref = id => `#/outposts/${id}`;
-const titleOf = item => `${TIER_NAMES[item.tier]} ${item.n}`;
+const titleOf = item => L(...outpostNames(item));
 const sideName = side => SIDES.find(([id]) => id === side)[1];
 
 // The maps carry no legend: each row of the list under the map shows its marker (user request 2026-12-10: every legend
@@ -37,14 +34,9 @@ const markerSrc = key => `./assets/outposts/marker-${key}.png`;
 // A legend row: a demolition structure, an enemy (the turrets and emplacements), or a row with no page on the site.
 function objective({ key, to, count, candidates }) {
   if (!to) return { key, name: NAMES[key], count, href: null, image: null, force: null };
-  if (to.startsWith('enemy:')) {
-    const enemy = to.slice(6);
-    return { key, name: NAMES[key], count, candidates, href: `#/enemy/${enemy}`, image: (enemyListThumbs[enemy] ?? pickerEnemyImages[enemy])?.src, force: null };
-  }
-  const structure = structureById.get(to);
-  const route = structure.routes[0];
-  return { key, name: NAMES[key] ?? structure.name, count, href: `#/demolition?s=${to}`, image: pickerStructureImages[to]?.src,
-    force: route.healthOnly ? null : route.threshold };
+  const { image, force } = outpostTargets[to];
+  if (to.startsWith('enemy:')) return { key, name: NAMES[key], count, candidates, href: `#/enemy/${to.slice(6)}`, image, force: null };
+  return { key, name: NAMES[key] ?? targetName(to), count, href: `#/demolition?s=${to}`, image, force };
 }
 // The card names the rows that have a page on the site, those of one structure added up (bug holes of both sizes).
 function cardObjectives(item) {
@@ -52,7 +44,7 @@ function cardObjectives(item) {
   // Candidate places (the fortresses' cannon turrets) have no count to show (user decision 2026-12-16).
   for (const row of item.items.filter(row => row.to)) counts.set(row.to, row.candidates ? null : (counts.get(row.to) ?? 0) + row.count);
   return [...counts].map(([to, count]) => ({ count,
-    name: to.startsWith('enemy:') ? NAMES[item.items.find(row => row.to === to).key] : structureById.get(to).name }));
+    name: to.startsWith('enemy:') ? NAMES[item.items.find(row => row.to === to).key] : targetName(to) }));
 }
 // Some of the candidate places are used in a game (the fortresses' cannon turrets, HD2 2026-12-13); how many is not said
 // (user decision 2026-12-16).
@@ -90,7 +82,7 @@ function card(item) {
 function list() {
   return outpostTiers.map(tier => {
     const items = outposts.filter(item => item.tier === tier.id);
-    return html`<section><h2 class="picker-group op-head" data-side="${tier.side}">${tierIcon(tier.id, 26)}${sideName(tier.side)} · ${TIER_NAMES[tier.id]} <span class="faint">${items.length}</span></h2>
+    return html`<section><h2 class="picker-group op-head" data-side="${tier.side}">${tierIcon(tier.id, 26)}${sideName(tier.side)} · ${L(...outpostTierNames[tier.id])} <span class="faint">${items.length}</span></h2>
       <div class="op-grid">${items.map(card)}</div></section>`;
   });
 }
@@ -102,7 +94,7 @@ function detail(item) {
     at = order.indexOf(item);
   const prev = order[at - 1], next = order[at + 1];
   // The plan button sits last among the view tabs (user request 2026-12-10).
-  const view = item.views.find(v => v[0] === state.view) ?? item.views[0];
+  const [view, src, width, height, zoomSrc] = item.views.find(v => v[0] === state.view) ?? item.views[0];
   return html`<div class="sheet-top"><span>${sideName(item.side)} · ${L('전초기지', 'Outpost')}</span>
       <button class="button ghost item-detail-toggle sheet-top-button" type="button" data-op-expand aria-expanded="${String(state.expanded)}">
         <span class="item-detail-expand">${icon('expand', 16)} ${L('전체 화면', 'Full screen')}</span>
@@ -111,10 +103,11 @@ function detail(item) {
       <button class="icon-button" type="button" data-close aria-label="${L('닫기', 'Close')}" title="${L('닫기', 'Close')}">${icon('close', 18)}</button></div>
     <div class="sheet-content op-detail" data-side="${item.side}">
       <h2 id="sheet-title" tabindex="-1">${tierIcon(item.tier, 26)}${titleOf(item)}${item.variant ? html` <span class="badge outline">${VARIANT_NAMES[item.variant]}</span>` : ''}</h2>
-      <div class="op-view-row">${item.views.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('구도', 'View')}">${[...item.views.filter(([v]) => v !== 'plan'), ...item.views.filter(([v]) => v === 'plan')].map(([v]) => html`<button type="button" data-op-view="${v}" aria-pressed="${v === view[0]}">${v === 'plan' ? L('평면도', 'Plan') : VIEW_NAMES[v]}</button>`)}</div>` : ''}
+      <div class="op-view-row">${item.views.length > 1 ? html`<div class="segmented" role="group" aria-label="${L('구도', 'View')}">${[...item.views.filter(([v]) => v !== 'plan'), ...item.views.filter(([v]) => v === 'plan')].map(([v]) => html`<button type="button" data-op-view="${v}" aria-pressed="${v === view}">${v === 'plan' ? L('평면도', 'Plan') : VIEW_NAMES[v]}</button>`)}</div>` : ''}
         <p class="note">${L('휠이나 + / − 로 확대하고, 끌거나 지도를 고른 뒤 방향키로 옮깁니다.', 'Zoom with the wheel or + / −; move by dragging, or pick the map and use the arrow keys.')}</p></div>
       <div class="op-body">
-        <div class="op-map" data-op-map tabindex="0" role="group" aria-label="${L('지도: 방향키로 옮기고 + / − 로 확대, 0 으로 맞춤', 'Map: arrow keys move it, + / − zoom, 0 fits')}" style="aspect-ratio:${view[2]} / ${view[3]}"><img src="${view[1]}" alt="${titleOf(item)} · ${view[0] === 'plan' ? L('평면도', 'Plan') : VIEW_NAMES[view[0]]}" width="${view[2]}" height="${view[3]}" decoding="async" draggable="false">
+        <div class="op-map" data-op-map tabindex="0" role="group" aria-label="${L('지도: 방향키로 옮기고 + / − 로 확대, 0 으로 맞춤', 'Map: arrow keys move it, + / − zoom, 0 fits')}" style="aspect-ratio:${width} / ${height}">
+          <img src="${src}"${zoomSrc ? html` data-zoom-src="${zoomSrc}"` : ''} alt="${titleOf(item)} · ${view === 'plan' ? L('평면도', 'Plan') : VIEW_NAMES[view]}" width="${width}" height="${height}" decoding="async" draggable="false">
           <div class="op-zoom"><button class="icon-button" type="button" data-op-zoom="in" aria-label="${L('확대', 'Zoom in')}" title="${L('확대', 'Zoom in')}">+</button><button class="icon-button" type="button" data-op-zoom="out" aria-label="${L('축소', 'Zoom out')}" title="${L('축소', 'Zoom out')}">−</button><button class="icon-button" type="button" data-op-zoom="fit" aria-label="${L('맞춤', 'Fit')}" title="${L('맞춤', 'Fit')}">${icon('expand', 16)}</button></div></div>
         <aside class="op-side">
           <h3 class="op-side-title">${item.items.some(row => row.pickup) ? L('목표 시설 · 고가치 아이템', 'Objectives · High-value items') : L('목표 시설', 'Objectives')}</h3>
@@ -126,8 +119,38 @@ function detail(item) {
 
 // --- Zoom and pan (the frame sits in the side sheet, outside the page) -------------------------------------------
 const zoom = { scale: 1, x: 0, y: 0 };
+// Keep the ordinary picture visible until the larger one is decoded. Each view
+// gets a new frame, so a late response can never replace another map.
+const pictures = new WeakMap();
+function mapPicture(frame) {
+  const current = frame.querySelector('img');
+  let pair = pictures.get(frame);
+  if (zoom.scale > 1 && !pair && current?.dataset.zoomSrc) {
+    pair = { base: current };
+    pictures.set(frame, pair);
+    const large = new Image();
+    large.alt = current.alt;
+    large.draggable = false;
+    large.src = current.dataset.zoomSrc;
+    large.decode().then(() => {
+      if (!frame.closest('#sheet[open]')) return;
+      pair.large = large;
+      if (zoom.scale > 1) applyZoom(frame);
+    }, () => {
+      // Retry on the next zoom, never on every pointer move.
+      if (zoom.scale === 1) pictures.delete(frame);
+      else pair.failed = true;
+    });
+  }
+  if (!pair) return current;
+  if (zoom.scale === 1 && pair.failed) pictures.delete(frame);
+  const picture = zoom.scale > 1 && pair.large ? pair.large : pair.base;
+  if (current !== picture) current.replaceWith(picture);
+  return picture;
+}
 function applyZoom(frame) {
-  const img = frame?.querySelector('img');
+  if (!frame) return;
+  const img = mapPicture(frame);
   if (!img) return;
   const w = frame.clientWidth, h = frame.clientHeight;
   zoom.scale = Math.min(6, Math.max(1, zoom.scale));
@@ -159,9 +182,10 @@ function bindSheet() {
     else if (tab) { state.view = tab.dataset.opView; openDetail(byId.get(state.open), true); syncUrl(); }
     else if (zoomButton) {
       const frame = sheet.querySelector('[data-op-map]'), w = frame.clientWidth / 2, h = frame.clientHeight / 2;
-      if (zoomButton.dataset.opZoom === 'fit') Object.assign(zoom, { scale: 1, x: 0, y: 0 });
-      else zoomAt(frame, zoomButton.dataset.opZoom === 'in' ? 1.5 : 1 / 1.5, w, h);
-      applyZoom(frame);
+      if (zoomButton.dataset.opZoom === 'fit') {
+        Object.assign(zoom, { scale: 1, x: 0, y: 0 });
+        applyZoom(frame);
+      } else zoomAt(frame, zoomButton.dataset.opZoom === 'in' ? 1.5 : 1 / 1.5, w, h);
     }
   });
   sheet.addEventListener('wheel', event => {
@@ -203,6 +227,15 @@ function bindSheet() {
   const end = () => { drag?.frame.classList.remove('dragging'); drag = null; };
   sheet.addEventListener('pointerup', end);
   sheet.addEventListener('pointercancel', end);
+  // The shared dialog keeps its contents when hidden. Drop the frame and its
+  // cached pictures on both close paths, including navigation to another view.
+  const releaseMap = () => {
+    if (sheet.open) return; // a previous close event can arrive after reopening
+    end();
+    sheet.querySelector('[data-op-map]')?.remove();
+  };
+  sheet.addEventListener('close', releaseMap);
+  sheet.addEventListener('toggle', releaseMap);
   sheet.addEventListener('dblclick', event => {
     const frame = event.target.closest?.('[data-op-map]');
     if (!mine() || !frame || event.target.closest('button')) return;

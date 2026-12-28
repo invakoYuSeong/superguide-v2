@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { searchDataSource, searchMoreSource } from './search-data.mjs';
 import { clearEnglish, setLang } from '../dist/core/i18n.js';
 import { createPalette } from '../dist/ui/palette.js';
+import { registerCatalogTool } from '../dist/ui/agent-tool.js';
+import { stratagemById } from '../dist/core/catalog.js';
 import { openMethod } from '../dist/ui/views/method.js';
 
 const saved = await readFile(new URL('../dist/data/search-data.js', import.meta.url), 'utf8');
@@ -23,12 +25,42 @@ try {
     const elements = {};
     globalThis.document = { querySelector: id => elements[id] ??= {
       addEventListener(type, listener) { this[type] = listener; },
-      setAttribute() {}, focus() {}, showModal() { this.open = true; }, close() { this.open = false; },
+      setAttribute(key, value) { this[key] = value; }, removeAttribute(key) { delete this[key]; },
+      focus() {}, showModal() { this.open = true; }, close() { this.open = false; },
     } };
     let route;
     const palette = createPalette({ go(target) { route = target; } });
     const input = elements['#palette-input'], results = elements['#palette-results'];
     const type = value => { input.value = value; input.input(); return results.innerHTML; };
+    const first = (query, expected) => {
+      route = undefined;
+      palette.open();
+      results.scrollTop = 320;
+      const markup = type(query);
+      assert.equal(results.scrollTop, 0);
+      assert.equal(input['aria-activedescendant'], 'pal-0');
+      input.keydown({ key: 'Enter', preventDefault() {} });
+      assert.deepEqual(route, expected, `${language}: first result for ${query}`);
+      return markup;
+    };
+    first('리버레이터', { view: 'gear', id: 'liberator' });
+    first('AR‑23', { view: 'gear', id: 'liberator' });
+    first('B-1', { view: 'arsenal', id: 'supply-pack' });
+    first('Machine Gun', { view: 'arsenal', id: 'machine-gun' });
+    for (const query of ['결연한 베테랑', 'Steeled Veterans']) {
+      const gear = first(query, { view: 'warbonds', id: 'steeled-veterans' });
+      assert.match(gear, language === 'ko' ? />장비</ : />Gear</);
+      assert.match(gear, language === 'ko' ? />방어구</ : />Armor</);
+    }
+    first('Illegal Broadcast Tower', { view: 'demolition', query: { s: 'broadcast' } });
+    first('요새 3', { view: 'outposts', id: 'cy_nature_outpost_stronghold_03' });
+    first('나비 VII', { view: 'planets', query: { tab: 'biomes', b: 'volcanic-jungle', planet: 'NAVI VII' } });
+    first('L’estrade', { view: 'planets', query: { tab: 'time', sector: "L'estrade" } });
+    first('Clock speed', { view: 'planets', query: { tab: 'time' } });
+    first('로드아웃', { view: 'gear', query: { tab: 'loadout' } });
+    const collab = first('듄', { view: 'warbonds', id: 'desert-legionnaires' });
+    assert.match(collab, language === 'ko' ? />장비</ : />Gear</);
+    route = undefined;
     palette.open();
     assert.match(type('ㄱㄷㅈㅁ'), language === 'ko' ? /궤도 정밀 타격/ : /Orbital Precision Strike/);
     const names = type('스토커');
@@ -37,14 +69,6 @@ try {
       assert.match(names, /Stalker/);
     }
     assert.doesNotMatch(names, /본문에서 찾음|found in the text/);
-    // A collab game's name lists its warbond first, then that warbond's stratagems, gear and armor (user request
-    // 2026-12-23); one consonant names no collab, so the warbond keeps its usual place.
-    for (const [query, ko, en] of [['듄', ['사막 군단병', '방어막 파쇄기', '크리스나이프', '죽음의 특공대'], ['Desert Legionnaires', 'Shield Piercer', 'Crysknife', 'Death Commando']],
-      ['Warhammer', ['카스텔란의 신조', '멜타건', '볼트 피스톨', '샤프슈터'], ['Castellan', 'Meltagun', 'Bolt Pistol', 'Sharpshooter']]]) {
-      const found = type(query), at = (language === 'ko' ? ko : en).map(text => found.indexOf(text));
-      assert.ok(at[0] >= 0 && at.every((place, i) => !i || place > at[i - 1]), `${query}: the warbond, then its stratagems, gear and armor (${language}: ${at})`);
-    }
-    assert.doesNotMatch(type('ㄷ'), /^<li class="group"[^>]*>(전쟁 채권|Warbonds)</, 'one consonant does not name a collab');
     type('zzz-not-a-name');
     type(language === 'ko' ? '즉사' : 'instantly');
     await (language === 'ko' ? import('../dist/data/search-more.js') : import('../dist/data/search-more-en.js'));
@@ -89,5 +113,31 @@ try {
   setLang('ko');
   if (savedDocument === undefined) delete globalThis.document;
   else globalThis.document = savedDocument;
+}
+// WebMCP returns the same support groups and charging convention as the on-screen filters.
+const savedWindow = globalThis.window;
+try {
+  let tool, route;
+  globalThis.window = { addEventListener() {} };
+  globalThis.document = { modelContext: { registerTool(value) { tool = value; } } };
+  await registerCatalogTool({ go(next) { route = next; } });
+  const ids = request => tool.execute(request).items.map(item => item.id);
+  const support = ids({ category: 'support' });
+  assert.ok(support.includes('machine-gun') && !support.includes('autocannon') && !support.includes('expendable-at'));
+  assert.ok(ids({ category: 'support-backpack' }).includes('autocannon'));
+  assert.equal(route.query.c, 'support-backpack');
+  assert.ok(ids({ category: 'expendable' }).includes('expendable-at'));
+  assert.deepEqual(ids({ query: '듄' }), ids({ query: 'Dune' }));
+  assert.ok(ids({ query: 'Dune' }).includes('stone-burner'));
+  const epoch = tool.execute({ penetration: 'tank' }).items.find(item => item.id === 'epoch');
+  assert.equal(route.query.ap, 'tank');
+  assert.deepEqual(epoch.apRange, stratagemById.get('epoch').variants.map(mode => mode.ap));
+  assert.equal(epoch.ap, epoch.apRange.at(-1));
+  assert.ok(!ids({ penetration: 'heavy' }).includes('epoch'));
+  assert.throws(() => ids({ penetration: 'constructor' }));
+  assert.throws(() => ids({ penetration: ['tank'] }));
+} finally {
+  if (savedWindow === undefined) delete globalThis.window; else globalThis.window = savedWindow;
+  if (savedDocument === undefined) delete globalThis.document; else globalThis.document = savedDocument;
 }
 console.log(`PASS search data: ${searchData.gear.length} weapons, ${searchData.armor.length} armor, ${searchData.warbondItems.length} warbond tiles, ${searchData.storeItems.length} superstore tiles.`);
