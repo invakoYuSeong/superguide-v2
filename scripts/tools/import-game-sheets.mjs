@@ -56,6 +56,8 @@ const shapes = list => (list ?? []).map(m => { const s = shapeOf(m); return s &&
 // in-game tests 2026-12-03 matched it on all 43 enemies tried); the Helldiver's speeds, stamina and part health;
 // stratagem targeting ranges (user decision 2026-12-02 on which of its values the site uses).
 const pick = (values, keep) => Object.fromEntries(Object.entries(values ?? {}).filter(([k]) => keep.test(k)));
+// An enemy's hit reactions (경직): the lowest stagger value of a stage that makes it stagger (휘청임), kept as 휘청임_저지력.
+const staggerAt = e => (Array.isArray(e.경직) ? e.경직 : Object.values(e.경직 ?? {}).flat()).find(step => step.휘청임)?.저지력_문턱;
 const HF_ENEMY = /^(순찰 속도_mps|전투 속도_mps|돌진 속도_mps|시야_m|status::(fire|stun)\.(min|sure)_buildup|elements::fire\.multiplier)$/;
 const HF_DIVER = /^(helldiver\.(speed|stamina|supply)\.|entity\.health$|entity\.explosive_damage_percentage$|\w+:zone\.(health|affects_main_health)$)/;
 // Also (user request 2026-12-03): throwables' farthest throw and arming delay, sentries' turn speeds and aim limits,
@@ -65,8 +67,9 @@ const COMPACT = {
   // The source is named as the game data editor's catalog, not the tool (user decision 2026-12-03).
   'hf_catalog.json': sheet => ({ game_build: sheet.game_build, hf_build: sheet.hf_build, 출처: `게임 데이터 편집기 카탈로그 (빌드 ${sheet.hf_build})`,
     note: 'HF카탈로그_보강.json compacted by scripts/tools/import-game-sheets.mjs (the values scripts/build-game-catalog.mjs reads)',
-    적: sheet.적.map(e => ({ 엔티티: e.엔티티, en: e.en, ko: e.ko, 값: pick(e.값, HF_ENEMY) })).filter(e => Object.keys(e.값).length),
-    헬다이버: sheet.헬다이버.map(e => ({ 엔티티: e.엔티티, 값: pick(e.값, HF_DIVER) })),
+    적: sheet.적.map(e => ({ 엔티티: e.엔티티, en: e.en, ko: e.ko, 값: { ...pick(e.값, HF_ENEMY), ...(staggerAt(e) != null && { 휘청임_저지력: staggerAt(e) }) } })).filter(e => Object.keys(e.값).length),
+    // The Helldiver's own: also the stagger value that knocks them down (넉백, a ragdoll).
+    헬다이버: sheet.헬다이버.map(e => ({ 엔티티: e.엔티티, 값: { ...pick(e.값, HF_DIVER), ...(staggerAt(e) != null && { 휘청임_저지력: staggerAt(e) }), ...(e.넉백?.랙돌 && { 넘어짐_저지력: e.넉백.저지력_문턱 }) } })),
     스트라타젬: sheet.스트라타젬.filter(e => e.값?.['targeting.range'] != null || e.값?.['turret.yaw_speed'] != null).map(e => ({ 엔티티: e.엔티티, en: e.en, ko: e.ko, 분류: e.분류, 값: pick(e.값, /^(targeting|turret)\./) })),
     무기: sheet.무기.filter(e => e.값?.['throwable.launch_distance_max'] != null).map(e => ({ 엔티티: e.엔티티, HF_이름: e.HF_이름, 값: pick(e.값, HF_THROW) })),
     구조물: sheet.구조물.map(e => ({ 엔티티: e.엔티티, 값: pick(e.값, HF_SPAWN) })).filter(e => Object.keys(e.값).length) }),
