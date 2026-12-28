@@ -39,6 +39,11 @@ for (const enemy of enemies) {
   const game = enemyGameStats[enemy.id]?.fire, wikiFire = numberOf(page.fireMult), measured = (game ?? wikiFire) == null ? MEASURED_FIRE[enemy.id] : undefined;
   if (game != null && wikiFire != null && game !== wikiFire) console.log(`CHECK ${enemy.id}: game fire multiplier ${game}, wiki infobox ${wikiFire}`);
   ok(item.fireMult === (game ?? wikiFire ?? measured ?? null) && (item.fireMultFrom === 'measured') === (measured != null) && item.arcMult === numberOf(page.arcMult ?? null) && item.staggerReq === numberOf(page.staggerReq), `${enemy.id}: fire or arc multiplier or stagger threshold is not the wiki infobox value`);
+  // The stagger threshold shown is the wiki's, and the game files' where the wiki gives none (enemy.js; the Cyborg
+  // Hound, user request 2026-12-28). A game value that differs from the wiki's is reported, not failed.
+  const gameStagger = enemyGameStats[enemy.id]?.stagger;
+  if (gameStagger != null && item.staggerReq != null && gameStagger !== item.staggerReq) console.log(`CHECK ${enemy.id}: game stagger threshold ${gameStagger}, wiki infobox ${item.staggerReq}`);
+  ok(gameStagger == null || gameStagger > 0, `${enemy.id}: the game's stagger threshold is not a positive number`);
   ok(item.subfaction === null || factionGuides.some(guide => guide.id === item.subfaction), `${enemy.id}: unknown subfaction ${item.subfaction}`);
   ok((item.reinforcements ?? null) === reinforcementOf(page, summaries[item.page]?.tactics, wiki), `${enemy.id}: reinforcement call is not what the wiki Behavior says (run build-enemy-pages)`);
   const summary = summaries[item.page];

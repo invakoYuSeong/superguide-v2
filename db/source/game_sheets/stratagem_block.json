@@ -1,0 +1,575 @@
+{
+ "설명": "도구/strat_block_sheet.py 가 게임 데이터 표에서 만듦(직접 고치지 않음). 차단 = 그 반경 안에서 스트라타젬을 부를 수 없음, 교란 = 그 반경 안에서 스트라타젬 입력 코드가 뒤섞임. 반경은 게임 데이터 값(m)이고 화면에서 거리를 재 확인하지는 않음. 범주 = 막는 스트라타젬 종류(번호 7 은 모든 스트라타젬). 칸 뜻과 근거는 README '스트라타젬 차단, 교란'",
+ "game_build": "27243501",
+ "스트라타젬_범주": {
+  "0": [
+   "버저드 네이팜 폭격",
+   "버저드 200kg 폭격",
+   "버저드 미니 핵 타격",
+   "버저드 강력 기총소사",
+   "버저드 추적 미사일 타격",
+   "버저드 재무장",
+   "이글 기총소사",
+   "이글 500kg 폭탄",
+   "이글 110mm 로켓 포드",
+   "이글 공중타격",
+   "이글 네이팜 공중타격",
+   "이글 집속탄",
+   "이글 연막 타격",
+   "이글 가스 공중타격 ",
+   "이글 공대공 미사일",
+   "이글 비행 ",
+   "융단 폭격"
+  ],
+  "1": [
+   "궤도 컨페티",
+   "궤도 조명탄",
+   "SEAF 야포",
+   "궤도 정밀 타격",
+   "궤도 가스 타격",
+   "궤도 공중폭발 타격",
+   "궤도 연막 타격",
+   "궤도 EMS 타격",
+   "궤도 레이저",
+   "궤도 레일캐넌 타격"
+  ],
+  "2": [
+   "보급 팩",
+   "탄도 방패 배낭",
+   "방향 방패",
+   "방어막 생성 팩",
+   "점프 팩",
+   "호버 팩",
+   "가드 독",
+   "로버",
+   "독 브레스",
+   "핫도그",
+   "휴대용 지옥폭탄",
+   "워프 팩",
+   "K-9",
+   "암석 연소기",
+   "재보급",
+   "의료물품",
+   "척탄 흉벽",
+   "방어막 생성 릴레이",
+   "중기관총 거치포",
+   "대인 지뢰 매설 지역",
+   "소이 지뢰",
+   "대전차 지뢰",
+   "가스 지뢰",
+   "테슬라 탑",
+   "대전차 거치포",
+   "전술용 비디오 카메라",
+   "SSSD 전달",
+   "드릴링 충전",
+   "지옥폭탄",
+   "스파이어 소독기",
+   "슈퍼지구 깃발",
+   "섬퍼",
+   "탐광 드릴",
+   "지진 탐지기",
+   "교란기",
+   "SOS 신호기",
+   "끼인 피냐타",
+   "다크 플루이드 용기",
+   "지각 표면 드릴",
+   "데이터 잭",
+   "의무병 배낭",
+   "로켓 센트리",
+   "기관총",
+   "오토캐넌",
+   "유탄 발사기",
+   "디에스컬레이터",
+   "벨트식 유탄 발사기",
+   "레일건",
+   "방어막 파쇄기",
+   "작살총",
+   "무반동포",
+   "레이저 캐넌",
+   "퀘이사 캐넌",
+   "대물소총",
+   "일회성 대전차",
+   "일회성 네이팜",
+   "평탄화기",
+   "코만도",
+   "화염방사기",
+   "중기관총",
+   "스털워트",
+   "불릿 스톰",
+   "공중폭발 로켓 발사기",
+   "C4 팩",
+   "솔로 사일로",
+   "스피어",
+   "W.A.S.P. 발사기",
+   "아크 발사기",
+   "스터릴라이저",
+   "원 트루 플래그",
+   "고엽 도구",
+   "벽 폭파 망치",
+   "에포크",
+   "맥시건",
+   "크리메이터",
+   "멜타건",
+   "에이펙스",
+   "노바",
+   "기관총 센트리",
+   "개틀링 센트리",
+   "박격포 센트리",
+   "EMS 박격포 센트리",
+   "가스 박격포 센트리",
+   "오토캐넌 센트리",
+   "화염 센트리",
+   "레이저 센트리"
+  ],
+  "3": [
+   "탈출 신호기",
+   "하이브 브레이커 드릴",
+   "화물 컨테이너",
+   "휴대용 통신 릴레이",
+   "대수층 드릴",
+   "애국자 엑소슈트",
+   "포격 FRV",
+   "보급 고속 정찰 차량",
+   "소각형 고속 정찰 차량",
+   "해방자 엑소슈트",
+   "벌목꾼 엑소슈트",
+   "돌파구 엑소슈트",
+   "바스티온 Mk XVI",
+   "마엘스트롬"
+  ],
+  "4": [
+   "탈출",
+   "증원",
+   "데이터 업로드",
+   "드릴 활성화하기",
+   "슈퍼 구축함 호출"
+  ],
+  "5": [
+   "궤도 개틀링 폭격",
+   "궤도 120mm 고폭 폭격",
+   "궤도 네이팜 폭격",
+   "궤도 380mm 고폭 폭격",
+   "궤도 이동 폭격",
+   "궤도 이동 폭격 연막"
+  ],
+  "7": [
+   "이글 재무장"
+  ]
+ },
+ "장치": [
+  {
+   "경로": "content/objectives/obj_illuminate/entities/il_disable_stratagem_scrambler/il_stratagem_scrambler",
+   "키": "3478839c3c9b6646",
+   "en": "COGNITIVE DISRUPTOR",
+   "ko": "인지 분열기",
+   "이름_근거": "임무 목표 93 이름(엔티티 폴더 같음)",
+   "진영": "일루미닛",
+   "차단": null,
+   "교란": {
+    "반경_m": 200.0,
+    "범주": {
+     "번호": 7,
+     "막는_것": "모든 스트라타젬"
+    },
+    "칸4": "00000000",
+    "칸8": 0,
+    "칸16": 0.7,
+    "칸20": 1,
+    "칸21": 0,
+    "상태_이상_번호": 65
+   },
+   "화면_경고": {
+    "종류": 18,
+    "반경_m": 200.0,
+    "en": "Cognitive Disruption Field detected",
+    "ko": "인지 분열장 감지"
+   },
+   "unit": null,
+   "체력": null,
+   "철거": null,
+   "얹힌_곳": null,
+   "임무_목표": {
+    "번호": 93,
+    "en": "COGNITIVE DISRUPTOR",
+    "ko": "인지 분열기",
+    "짝_근거": "엔티티 폴더 같음",
+    "단계": [
+     {
+      "en": "Destroy the Cognitive Disruptor's power supply.",
+      "ko": "인지 분열기의 동력 파괴하기. "
+     }
+    ],
+    "가리키는_것": [
+     "content/objectives/obj_illuminate/il_raise_building_01/il_raise_building_01"
+    ]
+   },
+   "끄는_법": "배터리 파괴(목표 단계 '인지 분열기의 동력 파괴하기'). 꺼지면 장치 재질이 꺼진 판으로 바뀜(MaterialSwap 구성 요소)",
+   "비고": ""
+  },
+  {
+   "경로": "content/fac_cyborgs/turrets/cyborg_tank_turret_autocannons/cyborg_turret_autocannons",
+   "키": "aeaef7a1851e6c9d",
+   "en": "AA Emplacement",
+   "ko": "대공 거치포",
+   "이름_근거": "백과사전",
+   "진영": "오토마톤",
+   "차단": {
+    "반경_m": 150.0,
+    "범주": {
+     "번호": 0,
+     "막는_것": "범주 0 의 스트라타젬 17 가지(버저드 네이팜 폭격, 버저드 200kg 폭격, 버저드 미니 핵 타격, 버저드 강력 기총소사, 버저드 추적 미사일 타격, 버저드 재무장, 이글 기총소사, 이글 500kg 폭탄, 이글 110mm 로켓 포드, 이글 공중타격, 이글 네이팜 공중타격, 이글 집속탄, 이글 연막 타격, 이글 가스 공중타격 , 이글 공대공 미사일, 이글 비행 , 융단 폭격)"
+    },
+    "열거_칸4": 1,
+    "칸8": "00000000",
+    "처음부터_켜짐": true
+   },
+   "교란": null,
+   "화면_경고": {
+    "종류": 2,
+    "반경_m": 150.0,
+    "en": "Enemy Anti-Aircraft",
+    "ko": "적 대공 공격"
+   },
+   "unit": "content/fac_cyborgs/turrets/cyborg_tank_turret_autocannons/cyborg_tank_turret_autocannons",
+   "체력": 400,
+   "철거": null,
+   "얹힌_곳": null,
+   "임무_목표": {
+    "번호": 38,
+    "en": "ANTI-AIR EMPLACEMENT",
+    "ko": "대공 거치포",
+    "짝_근거": "목표가 이 유닛을 가리킴",
+    "단계": [
+     {
+      "en": "Destroy Automaton Anti-Air Emplacements",
+      "ko": "오토마톤 대공 거치포 파괴하기"
+     }
+    ],
+    "가리키는_것": [
+     "content/fac_cyborgs/turrets/cyborg_tank_turret_autocannons/cyborg_tank_turret_autocannons"
+    ]
+   },
+   "끄는_법": "파괴(배터리 부위)",
+   "비고": ""
+  },
+  {
+   "경로": "content/fac_cyborgs/vehicles/armaments/cyborg_spawner_jammer/cyborg_spawner_jammer_mount",
+   "키": "b971b1141e1cbfac",
+   "en": "Factory Strider",
+   "ko": "팩토리 스트라이더",
+   "이름_근거": "얹힌 곳의 백과사전",
+   "진영": "오토마톤",
+   "차단": null,
+   "교란": {
+    "반경_m": 150.0,
+    "범주": {
+     "번호": 7,
+     "막는_것": "모든 스트라타젬"
+    },
+    "칸4": "00000000",
+    "칸8": 0,
+    "칸16": 0.0,
+    "칸20": 1,
+    "칸21": 0,
+    "상태_이상_번호": 0
+   },
+   "unit": "content/fac_cyborgs/vehicles/armaments/cyborg_spawner_jammer/cyborg_spawner_jammer",
+   "체력": 5000,
+   "철거": {
+    "등급": 4,
+    "철거력": 40
+   },
+   "얹힌_곳": "content/fac_cyborgs/vehicles/cyborg_spawner/cyborg_spawner_jammer",
+   "임무_목표": null,
+   "끄는_법": "파괴(체력이 있는 부품. 유닛 동작 dormant, spin_start, spin_loop, spin_stop)",
+   "비고": "팩토리 스트라이더 변종(cyborg_spawner_jammer)의 등에 얹힌 부품"
+  },
+  {
+   "경로": "content/objectives/obj_cyborgs/cyborg_strategem_blocker/cy_stratagem_blocker",
+   "키": "23c85e970fb46685",
+   "en": "STRATAGEM JAMMER",
+   "ko": "스트라타젬 교란기",
+   "이름_근거": "임무 목표 34 이름(목표가 이 유닛을 가리킴)",
+   "진영": "오토마톤",
+   "차단": {
+    "반경_m": 150.0,
+    "범주": {
+     "번호": 7,
+     "막는_것": "모든 스트라타젬"
+    },
+    "열거_칸4": 0,
+    "칸8": "00000000",
+    "처음부터_켜짐": true
+   },
+   "교란": null,
+   "화면_경고": {
+    "종류": 17,
+    "반경_m": 150.0,
+    "en": "Electronic Countermeasures",
+    "ko": "전자 대응책"
+   },
+   "unit": "content/objectives/obj_cyborgs/cyborg_strategem_blocker/cyborg_strategem_blocker_base",
+   "체력": null,
+   "철거": {
+    "등급": 5,
+    "철거력": 50
+   },
+   "얹힌_곳": null,
+   "임무_목표": {
+    "번호": 34,
+    "en": "STRATAGEM JAMMER",
+    "ko": "스트라타젬 교란기",
+    "짝_근거": "목표가 이 유닛을 가리킴",
+    "단계": [],
+    "가리키는_것": [
+     "content/objectives/obj_cyborgs/cyborg_strategem_blocker/cyborg_strategem_blocker_base",
+     "content/objectives/obj_cyborgs/cyborg_generic_objective_terminal/cy_objective_terminal"
+    ]
+   },
+   "끄는_법": "터미널 조작으로 끄거나 파괴(임무 목표가 오토마톤 임무 터미널 유닛을 가리킴. 공식 문구 '교란기 터미널 활성화하기', '스트라타젬 교란을 비활성화하시겠습니까?', '교란기 비활성화됨', '스트라타젬 교란기 파괴'. 유닛 동작 turn_off, idle_off)",
+   "비고": ""
+  },
+  {
+   "경로": "content/objectives/obj_illuminate/entities/il_destroy_weather_device/il_destroy_weather_device",
+   "키": "45ce72d84dacb753",
+   "en": "DISRUPT EXOSPIRE CORE",
+   "ko": "엑소스파이어 코어 교란하기",
+   "이름_근거": "임무 목표 97 이름(엔티티 같음)",
+   "진영": "일루미닛",
+   "차단": {
+    "반경_m": 70.0,
+    "범주": {
+     "번호": 7,
+     "막는_것": "모든 스트라타젬"
+    },
+    "열거_칸4": 0,
+    "칸8": "4a182741",
+    "처음부터_켜짐": true
+   },
+   "교란": {
+    "반경_m": 70.0,
+    "범주": {
+     "번호": 7,
+     "막는_것": "모든 스트라타젬"
+    },
+    "칸4": "4a182741",
+    "칸8": 0,
+    "칸16": 0.0,
+    "칸20": 1,
+    "칸21": 1,
+    "상태_이상_번호": 0
+   },
+   "unit": null,
+   "체력": null,
+   "철거": null,
+   "얹힌_곳": null,
+   "임무_목표": {
+    "번호": 97,
+    "en": "DISRUPT EXOSPIRE CORE",
+    "ko": "엑소스파이어 코어 교란하기",
+    "짝_근거": "엔티티 같음",
+    "단계": [
+     {
+      "en": "Destroy Dark Fluid cells to destabilize Core",
+      "ko": "코어 불안정 유발을 위해 다크 플루이드 전지 파괴하기"
+     },
+     {
+      "en": "Rapidly clear the area",
+      "ko": "신속하게 지역 확보하기"
+     }
+    ],
+    "가리키는_것": [
+     "content/objectives/obj_illuminate/il_destroy_weather_device/il_weather_device_battery"
+    ]
+   },
+   "끄는_법": "게임 자료에 없음(목표 단계는 다크 플루이드 전지 파괴, 지역 확보)",
+   "비고": "임무 목표 엔티티 자체가 차단과 교란을 함께 가짐(유닛 없음, 목표 지점 기준)"
+  },
+  {
+   "경로": "content/objectives/obj_illuminate/entities/il_destroy_weather_device/il_weather_device",
+   "키": "ed12fa4bda0bb76d",
+   "en": "DISRUPT EXOSPIRE CORE",
+   "ko": "엑소스파이어 코어 교란하기",
+   "이름_근거": "임무 목표 97 이름(엔티티 폴더 같음)",
+   "진영": "일루미닛",
+   "차단": {
+    "반경_m": 50.0,
+    "범주": {
+     "번호": 2,
+     "막는_것": "범주 2 의 스트라타젬 86 가지(보급 팩, 탄도 방패 배낭, 방향 방패, 방어막 생성 팩 등)"
+    },
+    "열거_칸4": 0,
+    "칸8": "00000000",
+    "처음부터_켜짐": true
+   },
+   "교란": null,
+   "unit": "content/fac_generic/gen_turret_null/gen_turret_null",
+   "체력": null,
+   "철거": null,
+   "얹힌_곳": null,
+   "임무_목표": {
+    "번호": 97,
+    "en": "DISRUPT EXOSPIRE CORE",
+    "ko": "엑소스파이어 코어 교란하기",
+    "짝_근거": "엔티티 폴더 같음",
+    "단계": [
+     {
+      "en": "Destroy Dark Fluid cells to destabilize Core",
+      "ko": "코어 불안정 유발을 위해 다크 플루이드 전지 파괴하기"
+     },
+     {
+      "en": "Rapidly clear the area",
+      "ko": "신속하게 지역 확보하기"
+     }
+    ],
+    "가리키는_것": [
+     "content/objectives/obj_illuminate/il_destroy_weather_device/il_weather_device_battery"
+    ]
+   },
+   "끄는_법": "게임 자료에 없음",
+   "비고": "보이지 않는 포탑 유닛(gen_turret_null)에 전기 아크 무기가 달린 엔티티. 이 엔티티만의 공식 이름은 없어 같은 폴더 임무 목표 이름을 씀"
+  },
+  {
+   "경로": "content/objectives/obj_cyborgs/cyborg_command_bunker/cyborg_command_bunker_top",
+   "키": "485c04e03ccc969e",
+   "en": "Command Bunker",
+   "ko": "지휘 벙커",
+   "이름_근거": "공식 문자열 0ea99e32",
+   "진영": "오토마톤",
+   "차단": {
+    "반경_m": 40.0,
+    "범주": {
+     "번호": 7,
+     "막는_것": "모든 스트라타젬"
+    },
+    "열거_칸4": 0,
+    "칸8": "00000000",
+    "처음부터_켜짐": true
+   },
+   "교란": null,
+   "화면_경고": {
+    "종류": 17,
+    "반경_m": 40.0,
+    "en": "Electronic Countermeasures",
+    "ko": "전자 대응책"
+   },
+   "unit": "content/objectives/obj_cyborgs/cyborg_command_bunker/cyborg_command_bunker_top",
+   "체력": 600,
+   "철거": {
+    "등급": 9,
+    "철거력": 90
+   },
+   "얹힌_곳": null,
+   "임무_목표": {
+    "번호": 53,
+    "en": "DESTROY AUTOMATON COMMAND BUNKER",
+    "ko": "오토마톤 지휘 벙커 파괴하기",
+    "짝_근거": "목표가 가리키는 유닛과 폴더 같음",
+    "단계": [
+     {
+      "en": "Destroy Command Bunker",
+      "ko": "지휘 벙커 파괴하기"
+     }
+    ],
+    "가리키는_것": [
+     "content/objectives/obj_cyborgs/cyborg_command_bunker/cyborg_command_bunker"
+    ]
+   },
+   "끄는_법": "파괴(목표 단계 '지휘 벙커 파괴하기')",
+   "비고": "자료에는 있으나 게임에서는 작동하지 않음(2026-12-28 게임에서 확인: 지휘 벙커 가까이에서도 스트라타젬을 부를 수 있음). 까닭은 모름"
+  },
+  {
+   "경로": "0x55ff5142981119ad",
+   "키": "55ff5142981119ad",
+   "en": "ION STORMS",
+   "ko": "이온 폭풍",
+   "이름_근거": "공식 문자열 f30ace14",
+   "진영": "",
+   "차단": {
+    "반경_m": -1.0,
+    "범주": {
+     "번호": 7,
+     "막는_것": "모든 스트라타젬"
+    },
+    "열거_칸4": 0,
+    "칸8": "00000000",
+    "처음부터_켜짐": false
+   },
+   "교란": null,
+   "화면_경고": {
+    "종류": 3,
+    "반경_m": -1.0,
+    "en": "Ion Storm In Progress",
+    "ko": "이온 폭풍 발생 중"
+   },
+   "unit": null,
+   "체력": null,
+   "철거": null,
+   "얹힌_곳": null,
+   "임무_목표": null,
+   "끄는_법": "처음에는 꺼져 있고 날씨가 켰다 끔(공식 설명 '이온 폭풍으로 스트라타젬이 간헐적 비활성화')",
+   "비고": ""
+  },
+  {
+   "경로": "0x55e3dd57d2a2eb35",
+   "키": "55e3dd57d2a2eb35",
+   "en": "",
+   "ko": "",
+   "이름_근거": "공식 이름 확인 불가",
+   "진영": "",
+   "차단": null,
+   "교란": {
+    "반경_m": 20.0,
+    "범주": {
+     "번호": 7,
+     "막는_것": "모든 스트라타젬"
+    },
+    "칸4": "00000000",
+    "칸8": 1,
+    "칸16": 0.3,
+    "칸20": 1,
+    "칸21": 1,
+    "상태_이상_번호": 65
+   },
+   "unit": null,
+   "체력": null,
+   "철거": null,
+   "얹힌_곳": null,
+   "임무_목표": null,
+   "끄는_법": "",
+   "비고": "이름 없는 엔티티. 은하 현황 표의 이름 없는 효과(내부 글자 illuminate_scrambler)가 가리킴. 어디에 나오는지 확인 못 함"
+  },
+  {
+   "경로": "content/objectives/obj_bugs/bug_stratagem_blocker/bug_stratagem_blocker",
+   "키": "7bdaa1bb44c3ee1c",
+   "en": "",
+   "ko": "",
+   "이름_근거": "공식 이름 확인 불가",
+   "진영": "테르미니드",
+   "차단": {
+    "반경_m": 1.0,
+    "범주": {
+     "번호": 7,
+     "막는_것": "모든 스트라타젬"
+    },
+    "열거_칸4": 0,
+    "칸8": "00000000",
+    "처음부터_켜짐": true
+   },
+   "교란": null,
+   "화면_경고": {
+    "종류": 17,
+    "반경_m": 150.0,
+    "en": "Electronic Countermeasures",
+    "ko": "전자 대응책"
+   },
+   "unit": null,
+   "체력": null,
+   "철거": null,
+   "얹힌_곳": null,
+   "임무_목표": null,
+   "끄는_법": "",
+   "비고": "반경 1 m, 유닛 없음. 게임에 나오는지 확인 못 함"
+  }
+ ]
+}

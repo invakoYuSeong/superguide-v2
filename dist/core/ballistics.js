@@ -129,6 +129,11 @@ export function farthestArc(b, height = 0) {
   return best;
 }
 
+// How far a launched grenade (the 40 mm rounds of the GL and GP weapons) must fly before it can go off, in metres
+// (record.arming; user request 2026-12-28). null for any other record.
+const GRENADE_ROUND = /^G[LP]-\d+_P$/;
+export const armingOf = record => (GRENADE_ROUND.test(record ?? '') && projectileBallistics[record]?.arming) || null;
+
 // How far a fragment or bomblet an explosion throws out can land (record.thrown): its farthest arc from a burst at
 // ground height on level ground, in whole metres (user request 2026-12-23). null for one that does not fall.
 const THROWN_REACH = new Map();
