@@ -166,6 +166,8 @@ function helldiverRows(weight) {
     [L('받는 피해', 'Damage taken'), `×${num(taken)}`, '', L(`장갑 등급 ${rating}`, `armor rating ${rating}`)],
     [L('부위 체력', 'Part health'), named([[L('머리', 'Head'), num(d.parts.head[0])], [L('몸통', 'Torso'), num(d.parts.body[0])], [L('팔', 'Arm'), num(d.parts.arm[0])], [L('다리', 'Leg'), num(d.parts.leg[0])]]), '', L('서보 보조 방어구는 팔 52 · 다리 67', 'Servo-Assisted armor: arm 52 · leg 67')],
     [L('부위별 받는 피해', 'Damage taken by part'), named([[L('머리', 'Head'), pc(head * Math.min(1, taken))], [L('몸통', 'Torso'), pc(body * taken)], [L('팔다리', 'Limbs'), pc(arm * taken)], [L('폭발', 'Explosions'), pc(d.explosive * taken)]]), '', L('엎드리거나 쓰러져 있으면 폭발 피해가 90% 줄어듭니다', 'Prone or ragdolled, explosive damage drops by 90%')],
+    // The stagger value of a hit from which the Helldiver staggers and is knocked down (user request 2026-12-28).
+    [L('저지력 기준', 'Stagger thresholds'), named([[L('휘청임', 'Stagger'), num(d.stagger)], [L('넘어짐', 'Knockdown'), num(d.ragdoll)]]), '', L('적 공격의 저지력이 이 값 이상이면 휘청이거나 넘어집니다', "an enemy attack's stagger at or above this staggers you or knocks you down")],
     // What breaking a part does (wiki Helldiver page, Tactical Information), each part named in small type.
     [L('부상', 'Injury'), named([[L('머리', 'Head'), L('사망', 'death')], [L('몸통', 'Torso'), L('출혈 초당 10', 'bleeds 10/s')], [L('팔', 'Arm'), L('조준 흔들림 및 투척 거리 감소', 'more sway, shorter throws')], [L('다리', 'Leg'), L('속도 저하 및 기력 0', 'slower, stamina 0')]]), '', L('몸통은 각성제를 쓸 때까지 피를 흘리고, 투척 거리는 오른팔만 줄어들며, 다리를 다치면 기력이 0인 채 차지 않습니다', 'the torso bleeds until a stim; only the right arm throws shorter; with a hurt leg stamina stays at 0')],
     [L('기력(질주)', 'Stamina (sprint)'), rt(st.sprint_duration), L('초', 's'), L(`점프 ${pc(st.cost_jump)} · 다이브 ${pc(st.cost_dodge)} · 슬라이드 ${pc(st.cost_slide)}`, `jump ${pc(st.cost_jump)} · dive ${pc(st.cost_dodge)} · slide ${pc(st.cost_slide)}`)],
@@ -174,10 +176,10 @@ function helldiverRows(weight) {
   const cell = ([label, value, unit, caption]) => html`<div><dt>${label}</dt><dd>${value}${unit ? html`<small>${unit}</small>` : ''}</dd>${caption ? html`<div class="caption">${caption}</div>` : ''}</div>`;
   return html`<div class="segmented" role="group" aria-label="${L('방어구 무게', 'Armor weight')}">${BASE_WEIGHTS.map(([id, label, a, s, r]) => html`<button type="button" data-base-weight="${id}" aria-pressed="${id === weight}">${label}(${a}/${s}/${r})</button>`)}</div>
     <div class="armor-base-grids">
-      <dl class="detail-grid">${rows.slice(0, 4).map(cell)}</dl>
-      <dl class="detail-grid armor-injury">${cell(rows[4])}</dl>
+      <dl class="detail-grid">${rows.slice(0, 5).map(cell)}</dl>
+      <dl class="detail-grid armor-injury">${cell(rows[5])}</dl>
       <dl class="detail-grid armor-speeds" aria-label="${L('이동 속도', 'Movement speed')}">${speeds.map(([label, value, caption]) => cell([label, num(value), 'm/s', caption]))}</dl>
-      <dl class="detail-grid">${rows.slice(5).map(cell)}</dl>
+      <dl class="detail-grid">${rows.slice(6).map(cell)}</dl>
     </div>`;
 }
 function helldiverBase() {

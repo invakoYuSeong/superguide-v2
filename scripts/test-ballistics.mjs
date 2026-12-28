@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { ballisticsOutput } from './build-ballistics.mjs';
 import { projectileBallistics } from '../dist/data/ballistics.js';
-import { dragOf, falloffAt, falloffThrough, distanceAt, trajectory, ballisticsOf, speedAt, timeAt, arcAt, arcTo, farthestArc, thrownReach, GAME_GRAVITY, MUZZLE_HEIGHT } from '../dist/core/ballistics.js';
+import { dragOf, falloffAt, falloffThrough, distanceAt, trajectory, ballisticsOf, speedAt, timeAt, arcAt, arcTo, farthestArc, thrownReach, armingOf, GAME_GRAVITY, MUZZLE_HEIGHT } from '../dist/core/ballistics.js';
 import { support } from '../dist/data/data-support.js';
 import { num } from '../dist/core/explain.js';
 import { hitDamage, solveMatchup, passCost, apAfterPass } from '../dist/core/combat.js';
@@ -189,5 +189,18 @@ check(thrownReach('BE-3 HIVE MISSILE_P') === null && thrownReach('no such record
 const thrownCells = support.flatMap(item => [...(item.extraStats ?? []), ...(item.spread?.rows ?? []), ...(item.variants ?? []).flatMap(variant => variant.extraStats ?? [])].filter(cell => cell.thrown).map(cell => [item.id, cell.thrown]));
 check(thrownCells.length === 3, `three support weapons show a fragment or bomblet reach (${thrownCells.length})`);
 for (const [id, record] of thrownCells) check(projectileBallistics[record]?.thrown && thrownReach(record) > 0, `${id}: ${record} is thrown by an explosion and lands`);
+
+// A launched grenade's arming distance (user request 2026-12-28): the datamine's, the same as the game data sheet's
+// for that weapon, and shown by every support weapon cell that names a grenade round.
+{
+  const sheetGuns = JSON.parse(await readFile(new URL('../db/source/game_sheets/weapons.json', import.meta.url), 'utf8')).무기;
+  for (const [code, metres] of [['GL-21', 7], ['GL-28', 5], ['GL-52', 4], ['GL-15', 7], ['GP-31', 4]]) {
+    const rounds = new Set(sheetGuns.filter(gun => gun.코드 === code && gun.투사체).map(gun => gun.투사체.장전_거리));
+    check(armingOf(`${code}_P`) === metres && rounds.size === 1 && rounds.has(metres), `${code}: arming distance ${metres} m in the datamine and the game sheet`);
+  }
+  check(armingOf('AC-8_P1') === null && armingOf('P-34_P') === null && armingOf(undefined) === null, 'only launched grenades show an arming distance');
+  const armingCells = support.flatMap(item => (item.extraStats ?? []).filter(cell => cell.arming).map(cell => [item.id, cell.arming]));
+  check(armingCells.length === 3 && armingCells.every(([id, record]) => armingOf(record) > 0 && (supportProjectileRecords[id]?.standard ?? record) === record), `three support weapons show an arming distance (${armingCells.length})`);
+}
 
 console.log(`PASS ballistics: ${checks} checks (${Object.keys(projectileBallistics).length} projectile records, ${linked} combat modes with a projectile record).`);

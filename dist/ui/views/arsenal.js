@@ -7,7 +7,7 @@ import { stratagemIcons } from '../../data/stratagem-icon-paths.js';
 import { html, raw, render, $, $$, icon, keycaps, external, reloadPrompt } from '../dom.js';
 import { blastFigure, blastCaption } from '../blast.js';
 import { ballisticsBlock } from '../ballistics-view.js';
-import { thrownReach } from '../../core/ballistics.js';
+import { thrownReach, armingOf } from '../../core/ballistics.js';
 import { recoilSimBlock } from '../recoil-sim.js';
 import { hasStrikeSim, strikeSimBlock } from '../strike-sim.js';
 import { compareSimsBlock } from '../compare-sims.js';
@@ -694,7 +694,7 @@ const statGrid = (item, effects = [], expanded = false) => {
   // follows the list's ship module choice, on by default (user decision 2026-11-28).
   const withModules = cell => cell.modules != null && modulesOn();
   const extra = after => (item.extraStats ?? []).filter(cell => (cell.after ?? 'damage') === after)
-    .map(cell => statCell({ label: FEAR_SLOW.has(item.id) && cell.label === '입자 피해' ? tipLabel(cell.label, FEAR_SLOW_NOTE()) : cell.label, icon: cell.icon, text: cell.thrown ? aboutReach(cell.thrown) : withModules(cell) ? num(cell.modules) : typeof cell.value === 'number' ? num(cell.value) : cell.value, unit: lang === 'en' ? UNIT_EN[cell.unit] ?? cell.unit : cell.unit,
+    .map(cell => statCell({ label: FEAR_SLOW.has(item.id) && cell.label === '입자 피해' ? tipLabel(cell.label, FEAR_SLOW_NOTE()) : cell.label, icon: cell.icon, text: cell.thrown ? aboutReach(cell.thrown) : cell.arming ? num(armingOf(cell.arming)) : withModules(cell) ? num(cell.modules) : typeof cell.value === 'number' ? num(cell.value) : cell.value, unit: lang === 'en' ? UNIT_EN[cell.unit] ?? cell.unit : cell.unit,
       // A warning part (the overcharge) shows in the overcharge blast note's colour (user request 2026-11-26).
       caption: cell.warn ? html`${cell.caption ? html`${cell.caption} · ` : ''}<span class="force-note">${cell.warn}</span>`
         : withModules(cell) ? (cell.caption === '기본' ? L('함선 모듈 적용', 'With ship modules') : html`${cell.caption} · ${L('함선 모듈 적용', 'with ship modules')}`) : cell.caption }));
