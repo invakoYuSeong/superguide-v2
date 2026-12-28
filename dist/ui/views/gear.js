@@ -8,7 +8,7 @@
 import { personalWeapons } from '../../data/personal-weapons.js';
 import { throwableStats } from '../../data/game-catalog.js';
 import { THROWS } from '../../core/reach.js';
-import { thrownReach } from '../../core/ballistics.js';
+import { thrownReach, armingOf } from '../../core/ballistics.js';
 import { personalProfiles } from '../../data/personal-profiles.js';
 import { weaponImages } from '../../data/weapon-images.js';
 import { attachmentParts, weaponAttachments } from '../../data/weapon-attachments.js';
@@ -337,6 +337,10 @@ function detailRows(w) {
   else if (w.radius != null && kind === 'arc') add(L('아크 범위', 'Arc reach'), num(w.radius), 'm');
   else if (w.radius != null) add(L('폭발 반경', 'Blast radius'), num(w.radius), 'm', L('외곽', 'Outer'));
   extra('reach');
+  // A grenade launcher's round goes off only after flying this far (core/ballistics.js armingOf; user request
+  // 2026-12-28): the weapon's own round, or its underbarrel launcher's (the One-Two).
+  const grenade = [w.record, ...(w.variants ?? []).map(v => v.record)].find(armingOf);
+  if (grenade) add(L('안전 신관 거리', 'Arming distance'), num(armingOf(grenade)), 'm', grenade === w.record ? L('이 안에서는 터지지 않음', 'Does not detonate inside it') : L('하부 유탄 발사기 · 이 안에서는 터지지 않음', 'Underbarrel launcher · does not detonate inside it'));
   // A throwable's farthest throw (core/reach.js; none for the grenades that fly on by themselves) and, where it has one,
   // its arming delay (game files, user request 2026-12-03).
   const thrown = throwableStats[w.id];

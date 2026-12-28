@@ -546,7 +546,7 @@ export default {
   "주폭발 이후 퍼지는 자탄과 잔불에 주의하세요.": "Watch out for the bomblets that spread after the main explosion and for lingering fire.",
   "배낭에서 급탄해 유탄을 연사하는 화기.": "Fires grenades continuously, fed from a backpack.",
   "거리를 확보한 상태에서 적 진입로에 지속 사격하세요. 빠른 탄 소모를 고려해 보급 위치를 정합니다.": "Keep up sustained fire on enemy approach routes while holding your distance. Plan your resupply spot around the fast ammo use.",
-  "4m 안전 신관 거리 안에서는 터지지 않고 튕겨 나가며, 튕긴 유탄은 그 거리를 지난 뒤 땅·물체·적에 닿으면 터질 수 있습니다. 허리 사격은 바로 앞의 낮은 엄폐물에 맞을 수 있으니 엄폐물 뒤에서는 조준해서 쏘세요.": "Within its 4 m arming distance a grenade bounces off instead of exploding, and after ricocheting it can still explode once past that distance when it hits the ground, an object or an enemy. Hip fire can hit low cover right in front of you, so aim down sights when firing from behind cover.",
+  "5m 안전 신관 거리 안에서는 터지지 않고 튕겨 나가며, 튕긴 유탄은 그 거리를 지난 뒤 땅·물체·적에 닿으면 터질 수 있습니다. 허리 사격은 바로 앞의 낮은 엄폐물에 맞을 수 있으니 엄폐물 뒤에서는 조준해서 쏘세요.": "Within its 5 m arming distance a grenade bounces off instead of exploding, and after ricocheting it can still explode once past that distance when it hits the ground, an object or an enemy. Hip fire can hit low cover right in front of you, so aim down sights when firing from behind cover.",
   "유탄으로 아크와 기절 효과를 전달하는 제어용 화기.": "Control weapon whose grenades deliver arcs and a stun effect.",
   "적 무리 중심에 유탄을 넣어 행동을 끊고 동료의 공격을 돕습니다.": "Put grenades into the middle of enemy groups to interrupt them and support your teammates' attacks.",
   "10m는 아크 효과 범위이며 무기의 최대 사거리가 아닙니다. 아크 10개가 같은 적이나 같은 부위에 모두 맞는다고 합산하지 마세요.": "10 m is the arc effect range, not the weapon's max range. Don't total it up as if all 10 arcs hit the same enemy or the same part.",
