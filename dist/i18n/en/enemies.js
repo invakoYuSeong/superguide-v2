@@ -683,7 +683,7 @@ export default {
   "같은 측면 장갑을 벗겨 노출된 내부를 계속 맞히세요. 추가 체력 1,200은 자연 감소하지 않습니다.": "Keep hitting the internals exposed by stripping that same side armor. The 1,200 extra health does not drain on its own.",
   "후방 엔진의 얇은 약점입니다. 이 부분 파괴 자체를 본체 즉사로 취급하지 않습니다.": "A thin weak spot on the rear engine. Destroying it is not treated as an instant kill.",
   "등 위 큰 포탑을 파괴하면 그 무장만 없어집니다.": "Destroying the large turret on its back only removes that weapon.",
-  "머리 아래 개틀링을 먼저 제거하면 복부에 접근하기 수월합니다. 이 부위는 폭발 면역입니다.": "Taking out the gatling guns under the head first makes it easier to get at the belly. This part is immune to explosions.",
+  "머리 아래 개틀링을 먼저 제거하면 복부에 접근하기 수월합니다.": "Taking out the gatling guns under the head first makes it easier to get at the belly.",
   "정면 중앙 석관을 직접 맞히세요. 석관 파괴 자체는 즉사 조건이 아니며 본체로 전달된 피해는 별도로 계산합니다.": "Hit the sarcophagus at the front center directly. Destroying the sarcophagus is not an instant kill, and damage transferred to main is counted separately.",
   "넓은 몸통에 맞히는 조건입니다. 이 부위로 전달된 피해가 본체를 소진하면 출혈·폭발 과정이 시작됩니다.": "Assumes hits on the wide torso. When damage transferred through this part depletes main health, the bleed-out and explosion sequence begins.",
   "상부 무장 아래의 차체를 노리세요. 여러 부위에 겹쳐 들어가는 폭발 피해는 이 수치에 합치지 않습니다.": "Aim for the undercarriage below the upper weapons. Explosive damage that overlaps several parts is not added to this number.",

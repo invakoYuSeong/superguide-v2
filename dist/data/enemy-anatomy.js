@@ -8521,7 +8521,7 @@ export const enemyAnatomy = {
     "hp": 300,
     "armor": 3,
     "durability": 100,
-    "exdr": 100,
+    "exdr": 0,
     "toMain": null,
     "cap": null,
     "bleed": null,
@@ -8529,7 +8529,10 @@ export const enemyAnatomy = {
     "images": [
      "Factory Strider Gatling Guns Front.png",
      "Factory Strider Gatling Guns Side.png"
-    ]
+    ],
+    "game": {
+     "exdr": 100
+    }
    },
    {
     "name": "Head Armor",
