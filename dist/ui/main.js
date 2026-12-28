@@ -193,6 +193,8 @@ export const ctx = {
     current.route = parseRoute(hash);
   },
   get route() { return current.route; },
+  /** Another view's module with its English text, for a screen that shows that view's items (ui/comparison.js). */
+  loadView: view => Promise.all([loaded.get(view) ?? VIEW_MODULES[view](), loadEnglish(view)]).then(([module]) => module),
   openSheet, closeSheet, toast,
 };
 

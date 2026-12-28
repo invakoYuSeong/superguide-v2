@@ -1,6 +1,6 @@
 // Exercise both catalogues' shared comparison controller without a DOM dependency.
 import assert from 'node:assert/strict';
-import { comparisonIds, comparisonRoute, createComparison } from '../dist/ui/comparison.js';
+import { comparisonIds, comparisonRoute, createComparison, gridRows, crossRoute } from '../dist/ui/comparison.js';
 import { formatRoute, parseRoute } from '../dist/core/route.js';
 
 const byId = new Map(['a', 'b', 'c', 'd', 'e'].map(id => [id, { id, name: 'Test ' + id }]));
@@ -88,10 +88,49 @@ try {
   comparison.update(ctx.route);
   assert.deepEqual(ctx.route.query, {});
   assert.deepEqual([...state.compare], ['b'], 'malformed links cannot erase the previous selection');
+
+  // Gear and stratagems in one table (user decision 2026-12-28): each catalogue keeps its own picks, the tray's button
+  // opens them with the other's (own first, four in all), and the other catalogue's picks are read, never changed.
+  const grid = '<div><dt><span class="col-tip" data-tip="t">Reload<span class="sr-only">: t</span></span></dt><dd>3<small>s</small></dd><div class="caption">from empty</div></div><div><dt>Range</dt><dd class="dim">Unverified</dd></div>';
+  assert.deepEqual(gridRows(grid).map(cell => [cell.key, cell.text.text, cell.unit, cell.caption?.text ?? '']), [['Reload', '3', 's', 'from empty'], ['Range', 'Unverified', '', '']]);
+  assert.deepEqual(crossRoute('arsenal/machine-gun'), { view: 'arsenal', id: 'machine-gun', query: {} });
+  const catalogue = ids => new Map(ids.map(id => [id, { id, name: 'Item ' + id }]));
+  const cross = { art: () => '', sub: () => '', sim: item => ({ name: item.name }), rows: item => [{ key: 'Damage', label: 'Damage', text: item.id, unit: '', caption: '' }] };
+  const gearState = { tab: 'browse', compare: new Set() }, stratState = { tab: 'browse', compare: new Set(['s1', 's2', 's3', 's4']) };
+  const gear = createComparison({ state: gearState, byId: catalogue(['g1', 'g2']), name: item => item.name, content: items => items.map(item => item.id), label: 'Gear', kind: 'gear', cross });
+  createComparison({ state: stratState, byId: catalogue(['s1', 's2', 's3', 's4']), name: item => item.name, content: items => items.map(item => item.id), label: 'Stratagems', kind: 'arsenal', cross });
+  const mixedTray = {}, loads = [];
+  const mixed = {
+    route: { view: 'gear', query: {} },
+    replace(route) { this.route = route; location.hash = formatRoute(route); location.href = 'http://localhost/' + location.hash; },
+    go(route, options) { this.replace(route); history.state = options.entryState; gear.update(route); },
+    toast(message) { messages.push(message); },
+    openSheet(content, { onClose }) { opened = content; close = onClose; },
+    closeSheet() { opened = null; close(); },
+    loadView(view) { loads.push(view); return Promise.resolve({}); },
+  };
+  gear.mount({ querySelector: selector => selector === '[data-compare-tray]' ? mixedTray : null }, mixed);
+  box.checked = false;
+  gear.toggle('g1');
+  assert.match(mixedTray.innerHTML, /data-compare-open-with[^>]*>스트라타젬 3개와 함께 비교/);
+  gear.openWith();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.deepEqual(loads, ['arsenal']);
+  assert.equal(mixed.route.query.compare, 'g1,arsenal/s1,arsenal/s2,arsenal/s3');
+  assert.match(opened.text, /data-compare-remove="arsenal\/s3"/);
+  assert.doesNotMatch(opened.text, /arsenal\/s4/);
+  gear.remove('arsenal/s2');
+  assert.equal(mixed.route.query.compare, 'g1,arsenal/s1,arsenal/s3');
+  assert.deepEqual([...stratState.compare], ['s1', 's2', 's3', 's4'], "the other catalogue's picks stay as they were");
+  mixed.replace(parseRoute('#/gear?compare=g1,g2'));
+  gear.update(mixed.route);
+  assert.deepEqual(opened, ['g1', 'g2'], "a link of one catalogue's items leaves the other's out");
+  assert.doesNotMatch(mixedTray.innerHTML, /disabled[^>]*data-compare-open-with|data-compare-open-with[^>]*disabled/, 'two of four leave room for the other catalogue');
 } finally {
   for (const key of Object.keys(mocks)) {
     if (original[key]) Object.defineProperty(globalThis, key, original[key]);
     else delete globalThis[key];
   }
 }
-console.log('PASS comparison UI: selection, share links, module settings, difference filter, history and invalid IDs.');
+console.log('PASS comparison UI: selection, share links, module settings, difference filter, history, invalid IDs and mixed tables.');

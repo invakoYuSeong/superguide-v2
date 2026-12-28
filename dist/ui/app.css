@@ -596,6 +596,8 @@ details > summary::-webkit-details-marker { display: none; }
 .tray .button { background: transparent; color: var(--bg); border-color: color-mix(in srgb, var(--bg) 30%, transparent); }
 .tray .button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .tray .button:disabled { opacity: .45; cursor: not-allowed; }
+/* With the button that adds the other catalogue's picks (comparison.js), a narrow tray takes a second line. */
+@media (max-width: 640px) { .tray:has([data-compare-open-with]) { width: calc(100% - 16px); flex-wrap: wrap; justify-content: flex-end; } }
 
 /* --- Sheet (dialog) ------------------------------------------------------------ */
 dialog { color: var(--text); }
