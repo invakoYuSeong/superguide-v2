@@ -51,6 +51,8 @@ function filterRows(sheet, differences) {
 // entry here once its view module is loaded (ctx.loadView: this file imports no view, as the asset versions allow no
 // import cycle). A catalogue takes part by giving `kind` and `cross`: art(item), sub(item), sim(item) (an entry for
 // compareSimsBlock) and rows(item), the key stats of its detail as [{ key, label, text, unit, caption, varies }].
+// A catalogue whose numbers follow a setting kept in its own address (the stratagems' ship modules, mod=off) also
+// gives param, value() and apply(value): the other catalogue's mixed link carries it, so the link shows the same numbers.
 const kinds = new Map();
 const OTHER = { gear: 'arsenal', arsenal: 'gear' };
 const KIND_NAME = { gear: ['장비', 'gear'], arsenal: ['스트라타젬', 'stratagems'] };
@@ -113,6 +115,8 @@ export function createComparison({ state, byId, name, content, label, kind = nul
   const foreign = () => [...(other()?.state.compare ?? [])];
   const token = id => `${OTHER[kind]}/${id}`;
   let shownOther = [], updates = 0;
+  // The other catalogue's setting stays in this one's address only while its items are in the table.
+  const withoutSetting = route => { const param = other()?.cross.param; if (param) delete route.query[param]; return route; };
   const column = (entry, item, id) => ({ id, name: entry.name(item), art: entry.cross.art(item), sub: entry.cross.sub(item), rows: entry.cross.rows(item), sim: entry.cross.sim(item) });
   const title = id => T(name(byId.get(id)));
   const buttonLabel = id => `${title(id)} ${compareAction(state.compare.has(id))}`;
@@ -179,19 +183,22 @@ export function createComparison({ state, byId, name, content, label, kind = nul
   function openWith() {
     const extra = foreign().slice(0, MAX_COMPARE - state.compare.size);
     if (!state.compare.size || !extra.length) return;
-    ctx.go(comparisonRoute(ctx.route, [...state.compare, ...extra.map(token)], differences), { entryState: { comparison: true } });
+    const route = comparisonRoute(ctx.route, [...state.compare, ...extra.map(token)], differences), setting = other().cross;
+    if (setting.param && setting.value()) route.query[setting.param] = setting.value();
+    ctx.go(route, { entryState: { comparison: true } });
   }
   function close() {
     // Back or a different route already dismissed this table.
     if (!ctx.route?.query.compare || location.hash !== formatRoute(ctx.route)) return;
     if (history.state?.comparison) history.back();
-    else ctx.replace(comparisonRoute(ctx.route, []));
+    else ctx.replace(withoutSetting(comparisonRoute(ctx.route, [])));
   }
   const copyLink = () => copyPageLink(ctx.toast, L('비교 링크를 복사했습니다.', 'Comparison link copied.'));
   function show(keepScroll = false) {
     const items = [...state.compare].map(id => byId.get(id)), ids = [...state.compare, ...shownOther.map(token)];
     differences = ctx.route.query.diff === '1';
-    ctx.replace(comparisonRoute(ctx.route, ids, differences));
+    const route = comparisonRoute(ctx.route, ids, differences);
+    ctx.replace(shownOther.length ? route : withoutSetting(route));
     const mixed = shownOther.length && [...items.map(item => column(kinds.get(kind), item, item.id)), ...shownOther.map(id => column(other(), other().byId.get(id), token(id)))];
     ctx.openSheet(mixed ? crossContent(mixed) : content(items), { wide: true, label, keepScroll, onClose: close });
     const sheet = $('#sheet');
@@ -237,10 +244,14 @@ export function createComparison({ state, byId, name, content, label, kind = nul
       show();
     };
     if (!wanted.length) { settle([]); return; }
+    // Late: a newer link, or another screen opened while the module was on its way.
+    const current = () => gen === updates && ctx.route.view === route.view && !ctx.route.id && ctx.route.query.compare === route.query.compare;
     ctx.loadView(OTHER[kind]).then(() => {
-      if (gen !== updates) return;
-      settle([...new Set(wanted)].filter(id => other().byId.has(id)).slice(0, MAX_COMPARE - ids.length));
-    }, () => { if (gen === updates) settle([]); });
+      if (!current()) return;
+      const extra = [...new Set(wanted)].filter(id => other().byId.has(id)).slice(0, MAX_COMPARE - ids.length), setting = other().cross;
+      if (extra.length && setting.param) setting.apply(route.query[setting.param] ?? '');
+      settle(extra);
+    }, () => { if (current()) settle([]); });
   }
   function clear() { differences = false; select([]); }
   return { mount, button, toggle, renderCards, clear, open, openWith, remove, update };

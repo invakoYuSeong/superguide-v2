@@ -98,7 +98,10 @@ try {
   const cross = { art: () => '', sub: () => '', sim: item => ({ name: item.name }), rows: item => [{ key: 'Damage', label: 'Damage', text: item.id, unit: '', caption: '' }] };
   const gearState = { tab: 'browse', compare: new Set() }, stratState = { tab: 'browse', compare: new Set(['s1', 's2', 's3', 's4']) };
   const gear = createComparison({ state: gearState, byId: catalogue(['g1', 'g2']), name: item => item.name, content: items => items.map(item => item.id), label: 'Gear', kind: 'gear', cross });
-  createComparison({ state: stratState, byId: catalogue(['s1', 's2', 's3', 's4']), name: item => item.name, content: items => items.map(item => item.id), label: 'Stratagems', kind: 'arsenal', cross });
+  let setting = '';
+  const applied = [];
+  createComparison({ state: stratState, byId: catalogue(['s1', 's2', 's3', 's4']), name: item => item.name, content: items => items.map(item => item.id), label: 'Stratagems', kind: 'arsenal',
+    cross: { ...cross, param: 'mod', value: () => setting, apply: value => { applied.push(value); setting = value; } } });
   const mixedTray = {}, loads = [];
   const mixed = {
     route: { view: 'gear', query: {} },
@@ -127,6 +130,33 @@ try {
   gear.update(mixed.route);
   assert.deepEqual(opened, ['g1', 'g2'], "a link of one catalogue's items leaves the other's out");
   assert.doesNotMatch(mixedTray.innerHTML, /disabled[^>]*data-compare-open-with|data-compare-open-with[^>]*disabled/, 'two of four leave room for the other catalogue');
+  // The other catalogue's setting (the stratagems' ship modules) travels in the mixed link and leaves with its last item.
+  setting = 'off';
+  gear.openWith();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(mixed.route.query.compare, 'g1,g2,arsenal/s1,arsenal/s2');
+  assert.equal(mixed.route.query.mod, 'off');
+  assert.equal(applied.at(-1), 'off');
+  gear.remove('arsenal/s1');
+  assert.equal(mixed.route.query.mod, 'off');
+  gear.remove('arsenal/s2');
+  assert.equal(mixed.route.query.mod, undefined, "the setting leaves this catalogue's address with the other's last item");
+  mixed.replace(parseRoute('#/gear?compare=g1,arsenal/s3'));
+  gear.update(mixed.route);
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(applied.at(-1), '', 'a mixed link without the setting opens with the default');
+  assert.match(opened.text, /data-compare-remove="arsenal\/s3"/);
+  // A table whose module arrives after another screen opened is dropped.
+  const shown = opened;
+  mixed.replace(parseRoute('#/gear?compare=g2,arsenal/s4'));
+  gear.update(mixed.route);
+  mixed.replace({ view: 'enemy', query: {} });
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(opened, shown);
+  assert.deepEqual(mixed.route, { view: 'enemy', query: {} });
 } finally {
   for (const key of Object.keys(mocks)) {
     if (original[key]) Object.defineProperty(globalThis, key, original[key]);

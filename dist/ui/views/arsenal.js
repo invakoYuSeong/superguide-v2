@@ -173,6 +173,8 @@ function cardCooldown(item) {
 // kind and cross: gear can share the comparison (comparison.js, user request 2026-12-28); its rows are the detail grid's cells.
 const comparison = createComparison({ state, byId: stratagemById, name: item => item.name, content: comparisonContent, label: L('스트라타젬 비교', 'Stratagem comparison'), kind: 'arsenal',
   cross: { art: iconOf, sub: item => categoryOf(item.category).name, rows: item => crossRows(item),
+    // The ship module switch, as this list's own address keeps it.
+    param: 'mod', value: () => (modulesOn() ? '' : 'off'), apply: value => { state.mod = value !== 'off'; setModulesOn(state.mod); },
     sim: item => ({ name: T(item.name), strike: hasStrikeSim(item.id) ? item.id : null, recoil: `arsenal/${item.id}` }) } });
 
 function card(item) {
