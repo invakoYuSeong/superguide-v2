@@ -26,7 +26,7 @@ import { recoilSimBlock } from '../recoil-sim.js';
 import { compareSimsBlock } from '../compare-sims.js';
 import { modeIcon } from '../mode-icons.js';
 import { detailColumns, detailDisclosure, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, afterSheetClose, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
-import { createComparison, compareHead, compareControls, compareAction } from '../comparison.js';
+import { createComparison, compareHead, compareControls, compareAction, crossRoute } from '../comparison.js';
 import { warbondChip } from '../warbond-chip.js';
 import { bindTips, tipLabel, heatSwapCaption, coolLabel } from '../tips.js';
 import { GROUPS, groupOf, typeName, weaponById, displayName, orderTypes, oneHanded, holeTier, HOLE_OUTER, HOLE_INNER, HOLE_CONDITIONS } from '../gear-shared.js';
@@ -51,7 +51,10 @@ const SORTS = [
 
 let root, ctx;
 const state = { tab: 'browse', cat: 'primary', type: '', hand: false, hole: false, q: '', sort: '', detail: null, variant: '', expanded: false, compare: new Set() };
-const comparison = createComparison({ state, byId: weaponById, name: displayName, content: gearComparison, label: L('장비 비교', 'Gear comparison') });
+// kind and cross: stratagems can share the comparison (comparison.js, user request 2026-12-28).
+const comparison = createComparison({ state, byId: weaponById, name: displayName, content: gearComparison, label: L('장비 비교', 'Gear comparison'), kind: 'gear',
+  cross: { art: w => weaponArt(w, 'gear-art compare-art'), sub: w => `${T(groupOf(w.category).name)} · ${T(typeName(w.type))}`,
+    rows: w => compareRows(w).map(row => ({ ...row, key: rowKey(row.label) })), sim: w => ({ name: T(displayName(w)), recoil: `gear/${w.id}` }) } });
 const HOLE = {
   outer: [L('굴 파괴', 'Closes bug holes'), L(`철거력 ${HOLE_OUTER} 이상이라 굴 밖에 맞혀도 버그 구멍이 닫힙니다.`, `Demolition force ${HOLE_OUTER}+: closes a bug hole even hitting outside it.`)],
   inner: [L('굴 안쪽 파괴', 'Bug holes from inside'), L(`폭발 철거력 ${HOLE_INNER} 이상이라 굴 안쪽에 넣어 터뜨려야 버그 구멍이 닫힙니다.`, `Blast demolition force ${HOLE_INNER}+: closes a bug hole when it explodes inside.`)],
@@ -1075,13 +1078,14 @@ export function mount(container, context) {
     else if (target.dataset.compare) toggleCompare(target.dataset.compare);
     else if (target.hasAttribute('data-compare-clear')) comparison.clear();
     else if (target.hasAttribute('data-compare-open')) comparison.open();
+    else if (target.hasAttribute('data-compare-open-with')) comparison.openWith();
   });
   comparison.mount(root, ctx);
   // Mode buttons inside the sheet live outside `root`; register that listener once.
   if (!sheetListener) {
     sheetListener = true;
     bindItemSheetActions('gear', state, ctx, { onVariant: syncUrl, onCompare: toggleCompare, onCompareOpen: () => afterSheetClose(comparison.open),
-      onCompareRemove: comparison.remove, onCompareDetail: id => afterSheetClose(() => openItemPanel(ctx, id)) });
+      onCompareRemove: comparison.remove, onCompareDetail: id => afterSheetClose(() => id.includes('/') ? ctx.go(crossRoute(id)) : openItemPanel(ctx, id)) });
   }
 }
 let sheetListener = false;

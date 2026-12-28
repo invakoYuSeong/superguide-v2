@@ -14,7 +14,7 @@ import { compareSimsBlock } from '../compare-sims.js';
 import { modeIcon } from '../mode-icons.js';
 import { detailColumns, detailModeList, detailStatCell, rangeGrid, bindItemSheetActions, afterSheetClose, FEAR_SLOW_NOTE, FORCE_NOTE, durableNote, AP_NOTE, ERGONOMICS_LOW, ergonomicsNote, itemDetailToggle, itemVariantPanel, openItemPanel, openItemSheet, updateItemDetail } from '../item-detail.js';
 import { sortList } from '../list.js';
-import { createComparison, compareHead, compareControls, compareAction } from '../comparison.js';
+import { createComparison, compareHead, compareControls, compareAction, crossRoute, gridRows } from '../comparison.js';
 import { stratagemRanges, stratagemTurrets } from '../../data/game-catalog.js';
 import { supportProjectileRecords } from '../../data/support-records.js';
 // Count units the English edition leaves out ('4 uses' reads as '4'); seconds become 's'.
@@ -170,7 +170,12 @@ function cardCooldown(item) {
   return html`<span class="card-cooldown" title="${label}" aria-label="${label} ${seconds(cooldown)}">${seconds(cooldown)}</span>`;
 }
 
-const comparison = createComparison({ state, byId: stratagemById, name: item => item.name, content: comparisonContent, label: L('스트라타젬 비교', 'Stratagem comparison') });
+// kind and cross: gear can share the comparison (comparison.js, user request 2026-12-28); its rows are the detail grid's cells.
+const comparison = createComparison({ state, byId: stratagemById, name: item => item.name, content: comparisonContent, label: L('스트라타젬 비교', 'Stratagem comparison'), kind: 'arsenal',
+  cross: { art: iconOf, sub: item => categoryOf(item.category).name, rows: item => crossRows(item),
+    // The ship module switch, as this list's own address keeps it.
+    param: 'mod', value: () => (modulesOn() ? '' : 'off'), apply: value => { state.mod = value !== 'off'; setModulesOn(state.mod); },
+    sim: item => ({ name: T(item.name), strike: hasStrikeSim(item.id) ? item.id : null, recoil: `arsenal/${item.id}` }) } });
 
 function card(item) {
   const selected = state.compare.has(item.id);
@@ -860,6 +865,20 @@ function openDetail(id, keepScroll = false) {
 }
 
 // --- Comparison ---------------------------------------------------------------------
+// A stratagem's rows beside gear (comparison.js, user request 2026-12-28): the detail grid's cells, its blast radius
+// under the gear's name for it, then the times the stratagem comparison shows.
+function crossRows(item) {
+  const radius = L('반경', 'Radius'), blastRadius = L('폭발 반경', 'Blast radius'), s = L('초', 's');
+  const rows = gridRows(statGrid(item)).map(row => row.key === radius ? { ...row, key: blastRadius, label: blastRadius } : row);
+  const timing = timingOf(item), pending = stratagemStats[item.id]?.cooldownSource === 'conflict';
+  const time = (label, value, unit, caption = '') => typeof value === 'number' ? [{ key: label, label, text: num(value), unit, caption }] : [];
+  return [...rows,
+    ...(pending ? [{ key: L('재사용 대기시간', 'Cooldown'), label: L('재사용 대기시간', 'Cooldown'), text: L('미확인', 'Unconfirmed'), unit: '', caption: '' }]
+      : time(L('재사용 대기시간', 'Cooldown'), typeof timing?.cooldown === 'number' ? Math.round(timing.cooldown) : null, s)),
+    ...time(L('호출 시간', 'Call-in time'), timing?.callIn, s),
+    ...time(L('사용 횟수', 'Uses'), timing?.uses, L('회', ''), timing?.rearm != null ? L('재무장당', 'Per rearm') : ''),
+    ...time(L('재무장 시간', 'Rearm time'), timing?.rearm, s)];
+}
 // The same card and comparison cells must show the same charge range. A number
 // on the base item is only one end of the range, so it cannot win a comparison.
 function summaryStats(item) {
@@ -1021,13 +1040,14 @@ export function mount(container, context) {
     else if (target.dataset.compare) toggleCompare(target.dataset.compare);
     else if (target.hasAttribute('data-compare-clear')) comparison.clear();
     else if (target.hasAttribute('data-compare-open')) comparison.open();
+    else if (target.hasAttribute('data-compare-open-with')) comparison.openWith();
     else if (target.hasAttribute('data-reset')) { Object.assign(state, { c: [], ap: '', p: '', q: '', sort: '' }); input.value = ''; $('#arsenal-sort', root).value = ''; renderList(); syncUrl(); }
   });
   // Buttons inside the sheet live outside `root`; register that listener once.
   if (!sheetListener) {
     sheetListener = true;
     bindItemSheetActions('arsenal', state, ctx, { onCompare: toggleCompare, onVariant: syncUrl, onCompareOpen: () => afterSheetClose(comparison.open),
-      onCompareRemove: comparison.remove, onCompareDetail: id => afterSheetClose(() => openItemPanel(ctx, id)) });
+      onCompareRemove: comparison.remove, onCompareDetail: id => afterSheetClose(() => id.includes('/') ? ctx.go(crossRoute(id)) : openItemPanel(ctx, id)) });
   }
 }
 let sheetListener = false;
