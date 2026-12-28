@@ -9,6 +9,8 @@ import { createHash } from 'node:crypto';
 import { structures, demolitionProfiles, WIDE_BLASTS } from '../dist/data/demolition-data.js';
 import { enemies, weaponProfiles, DEMOLITION_ONLY } from '../dist/data/combat-data.js';
 import { additionalEnemies } from '../dist/data/combat-enemies-additional.js';
+import { expandedEnemies } from '../dist/data/combat-enemies-expanded.js';
+import { stratagemDenial } from '../dist/data/game-catalog.js';
 import { enemySizes, enemySizeEvidence, unmappedEnemySizes } from '../dist/data/enemy-sizes.js';
 import { pickerStructureImages, pickerEnemyImages } from '../dist/data/selector-images.js';
 import { solveDemolition, healthDamage, forceRange, impractical, isPossible, structureOverview } from '../dist/core/demolition.js';
@@ -283,6 +285,17 @@ for (const id of ['aa-emplacement', 'mortar-emplacement', 'bunker-turret']) {
     const hole = solveDemolition(byId.get('bug-hole'), gearProfiles[id], gearProfiles[id].modes[0], {});
     ok(hole.outcome === 'conditional' && hole.conditions.some(condition => condition.kind === 'aim'), `${id}: conditional on a bug hole`);
   }
+}
+// Stratagem blocking and scrambling radii follow the game data sheet (stratagem_block.json), by the device's game name.
+{
+  const devices = (await json('../db/source/game_sheets/stratagem_block.json')).장치, named = name => devices.filter(d => d.ko === name);
+  for (const [id, name, field] of [['jammer', '스트라타젬 교란기', 'block'], ['aa-emplacement', '대공 거치포', 'block'], ['disruptor-psu', '인지 분열기', 'scramble']]) {
+    const [device, ...others] = named(name), radius = (field === 'block' ? device?.차단 : device?.교란)?.반경_m;
+    ok(!others.length && radius > 0 && stratagemDenial[id]?.[field] === radius && structures.some(item => item.id === id), `${id}: stratagem ${field} radius follows the game sheet`);
+  }
+  ok(Object.keys(stratagemDenial).length === 3 && stratagemDenial['aa-emplacement'].aircraft && !stratagemDenial.jammer.aircraft, 'only the AA Emplacement blocks aircraft alone');
+  const scrambler = expandedEnemies.find(enemy => enemy.id === 'factory-strider').parts.find(part => part.id === 'scrambler');
+  ok(scrambler.tip.includes(`${named('팩토리 스트라이더')[0].교란.반경_m}m 안에서는`), 'Factory Strider: the scrambler tip gives the game sheet radius');
 }
 const allRoutes = structures.flatMap(item => item.routes);
 const unknownThresholds = allRoutes.filter(route => !route.healthOnly && route.threshold == null);

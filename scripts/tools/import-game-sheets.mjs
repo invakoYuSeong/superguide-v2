@@ -40,6 +40,9 @@ const FILES = [
   // Values read from the current game build at the places the game data editor catalog names (도구/hf_catalog_merge.py),
   // kept only as far as scripts/build-game-catalog.mjs reads them (compacted below, the sheet is about 1.7 MB).
   ['HF카탈로그_보강.json', 'hf_catalog.json'],
+  // Where stratagems cannot be called in or have their codes scrambled, and how far around (도구/strat_block_sheet.py):
+  // scripts/build-game-catalog.mjs reads the radii.
+  ['스트라타젬_차단_교란.json', 'stratagem_block.json'],
 ];
 // 적_부위위치.json: each part's shapes as a sphere (centre, radius), a capsule (two end points, radius) or a convex hull
 // (its vertices as the sheet gives them, in centimetres, and its convex radius): a convex shape, an oriented box (8
@@ -85,6 +88,7 @@ const SECTIONS = {
   'enemy_zones.json': ['적'],
   'mass.json': ['탈것', '적'],
   'hf_catalog.json': ['적', '헬다이버', '스트라타젬', '무기', '구조물'],
+  'stratagem_block.json': ['장치'],
 };
 const RECORDS = {
   'system.json': ['헬다이버_조작'],

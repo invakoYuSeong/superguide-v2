@@ -4,7 +4,7 @@ import { pickerStructureImages } from '../../data/structure-images.js';
 import { structureObjectives } from '../../data/structure-objectives.js';
 import { structureRenders, structureThumbs, poiRenders } from '../../data/structure-renders.js';
 import { stratagemIcons } from '../../data/stratagem-icon-paths.js';
-import { structureSpawns } from '../../data/game-catalog.js';
+import { structureSpawns, stratagemDenial } from '../../data/game-catalog.js';
 import { stratagems, stratagemById, categories, categoryOf } from '../../core/catalog.js';
 import { solveDemolition, structureOverview, forceRange, hitCountOf } from '../../core/demolition.js';
 import { gearProfiles, HIT_KINDS } from '../../core/gear-demolition.js';
@@ -287,6 +287,16 @@ function spawnBlock(structure) {
     <p class="note">${items.map(([label, value], i) => html`${i ? ' · ' : ''}${label} <b style="color:var(--text)">${value}</b>`)}</p></div>`;
 }
 
+// How far around it stratagems cannot be called in, or have their codes scrambled (game data, user request 2026-12-25).
+// The Cognitive Disruptor's field is shown on its batteries' panel, measured from the Disruptor itself.
+function denialLine(structure) {
+  const d = stratagemDenial[structure.id];
+  if (!d) return '';
+  const label = d.scramble != null ? L('스트라타젬 코드 교란 반경', 'Stratagem code scrambling radius') : d.aircraft ? L('이글·버저드 차단 반경', 'Eagle and Buzzard blocking radius') : L('스트라타젬 차단 반경', 'Stratagem blocking radius');
+  const radius = d.scramble ?? d.block, from = structure.id === 'disruptor-psu' ? L(' (인지 분열기 기준)', ' (from the Cognitive Disruptor)') : '';
+  return html`<p class="note">${label} <b style="color:var(--text)">${L(`${num(radius)}m`, `${num(radius)} m`)}</b>${from}</p>`;
+}
+
 function structurePanel(structure) {
   const h = structure.health, fortress = {};
   return html`<section class="panel" style="padding:18px;display:grid;gap:14px" data-faction="${structure.faction}">
@@ -297,6 +307,7 @@ function structurePanel(structure) {
     <div><div class="note" style="margin-bottom:6px;font-weight:650;color:var(--text)">${L('필요한 철거력', 'Demolition force needed')}</div>${forceScale(structure)}</div>
     ${h ? html`<p class="note">${L(html`${structure.routes.every(route => route.healthOnly) ? '체력으로만' : '체력으로도'} 부술 수 있습니다: <b style="color:var(--text)">체력 ${num(h.hp)}</b> · 장갑 ${h.armor} · 내구도 ${h.durability}%${h.exdr < 0 ? ` · 폭발 피해 ×${num(1 - h.exdr / 100)}` : ''}`, html`It can ${structure.routes.every(route => route.healthOnly) ? 'only' : 'also'} be destroyed through health: <b style="color:var(--text)">health ${num(h.hp)}</b> · armor ${h.armor} · durability ${h.durability}%${h.exdr < 0 ? ` · explosion damage ×${num(1 - h.exdr / 100)}` : ''}`)}</p>` : ''}
     ${structure.note ? html`<p class="note">${structure.note}</p>` : ''}
+    ${denialLine(structure)}
     ${spawnBlock(structure)}
     ${missionsBlock(structure)}
     <p class="sources">${sourceLinks(structure)}</p>
