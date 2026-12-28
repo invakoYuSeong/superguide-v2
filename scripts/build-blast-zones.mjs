@@ -209,9 +209,8 @@ const EXPOSED = { harvester: /^(e5abc38d|daec5c1a|1169970e|7f762a37)$/ };
 // - zones: the unit's zones with health of their own, each to its site part (a tank turret's heatsink): it passes its
 //   share to the unit's health (`toUnit`) and ends the unit when the sheet says so (`ends`). mats: the model's
 //   materials it is, where none bears its name.
-// - skip: zones of the unit left out, with the model's materials they are (none now). The Barrager Tank's launch
-//   tubes were, as a part whose count the site leaves out (its unknownReason); they are in by the user's decision of
-//   2026-12-28, so the simulation and the blast routes count through them while the part's own card stays uncounted.
+// - skip: zones of the unit left out, with the model's materials they are (none now: the Barrager Tank's launch
+//   tubes were, while the site left that part's count out; the user had them counted, 2026-12-28).
 // - unit: the game unit with the values and shapes where the model is another's (the Vox Engine's cannons wear the
 //   Factory Strider's cannon turret; the tank turret's unit is named otherwise than its model).
 // - front: turned at its seat to point forward, as the assembled model shows it (the Vox Engine's track miniguns' bind
