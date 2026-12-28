@@ -204,8 +204,7 @@ const EXPOSED = { harvester: /^(e5abc38d|daec5c1a|1169970e|7f762a37)$/ };
 // miniguns' bind pose points outward).
 // A carried unit is one zone: its own health, nothing passed on to the body. Its shapes are the unit's own (its body and
 // its zones together: a blast counts once for the unit, at the nearest of them, and the direct hit takes the same armor
-// on each, checked below). Its health, armor and durability must be the site part's; the explosive resistance is the
-// site part's too (the minigun's is 100 on the site and 0 in the sheet, kept as it is until the user decides).
+// on each, checked below). Its health, armor, durability and explosive resistance must be the site part's.
 // From the site part: the main damage when it breaks (destroyMainDamage, `breaks`), and the kill with the last of its
 // kind where the site has that part ('<part>-both', `lastKills`: its name).
 const CARRIED = {
@@ -398,14 +397,14 @@ export async function blastZonesText() {
         const path = carried.unit ?? gear.unit, unit = sheet.적.find(e => e.경로 === path), unitGeo = shapeOf.get(path), part = s.parts.find(p => p.id === carried.part);
         if (!unit || !unitGeo || !part) throw new Error(`${s.id}: ${gear.장비} has no sheet unit, shapes or site part ${carried.part}`);
         const own = unit.기본_부위;
-        if (unit.체력 !== part.hp || own.장갑 !== part.armor || pct(own.내구) !== part.durability) throw new Error(`${s.id}: ${gear.장비} is not the site's ${part.id} (health, armor, durability)`);
+        if (unit.체력 !== part.hp || own.장갑 !== part.armor || pct(own.내구) !== part.durability || own.폭발_저항 !== part.exdr) throw new Error(`${s.id}: ${gear.장비} is not the site's ${part.id} (health, armor, durability, explosive resistance)`);
         if (!unit.부위.every(z => z.체력 === -1 && z.장갑 === own.장갑 && z.내구 === own.내구)) throw new Error(`${s.id}: ${gear.장비} has zones with values of their own`);
         const n = (count.get(gear.장비) ?? 0) + 1, id = n > 1 ? `${gear.장비}_${n}` : gear.장비;
         count.set(gear.장비, n);
         const sh = seated([...unitGeo.기본_부위, ...unitGeo.부위.flatMap(z => z.모양)], seat.행렬, carried.front), mats = materials.filter(name => name.startsWith(`${id}:`));
         const both = s.parts.find(p => p.id === `${part.id}-both` && p.effect === 'kill');
         zones.push({ id, part: part.id, name: part.name, hp: unit.체력, unit: 1, ...(mats.length && { mats }), ...(part.destroyMainDamage && { breaks: part.destroyMainDamage }), ...(both && { lastKills: both.name }),
-          ...losOf(own), armor: own.장갑, durability: pct(own.내구), toMain: 0, exdr: part.exdr, ...(sh.some(x => x.est) && { est: true }), sh: sh.map(({ est, ...x }) => x) });
+          ...losOf(own), armor: own.장갑, durability: pct(own.내구), toMain: 0, exdr: own.폭발_저항, ...(sh.some(x => x.est) && { est: true }), sh: sh.map(({ est, ...x }) => x) });
       }
       for (const name of Object.keys(CARRIED[s.id])) if (!found.has(name)) throw new Error(`${s.id}: ${name} is not among its seats`);
     }

@@ -3601,6 +3601,8 @@ export const expandedEnemies = [
     "checkedAt": "2026-09-16",
     "anatomyRevision": 143717,
     "anatomyCheckedAt": "2026-12-13",
+    "anatomyGame": { "minigun.exdr": { "wiki": 100, "source": "Game data sheet, game build 27243501" } },
+    "anatomyLegacy": { "minigun.exdr": 100 },
     "main": {
       "hp": 9000,
       "armor": 5,
@@ -3778,7 +3780,7 @@ export const expandedEnemies = [
         "hp": 300,
         "armor": 3,
         "durability": 100,
-        "exdr": 100,
+        "exdr": 0,
         "toMain": null,
         "overflowCap": null,
         "effect": "break",
