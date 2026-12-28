@@ -160,15 +160,18 @@ class BlastSim extends Base {
     const names = [...new Set(this.enemy.zones.filter(z => z.name).map(z => z.name))];
     return PART_COLORS[names.indexOf(zone.name) % PART_COLORS.length];
   }
-  // The units the enemy carries (zone.unit: the Vox Engine's cannons and miniguns): that they have their own health, and
-  // what breaking one does.
+  // The units the enemy carries (enemy.units: the Vox Engine's cannons, a tank's turret): that they have their own
+  // health, what a zone of one passes to it, and what breaking one does.
   unitNotes() {
-    const units = this.enemy.zones.filter(z => z.unit), names = [...new Set(units.map(z => T(z.name)))];
+    const units = this.enemy.units ?? [];
     if (!units.length) return [];
-    const breaks = [...new Map(units.filter(z => z.breaks).map(z => [z.name, z])).values()];
-    return [L(`독립 장치(${names.join(', ')})는 자기 체력만 깎이고, 받은 피해를 본체로 넘기지 않습니다.`, `Separate devices (${names.join(', ')}) have their own health and pass nothing on to the main body.`),
-      ...breaks.map(z => L(`${T(z.name)} 파괴 시 본체에 ${fmt(z.breaks)} 피해가 더 들어갑니다.${z.lastKills ? ` ${T(z.lastKills)} 파괴 시 처치됩니다.` : ''}`,
-        `${T(z.name)} destroyed deals ${fmt(z.breaks)} more to the main body.${z.lastKills ? ` ${T(z.lastKills)} destroyed kills it.` : ''}`))];
+    const names = list => [...new Set(list.map(item => T(item.name)))].join(', '), one = list => [...new Map(list.map(item => [item.name, item])).values()];
+    const kills = units.filter(u => u.kills);
+    return [L(`독립 장치(${names(units)})는 자기 체력만 깎이고, 받은 피해를 본체로 넘기지 않습니다.`, `Separate devices (${names(units)}) have their own health and pass nothing on to the main body.`),
+      ...one(this.enemy.zones.filter(z => z.toUnit)).map(z => L(`${T(z.name)}에 들어간 피해는 ${z.toUnit}%가 ${T(units[z.unit - 1].name)}의 체력에서도 빠집니다.`, `${z.toUnit}% of the damage to ${T(z.name)} also comes off the health of ${T(units[z.unit - 1].name)}.`)),
+      ...one(units.filter(u => u.breaks)).map(u => L(`${T(u.name)} 파괴 시 본체에 ${fmt(u.breaks)} 피해가 더 들어갑니다.${u.lastKills ? ` ${T(u.lastKills)} 파괴 시 처치됩니다.` : ''}`,
+        `${T(u.name)} destroyed deals ${fmt(u.breaks)} more to the main body.${u.lastKills ? ` ${T(u.lastKills)} destroyed kills it.` : ''}`)),
+      ...(kills.length ? [L(`${names(kills)} 파괴 시 처치됩니다.`, `${names(kills)} destroyed kills it.`)] : [])];
   }
   legend() {
     const names = [...new Set(this.enemy.zones.filter(z => z.name).map(z => z.name))];
@@ -296,9 +299,10 @@ class BlastSim extends Base {
       [L('같은 자리 착탄으로 처치', 'Rounds here to kill'), res.kill ? L(`${res.kill.hits}발`, `${res.kill.hits}`) + (air ? L(' (공중)', ' (mid-air)') : '') : '-'],
     ];
     this.querySelector('.blast-sim-stats').innerHTML = cells.map(([dt, dd]) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`).join('');
-    const how = res.kill?.how;
+    // The kill by the last carried unit of its kind goes by that part's name (the Vox Engine's Both Cannons).
+    const how = res.kill?.how, lastOf = res.kill?.by?.unit && this.enemy.units[res.kill.by.unit - 1].lastKills;
     const by = res.kill?.by
-      ? (how === 'kill' && res.kill.by.lastKills ? L(`${T(res.kill.by.lastKills)} 파괴`, `${T(res.kill.by.lastKills)} destroyed`)
+      ? (how === 'kill' && lastOf ? L(`${T(lastOf)} 파괴`, `${T(lastOf)} destroyed`)
         : how === 'down' ? L(`${zoneName(res.kill.by)} 파괴로 쓰러짐`, `${zoneName(res.kill.by)} destroyed, knocked down`) : how === 'bleed' ? L(`${zoneName(res.kill.by)} 파괴 뒤 출혈`, `${zoneName(res.kill.by)} destroyed, bleeds out`) : L(`${zoneName(res.kill.by)} 파괴`, `${zoneName(res.kill.by)} destroyed`))
       : how === 'bleed' ? L('본체 체력, 출혈', 'main health, bleeds out') : L('본체 체력', 'main health');
     const passedText = passed.length ? L(`이어서 뚫고 나가 ${passed.map(([name, damage]) => `<b>${esc(name)}</b>에 <b>${fmt(damage)}</b>`).join(', ')} 피해를 더 주고, `, `It goes on into ${passed.map(([name, damage]) => `<b>${esc(name)}</b> for <b>${fmt(damage)}</b>`).join(', ')}; `) : '';
@@ -320,7 +324,7 @@ class BlastSim extends Base {
     else this.querySelector('.blast-sim-verdict').innerHTML = (res.kill
       ? L(`${strikeText}폭발이 부위 <b>${reached.length}개</b>${res.direct ? '와 몸체' : ''}에 닿아, 한 발에 본체 체력 <b>${fmt(res.mainTotal)}</b>을 깎습니다. 같은 자리에 <b>${res.kill.hits}발</b> 맞으면 처치합니다(${esc(by)}).`,
         `${strikeText}The blast reaches <b>${reached.length}</b> ${reached.length === 1 ? 'part' : 'parts'}${res.direct ? ' and the body' : ''}; one round takes <b>${fmt(res.mainTotal)}</b> main health. It dies after <b>${res.kill.hits}</b> ${res.kill.hits === 1 ? 'round' : 'rounds'} in the same spot (${esc(by)}).`)
-      : res.spent > 0 ? spentText : L('이 자리에서는 본체 피해가 없습니다.', 'No main damage from this spot.')) + cappedText + hiddenText
+      : res.spent > 0 ? spentText : L(`${strikeText}이 자리에서는 본체 피해가 없습니다.`, strikeText ? `${strikeText}no main damage from this spot.` : 'No main damage from this spot.')) + cappedText + hiddenText
       // Mid-air (user request 2026-11-30): a shell that goes off on contact cannot explode there.
       + (air ? ` <b class="blast-sim-air">${L('이 위치는 땅이나 적의 몸에 닿지 않은 공중입니다. 닿아야 터지는 탄은 여기서 터지지 않으므로 위 수치는 실제로 나올 수 없는 값입니다.', 'This spot is in mid-air, touching neither the ground nor the enemy. A round that goes off on contact does not explode here, so the numbers above cannot happen.')}</b>` : '');
     const ap = r => Math.max(0, ...this.attack.explosions.map(b => (r.d <= (b.innerRadius || 0) ? b.ap : Math.max(2, b.ap - 1))));

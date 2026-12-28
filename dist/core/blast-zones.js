@@ -7,8 +7,12 @@
 //   the most exact count, where version 1 used each hull's axis-aligned bounding box);
 // - a zone immune to explosions (ExDR 100) and the body outside every zone pass the blast to the main body once per
 //   explosion, at the nearest of them, instead of once for each;
-// - a unit the enemy carries (a turret: zone.unit, build-blast-zones.mjs CARRIED) has its own health and passes nothing
-//   on; when it breaks the main body takes zone.breaks, and the enemy dies with the last of its kind (zone.lastKills).
+// - a unit the enemy carries (a turret, a jetpack: enemy.units, build-blast-zones.mjs CARRIED) has its own health and
+//   passes nothing on to the enemy's. Its zones (zone.unit) wear that health down: all of a hit through a zone that
+//   shares it (zone.shares), the zone's share through one with health of its own (zone.toUnit). A blast counts once
+//   for the zones that share it, at the nearest. The unit ends with its health, or with a zone that ends it
+//   (zone.ends); then the main body takes unit.breaks, and the enemy dies where the unit kills (unit.kills) or was the
+//   last of its kind (unit.lastKills).
 import { hitDamage, explosionsOf, passOn } from './combat.js';
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -149,6 +153,14 @@ export const maxPartsOf = enemy => enemy.maxParts ?? Infinity;
 const innerOf = attack => Math.max(0, ...explosionsOf(attack).map(b => (Number.isFinite(b.innerRadius) ? b.innerRadius : 0)));
 
 const outerOf = attack => Math.max(0, ...explosionsOf(attack).map(b => (Number.isFinite(b.radius) ? b.radius : 0)));
+// The zone of `zones` a round touching the enemy at p strikes: the nearest, {zone, d} (null with no zones). A carried
+// unit's body (zone.shares) gives way to a zone of that unit with health of its own that the round touches too: the
+// body's shapes lie around them (a tank turret's heatsink sits flush in its back), as the enemy's own body gives way
+// to its zones.
+function struckOf(zones, p) {
+  const near = zones.map(zone => ({ zone, d: nearest(zone.sh, p) })).sort((a, b) => a.d - b.d), first = near[0];
+  return (first?.zone.shares && first.d <= TOUCH && near.find(n => n.d <= TOUCH && n.zone.unit === first.zone.unit && !n.zone.shares)) || first || null;
+}
 
 /**
  * One round of `attack` going off at p next to `enemy` (a blastZones entry): its direct hit on the part it touches
@@ -185,7 +197,7 @@ export function blastAt(enemy, attack, p, { skipCond = false, behind = null, dis
       const factor = Math.max(0, ...hit.blasts.map(b => b.factor ?? 0));
       const redirected = zone.exdr === 100;
       if (redirected) {
-        // A carried unit immune to explosions passes them to its own health, not the enemy's: nothing.
+        // A carried unit's zone immune to explosions passes them to that unit, not to the enemy's main body: nothing.
         if (factor > 0 && !zone.unit) take(d, zone);
         rows.push({ zone, d, factor, redirected, toPart: 0, toMain: 0, seen, pt: reach?.pt });
         continue;
@@ -197,6 +209,12 @@ export function blastAt(enemy, attack, p, { skipCond = false, behind = null, dis
       rows.push({ zone, d, factor, redirected, toPart, seen, pt: reach?.pt });
     }
     rows.sort((a, b) => a.d - b.d);
+    // A carried unit takes a blast once, through the nearest of its zones that share its health.
+    const hitUnits = new Set();
+    for (const row of rows) {
+      if (!row.zone.shares || !(row.toPart > 0)) continue;
+      if (hitUnits.has(row.zone.unit)) row.toPart = 0; else hitUnits.add(row.zone.unit);
+    }
     // On an enemy with maxParts (the Fleshmob: game measurement 2026-12-02, every blast took exactly two head chunks and
     // the main body) one blast wears down only the nearest parts it damages; the farther ones count as capped and take
     // nothing. Elsewhere every part in reach takes its share (a Leveller took about 26 parts of a Factory Strider). The
@@ -216,7 +234,7 @@ export function blastAt(enemy, attack, p, { skipCond = false, behind = null, dis
     // and durability (combat.js), and passes its share on to main as a shot would.
     let strike = null;
     if (attack.standard > 0 || attack.durable > 0) {
-      const near = standing.map(zone => ({ zone, d: nearest(zone.sh, p) })).sort((a, b) => a.d - b.d)[0];
+      const near = struckOf(standing, p);
       if (near && near.d <= TOUCH) {
         const damage = hitDamage({ standard: attack.standard, durable: attack.durable, ap: attack.ap, extraDirect: attack.extraDirect, record: attack.record }, near.zone, main, { distance }).direct ?? 0;
         strike = { ...near, damage };
@@ -231,7 +249,9 @@ export function blastAt(enemy, attack, p, { skipCond = false, behind = null, dis
   // decision 2026-12-16: the Warp Ship's beamer is 1,000 + 1,500, the Dragonroach's wing 1,500 + 2,500), one that
   // knocks the enemy down at 0, one that bleeds out at minus its bleed health, or the main health reaching 0 (bleeding
   // out on the main's bleed health where it has one). A zone that cannot be destroyed (immortal) never ends it.
-  const state = new Map(enemy.zones.map(z => [z, { hp: z.mainOnly || z.immortal ? Infinity : z.hp, cap: z.cap ?? Infinity }]));
+  const state = new Map(enemy.zones.map(z => [z, { hp: z.mainOnly || z.immortal || z.shares ? Infinity : z.hp, cap: z.cap ?? Infinity }]));
+  // What each carried unit has left of its own health.
+  const units = (enemy.units ?? []).map(unit => ({ ...unit, left: unit.hp, dead: false }));
   const gone = new Set();
   let mainLeft = main.hp, kill = null, now = reachWith(gone);
   // A direct hit that breaks an armor zone opens the layer under it before the round's blast looks for what it reaches
@@ -244,51 +264,55 @@ export function blastAt(enemy, attack, p, { skipCond = false, behind = null, dis
   };
   now = opened(now);
   const ends = (zone, hp) => (zone.fatal && hp <= (zone.bleed ? 0 : -(zone.con || 0)) ? 'kill' : zone.down && hp <= 0 ? 'down' : zone.bleed && hp <= -(zone.con || 0) ? 'bleed' : null);
-  // A zone that is gone: no longer standing. A carried unit that breaks gives the main body its share (breaks), and
-  // the last standing of its kind ends it (lastKills: the Vox Engine with both cannons gone).
-  const breakZone = zone => {
-    if (gone.has(zone)) return null;
-    gone.add(zone);
-    return { toMain: zone.breaks || 0, kill: Boolean(zone.lastKills) && enemy.zones.every(z => z.part !== zone.part || !z.unit || gone.has(z)) };
-  };
   const blast = () => {
     let toMain = 0, by = null, how = null, damaged = false, broke = false;
-    const breakAt = (zone, hp) => {
-      if (hp > -(zone.con || 0)) return;
-      const end = breakZone(zone);
-      if (!end) return;
-      broke = true; toMain += end.toMain;
-      if (end.kill && how !== 'kill') { by = zone; how = 'kill'; }
+    // A hit on a carried unit's zone (the comment at the top of the file).
+    const hurtUnit = (zone, damage) => {
+      const unit = units[zone.unit - 1], s = state.get(zone);
+      damaged = true;
+      s.hp -= damage;
+      unit.left -= zone.shares ? damage : passOn([damage], zone.toUnit || 0, false, Infinity).transfer;
+      if (unit.left > 0 && !(zone.ends && s.hp <= 0)) {
+        if (s.hp <= 0 && !gone.has(zone)) { gone.add(zone); broke = true; }
+        return;
+      }
+      if (unit.dead) return;
+      unit.dead = true; broke = true; toMain += unit.breaks || 0;
+      for (const z of enemy.zones) if (z.unit === zone.unit) gone.add(z);
+      if ((unit.kills || unit.lastKills && units.every(other => other.part !== unit.part || other.dead)) && how !== 'kill') { by = zone; how = 'kill'; }
     };
     // The direct hit first, then the blast, as the matchup counts an impact and its explosion.
     const st = now.strike;
-    if (st && st.damage > 0) {
+    if (st && st.damage > 0 && st.zone.unit) hurtUnit(st.zone, st.damage);
+    else if (st && st.damage > 0) {
       const s = state.get(st.zone), pass = passOn([st.damage], st.zone.toMain, s.cap < Infinity, s.cap);
       s.cap = pass.left; toMain += pass.transfer; s.hp -= st.damage; damaged = true;
       const end = ends(st.zone, s.hp);
       if (end) { by = st.zone; how = end; }
-      breakAt(st.zone, s.hp);
+      if (s.hp <= -(st.zone.con || 0)) { gone.add(st.zone); broke = true; }
     }
     for (const { zone, damage } of now.passed) {
       if (!(damage > 0)) continue;
       damaged = true;
       if (!zone) { toMain += damage; continue; }
+      if (zone.unit) { hurtUnit(zone, damage); continue; }
       const s = state.get(zone), pass = passOn([damage], zone.toMain, s.cap < Infinity, s.cap);
       s.cap = pass.left; toMain += pass.transfer; s.hp -= damage;
       const end = ends(zone, s.hp);
       if (end && (!by || end === 'kill' && how !== 'kill')) { by = zone; how = end; }
-      breakAt(zone, s.hp);
+      if (s.hp <= -(zone.con || 0)) { gone.add(zone); broke = true; }
     }
     for (const row of now.rows) {
       const s = state.get(row.zone);
       if (row.redirected || !(row.factor > 0)) continue;
+      if (row.zone.unit) { if (row.toPart > 0) hurtUnit(row.zone, row.toPart); continue; }
       const pass = passOn([row.toPart], row.zone.toMain, s.cap < Infinity, s.cap);
       s.cap = pass.left;
       toMain += pass.transfer;
       if (row.toPart > 0) { s.hp -= row.toPart; damaged = true; }
       const end = ends(row.zone, s.hp);
       if (end && (!by || end === 'kill' && how !== 'kill')) { by = row.zone; how = end; }
-      breakAt(row.zone, s.hp);
+      if (s.hp <= -(row.zone.con || 0)) { gone.add(row.zone); broke = true; }
     }
     toMain += now.direct?.damage ?? 0;
     mainLeft -= toMain;
@@ -356,7 +380,7 @@ export function impactPoint(enemy, zone) {
   // or the main body when its own shapes are nearer (user request 2026-12-07: a shot at the War Strider's leg went off on
   // the body's shapes beside the leg, out of the leg's sight, and counted as on the leg).
   const standing = enemy.zones.filter(z => !z.under);
-  const struck = p => standing.reduce((best, z) => { const d = nearest(z.sh, p); return d < best.d ? { z, d } : best; }, { z: null, d: nearest(enemy.base, p) }).z;
+  const struck = p => { const near = struckOf(standing, p); return near && near.d < nearest(enemy.base, p) ? near.zone : null; };
   let dir = sub(c, mid), len = Math.sqrt(dot(dir, dir));
   if (len < 1e-6) { dir = [0, 1, 0]; len = 1; }
   dir = mul(dir, 1 / len);
