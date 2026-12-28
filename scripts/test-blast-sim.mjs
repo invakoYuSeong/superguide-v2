@@ -166,6 +166,10 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   ok(blastZones['warrior-hardened'].zones.filter(z => /leg/.test(z.id)).every(z => z.part === 'leg'), 'Hardened Warrior: its legs are legs, not claws');
   const ac = weaponProfiles.autocannon.modes.find(m => m.id === 'aphet'), mob = enemies.find(e => e.id === 'fleshmob');
   ok(solveMatchup(mob, ac, { shieldCleared: true, distance: 200 }).best.hits >= solveMatchup(mob, ac, { shieldCleared: true }).best.hits, 'never quicker far away');
+  // At the same count the part hit itself is named, not a part counted through the blast around it (user decision
+  // 2026-12-28): a grenade launcher ends a Jet Brigade Hulk by its jetpack in 3, and its front eye's blast route ties.
+  const hulk = on('jet-brigade-hulk-scorcher');
+  ok(hulk.best.target.id === 'jetpack' && !hulk.best.blastRoute && hulk.rows.some(row => row.blastRoute && row.hits === hulk.best.hits && row.outcome === hulk.best.outcome), 'Jet Brigade Hulk: the jetpack is named before the blast routes that tie with it');
 }
 // The units an enemy carries are zones of their own (build-blast-zones.mjs CARRIED, user request 2026-12-28, the Vox
 // Engine first): seated on the body, their own health (enemy.units), nothing passed on to the enemy's main health.
@@ -198,7 +202,11 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   for (const zone of [turret, sink]) { const res = shot(tank, weaponProfiles.recoilless, zone); ok(res.strike?.zone === zone && res.kill?.hits === 1 && res.kill.how === 'kill' && res.kill.by.unit === turret.unit, `a Recoilless round on the Shredder Tank's ${zone.part} ends it`); }
   const amr = shot(tank, weaponProfiles['anti-materiel'], sink);
   ok(amr.strike?.zone === sink && amr.strike.damage > 0 && amr.mainTotal === 0 && amr.kill?.hits === Math.ceil(750 / amr.strike.damage) && amr.kill.by === sink, 'Anti-Materiel rounds on the heatsink end the tank with it, the hull untouched');
-  ok(!blastZones['barrager-tank'].zones.some(z => z.part === 'launch-tubes'), 'Barrager Tank: the launch tubes, which the site does not count, are left out');
+  // The Barrager Tank's launch tubes (user decision 2026-12-28): 1,500 of their own, 150% to the turret's 2,100, so the
+  // turret ends once they have taken 1,400.
+  const barrager = blastZones['barrager-tank'], tubes = barrager.zones.find(z => z.part === 'launch-tubes'), tubeShot = shot(barrager, weaponProfiles['anti-materiel'], tubes);
+  ok(tubes?.hp === 1500 && tubes.toUnit === 150 && tubes.ends && tubes.mats?.length === 1 && tubeShot.strike?.zone === tubes && tubeShot.kill?.hits === Math.ceil(1400 / tubeShot.strike.damage) && tubeShot.kill.how === 'kill',
+    'Barrager Tank: Anti-Materiel rounds on the launch tubes end the turret at 1,400');
   // A Trooper's jetpack is a zone like the body's (the site lists it as the enemy's own part): seated on its back, it bleeds.
   const pack = blastZones['jet-brigade-trooper'].zones.find(z => z.part === 'jetpack');
   ok(pack && !pack.unit && pack.bleed && pack.hp === 50 && pack.toMain === 100 && pack.sh.every(s => (s.t === 'c' ? s.a[1] : s.t === 's' ? s.c[1] : s.v[0][1]) < 0.1), 'Jet Brigade Trooper: the jetpack is its own zone, on its back');

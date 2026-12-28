@@ -209,8 +209,9 @@ const EXPOSED = { harvester: /^(e5abc38d|daec5c1a|1169970e|7f762a37)$/ };
 // - zones: the unit's zones with health of their own, each to its site part (a tank turret's heatsink): it passes its
 //   share to the unit's health (`toUnit`) and ends the unit when the sheet says so (`ends`). mats: the model's
 //   materials it is, where none bears its name.
-// - skip: zones of the unit left out, with the model's materials they are: the Barrager Tank's launch tubes, a part
-//   the site lists but does not count (its unknownReason), so no blast is counted through them either.
+// - skip: zones of the unit left out, with the model's materials they are (none now). The Barrager Tank's launch
+//   tubes were, as a part whose count the site leaves out (its unknownReason); they are in by the user's decision of
+//   2026-12-28, so the simulation and the blast routes count through them while the part's own card stays uncounted.
 // - unit: the game unit with the values and shapes where the model is another's (the Vox Engine's cannons wear the
 //   Factory Strider's cannon turret; the tank turret's unit is named otherwise than its model).
 // - front: turned at its seat to point forward, as the assembled model shows it (the Vox Engine's track miniguns' bind
@@ -233,7 +234,7 @@ const CARRIED = {
   'conflagration-devastator': { soldier_shield_ivory_legion: { part: 'shield' } },
   'annihilator-tank': { cyborg_tank_turret_cannon: { part: 'turret-front', unit: TANK_TURRET, zones: { back: { part: 'heatsink' } } } },
   'shredder-tank': { cyborg_tank_turret_autocannons: { part: 'turret', zones: { back: { part: 'turret-heatsink' } } } },
-  'barrager-tank': { cyborg_tank_turret_rocketlauncher: { part: 'turret', skip: { ab418822: ['default'] } } },
+  'barrager-tank': { cyborg_tank_turret_rocketlauncher: { part: 'turret', zones: { ab418822: { part: 'launch-tubes', mats: ['default'] } } } },
   'jet-brigade-trooper': JETPACK, 'jet-brigade-commissar': JETPACK, 'assault-raider': JETPACK, 'jet-brigade-mg-raider': JETPACK,
   'pyro-trooper': { conscript_backpack_flamer: { own: true } },
 };

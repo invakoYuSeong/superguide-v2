@@ -669,7 +669,10 @@ export const atDistance = (attack, distance) => {
 export const routeSignature = attack => `${attack.standard || 0}/${attack.durable || 0}/${attack.ap || 0}${attack.extraDirect ? `+${attack.extraDirect.standard}/${attack.extraDirect.durable}/${attack.extraDirect.ap}` : ''}#${blastSignature(attack)}`;
 const positionPieces = (enemy, part, attack) => blastData.pieces[enemy.id]?.[blastSignature(attack)]?.[part.id] ?? 1;
 export const isFatal = row => !row.conditional && FATAL.includes(row.outcome) && row.hits != null;
-const byFewestHits = (a, b) => a.hits - b.hits || Number(a.outcome !== 'kill') - Number(b.outcome !== 'kill');
+// At the same count and outcome a part the attack ends by itself comes before one counted through the blast around it
+// (user decision 2026-12-28: a grenade launcher on the Jet Brigade Hulk named its front eye, whose blast route ties
+// with the jetpack behind it, and read as the part to aim at).
+const byFewestHits = (a, b) => a.hits - b.hits || Number(a.outcome !== 'kill') - Number(b.outcome !== 'kill') || Number(Boolean(a.blastRoute)) - Number(Boolean(b.blastRoute));
 
 /** Every part route of an enemy, plus the quickest unconditional fatal route. */
 // A blast also hits the parts around the one aimed at (user request 2026-11-30: a Fleshmob counted one part per
