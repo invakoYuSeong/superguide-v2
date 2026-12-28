@@ -3033,7 +3033,7 @@ export const expandedEnemies = [
         "toMain": null,
         "overflowCap": null,
         "effect": "break",
-        "tip": "등에 달린 전략 교란 장치입니다. 파괴하면 교란만 풀리고 본체는 살아 있습니다.",
+        "tip": "등에 달린 전략 교란 장치입니다. 150m 안에서는 스트라타젬 호출 코드가 다른 코드로 바뀝니다. 파괴하면 교란만 풀리고 본체는 살아 있습니다.",
         "constitution": 0,
         "partOnly": true,
         "partOnlyNote": "독립 장치 자체의 파괴 기준입니다. 본체로 전달되는 피해와 후속 폭발에 의한 처치 횟수는 합산하지 않습니다.",
