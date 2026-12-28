@@ -150,7 +150,7 @@
 
 - 2D 그림은 `python scripts/tools/enemy-render-portraits.py <2D_그림 폴더>`, `python scripts/tools/structure-renders.py <2D_그림 폴더>`, `python scripts/tools/hazard-renders.py <2D_그림 폴더>`로 만든다.
 - 부위 마스크 그림(`dist/assets/enemy-masks/`, `db/source/enemy_masks/`)은 저장소 밖 도구로 만든 한 번용 그림이다. 목록은 `node scripts/build-enemy-masks.mjs`가 만든다.
-- **전초기지 지도**는 HD2 프로젝트의 `자원/배포/전초기지` 폴더에 있는 `전초기지_목록.json`, 평면도·방향별 원본 그림, `범례표지`를 쓴다. 레벨이 바뀌면 `python -Xutf8 scripts/tools/outpost-maps.py "<전초기지 폴더>"`로 `dist/assets/outposts/`와 `dist/data/outposts.js`를 다시 만든 뒤 `node scripts/build-search-data.mjs`를 실행한다.
+- **전초기지 지도**는 HD2 프로젝트의 `자원/배포/전초기지_4096` 폴더(한 변 4,096px 원본)에 있는 `전초기지_목록.json`, 평면도·방향별 원본 그림, `범례표지`를 쓴다. 2,000px 판인 `자원/배포/전초기지` 폴더로 돌리면 확대용 그림이 작아진다. 레벨이 바뀌면 `python -Xutf8 scripts/tools/outpost-maps.py "<전초기지 폴더>"`로 `dist/assets/outposts/`와 `dist/data/outposts.js`를 다시 만든 뒤 `node scripts/build-search-data.mjs`를 실행한다.
   - 여백을 자른 원본에서 목록용 480px, 상세용 1,400px 그림을 만든다. 원본의 긴 변이 1,400px를 넘을 때만 같은 구도의 확대용 `*-zoom.webp`를 최대 4,096px로 만들고 해당 방향의 `views` 다섯 번째 칸에 경로를 넣는다. 원본이 없으면 기존 상세를 그대로 쓴다.
   - 전체 화면만 열어도 기본 그림을 유지한다. 휠·버튼·키보드로 지도를 확대할 때만 현재 방향의 큰 그림을 받는다. 읽지 못해도 기본 그림으로 이동·확대를 계속할 수 있다.
 - **적 목록 작은 그림**(2026-12-14): 적 대응 목록과 전초기지 목표 목록은 120 x 96 px 판(`dist/assets/pickers/small/`, `dist/data/enemy-list-thumbs.js`)을 쓴다. 적 그림이 바뀌면 `python -Xutf8 scripts/tools/enemy-list-thumbs.py`를 다시 돌린다(안 돌리면 `test-units.mjs` 실패).
