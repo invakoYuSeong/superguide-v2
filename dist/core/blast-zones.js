@@ -6,7 +6,9 @@
 //   capsules and convex hulls (GJK on the hull's vertices, the convex radius taken off; user request 2026-11-30 for
 //   the most exact count, where version 1 used each hull's axis-aligned bounding box);
 // - a zone immune to explosions (ExDR 100) and the body outside every zone pass the blast to the main body once per
-//   explosion, at the nearest of them, instead of once for each.
+//   explosion, at the nearest of them, instead of once for each;
+// - a unit the enemy carries (a turret: zone.unit, build-blast-zones.mjs CARRIED) has its own health and passes nothing
+//   on; when it breaks the main body takes zone.breaks, and the enemy dies with the last of its kind (zone.lastKills).
 import { hitDamage, explosionsOf, passOn } from './combat.js';
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -156,7 +158,8 @@ const outerOf = attack => Math.max(0, ...explosionsOf(attack).map(b => (Number.i
  * rows: every zone, nearest first, with distance d, strength (largest falloff factor of its explosions; 0 and capped
  * past the enemy's maxParts nearest reached), toPart and
  * toMain; direct: the main body's own share {d, damage, why} or null; mainTotal (the first blast); kill: {hits, by,
- * how} (blasts in the same spot until a zone or the main health ends it; how: kill, down or bleed) or null; est: a zone
+ * how} (blasts in the same spot until a zone or the main health ends it; how: kill, down or bleed) or null; spent: the
+ * main health all those blasts take where they do not kill (a carried unit that breaks on a later one); est: a zone
  * it reaches is an estimate.
  */
 // skipCond: leave out the zones of a site part that can only be hit under a condition (cond: the Impaler's head,
@@ -182,7 +185,8 @@ export function blastAt(enemy, attack, p, { skipCond = false, behind = null, dis
       const factor = Math.max(0, ...hit.blasts.map(b => b.factor ?? 0));
       const redirected = zone.exdr === 100;
       if (redirected) {
-        if (factor > 0) take(d, zone);
+        // A carried unit immune to explosions passes them to its own health, not the enemy's: nothing.
+        if (factor > 0 && !zone.unit) take(d, zone);
         rows.push({ zone, d, factor, redirected, toPart: 0, toMain: 0, seen, pt: reach?.pt });
         continue;
       }
@@ -240,8 +244,22 @@ export function blastAt(enemy, attack, p, { skipCond = false, behind = null, dis
   };
   now = opened(now);
   const ends = (zone, hp) => (zone.fatal && hp <= (zone.bleed ? 0 : -(zone.con || 0)) ? 'kill' : zone.down && hp <= 0 ? 'down' : zone.bleed && hp <= -(zone.con || 0) ? 'bleed' : null);
+  // A zone that is gone: no longer standing. A carried unit that breaks gives the main body its share (breaks), and
+  // the last standing of its kind ends it (lastKills: the Vox Engine with both cannons gone).
+  const breakZone = zone => {
+    if (gone.has(zone)) return null;
+    gone.add(zone);
+    return { toMain: zone.breaks || 0, kill: Boolean(zone.lastKills) && enemy.zones.every(z => z.part !== zone.part || !z.unit || gone.has(z)) };
+  };
   const blast = () => {
     let toMain = 0, by = null, how = null, damaged = false, broke = false;
+    const breakAt = (zone, hp) => {
+      if (hp > -(zone.con || 0)) return;
+      const end = breakZone(zone);
+      if (!end) return;
+      broke = true; toMain += end.toMain;
+      if (end.kill && how !== 'kill') { by = zone; how = 'kill'; }
+    };
     // The direct hit first, then the blast, as the matchup counts an impact and its explosion.
     const st = now.strike;
     if (st && st.damage > 0) {
@@ -249,7 +267,7 @@ export function blastAt(enemy, attack, p, { skipCond = false, behind = null, dis
       s.cap = pass.left; toMain += pass.transfer; s.hp -= st.damage; damaged = true;
       const end = ends(st.zone, s.hp);
       if (end) { by = st.zone; how = end; }
-      if (s.hp <= -(st.zone.con || 0)) { gone.add(st.zone); broke = true; }
+      breakAt(st.zone, s.hp);
     }
     for (const { zone, damage } of now.passed) {
       if (!(damage > 0)) continue;
@@ -259,7 +277,7 @@ export function blastAt(enemy, attack, p, { skipCond = false, behind = null, dis
       s.cap = pass.left; toMain += pass.transfer; s.hp -= damage;
       const end = ends(zone, s.hp);
       if (end && (!by || end === 'kill' && how !== 'kill')) { by = zone; how = end; }
-      if (s.hp <= -(zone.con || 0)) { gone.add(zone); broke = true; }
+      breakAt(zone, s.hp);
     }
     for (const row of now.rows) {
       const s = state.get(row.zone);
@@ -270,7 +288,7 @@ export function blastAt(enemy, attack, p, { skipCond = false, behind = null, dis
       if (row.toPart > 0) { s.hp -= row.toPart; damaged = true; }
       const end = ends(row.zone, s.hp);
       if (end && (!by || end === 'kill' && how !== 'kill')) { by = row.zone; how = end; }
-      if (s.hp <= -(row.zone.con || 0)) { gone.add(row.zone); broke = true; }
+      breakAt(row.zone, s.hp);
     }
     toMain += now.direct?.damage ?? 0;
     mainLeft -= toMain;
@@ -300,7 +318,7 @@ export function blastAt(enemy, attack, p, { skipCond = false, behind = null, dis
     step = blast();
   }
   const est = shown.rows.some(row => row.factor > 0 && row.zone.est) || Boolean(shown.strike?.damage && shown.strike.zone.est) || shown.passed.some(h => h.zone?.est);
-  return { rows: shown.rows, direct: shown.direct, strike: shown.strike, passed: shown.passed, mainTotal: first.toMain, kill, est };
+  return { rows: shown.rows, direct: shown.direct, strike: shown.strike, passed: shown.passed, mainTotal: first.toMain, kill, spent: main.hp - mainLeft, est };
 }
 
 // --- Where a shot aimed at a part goes off (user request 2026-11-30: a blast placed at a part's centre sits inside the

@@ -167,6 +167,24 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   const ac = weaponProfiles.autocannon.modes.find(m => m.id === 'aphet'), mob = enemies.find(e => e.id === 'fleshmob');
   ok(solveMatchup(mob, ac, { shieldCleared: true, distance: 200 }).best.hits >= solveMatchup(mob, ac, { shieldCleared: true }).best.hits, 'never quicker far away');
 }
+// The units an enemy carries are zones of their own (build-blast-zones.mjs CARRIED, user request 2026-12-28: the Vox
+// Engine's cannons and miniguns): seated left and right of the body, their own health, nothing passed on. A Spear on
+// a cannon breaks it and the main body takes 2,000, with no kill in that spot; HE grenades between the two wear both
+// down (3,500 at 208 a blast) and the second to break ends it.
+{
+  const { weaponProfiles } = await import('../dist/data/combat-data.js');
+  const { impactPoint } = await import('../dist/core/blast-zones.js');
+  const vox = blastZones['vox-engine'], cannons = vox.zones.filter(z => z.part === 'cannon'), guns = vox.zones.filter(z => z.part === 'minigun');
+  ok(cannons.length === 2 && guns.length === 2 && [...cannons, ...guns].every(z => z.unit && z.toMain === 0 && z.mats?.length), 'Vox Engine: two cannons and two miniguns, each a unit with its model pieces');
+  ok(cannons.every(z => z.hp === 3500 && z.armor === 4 && z.breaks === 2000 && z.lastKills === '대포 양쪽') && guns.every(z => z.hp === 300 && z.armor === 3 && !z.breaks), 'Vox Engine: the site parts\' values');
+  const side = z => Math.sign(z.sh.flatMap(s => (s.t === 'c' ? [s.a, s.b] : s.t === 's' ? [s.c] : s.v)).reduce((sum, q) => sum + q[0], 0));
+  ok(side(cannons[0]) === -side(cannons[1]) && side(guns[0]) === -side(guns[1]), 'Vox Engine: one of each on either side');
+  const attackOf = mode => ({ standard: mode.standard || 0, durable: mode.durable || 0, ap: mode.ap || 0, record: mode.record, explosions: explosionsOf(mode).filter(b => b.radius > 0 && b.durable > 0) });
+  const spear = blastAt(vox, attackOf(weaponProfiles.spear.modes[0]), impactPoint(vox, cannons[0]));
+  ok(spear.strike?.zone === cannons[0] && spear.mainTotal === 2000 && !spear.kill && spear.spent === 2000, 'a Spear breaks a Vox Engine cannon: 2,000 off main health, no kill in that spot');
+  const he = blastAt(vox, attackOf(personalProfiles['high-explosive'].modes[0]), impactPoint(vox, vox.zones.find(z => z.id === 'vent_sarcophagus')));
+  ok(he.rows.filter(row => row.zone.part === 'cannon').every(row => row.toPart === 208) && he.kill?.hits === 17 && he.kill.how === 'kill' && he.kill.by.part === 'cannon', 'HE grenades between the cannons: both worn down, dead with the second');
+}
 // The 3D model in the Part info sheets (ui/model-3d.js, user request 2026-12-01): each listed model is a glTF file, Main
 // shows it raw, a part paints its zones green (the Charger's inner flesh through its see-through torso armor), and the
 // matchup simulation keeps its part colours (no game colour switch).
