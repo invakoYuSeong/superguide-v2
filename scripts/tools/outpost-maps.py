@@ -88,8 +88,11 @@ def trim(img):
     """Cut the empty paper around the drawing (about a tenth on each side of a plan, a fifth under a quarter view), keeping
     a thin margin, so the map fills its frame (user request 2026-12-10: tighter spacing)."""
     ink = ink_mask(img)
-    xs = np.where(ink.sum(axis=0) > 3)[0]
-    ys = np.where(ink.sum(axis=1) > 3)[0]
+    # A stray grid letter outside the drawing is a few pixels across at 2000 px and more on a larger original, so the
+    # count a row or column needs grows with the picture: the crop stays the same whatever the original's size.
+    few = 3 * max(1, max(img.size) / 2000)
+    xs = np.where(ink.sum(axis=0) > few)[0]
+    ys = np.where(ink.sum(axis=1) > few)[0]
     pad = round(max(img.size) * 0.015)
     return img.crop(
         (
