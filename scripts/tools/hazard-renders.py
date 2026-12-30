@@ -31,6 +31,8 @@ ORIGINALS = "자원/작업/render2d"
 MODELS = {
     "contact-mine": ["cy_mine_01"],
     "barbed-wire": ["barbwire_01"],
+    # The Botnet Squadron planets' warship (user request 2026-12-29).
+    "siege-cruiser": ["cy_fleet_ship_01"],
     "bug-mine": ["bug_mine_group"],
     "explosive-barrel": ["habs_barrel_fuel"],
     "automaton-barrel": ["cy_explosive_battery_01", "explosive_battery_stacked_01"],
