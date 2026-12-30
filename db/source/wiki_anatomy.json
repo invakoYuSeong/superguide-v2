@@ -448,7 +448,7 @@
   },
   "Autonomous Strafer": {
    "source": "https://helldivers.wiki.gg/wiki/Autonomous_Strafer",
-   "revision": 144527,
+   "revision": 145643,
    "rows": [
     {
      "part_name": "Main",
@@ -456,6 +456,7 @@
      "av": "3",
      "front_image": "Autonomous Strafer Main Front.png",
      "side_image": "Autonomous Strafer Main Side.png",
+     "bottom_image": "Autonomous Strafer Main Bottom.png",
      "durability": "70%",
      "percent_to_main": "-",
      "dmg_cap_main": "-",
@@ -467,6 +468,8 @@
      "part_name": "Fuselage",
      "health": "800",
      "av": "3",
+     "front_image": "Autonomous Strafer Fuselage Front.png",
+     "side_image": "Autonomous Strafer Fuselage Side.png",
      "bottom_image": "Autonomous Strafer Fuselage Bottom.png",
      "durability": "0%",
      "percent_to_main": "100%",
@@ -476,9 +479,11 @@
      "exdr": "100%"
     },
     {
-     "part_name": "Wings(2)",
+     "part_name": "Wings (2)",
      "health": "300",
      "av": "3",
+     "front_image": "Autonomous Strafer Wings Front.png",
+     "side_image": "Autonomous Strafer Wings Side.png",
      "bottom_image": "Autonomous Strafer Wings Bottom.png",
      "durability": "0%",
      "percent_to_main": "100%",
@@ -491,6 +496,8 @@
      "part_name": "Tail",
      "health": "500",
      "av": "3",
+     "rear_image": "Autonomous Strafer Tail Rear.png",
+     "side_image": "Autonomous Strafer Tail Side.png",
      "bottom_image": "Autonomous Strafer Tail Bottom.png",
      "durability": "0%",
      "percent_to_main": "100%",
@@ -2100,7 +2107,7 @@
   },
   "Cyborg Hound": {
    "source": "https://helldivers.wiki.gg/wiki/Cyborg_Hound",
-   "revision": 144543,
+   "revision": 145473,
    "rows": [
     {
      "part_name": "Main",

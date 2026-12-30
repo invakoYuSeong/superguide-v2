@@ -314,6 +314,26 @@
     }
    ]
   },
+  "Autonomous Strafer": {
+   "title": "Autonomous Strafer",
+   "revision": 145643,
+   "boxes": [
+    {
+     "title": "Fusion Gatling Cannons",
+     "file": "Spawner Fusion Gatling Guns.png",
+     "alt": "Drawing of a mounted Automaton Heavy Fusion Cycler.",
+     "description": "Quad-barreled Fusion Repeaters designed to provide effective strafing fire. The Fusion Gatling Cannons allows the Autonomous Strafer to rapidly strafe an area with explosive shells to harass ground units.",
+     "damage": "{{damage|12 Ballistic Damage}}",
+     "damage durable": "{{damage|8 Durable Damage}}",
+     "ap": "3/3/2/0",
+     "rof": "950RPM",
+     "spread": "↔[35.00] ↕[35.00]",
+     "demo": "10",
+     "stagger": "2",
+     "push": "2"
+    }
+   ]
+  },
   "Barrager Tank": {
    "title": "Barrager Tank",
    "revision": 139879,
@@ -1048,6 +1068,40 @@
      "demo": "20 (Impact), 30 (AoE)",
      "stagger": "20 (Both) <br> ({{damage|stagger|AoE Ragdolls|notext}})",
      "push": "15 (Both Impact and AoE)"
+    }
+   ]
+  },
+  "Cyborg Hound": {
+   "title": "Cyborg Hound",
+   "revision": 145473,
+   "boxes": [
+    {
+     "title": "Bite",
+     "file": "placeholder.png",
+     "alt": "placeholder image",
+     "description": "",
+     "damage": "50 Melee Damage",
+     "damage durable": "40 Durable Damage",
+     "ap": "3/0/0/0",
+     "rof": "Melee",
+     "spread": "Melee",
+     "demo": "20",
+     "stagger": "20",
+     "push": "20"
+    },
+    {
+     "title": "Shove",
+     "file": "placeholder.png",
+     "alt": "placeholder image",
+     "description": "",
+     "damage": "5 Melee Damage",
+     "damage durable": "5 Durable Damage",
+     "ap": "3/0/0/0",
+     "rof": "Melee",
+     "spread": "Melee",
+     "demo": "20",
+     "stagger": "25 ({{Damage|Stagger|Ragdolls|notext}})",
+     "push": "20"
     }
    ]
   },
@@ -4552,26 +4606,6 @@
      "demo": "20",
      "stagger": "15",
      "push": "10"
-    }
-   ]
-  },
-  "Autonomous Strafer": {
-   "title": "Autonomous Strafer",
-   "revision": 144527,
-   "boxes": [
-    {
-     "title": "Fusion Gatling Cannons",
-     "file": "Spawner Fusion Gatling Guns.png",
-     "alt": "Drawing of a mounted Automaton Heavy Fusion Cycler.",
-     "description": "Quad-barreled Fusion Repeaters designed to provide effective strafing fire. The Fusion Gatling Cannons allows the Autonomous Strafer to rapidly strafe an area with explosive shells to harass ground units.",
-     "damage": "{{damage|12 Ballistic Damage}}",
-     "damage durable": "{{damage|8 Durable Damage}}",
-     "ap": "3/3/2/0",
-     "rof": "950RPM",
-     "spread": "↔[35.00] ↕[35.00]",
-     "demo": "10",
-     "stagger": "2",
-     "push": "2"
     }
    ]
   }

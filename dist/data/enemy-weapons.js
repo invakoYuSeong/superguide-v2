@@ -2353,6 +2353,60 @@ export const enemyWeapons = {
    }
   ]
  },
+ "cyborg-hound": {
+  "page": "Cyborg Hound",
+  "revision": 145473,
+  "attacks": [
+   {
+    "name": "물기",
+    "en": "Bite",
+    "damage": 50,
+    "damageType": "melee",
+    "ap": 3,
+    "explosion": null,
+    "explosionAp": null,
+    "hits": {
+     "50": 2,
+     "100": 3,
+     "150": 4
+    },
+    "stagger": [
+     {
+      "value": 20
+     }
+    ],
+    "push": [
+     {
+      "value": 20
+     }
+    ]
+   },
+   {
+    "name": "밀치기",
+    "en": "Shove",
+    "damage": 5,
+    "damageType": "melee",
+    "ap": 3,
+    "explosion": null,
+    "explosionAp": null,
+    "hits": {
+     "50": 20,
+     "100": 25,
+     "150": 34
+    },
+    "stagger": [
+     {
+      "value": 25
+     }
+    ],
+    "push": [
+     {
+      "value": 20
+     }
+    ]
+   }
+  ]
+ },
  "commissar": {
   "page": "Commissar",
   "revision": 138835,
@@ -5443,7 +5497,7 @@ export const enemyWeapons = {
  },
  "autonomous-strafer": {
   "page": "Autonomous Strafer",
-  "revision": 144527,
+  "revision": 145643,
   "attacks": [
    {
     "name": "융합 개틀링 캐넌",
