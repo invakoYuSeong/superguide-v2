@@ -2718,7 +2718,6 @@ export const expandedEnemies = [
         "effect": "kill",
         "tip": "로켓 포탑 앞뒤의 발사관입니다.",
         "constitution": 0,
-        "unknownReason": "이 부위의 필요 횟수는 계산하지 않습니다.",
         "main": {
           "name": "포탑",
           "hp": 2100,

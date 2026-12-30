@@ -101,8 +101,10 @@ const LEGACY_SHIELD_NOTES = {
   "보호막은 강한 한 발도 흡수하고 다시 생성될 수 있습니다.": "보호막은 강한 한 발도 흡수하고 다시 생성될 수 있습니다. 보호막 제거에 쓴 탄수는 아래 계산에서 제외합니다."
 };
 // Parts whose hold the user lifted with a game value (2026-12-18: the Leviathan's lower turrets pass 0 to main, the
-// game giving each turret its own health): the legacy results are replayed on the fields they had then.
+// game giving each turret its own health), or outright (2026-12-28: the Barrager Tank's launch tubes, counted on the
+// values they already had): the legacy results are replayed on the fields they had then.
 const LEGACY_PART_FIELDS = {
+  'barrager-tank/launch-tubes': { unknownReason: '이 부위의 필요 횟수는 계산하지 않습니다.' },
   'leviathan/turret': { toMain: null, overflowCap: null, unknownReason: '본체 피해 전달 비율이 자료 미확인이라 이 부위의 최종 횟수는 계산 보류합니다.' },
 };
 function legacyEnemy(enemy) {
