@@ -1738,10 +1738,10 @@ export const additionalEnemies = [
     "name": "사이보그 하운드",
     "faction": "오토마톤",
     "source": "https://helldivers.wiki.gg/wiki/Cyborg_Hound",
-    "sourceRevision": 144543,
-    "checkedAt": "2026-12-14",
-    "anatomyRevision": 144543,
-    "anatomyCheckedAt": "2026-12-14",
+    "sourceRevision": 145473,
+    "checkedAt": "2026-12-30",
+    "anatomyRevision": 145473,
+    "anatomyCheckedAt": "2026-12-30",
     "main": {
       "hp": 420,
       "armor": 0,
@@ -1867,10 +1867,10 @@ export const additionalEnemies = [
     "name": "자율 기총소사기",
     "faction": "오토마톤",
     "source": "https://helldivers.wiki.gg/wiki/Autonomous_Strafer",
-    "sourceRevision": 144527,
-    "checkedAt": "2026-12-14",
-    "anatomyRevision": 144527,
-    "anatomyCheckedAt": "2026-12-14",
+    "sourceRevision": 145643,
+    "checkedAt": "2026-12-30",
+    "anatomyRevision": 145643,
+    "anatomyCheckedAt": "2026-12-30",
     "main": {
       "hp": 1200,
       "armor": 3,
@@ -1905,7 +1905,7 @@ export const additionalEnemies = [
         "overflowCap": true,
         "effect": "kill",
         "tip": "양옆 날개 하나입니다. 체력이 낮아 가장 빨리 격추할 수 있습니다.",
-        "sourcePart": "Wings(2)"
+        "sourcePart": "Wings (2)"
       },
       {
         "id": "tail",
