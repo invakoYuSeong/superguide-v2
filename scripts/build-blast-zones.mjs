@@ -196,6 +196,61 @@ const glassOf = (id, z) => PAINT_GLASS[id]?.[z.id] ?? (z.part && z.under ? [z.un
 // parts of a Factory Strider and four of a Charger Behemoth, so other enemies have none).
 const PART_CAP = { fleshmob: 2 };
 const EXPOSED = { harvester: /^(e5abc38d|daec5c1a|1169970e|7f762a37)$/ };
+// Units an enemy carries that take hits of their own, as zones of the simulation (user request 2026-12-28, the Vox
+// Engine first, then the others: its cannons and miniguns were not among the simulation's parts, which held the body's
+// own zones only): the carried model's name (enemy_models/장비_붙이기.json, its seats on the body) to what it is.
+// - part: the site part the unit is. The unit has its own health and passes nothing on to the enemy's main health
+//   (blastZones units). Its body's shapes, and those of its zones that share its health, are one zone of that part: a
+//   blast counts once for the unit, at the nearest of them, and the direct hit meets the same armor on each (checked).
+//   Its health, armor and durability must be the site part's; a blast goes by the unit's own armor and explosive
+//   resistance in the sheet (a tank turret's front is immune and passes blasts to the turret's own health).
+//   From the site part: the main damage when the unit breaks (destroyMainDamage, `breaks`), the kill where the part
+//   kills (`kills`) or where the site has a part for the last of its kind ('<part>-both', `lastKills`: its name).
+// - zones: the unit's zones with health of their own, each to its site part (a tank turret's heatsink): it passes its
+//   share to the unit's health (`toUnit`) and ends the unit when the sheet says so (`ends`). mats: the model's
+//   materials it is, where none bears its name.
+// - skip: zones of the unit left out, with the model's materials they are (none now: the Barrager Tank's launch
+//   tubes were, while the site left that part's count out; the user had them counted, 2026-12-28).
+// - unit: the game unit with the values and shapes where the model is another's (the Vox Engine's cannons wear the
+//   Factory Strider's cannon turret; the tank turret's unit is named otherwise than its model).
+// - front: turned at its seat to point forward, as the assembled model shows it (the Vox Engine's track miniguns' bind
+//   pose points outward).
+// - own: a pack whose zones the site lists as the enemy's own parts (the Troopers' jetpacks, the Pyro Trooper's fuel
+//   tanks: health, bleed and share to main as any body zone): zones like the body's, seated.
+// Left out: units the sheet has no values or shapes for (the War Strider's guns, the Scout Striders' plates and rider,
+// the MG Raider's power pack), those whose values are not the site part's (the Incendiary MG Devastator's shield, the
+// Reinforced Strider's rocket rails), and the Leviathan's turrets, which hang below the height the simulation takes
+// for the ground (its shapes are centred on its body, as its Warp Disc already is).
+const TANK_TURRET = 'content/fac_cyborgs/turrets/cyborg_tank_turret_cannon/cyborg_tank_turret_heavycannon';
+const JETPACK = { conscript_jumppack: { own: true } }, HULK_JETPACK = { lieutenant_jetpack: { part: 'jetpack' } };
+const CARRIED = {
+  'vox-engine': { cyborg_big_walker_turret_cannon: { part: 'cannon', unit: 'content/fac_cyborgs/turrets/cyborg_siege_engine_turret/cyborg_siege_engine_turret' },
+    cyborg_top_turret_mg: { part: 'minigun', front: true } },
+  'factory-strider': { cyborg_big_walker_turret_cannon: { part: 'cannon' }, cyborg_top_turret_mg: { part: 'gatling' } },
+  'scout-strider': { wep_scoutwalker_hmg: { part: 'hmg' } }, 'reinforced-strider': { wep_scoutwalker_hmg: { part: 'hmg' } },
+  'jet-brigade-devastator': { soldier_jumppack: { part: 'jetpack' } },
+  'jet-brigade-hulk-scorcher': HULK_JETPACK, 'jet-brigade-hulk-bruiser': HULK_JETPACK,
+  'conflagration-devastator': { soldier_shield_ivory_legion: { part: 'shield' } },
+  'annihilator-tank': { cyborg_tank_turret_cannon: { part: 'turret-front', unit: TANK_TURRET, zones: { back: { part: 'heatsink' } } } },
+  'shredder-tank': { cyborg_tank_turret_autocannons: { part: 'turret', zones: { back: { part: 'turret-heatsink' } } } },
+  'barrager-tank': { cyborg_tank_turret_rocketlauncher: { part: 'turret', zones: { ab418822: { part: 'launch-tubes', mats: ['default'] } } } },
+  'jet-brigade-trooper': JETPACK, 'jet-brigade-commissar': JETPACK, 'assault-raider': JETPACK, 'jet-brigade-mg-raider': JETPACK,
+  'pyro-trooper': { conscript_backpack_flamer: { own: true } },
+};
+// Shapes of a carried unit at its seat: the seat's matrix takes the unit's glTF coordinates to the body's (row-major);
+// sheet (x, y, z) = glTF (x, -z, y). front: first a turn about the unit's up axis (glTF Y) that brings its forward
+// (glTF -Z) to the body's.
+function seated(shapes, M, front) {
+  const turn = Math.hypot(M[8], M[10]);
+  if (front && Math.abs(turn - 1) > 1e-3) throw new Error('a seat whose up axis is not the body\'s cannot be turned to the front');
+  const s = front ? M[8] : 0, c = front ? M[10] : 1;
+  const at = p => {
+    const g = [p[0], p[2], -p[1]], t = [c * g[0] + s * g[2], g[1], c * g[2] - s * g[0]];
+    const o = [0, 1, 2].map(i => M[4 * i] * t[0] + M[4 * i + 1] * t[1] + M[4 * i + 2] * t[2] + M[4 * i + 3]);
+    return [o[0], -o[2], o[1]].map(v => Math.round(v * 1000) / 1000);
+  };
+  return shapes.map(sh => (sh.t === 's' ? { ...sh, c: at(sh.c) } : sh.t === 'c' ? { ...sh, a: at(sh.a), b: at(sh.b) } : { ...sh, v: sh.v.map(at) }));
+}
 
 // The part id a row name stands for on this enemy (its site part), else the row name itself (a row the matchup leaves
 // out, which ui/views/enemy-extra.js matches by name).
@@ -285,6 +340,7 @@ export async function blastZonesText() {
     for (const unit of note.적 ?? []) if (!bodyOf.has(unit.경로)) bodyOf.set(unit.경로, note.glb);
   }
   const SAME = { cyborg_tank_base: 'cyborg_tank_heavycannon' };
+  const seats = JSON.parse(await readFile(new URL('장비_붙이기.json', notes), 'utf8')).몸;
   const ASSEMBLY = { 'incendiary-rocket-raider': 'cha_conscript_ivory_legion__0x09dfb04b2e578bc3' };
   const modelOf = path => {
     const unit = path.split('/').at(-1), whole = assembled[SAME[unit] ?? unit];
@@ -294,7 +350,7 @@ export async function blastZonesText() {
   const site = modules.flatMap(m => Object.values(m).filter(v => Array.isArray(v) && v[0]?.main && v[0]?.parts).flat());
   const siteById = new Map(site.map(e => [e.id, e])), { enemyAnatomy } = await import(new URL('dist/data/enemy-anatomy.js', root));
   const unitOf = gameUnitFinder(sheet);
-  const out = {}, bare = {};
+  const out = {}, bare = {}, carriedZones = new WeakSet();
   for (const s of site) {
     const m = s.main, game = unitOf(s);
     if (UNIT[s.id] && !game) throw new Error(`${s.id}: ${UNIT[s.id]} is not in the game sheet with the site's health, armor and durability`);
@@ -303,12 +359,8 @@ export async function blastZonesText() {
     const geoZone = new Map(geo.부위.map(z => [z.이름, z]));
     const placeOf = placer(geo.부위.flatMap(z => z.모양 ?? []));
     const zones = [];
-    for (const [i, z] of game.부위.entries()) {
-      // A zone whose name an earlier zone of the unit has (the Veracitor's rear hip and rear leg, both back_leg): its
-      // own shape, at its place in the sheet, and its own material in the model, '<name>#<its place>' (HD2 bake rule
-      // 2026-12-03); the first keeps the name.
-      const id = game.부위.findIndex(o => o.이름 === z.이름) < i ? `${z.이름}#${i}` : z.이름;
-      const sh = (geo.부위[i]?.이름 === z.이름 ? geo.부위[i] : geoZone.get(z.이름))?.모양 ?? [];
+    // One zone of the sheet as a zone of the simulation (null: no shape, only painted on the model).
+    const zoneOf = (z, id, sh) => {
       const mainOnly = z.체력 === -1;
       const same = s.parts.filter(p => (p.hp === z.체력 || (mainOnly && (p.mainOnly || p.hp === m.hp))) && p.armor === z.장갑
         && p.durability === pct(z.내구) && p.toMain === pct(z.본체_전달) && (p.exdr == null || p.exdr === z.폭발_저항));
@@ -323,7 +375,7 @@ export async function blastZonesText() {
       const part = same.find(p => p.id === ZONE_PART[s.id]?.[id]) ?? (same.length > 1 ? same.reduce((best, p) => (score(p) > score(best) ? p : best)) : same[0]);
       // A zone with no shape in the sheet (the Leviathan's tail, the Brawler's head) still has its triangles in the
       // model: painted by its part, kept out of the blast sim (user request 2026-12-02).
-      if (!sh.length) { (bare[s.id] ??= []).push([id, part?.id ?? 0]); continue; }
+      if (!sh.length) { (bare[s.id] ??= []).push([id, part?.id ?? 0]); return null; }
       // con: the zone's bleed health past its own (체질). What the zone can pass to the main body over its life
       // (combat.js transferCap) is its health and bleed health where the site part has that cap (overflowCap), no cap
       // where it has none; a zone without a site part is assumed capped, the less favourable side (user decision
@@ -333,9 +385,17 @@ export async function blastZonesText() {
       // What destroying it does (적.json): kill (파괴시_처치), knock down (파괴시_쓰러짐, the matchup's 'down'), bleed out
       // once the bleed health runs out too (출혈), or nothing for a zone that cannot be destroyed (불사).
       const ends = z.불사 ? {} : { ...(z.파괴시_처치 && { fatal: true }), ...(z.파괴시_쓰러짐 && { down: true }), ...(z.출혈 && { bleed: true }) };
-      zones.push({ id, ...(part && { part: part.id, name: part.name }), hp: mainOnly ? m.hp : z.체력, ...(con && { con }), ...(mainOnly && { mainOnly: true }), ...(cap != null && { cap }),
+      return { id, ...(part && { part: part.id, name: part.name }), hp: mainOnly ? m.hp : z.체력, ...(con && { con }), ...(mainOnly && { mainOnly: true }), ...(cap != null && { cap }),
         ...(z.불사 && { immortal: true }), ...(part?.prerequisite && { cond: true }), ...losOf(z), armor: z.장갑, durability: pct(z.내구), toMain: pct(z.본체_전달), exdr: z.폭발_저항, ...ends,
-        ...(sh.some(x => x.est) && { est: true }), sh: sh.map(({ est, ...x }) => x) });
+        ...(sh.some(x => x.est) && { est: true }), sh: sh.map(({ est, ...x }) => x) };
+    };
+    for (const [i, z] of game.부위.entries()) {
+      // A zone whose name an earlier zone of the unit has (the Veracitor's rear hip and rear leg, both back_leg): its
+      // own shape, at its place in the sheet, and its own material in the model, '<name>#<its place>' (HD2 bake rule
+      // 2026-12-03); the first keeps the name.
+      const id = game.부위.findIndex(o => o.이름 === z.이름) < i ? `${z.이름}#${i}` : z.이름;
+      const zone = zoneOf(z, id, (geo.부위[i]?.이름 === z.이름 ? geo.부위[i] : geoZone.get(z.이름))?.모양 ?? []);
+      if (zone) zones.push(zone);
     }
     if (!zones.length) continue;
     // under: a zone that is a site part's inner layer (the flesh under a Charger's leg armor) is hidden until the
@@ -355,8 +415,60 @@ export async function blastZonesText() {
     }
     // con: the main body's bleed health (체질): at 0 health it bleeds out, as the matchup counts it.
     const whole = ASSEMBLY[s.id] && assembled[ASSEMBLY[s.id]], model = whole && models.has(`assembled/${whole.glb}`) ? `assembled/${whole.glb}` : modelOf(game.경로);
+    // The units it carries (CARRIED), after the body's zones: seated as the assembly its model shows (the Annihilator
+    // Tank's model is the heavy cannon tank's, SAME above, whose turret sits half a metre lower than its own).
+    const units = [];
+    if (CARRIED[s.id]) {
+      const name = game.경로.split('/').at(-1), row = seats.find(r => r.조립 === (ASSEMBLY[s.id] ?? SAME[name] ?? name));
+      if (!row) throw new Error(`${s.id}: no seats in 장비_붙이기.json`);
+      const materials = model ? await materialsOf(model) : [], count = new Map(), found = new Set();
+      const clean = sh => ({ ...(sh.some(x => x.est) && { est: true }), sh: sh.map(({ est, ...x }) => x) });
+      for (const gear of row.장비) for (const seat of gear.자리) {
+        const carried = CARRIED[s.id][gear.장비];
+        if (!carried) continue;
+        found.add(gear.장비);
+        const path = carried.unit ?? gear.unit, unit = sheet.적.find(e => e.경로 === path), unitGeo = shapeOf.get(path);
+        if (!unit || !unitGeo) throw new Error(`${s.id}: ${gear.장비} has no sheet unit or shapes`);
+        const n = (count.get(gear.장비) ?? 0) + 1, id = n > 1 ? `${gear.장비}_${n}` : gear.장비;
+        count.set(gear.장비, n);
+        const shapesOf = z => seated(unitGeo.부위.find(g => g.이름 === z.이름)?.모양 ?? [], seat.행렬, carried.front);
+        if (carried.own) {
+          for (const z of unit.부위) {
+            const zone = zoneOf(z, `${id}:${z.이름}`, shapesOf(z));
+            if (!zone?.part) throw new Error(`${s.id}: ${gear.장비} ${z.이름} has no shape or is no site part`);
+            zones.push(zone); carriedZones.add(zone);
+          }
+          continue;
+        }
+        const own = unit.기본_부위, part = s.parts.find(p => p.id === carried.part), mapped = carried.zones ?? {}, skipped = carried.skip ?? {};
+        if (!part) throw new Error(`${s.id}: no site part ${carried.part}`);
+        // The zones that share the unit's health: no health of their own, or all of the unit's passed on in full (the
+        // Devastator shield's one zone).
+        const sharing = unit.부위.filter(z => !mapped[z.이름] && !skipped[z.이름]), body = unitGeo.기본_부위, hit = body.length ? own : sharing[0];
+        if (sharing.some(z => !(z.체력 === -1 || z.체력 === unit.체력 && z.본체_전달 === 1 && !z.체질) || z.장갑 !== hit.장갑 || z.내구 !== hit.내구) || !hit || hit.장갑 !== own.장갑) throw new Error(`${s.id}: ${gear.장비} has zones with values of their own`);
+        if (unit.체력 !== part.hp || hit.장갑 !== part.armor || pct(hit.내구) !== part.durability) throw new Error(`${s.id}: ${gear.장비} is not the site's ${part.id} (health, armor, durability)`);
+        const both = s.parts.find(p => p.id === `${part.id}-both` && p.effect === 'kill'), kills = part.effect === 'kill';
+        const index = units.push({ part: part.id, name: part.name, hp: unit.체력, ...(part.destroyMainDamage && { breaks: part.destroyMainDamage }), ...(kills && { kills: true }), ...(both && { lastKills: both.name }) });
+        const taken = new Set([...Object.entries(mapped).map(([zoneName, to]) => [zoneName, ...(to.mats ?? [])]), ...Object.entries(skipped).map(([zoneName, its]) => [zoneName, ...its])].flat().map(mat => `${id}:${mat}`));
+        const mats = materials.filter(mat => mat.startsWith(`${id}:`) && !taken.has(mat));
+        const zone = { id, part: part.id, name: part.name, hp: unit.체력, unit: index, shares: true, ...(mats.length && { mats }), ...(kills && { fatal: true }),
+          ...losOf(own), armor: own.장갑, durability: pct(hit.내구), toMain: 0, exdr: own.폭발_저항, ...clean(seated([...body, ...sharing.flatMap(z => unitGeo.부위.find(g => g.이름 === z.이름)?.모양 ?? [])], seat.행렬, carried.front)) };
+        if (!zone.sh.length) throw new Error(`${s.id}: ${gear.장비} has no shape`);
+        zones.push(zone); carriedZones.add(zone);
+        for (const [zoneName, to] of Object.entries(mapped)) {
+          const z = unit.부위.find(item => item.이름 === zoneName), zonePart = s.parts.find(p => p.id === to.part);
+          if (!z || !zonePart) throw new Error(`${s.id}: ${gear.장비} has no zone ${zoneName} or no site part ${to.part}`);
+          if (!(z.체력 > 0) || z.체질 || z.폭발_저항 === 100 || z.체력 !== zonePart.hp || z.장갑 !== zonePart.armor || pct(z.내구) !== zonePart.durability || pct(z.본체_전달) !== zonePart.toMain) throw new Error(`${s.id}: ${gear.장비} ${zoneName} is not the site's ${zonePart.id}`);
+          const zoneMats = (to.mats ?? []).map(mat => `${id}:${mat}`), piece = { id: `${id}:${zoneName}`, part: zonePart.id, name: zonePart.name, hp: z.체력, unit: index, ...(zoneMats.length && { mats: zoneMats }),
+            ...(z.파괴시_처치 && { ends: true, ...(kills && { fatal: true }) }), ...losOf(z), armor: z.장갑, durability: pct(z.내구), toMain: 0, toUnit: pct(z.본체_전달), exdr: z.폭발_저항, ...clean(shapesOf(z)) };
+          if (!piece.sh.length) throw new Error(`${s.id}: ${gear.장비} ${zoneName} has no shape`);
+          zones.push(piece); carriedZones.add(piece);
+        }
+      }
+      for (const name of Object.keys(CARRIED[s.id])) if (!found.has(name)) throw new Error(`${s.id}: ${name} is not among its seats`);
+    }
     out[s.id] = { path: game.경로, ...(model && { model }), main: { hp: m.hp, ...(game.체질 && { con: game.체질 }), armor: game.기본_부위.장갑, durability: pct(game.기본_부위.내구), exdr: game.기본_부위.폭발_저항, ...losOf(game.기본_부위) },
-      ...(PART_CAP[s.id] && { maxParts: PART_CAP[s.id] }),
+      ...(PART_CAP[s.id] && { maxParts: PART_CAP[s.id] }), ...(units.length && { units }),
       base: geo.기본_부위.map(({ est, ...x }) => x), zones };
   }
   const head = `// Generated by scripts/build-blast-zones.mjs from db/source/game_sheets (game build ${sheet.game_build}). Do not edit.\n`;
@@ -378,7 +490,7 @@ export const enemyRowModels = ${JSON.stringify(rowModels)};\n// Other looks of a
   // A model's zones and materials with the site part each paints: [file, [[zone or material, part or 0, the zone it
   // lies under or 0, the zones hiding it]...]].
   async function partsOf(id, e, file) {
-    return [file, [...e.zones.map(z => { const glass = glassOf(id, z); return [z.id, PAINT[id]?.[z.id] ?? z.part ?? 0, paintUnder(id, e.zones, z) || z.under || 0, ...(glass.length ? [glass] : [])]; }), ...(await materialsOf(file)).filter(name => !e.zones.some(z => z.id === name)).flatMap(name => { const part = PAINT[id]?.[name] ?? bare[id]?.find(([zone]) => zone === name)?.[1] ?? (shieldOf(name) ? 'shield' : equipmentPart(name, siteById.get(id), enemyAnatomy[id]?.rows ?? [])) ?? onZone(id, e.zones, name); return part ? [[name, part, 0]] : []; })]];
+    return [file, [...e.zones.filter(z => !carriedZones.has(z)).map(z => { const glass = glassOf(id, z); return [z.id, PAINT[id]?.[z.id] ?? z.part ?? 0, paintUnder(id, e.zones, z) || z.under || 0, ...(glass.length ? [glass] : [])]; }), ...(await materialsOf(file)).filter(name => !e.zones.some(z => !carriedZones.has(z) && z.id === name)).flatMap(name => { const part = PAINT[id]?.[name] ?? bare[id]?.find(([zone]) => zone === name)?.[1] ?? (shieldOf(name) ? 'shield' : equipmentPart(name, siteById.get(id), enemyAnatomy[id]?.rows ?? [])) ?? onZone(id, e.zones, name); return part ? [[name, part, 0]] : []; })]];
   }
 }
 

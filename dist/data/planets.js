@@ -178,7 +178,13 @@ export const conditions = [
    "It does not get inside the shield of a Shield Generator Pack or Shield Generator Relay.",
    "Works exactly like Sandstorms."
   ],
-  "revision": 90433
+  "revision": 90433,
+  "tips": [
+   "한 번 오면 약 150초 동안 이어집니다."
+  ],
+  "tipsEn": [
+   "Each blizzard lasts about 150 seconds."
+  ]
  },
  {
   "id": "acid-storms",
@@ -201,7 +207,13 @@ export const conditions = [
   "detailEn": [
    "Helldivers and enemies alike lose 1 armor value."
   ],
-  "revision": 107572
+  "revision": 107572,
+  "tips": [
+   "한 번 오면 약 90초 동안 이어집니다."
+  ],
+  "tipsEn": [
+   "Each storm lasts about 90 seconds."
+  ]
  },
  {
   "id": "ion-storms",
@@ -229,10 +241,10 @@ export const conditions = [
   ],
   "revision": 90341,
   "tips": [
-   "한 번 오면 약 40초 동안 이어집니다."
+   "한 번 오면 약 30초 동안 이어집니다."
   ],
   "tipsEn": [
-   "Each storm lasts about 40 seconds."
+   "Each storm lasts about 30 seconds."
   ]
  },
  {
@@ -911,6 +923,24 @@ export const hazards = [
   "biomes": [],
   "wiki": "https://helldivers.wiki.gg/wiki/Barbed_Wire",
   "revision": 120448
+ },
+ {
+  "id": "siege-cruiser",
+  "name": "공성 순양함",
+  "en": "Siege Cruiser",
+  "detail": [
+   "봇넷 편대가 있는 행성에서만 하늘에 떠 있는 오토마톤 함선입니다. 가끔 헬다이버가 있는 자리로 궤도 폭격을 하며, 한 번에 포탄 12발을 분당 40발 속도로 쏩니다.",
+   "폭격이 시작되면 사이렌이 울리고, 착탄 지점 근처에 있으면 화면 위쪽에 '폭격 접근 중' 알림이 뜹니다. 궤도 이동 폭격처럼 착탄 지점이 헬다이버 쪽으로 천천히 다가오니 계속 자리를 옮기세요. 발사된 포탄이 눈에 보여 떨어질 곳을 가늠할 수 있고, 대도시에서는 높은 건물이나 큰 구조물 아래로 피할 수 있습니다.",
+   "포탄 직격 피해 1500. 폭발 피해 500: 중심 4m 안에서 최대, 8m까지 줄어들고, 충격파는 12m까지 닿습니다. 포탄의 철거력이 50이라 직격하면 스트라타젬 교란기나 탐지 탑 같은 시설도 파괴합니다."
+  ],
+  "detailEn": [
+   "An Automaton warship in the sky, only on planets where the Botnet Squadron is present. Now and then it fires an orbital bombardment at where Helldivers are, 12 shells each time at 40 rounds per minute.",
+   "A siren sounds as the bombardment starts, and Helldivers near the impact zone see an 'Incoming Bombardment' notice at the top of the screen. Like the Orbital Walking Barrage, the impacts creep toward your position, so keep moving. You can see the shells being fired and judge where they will land, and in a Metropolis tall buildings and large overhangs give cover.",
+   "Direct hit damage 1500. Blast damage 500: full within 4 m, falling off to 8 m, with a shockwave reaching 12 m. With a demolition force of 50, a direct hit also destroys structures such as Stratagem Jammers and Detector Towers."
+  ],
+  "biomes": [],
+  "wiki": "https://helldivers.wiki.gg/wiki/Siege_Cruiser",
+  "revision": 145631
  },
  {
   "id": "bug-mine",

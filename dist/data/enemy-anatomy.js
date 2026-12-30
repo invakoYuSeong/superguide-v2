@@ -4306,7 +4306,7 @@ export const enemyAnatomy = {
  },
  "cyborg-hound": {
   "page": "Cyborg Hound",
-  "revision": 144543,
+  "revision": 145473,
   "rows": [
    {
     "name": "Main",
@@ -8170,7 +8170,7 @@ export const enemyAnatomy = {
  },
  "autonomous-strafer": {
   "page": "Autonomous Strafer",
-  "revision": 144527,
+  "revision": 145643,
   "rows": [
    {
     "name": "Main",
@@ -8185,7 +8185,8 @@ export const enemyAnatomy = {
     "fatal": "yes",
     "images": [
      "Autonomous Strafer Main Front.png",
-     "Autonomous Strafer Main Side.png"
+     "Autonomous Strafer Main Side.png",
+     "Autonomous Strafer Main Bottom.png"
     ]
    },
    {
@@ -8200,6 +8201,8 @@ export const enemyAnatomy = {
     "bleed": null,
     "fatal": "yes",
     "images": [
+     "Autonomous Strafer Fuselage Front.png",
+     "Autonomous Strafer Fuselage Side.png",
      "Autonomous Strafer Fuselage Bottom.png"
     ]
    },
@@ -8216,6 +8219,8 @@ export const enemyAnatomy = {
     "bleed": null,
     "fatal": "yes",
     "images": [
+     "Autonomous Strafer Wings Front.png",
+     "Autonomous Strafer Wings Side.png",
      "Autonomous Strafer Wings Bottom.png"
     ]
    },
@@ -8231,6 +8236,8 @@ export const enemyAnatomy = {
     "bleed": null,
     "fatal": "yes",
     "images": [
+     "Autonomous Strafer Tail Side.png",
+     "Autonomous Strafer Tail Rear.png",
      "Autonomous Strafer Tail Bottom.png"
     ]
    }
@@ -8521,7 +8528,7 @@ export const enemyAnatomy = {
     "hp": 300,
     "armor": 3,
     "durability": 100,
-    "exdr": 100,
+    "exdr": 0,
     "toMain": null,
     "cap": null,
     "bleed": null,
@@ -8529,7 +8536,10 @@ export const enemyAnatomy = {
     "images": [
      "Factory Strider Gatling Guns Front.png",
      "Factory Strider Gatling Guns Side.png"
-    ]
+    ],
+    "game": {
+     "exdr": 100
+    }
    },
    {
     "name": "Head Armor",
@@ -9002,7 +9012,7 @@ export const enemyAnatomy = {
     "hp": 300,
     "armor": 3,
     "durability": 100,
-    "exdr": 100,
+    "exdr": 0,
     "toMain": null,
     "cap": null,
     "bleed": null,
@@ -9011,7 +9021,10 @@ export const enemyAnatomy = {
      "Vox Engine Gatling Guns Front.png",
      "Vox Engine Gatling Guns Side.png",
      "Vox Engine Gatling Guns Rear.png"
-    ]
+    ],
+    "game": {
+     "exdr": 100
+    }
    },
    {
     "name": "Speakers",

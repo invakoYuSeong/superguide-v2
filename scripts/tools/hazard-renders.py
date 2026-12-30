@@ -31,6 +31,8 @@ ORIGINALS = "자원/작업/render2d"
 MODELS = {
     "contact-mine": ["cy_mine_01"],
     "barbed-wire": ["barbwire_01"],
+    # The Botnet Squadron planets' warship (user request 2026-12-29).
+    "siege-cruiser": ["cy_fleet_ship_01"],
     "bug-mine": ["bug_mine_group"],
     "explosive-barrel": ["habs_barrel_fuel"],
     "automaton-barrel": ["cy_explosive_battery_01", "explosive_battery_stacked_01"],
@@ -55,6 +57,9 @@ ZOOM = {}
 # A thumbnail cut from part of the quarter view (left, top, right, bottom as fractions of it): the sinkhole's mouth
 # without the shaft below (user request 2026-12-15). Cut square, it fills its card's slot as the photos do.
 THUMB_CROP = {"sinkhole": (0.27, 0.02, 0.71, 0.44)}
+# A model whose quarter view is the HD2 project's front left one (q34_left): the Damaged Hellbomb, rebuilt with the bomb
+# under the carcass's flank, keeps its earlier composition, the carcass lying broadside (user request 2026-12-29).
+SOURCE_VIEW = {"hellbomb_defunct": {"q34": "q34_left"}}
 
 root = pathlib.Path(__file__).resolve().parents[2]
 source = pathlib.Path(sys.argv[1])
@@ -121,7 +126,7 @@ for hazard, names in MODELS.items():
     for name in names:
         shots = []
         for view in MORE_VIEWS.get(name, VIEWS):
-            file = picture(name, view)
+            file = picture(name, SOURCE_VIEW.get(name, {}).get(view, view))
             if not file:
                 missing.append(f"{name}_{view}")
                 continue

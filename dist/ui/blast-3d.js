@@ -204,7 +204,8 @@ export function createView3d(host, enemy, { colorOf, onHover, onPick, onModel = 
   if (enemy.model) {
     // The shape-only copy (no colour texture, which this view never shows; scripts/build-blast-zones.mjs).
     loadModel(new URL(`../assets/enemy-models/shape/${enemy.model}`, import.meta.url).href).then(gltf => {
-      const byId = new Map(enemy.zones.map((zone, i) => [zone.id, i]));
+      // A carried unit's zone is the model's materials of that unit (zone.mats).
+      const byId = new Map(enemy.zones.flatMap((zone, i) => [zone.id, ...(zone.mats ?? [])].map(name => [name, i])));
       gltf.scene.traverse(object => {
         if (!object.isMesh) return;
         if (!shownByDefault(object)) { object.visible = false; return; }
