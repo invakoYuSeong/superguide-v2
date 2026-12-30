@@ -167,6 +167,42 @@ for (const [id, enemy] of Object.entries(blastZones)) {
   const ac = weaponProfiles.autocannon.modes.find(m => m.id === 'aphet'), mob = enemies.find(e => e.id === 'fleshmob');
   ok(solveMatchup(mob, ac, { shieldCleared: true, distance: 200 }).best.hits >= solveMatchup(mob, ac, { shieldCleared: true }).best.hits, 'never quicker far away');
 }
+// The units an enemy carries are zones of their own (build-blast-zones.mjs CARRIED, user request 2026-12-28, the Vox
+// Engine first): seated on the body, their own health (enemy.units), nothing passed on to the enemy's main health.
+{
+  const { weaponProfiles } = await import('../dist/data/combat-data.js');
+  const { impactPoint } = await import('../dist/core/blast-zones.js');
+  const attackOf = mode => ({ standard: mode.standard || 0, durable: mode.durable || 0, ap: mode.ap || 0, record: mode.record, explosions: explosionsOf(mode).filter(b => b.radius > 0 && b.durable > 0) });
+  const shot = (enemy, weapon, zone) => blastAt(enemy, attackOf(weapon.modes[0]), impactPoint(enemy, zone));
+  for (const [id, enemy] of Object.entries(blastZones)) for (const z of enemy.zones.filter(zone => zone.unit)) {
+    const unit = enemy.units?.[z.unit - 1];
+    ok(unit && z.toMain === 0 && (z.shares ? z.hp === unit.hp : z.toUnit > 0 && z.exdr < 100) && (z.id.includes(':') || z.mats?.length), `${id} ${z.id}: a zone of a carried unit, with its model pieces`);
+  }
+  // The Vox Engine: two cannons and two miniguns, left and right. A Spear on a cannon breaks it and the main body takes
+  // 2,000, with no kill in that spot; HE grenades between the two wear both down (3,500 at 208 a blast) and the second
+  // to break ends it.
+  const vox = blastZones['vox-engine'], cannons = vox.zones.filter(z => z.part === 'cannon'), guns = vox.zones.filter(z => z.part === 'minigun');
+  ok(cannons.length === 2 && guns.length === 2 && vox.units.length === 4, 'Vox Engine: two cannons and two miniguns');
+  ok(cannons.every(z => z.hp === 3500 && z.armor === 4 && vox.units[z.unit - 1].breaks === 2000 && vox.units[z.unit - 1].lastKills === '대포 양쪽') && guns.every(z => z.hp === 300 && z.armor === 3 && z.exdr === 0 && !vox.units[z.unit - 1].breaks), 'Vox Engine: the site parts\' values');
+  const side = z => Math.sign(z.sh.flatMap(s => (s.t === 'c' ? [s.a, s.b] : s.t === 's' ? [s.c] : s.v)).reduce((sum, q) => sum + q[0], 0));
+  ok(side(cannons[0]) === -side(cannons[1]) && side(guns[0]) === -side(guns[1]), 'Vox Engine: one of each on either side');
+  const spear = shot(vox, weaponProfiles.spear, cannons[0]);
+  ok(spear.strike?.zone === cannons[0] && spear.mainTotal === 2000 && !spear.kill && spear.spent === 2000, 'a Spear breaks a Vox Engine cannon: 2,000 off main health, no kill in that spot');
+  const he = shot(vox, personalProfiles['high-explosive'], vox.zones.find(z => z.id === 'vent_sarcophagus'));
+  ok(he.rows.filter(row => row.zone.part === 'cannon').every(row => row.toPart === 208) && he.kill?.hits === 17 && he.kill.how === 'kill' && he.kill.by.part === 'cannon', 'HE grenades between the cannons: both worn down, dead with the second');
+  // A tank's turret is a unit that kills: its body with the front it shares its 2,100 health with, and the heatsink with
+  // 750 of its own that passes 200% on and ends the turret. One Recoilless round on either ends the tank; an Anti-Materiel
+  // round on the heatsink takes its share off the turret too.
+  const tank = blastZones['shredder-tank'], turret = tank.zones.find(z => z.part === 'turret'), sink = tank.zones.find(z => z.part === 'turret-heatsink');
+  ok(turret?.shares && turret.hp === 2100 && tank.units[turret.unit - 1].kills && sink?.unit === turret.unit && sink.hp === 750 && sink.toUnit === 200 && sink.ends, 'Shredder Tank: the turret and its heatsink are one unit');
+  for (const zone of [turret, sink]) { const res = shot(tank, weaponProfiles.recoilless, zone); ok(res.strike?.zone === zone && res.kill?.hits === 1 && res.kill.how === 'kill' && res.kill.by.unit === turret.unit, `a Recoilless round on the Shredder Tank's ${zone.part} ends it`); }
+  const amr = shot(tank, weaponProfiles['anti-materiel'], sink);
+  ok(amr.strike?.zone === sink && amr.strike.damage > 0 && amr.mainTotal === 0 && amr.kill?.hits === Math.ceil(750 / amr.strike.damage) && amr.kill.by === sink, 'Anti-Materiel rounds on the heatsink end the tank with it, the hull untouched');
+  ok(!blastZones['barrager-tank'].zones.some(z => z.part === 'launch-tubes'), 'Barrager Tank: the launch tubes, which the site does not count, are left out');
+  // A Trooper's jetpack is a zone like the body's (the site lists it as the enemy's own part): seated on its back, it bleeds.
+  const pack = blastZones['jet-brigade-trooper'].zones.find(z => z.part === 'jetpack');
+  ok(pack && !pack.unit && pack.bleed && pack.hp === 50 && pack.toMain === 100 && pack.sh.every(s => (s.t === 'c' ? s.a[1] : s.t === 's' ? s.c[1] : s.v[0][1]) < 0.1), 'Jet Brigade Trooper: the jetpack is its own zone, on its back');
+}
 // The 3D model in the Part info sheets (ui/model-3d.js, user request 2026-12-01): each listed model is a glTF file, Main
 // shows it raw, a part paints its zones green (the Charger's inner flesh through its see-through torso armor), and the
 // matchup simulation keeps its part colours (no game colour switch).
