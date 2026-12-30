@@ -178,7 +178,13 @@ export const conditions = [
    "It does not get inside the shield of a Shield Generator Pack or Shield Generator Relay.",
    "Works exactly like Sandstorms."
   ],
-  "revision": 90433
+  "revision": 90433,
+  "tips": [
+   "한 번 오면 약 150초 동안 이어집니다."
+  ],
+  "tipsEn": [
+   "Each blizzard lasts about 150 seconds."
+  ]
  },
  {
   "id": "acid-storms",
@@ -201,7 +207,13 @@ export const conditions = [
   "detailEn": [
    "Helldivers and enemies alike lose 1 armor value."
   ],
-  "revision": 107572
+  "revision": 107572,
+  "tips": [
+   "한 번 오면 약 90초 동안 이어집니다."
+  ],
+  "tipsEn": [
+   "Each storm lasts about 90 seconds."
+  ]
  },
  {
   "id": "ion-storms",
@@ -229,10 +241,10 @@ export const conditions = [
   ],
   "revision": 90341,
   "tips": [
-   "한 번 오면 약 40초 동안 이어집니다."
+   "한 번 오면 약 30초 동안 이어집니다."
   ],
   "tipsEn": [
-   "Each storm lasts about 40 seconds."
+   "Each storm lasts about 30 seconds."
   ]
  },
  {
